@@ -19,7 +19,10 @@ import {
   CheckCircle2,
   FileText,
   Wallet,
+  Smartphone,
+  ChevronLeft
 } from "lucide-react";
+import { useEffect, useMemo, useState, useRef } from "react";
 import { useEffect, useMemo, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
