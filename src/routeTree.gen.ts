@@ -17,6 +17,7 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppIndexRouteImport } from './routes/app/index'
 import { Route as PortalContadorTenantSlugRouteImport } from './routes/portal-contador/$tenantSlug'
+import { Route as AppTrocasRouteImport } from './routes/app/trocas'
 import { Route as AppProdutosRouteImport } from './routes/app/produtos'
 import { Route as AppPortalContadorRouteImport } from './routes/app/portal-contador'
 import { Route as AppPdvRouteImport } from './routes/app/pdv'
@@ -30,6 +31,7 @@ import { Route as AppFidelidadeRouteImport } from './routes/app/fidelidade'
 import { Route as AppEtiquetasRouteImport } from './routes/app/etiquetas'
 import { Route as AppEstoqueInteligenteRouteImport } from './routes/app/estoque-inteligente'
 import { Route as AppEquipeRouteImport } from './routes/app/equipe'
+import { Route as AppEncomendasRouteImport } from './routes/app/encomendas'
 import { Route as AppCrmRouteImport } from './routes/app/crm'
 import { Route as AppConfiguracoesRouteImport } from './routes/app/configuracoes'
 import { Route as AppConferenciaRouteImport } from './routes/app/conferencia'
@@ -97,6 +99,11 @@ const PortalContadorTenantSlugRoute =
     path: '/portal-contador/$tenantSlug',
     getParentRoute: () => rootRouteImport,
   } as any)
+const AppTrocasRoute = AppTrocasRouteImport.update({
+  id: '/trocas',
+  path: '/trocas',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppProdutosRoute = AppProdutosRouteImport.update({
   id: '/produtos',
   path: '/produtos',
@@ -160,6 +167,11 @@ const AppEstoqueInteligenteRoute = AppEstoqueInteligenteRouteImport.update({
 const AppEquipeRoute = AppEquipeRouteImport.update({
   id: '/equipe',
   path: '/equipe',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppEncomendasRoute = AppEncomendasRouteImport.update({
+  id: '/encomendas',
+  path: '/encomendas',
   getParentRoute: () => AppRoute,
 } as any)
 const AppCrmRoute = AppCrmRouteImport.update({
@@ -307,6 +319,7 @@ export interface FileRoutesByFullPath {
   '/app/conferencia': typeof AppConferenciaRoute
   '/app/configuracoes': typeof AppConfiguracoesRouteWithChildren
   '/app/crm': typeof AppCrmRoute
+  '/app/encomendas': typeof AppEncomendasRoute
   '/app/equipe': typeof AppEquipeRoute
   '/app/estoque-inteligente': typeof AppEstoqueInteligenteRoute
   '/app/etiquetas': typeof AppEtiquetasRoute
@@ -320,6 +333,7 @@ export interface FileRoutesByFullPath {
   '/app/pdv': typeof AppPdvRoute
   '/app/portal-contador': typeof AppPortalContadorRoute
   '/app/produtos': typeof AppProdutosRoute
+  '/app/trocas': typeof AppTrocasRoute
   '/portal-contador/$tenantSlug': typeof PortalContadorTenantSlugRouteWithChildren
   '/app/': typeof AppIndexRoute
   '/app/configuracoes/lojas': typeof AppConfiguracoesLojasRoute
@@ -354,6 +368,7 @@ export interface FileRoutesByTo {
   '/app/conferencia': typeof AppConferenciaRoute
   '/app/configuracoes': typeof AppConfiguracoesRouteWithChildren
   '/app/crm': typeof AppCrmRoute
+  '/app/encomendas': typeof AppEncomendasRoute
   '/app/equipe': typeof AppEquipeRoute
   '/app/estoque-inteligente': typeof AppEstoqueInteligenteRoute
   '/app/etiquetas': typeof AppEtiquetasRoute
@@ -366,6 +381,7 @@ export interface FileRoutesByTo {
   '/app/pdv': typeof AppPdvRoute
   '/app/portal-contador': typeof AppPortalContadorRoute
   '/app/produtos': typeof AppProdutosRoute
+  '/app/trocas': typeof AppTrocasRoute
   '/app': typeof AppIndexRoute
   '/app/configuracoes/lojas': typeof AppConfiguracoesLojasRoute
   '/app/estoque/transferencias': typeof AppEstoqueTransferenciasRoute
@@ -401,6 +417,7 @@ export interface FileRoutesById {
   '/app/conferencia': typeof AppConferenciaRoute
   '/app/configuracoes': typeof AppConfiguracoesRouteWithChildren
   '/app/crm': typeof AppCrmRoute
+  '/app/encomendas': typeof AppEncomendasRoute
   '/app/equipe': typeof AppEquipeRoute
   '/app/estoque-inteligente': typeof AppEstoqueInteligenteRoute
   '/app/etiquetas': typeof AppEtiquetasRoute
@@ -414,6 +431,7 @@ export interface FileRoutesById {
   '/app/pdv': typeof AppPdvRoute
   '/app/portal-contador': typeof AppPortalContadorRoute
   '/app/produtos': typeof AppProdutosRoute
+  '/app/trocas': typeof AppTrocasRoute
   '/portal-contador/$tenantSlug': typeof PortalContadorTenantSlugRouteWithChildren
   '/app/': typeof AppIndexRoute
   '/app/configuracoes/lojas': typeof AppConfiguracoesLojasRoute
@@ -451,6 +469,7 @@ export interface FileRouteTypes {
     | '/app/conferencia'
     | '/app/configuracoes'
     | '/app/crm'
+    | '/app/encomendas'
     | '/app/equipe'
     | '/app/estoque-inteligente'
     | '/app/etiquetas'
@@ -464,6 +483,7 @@ export interface FileRouteTypes {
     | '/app/pdv'
     | '/app/portal-contador'
     | '/app/produtos'
+    | '/app/trocas'
     | '/portal-contador/$tenantSlug'
     | '/app/'
     | '/app/configuracoes/lojas'
@@ -498,6 +518,7 @@ export interface FileRouteTypes {
     | '/app/conferencia'
     | '/app/configuracoes'
     | '/app/crm'
+    | '/app/encomendas'
     | '/app/equipe'
     | '/app/estoque-inteligente'
     | '/app/etiquetas'
@@ -510,6 +531,7 @@ export interface FileRouteTypes {
     | '/app/pdv'
     | '/app/portal-contador'
     | '/app/produtos'
+    | '/app/trocas'
     | '/app'
     | '/app/configuracoes/lojas'
     | '/app/estoque/transferencias'
@@ -544,6 +566,7 @@ export interface FileRouteTypes {
     | '/app/conferencia'
     | '/app/configuracoes'
     | '/app/crm'
+    | '/app/encomendas'
     | '/app/equipe'
     | '/app/estoque-inteligente'
     | '/app/etiquetas'
@@ -557,6 +580,7 @@ export interface FileRouteTypes {
     | '/app/pdv'
     | '/app/portal-contador'
     | '/app/produtos'
+    | '/app/trocas'
     | '/portal-contador/$tenantSlug'
     | '/app/'
     | '/app/configuracoes/lojas'
@@ -644,6 +668,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/portal-contador/$tenantSlug'
       preLoaderRoute: typeof PortalContadorTenantSlugRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/app/trocas': {
+      id: '/app/trocas'
+      path: '/trocas'
+      fullPath: '/app/trocas'
+      preLoaderRoute: typeof AppTrocasRouteImport
+      parentRoute: typeof AppRoute
     }
     '/app/produtos': {
       id: '/app/produtos'
@@ -734,6 +765,13 @@ declare module '@tanstack/react-router' {
       path: '/equipe'
       fullPath: '/app/equipe'
       preLoaderRoute: typeof AppEquipeRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/encomendas': {
+      id: '/app/encomendas'
+      path: '/encomendas'
+      fullPath: '/app/encomendas'
+      preLoaderRoute: typeof AppEncomendasRouteImport
       parentRoute: typeof AppRoute
     }
     '/app/crm': {
@@ -957,6 +995,7 @@ interface AppRouteChildren {
   AppConferenciaRoute: typeof AppConferenciaRoute
   AppConfiguracoesRoute: typeof AppConfiguracoesRouteWithChildren
   AppCrmRoute: typeof AppCrmRoute
+  AppEncomendasRoute: typeof AppEncomendasRoute
   AppEquipeRoute: typeof AppEquipeRoute
   AppEstoqueInteligenteRoute: typeof AppEstoqueInteligenteRoute
   AppEtiquetasRoute: typeof AppEtiquetasRoute
@@ -970,6 +1009,7 @@ interface AppRouteChildren {
   AppPdvRoute: typeof AppPdvRoute
   AppPortalContadorRoute: typeof AppPortalContadorRoute
   AppProdutosRoute: typeof AppProdutosRoute
+  AppTrocasRoute: typeof AppTrocasRoute
   AppIndexRoute: typeof AppIndexRoute
   AppEstoqueTransferenciasRoute: typeof AppEstoqueTransferenciasRoute
   AppRhFolhaRoute: typeof AppRhFolhaRoute
@@ -991,6 +1031,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppConferenciaRoute: AppConferenciaRoute,
   AppConfiguracoesRoute: AppConfiguracoesRouteWithChildren,
   AppCrmRoute: AppCrmRoute,
+  AppEncomendasRoute: AppEncomendasRoute,
   AppEquipeRoute: AppEquipeRoute,
   AppEstoqueInteligenteRoute: AppEstoqueInteligenteRoute,
   AppEtiquetasRoute: AppEtiquetasRoute,
@@ -1004,6 +1045,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppPdvRoute: AppPdvRoute,
   AppPortalContadorRoute: AppPortalContadorRoute,
   AppProdutosRoute: AppProdutosRoute,
+  AppTrocasRoute: AppTrocasRoute,
   AppIndexRoute: AppIndexRoute,
   AppEstoqueTransferenciasRoute: AppEstoqueTransferenciasRoute,
   AppRhFolhaRoute: AppRhFolhaRoute,
@@ -1043,3 +1085,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
