@@ -109,7 +109,7 @@ function Produtos() {
         <div className="flex items-center gap-2">
           <div className="flex bg-slate-50 p-1 rounded-xl">
             <Button 
-              variant={view === "grid" ? "white" : "ghost"} 
+              variant={view === "grid" ? "outline" : "ghost"} 
               size="icon" 
               onClick={() => setView("grid")}
               className={cn("h-9 w-9 rounded-lg shadow-sm transition-all", view === "grid" ? "bg-white text-indigo-600" : "text-slate-400")}
