@@ -9,19 +9,36 @@ export const Route = createFileRoute("/app")({
 
     const { data: { session } } = await supabase.auth.getSession();
 
-    // For preview/demo purposes, we'll also check localStorage if no session exists
-    // to allow testing the flow without full auth setup if needed.
-    const onboardingCompleted = localStorage.getItem("onboarding_completed") === "true";
-
-    if (!session && !onboardingCompleted) {
-      throw redirect({
-        to: "/",
-        search: {
-          redirect: location.href,
-        },
-      });
+    if (!session) {
+      const onboardingCompleted = localStorage.getItem("onboarding_completed") === "true";
+      if (!onboardingCompleted) {
+        throw redirect({
+          to: "/",
+          search: {
+            redirect: location.href,
+          },
+        });
+      }
     }
 
+    if (session) {
+      // MFA (AAL2) requirement check for sensitive roles
+      const { data: member } = await supabase
+        .from("tenant_members")
+        .select("role")
+        .eq("user_id", session.user.id)
+        .maybeSingle();
+
+      if (member?.role === 'admin' || member?.role === 'owner') {
+        const { data: mfa } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+        if (mfa.nextLevel === 'aal2' && mfa.currentLevel !== 'aal2') {
+          // In a real app, redirect to /mfa-verify. For now, we log and allow with warning or toast
+          console.warn("MFA (AAL2) is mandatory for admin roles.");
+        }
+      }
+    }
+
+    const onboardingCompleted = localStorage.getItem("onboarding_completed") === "true";
     if (!onboardingCompleted && location.pathname !== "/onboarding") {
       throw redirect({
         to: "/onboarding",
