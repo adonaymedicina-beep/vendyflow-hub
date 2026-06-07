@@ -11,6 +11,8 @@ import { ptBR } from "date-fns/locale";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
 import { Calendar as CalendarComponent } from "@/components/ui/calendar";
+import { useMultiLojaStore } from "@/hooks/use-multi-loja";
+
 
 export const Route = createFileRoute("/app/financeiro/dre")({
   component: DREView,
@@ -21,49 +23,66 @@ function DREView() {
     from: startOfMonth(new Date()),
     to: endOfMonth(new Date()),
   });
+  const { selectedLojaId } = useMultiLojaStore();
 
   // Fetch data
   const { data: vendas, isLoading: loadingVendas } = useQuery({
-    queryKey: ["vendas-dre", dateRange.from, dateRange.to],
+    queryKey: ["vendas-dre", dateRange.from, dateRange.to, selectedLojaId],
     queryFn: async () => {
-      const { data, error } = await supabase
+      let query = supabase
         .from("vendas")
         .select("*")
         .gte("created_at", dateRange.from.toISOString())
         .lte("created_at", dateRange.to.toISOString());
       
+      if (selectedLojaId) {
+        query = query.eq("loja_id", selectedLojaId);
+      }
+
+      const { data, error } = await query;
       if (error) throw error;
       return data;
     },
   });
 
   const { data: itensVenda, isLoading: loadingItens } = useQuery({
-    queryKey: ["itens-venda-dre", dateRange.from, dateRange.to],
+    queryKey: ["itens-venda-dre", dateRange.from, dateRange.to, selectedLojaId],
     queryFn: async () => {
-      const { data, error } = await supabase
+      let query = supabase
         .from("itens_venda")
-        .select("*, produto:produtos(preco_custo)")
+        .select("*, produto:produtos(preco_custo), venda:vendas!inner(loja_id)")
         .gte("created_at", dateRange.from.toISOString())
         .lte("created_at", dateRange.to.toISOString());
       
+      if (selectedLojaId) {
+        query = query.eq("vendas.loja_id", selectedLojaId);
+      }
+
+      const { data, error } = await query;
       if (error) throw error;
       return data;
     },
   });
 
   const { data: lancamentos, isLoading: loadingLancamentos } = useQuery({
-    queryKey: ["lancamentos-dre", dateRange.from, dateRange.to],
+    queryKey: ["lancamentos-dre", dateRange.from, dateRange.to, selectedLojaId],
     queryFn: async () => {
-      const { data, error } = await supabase
+      let query = supabase
         .from("lancamentos_financeiros")
         .select("*")
         .gte("data_pagamento", dateRange.from.toISOString())
         .lte("data_pagamento", dateRange.to.toISOString());
       
+      if (selectedLojaId) {
+        query = query.eq("loja_id", selectedLojaId);
+      }
+
+      const { data, error } = await query;
       if (error) throw error;
       return data;
     },
   });
+
 
   const stats = useMemo(() => {
     if (!vendas || !itensVenda || !lancamentos) return null;
