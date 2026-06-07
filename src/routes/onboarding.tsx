@@ -107,6 +107,21 @@ function Onboarding() {
   const effectiveDone = new Set([...completed, ...skipped]);
   const progress = Math.round((completed.length / 6) * 100);
 
+  useEffect(() => {
+    if (effectiveDone.size >= STEPS.length && !celebratedRef.current && tenant?.id) {
+      celebratedRef.current = true;
+      const fire = (ratio: number, opts: confetti.Options) =>
+        confetti({ particleCount: Math.floor(200 * ratio), spread: 70, origin: { y: 0.7 }, ...opts });
+      fire(0.25, { startVelocity: 55 });
+      fire(0.2, { spread: 60 });
+      fire(0.35, { spread: 100, decay: 0.91, scalar: 0.8 });
+      fire(0.1, { spread: 120, startVelocity: 25, decay: 0.92, scalar: 1.2 });
+      fire(0.1, { spread: 120, startVelocity: 45 });
+      toast.success("🎉 Onboarding completo! Sua loja está pronta.");
+      track("onboarding_completed");
+    }
+  }, [effectiveDone.size, tenant?.id]);
+
   function handleStepComplete(key: StepKey) {
     const nextCompleted = completed.includes(key) ? completed : [...completed, key];
     const nextSkipped = skipped.filter((step) => step !== key);
@@ -116,6 +131,7 @@ function Onboarding() {
       window.localStorage.setItem(onboardingSkippedStepsKey(tenant.id), JSON.stringify(nextSkipped));
     }
     toast.success("Etapa concluída!");
+    track("step_completed", key);
     if ([...nextCompleted, ...nextSkipped].length >= STEPS.length && tenant?.id) {
       supabase.from("tenants").update({ onboarding_completed_at: new Date().toISOString() }).eq("id", tenant.id);
     }
@@ -135,6 +151,7 @@ function Onboarding() {
       }
     }
     toast.info("Etapa pulada. Você pode voltar nela depois.");
+    track("step_skipped", key);
     const next = STEPS.find((s) => !completed.includes(s.key) && !nextSkipped.includes(s.key));
     setActiveStep(next?.id ?? null);
   }
