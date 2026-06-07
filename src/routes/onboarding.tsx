@@ -30,6 +30,7 @@ function Onboarding() {
       }, 800);
     } else {
       toast.success("Onboarding concluído!");
+      localStorage.setItem("onboarding_completed", "true");
       navigate({ to: "/app" });
     }
   };
