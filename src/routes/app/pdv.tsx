@@ -20,7 +20,8 @@ import {
   FileText,
   Wallet,
   Smartphone,
-  ChevronLeft
+  ChevronLeft,
+  ShoppingBag
 } from "lucide-react";
 import { useEffect, useMemo, useState, useRef } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
