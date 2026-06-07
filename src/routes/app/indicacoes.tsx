@@ -16,7 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { useToast } from "@/hooks/use-toast";
+import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/app/indicacoes")({
@@ -24,14 +24,12 @@ export const Route = createFileRoute("/app/indicacoes")({
 });
 
 function Indicacoes() {
-  const { toast } = useToast();
   const [referralCode] = useState("VENDY88X");
   const referralLink = `vendy360.com.br/r/${referralCode}`;
 
   const copyToClipboard = (text: string) => {
     navigator.clipboard.writeText(text);
-    toast({
-      title: "Copiado!",
+    toast.success("Copiado!", {
       description: "Link de indicação copiado para a área de transferência.",
     });
   };
