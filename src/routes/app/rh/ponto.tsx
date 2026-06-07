@@ -61,6 +61,15 @@ function computeTotalHoras(e1: string, s1: string, e2: string, s2: string): numb
 
 function PontoRH() {
   const [searchTerm, setSearchTerm] = useState("");
+  const [manualOpen, setManualOpen] = useState(false);
+  const [manual, setManual] = useState({
+    funcionario_id: "",
+    entrada1: "",
+    saida1: "",
+    entrada2: "",
+    saida2: "",
+    justificativa: "",
+  });
   const queryClient = useQueryClient();
   const today = format(new Date(), 'yyyy-MM-dd');
 
