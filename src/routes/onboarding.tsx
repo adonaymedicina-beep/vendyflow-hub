@@ -56,7 +56,6 @@ function Onboarding() {
     if (!tenant?.id) return;
     trackEvent({ data: { tenantId: tenant.id, event, step } }).catch(() => {});
   }
-  const navigate = useNavigate();
 
   async function refresh(tenantId: string) {
     const { data: steps } = await supabase
