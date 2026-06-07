@@ -80,7 +80,7 @@ const CSS = `
 .vendy-landing .cd{display:inline-flex;gap:6px;align-items:center}
 .vendy-landing .cd-unit{background:rgba(255,255,255,.2);border-radius:6px;padding:4px 10px;font-weight:800;min-width:42px;text-align:center;font-variant-numeric:tabular-nums}
 
-.vendy-landing .nav{position:sticky;top:0;z-index:100;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);background:rgba(255,255,255,.95);border-bottom:1px solid var(--border);height:72px;display:flex;align-items:center}
+.vendy-landing .nav{position:sticky;top:0;z-index:100;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);background:rgba(255,255,255,.95);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:12px 0}
 .vendy-landing .nav-inner{display:flex;justify-content:space-between;align-items:center;width:100%}
 .vendy-landing .logo{font-size:24px;font-weight:900;letter-spacing:-1px}
 .vendy-landing .logo span{color:var(--pink);font-weight:900}
