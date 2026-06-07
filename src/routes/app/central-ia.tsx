@@ -26,9 +26,16 @@ import { Separator } from "@/components/ui/separator";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
+import { PlanGate } from "@/components/PlanGate";
+
 export const Route = createFileRoute("/app/central-ia")({
-  component: CentralIA,
+  component: () => (
+    <PlanGate feature="central_ia" featureName="Central de IA">
+      <CentralIA />
+    </PlanGate>
+  ),
 });
+
 
 function CentralIA() {
   const [loading, setLoading] = useState(false);
