@@ -767,7 +767,7 @@ function Landing() {
                 <li>Metas e comissões</li><li>Financeiro completo</li>
                 <li>Multi-caixa</li><li>Produtos ilimitados</li>
               </ul>
-              <a href="#cta-final" className="btn-pink">Começar agora →</a>
+              <a href="/cadastro" target="_blank" className="btn-pink">Começar agora →</a>
             </div>
             <div className="plan reveal reveal-delay-2">
               <div className="plan-icon">🏢</div>
