@@ -484,7 +484,7 @@ function Landing() {
           </div>
           <div className="nav-actions">
             <a href="/auth" className="btn-outline">Entrar</a>
-            <a href="#cta-final" className="btn-pink">Teste grátis →</a>
+            <a href="/cadastro" target="_blank" className="btn-pink">Teste grátis →</a>
           </div>
           <div className="hamburger" onClick={() => setMenuOpen(!menuOpen)}>
             <span></span><span></span><span></span>
@@ -497,7 +497,7 @@ function Landing() {
         <a href="#planos" onClick={() => setMenuOpen(false)}>Planos</a>
         <a href="#depo" onClick={() => setMenuOpen(false)}>Depoimentos</a>
         <a href="/auth" className="btn-outline">Entrar</a>
-        <a href="#cta-final" className="btn-pink">Teste grátis →</a>
+        <a href="/cadastro" target="_blank" className="btn-pink">Teste grátis →</a>
       </div>
 
       {/* Hero */}
@@ -514,7 +514,7 @@ function Landing() {
                 <li><span className="check-circle">✓</span>Relatórios automáticos que mostram onde crescer</li>
               </ul>
               <div className="hero-cta">
-                <a href="#cta-final" className="btn-hero">Começar teste grátis de 7 dias →</a>
+                <a href="/cadastro" target="_blank" className="btn-hero">Começar teste grátis de 7 dias →</a>
                 <a href="#how" className="btn-hero-ghost">Ver demonstração ▶</a>
               </div>
               <div className="hero-trust">
@@ -572,7 +572,7 @@ function Landing() {
               <h3>Com o Vendy360 você ganha controle de tudo isso em um só lugar</h3>
               <div className="price">A partir de <strong>R$129,90/mês</strong> · sem fidelidade · setup em 24h</div>
             </div>
-            <a href="#cta-final" className="btn-pink">Testar grátis por 7 dias →</a>
+            <a href="/cadastro" target="_blank" className="btn-pink">Testar grátis por 7 dias →</a>
           </div>
         </div>
       </section>
@@ -753,7 +753,7 @@ function Landing() {
                 <li>PDV completo</li><li>Estoque básico</li><li>Relatórios essenciais</li>
                 <li>Suporte por chat</li><li>1 loja</li><li>Até 500 produtos</li>
               </ul>
-              <a href="#cta-final" className="btn-outline">Testar grátis</a>
+              <a href="/cadastro" target="_blank" className="btn-outline">Testar grátis</a>
             </div>
             <div className="plan featured reveal reveal-delay-1">
               <div className="plan-pop">⭐ Mais Popular</div>
@@ -767,7 +767,7 @@ function Landing() {
                 <li>Metas e comissões</li><li>Financeiro completo</li>
                 <li>Multi-caixa</li><li>Produtos ilimitados</li>
               </ul>
-              <a href="#cta-final" className="btn-pink">Começar agora →</a>
+              <a href="/cadastro" target="_blank" className="btn-pink">Começar agora →</a>
             </div>
             <div className="plan reveal reveal-delay-2">
               <div className="plan-icon">🏢</div>
@@ -808,7 +808,7 @@ function Landing() {
               <li>Reembolso 100% garantido</li>
               <li>Sem perguntas, sem burocracia</li>
             </ul>
-            <a href="#cta-final" className="btn-pink">Quero testar sem risco →</a>
+            <a href="/cadastro" target="_blank" className="btn-pink">Quero testar sem risco →</a>
           </div>
         </div>
       </section>
@@ -849,7 +849,7 @@ function Landing() {
               <div className="urg-pl feat"><h4>Profissional ⭐</h4><div className="pr">R$ 249,90<small style={{fontSize:13,color:"#cfd4dc",fontWeight:600}}>/mês</small></div></div>
               <div className="urg-pl"><h4>Empresarial</h4><div className="pr">R$ 399,90<small style={{fontSize:13,color:"#cfd4dc",fontWeight:600}}>/mês</small></div></div>
             </div>
-            <a href="#cta-final" className="btn-hero">Aproveitar oferta agora →</a>
+            <a href="/cadastro" target="_blank" className="btn-hero">Aproveitar oferta agora →</a>
           </div>
         </div>
       </section>
@@ -859,7 +859,7 @@ function Landing() {
         <div className="container reveal">
           <h2>Pronto para transformar sua loja?</h2>
           <p>Junte-se a +1.200 lojistas que já vendem mais com o Vendy360</p>
-          <form className="cta-form" onSubmit={(e) => { e.preventDefault(); alert("Cadastro recebido! Entraremos em contato."); }}>
+          <form className="cta-form" onSubmit={(e) => { e.preventDefault(); window.open("/cadastro", "_blank"); }}>
             <input type="email" placeholder="Seu melhor e-mail" required />
             <button type="submit">Começar grátis agora →</button>
           </form>

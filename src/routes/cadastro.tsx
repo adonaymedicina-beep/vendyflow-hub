@@ -1,198 +1,322 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import * as z from "zod";
-import { useState } from "react";
-import { ArrowRight, Shield, Check, Lock, Loader2 } from "lucide-react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState, useEffect } from "react";
+import { ArrowRight, Check, Lock, Loader2 } from "lucide-react";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
-
-const registerSchema = z.object({
-  fullName: z.string().min(3, "Nome muito curto"),
-  email: z.string().email("Email inválido"),
-  password: z.string().min(8, "Senha deve ter pelo menos 8 caracteres"),
-  storeName: z.string().min(2, "Nome da loja muito curto"),
-  whatsapp: z.string().min(10, "WhatsApp inválido"),
-  acceptTerms: z.literal(true, {
-    errorMap: () => ({ message: "Você deve aceitar os termos" }),
-  }),
-});
-
-type RegisterForm = z.infer<typeof registerSchema>;
 
 export const Route = createFileRoute("/cadastro")({
   component: Cadastro,
 });
 
-function Cadastro() {
-  const [loading, setLoading] = useState(false);
-  const navigate = useNavigate();
-  const searchParams = new URLSearchParams(window.location.search);
-  const selectedPlan = searchParams.get("plano") || "profissional";
+const CSS = `
+.reg-page{
+  --pink:#FF2D8D;
+  --pink2:#FF5AA5;
+  --pink-bg:#FFF0F7;
+  --navy:#0D1B3E;
+  --text:#101828;
+  --muted:#667085;
+  --border:#E4E7EC;
+  --white:#fff;
+  --success:#16A34A;
+  --success-bg:#F0FFF4;
+  --error:#DC2626;
+  --r-sm:8px;
+  --r-md:12px;
+  --r-lg:20px;
+  --r-xl:28px;
+}
+.reg-page .btn-next{
+  width:100%;
+  padding:15px;
+  background:var(--pink);
+  color:#fff;
+  border:none;
+  border-radius:var(--r-sm);
+  font-size:15px;font-weight:700;
+  cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  transition:all .2s;
+  box-shadow:0 4px 20px rgba(255,45,141,.3);
+  margin-top:8px;
+}
+.reg-page .btn-next:hover{background:#e0257b;transform:translateY(-1px);box-shadow:0 8px 28px rgba(255,45,141,.4)}
+.reg-page .seg-card{
+  border:1.5px solid var(--border);
+  border-radius:var(--r-md);
+  padding:16px 12px;
+  text-align:center;
+  cursor:pointer;
+  transition:all .2s;
+  background:#fff;
+}
+.reg-page .seg-card:hover{border-color:var(--pink2);background:var(--pink-bg)}
+.reg-page .seg-card.selected{
+  border-color:var(--pink);
+  background:var(--pink-bg);
+  box-shadow:0 0 0 3px rgba(255,45,141,.12);
+}
+.reg-page .plan-opt{
+  display:flex;align-items:center;gap:16px;
+  padding:18px 20px;
+  border:1.5px solid var(--border);
+  border-radius:var(--r-md);
+  cursor:pointer;
+  transition:all .2s;
+  background:#fff;
+  position:relative;
+}
+.reg-page .plan-opt.selected{
+  border-color:var(--pink);
+  background:var(--pink-bg);
+}
+`;
 
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-  } = useForm<RegisterForm>({
-    resolver: zodResolver(registerSchema),
+function Cadastro() {
+  const [currentStep, setCurrentStep] = useState(1);
+  const [loading, setLoading] = useState(false);
+  const [selectedSeg, setSelectedSeg] = useState("moda");
+  const [selectedPlan, setSelectedPlan] = useState("profissional");
+  const [formData, setFormData] = useState({
+    nomeLoja: "",
+    cnpj: "",
+    cidade: "São Luís",
+    estado: "SP",
+    telefone: "",
+    email: "",
+    funcionarios: "",
+    faturamento: "",
+    filiais: "1 loja"
   });
 
-  const onSubmit = async (data: RegisterForm) => {
-    setLoading(true);
-    try {
-      // 1. Verificar Rate Limit (Simulado aqui, ideal via Edge Function)
-      
-      // 2. Criar Usuário no Supabase Auth
-      const { data: authData, error: authError } = await supabase.auth.signUp({
-        email: data.email,
-        password: data.password,
-        options: {
-          data: {
-            full_name: data.fullName,
-          },
-        },
-      });
+  const segLabels: any = {moda:'Moda & Roupas',calcados:'Calçados',cosmeticos:'Cosméticos',acessorios:'Acessórios',infantil:'Moda Infantil',outros:'Outros'};
+  const planLabels: any = {starter:'Starter — R$129,90/mês',profissional:'Profissional — R$249,90/mês',empresarial:'Empresarial — R$399,90/mês'};
 
-      if (authError) throw authError;
+  const goStep = (n: number) => {
+    if (n > currentStep && !validateStep(currentStep)) return;
+    setCurrentStep(n);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
-      // 3. O restante do fluxo (tenants, members, lojas) é tratado via Trigger ou Edge Function
-      // Por simplicidade aqui, assumimos que as tabelas serão populadas
-      
-      toast.success("Cadastro realizado! Verifique seu email para confirmar.");
-      navigate({ to: "/onboarding" });
-    } catch (error: any) {
-      toast.error(error.message || "Erro ao realizar cadastro");
-    } finally {
-      setLoading(false);
+  const validateStep = (s: number) => {
+    if (s === 1) {
+      if (!formData.nomeLoja.trim() || !formData.email.includes("@")) {
+        toast.error("Por favor, preencha os campos obrigatórios.");
+        return false;
+      }
     }
+    return true;
+  };
+
+  const updateFormData = (field: string, value: string) => {
+    setFormData(prev => ({ ...prev, [field]: value }));
+  };
+
+  const finalizar = () => {
+    setLoading(true);
+    setTimeout(() => {
+      setLoading(false);
+      setCurrentStep(4);
+    }, 1500);
   };
 
   return (
-    <div className="min-h-screen bg-[#FFF0F7] flex flex-col md:flex-row">
-      {/* Coluna Esquerda - Info */}
-      <div className="md:w-1/3 bg-[#0D1B3E] p-12 text-white flex flex-col justify-between">
-        <div>
-          <div className="text-2xl font-black mb-12">Vendy<span className="text-[#FF2D8D]">360</span></div>
-          <h2 className="text-3xl font-black mb-6 leading-tight">Você está a poucos passos de transformar sua loja.</h2>
-          <ul className="space-y-6">
-            <li className="flex gap-3">
-              <div className="w-6 h-6 bg-green-500 rounded-full flex items-center justify-center flex-shrink-0">
-                <Check className="w-4 h-4 text-white" />
+    <div className="reg-page min-h-screen bg-[#F7F8FA] flex flex-col md:flex-row font-['Plus_Jakarta_Sans',sans-serif]">
+      <style>{CSS}</style>
+      
+      {/* LEFT PANEL */}
+      <div className="hidden md:flex md:w-[45%] bg-gradient-to-br from-[#0D1B3E] via-[#1a2f5e] to-[#2a1040] p-12 flex-col relative overflow-hidden">
+        <Link to="/" className="flex items-center gap-2 text-2xl font-black text-white mb-16 relative z-10">
+          <div className="w-10 h-10 bg-[#FF2D8D] rounded-lg flex items-center justify-center font-black">V</div>
+          Vendy<span className="text-[#FF2D8D]">360</span>
+        </Link>
+        <div className="relative z-10">
+          <h2 className="text-4xl font-black text-white leading-tight mb-5">Sua loja merece uma<br/><em className="text-[#FF2D8D] not-italic">gestão inteligente.</em></h2>
+          <p className="text-white/65 text-lg mb-12">Cadastre-se agora e tenha acesso completo ao sistema por 7 dias, sem precisar de cartão de crédito.</p>
+          <div className="space-y-4">
+            {[
+              { icon: "🛒", label: "PDV completo com múltiplas formas de pagamento" },
+              { icon: "📦", label: "Estoque em tempo real com alertas de ruptura" },
+              { icon: "👥", label: "CRM + Fidelidade com WhatsApp automático" },
+              { icon: "📊", label: "Relatórios e BI com dashboards visuais" },
+              { icon: "💰", label: "Financeiro completo: caixa, DRE e fluxo" }
+            ].map((b, i) => (
+              <div key={i} className="flex items-center gap-4 text-white/85 font-medium">
+                <div className="w-9 h-9 bg-[#FF2D8D]/20 border border-[#FF2D8D]/35 rounded-lg flex items-center justify-center text-lg">{b.icon}</div>
+                {b.label}
               </div>
-              <p className="text-sm font-semibold opacity-80">7 dias de acesso total gratuito</p>
-            </li>
-            <li className="flex gap-3">
-              <div className="w-6 h-6 bg-green-500 rounded-full flex items-center justify-center flex-shrink-0">
-                <Check className="w-4 h-4 text-white" />
-              </div>
-              <p className="text-sm font-semibold opacity-80">Configuração em menos de 2 minutos</p>
-            </li>
-            <li className="flex gap-3">
-              <div className="w-6 h-6 bg-green-500 rounded-full flex items-center justify-center flex-shrink-0">
-                <Check className="w-4 h-4 text-white" />
-              </div>
-              <p className="text-sm font-semibold opacity-80">Suporte humanizado via WhatsApp</p>
-            </li>
-          </ul>
-        </div>
-        
-        <div className="pt-12 border-t border-white/10">
-          <div className="flex items-center gap-2 mb-2">
-            {[1,2,3,4,5].map(i => <Check key={i} className="w-4 h-4 text-yellow-400 fill-current" />)}
+            ))}
           </div>
-          <p className="text-xs font-bold opacity-50 uppercase tracking-widest">Aprovado por +1.200 lojistas</p>
         </div>
       </div>
 
-      {/* Coluna Direita - Formulário */}
-      <div className="flex-1 p-6 md:p-24 flex items-center justify-center">
+      {/* RIGHT PANEL */}
+      <div className="flex-1 bg-white flex items-center justify-center p-6 md:p-12 overflow-y-auto">
         <div className="max-w-md w-full">
-          <div className="mb-10">
-            <h1 className="text-3xl font-black mb-2 text-[#0D1B3E]">Crie sua conta</h1>
-            <p className="text-[#667085] font-bold">Plano selecionado: <span className="text-[#FF2D8D] capitalize">{selectedPlan}</span></p>
-          </div>
-
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
-            <div>
-              <label className="block text-xs font-black uppercase text-[#0D1B3E] mb-2 tracking-widest">Nome Completo</label>
-              <input 
-                {...register("fullName")}
-                className="w-full bg-white border-2 border-[#F2F4F7] p-4 rounded-[12px] font-semibold focus:border-[#FF2D8D] outline-none transition-all"
-                placeholder="Ex: Maria Silva"
-              />
-              {errors.fullName && <p className="text-[#FF2D8D] text-xs font-bold mt-1">{errors.fullName.message}</p>}
-            </div>
-
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="block text-xs font-black uppercase text-[#0D1B3E] mb-2 tracking-widest">Email</label>
-                <input 
-                  {...register("email")}
-                  className="w-full bg-white border-2 border-[#F2F4F7] p-4 rounded-[12px] font-semibold focus:border-[#FF2D8D] outline-none transition-all"
-                  placeholder="seu@email.com"
-                />
-                {errors.email && <p className="text-[#FF2D8D] text-xs font-bold mt-1">{errors.email.message}</p>}
+          {currentStep <= 3 && (
+            <>
+              <div className="flex items-center justify-between mb-10">
+                {[1, 2, 3].map(s => (
+                  <div key={s} className="flex items-center flex-1 last:flex-none">
+                    <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm transition-all ${currentStep >= s ? "bg-[#FF2D8D] text-white" : "bg-white border-2 border-[#E4E7EC] text-[#667085]"}`}>
+                      {currentStep > s ? "✓" : s}
+                    </div>
+                    {s < 3 && <div className={`flex-1 h-0.5 mx-2 ${currentStep > s ? "bg-green-500" : "bg-[#E4E7EC]"}`} />}
+                  </div>
+                ))}
               </div>
-              <div>
-                <label className="block text-xs font-black uppercase text-[#0D1B3E] mb-2 tracking-widest">WhatsApp</label>
-                <input 
-                  {...register("whatsapp")}
-                  className="w-full bg-white border-2 border-[#F2F4F7] p-4 rounded-[12px] font-semibold focus:border-[#FF2D8D] outline-none transition-all"
-                  placeholder="(00) 00000-0000"
-                />
-                {errors.whatsapp && <p className="text-[#FF2D8D] text-xs font-bold mt-1">{errors.whatsapp.message}</p>}
+
+              <div className="bg-[#FFFBEB] border border-[#FDE68A] rounded-lg p-3 text-xs font-bold text-[#92400E] mb-8 flex items-center gap-2">
+                <span>🔥</span> Oferta especial ativa — <strong>7 dias grátis</strong> sem cartão de crédito
+              </div>
+            </>
+          )}
+
+          {currentStep === 1 && (
+            <div className="animate-in fade-in slide-in-from-right-4 duration-300">
+              <div className="mb-8">
+                <span className="inline-block bg-[#FFF0F7] border border-[#FF2D8D]/20 text-[#FF2D8D] text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full mb-3">Etapa 1 de 3</span>
+                <h1 className="text-2xl font-black text-[#101828]">Dados da sua loja</h1>
+                <p className="text-[#667085] text-sm mt-1">Precisamos de algumas informações básicas.</p>
+              </div>
+
+              <div className="space-y-4">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-[#101828]">Nome da loja <span className="text-[#FF2D8D]">*</span></label>
+                  <input className="w-full p-3.5 border border-[#E4E7EC] rounded-lg text-sm focus:border-[#FF2D8D] outline-none" placeholder="Ex: Boutique Elegance" value={formData.nomeLoja} onChange={e => updateFormData("nomeLoja", e.target.value)} />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-[#101828]">CNPJ <span className="text-[#FF2D8D]">*</span></label>
+                  <input className="w-full p-3.5 border border-[#E4E7EC] rounded-lg text-sm focus:border-[#FF2D8D] outline-none" placeholder="00.000.000/0001-00" value={formData.cnpj} onChange={e => updateFormData("cnpj", e.target.value)} />
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-[#101828]">Cidade <span className="text-[#FF2D8D]">*</span></label>
+                    <input className="w-full p-3.5 border border-[#E4E7EC] rounded-lg text-sm focus:border-[#FF2D8D] outline-none" placeholder="São Luís" value={formData.cidade} onChange={e => updateFormData("cidade", e.target.value)} />
+                  </div>
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-[#101828]">Estado <span className="text-[#FF2D8D]">*</span></label>
+                    <select className="w-full p-3.5 border border-[#E4E7EC] rounded-lg text-sm focus:border-[#FF2D8D] outline-none bg-white" value={formData.estado} onChange={e => updateFormData("estado", e.target.value)}>
+                      <option>MA</option><option>SP</option><option>RJ</option><option>MG</option>
+                    </select>
+                  </div>
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-[#101828]">E-mail da loja <span className="text-[#FF2D8D]">*</span></label>
+                  <input className="w-full p-3.5 border border-[#E4E7EC] rounded-lg text-sm focus:border-[#FF2D8D] outline-none" placeholder="contato@minhaloja.com.br" value={formData.email} onChange={e => updateFormData("email", e.target.value)} />
+                </div>
+                <button className="btn-next" onClick={() => goStep(2)}>Continuar para Segmento →</button>
               </div>
             </div>
+          )}
 
-            <div>
-              <label className="block text-xs font-black uppercase text-[#0D1B3E] mb-2 tracking-widest">Nome da Loja</label>
-              <input 
-                {...register("storeName")}
-                className="w-full bg-white border-2 border-[#F2F4F7] p-4 rounded-[12px] font-semibold focus:border-[#FF2D8D] outline-none transition-all"
-                placeholder="Ex: Minha Boutique"
-              />
-              {errors.storeName && <p className="text-[#FF2D8D] text-xs font-bold mt-1">{errors.storeName.message}</p>}
-            </div>
-
-            <div>
-              <label className="block text-xs font-black uppercase text-[#0D1B3E] mb-2 tracking-widest">Crie uma Senha</label>
-              <div className="relative">
-                <input 
-                  type="password"
-                  {...register("password")}
-                  className="w-full bg-white border-2 border-[#F2F4F7] p-4 rounded-[12px] font-semibold focus:border-[#FF2D8D] outline-none transition-all"
-                  placeholder="••••••••"
-                />
-                <Lock className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-300" />
+          {currentStep === 2 && (
+            <div className="animate-in fade-in slide-in-from-right-4 duration-300">
+              <div className="mb-8">
+                <span className="inline-block bg-[#FFF0F7] border border-[#FF2D8D]/20 text-[#FF2D8D] text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full mb-3">Etapa 2 de 3</span>
+                <h1 className="text-2xl font-black text-[#101828]">Qual é o segmento?</h1>
+                <p className="text-[#667085] text-sm mt-1">Vamos personalizar o sistema para você.</p>
               </div>
-              {errors.password && <p className="text-[#FF2D8D] text-xs font-bold mt-1">{errors.password.message}</p>}
+
+              <div className="grid grid-cols-3 gap-2.5 mb-6">
+                {[
+                  { id: "moda", icon: "👗", label: "Moda" },
+                  { id: "calcados", icon: "👟", label: "Calçados" },
+                  { id: "cosmeticos", icon: "💄", label: "Cosméticos" },
+                  { id: "acessorios", icon: "👜", label: "Acessórios" },
+                  { id: "infantil", icon: "🧸", label: "Infantil" },
+                  { id: "outros", icon: "🏪", label: "Outros" }
+                ].map(s => (
+                  <div key={s.id} className={`seg-card ${selectedSeg === s.id ? "selected" : ""}`} onClick={() => setSelectedSeg(s.id)}>
+                    <div className="text-2xl mb-1">{s.icon}</div>
+                    <div className={`text-[10px] font-bold ${selectedSeg === s.id ? "text-[#FF2D8D]" : "text-[#101828]"}`}>{s.label}</div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="space-y-4">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-[#101828]">Faturamento mensal estimado <span className="text-[#FF2D8D]">*</span></label>
+                  <select className="w-full p-3.5 border border-[#E4E7EC] rounded-lg text-sm bg-white" value={formData.faturamento} onChange={e => updateFormData("faturamento", e.target.value)}>
+                    <option value="">Selecione</option>
+                    <option>Até R$10.000</option>
+                    <option>R$10.001 a R$30.000</option>
+                    <option>R$30.001 a R$80.000</option>
+                  </select>
+                </div>
+                <button className="btn-next" onClick={() => goStep(3)}>Continuar para Plano →</button>
+                <button className="w-full p-3 text-sm font-bold text-[#667085]" onClick={() => goStep(1)}>← Voltar</button>
+              </div>
             </div>
+          )}
 
-            <div className="flex items-start gap-3 pt-2">
-              <input 
-                type="checkbox" 
-                {...register("acceptTerms")}
-                className="mt-1 w-5 h-5 rounded border-2 border-[#F2F4F7] text-[#FF2D8D] focus:ring-[#FF2D8D]" 
-              />
-              <label className="text-xs text-[#667085] font-bold leading-relaxed">
-                Eu aceito os <Link to="/" className="text-[#FF2D8D] underline">Termos de Uso</Link> e a <Link to="/" className="text-[#FF2D8D] underline">Política de Privacidade</Link> da Vendy360.
-              </label>
+          {currentStep === 3 && (
+            <div className="animate-in fade-in slide-in-from-right-4 duration-300">
+              <div className="mb-8">
+                <span className="inline-block bg-[#FFF0F7] border border-[#FF2D8D]/20 text-[#FF2D8D] text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full mb-3">Etapa 3 de 3</span>
+                <h1 className="text-2xl font-black text-[#101828]">Escolha seu plano</h1>
+                <p className="text-[#667085] text-sm mt-1">Todos incluem 7 dias grátis.</p>
+              </div>
+
+              <div className="space-y-3 mb-6">
+                {[
+                  { id: "starter", name: "Starter", desc: "1 loja · Até 2 usuários", price: "R$129,90" },
+                  { id: "profissional", name: "Profissional", desc: "1 loja · Até 5 usuários", price: "R$249,90", feat: true },
+                  { id: "empresarial", name: "Empresarial", desc: "Multi-loja · Ilimitado", price: "R$399,90" }
+                ].map(p => (
+                  <div key={p.id} className={`plan-opt ${selectedPlan === p.id ? "selected" : ""}`} onClick={() => setSelectedPlan(p.id)}>
+                    <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${selectedPlan === p.id ? "border-[#FF2D8D] bg-[#FF2D8D]" : "border-[#E4E7EC]"}`}>
+                      {selectedPlan === p.id && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
+                    </div>
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm font-bold text-[#101828]">{p.name}</span>
+                        {p.feat && <span className="bg-[#FF2D8D] text-white text-[8px] font-black px-2 py-0.5 rounded-full uppercase">Mais popular</span>}
+                      </div>
+                      <div className="text-xs text-[#667085]">{p.desc}</div>
+                    </div>
+                    <div className="text-right">
+                      <div className={`text-base font-black ${selectedPlan === p.id ? "text-[#FF2D8D]" : "text-[#101828]"}`}>{p.price}</div>
+                      <div className="text-[10px] text-[#667085]">/mês</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <button className="btn-next" onClick={finalizar}>
+                {loading ? <Loader2 className="animate-spin" /> : "🚀 Ativar meus 7 dias grátis"}
+              </button>
+              <button className="w-full p-3 text-sm font-bold text-[#667085]" onClick={() => goStep(2)}>← Voltar</button>
             </div>
-            {errors.acceptTerms && <p className="text-[#FF2D8D] text-xs font-bold mt-1">{errors.acceptTerms.message}</p>}
+          )}
 
-            <button 
-              type="submit"
-              disabled={loading}
-              className="w-full bg-[#FF2D8D] text-white py-4 rounded-[12px] font-black shadow-xl shadow-pink-200 hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-2"
-            >
-              {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : <>Criar minha conta agora <ArrowRight className="w-5 h-5" /></>}
-            </button>
-          </form>
+          {currentStep === 4 && (
+            <div className="text-center animate-in zoom-in duration-500">
+              <div className="w-20 h-20 bg-[#F0FFF4] border-4 border-[#BBF7D0] rounded-full flex items-center justify-center mx-auto mb-6 text-4xl">🎉</div>
+              <h1 className="text-2xl font-black text-[#101828]">Conta criada com sucesso!</h1>
+              <p className="text-[#667085] mt-2 mb-8">Seu período de teste de 7 dias foi ativado. Você já pode acessar o painel.</p>
 
-          <p className="text-center mt-8 text-sm font-bold text-[#667085]">
-            Já tem uma conta? <Link to="/" className="text-[#FF2D8D] underline">Fazer login</Link>
-          </p>
+              <div className="bg-[#F9FAFB] border border-[#E4E7EC] rounded-xl p-6 text-left space-y-3 mb-8">
+                <div className="flex justify-between items-center text-sm border-b border-[#E4E7EC] pb-2">
+                  <span className="text-[#667085] font-medium">Loja</span>
+                  <span className="text-[#101828] font-bold">{formData.nomeLoja}</span>
+                </div>
+                <div className="flex justify-between items-center text-sm border-b border-[#E4E7EC] pb-2">
+                  <span className="text-[#667085] font-medium">Segmento</span>
+                  <span className="text-[#101828] font-bold">{segLabels[selectedSeg]}</span>
+                </div>
+                <div className="flex justify-between items-center text-sm border-b border-[#E4E7EC] pb-2">
+                  <span className="text-[#667085] font-medium">Plano</span>
+                  <span className="text-[#101828] font-bold">{selectedPlan.charAt(0).toUpperCase() + selectedPlan.slice(1)}</span>
+                </div>
+                <div className="flex justify-between items-center text-sm">
+                  <span className="text-[#667085] font-medium">E-mail</span>
+                  <span className="text-[#101828] font-bold">{formData.email}</span>
+                </div>
+              </div>
+
+              <Link to="/app" className="btn-next no-underline">Acessar meu painel agora →</Link>
+            </div>
+          )}
         </div>
       </div>
     </div>
