@@ -553,6 +553,10 @@ const CSS = `
 }
 `;
 
+function pad(n: number) {
+  return String(n).padStart(2, "0");
+}
+
 function Landing() {
 
   const [menuOpen, setMenuOpen] = useState(false);
