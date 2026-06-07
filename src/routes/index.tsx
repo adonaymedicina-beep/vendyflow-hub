@@ -398,6 +398,7 @@ function pad(n: number) {
 function Landing() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [tab, setTab] = useState("pdv");
+  const [billingCycle, setBillingCycle] = useState<'mensal' | 'anual'>('mensal');
   const [faqOpen, setFaqOpen] = useState<number | null>(null);
   const [navCd, setNavCd] = useState({ h: "00", m: "00", s: "00" });
   const [urgCd, setUrgCd] = useState({ h: "23", m: "59", s: "59" });
