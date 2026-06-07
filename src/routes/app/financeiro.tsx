@@ -115,9 +115,92 @@ function Financeiro() {
           <Button variant="outline" className="font-black h-12 rounded-xl border-slate-200">
              <Download className="w-4 h-4 mr-2" /> Relatórios
           </Button>
-          <Button className="bg-emerald-600 hover:bg-emerald-700 text-white font-black gap-2 h-12 rounded-xl shadow-lg shadow-emerald-100">
-            <Plus className="w-5 h-5" /> Novo Lançamento
-          </Button>
+          
+          <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+            <DialogTrigger asChild>
+              <Button className="bg-emerald-600 hover:bg-emerald-700 text-white font-black gap-2 h-12 rounded-xl shadow-lg shadow-emerald-100">
+                <Plus className="w-5 h-5" /> Novo Lançamento
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-[425px] rounded-[32px] border-none shadow-2xl p-8">
+              <DialogHeader>
+                <DialogTitle className="text-2xl font-black text-slate-900">Novo Lançamento</DialogTitle>
+                <p className="text-slate-500 font-bold text-sm">Adicione uma entrada ou saída financeira</p>
+              </DialogHeader>
+              <div className="grid gap-6 py-6">
+                <div className="grid gap-2">
+                  <Label htmlFor="desc" className="font-black text-xs uppercase tracking-widest text-slate-400">Descrição</Label>
+                  <Input 
+                    id="desc" 
+                    placeholder="Ex: Aluguel, Venda #102..." 
+                    className="h-12 bg-slate-50 border-none rounded-xl font-bold" 
+                    value={newLancamento.descricao}
+                    onChange={e => setNewLancamento({...newLancamento, descricao: e.target.value})}
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="grid gap-2">
+                    <Label className="font-black text-xs uppercase tracking-widest text-slate-400">Tipo</Label>
+                    <Select value={newLancamento.tipo} onValueChange={v => setNewLancamento({...newLancamento, tipo: v})}>
+                      <SelectTrigger className="h-12 bg-slate-50 border-none rounded-xl font-bold">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent className="rounded-xl border-slate-100">
+                        <SelectItem value="receita" className="font-bold text-emerald-600">Entrada (+)</SelectItem>
+                        <SelectItem value="despesa" className="font-bold text-red-600">Saída (-)</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="grid gap-2">
+                    <Label htmlFor="valor" className="font-black text-xs uppercase tracking-widest text-slate-400">Valor (R$)</Label>
+                    <Input 
+                      id="valor" 
+                      placeholder="0,00" 
+                      className="h-12 bg-slate-50 border-none rounded-xl font-bold" 
+                      value={newLancamento.valor}
+                      onChange={e => setNewLancamento({...newLancamento, valor: e.target.value})}
+                    />
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="grid gap-2">
+                    <Label className="font-black text-xs uppercase tracking-widest text-slate-400">Categoria</Label>
+                    <Select value={newLancamento.categoria} onValueChange={v => setNewLancamento({...newLancamento, categoria: v})}>
+                      <SelectTrigger className="h-12 bg-slate-50 border-none rounded-xl font-bold">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent className="rounded-xl border-slate-100">
+                        <SelectItem value="Vendas" className="font-bold">Vendas</SelectItem>
+                        <SelectItem value="Aluguel" className="font-bold">Aluguel</SelectItem>
+                        <SelectItem value="Estoque" className="font-bold">Estoque</SelectItem>
+                        <SelectItem value="RH" className="font-bold">RH / Equipe</SelectItem>
+                        <SelectItem value="Infra" className="font-bold">Infraestrutura</SelectItem>
+                        <SelectItem value="Marketing" className="font-bold">Marketing</SelectItem>
+                        <SelectItem value="Outros" className="font-bold">Outros</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="grid gap-2">
+                    <Label className="font-black text-xs uppercase tracking-widest text-slate-400">Vencimento</Label>
+                    <Input 
+                      type="date" 
+                      className="h-12 bg-slate-50 border-none rounded-xl font-bold"
+                      value={newLancamento.data_vencimento}
+                      onChange={e => setNewLancamento({...newLancamento, data_vencimento: e.target.value})}
+                    />
+                  </div>
+                </div>
+              </div>
+              <DialogFooter>
+                <Button 
+                  onClick={handleAddLancamento}
+                  className="w-full h-12 bg-emerald-600 hover:bg-emerald-700 text-white font-black rounded-xl shadow-lg shadow-emerald-100"
+                >
+                  Salvar Lançamento
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
         </div>
       </div>
 
