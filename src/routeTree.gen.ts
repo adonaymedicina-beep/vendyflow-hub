@@ -57,6 +57,7 @@ import { Route as AppFinanceiroComissoesRouteImport } from './routes/app/finance
 import { Route as AppEstoqueTransferenciasRouteImport } from './routes/app/estoque/transferencias'
 import { Route as AppConfiguracoesLojasRouteImport } from './routes/app/configuracoes.lojas'
 import { Route as AppRhFuncionarioIdRouteImport } from './routes/app/rh/funcionario.$id'
+import { Route as ApiPublicHooksCheckTrialExpiryRouteImport } from './routes/api/public/hooks/check-trial-expiry'
 
 const OnboardingRoute = OnboardingRouteImport.update({
   id: '/onboarding',
@@ -302,6 +303,12 @@ const AppRhFuncionarioIdRoute = AppRhFuncionarioIdRouteImport.update({
   path: '/rh/funcionario/$id',
   getParentRoute: () => AppRoute,
 } as any)
+const ApiPublicHooksCheckTrialExpiryRoute =
+  ApiPublicHooksCheckTrialExpiryRouteImport.update({
+    id: '/api/public/hooks/check-trial-expiry',
+    path: '/api/public/hooks/check-trial-expiry',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -351,6 +358,7 @@ export interface FileRoutesByFullPath {
   '/app/rh/': typeof AppRhIndexRoute
   '/app/vendas/': typeof AppVendasIndexRoute
   '/portal-contador/$tenantSlug/': typeof PortalContadorTenantSlugIndexRoute
+  '/api/public/hooks/check-trial-expiry': typeof ApiPublicHooksCheckTrialExpiryRoute
   '/app/rh/funcionario/$id': typeof AppRhFuncionarioIdRoute
 }
 export interface FileRoutesByTo {
@@ -398,6 +406,7 @@ export interface FileRoutesByTo {
   '/app/rh': typeof AppRhIndexRoute
   '/app/vendas': typeof AppVendasIndexRoute
   '/portal-contador/$tenantSlug': typeof PortalContadorTenantSlugIndexRoute
+  '/api/public/hooks/check-trial-expiry': typeof ApiPublicHooksCheckTrialExpiryRoute
   '/app/rh/funcionario/$id': typeof AppRhFuncionarioIdRoute
 }
 export interface FileRoutesById {
@@ -449,6 +458,7 @@ export interface FileRoutesById {
   '/app/rh/': typeof AppRhIndexRoute
   '/app/vendas/': typeof AppVendasIndexRoute
   '/portal-contador/$tenantSlug/': typeof PortalContadorTenantSlugIndexRoute
+  '/api/public/hooks/check-trial-expiry': typeof ApiPublicHooksCheckTrialExpiryRoute
   '/app/rh/funcionario/$id': typeof AppRhFuncionarioIdRoute
 }
 export interface FileRouteTypes {
@@ -501,6 +511,7 @@ export interface FileRouteTypes {
     | '/app/rh/'
     | '/app/vendas/'
     | '/portal-contador/$tenantSlug/'
+    | '/api/public/hooks/check-trial-expiry'
     | '/app/rh/funcionario/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -548,6 +559,7 @@ export interface FileRouteTypes {
     | '/app/rh'
     | '/app/vendas'
     | '/portal-contador/$tenantSlug'
+    | '/api/public/hooks/check-trial-expiry'
     | '/app/rh/funcionario/$id'
   id:
     | '__root__'
@@ -598,6 +610,7 @@ export interface FileRouteTypes {
     | '/app/rh/'
     | '/app/vendas/'
     | '/portal-contador/$tenantSlug/'
+    | '/api/public/hooks/check-trial-expiry'
     | '/app/rh/funcionario/$id'
   fileRoutesById: FileRoutesById
 }
@@ -609,6 +622,7 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   OnboardingRoute: typeof OnboardingRoute
   PortalContadorTenantSlugRoute: typeof PortalContadorTenantSlugRouteWithChildren
+  ApiPublicHooksCheckTrialExpiryRoute: typeof ApiPublicHooksCheckTrialExpiryRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -949,6 +963,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppRhFuncionarioIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/api/public/hooks/check-trial-expiry': {
+      id: '/api/public/hooks/check-trial-expiry'
+      path: '/api/public/hooks/check-trial-expiry'
+      fullPath: '/api/public/hooks/check-trial-expiry'
+      preLoaderRoute: typeof ApiPublicHooksCheckTrialExpiryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -1081,6 +1102,7 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   OnboardingRoute: OnboardingRoute,
   PortalContadorTenantSlugRoute: PortalContadorTenantSlugRouteWithChildren,
+  ApiPublicHooksCheckTrialExpiryRoute: ApiPublicHooksCheckTrialExpiryRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
