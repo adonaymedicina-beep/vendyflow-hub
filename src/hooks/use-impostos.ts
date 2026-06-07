@@ -1,0 +1,47 @@
+import { supabase } from "@/integrations/supabase/client";
+
+export type ImpostoConfig = {
+  id: string;
+  nome: string;
+  descricao: string | null;
+  frequencia: 'mensal' | 'trimestral' | 'anual';
+  vencimento_fixo: number | null;
+  alerta_dias: number[];
+};
+
+export type ImpostoVencimento = {
+  id: string;
+  imposto_id: string | null;
+  nome_imposto: string;
+  data_vencimento: string;
+  valor: number | null;
+  competencia: string | null;
+  status: 'pendente' | 'pago' | 'atrasado';
+  pago_em: string | null;
+  comprovante_url: string | null;
+};
+
+export const fetchImpostosConfig = async () => {
+  const { data, error } = await supabase
+    .from('impostos_config')
+    .select('*')
+    .order('nome');
+  
+  if (error) throw error;
+  return data as ImpostoConfig[];
+};
+
+export const fetchVencimentos = async (status?: string) => {
+  let query = supabase
+    .from('impostos_vencimentos')
+    .select('*')
+    .order('data_vencimento');
+  
+  if (status) {
+    query = query.eq('status', status);
+  }
+  
+  const { data, error } = await query;
+  if (error) throw error;
+  return data as ImpostoVencimento[];
+};
