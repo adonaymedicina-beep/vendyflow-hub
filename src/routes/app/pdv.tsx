@@ -620,30 +620,43 @@ function PDV() {
 
             <div className="p-5 bg-slate-50 border-t border-slate-100 space-y-3">
               {/* Cliente */}
-              <Button
-                variant="ghost"
-                onClick={() => setClienteDialogOpen(true)}
-                className={cn(
-                  "w-full justify-between h-12 rounded-xl font-bold hover:bg-white",
-                  clienteSelecionado ? "text-slate-900 bg-white" : "text-slate-500"
+              <div className="space-y-2">
+                <Button
+                  variant="ghost"
+                  onClick={() => setClienteDialogOpen(true)}
+                  className={cn(
+                    "w-full justify-between h-12 rounded-xl font-bold hover:bg-white",
+                    clienteSelecionado ? "text-slate-900 bg-white" : "text-slate-500"
+                  )}
+                >
+                  <div className="flex items-center gap-2 truncate">
+                    <User className="w-4 h-4" />
+                    {clienteSelecionado ? clienteSelecionado.nome : "Selecionar Cliente"}
+                  </div>
+                  {clienteSelecionado ? (
+                    <X
+                      className="w-4 h-4"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setClienteSelecionado(null);
+                      }}
+                    />
+                  ) : (
+                    <ChevronRight className="w-4 h-4" />
+                  )}
+                </Button>
+
+                {clienteSelecionado && (
+                  <div className="flex gap-2 px-1">
+                    <Badge variant="outline" className="flex-1 justify-center py-1 gap-1 border-blue-100 bg-blue-50/50 text-blue-700 font-bold">
+                      <Wallet className="w-3 h-3" /> {brl(clienteSelecionado.saldo_credito ?? 0)}
+                    </Badge>
+                    <Badge variant="outline" className="flex-1 justify-center py-1 gap-1 border-emerald-100 bg-emerald-50/50 text-emerald-700 font-bold">
+                      <CheckCircle2 className="w-3 h-3" /> {clienteSelecionado.pontos_fidelidade ?? 0} pts
+                    </Badge>
+                  </div>
                 )}
-              >
-                <div className="flex items-center gap-2 truncate">
-                  <User className="w-4 h-4" />
-                  {clienteSelecionado ? clienteSelecionado.nome : "Selecionar Cliente"}
-                </div>
-                {clienteSelecionado ? (
-                  <X
-                    className="w-4 h-4"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setClienteSelecionado(null);
-                    }}
-                  />
-                ) : (
-                  <ChevronRight className="w-4 h-4" />
-                )}
-              </Button>
+              </div>
 
               {/* Desconto */}
               <div className="grid grid-cols-[1fr_auto] gap-2 items-center">
