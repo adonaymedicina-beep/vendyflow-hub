@@ -8,6 +8,7 @@ import {
   Calendar, 
   AlertCircle,
   MoreVertical,
+  XCircle,
   Mail,
   Smartphone,
   Briefcase,
