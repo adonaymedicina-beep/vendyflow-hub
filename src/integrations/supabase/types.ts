@@ -153,6 +153,47 @@ export type Database = {
           },
         ]
       }
+      automacoes: {
+        Row: {
+          ativa: boolean | null
+          created_at: string
+          delay_dias: number | null
+          gatilho: string
+          id: string
+          mensagem: string
+          nome: string
+          tenant_id: string
+        }
+        Insert: {
+          ativa?: boolean | null
+          created_at?: string
+          delay_dias?: number | null
+          gatilho: string
+          id?: string
+          mensagem: string
+          nome: string
+          tenant_id: string
+        }
+        Update: {
+          ativa?: boolean | null
+          created_at?: string
+          delay_dias?: number | null
+          gatilho?: string
+          id?: string
+          mensagem?: string
+          nome?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "automacoes_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       caixa_movimentacoes: {
         Row: {
           created_at: string
@@ -395,6 +436,100 @@ export type Database = {
           },
         ]
       }
+      credito_cliente: {
+        Row: {
+          cliente_id: string
+          id: string
+          saldo: number | null
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          cliente_id: string
+          id?: string
+          saldo?: number | null
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          cliente_id?: string
+          id?: string
+          saldo?: number | null
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "credito_cliente_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "credito_cliente_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      credito_movimentos: {
+        Row: {
+          cliente_id: string
+          created_at: string
+          id: string
+          motivo: string | null
+          tenant_id: string
+          tipo: string
+          valor: number
+          venda_id: string | null
+        }
+        Insert: {
+          cliente_id: string
+          created_at?: string
+          id?: string
+          motivo?: string | null
+          tenant_id: string
+          tipo: string
+          valor: number
+          venda_id?: string | null
+        }
+        Update: {
+          cliente_id?: string
+          created_at?: string
+          id?: string
+          motivo?: string | null
+          tenant_id?: string
+          tipo?: string
+          valor?: number
+          venda_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "credito_movimentos_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "credito_movimentos_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "credito_movimentos_venda_id_fkey"
+            columns: ["venda_id"]
+            isOneToOne: false
+            referencedRelation: "vendas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       feature_flags: {
         Row: {
           created_at: string
@@ -421,6 +556,44 @@ export type Database = {
           plan?: string
         }
         Relationships: []
+      }
+      fidelidade_config: {
+        Row: {
+          ativa: boolean | null
+          created_at: string
+          id: string
+          tenant_id: string
+          tipo: string
+          validade_dias: number | null
+          valor_por_real: number | null
+        }
+        Insert: {
+          ativa?: boolean | null
+          created_at?: string
+          id?: string
+          tenant_id: string
+          tipo: string
+          validade_dias?: number | null
+          valor_por_real?: number | null
+        }
+        Update: {
+          ativa?: boolean | null
+          created_at?: string
+          id?: string
+          tenant_id?: string
+          tipo?: string
+          validade_dias?: number | null
+          valor_por_real?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fidelidade_config_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       fidelidade_movimentos: {
         Row: {
@@ -932,6 +1105,58 @@ export type Database = {
             columns: ["variante_id"]
             isOneToOne: false
             referencedRelation: "produto_variantes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      nps_respostas: {
+        Row: {
+          cliente_id: string | null
+          comentario: string | null
+          created_at: string
+          id: string
+          nota: number
+          tenant_id: string
+          venda_id: string | null
+        }
+        Insert: {
+          cliente_id?: string | null
+          comentario?: string | null
+          created_at?: string
+          id?: string
+          nota: number
+          tenant_id: string
+          venda_id?: string | null
+        }
+        Update: {
+          cliente_id?: string | null
+          comentario?: string | null
+          created_at?: string
+          id?: string
+          nota?: number
+          tenant_id?: string
+          venda_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "nps_respostas_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "nps_respostas_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "nps_respostas_venda_id_fkey"
+            columns: ["venda_id"]
+            isOneToOne: false
+            referencedRelation: "vendas"
             referencedColumns: ["id"]
           },
         ]
