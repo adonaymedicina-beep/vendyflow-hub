@@ -4164,6 +4164,27 @@ export type Database = {
         }
         Relationships: []
       }
+      system_settings: {
+        Row: {
+          created_at: string | null
+          key: string
+          updated_at: string | null
+          value: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          key: string
+          updated_at?: string | null
+          value?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          key?: string
+          updated_at?: string | null
+          value?: string | null
+        }
+        Relationships: []
+      }
       tenant_members: {
         Row: {
           ativo: boolean
@@ -4713,6 +4734,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      auto_cancel_tenants: { Args: never; Returns: undefined }
       calcular_rfv_cliente: {
         Args: { p_cliente_id: string }
         Returns: undefined
@@ -4734,6 +4756,7 @@ export type Database = {
         Args: { _feature: string; _tenant_id: string }
         Returns: boolean
       }
+      check_payment_due: { Args: never; Returns: undefined }
       check_rate_limit: {
         Args: {
           p_action: string
@@ -4742,6 +4765,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      check_trial_expiry: { Args: never; Returns: undefined }
       decrypt_sensitive_data: {
         Args: { encrypted_text: string }
         Returns: string
@@ -4786,7 +4810,10 @@ export type Database = {
       }
       my_role: { Args: never; Returns: string }
       my_tenant_id: { Args: never; Returns: string }
+      process_estoque_inteligente: { Args: never; Returns: undefined }
       process_tenant_lifecycle: { Args: never; Returns: undefined }
+      purge_canceled_data: { Args: never; Returns: undefined }
+      recalculate_crm_rfv: { Args: never; Returns: undefined }
       resgatar_beneficio: {
         Args: {
           _cliente_id: string
@@ -4796,6 +4823,7 @@ export type Database = {
         }
         Returns: Json
       }
+      safe_unschedule: { Args: { job_name: string }; Returns: undefined }
       seed_default_impostos: {
         Args: { new_tenant_id: string }
         Returns: undefined
