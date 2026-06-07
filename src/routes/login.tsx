@@ -91,11 +91,8 @@ function Login() {
           <div className="absolute inset-0 opacity-[0.03] pointer-events-none bg-[linear-gradient(rgba(255,255,255,1)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,1)_1px,transparent_1px)] bg-[size:40px_40px]" />
 
           <div className="flex items-center gap-2.5 mb-13 relative z-10">
-            <div className="w-9.5 h-9.5 bg-white/12 border border-white/18 rounded-lg flex items-center justify-center backdrop-blur-md">
-              <LayoutDashboard className="w-5 h-5 text-white" />
-            </div>
-            <div className="text-[18px] font-extrabold text-white tracking-[-0.3px]">
-              Vendy<span className="text-white/55">360</span>
+            <div className="bg-white/95 rounded-xl px-3 py-2 backdrop-blur-md">
+              <Logo height={28} />
             </div>
           </div>
 
@@ -135,12 +132,7 @@ function Login() {
         <div className="p-12 flex flex-col justify-center bg-white">
           {/* Mobile Logo */}
           <div className="flex md:hidden items-center gap-2 mb-8">
-            <div className="w-8.5 h-8.5 bg-[#1A56DB] rounded-lg flex items-center justify-center">
-              <LayoutDashboard className="w-4.5 h-4.5 text-white" />
-            </div>
-            <div className="text-[16px] font-extrabold text-[#0D1117]">
-              Vendy<span className="text-[#1A56DB]">360</span>
-            </div>
+            <Logo height={28} />
           </div>
 
           <div className="mb-7">
