@@ -16,16 +16,19 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { useQuery } from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/hooks/use-tenant";
 import { useMultiLojaStore } from "@/hooks/use-multi-loja";
-import { cn } from "@/lib/utils";
 import { Logo } from "@/components/Logo";
+
 
 export function LojaSelector() {
   const { tenantId, checkFeature } = useTenant();
   const { selectedLojaId, setSelectedLojaId } = useMultiLojaStore();
+  const navigate = useNavigate();
   const isMultiLoja = checkFeature("multi_loja");
+
 
   const { data: lojas } = useQuery({
     queryKey: ["lojas", tenantId],
@@ -105,10 +108,14 @@ export function LojaSelector() {
             </DropdownMenuItem>
           ))}
           <DropdownMenuSeparator />
-          <DropdownMenuItem className="text-blue-600 font-medium">
+          <DropdownMenuItem
+            className="text-blue-600 font-medium"
+            onClick={() => navigate({ to: "/app/configuracoes/lojas" })}
+          >
             <PlusCircle className="w-4 h-4 mr-2" />
             Nova Loja
           </DropdownMenuItem>
+
         </DropdownMenuContent>
       </DropdownMenu>
     </div>
