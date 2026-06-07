@@ -57,6 +57,7 @@ import { Route as AppFinanceiroComissoesRouteImport } from './routes/app/finance
 import { Route as AppEstoqueTransferenciasRouteImport } from './routes/app/estoque/transferencias'
 import { Route as AppConfiguracoesLojasRouteImport } from './routes/app/configuracoes.lojas'
 import { Route as AppRhFuncionarioIdRouteImport } from './routes/app/rh/funcionario.$id'
+import { Route as ApiPublicHooksRecalculateCrmRouteImport } from './routes/api/public/hooks/recalculate-crm'
 import { Route as ApiPublicHooksPurgeCanceledDataRouteImport } from './routes/api/public/hooks/purge-canceled-data'
 import { Route as ApiPublicHooksDataRetentionWarningRouteImport } from './routes/api/public/hooks/data-retention-warning'
 import { Route as ApiPublicHooksCheckTrialExpiryRouteImport } from './routes/api/public/hooks/check-trial-expiry'
@@ -307,6 +308,12 @@ const AppRhFuncionarioIdRoute = AppRhFuncionarioIdRouteImport.update({
   path: '/rh/funcionario/$id',
   getParentRoute: () => AppRoute,
 } as any)
+const ApiPublicHooksRecalculateCrmRoute =
+  ApiPublicHooksRecalculateCrmRouteImport.update({
+    id: '/api/public/hooks/recalculate-crm',
+    path: '/api/public/hooks/recalculate-crm',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHooksPurgeCanceledDataRoute =
   ApiPublicHooksPurgeCanceledDataRouteImport.update({
     id: '/api/public/hooks/purge-canceled-data',
@@ -391,6 +398,7 @@ export interface FileRoutesByFullPath {
   '/api/public/hooks/check-trial-expiry': typeof ApiPublicHooksCheckTrialExpiryRoute
   '/api/public/hooks/data-retention-warning': typeof ApiPublicHooksDataRetentionWarningRoute
   '/api/public/hooks/purge-canceled-data': typeof ApiPublicHooksPurgeCanceledDataRoute
+  '/api/public/hooks/recalculate-crm': typeof ApiPublicHooksRecalculateCrmRoute
   '/app/rh/funcionario/$id': typeof AppRhFuncionarioIdRoute
 }
 export interface FileRoutesByTo {
@@ -443,6 +451,7 @@ export interface FileRoutesByTo {
   '/api/public/hooks/check-trial-expiry': typeof ApiPublicHooksCheckTrialExpiryRoute
   '/api/public/hooks/data-retention-warning': typeof ApiPublicHooksDataRetentionWarningRoute
   '/api/public/hooks/purge-canceled-data': typeof ApiPublicHooksPurgeCanceledDataRoute
+  '/api/public/hooks/recalculate-crm': typeof ApiPublicHooksRecalculateCrmRoute
   '/app/rh/funcionario/$id': typeof AppRhFuncionarioIdRoute
 }
 export interface FileRoutesById {
@@ -499,6 +508,7 @@ export interface FileRoutesById {
   '/api/public/hooks/check-trial-expiry': typeof ApiPublicHooksCheckTrialExpiryRoute
   '/api/public/hooks/data-retention-warning': typeof ApiPublicHooksDataRetentionWarningRoute
   '/api/public/hooks/purge-canceled-data': typeof ApiPublicHooksPurgeCanceledDataRoute
+  '/api/public/hooks/recalculate-crm': typeof ApiPublicHooksRecalculateCrmRoute
   '/app/rh/funcionario/$id': typeof AppRhFuncionarioIdRoute
 }
 export interface FileRouteTypes {
@@ -556,6 +566,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/check-trial-expiry'
     | '/api/public/hooks/data-retention-warning'
     | '/api/public/hooks/purge-canceled-data'
+    | '/api/public/hooks/recalculate-crm'
     | '/app/rh/funcionario/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -608,6 +619,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/check-trial-expiry'
     | '/api/public/hooks/data-retention-warning'
     | '/api/public/hooks/purge-canceled-data'
+    | '/api/public/hooks/recalculate-crm'
     | '/app/rh/funcionario/$id'
   id:
     | '__root__'
@@ -663,6 +675,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/check-trial-expiry'
     | '/api/public/hooks/data-retention-warning'
     | '/api/public/hooks/purge-canceled-data'
+    | '/api/public/hooks/recalculate-crm'
     | '/app/rh/funcionario/$id'
   fileRoutesById: FileRoutesById
 }
@@ -679,6 +692,7 @@ export interface RootRouteChildren {
   ApiPublicHooksCheckTrialExpiryRoute: typeof ApiPublicHooksCheckTrialExpiryRoute
   ApiPublicHooksDataRetentionWarningRoute: typeof ApiPublicHooksDataRetentionWarningRoute
   ApiPublicHooksPurgeCanceledDataRoute: typeof ApiPublicHooksPurgeCanceledDataRoute
+  ApiPublicHooksRecalculateCrmRoute: typeof ApiPublicHooksRecalculateCrmRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1019,6 +1033,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppRhFuncionarioIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/api/public/hooks/recalculate-crm': {
+      id: '/api/public/hooks/recalculate-crm'
+      path: '/api/public/hooks/recalculate-crm'
+      fullPath: '/api/public/hooks/recalculate-crm'
+      preLoaderRoute: typeof ApiPublicHooksRecalculateCrmRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/purge-canceled-data': {
       id: '/api/public/hooks/purge-canceled-data'
       path: '/api/public/hooks/purge-canceled-data'
@@ -1192,6 +1213,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicHooksDataRetentionWarningRoute:
     ApiPublicHooksDataRetentionWarningRoute,
   ApiPublicHooksPurgeCanceledDataRoute: ApiPublicHooksPurgeCanceledDataRoute,
+  ApiPublicHooksRecalculateCrmRoute: ApiPublicHooksRecalculateCrmRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
