@@ -25,7 +25,7 @@ export const Route = createFileRoute('/api/public/hooks/check-trial-expiry')({
               tenant_id: t.id,
               telefone: t.whatsapp_phone,
               mensagem: `Olá! Seu período de teste do Vendy360 expirou. Assine agora e continue com todos os seus dados: ${appUrl}/cadastro`,
-              prioridade: 'alta',
+              prioridade: 1,
               status: 'pendente',
               agendado_para: nowIso,
             });
@@ -67,7 +67,7 @@ export const Route = createFileRoute('/api/public/hooks/check-trial-expiry')({
               tenant_id: t.id,
               telefone: t.whatsapp_phone,
               mensagem: followMessages[day] + appUrl,
-              prioridade: 'media',
+              prioridade: 5,
               status: 'pendente',
               agendado_para: nowIso,
             });
