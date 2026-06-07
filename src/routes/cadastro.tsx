@@ -77,6 +77,7 @@ const CSS = `
 `;
 
 function Cadastro() {
+  const navigate = useNavigate();
   useEffect(() => {
     localStorage.removeItem("onboarding_completed");
   }, []);
