@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Check, Shield, Zap, MessageSquare, BarChart3, Users, HelpCircle, ArrowRight } from "lucide-react";
+import { Check, Shield, Zap, MessageSquare, BarChart3, Users, HelpCircle, ArrowRight, Star } from "lucide-react";
 import { useState } from "react";
 
 export const Route = createFileRoute("/")({
