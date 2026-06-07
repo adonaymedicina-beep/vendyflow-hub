@@ -58,6 +58,7 @@ import { Route as AppEstoqueTransferenciasRouteImport } from './routes/app/estoq
 import { Route as AppConfiguracoesLojasRouteImport } from './routes/app/configuracoes.lojas'
 import { Route as AppRhFuncionarioIdRouteImport } from './routes/app/rh/funcionario.$id'
 import { Route as ApiPublicHooksPurgeCanceledDataRouteImport } from './routes/api/public/hooks/purge-canceled-data'
+import { Route as ApiPublicHooksDataRetentionWarningRouteImport } from './routes/api/public/hooks/data-retention-warning'
 import { Route as ApiPublicHooksCheckTrialExpiryRouteImport } from './routes/api/public/hooks/check-trial-expiry'
 import { Route as ApiPublicHooksCheckPaymentDueRouteImport } from './routes/api/public/hooks/check-payment-due'
 import { Route as ApiPublicHooksAutoCancelRouteImport } from './routes/api/public/hooks/auto-cancel'
@@ -312,6 +313,12 @@ const ApiPublicHooksPurgeCanceledDataRoute =
     path: '/api/public/hooks/purge-canceled-data',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicHooksDataRetentionWarningRoute =
+  ApiPublicHooksDataRetentionWarningRouteImport.update({
+    id: '/api/public/hooks/data-retention-warning',
+    path: '/api/public/hooks/data-retention-warning',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHooksCheckTrialExpiryRoute =
   ApiPublicHooksCheckTrialExpiryRouteImport.update({
     id: '/api/public/hooks/check-trial-expiry',
@@ -382,6 +389,7 @@ export interface FileRoutesByFullPath {
   '/api/public/hooks/auto-cancel': typeof ApiPublicHooksAutoCancelRoute
   '/api/public/hooks/check-payment-due': typeof ApiPublicHooksCheckPaymentDueRoute
   '/api/public/hooks/check-trial-expiry': typeof ApiPublicHooksCheckTrialExpiryRoute
+  '/api/public/hooks/data-retention-warning': typeof ApiPublicHooksDataRetentionWarningRoute
   '/api/public/hooks/purge-canceled-data': typeof ApiPublicHooksPurgeCanceledDataRoute
   '/app/rh/funcionario/$id': typeof AppRhFuncionarioIdRoute
 }
@@ -433,6 +441,7 @@ export interface FileRoutesByTo {
   '/api/public/hooks/auto-cancel': typeof ApiPublicHooksAutoCancelRoute
   '/api/public/hooks/check-payment-due': typeof ApiPublicHooksCheckPaymentDueRoute
   '/api/public/hooks/check-trial-expiry': typeof ApiPublicHooksCheckTrialExpiryRoute
+  '/api/public/hooks/data-retention-warning': typeof ApiPublicHooksDataRetentionWarningRoute
   '/api/public/hooks/purge-canceled-data': typeof ApiPublicHooksPurgeCanceledDataRoute
   '/app/rh/funcionario/$id': typeof AppRhFuncionarioIdRoute
 }
@@ -488,6 +497,7 @@ export interface FileRoutesById {
   '/api/public/hooks/auto-cancel': typeof ApiPublicHooksAutoCancelRoute
   '/api/public/hooks/check-payment-due': typeof ApiPublicHooksCheckPaymentDueRoute
   '/api/public/hooks/check-trial-expiry': typeof ApiPublicHooksCheckTrialExpiryRoute
+  '/api/public/hooks/data-retention-warning': typeof ApiPublicHooksDataRetentionWarningRoute
   '/api/public/hooks/purge-canceled-data': typeof ApiPublicHooksPurgeCanceledDataRoute
   '/app/rh/funcionario/$id': typeof AppRhFuncionarioIdRoute
 }
@@ -544,6 +554,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/auto-cancel'
     | '/api/public/hooks/check-payment-due'
     | '/api/public/hooks/check-trial-expiry'
+    | '/api/public/hooks/data-retention-warning'
     | '/api/public/hooks/purge-canceled-data'
     | '/app/rh/funcionario/$id'
   fileRoutesByTo: FileRoutesByTo
@@ -595,6 +606,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/auto-cancel'
     | '/api/public/hooks/check-payment-due'
     | '/api/public/hooks/check-trial-expiry'
+    | '/api/public/hooks/data-retention-warning'
     | '/api/public/hooks/purge-canceled-data'
     | '/app/rh/funcionario/$id'
   id:
@@ -649,6 +661,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/auto-cancel'
     | '/api/public/hooks/check-payment-due'
     | '/api/public/hooks/check-trial-expiry'
+    | '/api/public/hooks/data-retention-warning'
     | '/api/public/hooks/purge-canceled-data'
     | '/app/rh/funcionario/$id'
   fileRoutesById: FileRoutesById
@@ -664,6 +677,7 @@ export interface RootRouteChildren {
   ApiPublicHooksAutoCancelRoute: typeof ApiPublicHooksAutoCancelRoute
   ApiPublicHooksCheckPaymentDueRoute: typeof ApiPublicHooksCheckPaymentDueRoute
   ApiPublicHooksCheckTrialExpiryRoute: typeof ApiPublicHooksCheckTrialExpiryRoute
+  ApiPublicHooksDataRetentionWarningRoute: typeof ApiPublicHooksDataRetentionWarningRoute
   ApiPublicHooksPurgeCanceledDataRoute: typeof ApiPublicHooksPurgeCanceledDataRoute
 }
 
@@ -1012,6 +1026,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksPurgeCanceledDataRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/data-retention-warning': {
+      id: '/api/public/hooks/data-retention-warning'
+      path: '/api/public/hooks/data-retention-warning'
+      fullPath: '/api/public/hooks/data-retention-warning'
+      preLoaderRoute: typeof ApiPublicHooksDataRetentionWarningRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/check-trial-expiry': {
       id: '/api/public/hooks/check-trial-expiry'
       path: '/api/public/hooks/check-trial-expiry'
@@ -1168,6 +1189,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicHooksAutoCancelRoute: ApiPublicHooksAutoCancelRoute,
   ApiPublicHooksCheckPaymentDueRoute: ApiPublicHooksCheckPaymentDueRoute,
   ApiPublicHooksCheckTrialExpiryRoute: ApiPublicHooksCheckTrialExpiryRoute,
+  ApiPublicHooksDataRetentionWarningRoute:
+    ApiPublicHooksDataRetentionWarningRoute,
   ApiPublicHooksPurgeCanceledDataRoute: ApiPublicHooksPurgeCanceledDataRoute,
 }
 export const routeTree = rootRouteImport
