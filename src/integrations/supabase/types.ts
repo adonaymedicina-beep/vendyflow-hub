@@ -2030,6 +2030,110 @@ export type Database = {
           },
         ]
       }
+      malinha_itens: {
+        Row: {
+          created_at: string
+          id: string
+          malinha_id: string
+          preco_unitario_na_epoca: number
+          produto_id: string
+          quantidade: number
+          status: string
+          variante_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          malinha_id: string
+          preco_unitario_na_epoca: number
+          produto_id: string
+          quantidade?: number
+          status?: string
+          variante_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          malinha_id?: string
+          preco_unitario_na_epoca?: number
+          produto_id?: string
+          quantidade?: number
+          status?: string
+          variante_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "malinha_itens_malinha_id_fkey"
+            columns: ["malinha_id"]
+            isOneToOne: false
+            referencedRelation: "malinhas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      malinhas: {
+        Row: {
+          cliente_id: string
+          created_at: string
+          data_devolucao_prevista: string | null
+          data_devolucao_real: string | null
+          data_entrega: string | null
+          id: string
+          loja_id: string
+          observacoes: string | null
+          status: Database["public"]["Enums"]["malinha_status"]
+          tenant_id: string
+          updated_at: string
+          venda_id: string | null
+          vendedor_id: string | null
+        }
+        Insert: {
+          cliente_id: string
+          created_at?: string
+          data_devolucao_prevista?: string | null
+          data_devolucao_real?: string | null
+          data_entrega?: string | null
+          id?: string
+          loja_id: string
+          observacoes?: string | null
+          status?: Database["public"]["Enums"]["malinha_status"]
+          tenant_id: string
+          updated_at?: string
+          venda_id?: string | null
+          vendedor_id?: string | null
+        }
+        Update: {
+          cliente_id?: string
+          created_at?: string
+          data_devolucao_prevista?: string | null
+          data_devolucao_real?: string | null
+          data_entrega?: string | null
+          id?: string
+          loja_id?: string
+          observacoes?: string | null
+          status?: Database["public"]["Enums"]["malinha_status"]
+          tenant_id?: string
+          updated_at?: string
+          venda_id?: string | null
+          vendedor_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "malinhas_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "malinhas_venda_id_fkey"
+            columns: ["venda_id"]
+            isOneToOne: false
+            referencedRelation: "vendas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       metas_config: {
         Row: {
           ano: number
@@ -3489,7 +3593,13 @@ export type Database = {
       unaccent: { Args: { "": string }; Returns: string }
     }
     Enums: {
-      [_ in never]: never
+      malinha_status:
+        | "Preparando"
+        | "Enviada"
+        | "Com Cliente"
+        | "Aprovada"
+        | "Venda Gerada"
+        | "Devolvida"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -3616,6 +3726,15 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      malinha_status: [
+        "Preparando",
+        "Enviada",
+        "Com Cliente",
+        "Aprovada",
+        "Venda Gerada",
+        "Devolvida",
+      ],
+    },
   },
 } as const

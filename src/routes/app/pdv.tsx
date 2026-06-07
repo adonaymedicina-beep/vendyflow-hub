@@ -20,7 +20,8 @@ import {
   FileText,
   Wallet,
   Smartphone,
-  ChevronLeft
+  ChevronLeft,
+  ShoppingBag
 } from "lucide-react";
 import { useEffect, useMemo, useState, useRef } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -169,6 +170,8 @@ function PDV() {
   const [ultimaVendaId, setUltimaVendaId] = useState<string | null>(null);
   const [scannerOpen, setScannerOpen] = useState(false);
   const [quickAddClientOpen, setQuickAddClientOpen] = useState(false);
+  const [malinhaDialogOpen, setMalinhaDialogOpen] = useState(false);
+  const [loadingMalinha, setLoadingMalinha] = useState(false);
 
   const [taxas, setTaxas] = useState<TaxaMaquininha[]>([]);
   const [userRole, setUserRole] = useState<"admin" | "manager" | "seller">("seller");
@@ -448,6 +451,62 @@ function PDV() {
     limparVenda();
   };
 
+  const criarMalinha = async () => {
+    if (cart.length === 0) {
+      toast.error("Adicione produtos ao carrinho");
+      return;
+    }
+    if (!clienteSelecionado) {
+      toast.error("Selecione um cliente para a malinha");
+      setClienteDialogOpen(true);
+      return;
+    }
+    if (!tenantId || !lojaId || !userId) {
+      toast.error("Erro de contexto: Tenant, Loja ou Usuário não identificado");
+      return;
+    }
+
+    setLoadingMalinha(true);
+    try {
+      const { data: malinha, error: malinhaError } = await supabase
+        .from('malinhas')
+        .insert({
+          tenant_id: tenantId,
+          loja_id: lojaId,
+          cliente_id: clienteSelecionado.id,
+          vendedor_id: userId,
+          status: 'Preparando'
+        })
+        .select()
+        .single();
+
+      if (malinhaError) throw malinhaError;
+
+      const itens = cart.map(item => ({
+        malinha_id: malinha.id,
+        produto_id: item.produto_id,
+        variante_id: item.variante_id,
+        quantidade: item.quantidade,
+        preco_unitario_na_epoca: item.preco_unitario,
+        status: 'pendente'
+      }));
+
+      const { error: itensError } = await supabase
+        .from('malinha_itens')
+        .insert(itens);
+
+      if (itensError) throw itensError;
+
+      toast.success("Malinha criada com sucesso!");
+      limparVenda();
+      setMalinhaDialogOpen(true);
+    } catch (e: any) {
+      toast.error(e.message || "Erro ao criar malinha");
+    } finally {
+      setLoadingMalinha(false);
+    }
+  };
+
   // ---------- Render ----------
   return (
     <div className="h-[calc(100vh-120px)] flex gap-6 animate-in fade-in duration-500">
@@ -709,20 +768,57 @@ function PDV() {
           </CardContent>
         </Card>
 
-        <Button
-          disabled={loading || cart.length === 0}
-          onClick={abrirPagamento}
-          className="h-16 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl font-black text-base shadow-lg shadow-blue-100 flex items-center justify-center gap-2"
-        >
-          {loading ? (
-            <Loader2 className="w-6 h-6 animate-spin" />
-          ) : (
-            <>
-              <Wallet className="w-5 h-5" /> Finalizar Venda <ChevronRight className="w-6 h-6" />
-            </>
-          )}
-        </Button>
+        <div className="grid grid-cols-2 gap-4">
+          <Button
+            variant="outline"
+            disabled={loading || loadingMalinha || cart.length === 0}
+            onClick={criarMalinha}
+            className="h-16 border-blue-200 text-blue-700 bg-white hover:bg-blue-50 rounded-2xl font-black text-base flex items-center justify-center gap-2"
+          >
+            {loadingMalinha ? (
+              <Loader2 className="w-5 h-5 animate-spin" />
+            ) : (
+              <>
+                <ShoppingBag className="w-5 h-5" /> Malinha
+              </>
+            )}
+          </Button>
+
+          <Button
+            disabled={loading || loadingMalinha || cart.length === 0}
+            onClick={abrirPagamento}
+            className="h-16 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl font-black text-base shadow-lg shadow-blue-100 flex items-center justify-center gap-2"
+          >
+            {loading ? (
+              <Loader2 className="w-6 h-6 animate-spin" />
+            ) : (
+              <>
+                <Wallet className="w-5 h-5" /> Vender <ChevronRight className="w-6 h-6" />
+              </>
+            )}
+          </Button>
+        </div>
       </div>
+
+      {/* Dialog: Sucesso Malinha */}
+      <Dialog open={malinhaDialogOpen} onOpenChange={setMalinhaDialogOpen}>
+        <DialogContent className="max-w-md">
+          <div className="text-center py-6 space-y-4">
+            <div className="w-20 h-20 bg-blue-100 rounded-full mx-auto flex items-center justify-center">
+              <ShoppingBag className="w-12 h-12 text-blue-600" />
+            </div>
+            <div>
+              <h2 className="text-2xl font-black text-slate-900">Malinha Preparada!</h2>
+              <p className="text-slate-500 font-semibold">Os itens foram reservados para a cliente.</p>
+            </div>
+            <div className="grid grid-cols-1 gap-2 mt-4">
+              <Button onClick={() => setMalinhaDialogOpen(false)} className="h-14 rounded-xl font-black bg-blue-600 text-white hover:bg-blue-700">
+                Entendido
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       {/* Dialog: Variantes (Grid) */}
       <Dialog open={!!varianteDialog} onOpenChange={(o) => !o && setVarianteDialog(null)}>
