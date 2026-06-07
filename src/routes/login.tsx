@@ -93,7 +93,7 @@ function Login() {
 
           <div className="flex items-center gap-2.5 mb-13 relative z-10">
             <div className="rounded-xl px-0 py-2">
-              <Logo height={56} variant="white" />
+              <Logo height={84} variant="white" />
             </div>
           </div>
 
