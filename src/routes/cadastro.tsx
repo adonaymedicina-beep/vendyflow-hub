@@ -242,8 +242,10 @@ function Cadastro() {
       }).catch((err) => console.error("welcome-email:", err));
 
       setLoading(false);
-      setCurrentStep(4);
       toast.success("Cadastro realizado!");
+      // Redireciona para checkout para finalizar a assinatura
+      navigate({ to: "/checkout", search: { plano: selectedPlan } });
+      return;
     } catch (error) {
       console.error(error);
       toast.error(traduzirErro(error));
