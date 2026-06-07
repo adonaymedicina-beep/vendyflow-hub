@@ -14,6 +14,54 @@ export type Database = {
   }
   public: {
     Tables: {
+      alertas_cliente: {
+        Row: {
+          cliente_id: string
+          created_at: string
+          id: string
+          mensagem: string | null
+          resolvido: boolean | null
+          resolvido_em: string | null
+          tenant_id: string
+          titulo: string
+        }
+        Insert: {
+          cliente_id: string
+          created_at?: string
+          id?: string
+          mensagem?: string | null
+          resolvido?: boolean | null
+          resolvido_em?: string | null
+          tenant_id: string
+          titulo: string
+        }
+        Update: {
+          cliente_id?: string
+          created_at?: string
+          id?: string
+          mensagem?: string | null
+          resolvido?: boolean | null
+          resolvido_em?: string | null
+          tenant_id?: string
+          titulo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "alertas_cliente_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "alertas_cliente_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       app_errors: {
         Row: {
           context: string | null
@@ -373,6 +421,103 @@ export type Database = {
           plan?: string
         }
         Relationships: []
+      }
+      fidelidade_movimentos: {
+        Row: {
+          cliente_id: string
+          created_at: string
+          descricao: string | null
+          id: string
+          pontos: number
+          tenant_id: string
+          venda_id: string | null
+        }
+        Insert: {
+          cliente_id: string
+          created_at?: string
+          descricao?: string | null
+          id?: string
+          pontos: number
+          tenant_id: string
+          venda_id?: string | null
+        }
+        Update: {
+          cliente_id?: string
+          created_at?: string
+          descricao?: string | null
+          id?: string
+          pontos?: number
+          tenant_id?: string
+          venda_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fidelidade_movimentos_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fidelidade_movimentos_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fidelidade_movimentos_venda_id_fkey"
+            columns: ["venda_id"]
+            isOneToOne: false
+            referencedRelation: "vendas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      interacoes_cliente: {
+        Row: {
+          cliente_id: string
+          created_at: string
+          detalhes: string | null
+          id: string
+          tenant_id: string
+          tipo: string
+          vendedor_id: string
+        }
+        Insert: {
+          cliente_id: string
+          created_at?: string
+          detalhes?: string | null
+          id?: string
+          tenant_id: string
+          tipo: string
+          vendedor_id: string
+        }
+        Update: {
+          cliente_id?: string
+          created_at?: string
+          detalhes?: string | null
+          id?: string
+          tenant_id?: string
+          tipo?: string
+          vendedor_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "interacoes_cliente_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "interacoes_cliente_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       itens_venda: {
         Row: {
