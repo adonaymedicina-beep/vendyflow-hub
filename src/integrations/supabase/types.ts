@@ -62,6 +62,59 @@ export type Database = {
           },
         ]
       }
+      alertas_fiscais: {
+        Row: {
+          alertar_dias_antes: number | null
+          created_at: string
+          descricao: string
+          dia_vencimento: number | null
+          id: string
+          recorrente: boolean | null
+          status: string
+          tenant_id: string
+          tipo: string
+          ultimo_alerta: string | null
+          valor_estimado: number | null
+          vencimento: string
+        }
+        Insert: {
+          alertar_dias_antes?: number | null
+          created_at?: string
+          descricao: string
+          dia_vencimento?: number | null
+          id?: string
+          recorrente?: boolean | null
+          status?: string
+          tenant_id: string
+          tipo: string
+          ultimo_alerta?: string | null
+          valor_estimado?: number | null
+          vencimento: string
+        }
+        Update: {
+          alertar_dias_antes?: number | null
+          created_at?: string
+          descricao?: string
+          dia_vencimento?: number | null
+          id?: string
+          recorrente?: boolean | null
+          status?: string
+          tenant_id?: string
+          tipo?: string
+          ultimo_alerta?: string | null
+          valor_estimado?: number | null
+          vencimento?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "alertas_fiscais_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       app_errors: {
         Row: {
           context: string | null
@@ -228,6 +281,100 @@ export type Database = {
             columns: ["tenant_id"]
             isOneToOne: false
             referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      boletos_crediario: {
+        Row: {
+          alerta_1dia_enviado: boolean | null
+          alerta_3dias_enviado: boolean | null
+          asaas_charge_id: string | null
+          asaas_customer_id: string | null
+          cliente_id: string
+          created_at: string
+          enviado_wpp_em: string | null
+          id: string
+          linha_digitavel: string | null
+          numero_parcela: number
+          pago_em: string | null
+          qrcode_pix: string | null
+          status: string
+          tenant_id: string
+          total_parcelas: number
+          updated_at: string
+          url_boleto: string | null
+          url_pix: string | null
+          valor: number
+          vencimento: string
+          venda_id: string | null
+        }
+        Insert: {
+          alerta_1dia_enviado?: boolean | null
+          alerta_3dias_enviado?: boolean | null
+          asaas_charge_id?: string | null
+          asaas_customer_id?: string | null
+          cliente_id: string
+          created_at?: string
+          enviado_wpp_em?: string | null
+          id?: string
+          linha_digitavel?: string | null
+          numero_parcela?: number
+          pago_em?: string | null
+          qrcode_pix?: string | null
+          status?: string
+          tenant_id: string
+          total_parcelas?: number
+          updated_at?: string
+          url_boleto?: string | null
+          url_pix?: string | null
+          valor: number
+          vencimento: string
+          venda_id?: string | null
+        }
+        Update: {
+          alerta_1dia_enviado?: boolean | null
+          alerta_3dias_enviado?: boolean | null
+          asaas_charge_id?: string | null
+          asaas_customer_id?: string | null
+          cliente_id?: string
+          created_at?: string
+          enviado_wpp_em?: string | null
+          id?: string
+          linha_digitavel?: string | null
+          numero_parcela?: number
+          pago_em?: string | null
+          qrcode_pix?: string | null
+          status?: string
+          tenant_id?: string
+          total_parcelas?: number
+          updated_at?: string
+          url_boleto?: string | null
+          url_pix?: string | null
+          valor?: number
+          vencimento?: string
+          venda_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "boletos_crediario_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "boletos_crediario_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "boletos_crediario_venda_id_fkey"
+            columns: ["venda_id"]
+            isOneToOne: false
+            referencedRelation: "vendas"
             referencedColumns: ["id"]
           },
         ]
@@ -825,6 +972,377 @@ export type Database = {
           },
         ]
       }
+      folhas_pagamento: {
+        Row: {
+          adicional_noturno: number | null
+          ano: number
+          aprovado_por: string | null
+          comissoes: number | null
+          created_at: string
+          funcionario_id: string
+          horas_extras: number | null
+          horas_trabalhadas: number | null
+          id: string
+          inss: number | null
+          irrf: number | null
+          mes: number
+          observacoes: string | null
+          outras_deducoes: number | null
+          outros_proventos: number | null
+          pago_em: string | null
+          salario_base: number
+          salario_liquido: number
+          status: string
+          tenant_id: string
+          total_deducoes: number
+          total_proventos: number
+          vale_refeicao: number | null
+          vale_transporte: number | null
+          valor_horas_extras: number | null
+        }
+        Insert: {
+          adicional_noturno?: number | null
+          ano: number
+          aprovado_por?: string | null
+          comissoes?: number | null
+          created_at?: string
+          funcionario_id: string
+          horas_extras?: number | null
+          horas_trabalhadas?: number | null
+          id?: string
+          inss?: number | null
+          irrf?: number | null
+          mes: number
+          observacoes?: string | null
+          outras_deducoes?: number | null
+          outros_proventos?: number | null
+          pago_em?: string | null
+          salario_base: number
+          salario_liquido: number
+          status?: string
+          tenant_id: string
+          total_deducoes: number
+          total_proventos: number
+          vale_refeicao?: number | null
+          vale_transporte?: number | null
+          valor_horas_extras?: number | null
+        }
+        Update: {
+          adicional_noturno?: number | null
+          ano?: number
+          aprovado_por?: string | null
+          comissoes?: number | null
+          created_at?: string
+          funcionario_id?: string
+          horas_extras?: number | null
+          horas_trabalhadas?: number | null
+          id?: string
+          inss?: number | null
+          irrf?: number | null
+          mes?: number
+          observacoes?: string | null
+          outras_deducoes?: number | null
+          outros_proventos?: number | null
+          pago_em?: string | null
+          salario_base?: number
+          salario_liquido?: number
+          status?: string
+          tenant_id?: string
+          total_deducoes?: number
+          total_proventos?: number
+          vale_refeicao?: number | null
+          vale_transporte?: number | null
+          valor_horas_extras?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "folhas_pagamento_funcionario_id_fkey"
+            columns: ["funcionario_id"]
+            isOneToOne: false
+            referencedRelation: "funcionarios"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "folhas_pagamento_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      funcionario_advertencias: {
+        Row: {
+          ciencia_funcionario: boolean | null
+          created_at: string
+          data_advertencia: string
+          data_ocorrencia: string
+          descricao: string | null
+          documento_url: string | null
+          funcionario_id: string
+          id: string
+          motivo: string
+          registrado_por: string | null
+          suspensao_dias: number | null
+          tenant_id: string
+          tipo: string
+        }
+        Insert: {
+          ciencia_funcionario?: boolean | null
+          created_at?: string
+          data_advertencia?: string
+          data_ocorrencia: string
+          descricao?: string | null
+          documento_url?: string | null
+          funcionario_id: string
+          id?: string
+          motivo: string
+          registrado_por?: string | null
+          suspensao_dias?: number | null
+          tenant_id: string
+          tipo: string
+        }
+        Update: {
+          ciencia_funcionario?: boolean | null
+          created_at?: string
+          data_advertencia?: string
+          data_ocorrencia?: string
+          descricao?: string | null
+          documento_url?: string | null
+          funcionario_id?: string
+          id?: string
+          motivo?: string
+          registrado_por?: string | null
+          suspensao_dias?: number | null
+          tenant_id?: string
+          tipo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "funcionario_advertencias_funcionario_id_fkey"
+            columns: ["funcionario_id"]
+            isOneToOne: false
+            referencedRelation: "funcionarios"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "funcionario_advertencias_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      funcionario_documentos: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          descricao: string | null
+          funcionario_id: string
+          id: string
+          nome_arquivo: string
+          tamanho_bytes: number | null
+          tenant_id: string
+          tipo: string
+          url: string
+          vencimento: string | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          descricao?: string | null
+          funcionario_id: string
+          id?: string
+          nome_arquivo: string
+          tamanho_bytes?: number | null
+          tenant_id: string
+          tipo: string
+          url: string
+          vencimento?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          descricao?: string | null
+          funcionario_id?: string
+          id?: string
+          nome_arquivo?: string
+          tamanho_bytes?: number | null
+          tenant_id?: string
+          tipo?: string
+          url?: string
+          vencimento?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "funcionario_documentos_funcionario_id_fkey"
+            columns: ["funcionario_id"]
+            isOneToOne: false
+            referencedRelation: "funcionarios"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "funcionario_documentos_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      funcionario_ferias: {
+        Row: {
+          aprovado_por: string | null
+          created_at: string
+          data_fim_gozo: string | null
+          data_inicio_gozo: string | null
+          dias_direito: number
+          dias_usufruidos: number | null
+          dias_vendidos: number | null
+          funcionario_id: string
+          id: string
+          observacoes: string | null
+          periodo_aquisitivo_fim: string
+          periodo_aquisitivo_inicio: string
+          status: string
+          tenant_id: string
+        }
+        Insert: {
+          aprovado_por?: string | null
+          created_at?: string
+          data_fim_gozo?: string | null
+          data_inicio_gozo?: string | null
+          dias_direito?: number
+          dias_usufruidos?: number | null
+          dias_vendidos?: number | null
+          funcionario_id: string
+          id?: string
+          observacoes?: string | null
+          periodo_aquisitivo_fim: string
+          periodo_aquisitivo_inicio: string
+          status?: string
+          tenant_id: string
+        }
+        Update: {
+          aprovado_por?: string | null
+          created_at?: string
+          data_fim_gozo?: string | null
+          data_inicio_gozo?: string | null
+          dias_direito?: number
+          dias_usufruidos?: number | null
+          dias_vendidos?: number | null
+          funcionario_id?: string
+          id?: string
+          observacoes?: string | null
+          periodo_aquisitivo_fim?: string
+          periodo_aquisitivo_inicio?: string
+          status?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "funcionario_ferias_funcionario_id_fkey"
+            columns: ["funcionario_id"]
+            isOneToOne: false
+            referencedRelation: "funcionarios"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "funcionario_ferias_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      funcionarios: {
+        Row: {
+          carga_horaria_semanal: number | null
+          cargo: string
+          comissao_percentual: number | null
+          cpf: string | null
+          created_at: string
+          dados_bancarios: Json | null
+          data_admissao: string
+          data_demissao: string | null
+          data_nascimento: string | null
+          departamento: string | null
+          email: string | null
+          endereco: Json | null
+          foto_url: string | null
+          id: string
+          nome: string
+          observacoes: string | null
+          rg: string | null
+          salario_base: number
+          status: string
+          telefone: string | null
+          tenant_id: string
+          tipo_contrato: string
+          updated_at: string
+        }
+        Insert: {
+          carga_horaria_semanal?: number | null
+          cargo: string
+          comissao_percentual?: number | null
+          cpf?: string | null
+          created_at?: string
+          dados_bancarios?: Json | null
+          data_admissao: string
+          data_demissao?: string | null
+          data_nascimento?: string | null
+          departamento?: string | null
+          email?: string | null
+          endereco?: Json | null
+          foto_url?: string | null
+          id?: string
+          nome: string
+          observacoes?: string | null
+          rg?: string | null
+          salario_base?: number
+          status?: string
+          telefone?: string | null
+          tenant_id: string
+          tipo_contrato?: string
+          updated_at?: string
+        }
+        Update: {
+          carga_horaria_semanal?: number | null
+          cargo?: string
+          comissao_percentual?: number | null
+          cpf?: string | null
+          created_at?: string
+          dados_bancarios?: Json | null
+          data_admissao?: string
+          data_demissao?: string | null
+          data_nascimento?: string | null
+          departamento?: string | null
+          email?: string | null
+          endereco?: Json | null
+          foto_url?: string | null
+          id?: string
+          nome?: string
+          observacoes?: string | null
+          rg?: string | null
+          salario_base?: number
+          status?: string
+          telefone?: string | null
+          tenant_id?: string
+          tipo_contrato?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "funcionarios_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       funil_etapas: {
         Row: {
           created_at: string
@@ -960,6 +1478,54 @@ export type Database = {
           },
           {
             foreignKeyName: "interacoes_cliente_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      itens_folha_pagamento: {
+        Row: {
+          created_at: string
+          descricao: string
+          folha_id: string
+          id: string
+          referencia: string | null
+          tenant_id: string
+          tipo: string
+          valor: number
+        }
+        Insert: {
+          created_at?: string
+          descricao: string
+          folha_id: string
+          id?: string
+          referencia?: string | null
+          tenant_id: string
+          tipo: string
+          valor: number
+        }
+        Update: {
+          created_at?: string
+          descricao?: string
+          folha_id?: string
+          id?: string
+          referencia?: string | null
+          tenant_id?: string
+          tipo?: string
+          valor?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "itens_folha_pagamento_folha_id_fkey"
+            columns: ["folha_id"]
+            isOneToOne: false
+            referencedRelation: "folhas_pagamento"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "itens_folha_pagamento_tenant_id_fkey"
             columns: ["tenant_id"]
             isOneToOne: false
             referencedRelation: "tenants"
@@ -1787,6 +2353,50 @@ export type Database = {
         }
         Relationships: []
       }
+      portal_contador_acessos: {
+        Row: {
+          ativo: boolean
+          cpf_contador: string | null
+          created_at: string
+          email_contador: string
+          id: string
+          nome_contador: string
+          tenant_id: string
+          ultimo_acesso: string | null
+          user_id: string
+        }
+        Insert: {
+          ativo?: boolean
+          cpf_contador?: string | null
+          created_at?: string
+          email_contador: string
+          id?: string
+          nome_contador: string
+          tenant_id: string
+          ultimo_acesso?: string | null
+          user_id: string
+        }
+        Update: {
+          ativo?: boolean
+          cpf_contador?: string | null
+          created_at?: string
+          email_contador?: string
+          id?: string
+          nome_contador?: string
+          tenant_id?: string
+          ultimo_acesso?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "portal_contador_acessos_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       produto_variantes: {
         Row: {
           cor: string | null
@@ -1973,6 +2583,88 @@ export type Database = {
           {
             foreignKeyName: "referrals_referrer_tenant_id_fkey"
             columns: ["referrer_tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      registros_ponto: {
+        Row: {
+          ajustado_por: string | null
+          created_at: string
+          data: string
+          entrada1: string | null
+          entrada2: string | null
+          entrada3: string | null
+          funcionario_id: string
+          horas_extras: number | null
+          id: string
+          justificativa: string | null
+          loja_id: string | null
+          saida1: string | null
+          saida2: string | null
+          saida3: string | null
+          tenant_id: string
+          tipo: string
+          total_horas: number | null
+        }
+        Insert: {
+          ajustado_por?: string | null
+          created_at?: string
+          data: string
+          entrada1?: string | null
+          entrada2?: string | null
+          entrada3?: string | null
+          funcionario_id: string
+          horas_extras?: number | null
+          id?: string
+          justificativa?: string | null
+          loja_id?: string | null
+          saida1?: string | null
+          saida2?: string | null
+          saida3?: string | null
+          tenant_id: string
+          tipo?: string
+          total_horas?: number | null
+        }
+        Update: {
+          ajustado_por?: string | null
+          created_at?: string
+          data?: string
+          entrada1?: string | null
+          entrada2?: string | null
+          entrada3?: string | null
+          funcionario_id?: string
+          horas_extras?: number | null
+          id?: string
+          justificativa?: string | null
+          loja_id?: string | null
+          saida1?: string | null
+          saida2?: string | null
+          saida3?: string | null
+          tenant_id?: string
+          tipo?: string
+          total_horas?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "registros_ponto_funcionario_id_fkey"
+            columns: ["funcionario_id"]
+            isOneToOne: false
+            referencedRelation: "funcionarios"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "registros_ponto_loja_id_fkey"
+            columns: ["loja_id"]
+            isOneToOne: false
+            referencedRelation: "lojas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "registros_ponto_tenant_id_fkey"
+            columns: ["tenant_id"]
             isOneToOne: false
             referencedRelation: "tenants"
             referencedColumns: ["id"]
