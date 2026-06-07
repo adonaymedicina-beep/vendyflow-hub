@@ -162,6 +162,33 @@ function Onboarding() {
           </div>
         </aside>
       </div>
+
+      {/* Modals para cada passo */}
+      {STEPS.map(step => (
+        <Dialog key={step.id} open={activeStep === step.id} onOpenChange={(open) => !open && setActiveStep(null)}>
+          <DialogContent className="max-w-xl rounded-[28px] p-0 overflow-hidden">
+            <div className="p-8">
+              <div className="flex items-center gap-3 mb-6">
+                <Badge className="bg-[#FFF0F7] text-[#FF2D8D] font-black uppercase tracking-widest">{`PASSO ${step.id} DE 6`}</Badge>
+                <h2 className="font-black text-xl">{step.title}</h2>
+              </div>
+              <p className="text-slate-500 font-bold mb-8">{step.desc}</p>
+              
+              <div className="min-h-[200px] bg-slate-50 rounded-2xl p-6 flex items-center justify-center text-slate-400 font-bold">
+                Conteúdo do passo {step.id}...
+              </div>
+            </div>
+            <div className="p-6 border-t border-slate-100 flex justify-between">
+              <Button variant="outline" onClick={() => setActiveStep(Math.max(1, step.id - 1))} disabled={step.id === 1}>← Anterior</Button>
+              <Button className="bg-[#FF2D8D]" onClick={() => {
+                setCompletedSteps(prev => [...new Set([...prev, step.title])]);
+                setActiveStep(null);
+                toast.success("Passo concluído!");
+              }}>Marcar como concluído ✓</Button>
+            </div>
+          </DialogContent>
+        </Dialog>
+      ))}
     </div>
   );
 }
