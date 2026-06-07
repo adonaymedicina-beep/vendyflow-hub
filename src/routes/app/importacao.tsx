@@ -356,7 +356,7 @@ function Importacao() {
                       <tbody>
                         {previewRows.map((row, i) => (
                           <tr key={i} className="hover:bg-slate-50/30 transition-colors">
-                            {FIELD_OPTIONS[importType!].map(f => (
+                            {(FIELD_OPTIONS[importType as keyof typeof FIELD_OPTIONS] || []).map(f => (
                               <td key={f.label} className="p-4 text-sm font-bold text-slate-600 border-b border-slate-50">
                                 {mapping[f.label] ? row[mapping[f.label]]?.toString() || '-' : '-'}
                               </td>
