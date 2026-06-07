@@ -213,7 +213,7 @@ function LuBot() {
                 </Button>
               </CardHeader>
               <CardContent className="flex-1 p-6 overflow-hidden">
-                <ScrollArea className="h-full pr-4" viewportRef={scrollerRef as any}>
+                <ScrollArea className="h-full pr-4" ref={scrollerRef as any}>
                   <div className="space-y-4">
                     {mensagens.length === 0 ? (
                       <div className="text-center text-slate-300 font-bold uppercase text-xs py-12">Sem mensagens ainda</div>
