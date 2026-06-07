@@ -30,7 +30,7 @@ function Onboarding() {
       }, 800);
     } else {
       toast.success("Onboarding concluído!");
-      navigate({ to: "/" });
+      navigate({ to: "/app" });
     }
   };
 
@@ -106,12 +106,9 @@ function Onboarding() {
       </div>
 
       {/* Skip */}
-      <button 
-        onClick={() => navigate({ to: "/" })}
-        className="mt-8 text-sm font-bold text-[#667085] hover:text-[#FF2D8D] transition-colors"
-      >
-        Pular configuração e ir para o Dashboard
-      </button>
+      <div className="mt-8 text-sm font-bold text-[#667085]">
+        Configuração obrigatória para primeiro acesso
+      </div>
     </div>
   );
 }
