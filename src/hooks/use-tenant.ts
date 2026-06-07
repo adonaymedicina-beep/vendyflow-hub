@@ -27,7 +27,12 @@ export function useTenant() {
       // If no tenant, create a default one (for demo/onboarding purposes)
       const { data: newTenant, error: createError } = await supabase
         .from("tenants")
-        .insert({ name: "Minha Loja" })
+        .insert({ 
+          store_name: "Minha Loja",
+          slug: `minha-loja-${Math.random().toString(36).substring(2, 7)}`,
+          plan: 'trial',
+          status: 'trial'
+        })
         .select()
         .single();
 
