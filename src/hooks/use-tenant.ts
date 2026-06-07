@@ -54,7 +54,9 @@ export function useTenant() {
         .insert({
           tenant_id: newTenant.id,
           nome: "Loja Principal",
-          ativa: true
+          slug: "loja-principal",
+          ativa: true,
+          is_principal: true
         });
 
       if (storeError) throw storeError;
