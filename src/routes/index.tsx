@@ -808,7 +808,7 @@ function Landing() {
               <li>Reembolso 100% garantido</li>
               <li>Sem perguntas, sem burocracia</li>
             </ul>
-            <a href="#cta-final" className="btn-pink">Quero testar sem risco →</a>
+            <a href="/cadastro" target="_blank" className="btn-pink">Quero testar sem risco →</a>
           </div>
         </div>
       </section>
