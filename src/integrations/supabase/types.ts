@@ -647,6 +647,63 @@ export type Database = {
           },
         ]
       }
+      fila_mensagens: {
+        Row: {
+          agendado_para: string
+          cliente_id: string | null
+          created_at: string
+          enviado_em: string | null
+          id: string
+          mensagem: string
+          prioridade: number | null
+          status: string
+          telefone: string
+          tenant_id: string
+          tentativas: number | null
+        }
+        Insert: {
+          agendado_para?: string
+          cliente_id?: string | null
+          created_at?: string
+          enviado_em?: string | null
+          id?: string
+          mensagem: string
+          prioridade?: number | null
+          status?: string
+          telefone: string
+          tenant_id: string
+          tentativas?: number | null
+        }
+        Update: {
+          agendado_para?: string
+          cliente_id?: string | null
+          created_at?: string
+          enviado_em?: string | null
+          id?: string
+          mensagem?: string
+          prioridade?: number | null
+          status?: string
+          telefone?: string
+          tenant_id?: string
+          tentativas?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fila_mensagens_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fila_mensagens_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       interacoes_cliente: {
         Row: {
           cliente_id: string
@@ -1898,6 +1955,50 @@ export type Database = {
         }
         Relationships: []
       }
+      zapi_logs: {
+        Row: {
+          created_at: string
+          erro_msg: string | null
+          external_id: string | null
+          id: string
+          mensagem: string | null
+          status: string | null
+          telefone: string
+          tenant_id: string
+          tipo: string
+        }
+        Insert: {
+          created_at?: string
+          erro_msg?: string | null
+          external_id?: string | null
+          id?: string
+          mensagem?: string | null
+          status?: string | null
+          telefone: string
+          tenant_id: string
+          tipo: string
+        }
+        Update: {
+          created_at?: string
+          erro_msg?: string | null
+          external_id?: string | null
+          id?: string
+          mensagem?: string | null
+          status?: string | null
+          telefone?: string
+          tenant_id?: string
+          tipo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "zapi_logs_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -1907,7 +2008,12 @@ export type Database = {
         Args: { _feature: string; _tenant_id: string }
         Returns: boolean
       }
+      disparar_campanha: {
+        Args: { _mensagem: string; _segmento: string; _tenant_id: string }
+        Returns: Json
+      }
       finalizar_venda: { Args: { _payload: Json }; Returns: Json }
+      fn_processar_aniversariantes_dia: { Args: never; Returns: undefined }
       get_active_tenant_count: { Args: never; Returns: number }
       get_dre_consolidado: {
         Args: { _fim: string; _inicio: string; _tenant_id: string }
