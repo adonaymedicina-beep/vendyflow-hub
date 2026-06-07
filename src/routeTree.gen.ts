@@ -38,6 +38,7 @@ import { Route as AppCampanhasRouteImport } from './routes/app/campanhas'
 import { Route as AppCaixaRouteImport } from './routes/app/caixa'
 import { Route as AppBackupsRouteImport } from './routes/app/backups'
 import { Route as AppAtendimentosRouteImport } from './routes/app/atendimentos'
+import { Route as AppAlertasRouteImport } from './routes/app/alertas'
 import { Route as PortalContadorTenantSlugIndexRouteImport } from './routes/portal-contador/$tenantSlug/index'
 import { Route as AppVendasIndexRouteImport } from './routes/app/vendas/index'
 import { Route as AppRhIndexRouteImport } from './routes/app/rh/index'
@@ -201,6 +202,11 @@ const AppAtendimentosRoute = AppAtendimentosRouteImport.update({
   path: '/atendimentos',
   getParentRoute: () => AppRoute,
 } as any)
+const AppAlertasRoute = AppAlertasRouteImport.update({
+  id: '/alertas',
+  path: '/alertas',
+  getParentRoute: () => AppRoute,
+} as any)
 const PortalContadorTenantSlugIndexRoute =
   PortalContadorTenantSlugIndexRouteImport.update({
     id: '/',
@@ -292,6 +298,7 @@ export interface FileRoutesByFullPath {
   '/cadastro': typeof CadastroRoute
   '/login': typeof LoginRoute
   '/onboarding': typeof OnboardingRoute
+  '/app/alertas': typeof AppAlertasRoute
   '/app/atendimentos': typeof AppAtendimentosRoute
   '/app/backups': typeof AppBackupsRoute
   '/app/caixa': typeof AppCaixaRoute
@@ -338,6 +345,7 @@ export interface FileRoutesByTo {
   '/cadastro': typeof CadastroRoute
   '/login': typeof LoginRoute
   '/onboarding': typeof OnboardingRoute
+  '/app/alertas': typeof AppAlertasRoute
   '/app/atendimentos': typeof AppAtendimentosRoute
   '/app/backups': typeof AppBackupsRoute
   '/app/caixa': typeof AppCaixaRoute
@@ -384,6 +392,7 @@ export interface FileRoutesById {
   '/cadastro': typeof CadastroRoute
   '/login': typeof LoginRoute
   '/onboarding': typeof OnboardingRoute
+  '/app/alertas': typeof AppAlertasRoute
   '/app/atendimentos': typeof AppAtendimentosRoute
   '/app/backups': typeof AppBackupsRoute
   '/app/caixa': typeof AppCaixaRoute
@@ -433,6 +442,7 @@ export interface FileRouteTypes {
     | '/cadastro'
     | '/login'
     | '/onboarding'
+    | '/app/alertas'
     | '/app/atendimentos'
     | '/app/backups'
     | '/app/caixa'
@@ -479,6 +489,7 @@ export interface FileRouteTypes {
     | '/cadastro'
     | '/login'
     | '/onboarding'
+    | '/app/alertas'
     | '/app/atendimentos'
     | '/app/backups'
     | '/app/caixa'
@@ -524,6 +535,7 @@ export interface FileRouteTypes {
     | '/cadastro'
     | '/login'
     | '/onboarding'
+    | '/app/alertas'
     | '/app/atendimentos'
     | '/app/backups'
     | '/app/caixa'
@@ -780,6 +792,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAtendimentosRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/alertas': {
+      id: '/app/alertas'
+      path: '/alertas'
+      fullPath: '/app/alertas'
+      preLoaderRoute: typeof AppAlertasRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/portal-contador/$tenantSlug/': {
       id: '/portal-contador/$tenantSlug/'
       path: '/'
@@ -929,6 +948,7 @@ const AppFinanceiroRouteWithChildren = AppFinanceiroRoute._addFileChildren(
 )
 
 interface AppRouteChildren {
+  AppAlertasRoute: typeof AppAlertasRoute
   AppAtendimentosRoute: typeof AppAtendimentosRoute
   AppBackupsRoute: typeof AppBackupsRoute
   AppCaixaRoute: typeof AppCaixaRoute
@@ -962,6 +982,7 @@ interface AppRouteChildren {
 }
 
 const AppRouteChildren: AppRouteChildren = {
+  AppAlertasRoute: AppAlertasRoute,
   AppAtendimentosRoute: AppAtendimentosRoute,
   AppBackupsRoute: AppBackupsRoute,
   AppCaixaRoute: AppCaixaRoute,
