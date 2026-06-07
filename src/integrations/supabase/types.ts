@@ -3147,6 +3147,15 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      cancelar_assinatura: {
+        Args: {
+          _detalhes: string
+          _motivo: string
+          _tenant_id: string
+          _user_id: string
+        }
+        Returns: Json
+      }
       check_feature: {
         Args: { _feature: string; _tenant_id: string }
         Returns: boolean
