@@ -79,7 +79,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Vendy360 — Sistema de gestão para lojas" },
+      { title: "Vendy360 — Sistema de gestão completo para lojas de moda e varejo" },
       {
         name: "description",
         content:
@@ -94,11 +94,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "Vendy360 — Sistema de gestão para lojas" },
-      { name: "description", content: "Venda Fácil is a SaaS platform for retail management, offering sales, inventory, and customer relationship tools." },
-      { property: "og:description", content: "Venda Fácil is a SaaS platform for retail management, offering sales, inventory, and customer relationship tools." },
-      { name: "twitter:description", content: "Venda Fácil is a SaaS platform for retail management, offering sales, inventory, and customer relationship tools." },
-      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/05ee23a1-e664-4f8e-967a-27d9d141cf24/id-preview-1fd47f31--804e6956-1a76-4594-a35d-f8cd89b7b7b7.lovable.app-1780833708014.png" },
-      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/05ee23a1-e664-4f8e-967a-27d9d141cf24/id-preview-1fd47f31--804e6956-1a76-4594-a35d-f8cd89b7b7b7.lovable.app-1780833708014.png" },
+      {
+        name: "twitter:description",
+        content:
+          "PDV, estoque, CRM, financeiro e IA no WhatsApp. O sistema completo para lojistas que querem crescer.",
+      },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
