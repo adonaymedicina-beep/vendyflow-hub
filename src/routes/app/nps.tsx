@@ -45,9 +45,9 @@ export default function NPSPage() {
       .not('respondido_em', 'is', null);
 
     if (data) {
-      const p = data.filter(d => d.score >= 9).length;
-      const n = data.filter(d => d.score >= 7 && d.score <= 8).length;
-      const d = data.filter(d => d.score <= 6).length;
+      const p = data.filter(d => d.nota >= 9).length;
+      const n = data.filter(d => d.nota >= 7 && d.nota <= 8).length;
+      const d = data.filter(d => d.nota <= 6).length;
       const total = data.length;
       
       const score = total > 0 ? Math.round(((p - d) / total) * 100) : 0;

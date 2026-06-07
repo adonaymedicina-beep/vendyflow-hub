@@ -711,6 +711,36 @@ export type Database = {
           },
         ]
       }
+      configuracoes_nps: {
+        Row: {
+          ativo: boolean | null
+          created_at: string | null
+          dias_pos_venda: number | null
+          id: string
+          mensagem_template: string | null
+          tenant_id: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          ativo?: boolean | null
+          created_at?: string | null
+          dias_pos_venda?: number | null
+          id?: string
+          mensagem_template?: string | null
+          tenant_id?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          ativo?: boolean | null
+          created_at?: string | null
+          dias_pos_venda?: number | null
+          id?: string
+          mensagem_template?: string | null
+          tenant_id?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       contador_access_logs: {
         Row: {
           action: string
@@ -2635,30 +2665,45 @@ export type Database = {
       }
       nps_respostas: {
         Row: {
+          categoria: string | null
           cliente_id: string | null
           comentario: string | null
           created_at: string
           id: string
           nota: number
+          respondido_em: string | null
+          resumo_ia: string | null
+          sentimento: string | null
           tenant_id: string
+          token: string | null
           venda_id: string | null
         }
         Insert: {
+          categoria?: string | null
           cliente_id?: string | null
           comentario?: string | null
           created_at?: string
           id?: string
           nota: number
+          respondido_em?: string | null
+          resumo_ia?: string | null
+          sentimento?: string | null
           tenant_id: string
+          token?: string | null
           venda_id?: string | null
         }
         Update: {
+          categoria?: string | null
           cliente_id?: string | null
           comentario?: string | null
           created_at?: string
           id?: string
           nota?: number
+          respondido_em?: string | null
+          resumo_ia?: string | null
+          sentimento?: string | null
           tenant_id?: string
+          token?: string | null
           venda_id?: string | null
         }
         Relationships: [
