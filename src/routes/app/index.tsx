@@ -260,32 +260,8 @@ function Dashboard() {
             </CardContent>
           </Card>
 
-          <Card className="border-none shadow-sm bg-[#0D1B3E] text-white overflow-hidden relative">
-            <div className="absolute top-0 right-0 p-4 opacity-10">
-              <MessageSquare className="w-24 h-24" />
-            </div>
-            <CardHeader>
-              <CardTitle className="text-lg font-black flex items-center gap-2">
-                <Sparkles className="w-5 h-5 text-blue-400" />
-                Lu-Bot Gerencial
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="bg-white/10 p-3 rounded-lg text-sm font-medium">
-                "Olá! Qual a sua dúvida sobre o desempenho da loja hoje?"
-              </div>
-              <div className="flex gap-2">
-                <input 
-                  type="text" 
-                  placeholder="Pergunte à IA..." 
-                  className="flex-1 bg-white/5 border border-white/10 rounded-lg px-3 text-xs font-bold outline-none focus:border-blue-400"
-                />
-                <Button size="icon" className="bg-blue-600 hover:bg-blue-700">
-                  <ArrowRight className="w-4 h-4" />
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
+          <LuBotAssistant />
+
         </div>
       </div>
     </div>
