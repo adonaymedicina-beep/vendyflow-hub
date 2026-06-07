@@ -497,7 +497,7 @@ function Landing() {
         <a href="#planos" onClick={() => setMenuOpen(false)}>Planos</a>
         <a href="#depo" onClick={() => setMenuOpen(false)}>Depoimentos</a>
         <a href="/auth" className="btn-outline">Entrar</a>
-        <a href="#cta-final" className="btn-pink">Teste grátis →</a>
+        <a href="/cadastro" target="_blank" className="btn-pink">Teste grátis →</a>
       </div>
 
       {/* Hero */}
