@@ -18,6 +18,7 @@ import { Route as AppProdutosRouteImport } from './routes/app/produtos'
 import { Route as AppPdvRouteImport } from './routes/app/pdv'
 import { Route as AppMalinhasRouteImport } from './routes/app/malinhas'
 import { Route as AppEstoqueInteligenteRouteImport } from './routes/app/estoque-inteligente'
+import { Route as AppConferenciaRouteImport } from './routes/app/conferencia'
 import { Route as AppCaixaRouteImport } from './routes/app/caixa'
 import { Route as AppAtendimentosRouteImport } from './routes/app/atendimentos'
 
@@ -66,6 +67,11 @@ const AppEstoqueInteligenteRoute = AppEstoqueInteligenteRouteImport.update({
   path: '/estoque-inteligente',
   getParentRoute: () => AppRoute,
 } as any)
+const AppConferenciaRoute = AppConferenciaRouteImport.update({
+  id: '/conferencia',
+  path: '/conferencia',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppCaixaRoute = AppCaixaRouteImport.update({
   id: '/caixa',
   path: '/caixa',
@@ -84,6 +90,7 @@ export interface FileRoutesByFullPath {
   '/onboarding': typeof OnboardingRoute
   '/app/atendimentos': typeof AppAtendimentosRoute
   '/app/caixa': typeof AppCaixaRoute
+  '/app/conferencia': typeof AppConferenciaRoute
   '/app/estoque-inteligente': typeof AppEstoqueInteligenteRoute
   '/app/malinhas': typeof AppMalinhasRoute
   '/app/pdv': typeof AppPdvRoute
@@ -96,6 +103,7 @@ export interface FileRoutesByTo {
   '/onboarding': typeof OnboardingRoute
   '/app/atendimentos': typeof AppAtendimentosRoute
   '/app/caixa': typeof AppCaixaRoute
+  '/app/conferencia': typeof AppConferenciaRoute
   '/app/estoque-inteligente': typeof AppEstoqueInteligenteRoute
   '/app/malinhas': typeof AppMalinhasRoute
   '/app/pdv': typeof AppPdvRoute
@@ -110,6 +118,7 @@ export interface FileRoutesById {
   '/onboarding': typeof OnboardingRoute
   '/app/atendimentos': typeof AppAtendimentosRoute
   '/app/caixa': typeof AppCaixaRoute
+  '/app/conferencia': typeof AppConferenciaRoute
   '/app/estoque-inteligente': typeof AppEstoqueInteligenteRoute
   '/app/malinhas': typeof AppMalinhasRoute
   '/app/pdv': typeof AppPdvRoute
@@ -125,6 +134,7 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/app/atendimentos'
     | '/app/caixa'
+    | '/app/conferencia'
     | '/app/estoque-inteligente'
     | '/app/malinhas'
     | '/app/pdv'
@@ -137,6 +147,7 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/app/atendimentos'
     | '/app/caixa'
+    | '/app/conferencia'
     | '/app/estoque-inteligente'
     | '/app/malinhas'
     | '/app/pdv'
@@ -150,6 +161,7 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/app/atendimentos'
     | '/app/caixa'
+    | '/app/conferencia'
     | '/app/estoque-inteligente'
     | '/app/malinhas'
     | '/app/pdv'
@@ -229,6 +241,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppEstoqueInteligenteRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/conferencia': {
+      id: '/app/conferencia'
+      path: '/conferencia'
+      fullPath: '/app/conferencia'
+      preLoaderRoute: typeof AppConferenciaRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/caixa': {
       id: '/app/caixa'
       path: '/caixa'
@@ -249,6 +268,7 @@ declare module '@tanstack/react-router' {
 interface AppRouteChildren {
   AppAtendimentosRoute: typeof AppAtendimentosRoute
   AppCaixaRoute: typeof AppCaixaRoute
+  AppConferenciaRoute: typeof AppConferenciaRoute
   AppEstoqueInteligenteRoute: typeof AppEstoqueInteligenteRoute
   AppMalinhasRoute: typeof AppMalinhasRoute
   AppPdvRoute: typeof AppPdvRoute
@@ -259,6 +279,7 @@ interface AppRouteChildren {
 const AppRouteChildren: AppRouteChildren = {
   AppAtendimentosRoute: AppAtendimentosRoute,
   AppCaixaRoute: AppCaixaRoute,
+  AppConferenciaRoute: AppConferenciaRoute,
   AppEstoqueInteligenteRoute: AppEstoqueInteligenteRoute,
   AppMalinhasRoute: AppMalinhasRoute,
   AppPdvRoute: AppPdvRoute,
