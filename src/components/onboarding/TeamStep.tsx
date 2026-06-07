@@ -103,7 +103,7 @@ export function TeamStep({ tenantId, onComplete }: Props) {
 
 
   async function handleRemove(id: string, role: string) {
-    if (role === "owner") return;
+    if (role === "admin") return;
     const { error } = await supabase.from("tenant_members").delete().eq("id", id);
     if (error) return toast.error(error.message);
     qc.invalidateQueries({ queryKey: ["onboarding-membros", tenantId] });
