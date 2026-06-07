@@ -15,6 +15,7 @@ import { Route as AppRouteImport } from './routes/app'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppIndexRouteImport } from './routes/app/index'
 import { Route as AppPdvRouteImport } from './routes/app/pdv'
+import { Route as AppMalinhasRouteImport } from './routes/app/malinhas'
 import { Route as AppCaixaRouteImport } from './routes/app/caixa'
 
 const OnboardingRoute = OnboardingRouteImport.update({
@@ -47,6 +48,11 @@ const AppPdvRoute = AppPdvRouteImport.update({
   path: '/pdv',
   getParentRoute: () => AppRoute,
 } as any)
+const AppMalinhasRoute = AppMalinhasRouteImport.update({
+  id: '/malinhas',
+  path: '/malinhas',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppCaixaRoute = AppCaixaRouteImport.update({
   id: '/caixa',
   path: '/caixa',
@@ -59,6 +65,7 @@ export interface FileRoutesByFullPath {
   '/cadastro': typeof CadastroRoute
   '/onboarding': typeof OnboardingRoute
   '/app/caixa': typeof AppCaixaRoute
+  '/app/malinhas': typeof AppMalinhasRoute
   '/app/pdv': typeof AppPdvRoute
   '/app/': typeof AppIndexRoute
 }
@@ -67,6 +74,7 @@ export interface FileRoutesByTo {
   '/cadastro': typeof CadastroRoute
   '/onboarding': typeof OnboardingRoute
   '/app/caixa': typeof AppCaixaRoute
+  '/app/malinhas': typeof AppMalinhasRoute
   '/app/pdv': typeof AppPdvRoute
   '/app': typeof AppIndexRoute
 }
@@ -77,6 +85,7 @@ export interface FileRoutesById {
   '/cadastro': typeof CadastroRoute
   '/onboarding': typeof OnboardingRoute
   '/app/caixa': typeof AppCaixaRoute
+  '/app/malinhas': typeof AppMalinhasRoute
   '/app/pdv': typeof AppPdvRoute
   '/app/': typeof AppIndexRoute
 }
@@ -88,10 +97,18 @@ export interface FileRouteTypes {
     | '/cadastro'
     | '/onboarding'
     | '/app/caixa'
+    | '/app/malinhas'
     | '/app/pdv'
     | '/app/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/cadastro' | '/onboarding' | '/app/caixa' | '/app/pdv' | '/app'
+  to:
+    | '/'
+    | '/cadastro'
+    | '/onboarding'
+    | '/app/caixa'
+    | '/app/malinhas'
+    | '/app/pdv'
+    | '/app'
   id:
     | '__root__'
     | '/'
@@ -99,6 +116,7 @@ export interface FileRouteTypes {
     | '/cadastro'
     | '/onboarding'
     | '/app/caixa'
+    | '/app/malinhas'
     | '/app/pdv'
     | '/app/'
   fileRoutesById: FileRoutesById
@@ -154,6 +172,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppPdvRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/malinhas': {
+      id: '/app/malinhas'
+      path: '/malinhas'
+      fullPath: '/app/malinhas'
+      preLoaderRoute: typeof AppMalinhasRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/caixa': {
       id: '/app/caixa'
       path: '/caixa'
@@ -166,12 +191,14 @@ declare module '@tanstack/react-router' {
 
 interface AppRouteChildren {
   AppCaixaRoute: typeof AppCaixaRoute
+  AppMalinhasRoute: typeof AppMalinhasRoute
   AppPdvRoute: typeof AppPdvRoute
   AppIndexRoute: typeof AppIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppCaixaRoute: AppCaixaRoute,
+  AppMalinhasRoute: AppMalinhasRoute,
   AppPdvRoute: AppPdvRoute,
   AppIndexRoute: AppIndexRoute,
 }
@@ -187,3 +214,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
