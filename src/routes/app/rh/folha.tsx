@@ -294,9 +294,36 @@ function FolhaPagamento() {
                             )}>
                                {f.status}
                             </Badge>
-                            <Button variant="ghost" size="icon" className="h-10 w-10 text-slate-300">
-                              <MoreVertical className="w-4 h-4" />
-                            </Button>
+                            <div className="flex items-center gap-1">
+                              {f.status === 'rascunho' && (
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  className="font-black text-[10px] uppercase rounded-lg h-9"
+                                  onClick={() => updateStatus.mutate({ id: f.id, status: 'aprovada' })}
+                                >
+                                  Aprovar
+                                </Button>
+                              )}
+                              {f.status === 'aprovada' && (
+                                <Button
+                                  size="sm"
+                                  className="bg-emerald-600 hover:bg-emerald-700 text-white font-black text-[10px] uppercase rounded-lg h-9"
+                                  onClick={() => updateStatus.mutate({ id: f.id, status: 'paga' })}
+                                >
+                                  Marcar Paga
+                                </Button>
+                              )}
+                              <Button
+                                size="icon"
+                                variant="ghost"
+                                className="h-9 w-9 text-slate-400 hover:text-slate-900"
+                                onClick={() => setHolerite(f)}
+                                title="Imprimir holerite"
+                              >
+                                <Printer className="w-4 h-4" />
+                              </Button>
+                            </div>
                          </div>
                       </div>
                     ))}
