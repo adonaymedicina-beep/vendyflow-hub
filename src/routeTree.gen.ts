@@ -36,6 +36,7 @@ import { Route as AppCampanhasRouteImport } from './routes/app/campanhas'
 import { Route as AppCaixaRouteImport } from './routes/app/caixa'
 import { Route as AppBackupsRouteImport } from './routes/app/backups'
 import { Route as AppAtendimentosRouteImport } from './routes/app/atendimentos'
+import { Route as PortalContadorTenantSlugIndexRouteImport } from './routes/portal-contador/$tenantSlug/index'
 import { Route as AppVendasIndexRouteImport } from './routes/app/vendas/index'
 import { Route as AppRhIndexRouteImport } from './routes/app/rh/index'
 import { Route as AppMetasIndexRouteImport } from './routes/app/metas/index'
@@ -186,6 +187,12 @@ const AppAtendimentosRoute = AppAtendimentosRouteImport.update({
   path: '/atendimentos',
   getParentRoute: () => AppRoute,
 } as any)
+const PortalContadorTenantSlugIndexRoute =
+  PortalContadorTenantSlugIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => PortalContadorTenantSlugRoute,
+  } as any)
 const AppVendasIndexRoute = AppVendasIndexRouteImport.update({
   id: '/vendas/',
   path: '/vendas/',
@@ -279,7 +286,7 @@ export interface FileRoutesByFullPath {
   '/app/pdv': typeof AppPdvRoute
   '/app/portal-contador': typeof AppPortalContadorRoute
   '/app/produtos': typeof AppProdutosRoute
-  '/portal-contador/$tenantSlug': typeof PortalContadorTenantSlugRoute
+  '/portal-contador/$tenantSlug': typeof PortalContadorTenantSlugRouteWithChildren
   '/app/': typeof AppIndexRoute
   '/app/financeiro/comissoes': typeof AppFinanceiroComissoesRoute
   '/app/financeiro/contas-receber': typeof AppFinanceiroContasReceberRoute
@@ -293,6 +300,7 @@ export interface FileRoutesByFullPath {
   '/app/metas/': typeof AppMetasIndexRoute
   '/app/rh/': typeof AppRhIndexRoute
   '/app/vendas/': typeof AppVendasIndexRoute
+  '/portal-contador/$tenantSlug/': typeof PortalContadorTenantSlugIndexRoute
   '/app/rh/funcionario/$id': typeof AppRhFuncionarioIdRoute
 }
 export interface FileRoutesByTo {
@@ -319,7 +327,6 @@ export interface FileRoutesByTo {
   '/app/pdv': typeof AppPdvRoute
   '/app/portal-contador': typeof AppPortalContadorRoute
   '/app/produtos': typeof AppProdutosRoute
-  '/portal-contador/$tenantSlug': typeof PortalContadorTenantSlugRoute
   '/app': typeof AppIndexRoute
   '/app/financeiro/comissoes': typeof AppFinanceiroComissoesRoute
   '/app/financeiro/contas-receber': typeof AppFinanceiroContasReceberRoute
@@ -333,6 +340,7 @@ export interface FileRoutesByTo {
   '/app/metas': typeof AppMetasIndexRoute
   '/app/rh': typeof AppRhIndexRoute
   '/app/vendas': typeof AppVendasIndexRoute
+  '/portal-contador/$tenantSlug': typeof PortalContadorTenantSlugIndexRoute
   '/app/rh/funcionario/$id': typeof AppRhFuncionarioIdRoute
 }
 export interface FileRoutesById {
@@ -362,7 +370,7 @@ export interface FileRoutesById {
   '/app/pdv': typeof AppPdvRoute
   '/app/portal-contador': typeof AppPortalContadorRoute
   '/app/produtos': typeof AppProdutosRoute
-  '/portal-contador/$tenantSlug': typeof PortalContadorTenantSlugRoute
+  '/portal-contador/$tenantSlug': typeof PortalContadorTenantSlugRouteWithChildren
   '/app/': typeof AppIndexRoute
   '/app/financeiro/comissoes': typeof AppFinanceiroComissoesRoute
   '/app/financeiro/contas-receber': typeof AppFinanceiroContasReceberRoute
@@ -376,6 +384,7 @@ export interface FileRoutesById {
   '/app/metas/': typeof AppMetasIndexRoute
   '/app/rh/': typeof AppRhIndexRoute
   '/app/vendas/': typeof AppVendasIndexRoute
+  '/portal-contador/$tenantSlug/': typeof PortalContadorTenantSlugIndexRoute
   '/app/rh/funcionario/$id': typeof AppRhFuncionarioIdRoute
 }
 export interface FileRouteTypes {
@@ -420,6 +429,7 @@ export interface FileRouteTypes {
     | '/app/metas/'
     | '/app/rh/'
     | '/app/vendas/'
+    | '/portal-contador/$tenantSlug/'
     | '/app/rh/funcionario/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -446,7 +456,6 @@ export interface FileRouteTypes {
     | '/app/pdv'
     | '/app/portal-contador'
     | '/app/produtos'
-    | '/portal-contador/$tenantSlug'
     | '/app'
     | '/app/financeiro/comissoes'
     | '/app/financeiro/contas-receber'
@@ -460,6 +469,7 @@ export interface FileRouteTypes {
     | '/app/metas'
     | '/app/rh'
     | '/app/vendas'
+    | '/portal-contador/$tenantSlug'
     | '/app/rh/funcionario/$id'
   id:
     | '__root__'
@@ -502,6 +512,7 @@ export interface FileRouteTypes {
     | '/app/metas/'
     | '/app/rh/'
     | '/app/vendas/'
+    | '/portal-contador/$tenantSlug/'
     | '/app/rh/funcionario/$id'
   fileRoutesById: FileRoutesById
 }
@@ -511,7 +522,7 @@ export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
   CadastroRoute: typeof CadastroRoute
   OnboardingRoute: typeof OnboardingRoute
-  PortalContadorTenantSlugRoute: typeof PortalContadorTenantSlugRoute
+  PortalContadorTenantSlugRoute: typeof PortalContadorTenantSlugRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -705,6 +716,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAtendimentosRouteImport
       parentRoute: typeof AppRoute
     }
+    '/portal-contador/$tenantSlug/': {
+      id: '/portal-contador/$tenantSlug/'
+      path: '/'
+      fullPath: '/portal-contador/$tenantSlug/'
+      preLoaderRoute: typeof PortalContadorTenantSlugIndexRouteImport
+      parentRoute: typeof PortalContadorTenantSlugRoute
+    }
     '/app/vendas/': {
       id: '/app/vendas/'
       path: '/vendas'
@@ -885,13 +903,27 @@ const AppRouteChildren: AppRouteChildren = {
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
+interface PortalContadorTenantSlugRouteChildren {
+  PortalContadorTenantSlugIndexRoute: typeof PortalContadorTenantSlugIndexRoute
+}
+
+const PortalContadorTenantSlugRouteChildren: PortalContadorTenantSlugRouteChildren =
+  {
+    PortalContadorTenantSlugIndexRoute: PortalContadorTenantSlugIndexRoute,
+  }
+
+const PortalContadorTenantSlugRouteWithChildren =
+  PortalContadorTenantSlugRoute._addFileChildren(
+    PortalContadorTenantSlugRouteChildren,
+  )
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
   AppRoute: AppRouteWithChildren,
   CadastroRoute: CadastroRoute,
   OnboardingRoute: OnboardingRoute,
-  PortalContadorTenantSlugRoute: PortalContadorTenantSlugRoute,
+  PortalContadorTenantSlugRoute: PortalContadorTenantSlugRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
