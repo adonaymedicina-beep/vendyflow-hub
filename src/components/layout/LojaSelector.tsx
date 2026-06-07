@@ -48,7 +48,7 @@ export function LojaSelector() {
   if (!isMultiLoja) {
     return (
       <div className="p-4 flex items-center justify-center overflow-hidden">
-        <Logo height={128} className="max-w-full" />
+        <Logo height={96} className="max-w-full" />
       </div>
     );
   }
