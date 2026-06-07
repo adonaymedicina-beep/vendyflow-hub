@@ -849,7 +849,7 @@ function Landing() {
               <div className="urg-pl feat"><h4>Profissional ⭐</h4><div className="pr">R$ 249,90<small style={{fontSize:13,color:"#cfd4dc",fontWeight:600}}>/mês</small></div></div>
               <div className="urg-pl"><h4>Empresarial</h4><div className="pr">R$ 399,90<small style={{fontSize:13,color:"#cfd4dc",fontWeight:600}}>/mês</small></div></div>
             </div>
-            <a href="#cta-final" className="btn-hero">Aproveitar oferta agora →</a>
+            <a href="/cadastro" target="_blank" className="btn-hero">Aproveitar oferta agora →</a>
           </div>
         </div>
       </section>
