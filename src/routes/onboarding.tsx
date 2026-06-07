@@ -221,50 +221,61 @@ function Onboarding() {
           <Progress value={progress} className="h-1 mb-8" />
 
           <div className="space-y-3">
-            {STEPS.map((s) => {
-              const isDone = completed.includes(s.key);
-              const isSkipped = skipped.includes(s.key);
-              const hasDraft = tenant?.id ? hasOnboardingDraft(tenant.id, s.key) : false;
-              const isActive = activeStep === s.id;
-              return (
-                <button
-                  key={s.id}
-                  onClick={() => setActiveStep(s.id)}
-                  className={cn(
-                    "w-full text-left p-4 rounded-xl border-2 flex items-center gap-4 transition-all",
-                    isDone
-                      ? "border-green-500 bg-green-50"
-                      : isSkipped
-                      ? "border-amber-300 bg-amber-50"
-                      : isActive
-                      ? "border-blue-600 bg-blue-50"
-                      : "border-slate-200 hover:border-slate-300"
-                  )}
-                >
-                  <div
+            <AnimatePresence initial={false}>
+              {STEPS.map((s, idx) => {
+                const isDone = completed.includes(s.key);
+                const isSkipped = skipped.includes(s.key);
+                const hasDraft = tenant?.id ? hasOnboardingDraft(tenant.id, s.key) : false;
+                const isActive = activeStep === s.id;
+                return (
+                  <motion.button
+                    layout
+                    key={s.id}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.25, delay: idx * 0.04 }}
+                    whileHover={{ scale: 1.01 }}
+                    whileTap={{ scale: 0.99 }}
+                    onClick={() => {
+                      setActiveStep(s.id);
+                      if (!isDone) track("step_started", s.key);
+                    }}
                     className={cn(
-                      "w-8 h-8 rounded-full flex items-center justify-center font-black shrink-0",
+                      "w-full text-left p-4 rounded-xl border-2 flex items-center gap-4 transition-colors",
                       isDone
-                        ? "bg-green-500 text-white"
+                        ? "border-green-500 bg-green-50"
                         : isSkipped
-                        ? "bg-amber-400 text-white"
+                        ? "border-amber-300 bg-amber-50"
                         : isActive
-                        ? "bg-blue-600 text-white"
-                        : "border-2 border-slate-300 text-slate-400"
+                        ? "border-blue-600 bg-blue-50"
+                        : "border-slate-200 hover:border-slate-300"
                     )}
                   >
-                    {isDone ? <Check className="w-4 h-4" /> : isSkipped ? "↷" : s.id}
-                  </div>
-                  <div className="min-w-0">
-                    <div className="font-black text-sm flex items-center gap-2">
-                      {s.title}
-                      {hasDraft && !isDone && <span className="text-[9px] text-blue-600">rascunho</span>}
+                    <div
+                      className={cn(
+                        "w-8 h-8 rounded-full flex items-center justify-center font-black shrink-0",
+                        isDone
+                          ? "bg-green-500 text-white"
+                          : isSkipped
+                          ? "bg-amber-400 text-white"
+                          : isActive
+                          ? "bg-blue-600 text-white"
+                          : "border-2 border-slate-300 text-slate-400"
+                      )}
+                    >
+                      {isDone ? <Check className="w-4 h-4" /> : isSkipped ? "↷" : s.id}
                     </div>
-                    <div className="text-[10px] font-bold text-slate-400">{isSkipped ? "Pulada — retome quando quiser" : s.desc}</div>
-                  </div>
-                </button>
-              );
-            })}
+                    <div className="min-w-0">
+                      <div className="font-black text-sm flex items-center gap-2">
+                        {s.title}
+                        {hasDraft && !isDone && <span className="text-[9px] text-blue-600">rascunho</span>}
+                      </div>
+                      <div className="text-[10px] font-bold text-slate-400">{isSkipped ? "Pulada — retome quando quiser" : s.desc}</div>
+                    </div>
+                  </motion.button>
+                );
+              })}
+            </AnimatePresence>
           </div>
         </aside>
       </div>
