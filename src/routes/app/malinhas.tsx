@@ -42,9 +42,16 @@ import { supabase } from "@/integrations/supabase/client";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
+import { PlanGate } from "@/components/PlanGate";
+
 export const Route = createFileRoute("/app/malinhas")({
-  component: MalinhaFashion,
+  component: () => (
+    <PlanGate feature="malinha" featureName="Malinhas">
+      <MalinhaFashion />
+    </PlanGate>
+  ),
 });
+
 
 type MalinhaStatus = 'Preparando' | 'Enviada' | 'Com Cliente' | 'Aprovada' | 'Venda Gerada' | 'Devolvida';
 
