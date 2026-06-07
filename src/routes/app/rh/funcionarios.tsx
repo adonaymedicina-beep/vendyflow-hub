@@ -15,7 +15,8 @@ import {
   ShieldCheck,
   ChevronRight,
   UserCog,
-  Loader2
+  Loader2,
+  Plus
 } from "lucide-react";
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -24,9 +25,20 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { format } from "date-fns";
+import { toast } from "sonner";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
 
 export const Route = createFileRoute("/app/rh/funcionarios")({
   component: FuncionariosRH,
@@ -35,6 +47,53 @@ export const Route = createFileRoute("/app/rh/funcionarios")({
 function FuncionariosRH() {
   const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState("");
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [newFuncionario, setNewFuncionario] = useState({
+    nome: "",
+    cpf: "",
+    cargo: "",
+    departamento: "",
+    data_admissao: format(new Date(), 'yyyy-MM-dd'),
+    salario_base: 0
+  });
+
+  const { data: membership } = useQuery({
+    queryKey: ['user-membership'],
+    queryFn: async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return null;
+      const { data } = await supabase.from('tenant_members').select('tenant_id').eq('user_id', user.id).single();
+      return data;
+    }
+  });
+
+  const admitirMutation = useMutation({
+    mutationFn: async () => {
+      if (!membership?.tenant_id) throw new Error("Tenant não encontrado");
+      const { error } = await supabase.from('funcionarios').insert({
+        ...newFuncionario,
+        tenant_id: membership.tenant_id,
+        status: 'ativo'
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['funcionarios'] });
+      toast.success("Funcionário admitido com sucesso!");
+      setIsDialogOpen(false);
+      setNewFuncionario({
+        nome: "",
+        cpf: "",
+        cargo: "",
+        departamento: "",
+        data_admissao: format(new Date(), 'yyyy-MM-dd'),
+        salario_base: 0
+      });
+    },
+    onError: (error) => {
+      toast.error("Erro ao admitir: " + error.message);
+    }
+  });
   const { data: funcionarios, isLoading } = useQuery({
     queryKey: ['funcionarios', searchTerm],
     queryFn: async () => {
@@ -86,9 +145,79 @@ function FuncionariosRH() {
           <Button variant="outline" className="font-black h-12 rounded-xl border-slate-200">
              Cargos & Deptos
           </Button>
-          <Button className="bg-blue-600 hover:bg-blue-700 text-white font-black gap-2 h-12 rounded-xl shadow-lg shadow-blue-100">
-            <UserPlus className="w-5 h-5" /> Admitir Funcionário
-          </Button>
+          <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+            <DialogTrigger asChild>
+              <Button className="bg-blue-600 hover:bg-blue-700 text-white font-black gap-2 h-12 rounded-xl shadow-lg shadow-blue-100">
+                <UserPlus className="w-5 h-5" /> Admitir Funcionário
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="rounded-[32px] border-none shadow-2xl p-8 max-w-2xl">
+              <DialogHeader>
+                <DialogTitle className="text-2xl font-black text-slate-900">Nova Admissão</DialogTitle>
+                <DialogDescription className="text-slate-500 font-bold uppercase text-[10px] tracking-widest mt-1">
+                  Preencha os dados básicos do novo colaborador
+                </DialogDescription>
+              </DialogHeader>
+              <div className="grid grid-cols-2 gap-6 mt-6">
+                <div className="space-y-2 col-span-2">
+                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Nome Completo</Label>
+                  <Input 
+                    placeholder="Ex: João Silva" 
+                    className="rounded-xl font-bold bg-slate-50 border-none h-12"
+                    value={newFuncionario.nome}
+                    onChange={(e) => setNewFuncionario({...newFuncionario, nome: e.target.value})}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">CPF</Label>
+                  <Input 
+                    placeholder="000.000.000-00" 
+                    className="rounded-xl font-bold bg-slate-50 border-none h-12"
+                    value={newFuncionario.cpf}
+                    onChange={(e) => setNewFuncionario({...newFuncionario, cpf: e.target.value})}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Cargo</Label>
+                  <Input 
+                    placeholder="Ex: Vendedor" 
+                    className="rounded-xl font-bold bg-slate-50 border-none h-12"
+                    value={newFuncionario.cargo}
+                    onChange={(e) => setNewFuncionario({...newFuncionario, cargo: e.target.value})}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Departamento</Label>
+                  <Input 
+                    placeholder="Ex: Vendas" 
+                    className="rounded-xl font-bold bg-slate-50 border-none h-12"
+                    value={newFuncionario.departamento}
+                    onChange={(e) => setNewFuncionario({...newFuncionario, departamento: e.target.value})}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Salário Base (Centavos)</Label>
+                  <Input 
+                    type="number"
+                    placeholder="Ex: 250000 para R$ 2.500,00" 
+                    className="rounded-xl font-bold bg-slate-50 border-none h-12"
+                    value={newFuncionario.salario_base}
+                    onChange={(e) => setNewFuncionario({...newFuncionario, salario_base: parseInt(e.target.value) || 0})}
+                  />
+                </div>
+              </div>
+              <DialogFooter className="mt-8 gap-3">
+                <Button variant="outline" className="rounded-xl font-black h-12 px-8" onClick={() => setIsDialogOpen(false)}>Cancelar</Button>
+                <Button 
+                  className="bg-blue-600 hover:bg-blue-700 text-white font-black h-12 px-8 rounded-xl shadow-lg shadow-blue-100"
+                  onClick={() => admitirMutation.mutate()}
+                  disabled={admitirMutation.isPending}
+                >
+                  {admitirMutation.isPending ? "Processando..." : "Confirmar Admissão"}
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
         </div>
       </div>
 
