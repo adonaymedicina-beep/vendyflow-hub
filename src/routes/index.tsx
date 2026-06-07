@@ -422,15 +422,16 @@ const CMP = [
 ];
 
 const FAQS = [
-  ["O Vendy360 funciona no celular?", "Sim! O Vendy360 é 100% responsivo e funciona em celulares, tablets e desktops. Você pode vender, consultar estoque e ver relatórios de qualquer lugar."],
-  ["Preciso instalar algum programa?", "Não. O Vendy360 é 100% na nuvem — basta acessar pelo navegador. Sem instalações, sem atualizações manuais."],
-  ["E se eu precisar de ajuda?", "Temos suporte em português via chat, WhatsApp e e-mail. Plano Empresarial conta com gerente de conta dedicado."],
-  ["Posso importar meus dados de outro sistema?", "Sim. Importamos produtos, clientes e estoque de planilhas Excel/CSV ou de outros sistemas em até 24h."],
-  ["Como funciona o período de teste?", "7 dias grátis com acesso a tudo. Não pedimos cartão de crédito no cadastro. Você só paga se aprovar."],
-  ["O Vendy360 emite nota fiscal?", "Sim, emitimos NFC-e e NF-e integradas com a sua SEFAZ — incluso em todos os planos a partir do Profissional."],
-  ["Funciona para mais de uma loja?", "Sim. O plano Empresarial inclui Multi-loja com consolidação automática de estoque, vendas e financeiro."],
-  ["Quais formas de pagamento são aceitas?", "Cartão de crédito, débito, PIX e boleto. A mensalidade pode ser paga em qualquer uma dessas formas."],
+  ["O Vendy360 funciona no celular?", "Sim. O Vendy360 funciona em computadores, tablets e celulares, permitindo que você acompanhe vendas, estoque, financeiro, metas e indicadores de qualquer lugar com acesso à internet."],
+  ["Preciso instalar algum programa?", "Não. O Vendy360 é totalmente online e funciona diretamente pelo navegador. Basta acessar sua conta e começar a usar."],
+  ["E se eu precisar de ajuda?", "Nossa equipe oferece suporte para auxiliar você na implantação e utilização do sistema. Além disso, você terá acesso a materiais de treinamento, tutoriais e uma central de ajuda completa."],
+  ["Posso importar meus dados de outro sistema?", "Sim. Podemos auxiliar na importação de clientes, produtos, estoque e outras informações importantes para facilitar sua migração para o Vendy360."],
+  ["Como funciona o período de teste?", "Você pode testar o Vendy360 gratuitamente durante o período de avaliação. Assim, consegue conhecer todas as funcionalidades antes de decidir pela assinatura."],
+  ["O Vendy360 emite nota fiscal?", "O Vendy360 possui integração para emissão de documentos fiscais conforme disponibilidade e configurações da sua região. Consulte nossa equipe para verificar os recursos disponíveis para sua operação."],
+  ["Funciona para mais de uma loja?", "Sim. O Vendy360 possui suporte para operação multiunidade, permitindo gerenciar várias lojas em uma única plataforma, com controle de estoque, vendas e relatórios centralizados."],
+  ["Quais formas de pagamento são aceitas?", "Aceitamos pagamento via cartão de crédito, PIX e outras formas disponibilizadas durante a contratação. Os planos podem ser contratados de forma mensal ou anual."],
 ];
+
 
 function cmpCell(v: string) {
   if (v === "v") return <td className="cv">✓</td>;
