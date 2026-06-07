@@ -40,6 +40,7 @@ import { Route as AppRhPontoRouteImport } from './routes/app/rh/ponto'
 import { Route as AppRhFuncionariosRouteImport } from './routes/app/rh/funcionarios'
 import { Route as AppRhFolhaRouteImport } from './routes/app/rh/folha'
 import { Route as AppFinanceiroTaxasRouteImport } from './routes/app/financeiro/taxas'
+import { Route as AppFinanceiroDreRouteImport } from './routes/app/financeiro/dre'
 import { Route as AppFinanceiroCrediarioRouteImport } from './routes/app/financeiro/crediario'
 import { Route as AppFinanceiroContasReceberRouteImport } from './routes/app/financeiro/contas-receber'
 
@@ -198,6 +199,11 @@ const AppFinanceiroTaxasRoute = AppFinanceiroTaxasRouteImport.update({
   path: '/taxas',
   getParentRoute: () => AppFinanceiroRoute,
 } as any)
+const AppFinanceiroDreRoute = AppFinanceiroDreRouteImport.update({
+  id: '/dre',
+  path: '/dre',
+  getParentRoute: () => AppFinanceiroRoute,
+} as any)
 const AppFinanceiroCrediarioRoute = AppFinanceiroCrediarioRouteImport.update({
   id: '/crediario',
   path: '/crediario',
@@ -239,6 +245,7 @@ export interface FileRoutesByFullPath {
   '/app/': typeof AppIndexRoute
   '/app/financeiro/contas-receber': typeof AppFinanceiroContasReceberRoute
   '/app/financeiro/crediario': typeof AppFinanceiroCrediarioRoute
+  '/app/financeiro/dre': typeof AppFinanceiroDreRoute
   '/app/financeiro/taxas': typeof AppFinanceiroTaxasRoute
   '/app/rh/folha': typeof AppRhFolhaRoute
   '/app/rh/funcionarios': typeof AppRhFuncionariosRoute
@@ -272,6 +279,7 @@ export interface FileRoutesByTo {
   '/app': typeof AppIndexRoute
   '/app/financeiro/contas-receber': typeof AppFinanceiroContasReceberRoute
   '/app/financeiro/crediario': typeof AppFinanceiroCrediarioRoute
+  '/app/financeiro/dre': typeof AppFinanceiroDreRoute
   '/app/financeiro/taxas': typeof AppFinanceiroTaxasRoute
   '/app/rh/folha': typeof AppRhFolhaRoute
   '/app/rh/funcionarios': typeof AppRhFuncionariosRoute
@@ -308,6 +316,7 @@ export interface FileRoutesById {
   '/app/': typeof AppIndexRoute
   '/app/financeiro/contas-receber': typeof AppFinanceiroContasReceberRoute
   '/app/financeiro/crediario': typeof AppFinanceiroCrediarioRoute
+  '/app/financeiro/dre': typeof AppFinanceiroDreRoute
   '/app/financeiro/taxas': typeof AppFinanceiroTaxasRoute
   '/app/rh/folha': typeof AppRhFolhaRoute
   '/app/rh/funcionarios': typeof AppRhFuncionariosRoute
@@ -345,6 +354,7 @@ export interface FileRouteTypes {
     | '/app/'
     | '/app/financeiro/contas-receber'
     | '/app/financeiro/crediario'
+    | '/app/financeiro/dre'
     | '/app/financeiro/taxas'
     | '/app/rh/folha'
     | '/app/rh/funcionarios'
@@ -378,6 +388,7 @@ export interface FileRouteTypes {
     | '/app'
     | '/app/financeiro/contas-receber'
     | '/app/financeiro/crediario'
+    | '/app/financeiro/dre'
     | '/app/financeiro/taxas'
     | '/app/rh/folha'
     | '/app/rh/funcionarios'
@@ -413,6 +424,7 @@ export interface FileRouteTypes {
     | '/app/'
     | '/app/financeiro/contas-receber'
     | '/app/financeiro/crediario'
+    | '/app/financeiro/dre'
     | '/app/financeiro/taxas'
     | '/app/rh/folha'
     | '/app/rh/funcionarios'
@@ -647,6 +659,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppFinanceiroTaxasRouteImport
       parentRoute: typeof AppFinanceiroRoute
     }
+    '/app/financeiro/dre': {
+      id: '/app/financeiro/dre'
+      path: '/dre'
+      fullPath: '/app/financeiro/dre'
+      preLoaderRoute: typeof AppFinanceiroDreRouteImport
+      parentRoute: typeof AppFinanceiroRoute
+    }
     '/app/financeiro/crediario': {
       id: '/app/financeiro/crediario'
       path: '/crediario'
@@ -667,6 +686,7 @@ declare module '@tanstack/react-router' {
 interface AppFinanceiroRouteChildren {
   AppFinanceiroContasReceberRoute: typeof AppFinanceiroContasReceberRoute
   AppFinanceiroCrediarioRoute: typeof AppFinanceiroCrediarioRoute
+  AppFinanceiroDreRoute: typeof AppFinanceiroDreRoute
   AppFinanceiroTaxasRoute: typeof AppFinanceiroTaxasRoute
   AppFinanceiroIndexRoute: typeof AppFinanceiroIndexRoute
 }
@@ -674,6 +694,7 @@ interface AppFinanceiroRouteChildren {
 const AppFinanceiroRouteChildren: AppFinanceiroRouteChildren = {
   AppFinanceiroContasReceberRoute: AppFinanceiroContasReceberRoute,
   AppFinanceiroCrediarioRoute: AppFinanceiroCrediarioRoute,
+  AppFinanceiroDreRoute: AppFinanceiroDreRoute,
   AppFinanceiroTaxasRoute: AppFinanceiroTaxasRoute,
   AppFinanceiroIndexRoute: AppFinanceiroIndexRoute,
 }
