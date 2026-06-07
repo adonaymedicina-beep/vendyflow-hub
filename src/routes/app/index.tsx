@@ -79,51 +79,70 @@ function Dashboard() {
 
       {/* Stats Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <Card className="border-none shadow-sm dark:bg-slate-900/50">
+        <Card className="border-none shadow-md bg-white dark:bg-slate-900/50 hover:shadow-lg transition-all duration-300 group">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-xs font-black uppercase tracking-widest text-slate-500">Faturamento Hoje</CardTitle>
-            <DollarSign className="w-4 h-4 text-blue-600" />
+            <div className="p-2 bg-blue-50 dark:bg-blue-900/20 rounded-lg group-hover:scale-110 transition-transform">
+              <DollarSign className="w-4 h-4 text-blue-600" />
+            </div>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-black">R$ 4.250,00</div>
-            <p className="text-xs font-bold text-green-500 mt-1 flex items-center gap-1">
-              <ArrowUpRight className="w-3 h-3" /> +12% vs ontem
+            <div className="text-3xl font-black text-slate-900 dark:text-white">R$ 4.250,00</div>
+            <p className="text-xs font-bold text-green-500 mt-2 flex items-center gap-1">
+              <div className="w-4 h-4 rounded-full bg-green-100 flex items-center justify-center">
+                <ArrowUpRight className="w-2.5 h-2.5" />
+              </div>
+              <span>+12%</span>
+              <span className="text-slate-400 font-medium ml-1">vs ontem</span>
             </p>
           </CardContent>
         </Card>
 
-        <Card className="border-none shadow-sm dark:bg-slate-900/50">
+        <Card className="border-none shadow-md bg-white dark:bg-slate-900/50 hover:shadow-lg transition-all duration-300 group">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-xs font-black uppercase tracking-widest text-slate-500">Ticket Médio</CardTitle>
-            <TrendingUp className="w-4 h-4 text-purple-600" />
+            <div className="p-2 bg-purple-50 dark:bg-purple-900/20 rounded-lg group-hover:scale-110 transition-transform">
+              <TrendingUp className="w-4 h-4 text-purple-600" />
+            </div>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-black">R$ 185,40</div>
-            <p className="text-xs font-bold text-green-500 mt-1 flex items-center gap-1">
-              <ArrowUpRight className="w-3 h-3" /> +5% vs média
+            <div className="text-3xl font-black text-slate-900 dark:text-white">R$ 185,40</div>
+            <p className="text-xs font-bold text-green-500 mt-2 flex items-center gap-1">
+              <div className="w-4 h-4 rounded-full bg-green-100 flex items-center justify-center">
+                <ArrowUpRight className="w-2.5 h-2.5" />
+              </div>
+              <span>+5%</span>
+              <span className="text-slate-400 font-medium ml-1">vs média</span>
             </p>
           </CardContent>
         </Card>
 
-        <Card className="border-none shadow-sm dark:bg-slate-900/50">
+        <Card className="border-none shadow-md bg-white dark:bg-slate-900/50 hover:shadow-lg transition-all duration-300 group">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-xs font-black uppercase tracking-widest text-slate-500">Clientes Atendidos</CardTitle>
-            <Users className="w-4 h-4 text-emerald-600" />
+            <CardTitle className="text-xs font-black uppercase tracking-widest text-slate-500">Conversão</CardTitle>
+            <div className="p-2 bg-emerald-50 dark:bg-emerald-900/20 rounded-lg group-hover:scale-110 transition-transform">
+              <Users className="w-4 h-4 text-emerald-600" />
+            </div>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-black">48</div>
-            <p className="text-xs font-bold text-slate-400 mt-1">12 atendimentos ativos agora</p>
+            <div className="text-3xl font-black text-slate-900 dark:text-white">24%</div>
+            <p className="text-xs font-bold text-slate-400 mt-2 flex items-center gap-1">
+              <span className="font-black text-emerald-500">48</span>
+              <span>atendimentos realizados hoje</span>
+            </p>
           </CardContent>
         </Card>
 
-        <Card className="border-none shadow-sm dark:bg-slate-900/50">
+        <Card className="border-none shadow-md bg-white dark:bg-slate-900/50 hover:shadow-lg transition-all duration-300 group">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-xs font-black uppercase tracking-widest text-slate-500">NPS Score</CardTitle>
-            <Star className="w-4 h-4 text-yellow-500" />
+            <CardTitle className="text-xs font-black uppercase tracking-widest text-slate-500">Meta Diária</CardTitle>
+            <div className="p-2 bg-amber-50 dark:bg-amber-900/20 rounded-lg group-hover:scale-110 transition-transform">
+              <Star className="w-4 h-4 text-amber-500" />
+            </div>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-black">82</div>
-            <p className="text-xs font-bold text-blue-500 mt-1 uppercase tracking-widest">Zona de Excelência</p>
+            <div className="text-3xl font-black text-slate-900 dark:text-white">82%</div>
+            <Progress value={82} className="h-1.5 mt-3 bg-slate-100 dark:bg-slate-800" />
           </CardContent>
         </Card>
       </div>

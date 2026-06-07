@@ -43,37 +43,65 @@ export const LuBotAssistant = () => {
   };
 
   return (
-    <Card className="w-full h-[400px] flex flex-col">
-      <CardHeader className="py-3 border-b">
-        <CardTitle className="text-sm font-medium flex items-center gap-2">
-          <Bot className="w-4 h-4 text-primary" />
-          Lu-Bot Gerencial
+    <Card className="w-full h-[450px] flex flex-col border-none shadow-xl bg-white dark:bg-slate-900 rounded-[2rem] overflow-hidden">
+      <CardHeader className="py-5 px-6 border-b border-slate-50 dark:border-slate-800 bg-slate-900 text-white">
+        <CardTitle className="text-sm font-black flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="p-2 bg-blue-600 rounded-xl">
+              <Bot className="w-4 h-4" />
+            </div>
+            <div className="flex flex-col">
+              <span className="text-sm uppercase tracking-widest">Lu-Bot</span>
+              <span className="text-[10px] font-bold text-blue-400 uppercase tracking-tighter">Inteligência de Vendas</span>
+            </div>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+            <span className="text-[10px] font-bold text-slate-400 uppercase">Online</span>
+          </div>
         </CardTitle>
       </CardHeader>
-      <CardContent className="flex-1 p-0 flex flex-col overflow-hidden">
-        <ScrollArea className="flex-1 p-4" ref={scrollRef}>
-          <div className="space-y-4">
+      <CardContent className="flex-1 p-0 flex flex-col overflow-hidden bg-slate-50/50 dark:bg-slate-900/50">
+        <ScrollArea className="flex-1 p-6" ref={scrollRef}>
+          <div className="space-y-6">
             {messages.map((m, i) => (
               <div key={i} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                <div className={`max-w-[80%] rounded-lg p-3 text-sm flex gap-2 ${
-                  m.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-muted'
+                <div className={`max-w-[85%] rounded-[1.5rem] px-5 py-3 text-sm shadow-sm relative ${
+                  m.role === 'user' 
+                    ? 'bg-blue-600 text-white rounded-tr-none' 
+                    : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 rounded-tl-none border border-slate-100 dark:border-slate-700'
                 }`}>
-                  {m.role === 'bot' ? <Bot className="w-4 h-4 shrink-0" /> : <User className="w-4 h-4 shrink-0" />}
-                  <span>{m.content}</span>
+                  <p className="font-medium leading-relaxed">{m.content}</p>
                 </div>
               </div>
             ))}
+            {loading && (
+              <div className="flex justify-start">
+                <div className="bg-white dark:bg-slate-800 rounded-[1.5rem] rounded-tl-none px-5 py-3 border border-slate-100 dark:border-slate-700">
+                  <div className="flex gap-1">
+                    <div className="w-1.5 h-1.5 bg-slate-300 rounded-full animate-bounce [animation-delay:-0.3s]" />
+                    <div className="w-1.5 h-1.5 bg-slate-300 rounded-full animate-bounce [animation-delay:-0.15s]" />
+                    <div className="w-1.5 h-1.5 bg-slate-300 rounded-full animate-bounce" />
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         </ScrollArea>
-        <div className="p-3 border-t flex gap-2">
+        <div className="p-4 bg-white dark:bg-slate-900 border-t border-slate-100 dark:border-slate-800 flex gap-2">
           <Input 
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && handleSend()}
-            placeholder="Pergunte ao Lu-Bot..."
-            className="text-sm"
+            placeholder="Analise minhas vendas..."
+            className="text-sm h-12 rounded-xl bg-slate-50 dark:bg-slate-800 border-none font-bold focus-visible:ring-blue-600"
           />
-          <Button size="icon" onClick={handleSend} disabled={loading}>
+          <Button 
+            size="icon" 
+            onClick={handleSend} 
+            disabled={loading}
+            className="h-12 w-12 rounded-xl bg-blue-600 hover:bg-blue-700 shadow-lg shadow-blue-200 dark:shadow-none"
+          >
             <Send className="w-4 h-4" />
           </Button>
         </div>
