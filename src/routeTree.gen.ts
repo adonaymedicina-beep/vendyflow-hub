@@ -17,6 +17,7 @@ import { Route as AppIndexRouteImport } from './routes/app/index'
 import { Route as AppProdutosRouteImport } from './routes/app/produtos'
 import { Route as AppPdvRouteImport } from './routes/app/pdv'
 import { Route as AppMalinhasRouteImport } from './routes/app/malinhas'
+import { Route as AppEtiquetasRouteImport } from './routes/app/etiquetas'
 import { Route as AppEstoqueInteligenteRouteImport } from './routes/app/estoque-inteligente'
 import { Route as AppConferenciaRouteImport } from './routes/app/conferencia'
 import { Route as AppCaixaRouteImport } from './routes/app/caixa'
@@ -62,6 +63,11 @@ const AppMalinhasRoute = AppMalinhasRouteImport.update({
   path: '/malinhas',
   getParentRoute: () => AppRoute,
 } as any)
+const AppEtiquetasRoute = AppEtiquetasRouteImport.update({
+  id: '/etiquetas',
+  path: '/etiquetas',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppEstoqueInteligenteRoute = AppEstoqueInteligenteRouteImport.update({
   id: '/estoque-inteligente',
   path: '/estoque-inteligente',
@@ -92,6 +98,7 @@ export interface FileRoutesByFullPath {
   '/app/caixa': typeof AppCaixaRoute
   '/app/conferencia': typeof AppConferenciaRoute
   '/app/estoque-inteligente': typeof AppEstoqueInteligenteRoute
+  '/app/etiquetas': typeof AppEtiquetasRoute
   '/app/malinhas': typeof AppMalinhasRoute
   '/app/pdv': typeof AppPdvRoute
   '/app/produtos': typeof AppProdutosRoute
@@ -105,6 +112,7 @@ export interface FileRoutesByTo {
   '/app/caixa': typeof AppCaixaRoute
   '/app/conferencia': typeof AppConferenciaRoute
   '/app/estoque-inteligente': typeof AppEstoqueInteligenteRoute
+  '/app/etiquetas': typeof AppEtiquetasRoute
   '/app/malinhas': typeof AppMalinhasRoute
   '/app/pdv': typeof AppPdvRoute
   '/app/produtos': typeof AppProdutosRoute
@@ -120,6 +128,7 @@ export interface FileRoutesById {
   '/app/caixa': typeof AppCaixaRoute
   '/app/conferencia': typeof AppConferenciaRoute
   '/app/estoque-inteligente': typeof AppEstoqueInteligenteRoute
+  '/app/etiquetas': typeof AppEtiquetasRoute
   '/app/malinhas': typeof AppMalinhasRoute
   '/app/pdv': typeof AppPdvRoute
   '/app/produtos': typeof AppProdutosRoute
@@ -136,6 +145,7 @@ export interface FileRouteTypes {
     | '/app/caixa'
     | '/app/conferencia'
     | '/app/estoque-inteligente'
+    | '/app/etiquetas'
     | '/app/malinhas'
     | '/app/pdv'
     | '/app/produtos'
@@ -149,6 +159,7 @@ export interface FileRouteTypes {
     | '/app/caixa'
     | '/app/conferencia'
     | '/app/estoque-inteligente'
+    | '/app/etiquetas'
     | '/app/malinhas'
     | '/app/pdv'
     | '/app/produtos'
@@ -163,6 +174,7 @@ export interface FileRouteTypes {
     | '/app/caixa'
     | '/app/conferencia'
     | '/app/estoque-inteligente'
+    | '/app/etiquetas'
     | '/app/malinhas'
     | '/app/pdv'
     | '/app/produtos'
@@ -234,6 +246,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMalinhasRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/etiquetas': {
+      id: '/app/etiquetas'
+      path: '/etiquetas'
+      fullPath: '/app/etiquetas'
+      preLoaderRoute: typeof AppEtiquetasRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/estoque-inteligente': {
       id: '/app/estoque-inteligente'
       path: '/estoque-inteligente'
@@ -270,6 +289,7 @@ interface AppRouteChildren {
   AppCaixaRoute: typeof AppCaixaRoute
   AppConferenciaRoute: typeof AppConferenciaRoute
   AppEstoqueInteligenteRoute: typeof AppEstoqueInteligenteRoute
+  AppEtiquetasRoute: typeof AppEtiquetasRoute
   AppMalinhasRoute: typeof AppMalinhasRoute
   AppPdvRoute: typeof AppPdvRoute
   AppProdutosRoute: typeof AppProdutosRoute
@@ -281,6 +301,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppCaixaRoute: AppCaixaRoute,
   AppConferenciaRoute: AppConferenciaRoute,
   AppEstoqueInteligenteRoute: AppEstoqueInteligenteRoute,
+  AppEtiquetasRoute: AppEtiquetasRoute,
   AppMalinhasRoute: AppMalinhasRoute,
   AppPdvRoute: AppPdvRoute,
   AppProdutosRoute: AppProdutosRoute,
