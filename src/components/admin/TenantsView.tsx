@@ -17,13 +17,12 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { callAdminApi } from "@/lib/admin-api";
 import { cn } from "@/lib/utils";
-import { useToast } from "@/hooks/use-toast";
+import { toast } from "sonner";
 
 export function TenantsView() {
   const [tenants, setTenants] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
-  const { toast } = useToast();
 
   useEffect(() => {
     fetchTenants();
@@ -45,16 +44,13 @@ export function TenantsView() {
     const newStatus = currentStatus === 'active' ? 'suspended' : 'active';
     try {
       await callAdminApi('manage-tenant', { tenant_id: tenantId, status: newStatus });
-      toast({
-        title: `Tenant ${newStatus === 'active' ? 'Reativado' : 'Suspenso'}`,
+      toast.success(`Tenant ${newStatus === 'active' ? 'Reativado' : 'Suspenso'}`, {
         description: "A operação foi realizada com sucesso e registrada em auditoria."
       });
       fetchTenants();
     } catch (err) {
-      toast({
-        title: "Erro na operação",
-        description: "Não foi possível alterar o status do tenant.",
-        variant: "destructive"
+      toast.error("Erro na operação", {
+        description: "Não foi possível alterar o status do tenant."
       });
     }
   };
