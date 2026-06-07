@@ -13,7 +13,16 @@ export function useTenant() {
       // Get tenant from tenant_members
       const { data: members, error: memberError } = await supabase
         .from("tenant_members")
-        .select("tenant_id")
+        .select(`
+          tenant_id,
+          tenants (
+            id,
+            store_name,
+            slug,
+            plan,
+            features
+          )
+        `)
         .eq("user_id", user.id)
         .order("created_at", { ascending: true })
         .limit(1);
@@ -21,50 +30,54 @@ export function useTenant() {
       if (memberError) throw memberError;
 
       if (members && members.length > 0) {
-        return members[0].tenant_id;
+        return members[0].tenants;
       }
 
-      // If no tenant, create a default one (for demo/onboarding purposes)
+      // If no tenant, create a default one
       const { data: newTenant, error: createError } = await supabase
         .from("tenants")
         .insert({ 
           store_name: "Minha Loja",
           slug: `minha-loja-${Math.random().toString(36).substring(2, 7)}`,
           plan: 'trial',
-          status: 'trial'
+          status: 'trial',
+          features: { multi_loja: false }
         })
         .select()
         .single();
 
       if (createError) throw createError;
 
-      const { error: linkError } = await supabase
-        .from("tenant_members")
-        .insert({
-          tenant_id: newTenant.id,
-          user_id: user.id,
-          role: "owner"
-        });
+      await supabase.from("tenant_members").insert({
+        tenant_id: newTenant.id,
+        user_id: user.id,
+        role: "owner"
+      });
 
-      if (linkError) throw linkError;
+      await supabase.from("lojas").insert({
+        tenant_id: newTenant.id,
+        nome: "Loja Principal",
+        slug: "loja-principal",
+        ativa: true,
+        is_principal: true
+      });
 
-      // Create a default store
-      const { error: storeError } = await supabase
-        .from("lojas")
-        .insert({
-          tenant_id: newTenant.id,
-          nome: "Loja Principal",
-          slug: "loja-principal",
-          ativa: true,
-          is_principal: true
-        });
-
-      if (storeError) throw storeError;
-
-      return newTenant.id;
+      return newTenant;
     },
     enabled: !!user,
   });
 
-  return { tenantId: tenant, isLoading };
+  const checkFeature = (feature: string) => {
+    if (!tenant?.features) return false;
+    const features = tenant.features as Record<string, any>;
+    return !!features[feature];
+  };
+
+  return { 
+    tenantId: tenant?.id, 
+    tenant,
+    checkFeature,
+    isLoading 
+  };
 }
+
