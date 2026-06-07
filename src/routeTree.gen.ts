@@ -31,6 +31,7 @@ import { Route as AppConferenciaRouteImport } from './routes/app/conferencia'
 import { Route as AppCentralIaRouteImport } from './routes/app/central-ia'
 import { Route as AppCampanhasRouteImport } from './routes/app/campanhas'
 import { Route as AppCaixaRouteImport } from './routes/app/caixa'
+import { Route as AppBackupsRouteImport } from './routes/app/backups'
 import { Route as AppAtendimentosRouteImport } from './routes/app/atendimentos'
 import { Route as AppRhPontoRouteImport } from './routes/app/rh/ponto'
 import { Route as AppRhFuncionariosRouteImport } from './routes/app/rh/funcionarios'
@@ -147,6 +148,11 @@ const AppCaixaRoute = AppCaixaRouteImport.update({
   path: '/caixa',
   getParentRoute: () => AppRoute,
 } as any)
+const AppBackupsRoute = AppBackupsRouteImport.update({
+  id: '/backups',
+  path: '/backups',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppAtendimentosRoute = AppAtendimentosRouteImport.update({
   id: '/atendimentos',
   path: '/atendimentos',
@@ -179,6 +185,7 @@ export interface FileRoutesByFullPath {
   '/cadastro': typeof CadastroRoute
   '/onboarding': typeof OnboardingRoute
   '/app/atendimentos': typeof AppAtendimentosRoute
+  '/app/backups': typeof AppBackupsRoute
   '/app/caixa': typeof AppCaixaRoute
   '/app/campanhas': typeof AppCampanhasRoute
   '/app/central-ia': typeof AppCentralIaRoute
@@ -207,6 +214,7 @@ export interface FileRoutesByTo {
   '/cadastro': typeof CadastroRoute
   '/onboarding': typeof OnboardingRoute
   '/app/atendimentos': typeof AppAtendimentosRoute
+  '/app/backups': typeof AppBackupsRoute
   '/app/caixa': typeof AppCaixaRoute
   '/app/campanhas': typeof AppCampanhasRoute
   '/app/central-ia': typeof AppCentralIaRoute
@@ -237,6 +245,7 @@ export interface FileRoutesById {
   '/cadastro': typeof CadastroRoute
   '/onboarding': typeof OnboardingRoute
   '/app/atendimentos': typeof AppAtendimentosRoute
+  '/app/backups': typeof AppBackupsRoute
   '/app/caixa': typeof AppCaixaRoute
   '/app/campanhas': typeof AppCampanhasRoute
   '/app/central-ia': typeof AppCentralIaRoute
@@ -268,6 +277,7 @@ export interface FileRouteTypes {
     | '/cadastro'
     | '/onboarding'
     | '/app/atendimentos'
+    | '/app/backups'
     | '/app/caixa'
     | '/app/campanhas'
     | '/app/central-ia'
@@ -296,6 +306,7 @@ export interface FileRouteTypes {
     | '/cadastro'
     | '/onboarding'
     | '/app/atendimentos'
+    | '/app/backups'
     | '/app/caixa'
     | '/app/campanhas'
     | '/app/central-ia'
@@ -325,6 +336,7 @@ export interface FileRouteTypes {
     | '/cadastro'
     | '/onboarding'
     | '/app/atendimentos'
+    | '/app/backups'
     | '/app/caixa'
     | '/app/campanhas'
     | '/app/central-ia'
@@ -512,6 +524,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppCaixaRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/backups': {
+      id: '/app/backups'
+      path: '/backups'
+      fullPath: '/app/backups'
+      preLoaderRoute: typeof AppBackupsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/atendimentos': {
       id: '/app/atendimentos'
       path: '/atendimentos'
@@ -564,6 +583,7 @@ const AppFinanceiroRouteWithChildren = AppFinanceiroRoute._addFileChildren(
 
 interface AppRouteChildren {
   AppAtendimentosRoute: typeof AppAtendimentosRoute
+  AppBackupsRoute: typeof AppBackupsRoute
   AppCaixaRoute: typeof AppCaixaRoute
   AppCampanhasRoute: typeof AppCampanhasRoute
   AppCentralIaRoute: typeof AppCentralIaRoute
@@ -589,6 +609,7 @@ interface AppRouteChildren {
 
 const AppRouteChildren: AppRouteChildren = {
   AppAtendimentosRoute: AppAtendimentosRoute,
+  AppBackupsRoute: AppBackupsRoute,
   AppCaixaRoute: AppCaixaRoute,
   AppCampanhasRoute: AppCampanhasRoute,
   AppCentralIaRoute: AppCentralIaRoute,
