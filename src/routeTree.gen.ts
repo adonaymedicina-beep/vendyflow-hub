@@ -35,6 +35,7 @@ import { Route as AppCampanhasRouteImport } from './routes/app/campanhas'
 import { Route as AppCaixaRouteImport } from './routes/app/caixa'
 import { Route as AppBackupsRouteImport } from './routes/app/backups'
 import { Route as AppAtendimentosRouteImport } from './routes/app/atendimentos'
+import { Route as AppFinanceiroIndexRouteImport } from './routes/app/financeiro/index'
 import { Route as AppRhPontoRouteImport } from './routes/app/rh/ponto'
 import { Route as AppRhFuncionariosRouteImport } from './routes/app/rh/funcionarios'
 import { Route as AppRhFolhaRouteImport } from './routes/app/rh/folha'
@@ -170,6 +171,11 @@ const AppAtendimentosRoute = AppAtendimentosRouteImport.update({
   path: '/atendimentos',
   getParentRoute: () => AppRoute,
 } as any)
+const AppFinanceiroIndexRoute = AppFinanceiroIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppFinanceiroRoute,
+} as any)
 const AppRhPontoRoute = AppRhPontoRouteImport.update({
   id: '/rh/ponto',
   path: '/rh/ponto',
@@ -222,6 +228,7 @@ export interface FileRoutesByFullPath {
   '/app/rh/folha': typeof AppRhFolhaRoute
   '/app/rh/funcionarios': typeof AppRhFuncionariosRoute
   '/app/rh/ponto': typeof AppRhPontoRoute
+  '/app/financeiro/': typeof AppFinanceiroIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -239,7 +246,6 @@ export interface FileRoutesByTo {
   '/app/equipe': typeof AppEquipeRoute
   '/app/estoque-inteligente': typeof AppEstoqueInteligenteRoute
   '/app/etiquetas': typeof AppEtiquetasRoute
-  '/app/financeiro': typeof AppFinanceiroRouteWithChildren
   '/app/importacao': typeof AppImportacaoRoute
   '/app/indicacoes': typeof AppIndicacoesRoute
   '/app/lubot': typeof AppLubotRoute
@@ -253,6 +259,7 @@ export interface FileRoutesByTo {
   '/app/rh/folha': typeof AppRhFolhaRoute
   '/app/rh/funcionarios': typeof AppRhFuncionariosRoute
   '/app/rh/ponto': typeof AppRhPontoRoute
+  '/app/financeiro': typeof AppFinanceiroIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -286,6 +293,7 @@ export interface FileRoutesById {
   '/app/rh/folha': typeof AppRhFolhaRoute
   '/app/rh/funcionarios': typeof AppRhFuncionariosRoute
   '/app/rh/ponto': typeof AppRhPontoRoute
+  '/app/financeiro/': typeof AppFinanceiroIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -320,6 +328,7 @@ export interface FileRouteTypes {
     | '/app/rh/folha'
     | '/app/rh/funcionarios'
     | '/app/rh/ponto'
+    | '/app/financeiro/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -337,7 +346,6 @@ export interface FileRouteTypes {
     | '/app/equipe'
     | '/app/estoque-inteligente'
     | '/app/etiquetas'
-    | '/app/financeiro'
     | '/app/importacao'
     | '/app/indicacoes'
     | '/app/lubot'
@@ -351,6 +359,7 @@ export interface FileRouteTypes {
     | '/app/rh/folha'
     | '/app/rh/funcionarios'
     | '/app/rh/ponto'
+    | '/app/financeiro'
   id:
     | '__root__'
     | '/'
@@ -383,6 +392,7 @@ export interface FileRouteTypes {
     | '/app/rh/folha'
     | '/app/rh/funcionarios'
     | '/app/rh/ponto'
+    | '/app/financeiro/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -577,6 +587,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAtendimentosRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/financeiro/': {
+      id: '/app/financeiro/'
+      path: '/'
+      fullPath: '/app/financeiro/'
+      preLoaderRoute: typeof AppFinanceiroIndexRouteImport
+      parentRoute: typeof AppFinanceiroRoute
+    }
     '/app/rh/ponto': {
       id: '/app/rh/ponto'
       path: '/rh/ponto'
@@ -610,10 +627,12 @@ declare module '@tanstack/react-router' {
 
 interface AppFinanceiroRouteChildren {
   AppFinanceiroCrediarioRoute: typeof AppFinanceiroCrediarioRoute
+  AppFinanceiroIndexRoute: typeof AppFinanceiroIndexRoute
 }
 
 const AppFinanceiroRouteChildren: AppFinanceiroRouteChildren = {
   AppFinanceiroCrediarioRoute: AppFinanceiroCrediarioRoute,
+  AppFinanceiroIndexRoute: AppFinanceiroIndexRoute,
 }
 
 const AppFinanceiroRouteWithChildren = AppFinanceiroRoute._addFileChildren(
@@ -686,3 +705,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
