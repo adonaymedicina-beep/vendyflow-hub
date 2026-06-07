@@ -135,7 +135,7 @@ function Produtos() {
             <div className="aspect-square bg-slate-50 relative flex items-center justify-center text-slate-200">
               <Tag className="w-16 h-16 opacity-50" />
               <div className="absolute top-4 right-4">
-                <Button variant="white" size="icon" className="h-8 w-8 rounded-lg shadow-sm text-slate-400 hover:text-slate-900">
+                <Button variant="outline" size="icon" className="h-8 w-8 rounded-lg shadow-sm text-slate-400 hover:text-slate-900">
                   <MoreVertical className="w-4 h-4" />
                 </Button>
               </div>
