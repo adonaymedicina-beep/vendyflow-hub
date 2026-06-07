@@ -34,7 +34,7 @@ import { PlanGate } from "@/components/PlanGate";
 
 export const Route = createFileRoute("/app/lubot")({
   component: () => (
-    <PlanGate feature="lubot" featureName="LuBot (Assistente WhatsApp)">
+    <PlanGate feature="lubot_vendas_wpp" featureName="LuBot (Assistente WhatsApp)">
       <LuBot />
     </PlanGate>
   ),
