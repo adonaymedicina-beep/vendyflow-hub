@@ -1,162 +1,472 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { 
-  ShoppingBag, 
-  Plus, 
-  Search, 
-  Calendar, 
-  User, 
-  CheckCircle2, 
-  Clock, 
-  ArrowRight,
-  MoreVertical,
-  Printer,
-  Trash2,
+import {
+  Package,
+  Calendar,
+  User,
+  Plus,
   ChevronRight,
-  History,
-  AlertCircle
+  Clock,
+  CheckCircle2,
+  XCircle,
+  Truck,
+  ShoppingBag,
+  ArrowLeftRight,
+  Search,
+  MoreVertical,
+  Filter,
+  Check
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Separator } from "@/components/ui/separator";
+import { Badge } from "@/components/ui/badge";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+  DialogDescription,
+} from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { supabase } from "@/integrations/supabase/client";
+import { format } from "date-fns";
+import { ptBR } from "date-fns/locale";
 
 export const Route = createFileRoute("/app/malinhas")({
-  component: Malinhas,
+  component: MalinhaFashion,
 });
 
-function Malinhas() {
-  const [filter, setFilter] = useState("todas");
+type MalinhaStatus = 'Preparando' | 'Enviada' | 'Com Cliente' | 'Aprovada' | 'Venda Gerada' | 'Devolvida';
 
-  const mockMalinhas = [
-    { id: 1, cliente: "Mariana Costa", itens: 8, status: "enviada", data: "12/06", volta: "15/06", total: 125000 },
-    { id: 2, cliente: "Fernanda Lima", itens: 5, status: "preparando", data: "13/06", volta: "16/06", total: 89000 },
-    { id: 3, cliente: "Juliana Silva", itens: 12, status: "com_cliente", data: "10/06", volta: "13/06", total: 245000 },
-    { id: 4, cliente: "Patrícia Souza", itens: 6, status: "aprovada", data: "08/06", volta: "11/06", total: 156000 },
-  ];
+interface Malinha {
+  id: string;
+  status: MalinhaStatus;
+  cliente: {
+    nome: string;
+    whatsapp: string | null;
+  };
+  vendedor_id: string | null;
+  data_entrega: string | null;
+  created_at: string;
+  itens_count: number;
+}
 
-  const statusMap = {
-    preparando: { label: "Preparando", color: "bg-blue-100 text-blue-600" },
-    enviada: { label: "Enviada", color: "bg-amber-100 text-amber-600" },
-    com_cliente: { label: "Com Cliente", color: "bg-purple-100 text-purple-600" },
-    aprovada: { label: "Venda Gerada", color: "bg-emerald-100 text-emerald-600" },
-    devolvida: { label: "Devolvida", color: "bg-slate-100 text-slate-600" },
+interface MalinhaItem {
+  id: string;
+  produto_id: string;
+  variante_id: string;
+  quantidade: number;
+  preco_unitario_na_epoca: number;
+  status: 'pendente' | 'aprovado' | 'devolvido';
+  produto_nome?: string;
+  variante_nome?: string;
+}
+
+const brl = (cents: number) => `R$ ${(cents / 100).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+function MalinhaFashion() {
+  const [malinhas, setMalinhas] = useState<Malinha[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState("");
+  
+  const [selectedMalinha, setSelectedMalinha] = useState<Malinha | null>(null);
+  const [itens, setItens] = useState<MalinhaItem[]>([]);
+  const [detalhesOpen, setDetalhesOpen] = useState(false);
+
+  const fetchMalinhas = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('malinhas')
+        .select(`
+          id, 
+          status, 
+          created_at, 
+          data_entrega,
+          cliente:clientes(nome, whatsapp),
+          malinha_itens(count)
+        `)
+        .order('created_at', { ascending: false });
+
+      if (error) throw error;
+      
+      setMalinhas(data.map((m: any) => ({
+        ...m,
+        itens_count: m.malinha_itens?.[0]?.count || 0
+      })));
+    } catch (e: any) {
+      toast.error("Erro ao carregar malinhas");
+    } finally {
+      setLoading(false);
+    }
   };
 
+  useEffect(() => {
+    fetchMalinhas();
+    
+    const channel = supabase
+      .channel('schema-db-changes')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'malinhas' }, () => {
+        fetchMalinhas();
+      })
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, []);
+
+  const fetchItens = async (malinhaId: string) => {
+    try {
+      const { data, error } = await supabase
+        .from('malinha_itens')
+        .select(`
+          *,
+          produto:produtos(nome),
+          variante:produto_variantes(nome)
+        `)
+        .eq('malinha_id', malinhaId);
+
+      if (error) throw error;
+      setItens(data.map((i: any) => ({
+        ...i,
+        produto_nome: i.produto?.nome,
+        variante_nome: i.variante?.nome
+      })));
+    } catch (e) {
+      toast.error("Erro ao carregar itens da malinha");
+    }
+  };
+
+  const handleOpenDetalhes = (malinha: Malinha) => {
+    setSelectedMalinha(malinha);
+    fetchItens(malinha.id);
+    setDetalhesOpen(true);
+  };
+
+  const updateStatus = async (malinhaId: string, newStatus: MalinhaStatus) => {
+    try {
+      const { error } = await supabase
+        .from('malinhas')
+        .update({ status: newStatus })
+        .eq('id', malinhaId);
+      
+      if (error) throw error;
+      toast.success(`Status atualizado para ${newStatus}`);
+      if (selectedMalinha?.id === malinhaId) {
+        setSelectedMalinha({ ...selectedMalinha, status: newStatus });
+      }
+    } catch (e) {
+      toast.error("Erro ao atualizar status");
+    }
+  };
+
+  const updateItemStatus = async (itemId: string, status: 'aprovado' | 'devolvido' | 'pendente') => {
+    try {
+      const { error } = await supabase
+        .from('malinha_itens')
+        .update({ status })
+        .eq('id', itemId);
+      
+      if (error) throw error;
+      setItens(itens.map(i => i.id === itemId ? { ...i, status } : i));
+      toast.success("Item atualizado");
+    } catch (e) {
+      toast.error("Erro ao atualizar item");
+    }
+  };
+
+  const getStatusBadge = (status: MalinhaStatus) => {
+    const styles: Record<MalinhaStatus, string> = {
+      'Preparando': 'bg-slate-100 text-slate-700 border-slate-200',
+      'Enviada': 'bg-blue-100 text-blue-700 border-blue-200',
+      'Com Cliente': 'bg-purple-100 text-purple-700 border-purple-200',
+      'Aprovada': 'bg-amber-100 text-amber-700 border-amber-200',
+      'Venda Gerada': 'bg-green-100 text-green-700 border-green-200',
+      'Devolvida': 'bg-orange-100 text-orange-700 border-orange-200',
+    };
+    return <Badge variant="outline" className={cn("font-bold uppercase text-[10px]", styles[status])}>{status}</Badge>;
+  };
+
+  const filteredMalinhas = malinhas.filter(m => 
+    m.cliente.nome.toLowerCase().includes(search.toLowerCase())
+  );
+
   return (
-    <div className="space-y-8 animate-in fade-in duration-500">
-      {/* Header */}
+    <div className="space-y-6 animate-in fade-in duration-500">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="flex items-center gap-4">
-          <div className="w-12 h-12 bg-pink-100 rounded-2xl flex items-center justify-center text-[#FF2D8D]">
-            <ShoppingBag className="w-6 h-6" />
-          </div>
-          <div>
-            <h1 className="text-3xl font-black tracking-tight text-slate-900 dark:text-white">Malinha Fashion</h1>
-            <p className="text-slate-500 font-bold text-sm italic">Gestão de condicional e provador em casa</p>
-          </div>
+        <div>
+          <h1 className="text-3xl font-black tracking-tight flex items-center gap-3">
+            <Package className="w-8 h-8 text-blue-600" />
+            Malinha Fashion
+          </h1>
+          <p className="text-slate-500 font-medium">Gestão de experimentação em casa</p>
         </div>
-        <div className="flex items-center gap-3">
-          <Button className="bg-[#FF2D8D] hover:bg-[#D9156B] text-white font-black gap-2 h-12 rounded-xl shadow-lg shadow-pink-100">
-            <Plus className="w-5 h-5" /> Nova Malinha
-          </Button>
-        </div>
+        <Button className="h-12 px-6 rounded-2xl bg-blue-600 hover:bg-blue-700 shadow-lg shadow-blue-200 font-bold gap-2">
+          <Plus className="w-5 h-5" />
+          Nova Malinha
+        </Button>
       </div>
 
-      {/* Stats Summary */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-        {[
-          { label: "Ativas", value: "12", color: "text-blue-600" },
-          { label: "Com Clientes", value: "8", color: "text-purple-600" },
-          { label: "Vencendo Hoje", value: "3", color: "text-amber-600" },
-          { label: "Conversão", value: "72%", color: "text-emerald-600" },
-        ].map((s, i) => (
-          <Card key={i} className="border-none shadow-sm bg-white">
-            <CardContent className="pt-6">
-              <span className="text-xs font-black uppercase tracking-widest text-slate-400">{s.label}</span>
-              <div className={cn("text-2xl font-black mt-1", s.color)}>{s.value}</div>
-            </CardContent>
-          </Card>
-        ))}
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <Card className="border-none shadow-sm bg-blue-50">
+          <CardContent className="pt-6">
+            <div className="flex items-center gap-3 text-blue-600 mb-2">
+              <Truck className="w-5 h-5" />
+              <span className="font-bold uppercase text-xs tracking-wider">Enviadas</span>
+            </div>
+            <p className="text-2xl font-black">{malinhas.filter(m => m.status === 'Enviada').length}</p>
+          </CardContent>
+        </Card>
+        <Card className="border-none shadow-sm bg-purple-50">
+          <CardContent className="pt-6">
+            <div className="flex items-center gap-3 text-purple-600 mb-2">
+              <Clock className="w-5 h-5" />
+              <span className="font-bold uppercase text-xs tracking-wider">Com Cliente</span>
+            </div>
+            <p className="text-2xl font-black">{malinhas.filter(m => m.status === 'Com Cliente').length}</p>
+          </CardContent>
+        </Card>
+        <Card className="border-none shadow-sm bg-amber-50">
+          <CardContent className="pt-6">
+            <div className="flex items-center gap-3 text-amber-600 mb-2">
+              <CheckCircle2 className="w-5 h-5" />
+              <span className="font-bold uppercase text-xs tracking-wider">Aguardando Venda</span>
+            </div>
+            <p className="text-2xl font-black">{malinhas.filter(m => m.status === 'Aprovada').length}</p>
+          </CardContent>
+        </Card>
+        <Card className="border-none shadow-sm bg-green-50">
+          <CardContent className="pt-6">
+            <div className="flex items-center gap-3 text-green-600 mb-2">
+              <ShoppingBag className="w-5 h-5" />
+              <span className="font-bold uppercase text-xs tracking-wider">Convertidas</span>
+            </div>
+            <p className="text-2xl font-black">{malinhas.filter(m => m.status === 'Venda Gerada').length}</p>
+          </CardContent>
+        </Card>
       </div>
 
-      {/* Filter & List */}
-      <div className="space-y-6">
-        <div className="flex items-center justify-between bg-white p-2 rounded-2xl shadow-sm">
-          <div className="flex gap-1">
-            {["todas", "ativas", "vencidas", "finalizadas"].map((f) => (
-              <Button 
-                key={f}
-                onClick={() => setFilter(f)}
-                variant={filter === f ? "default" : "ghost"}
-                className={cn(
-                  "h-10 px-6 rounded-xl font-bold text-xs uppercase tracking-widest transition-all",
-                  filter === f ? "bg-slate-900 text-white" : "text-slate-500 hover:bg-slate-50"
+      <Card className="border-none shadow-sm bg-white overflow-hidden">
+        <CardHeader className="pb-0">
+          <div className="flex items-center gap-4">
+            <div className="relative flex-1">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+              <Input 
+                placeholder="Buscar por cliente..." 
+                className="pl-10 h-11 bg-slate-50 border-none rounded-xl font-medium"
+                value={search}
+                onChange={e => setSearch(e.target.value)}
+              />
+            </div>
+            <Button variant="outline" size="icon" className="h-11 w-11 rounded-xl border-slate-200">
+              <Filter className="w-4 h-4" />
+            </Button>
+          </div>
+        </CardHeader>
+        <CardContent className="p-0 mt-6">
+          <ScrollArea className="h-[500px]">
+            <table className="w-full text-left border-collapse">
+              <thead className="sticky top-0 bg-white/80 backdrop-blur-md z-10">
+                <tr className="border-b border-slate-100">
+                  <th className="px-6 py-4 text-xs font-black uppercase text-slate-400 tracking-widest">Cliente</th>
+                  <th className="px-6 py-4 text-xs font-black uppercase text-slate-400 tracking-widest">Status</th>
+                  <th className="px-6 py-4 text-xs font-black uppercase text-slate-400 tracking-widest">Peças</th>
+                  <th className="px-6 py-4 text-xs font-black uppercase text-slate-400 tracking-widest">Criada em</th>
+                  <th className="px-6 py-4 text-xs font-black uppercase text-slate-400 tracking-widest">Ações</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-50">
+                {filteredMalinhas.map((m) => (
+                  <tr key={m.id} className="hover:bg-slate-50/50 transition-colors group">
+                    <td className="px-6 py-4">
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-bold">
+                          {m.cliente.nome.charAt(0)}
+                        </div>
+                        <div>
+                          <p className="font-bold text-slate-800">{m.cliente.nome}</p>
+                          <p className="text-xs text-slate-400 font-medium">{m.cliente.whatsapp || 'Sem WhatsApp'}</p>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-6 py-4">
+                      {getStatusBadge(m.status)}
+                    </td>
+                    <td className="px-6 py-4">
+                      <div className="flex items-center gap-2 font-bold text-slate-600">
+                        <Package className="w-4 h-4 text-slate-400" />
+                        {m.itens_count}
+                      </div>
+                    </td>
+                    <td className="px-6 py-4 text-sm font-medium text-slate-500">
+                      {format(new Date(m.created_at), "dd/MM 'às' HH:mm", { locale: ptBR })}
+                    </td>
+                    <td className="px-6 py-4">
+                      <div className="flex items-center gap-2">
+                        <Button 
+                          variant="secondary" 
+                          size="sm" 
+                          className="rounded-lg font-bold text-xs"
+                          onClick={() => handleOpenDetalhes(m)}
+                        >
+                          Gerenciar
+                        </Button>
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="icon" className="h-8 w-8 text-slate-400">
+                              <MoreVertical className="w-4 h-4" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end" className="w-48 rounded-xl p-2">
+                            <DropdownMenuItem className="rounded-lg font-bold text-xs gap-2" onClick={() => updateStatus(m.id, 'Enviada')}>
+                              <Truck className="w-3.5 h-3.5" /> Marcar Enviada
+                            </DropdownMenuItem>
+                            <DropdownMenuItem className="rounded-lg font-bold text-xs gap-2" onClick={() => updateStatus(m.id, 'Com Cliente')}>
+                              <User className="w-3.5 h-3.5" /> Marcar Com Cliente
+                            </DropdownMenuItem>
+                            <DropdownMenuItem className="rounded-lg font-bold text-xs gap-2" onClick={() => updateStatus(m.id, 'Devolvida')}>
+                              <ArrowLeftRight className="w-3.5 h-3.5" /> Devolvida Integral
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+                {filteredMalinhas.length === 0 && !loading && (
+                  <tr>
+                    <td colSpan={5} className="px-6 py-12 text-center text-slate-400 font-medium italic">
+                      Nenhuma malinha encontrada.
+                    </td>
+                  </tr>
                 )}
-              >
-                {f}
-              </Button>
-            ))}
-          </div>
-          <div className="relative w-64 mr-2">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-            <Input placeholder="Buscar cliente..." className="pl-9 h-10 bg-slate-50 border-none text-sm font-bold rounded-xl" />
-          </div>
-        </div>
+              </tbody>
+            </table>
+          </ScrollArea>
+        </CardContent>
+      </Card>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {mockMalinhas.map((m) => (
-            <Card key={m.id} className="border-none shadow-sm bg-white hover:shadow-md transition-all group rounded-[24px] overflow-hidden">
-              <CardHeader className="pb-4">
-                <div className="flex items-center justify-between mb-2">
-                  <Badge className={cn("font-black text-[10px] uppercase tracking-widest px-3 py-1 border-none", statusMap[m.status as keyof typeof statusMap].color)}>
-                    {statusMap[m.status as keyof typeof statusMap].label}
-                  </Badge>
-                  <Button variant="ghost" size="icon" className="h-8 w-8 text-slate-400 group-hover:text-slate-900 transition-colors">
-                    <MoreVertical className="w-4 h-4" />
-                  </Button>
-                </div>
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 bg-slate-100 rounded-full flex items-center justify-center text-slate-400 font-black">
-                    {m.cliente[0]}
-                  </div>
-                  <div>
-                    <CardTitle className="text-base font-black text-slate-900">{m.cliente}</CardTitle>
-                    <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">{m.itens} itens selecionados</p>
-                  </div>
-                </div>
-              </CardHeader>
-              <CardContent className="space-y-6">
-                <div className="flex items-center justify-between p-4 bg-slate-50 rounded-2xl border border-slate-100">
-                  <div className="space-y-1">
-                    <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 block">Previsão Retorno</span>
-                    <div className="flex items-center gap-2 text-sm font-black text-slate-900">
-                      <Calendar className="w-4 h-4 text-[#FF2D8D]" /> {m.volta}
+      {/* Dialog de Detalhes / Gerenciamento */}
+      <Dialog open={detalhesOpen} onOpenChange={setDetalhesOpen}>
+        <DialogContent className="max-w-3xl rounded-3xl p-0 overflow-hidden">
+          <DialogHeader className="p-6 bg-slate-50 border-b border-slate-100">
+            <div className="flex items-center justify-between">
+              <div>
+                <DialogTitle className="text-xl font-black flex items-center gap-2">
+                  <Package className="w-6 h-6 text-blue-600" />
+                  Gerenciar Malinha
+                </DialogTitle>
+                <DialogDescription className="font-bold text-slate-400">
+                  {selectedMalinha?.cliente.nome} • {selectedMalinha?.status}
+                </DialogDescription>
+              </div>
+            </div>
+          </DialogHeader>
+          
+          <div className="p-6">
+            <div className="flex items-center gap-2 mb-6 overflow-x-auto pb-2">
+              {(['Preparando', 'Enviada', 'Com Cliente', 'Aprovada', 'Devolvida'] as MalinhaStatus[]).map((s) => (
+                <Button
+                  key={s}
+                  variant={selectedMalinha?.status === s ? "default" : "outline"}
+                  size="sm"
+                  className={cn(
+                    "rounded-full font-bold text-[10px] uppercase tracking-wider h-7 px-4",
+                    selectedMalinha?.status === s && "bg-blue-600"
+                  )}
+                  onClick={() => selectedMalinha && updateStatus(selectedMalinha.id, s)}
+                >
+                  {s}
+                </Button>
+              ))}
+            </div>
+
+            <div className="space-y-4">
+              <h3 className="text-sm font-black uppercase text-slate-400 tracking-widest">Itens Selecionados ({itens.length})</h3>
+              <ScrollArea className="h-[300px] pr-4">
+                <div className="space-y-3">
+                  {itens.map((item) => (
+                    <div key={item.id} className="flex items-center justify-between p-4 bg-slate-50 rounded-2xl border border-slate-100 group">
+                      <div className="flex items-center gap-4">
+                        <div className="w-12 h-12 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-300">
+                          <Package className="w-6 h-6" />
+                        </div>
+                        <div>
+                          <p className="font-bold text-slate-800 leading-tight">{item.produto_nome}</p>
+                          <p className="text-xs text-slate-400 font-bold uppercase">{item.variante_nome} • {brl(item.preco_unitario_na_epoca)}</p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Badge className={cn(
+                          "uppercase text-[9px] font-black",
+                          item.status === 'aprovado' ? "bg-green-100 text-green-700 hover:bg-green-100" :
+                          item.status === 'devolvido' ? "bg-red-100 text-red-700 hover:bg-red-100" :
+                          "bg-slate-200 text-slate-600 hover:bg-slate-200"
+                        )}>
+                          {item.status}
+                        </Badge>
+                        <div className="flex items-center bg-white rounded-lg p-0.5 border border-slate-200 shadow-sm opacity-0 group-hover:opacity-100 transition-opacity">
+                          <Button 
+                            variant="ghost" 
+                            size="icon" 
+                            className="h-7 w-7 text-green-600 hover:bg-green-50"
+                            onClick={() => updateItemStatus(item.id, 'aprovado')}
+                          >
+                            <Check className="w-4 h-4" />
+                          </Button>
+                          <Button 
+                            variant="ghost" 
+                            size="icon" 
+                            className="h-7 w-7 text-red-600 hover:bg-red-50"
+                            onClick={() => updateItemStatus(item.id, 'devolvido')}
+                          >
+                            <XCircle className="w-4 h-4" />
+                          </Button>
+                        </div>
+                      </div>
                     </div>
-                  </div>
-                  <div className="text-right space-y-1">
-                    <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 block">Valor Condicional</span>
-                    <div className="text-sm font-black text-slate-900">R$ {(m.total / 100).toFixed(2)}</div>
-                  </div>
+                  ))}
                 </div>
+              </ScrollArea>
+            </div>
+          </div>
 
-                <div className="grid grid-cols-2 gap-3">
-                  <Button variant="outline" className="h-11 rounded-xl font-bold text-xs uppercase tracking-widest border-slate-200 hover:bg-slate-50">
-                    <Printer className="w-4 h-4 mr-2" /> Termo
-                  </Button>
-                  <Button className="h-11 rounded-xl font-black text-xs uppercase tracking-widest bg-blue-600 text-white hover:bg-blue-700 shadow-lg shadow-blue-100">
-                    Gerenciar <ChevronRight className="w-4 h-4 ml-1" />
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      </div>
+          <DialogFooter className="p-6 bg-slate-50 border-t border-slate-100 flex items-center justify-between sm:justify-between">
+            <div className="text-left">
+              <p className="text-xs font-black uppercase text-slate-400 tracking-widest">Total Estimado</p>
+              <p className="text-xl font-black text-slate-800">
+                {brl(itens.reduce((acc, i) => acc + i.preco_unitario_na_epoca * i.quantidade, 0))}
+              </p>
+            </div>
+            <div className="flex gap-2">
+              <Button variant="outline" className="rounded-2xl font-bold" onClick={() => setDetalhesOpen(false)}>Fechar</Button>
+              <Button 
+                disabled={itens.filter(i => i.status === 'aprovado').length === 0}
+                className="bg-green-600 hover:bg-green-700 text-white rounded-2xl font-bold px-8 shadow-lg shadow-green-200 gap-2"
+                onClick={() => {
+                  toast.info("Convertendo para venda...");
+                  // Lógica de gerar venda baseada nos aprovados viria aqui
+                  updateStatus(selectedMalinha!.id, 'Venda Gerada');
+                }}
+              >
+                Gerar Venda
+              </Button>
+            </div>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
+
+export default MalinhaFashion;
