@@ -117,7 +117,7 @@ function Produtos() {
               <Grid className="w-4 h-4" />
             </Button>
             <Button 
-              variant={view === "list" ? "white" : "ghost"} 
+              variant={view === "list" ? "outline" : "ghost"} 
               size="icon" 
               onClick={() => setView("list")}
               className={cn("h-9 w-9 rounded-lg shadow-sm transition-all", view === "list" ? "bg-white text-indigo-600" : "text-slate-400")}
