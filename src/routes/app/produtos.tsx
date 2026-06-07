@@ -7,22 +7,31 @@ import {
   MoreVertical, 
   Tag, 
   AlertTriangle, 
-  ArrowUpRight,
   Grid,
   List,
   Upload,
   BarChart3,
   Layers,
-  Box
+  Box,
+  Loader2,
+  Trash2
 } from "lucide-react";
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { ProdutoForm } from "@/components/estoque/ProdutoForm";
+import { 
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger 
+} from "@/components/ui/dropdown-menu";
 
 export const Route = createFileRoute("/app/produtos")({
   component: Produtos,
@@ -30,21 +39,60 @@ export const Route = createFileRoute("/app/produtos")({
 
 function Produtos() {
   const [view, setView] = useState<"grid" | "list">("grid");
+  const [search, setSearch] = useState("");
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const queryClient = useQueryClient();
 
-  const mockProdutos = [
-    { id: 1, nome: "Vestido Midi Floral", categoria: "Vestidos", sku: "VES-001", preco: 18990, estoque: 12, status: "ativo" },
-    { id: 2, nome: "Calça Jeans Slim", categoria: "Calças", sku: "CAL-042", preco: 12990, estoque: 3, status: "baixo_estoque" },
-    { id: 3, nome: "Blusa Seda Off White", categoria: "Blusas", sku: "BLU-015", preco: 8990, estoque: 24, status: "ativo" },
-    { id: 4, nome: "Bolsa Couro Legítimo", categoria: "Acessórios", sku: "ACC-009", preco: 34990, estoque: 0, status: "esgotado" },
-    { id: 5, nome: "Sandália Verão", categoria: "Calçados", sku: "SHO-088", preco: 15990, estoque: 8, status: "ativo" },
-    { id: 6, nome: "T-shirt Básica Algodão", categoria: "Blusas", sku: "BLU-022", preco: 4990, estoque: 45, status: "ativo" },
-  ];
+  const { data: produtos, isLoading } = useQuery({
+    queryKey: ["produtos"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("produtos")
+        .select(`
+          *,
+          produto_variantes (
+            *
+          )
+        `)
+        .order("created_at", { ascending: false });
 
-  const statusMap = {
-    ativo: { label: "Em Dia", color: "bg-emerald-100 text-emerald-600" },
-    baixo_estoque: { label: "Estoque Baixo", color: "bg-amber-100 text-amber-600" },
-    esgotado: { label: "Esgotado", color: "bg-red-100 text-red-600" },
-  };
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from("produtos").delete().eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["produtos"] });
+      toast.success("Produto excluído!");
+    },
+    onError: (error: any) => {
+      toast.error(error.message || "Erro ao excluir produto");
+    }
+  });
+
+  const filteredProdutos = produtos?.filter(p => 
+    p.nome.toLowerCase().includes(search.toLowerCase()) || 
+    p.sku?.toLowerCase().includes(search.toLowerCase())
+  );
+
+  const totalEstoque = filteredProdutos?.reduce((acc, p) => {
+    const estoqueProduto = p.produto_variantes?.reduce((sub, v) => sub + (v.estoque || 0), 0) || 0;
+    return acc + estoqueProduto;
+  }, 0) || 0;
+
+  const totalValor = filteredProdutos?.reduce((acc, p) => {
+    const estoqueProduto = p.produto_variantes?.reduce((sub, v) => sub + (v.estoque || 0), 0) || 0;
+    return acc + (estoqueProduto * (p.preco_venda || 0));
+  }, 0) || 0;
+
+  const produtosComRuptura = filteredProdutos?.filter(p => 
+    p.produto_variantes?.some(v => (v.estoque || 0) <= (v.estoque_minimo || 0))
+  ).length || 0;
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
@@ -63,7 +111,10 @@ function Produtos() {
           <Button variant="outline" className="font-black gap-2 h-12 rounded-xl border-slate-200">
             <Upload className="w-5 h-5" /> Importar
           </Button>
-          <Button className="bg-indigo-600 hover:bg-indigo-700 text-white font-black gap-2 h-12 rounded-xl shadow-lg shadow-indigo-100">
+          <Button 
+            onClick={() => setIsFormOpen(true)}
+            className="bg-indigo-600 hover:bg-indigo-700 text-white font-black gap-2 h-12 rounded-xl shadow-lg shadow-indigo-100"
+          >
             <Plus className="w-5 h-5" /> Novo Produto
           </Button>
         </div>
@@ -72,10 +123,10 @@ function Produtos() {
       {/* Summary Row */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
         {[
-          { label: "Total Produtos", value: "482", sub: "Capacidade: 500", icon: <Box className="w-4 h-4" />, progress: 96 },
-          { label: "Categorias", value: "12", sub: "Mais vendida: Blusas", icon: <Layers className="w-4 h-4" /> },
-          { label: "Em Ruptura", value: "8", sub: "Ação necessária", icon: <AlertTriangle className="w-4 h-4 text-red-500" /> },
-          { label: "Valor de Estoque", value: "R$ 42.850", sub: "Preço de Custo", icon: <BarChart3 className="w-4 h-4" /> },
+          { label: "Total em Estoque", value: totalEstoque.toString(), sub: "Unidades totais", icon: <Box className="w-4 h-4" /> },
+          { label: "Itens Cadastrados", value: filteredProdutos?.length.toString() || "0", sub: "No catálogo", icon: <Layers className="w-4 h-4" /> },
+          { label: "Em Ruptura", value: produtosComRuptura.toString(), sub: "Ação necessária", icon: <AlertTriangle className={cn("w-4 h-4", produtosComRuptura > 0 ? "text-red-500" : "text-slate-300")} /> },
+          { label: "Valor em Gôndola", value: `R$ ${(totalValor / 100).toLocaleString('pt-BR')}`, sub: "Preço de Venda", icon: <BarChart3 className="w-4 h-4" /> },
         ].map((s, i) => (
           <Card key={i} className="border-none shadow-sm bg-white">
             <CardContent className="pt-6">
@@ -85,11 +136,6 @@ function Produtos() {
               </div>
               <div className="text-2xl font-black text-slate-900">{s.value}</div>
               <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">{s.sub}</p>
-              {s.progress && (
-                <div className="mt-3 h-1.5 bg-slate-100 rounded-full overflow-hidden">
-                  <div className="h-full bg-indigo-600 rounded-full" style={{ width: `${s.progress}%` }}></div>
-                </div>
-              )}
             </CardContent>
           </Card>
         ))}
@@ -100,7 +146,12 @@ function Produtos() {
         <div className="flex items-center gap-4 flex-1">
           <div className="relative w-80">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-            <Input placeholder="Buscar por nome, SKU ou EAN..." className="pl-9 h-11 bg-slate-50 border-none text-sm font-bold rounded-xl" />
+            <Input 
+              placeholder="Buscar por nome, SKU..." 
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="pl-9 h-11 bg-slate-50 border-none text-sm font-bold rounded-xl" 
+            />
           </div>
           <Button variant="ghost" className="h-11 px-4 rounded-xl gap-2 font-bold text-slate-500 hover:bg-slate-50">
             <Filter className="w-4 h-4" /> Categorias
@@ -129,43 +180,93 @@ function Produtos() {
       </div>
 
       {/* Content */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-        {mockProdutos.map((p) => (
-          <Card key={p.id} className="border-none shadow-sm bg-white hover:shadow-md transition-all group rounded-[24px] overflow-hidden">
-            <div className="aspect-square bg-slate-50 relative flex items-center justify-center text-slate-200">
-              <Tag className="w-16 h-16 opacity-50" />
-              <div className="absolute top-4 right-4">
-                <Button variant="outline" size="icon" className="h-8 w-8 rounded-lg shadow-sm text-slate-400 hover:text-slate-900">
-                  <MoreVertical className="w-4 h-4" />
-                </Button>
-              </div>
-              <div className="absolute bottom-4 left-4">
-                <Badge className={cn("font-black text-[9px] uppercase tracking-widest px-2 py-0.5 border-none", statusMap[p.status as keyof typeof statusMap].color)}>
-                  {statusMap[p.status as keyof typeof statusMap].label}
-                </Badge>
-              </div>
-            </div>
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between mb-1">
-                <span className="text-[10px] font-black uppercase tracking-widest text-indigo-500">{p.categoria}</span>
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{p.sku}</span>
-              </div>
-              <h3 className="font-black text-slate-900 text-lg mb-4 line-clamp-1">{p.nome}</h3>
-              
-              <div className="flex items-end justify-between pt-4 border-t border-slate-50">
-                <div className="space-y-1">
-                  <span className="text-[10px] font-black uppercase tracking-widest text-slate-300 block">Preço Venda</span>
-                  <div className="text-xl font-black text-slate-900">R$ {(p.preco / 100).toFixed(2)}</div>
+      {isLoading ? (
+        <div className="h-64 flex items-center justify-center">
+          <Loader2 className="w-8 h-8 animate-spin text-indigo-600" />
+        </div>
+      ) : filteredProdutos?.length === 0 ? (
+        <Card className="p-12 text-center border-dashed border-2 border-slate-100 bg-white/50 rounded-[32px]">
+          <Package className="w-12 h-12 text-slate-200 mx-auto mb-4" />
+          <h3 className="text-xl font-black text-slate-900 mb-2">Nenhum produto encontrado</h3>
+          <p className="text-slate-500 font-bold mb-8">Comece cadastrando seu primeiro item ou ajuste sua busca.</p>
+          <Button 
+            onClick={() => setIsFormOpen(true)}
+            className="bg-indigo-600 hover:bg-indigo-700 text-white font-black h-12 px-8 rounded-xl"
+          >
+            Cadastrar Produto
+          </Button>
+        </Card>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          {filteredProdutos?.map((p) => {
+            const estoqueTotal = p.produto_variantes?.reduce((acc: number, v: any) => acc + (v.estoque || 0), 0) || 0;
+            const emRuptura = p.produto_variantes?.some((v: any) => (v.estoque || 0) <= (v.estoque_minimo || 0));
+
+            return (
+              <Card key={p.id} className="border-none shadow-sm bg-white hover:shadow-md transition-all group rounded-[24px] overflow-hidden">
+                <div className="aspect-square bg-slate-50 relative flex items-center justify-center text-slate-200">
+                  <Tag className="w-16 h-16 opacity-50" />
+                  <div className="absolute top-4 right-4">
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="outline" size="icon" className="h-8 w-8 rounded-lg shadow-sm text-slate-400 hover:text-slate-900 bg-white">
+                          <MoreVertical className="w-4 h-4" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end" className="rounded-xl font-bold">
+                        <DropdownMenuItem className="gap-2 cursor-pointer">
+                          Editar Produto
+                        </DropdownMenuItem>
+                        <DropdownMenuItem 
+                          className="gap-2 text-red-600 cursor-pointer"
+                          onClick={() => deleteMutation.mutate(p.id)}
+                        >
+                          <Trash2 className="w-4 h-4" /> Excluir
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </div>
+                  <div className="absolute bottom-4 left-4">
+                    <Badge className={cn(
+                      "font-black text-[9px] uppercase tracking-widest px-2 py-0.5 border-none",
+                      emRuptura ? "bg-red-100 text-red-600" : "bg-emerald-100 text-emerald-600"
+                    )}>
+                      {emRuptura ? "Estoque Baixo" : "Em Dia"}
+                    </Badge>
+                  </div>
                 </div>
-                <div className="text-right space-y-1">
-                  <span className="text-[10px] font-black uppercase tracking-widest text-slate-300 block">Estoque</span>
-                  <div className="text-sm font-black text-slate-900">{p.estoque} un</div>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+                <CardContent className="p-6">
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="text-[10px] font-black uppercase tracking-widest text-indigo-500">Geral</span>
+                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{p.sku}</span>
+                  </div>
+                  <h3 className="font-black text-slate-900 text-lg mb-1 line-clamp-1">{p.nome}</h3>
+                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-4">
+                    {p.produto_variantes?.length || 0} Variantes
+                  </p>
+                  
+                  <div className="flex items-end justify-between pt-4 border-t border-slate-50">
+                    <div className="space-y-1">
+                      <span className="text-[10px] font-black uppercase tracking-widest text-slate-300 block">Preço Venda</span>
+                      <div className="text-xl font-black text-slate-900">R$ {((p.preco_venda || 0) / 100).toLocaleString('pt-BR')}</div>
+                    </div>
+                    <div className="text-right space-y-1">
+                      <span className="text-[10px] font-black uppercase tracking-widest text-slate-300 block">Estoque</span>
+                      <div className="text-sm font-black text-slate-900">{estoqueTotal} un</div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
+      )}
+
+      <ProdutoForm 
+        open={isFormOpen} 
+        onOpenChange={setIsFormOpen}
+        onSuccess={() => queryClient.invalidateQueries({ queryKey: ["produtos"] })}
+      />
     </div>
   );
 }

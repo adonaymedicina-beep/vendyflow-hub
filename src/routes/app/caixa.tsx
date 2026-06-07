@@ -9,10 +9,10 @@ import {
   DollarSign, 
   AlertCircle,
   Clock,
-  User,
-  MoreVertical,
   Printer,
-  ChevronRight
+  Loader2,
+  Plus,
+  Minus
 } from "lucide-react";
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -22,100 +22,232 @@ import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { useTenant } from "@/hooks/use-tenant";
+import { useAuth } from "@/contexts/AuthContext";
 
 export const Route = createFileRoute("/app/caixa")({
   component: Caixa,
 });
 
 function Caixa() {
-  const [isOpened, setIsOpened] = useState(true);
+  const { tenantId } = useTenant();
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
   const [loading, setLoading] = useState(false);
+  
+  const [isMovimentacaoOpen, setIsMovimentacaoOpen] = useState(false);
+  const [movType, setMovType] = useState<"sangria" | "suprimento">("sangria");
+  const [movValor, setMovValor] = useState("");
+  const [movDesc, setMovDesc] = useState("");
+  const [saldoInicial, setSaldoInicial] = useState("0,00");
 
-  const mockMovements = [
-    { id: 1, type: "venda", valor: 18990, desc: "Venda #1024 (Cartão)", time: "14:20" },
-    { id: 2, type: "venda", valor: 4500, desc: "Venda #1025 (PIX)", time: "14:35" },
-    { id: 3, type: "sangria", valor: -5000, desc: "Retirada para depósito", time: "15:00" },
-    { id: 4, type: "suprimento", valor: 2000, desc: "Troco adicional", time: "15:30" },
-    { id: 5, type: "venda", valor: 12990, desc: "Venda #1026 (Dinheiro)", time: "16:05" },
-  ];
+  // Fetch active store
+  const { data: loja } = useQuery({
+    queryKey: ["loja_principal", tenantId],
+    queryFn: async () => {
+      if (!tenantId) return null;
+      const { data, error } = await supabase
+        .from("lojas")
+        .select("*")
+        .eq("tenant_id", tenantId)
+        .eq("is_principal", true)
+        .single();
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!tenantId,
+  });
+
+  // Fetch active session
+  const { data: sessao, isLoading: isLoadingSessao } = useQuery({
+    queryKey: ["caixa_sessao", tenantId],
+    queryFn: async () => {
+      if (!tenantId) return null;
+      const { data, error } = await supabase
+        .from("caixa_sessoes")
+        .select("*")
+        .eq("tenant_id", tenantId)
+        .eq("status", "aberto")
+        .order("aberto_em", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!tenantId,
+  });
+
+  // Fetch movements
+  const { data: movimentacoes } = useQuery({
+    queryKey: ["caixa_movimentacoes", sessao?.id],
+    queryFn: async () => {
+      if (!sessao?.id) return [];
+      const { data, error } = await supabase
+        .from("caixa_movimentacoes")
+        .select("*")
+        .eq("sessao_id", sessao.id)
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!sessao?.id,
+  });
+
+  const openMutation = useMutation({
+    mutationFn: async (valor: number) => {
+      if (!tenantId || !loja || !user) throw new Error("Dados incompletos");
+      const { data, error } = await supabase
+        .from("caixa_sessoes")
+        .insert({
+          tenant_id: tenantId,
+          loja_id: loja.id,
+          usuario_id: user.id,
+          saldo_inicial: valor,
+          status: "aberto"
+        })
+        .select()
+        .single();
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["caixa_sessao"] });
+      toast.success("Caixa aberto com sucesso!");
+    }
+  });
+
+  const closeMutation = useMutation({
+    mutationFn: async () => {
+      if (!sessao) return;
+      const { error } = await supabase
+        .from("caixa_sessoes")
+        .update({ status: "fechado", fechado_em: new Date().toISOString() })
+        .eq("id", sessao.id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["caixa_sessao"] });
+      toast.success("Caixa fechado com sucesso!");
+    }
+  });
+
+  const movMutation = useMutation({
+    mutationFn: async (vars: { type: string, valor: number, desc: string }) => {
+      if (!tenantId || !loja || !sessao) throw new Error("Dados incompletos");
+      const { error } = await supabase
+        .from("caixa_movimentacoes")
+        .insert({
+          tenant_id: tenantId,
+          loja_id: loja.id,
+          sessao_id: sessao.id,
+          tipo: vars.type,
+          valor: vars.valor,
+          descricao: vars.desc
+        });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["caixa_movimentacoes"] });
+      setIsMovimentacaoOpen(false);
+      setMovValor("");
+      setMovDesc("");
+      toast.success("Movimentação registrada!");
+    }
+  });
 
   const handleOpenCaixa = () => {
-    setLoading(true);
-    setTimeout(() => {
-      setIsOpened(true);
-      setLoading(false);
-      toast.success("Caixa aberto com sucesso!");
-    }, 1000);
+    const valor = Math.round(parseFloat(saldoInicial.replace(",", ".")) * 100);
+    openMutation.mutate(valor);
   };
 
-  const handleCloseCaixa = () => {
-    setLoading(true);
-    setTimeout(() => {
-      setIsOpened(false);
-      setLoading(false);
-      toast.success("Caixa fechado e conferido!");
-    }, 1500);
+  const handleMovimentacao = (e: React.FormEvent) => {
+    e.preventDefault();
+    const valor = Math.round(parseFloat(movValor.replace(",", ".")) * 100);
+    const finalValor = movType === "sangria" ? -valor : valor;
+    movMutation.mutate({ type: movType, valor: finalValor, desc: movDesc });
   };
 
-  if (!isOpened) {
+  if (isLoadingSessao) {
+    return <div className="h-64 flex items-center justify-center"><Loader2 className="w-8 h-8 animate-spin text-blue-600" /></div>;
+  }
+
+  if (!sessao) {
     return (
       <div className="h-[calc(100vh-160px)] flex items-center justify-center animate-in fade-in zoom-in duration-500">
-        <Card className="w-full max-w-md border-none shadow-2xl bg-white rounded-[32px] p-8 text-center">
-          <div className="w-20 h-20 bg-slate-100 rounded-3xl flex items-center justify-center mx-auto mb-8 text-slate-400">
-            <Lock className="w-10 h-10" />
+        <Card className="w-full max-w-md border-none shadow-2xl bg-white rounded-[40px] p-10 text-center">
+          <div className="w-24 h-24 bg-slate-50 rounded-[32px] flex items-center justify-center mx-auto mb-8 text-slate-300">
+            <Lock className="w-12 h-12" />
           </div>
-          <h2 className="text-3xl font-black text-slate-900 mb-2">Caixa Fechado</h2>
-          <p className="text-slate-500 font-bold mb-8">Abra uma nova sessão para começar a vender.</p>
+          <h2 className="text-3xl font-black text-slate-900 mb-3 tracking-tight">Caixa Fechado</h2>
+          <p className="text-slate-500 font-bold mb-10 text-lg">Inicie uma nova sessão para realizar vendas e movimentações.</p>
           
-          <div className="space-y-6 text-left mb-8">
-            <div>
-              <label className="text-xs font-black uppercase tracking-widest text-slate-400 mb-2 block">Saldo Inicial em Dinheiro</label>
+          <div className="space-y-6 text-left mb-10">
+            <div className="space-y-3">
+              <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 ml-1">Fundo de Caixa Inicial</label>
               <div className="relative">
-                <DollarSign className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-300" />
-                <Input defaultValue="100,00" className="h-14 pl-12 bg-slate-50 border-none font-black text-lg rounded-2xl" />
+                <div className="absolute left-5 top-1/2 -translate-y-1/2 font-black text-slate-300">R$</div>
+                <Input 
+                  value={saldoInicial} 
+                  onChange={(e) => setSaldoInicial(e.target.value)}
+                  className="h-16 pl-12 bg-slate-50 border-none font-black text-2xl rounded-2xl shadow-inner" 
+                />
               </div>
             </div>
           </div>
 
           <Button 
-            disabled={loading}
+            disabled={openMutation.isPending}
             onClick={handleOpenCaixa}
-            className="w-full h-14 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl font-black text-lg shadow-lg shadow-blue-100"
+            className="w-full h-16 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl font-black text-xl shadow-xl shadow-blue-100 transition-all hover:scale-[1.02] active:scale-[0.98]"
           >
-            {loading ? "Abrindo..." : "Abrir Caixa Agora"}
+            {openMutation.isPending ? <Loader2 className="w-6 h-6 animate-spin" /> : "Abrir Caixa Agora"}
           </Button>
         </Card>
       </div>
     );
   }
 
+  const totalEntradas = movimentacoes?.filter(m => m.tipo === 'venda' || m.tipo === 'suprimento').reduce((acc, m) => acc + (m.valor || 0), 0) || 0;
+  const totalSaidas = Math.abs(movimentacoes?.filter(m => m.tipo === 'sangria').reduce((acc, m) => acc + (m.valor || 0), 0) || 0);
+  const saldoAtual = (sessao.saldo_inicial || 0) + (movimentacoes?.reduce((acc, m) => acc + (m.valor || 0), 0) || 0);
+
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
-          <div className="w-12 h-12 bg-emerald-100 rounded-2xl flex items-center justify-center text-emerald-600">
-            <Unlock className="w-6 h-6" />
+          <div className="w-14 h-14 bg-emerald-100 rounded-[22px] flex items-center justify-center text-emerald-600 shadow-sm shadow-emerald-50">
+            <Unlock className="w-7 h-7" />
           </div>
           <div>
-            <h1 className="text-3xl font-black tracking-tight text-slate-900 dark:text-white">Caixa Ativo</h1>
-            <div className="flex items-center gap-2 text-slate-500 font-bold text-sm">
-              <Clock className="w-4 h-4" /> Aberto às 08:30 por Admin
+            <h1 className="text-3xl font-black tracking-tight text-slate-900 dark:text-white">Caixa Aberto</h1>
+            <div className="flex items-center gap-3 text-slate-400 font-bold text-sm mt-1">
+              <span className="flex items-center gap-1.5"><Clock className="w-4 h-4" /> {new Date(sessao.aberto_em).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+              <span className="w-1 h-1 bg-slate-200 rounded-full"></span>
+              <span className="flex items-center gap-1.5"><DollarSign className="w-4 h-4" /> ID: {sessao.id.substring(0, 8)}</span>
             </div>
           </div>
         </div>
         <div className="flex items-center gap-3">
-          <Button variant="outline" className="font-black gap-2 h-12 rounded-xl border-none shadow-sm bg-white">
+          <Button variant="outline" className="font-black gap-2 h-12 px-6 rounded-xl border-slate-200 bg-white hover:bg-slate-50 transition-all">
             <History className="w-4 h-4" /> Histórico
           </Button>
-          <Button onClick={handleCloseCaixa} variant="destructive" className="font-black gap-2 h-12 rounded-xl shadow-lg shadow-red-100">
+          <Button 
+            onClick={() => closeMutation.mutate()} 
+            variant="destructive" 
+            className="font-black gap-2 h-12 px-6 rounded-xl shadow-lg shadow-red-100 transition-all hover:scale-[1.02]"
+          >
             <Lock className="w-4 h-4" /> Fechar Caixa
           </Button>
         </div>
@@ -126,70 +258,87 @@ function Caixa() {
         <div className="lg:col-span-2 space-y-8">
           {/* Summary Cards */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <Card className="border-none shadow-sm bg-white">
-              <CardContent className="pt-6">
-                <span className="text-xs font-black uppercase tracking-widest text-slate-400">Total em Dinheiro</span>
-                <div className="text-2xl font-black text-slate-900 mt-1">R$ 1.250,00</div>
-                <div className="flex items-center gap-1 text-[10px] font-bold text-emerald-500 uppercase tracking-widest mt-2">
-                  <ArrowUpRight className="w-3 h-3" /> Suprimentos: R$ 200,00
+            <Card className="border-none shadow-sm bg-white rounded-[28px] overflow-hidden">
+              <CardContent className="p-7">
+                <span className="text-[10px] font-black uppercase tracking-[0.15em] text-slate-400 block mb-2">Entradas Hoje</span>
+                <div className="text-3xl font-black text-slate-900">R$ {(totalEntradas / 100).toLocaleString('pt-BR')}</div>
+                <div className="flex items-center gap-1.5 text-[10px] font-black text-emerald-500 uppercase tracking-widest mt-4 bg-emerald-50 w-fit px-2.5 py-1 rounded-lg">
+                  <Plus className="w-3 h-3" /> Vendas + Suprimentos
                 </div>
               </CardContent>
             </Card>
-            <Card className="border-none shadow-sm bg-white">
-              <CardContent className="pt-6">
-                <span className="text-xs font-black uppercase tracking-widest text-slate-400">Total em PIX/Cartão</span>
-                <div className="text-2xl font-black text-slate-900 mt-1">R$ 4.890,00</div>
-                <div className="flex items-center gap-1 text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-2">
-                  <Calculator className="w-3 h-3" /> 18 Transações
+            <Card className="border-none shadow-sm bg-white rounded-[28px] overflow-hidden">
+              <CardContent className="p-7">
+                <span className="text-[10px] font-black uppercase tracking-[0.15em] text-slate-400 block mb-2">Total Sangrias</span>
+                <div className="text-3xl font-black text-red-500">R$ {(totalSaidas / 100).toLocaleString('pt-BR')}</div>
+                <div className="flex items-center gap-1.5 text-[10px] font-black text-red-500 uppercase tracking-widest mt-4 bg-red-50 w-fit px-2.5 py-1 rounded-lg">
+                  <Minus className="w-3 h-3" /> Retiradas Manuais
                 </div>
               </CardContent>
             </Card>
-            <Card className="border-none shadow-sm bg-blue-600 text-white">
-              <CardContent className="pt-6">
-                <span className="text-xs font-black uppercase tracking-widest text-white/60">Saldo Atual (Z)</span>
-                <div className="text-2xl font-black mt-1">R$ 6.140,00</div>
-                <div className="flex items-center gap-1 text-[10px] font-bold text-white/60 uppercase tracking-widest mt-2">
-                  <ArrowDownRight className="w-3 h-3" /> Sangrias: R$ 50,00
+            <Card className="border-none shadow-sm bg-[#0D1B3E] text-white rounded-[28px] overflow-hidden relative">
+              <div className="absolute -right-4 -bottom-4 opacity-10">
+                <DollarSign className="w-32 h-32" />
+              </div>
+              <CardContent className="p-7 relative z-10">
+                <span className="text-[10px] font-black uppercase tracking-[0.15em] text-white/50 block mb-2">Saldo em Caixa (Z)</span>
+                <div className="text-3xl font-black">R$ {(saldoAtual / 100).toLocaleString('pt-BR')}</div>
+                <div className="flex items-center gap-1.5 text-[10px] font-black text-blue-400 uppercase tracking-widest mt-4 bg-white/5 w-fit px-2.5 py-1 rounded-lg border border-white/10">
+                  <Calculator className="w-3 h-3" /> Inclui fundo inicial
                 </div>
               </CardContent>
             </Card>
           </div>
 
           {/* Movements List */}
-          <Card className="border-none shadow-sm bg-white rounded-3xl overflow-hidden">
-            <CardHeader className="flex flex-row items-center justify-between border-b border-slate-50 p-6">
-              <CardTitle className="text-lg font-black">Movimentações Recentes</CardTitle>
-              <Button variant="ghost" size="sm" className="font-bold text-blue-600">Ver Todas</Button>
+          <Card className="border-none shadow-sm bg-white rounded-[32px] overflow-hidden">
+            <CardHeader className="flex flex-row items-center justify-between border-b border-slate-50 p-8">
+              <div>
+                <CardTitle className="text-xl font-black text-slate-900">Movimentações do Turno</CardTitle>
+                <CardDescription className="font-bold">Fluxo detalhado de entradas e saídas.</CardDescription>
+              </div>
+              <Button variant="ghost" size="sm" className="font-black text-blue-600 text-xs uppercase tracking-widest hover:bg-blue-50">Exportar Log</Button>
             </CardHeader>
             <CardContent className="p-0">
               <ScrollArea className="h-[450px]">
                 <div className="divide-y divide-slate-50">
-                  {mockMovements.map((move) => (
-                    <div key={move.id} className="p-6 flex items-center justify-between hover:bg-slate-50 transition-all">
-                      <div className="flex items-center gap-4">
-                        <div className={cn(
-                          "w-10 h-10 rounded-xl flex items-center justify-center",
-                          move.type === 'venda' ? 'bg-emerald-50 text-emerald-600' : 
-                          move.type === 'sangria' ? 'bg-red-50 text-red-600' : 'bg-blue-50 text-blue-600'
-                        )}>
-                          {move.type === 'venda' ? <DollarSign className="w-5 h-5" /> : 
-                           move.type === 'sangria' ? <ArrowDownRight className="w-5 h-5" /> : <ArrowUpRight className="w-5 h-5" />}
+                  {movimentacoes && movimentacoes.length > 0 ? (
+                    movimentacoes.map((move) => (
+                      <div key={move.id} className="p-8 flex items-center justify-between hover:bg-slate-50/50 transition-all group">
+                        <div className="flex items-center gap-5">
+                          <div className={cn(
+                            "w-12 h-12 rounded-2xl flex items-center justify-center transition-all",
+                            move.tipo === 'venda' ? 'bg-emerald-50 text-emerald-600' : 
+                            move.tipo === 'sangria' ? 'bg-red-50 text-red-600' : 'bg-blue-50 text-blue-600'
+                          )}>
+                            {move.tipo === 'venda' ? <DollarSign className="w-6 h-6" /> : 
+                             move.tipo === 'sangria' ? <ArrowDownRight className="w-6 h-6" /> : <ArrowUpRight className="w-6 h-6" />}
+                          </div>
+                          <div>
+                            <p className="text-base font-black text-slate-900">{move.descricao || (move.tipo === 'venda' ? 'Venda PDV' : move.tipo)}</p>
+                            <div className="flex items-center gap-2 mt-1">
+                              <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.1em]">{new Date(move.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</p>
+                              <span className="w-1 h-1 bg-slate-200 rounded-full"></span>
+                              <Badge variant="outline" className="h-4 p-0 font-black text-[10px] uppercase tracking-widest text-slate-300 border-none">{move.tipo}</Badge>
+                            </div>
+                          </div>
                         </div>
-                        <div>
-                          <p className="text-sm font-black text-slate-900">{move.desc}</p>
-                          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{move.time} · {move.type}</p>
+                        <div className="text-right">
+                          <p className={cn(
+                            "text-lg font-black",
+                            move.valor < 0 ? 'text-red-500' : 'text-slate-900'
+                          )}>
+                            {move.valor < 0 ? '-' : '+'} R$ {(Math.abs(move.valor) / 100).toLocaleString('pt-BR')}
+                          </p>
                         </div>
                       </div>
-                      <div className="text-right">
-                        <p className={cn(
-                          "text-sm font-black",
-                          move.valor < 0 ? 'text-red-500' : 'text-slate-900'
-                        )}>
-                          {move.valor < 0 ? '-' : '+'} R$ {(Math.abs(move.valor) / 100).toFixed(2)}
-                        </p>
-                      </div>
+                    ))
+                  ) : (
+                    <div className="p-20 text-center">
+                      <History className="w-12 h-12 text-slate-100 mx-auto mb-4" />
+                      <p className="text-slate-400 font-bold">Nenhuma movimentação registrada.</p>
                     </div>
-                  ))}
+                  )}
                 </div>
               </ScrollArea>
             </CardContent>
@@ -198,46 +347,117 @@ function Caixa() {
 
         {/* Sidebar Actions */}
         <div className="space-y-8">
-          <Card className="border-none shadow-sm bg-white rounded-3xl p-6">
-            <CardTitle className="text-lg font-black mb-6">Ações Rápidas</CardTitle>
+          <Card className="border-none shadow-sm bg-white rounded-[32px] p-8">
+            <CardTitle className="text-lg font-black mb-8 tracking-tight">Operações Rápidas</CardTitle>
             <div className="grid grid-cols-2 gap-4">
-              <Button variant="outline" className="h-24 flex-col gap-2 rounded-2xl font-black text-xs uppercase border-slate-100 hover:border-red-200 hover:text-red-500 transition-all">
-                <ArrowDownRight className="w-6 h-6 text-red-500" />
+              <Button 
+                onClick={() => { setMovType("sangria"); setIsMovimentacaoOpen(true); }}
+                variant="outline" 
+                className="h-28 flex-col gap-3 rounded-[24px] font-black text-[10px] uppercase tracking-widest border-slate-100 hover:border-red-200 hover:text-red-500 hover:bg-red-50 transition-all shadow-sm"
+              >
+                <div className="w-10 h-10 bg-red-50 rounded-xl flex items-center justify-center">
+                  <ArrowDownRight className="w-5 h-5 text-red-500" />
+                </div>
                 Sangria
               </Button>
-              <Button variant="outline" className="h-24 flex-col gap-2 rounded-2xl font-black text-xs uppercase border-slate-100 hover:border-emerald-200 hover:text-emerald-500 transition-all">
-                <ArrowUpRight className="w-6 h-6 text-emerald-500" />
+              <Button 
+                onClick={() => { setMovType("suprimento"); setIsMovimentacaoOpen(true); }}
+                variant="outline" 
+                className="h-28 flex-col gap-3 rounded-[24px] font-black text-[10px] uppercase tracking-widest border-slate-100 hover:border-emerald-200 hover:text-emerald-500 hover:bg-emerald-50 transition-all shadow-sm"
+              >
+                <div className="w-10 h-10 bg-emerald-50 rounded-xl flex items-center justify-center">
+                  <ArrowUpRight className="w-5 h-5 text-emerald-500" />
+                </div>
                 Suprimento
               </Button>
-              <Button variant="outline" className="col-span-2 h-16 gap-2 rounded-2xl font-black text-sm uppercase border-slate-100 hover:border-blue-200 hover:text-blue-600 transition-all">
+              <Button variant="outline" className="col-span-2 h-16 gap-3 rounded-2xl font-black text-xs uppercase tracking-widest border-slate-100 hover:bg-slate-50 transition-all">
                 <Printer className="w-5 h-5" />
                 Imprimir Relatório Z
               </Button>
             </div>
           </Card>
 
-          <Card className="border-none shadow-sm bg-amber-50 rounded-3xl p-6 border border-amber-100">
-            <div className="flex items-center gap-3 text-amber-600 mb-4">
-              <AlertCircle className="w-6 h-6" />
-              <h3 className="font-black text-sm uppercase tracking-widest">Conferência</h3>
+          <Card className="border-none shadow-sm bg-amber-50 rounded-[32px] p-8 border border-amber-100 relative overflow-hidden">
+            <div className="absolute -right-4 -top-4 opacity-5 text-amber-600">
+              <AlertCircle className="w-24 h-24" />
             </div>
-            <p className="text-xs font-bold text-amber-700 leading-relaxed mb-6">
-              Lembre-se de realizar a sangria de valores altos para manter a segurança do PDV.
+            <div className="flex items-center gap-3 text-amber-600 mb-5 relative z-10">
+              <AlertCircle className="w-6 h-6" />
+              <h3 className="font-black text-xs uppercase tracking-[0.2em]">Dica de Segurança</h3>
+            </div>
+            <p className="text-sm font-bold text-amber-700/80 leading-relaxed mb-8 relative z-10">
+              Evite acumular valores altos em dinheiro no PDV. Realize sangrias periódicas para o cofre ou depósito bancário.
             </p>
-            <Separator className="bg-amber-100 mb-6" />
-            <div className="space-y-4">
-              <div className="flex items-center justify-between text-xs font-black uppercase tracking-widest text-amber-400">
-                <span>Operador Atual</span>
-                <span className="text-amber-700">Admin</span>
+            <Separator className="bg-amber-200/50 mb-8" />
+            <div className="space-y-4 relative z-10">
+              <div className="flex items-center justify-between text-[10px] font-black uppercase tracking-widest text-amber-500/60">
+                <span>Operador</span>
+                <span className="text-amber-800">{user?.email?.split('@')[0] || 'Usuário'}</span>
               </div>
-              <div className="flex items-center justify-between text-xs font-black uppercase tracking-widest text-amber-400">
-                <span>Loja Ativa</span>
-                <span className="text-amber-700">Loja 01</span>
+              <div className="flex items-center justify-between text-[10px] font-black uppercase tracking-widest text-amber-500/60">
+                <span>Unidade</span>
+                <span className="text-amber-800">{loja?.nome || 'Principal'}</span>
               </div>
             </div>
           </Card>
         </div>
       </div>
+
+      {/* Movimentação Dialog */}
+      <Dialog open={isMovimentacaoOpen} onOpenChange={setIsMovimentacaoOpen}>
+        <DialogContent className="max-w-md rounded-[32px] border-none shadow-2xl p-0 overflow-hidden">
+          <form onSubmit={handleMovimentacao}>
+            <DialogHeader className="p-8 pb-0">
+              <DialogTitle className="text-2xl font-black text-slate-900">
+                Registrar {movType === "sangria" ? "Sangria" : "Suprimento"}
+              </DialogTitle>
+              <DialogDescription className="font-bold text-slate-500">
+                {movType === "sangria" 
+                  ? "Retirada de dinheiro do caixa (ex: depósito, pagamento)." 
+                  : "Entrada de dinheiro extra (ex: troco inicial)."}
+              </DialogDescription>
+            </DialogHeader>
+            <div className="p-8 space-y-6">
+              <div className="space-y-2">
+                <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Valor (R$)</label>
+                <div className="relative">
+                  <div className="absolute left-4 top-1/2 -translate-y-1/2 font-black text-slate-300">R$</div>
+                  <Input 
+                    required
+                    value={movValor}
+                    onChange={(e) => setMovValor(e.target.value)}
+                    placeholder="0,00"
+                    className="h-14 pl-12 bg-slate-50 border-none font-black text-xl rounded-2xl" 
+                  />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Motivo / Descrição</label>
+                <Input 
+                  required
+                  value={movDesc}
+                  onChange={(e) => setMovDesc(e.target.value)}
+                  placeholder="Ex: Retirada para depósito"
+                  className="h-14 bg-slate-50 border-none font-bold rounded-2xl" 
+                />
+              </div>
+            </div>
+            <DialogFooter className="p-8 bg-slate-50/50 border-t border-slate-100">
+              <Button type="button" variant="ghost" onClick={() => setIsMovimentacaoOpen(false)} className="font-black text-slate-500">Cancelar</Button>
+              <Button 
+                type="submit" 
+                disabled={movMutation.isPending}
+                className={cn(
+                  "font-black px-8 h-12 rounded-xl shadow-lg",
+                  movType === "sangria" ? "bg-red-500 hover:bg-red-600 shadow-red-100" : "bg-emerald-500 hover:bg-emerald-600 shadow-emerald-100"
+                )}
+              >
+                {movMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : `Confirmar ${movType}`}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
