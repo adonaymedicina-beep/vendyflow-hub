@@ -10,7 +10,8 @@ import {
   MessageSquare,
   Star,
   Sparkles,
-  ArrowRight
+  ArrowRight,
+  Bot
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { 
@@ -22,10 +23,12 @@ import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { LuBotAssistant } from "@/components/dashboard/LuBotAssistant";
 
 export const Route = createFileRoute("/app/")({
   component: Dashboard,
 });
+
 
 const revenueData = [
   { name: "Seg", value: 4500 },
