@@ -1005,6 +1005,98 @@ export type Database = {
           },
         ]
       }
+      financeiro_metas: {
+        Row: {
+          created_at: string | null
+          funcionario_id: string | null
+          id: string
+          referencia_mes_ano: string
+          tenant_id: string
+          tipo: string
+          valor_meta: number
+        }
+        Insert: {
+          created_at?: string | null
+          funcionario_id?: string | null
+          id?: string
+          referencia_mes_ano: string
+          tenant_id: string
+          tipo?: string
+          valor_meta: number
+        }
+        Update: {
+          created_at?: string | null
+          funcionario_id?: string | null
+          id?: string
+          referencia_mes_ano?: string
+          tenant_id?: string
+          tipo?: string
+          valor_meta?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "financeiro_metas_funcionario_id_fkey"
+            columns: ["funcionario_id"]
+            isOneToOne: false
+            referencedRelation: "funcionarios"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "financeiro_metas_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      financeiro_taxas_maquininhas: {
+        Row: {
+          ativo: boolean | null
+          created_at: string | null
+          id: string
+          metodo: string
+          nome_maquininha: string
+          parcelas: number | null
+          prazo_recebimento_dias: number | null
+          taxa_fixa_centavos: number | null
+          taxa_porcentagem: number
+          tenant_id: string
+        }
+        Insert: {
+          ativo?: boolean | null
+          created_at?: string | null
+          id?: string
+          metodo: string
+          nome_maquininha: string
+          parcelas?: number | null
+          prazo_recebimento_dias?: number | null
+          taxa_fixa_centavos?: number | null
+          taxa_porcentagem: number
+          tenant_id: string
+        }
+        Update: {
+          ativo?: boolean | null
+          created_at?: string | null
+          id?: string
+          metodo?: string
+          nome_maquininha?: string
+          parcelas?: number | null
+          prazo_recebimento_dias?: number | null
+          taxa_fixa_centavos?: number | null
+          taxa_porcentagem?: number
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "financeiro_taxas_maquininhas_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       folhas_pagamento: {
         Row: {
           adicional_noturno: number | null
@@ -1645,9 +1737,12 @@ export type Database = {
           data_vencimento: string | null
           descricao: string | null
           id: string
+          metodo_pagamento: string | null
+          status: string | null
           tenant_id: string
           tipo: string
           valor: number
+          venda_id: string | null
         }
         Insert: {
           categoria?: string | null
@@ -1656,9 +1751,12 @@ export type Database = {
           data_vencimento?: string | null
           descricao?: string | null
           id?: string
+          metodo_pagamento?: string | null
+          status?: string | null
           tenant_id: string
           tipo: string
           valor: number
+          venda_id?: string | null
         }
         Update: {
           categoria?: string | null
@@ -1667,9 +1765,12 @@ export type Database = {
           data_vencimento?: string | null
           descricao?: string | null
           id?: string
+          metodo_pagamento?: string | null
+          status?: string | null
           tenant_id?: string
           tipo?: string
           valor?: number
+          venda_id?: string | null
         }
         Relationships: [
           {
@@ -1677,6 +1778,13 @@ export type Database = {
             columns: ["tenant_id"]
             isOneToOne: false
             referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lancamentos_financeiros_venda_id_fkey"
+            columns: ["venda_id"]
+            isOneToOne: false
+            referencedRelation: "vendas"
             referencedColumns: ["id"]
           },
         ]
@@ -3097,6 +3205,118 @@ export type Database = {
             columns: ["tenant_id"]
             isOneToOne: false
             referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      vendas_cancelamentos: {
+        Row: {
+          data_cancelamento: string | null
+          id: string
+          motivo: string | null
+          tenant_id: string
+          usuario_id: string | null
+          venda_id: string
+        }
+        Insert: {
+          data_cancelamento?: string | null
+          id?: string
+          motivo?: string | null
+          tenant_id: string
+          usuario_id?: string | null
+          venda_id: string
+        }
+        Update: {
+          data_cancelamento?: string | null
+          id?: string
+          motivo?: string | null
+          tenant_id?: string
+          usuario_id?: string | null
+          venda_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vendas_cancelamentos_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "vendas_cancelamentos_venda_id_fkey"
+            columns: ["venda_id"]
+            isOneToOne: false
+            referencedRelation: "vendas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      vendas_crediario: {
+        Row: {
+          cliente_id: string | null
+          created_at: string | null
+          data_pagamento: string | null
+          data_vencimento: string
+          id: string
+          numero_parcela: number
+          status: string
+          tenant_id: string
+          total_parcelas: number
+          updated_at: string | null
+          valor_pago: number | null
+          valor_parcela: number
+          venda_id: string
+        }
+        Insert: {
+          cliente_id?: string | null
+          created_at?: string | null
+          data_pagamento?: string | null
+          data_vencimento: string
+          id?: string
+          numero_parcela: number
+          status?: string
+          tenant_id: string
+          total_parcelas: number
+          updated_at?: string | null
+          valor_pago?: number | null
+          valor_parcela: number
+          venda_id: string
+        }
+        Update: {
+          cliente_id?: string | null
+          created_at?: string | null
+          data_pagamento?: string | null
+          data_vencimento?: string
+          id?: string
+          numero_parcela?: number
+          status?: string
+          tenant_id?: string
+          total_parcelas?: number
+          updated_at?: string | null
+          valor_pago?: number | null
+          valor_parcela?: number
+          venda_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vendas_crediario_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "vendas_crediario_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "vendas_crediario_venda_id_fkey"
+            columns: ["venda_id"]
+            isOneToOne: false
+            referencedRelation: "vendas"
             referencedColumns: ["id"]
           },
         ]
