@@ -526,7 +526,13 @@ function Landing() {
               </div>
             </div>
             <div className="hero-visual reveal reveal-delay-2">
-              <div className="hero-screen">📱 Dashboard Vendy360 — Preview do Sistema</div>
+              <div className="hero-screen" style={{ padding: 0, overflow: 'hidden' }}>
+                <img 
+                  src="/__l5e/assets-v1/229288e6-2cf8-440d-85ba-16ead7ec5214/vendy360-logo.png" 
+                  alt="Dashboard Vendy360" 
+                  className="w-full h-full object-cover"
+                />
+              </div>
               <div className="float-badge bl">
                 <span className="fb-icon">📈</span>
                 <div><div className="fb-val">+32%</div><div className="fb-label">vendas em 60 dias</div></div>
