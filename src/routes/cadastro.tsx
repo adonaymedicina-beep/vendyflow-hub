@@ -72,6 +72,10 @@ const CSS = `
 `;
 
 function Cadastro() {
+  useEffect(() => {
+    localStorage.removeItem("onboarding_completed");
+  }, []);
+
   const [currentStep, setCurrentStep] = useState(1);
   const [loading, setLoading] = useState(false);
   const [selectedSeg, setSelectedSeg] = useState("moda");
