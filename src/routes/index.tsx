@@ -484,7 +484,7 @@ function Landing() {
             <a href="#depo">Depoimentos</a>
           </div>
           <div className="nav-actions">
-            <Link to="/cadastro" className="btn-outline">Entrar</Link>
+            <Link to="/login" className="btn-outline">Entrar</Link>
             <Link to="/cadastro" className="btn-pink">Teste grátis →</Link>
           </div>
           <div className="hamburger" onClick={() => setMenuOpen(!menuOpen)}>
@@ -497,7 +497,7 @@ function Landing() {
         <a href="#how" onClick={() => setMenuOpen(false)}>Como funciona</a>
         <a href="#planos" onClick={() => setMenuOpen(false)}>Planos</a>
         <a href="#depo" onClick={() => setMenuOpen(false)}>Depoimentos</a>
-        <Link to="/cadastro" className="btn-outline" onClick={() => setMenuOpen(false)}>Entrar</Link>
+        <Link to="/login" className="btn-outline" onClick={() => setMenuOpen(false)}>Entrar</Link>
         <Link to="/cadastro" className="btn-pink" onClick={() => setMenuOpen(false)}>Teste grátis →</Link>
       </div>
 
