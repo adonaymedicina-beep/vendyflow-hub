@@ -1,0 +1,234 @@
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.38.4";
+
+const CORS_HEADERS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+};
+
+const TABLES_TO_BACKUP = [
+  "tenants",
+  "lojas",
+  "tenant_members",
+  "clientes",
+  "produtos",
+  "categorias",
+  "vendas",
+  "itens_venda",
+  "pagamentos_venda",
+  "estoque_movimentacoes",
+  "lancamentos_financeiros",
+  "funcionarios",
+  "registros_ponto",
+  "folhas_pagamento",
+  "itens_folha_pagamento",
+  "configuracoes_fidelidade",
+  "configuracoes_nps",
+  "metas_loja",
+  "metas_vendedores",
+  "automacoes_marketing",
+  "campanhas"
+];
+
+serve(async (req) => {
+  if (req.method === "OPTIONS") {
+    return new Response("ok", { headers: CORS_HEADERS });
+  }
+
+  try {
+    const supabaseClient = createClient(
+      Deno.env.get("SUPABASE_URL") ?? "",
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+    );
+
+    const { action, type = "manual", tenant_id, backup_id } = await req.json();
+
+    if (action === "create") {
+      return await handleCreateBackup(supabaseClient, tenant_id, type);
+    } else if (action === "restore") {
+      return await handleRestoreBackup(supabaseClient, tenant_id, backup_id);
+    } else if (action === "cleanup") {
+      return await handleCleanupBackups(supabaseClient, tenant_id);
+    }
+
+    return new Response(JSON.stringify({ error: "Invalid action" }), {
+      headers: { ...CORS_HEADERS, "Content-Type": "application/json" },
+      status: 400,
+    });
+  } catch (error) {
+    return new Response(JSON.stringify({ error: error.message }), {
+      headers: { ...CORS_HEADERS, "Content-Type": "application/json" },
+      status: 500,
+    });
+  }
+});
+
+async function handleCreateBackup(supabase, tenantId, type) {
+  // 1. Create entry in backup_logs
+  const { data: log, error: logError } = await supabase
+    .from("backup_logs")
+    .insert({
+      tenant_id: tenantId,
+      tipo: type,
+      status: "processando",
+    })
+    .select()
+    .single();
+
+  if (logError) throw logError;
+
+  try {
+    const backupData = {};
+
+    // 2. Fetch data from each table
+    for (const table of TABLES_TO_BACKUP) {
+      const { data, error } = await supabase
+        .from(table)
+        .select("*")
+        .eq("tenant_id", tenantId);
+      
+      if (error && table !== 'tenants') {
+        console.error(`Error fetching ${table}:`, error);
+        continue;
+      }
+
+      // Tenants table might not have tenant_id column if it's the primary key
+      if (table === 'tenants') {
+         const { data: tenantData, error: tenantError } = await supabase
+          .from('tenants')
+          .select('*')
+          .eq('id', tenantId);
+         backupData[table] = tenantData || [];
+      } else {
+         backupData[table] = data || [];
+      }
+    }
+
+    // 3. Upload to storage
+    const fileName = `${tenantId}/${type}_${Date.now()}.json`;
+    const { data: uploadData, error: uploadError } = await supabase.storage
+      .from("backups")
+      .upload(fileName, JSON.stringify(backupData), {
+        contentType: "application/json",
+      });
+
+    if (uploadError) throw uploadError;
+
+    // 4. Update log
+    const { error: updateError } = await supabase
+      .from("backup_logs")
+      .update({
+        status: "sucesso",
+        arquivo_url: fileName,
+        tamanho_bytes: JSON.stringify(backupData).length,
+      })
+      .eq("id", log.id);
+
+    if (updateError) throw updateError;
+
+    // 5. Cleanup old backups (retention)
+    await handleCleanupBackups(supabase, tenantId);
+
+    return new Response(JSON.stringify({ success: true, backup_id: log.id }), {
+      headers: { ...CORS_HEADERS, "Content-Type": "application/json" },
+    });
+  } catch (error) {
+    await supabase
+      .from("backup_logs")
+      .update({ status: "erro" })
+      .eq("id", log.id);
+    
+    throw error;
+  }
+}
+
+async function handleRestoreBackup(supabase, tenantId, backupId) {
+  // 1. Create safety backup
+  await handleCreateBackup(supabase, tenantId, "seguranca");
+
+  // 2. Get backup file
+  const { data: log, error: logError } = await supabase
+    .from("backup_logs")
+    .select("arquivo_url")
+    .eq("id", backupId)
+    .single();
+
+  if (logError) throw logError;
+
+  const { data: fileData, error: downloadError } = await supabase.storage
+    .from("backups")
+    .download(log.arquivo_url);
+
+  if (downloadError) throw downloadError;
+
+  const backupContent = JSON.parse(await fileData.text());
+
+  // 3. Restore data (This is complex because of FKs)
+  // Simplified: Delete existing and insert new
+  // Order matters for FKs
+  const REVERSE_TABLES = [...TABLES_TO_BACKUP].reverse();
+
+  for (const table of REVERSE_TABLES) {
+    if (table === 'tenants' || table === 'tenant_members') continue; // Don't delete these to avoid losing access
+    await supabase.from(table).delete().eq("tenant_id", tenantId);
+  }
+
+  for (const table of TABLES_TO_BACKUP) {
+    if (table === 'tenants' || table === 'tenant_members') continue;
+    const data = backupContent[table];
+    if (data && data.length > 0) {
+      const { error } = await supabase.from(table).insert(data);
+      if (error) console.error(`Error restoring ${table}:`, error);
+    }
+  }
+
+  // 4. Notify (Mocked)
+  console.log(`Notification sent for restoration of tenant ${tenantId}`);
+
+  return new Response(JSON.stringify({ success: true }), {
+    headers: { ...CORS_HEADERS, "Content-Type": "application/json" },
+  });
+}
+
+async function handleCleanupBackups(supabase, tenantId) {
+  // Retention: Keep last 30 for automatic/manual, keep last 7 days for seguranca
+  const { data: backups } = await supabase
+    .from("backup_logs")
+    .select("*")
+    .eq("tenant_id", tenantId)
+    .order("created_at", { ascending: false });
+
+  if (!backups) return;
+
+  const toDelete = [];
+  
+  // Clean seguranca older than 7 days
+  const sevenDaysAgo = new Date();
+  sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+
+  const segurancaBackups = backups.filter(b => b.tipo === 'seguranca');
+  for (const b of segurancaBackups) {
+    if (new Date(b.created_at) < sevenDaysAgo) {
+      toDelete.push(b);
+    }
+  }
+
+  // Clean automatic/manual keeping only 30 most recent
+  const regularBackups = backups.filter(b => b.tipo !== 'seguranca');
+  if (regularBackups.length > 30) {
+    toDelete.push(...regularBackups.slice(30));
+  }
+
+  for (const b of toDelete) {
+    // Delete from storage
+    if (b.arquivo_url) {
+      await supabase.storage.from("backups").remove([b.arquivo_url]);
+    }
+    // Delete from log
+    await supabase.from("backup_logs").delete().eq("id", b.id);
+  }
+
+  return new Response(JSON.stringify({ success: true, deleted_count: toDelete.length }), {
+    headers: { ...CORS_HEADERS, "Content-Type": "application/json" },
+  });
+}
