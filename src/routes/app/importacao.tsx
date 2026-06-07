@@ -384,7 +384,7 @@ function Importacao() {
                 </div>
                 <div className="flex justify-between items-center text-sm">
                   <span className="text-slate-400 font-bold">Campos Mapeados:</span>
-                  <span className="font-black">{Object.keys(mapping).length} de {FIELD_OPTIONS[importType!].length}</span>
+                  <span className="font-black">{Object.keys(mapping).length} de {(FIELD_OPTIONS[importType as keyof typeof FIELD_OPTIONS] || []).length}</span>
                 </div>
               </div>
               <Button 
