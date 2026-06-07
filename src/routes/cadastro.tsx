@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+// navigate is used after signup to send the user to /checkout
 import { useState, useEffect } from "react";
 import { ArrowRight, Check, Lock, Loader2 } from "lucide-react";
 import { toast } from "sonner";
@@ -76,6 +77,7 @@ const CSS = `
 `;
 
 function Cadastro() {
+  const navigate = useNavigate();
   useEffect(() => {
     localStorage.removeItem("onboarding_completed");
   }, []);
@@ -240,8 +242,10 @@ function Cadastro() {
       }).catch((err) => console.error("welcome-email:", err));
 
       setLoading(false);
-      setCurrentStep(4);
       toast.success("Cadastro realizado!");
+      // Redireciona para checkout para finalizar a assinatura
+      navigate({ to: "/checkout", search: { plano: selectedPlan } });
+      return;
     } catch (error) {
       console.error(error);
       toast.error(traduzirErro(error));
