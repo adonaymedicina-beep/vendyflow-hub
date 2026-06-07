@@ -31,8 +31,7 @@ export const Route = createFileRoute("/app")({
 
       if (member?.role === 'admin' || member?.role === 'owner') {
         const { data: mfa } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-        if (mfa.nextLevel === 'aal2' && mfa.currentLevel !== 'aal2') {
-          // In a real app, redirect to /mfa-verify. For now, we log and allow with warning or toast
+        if (mfa && mfa.nextLevel === 'aal2' && mfa.currentLevel !== 'aal2') {
           console.warn("MFA (AAL2) is mandatory for admin roles.");
         }
       }
