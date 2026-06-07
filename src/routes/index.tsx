@@ -302,8 +302,9 @@ const CSS = `
 .vendy-landing .faq-q{padding:20px 24px;width:100%;text-align:left;display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:700;color:var(--text)}
 .vendy-landing .faq-q .faq-icon{font-size:20px;color:var(--pink);transition:transform .3s;font-weight:900}
 .vendy-landing .faq-item.open .faq-icon{transform:rotate(45deg)}
-.vendy-landing .faq-a{max-height:0;overflow:hidden;transition:max-height .3s ease, padding .3s ease;padding:0 24px;font-size:14px;color:var(--muted);line-height:1.6}
-.vendy-landing .faq-item.open .faq-a{max-height:300px;padding:0 24px 20px}
+.vendy-landing .faq-a{max-height:0;overflow:hidden;transition:max-height .3s ease-out, padding .3s ease;padding:0 24px;font-size:14px;color:var(--muted);line-height:1.6}
+.vendy-landing .faq-item.open .faq-a{max-height:1000px;padding:0 24px 20px}
+
 
 .vendy-landing .urg-block{background:var(--navy);color:#fff;text-align:center}
 .vendy-landing .urg-block h2{font-size:38px;font-weight:900;letter-spacing:-1px;margin-bottom:8px}
