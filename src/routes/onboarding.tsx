@@ -59,7 +59,7 @@ function Onboarding() {
   return (
     <div className="min-h-screen bg-[#F7F8FA] flex flex-col">
       {/* Topbar */}
-      <header className="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-6">
+      <header className="h-20 bg-white border-b border-slate-200 flex items-center justify-between px-6">
         <div className="flex items-center gap-2">
           <Logo height={96} />
         </div>
