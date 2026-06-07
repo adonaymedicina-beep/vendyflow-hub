@@ -1,32 +1,57 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { 
-  Megaphone, 
-  Plus, 
-  Send, 
+import {
+  Megaphone,
+  Plus,
   Zap,
   ArrowRight,
   Sparkles,
   Calendar,
-  MoreVertical,
-  BarChart3,
-  History,
   Settings,
   ShieldCheck,
   Smartphone,
   CheckCircle2,
-  AlertCircle
+  AlertCircle,
+  Clock,
+  Loader2,
+  Trash2,
 } from "lucide-react";
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Progress } from "@/components/ui/progress";
-import { Separator } from "@/components/ui/separator";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { useTenant } from "@/hooks/use-tenant";
+import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { format } from "date-fns";
+import { ptBR } from "date-fns/locale";
 
 import { PlanGate } from "@/components/PlanGate";
 
@@ -38,24 +63,88 @@ export const Route = createFileRoute("/app/campanhas")({
   ),
 });
 
+const automacoes = [
+  { title: "Pós-venda", trigger: "Agradecimento + Link NPS", status: "Ativo", icon: CheckCircle2 },
+  { title: "Aniversário Cliente", trigger: "Mensagem personalizada no dia", status: "Ativo", icon: Calendar },
+  { title: "Cliente Inativo 60d", trigger: "Reativação com oferta", status: "Pausado", icon: AlertCircle },
+  { title: "Boleto Vencendo", trigger: "Alertas 3d, 1d e no dia", status: "Ativo", icon: Clock },
+  { title: "Boas-vindas", trigger: "Onboarding novo cliente", status: "Ativo", icon: Sparkles },
+  { title: "NPS Detrator", trigger: "Alerta imediato para gestor", status: "Ativo", icon: AlertCircle },
+];
 
 function MarketingPage() {
+  const { tenantId } = useTenant();
+  const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState("campanhas");
+  const [open, setOpen] = useState(false);
+  const [nome, setNome] = useState("");
+  const [mensagem, setMensagem] = useState("");
+  const [segmentacao, setSegmentacao] = useState("todos");
+  const [agendado, setAgendado] = useState("");
 
-  const mockCampanhas = [
-    { id: 1, nome: "Promoção Dia das Mães", status: "ativa", disparos: 1250, conversao: 12.5, data: "12/05/2026" },
-    { id: 2, nome: "Inverno 2026", status: "agendada", disparos: 2400, conversao: 0, data: "20/06/2026" },
-    { id: 3, nome: "Queima de Estoque", status: "finalizada", disparos: 850, conversao: 8.2, data: "01/06/2026" },
-  ];
+  const { data: campanhas, isLoading } = useQuery({
+    queryKey: ["campanhas", tenantId],
+    queryFn: async () => {
+      if (!tenantId) return [];
+      const { data, error } = await supabase
+        .from("campanhas")
+        .select("*")
+        .eq("tenant_id", tenantId)
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data ?? [];
+    },
+    enabled: !!tenantId,
+  });
 
-  const automacoes = [
-    { title: "Pós-venda", trigger: "Agradecimento + Link NPS", status: "Ativo", icon: CheckCircle2 },
-    { title: "Aniversário Cliente", trigger: "Mensagem personalizada no dia", status: "Ativo", icon: Calendar },
-    { title: "Cliente Inativo 60d", trigger: "Reativação com oferta", status: "Pausado", icon: AlertCircle },
-    { title: "Boleto Vencendo", trigger: "Alertas 3d, 1d e no dia", status: "Ativo", icon: Clock },
-    { title: "Boas-vindas", trigger: "Onboarding novo cliente", status: "Ativo", icon: Sparkles },
-    { title: "NPS Detrator", trigger: "Alerta imediato para gestor", status: "Ativo", icon: AlertCircle },
-  ];
+  const createMutation = useMutation({
+    mutationFn: async () => {
+      if (!tenantId) throw new Error("Sem tenant");
+      const { error } = await supabase.from("campanhas").insert({
+        tenant_id: tenantId,
+        nome,
+        mensagem_base: mensagem,
+        segmentacao,
+        agendado_para: agendado ? new Date(agendado).toISOString() : null,
+        status: agendado ? "agendada" : "rascunho",
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success("Campanha criada");
+      queryClient.invalidateQueries({ queryKey: ["campanhas"] });
+      setOpen(false);
+      setNome("");
+      setMensagem("");
+      setSegmentacao("todos");
+      setAgendado("");
+    },
+    onError: (e: any) => toast.error(e.message || "Erro ao criar"),
+  });
+
+  const statusMutation = useMutation({
+    mutationFn: async ({ id, status }: { id: string; status: string }) => {
+      const { error } = await supabase.from("campanhas").update({ status }).eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["campanhas"] });
+      toast.success("Status atualizado");
+    },
+    onError: (e: any) => toast.error(e.message || "Erro"),
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from("campanhas").delete().eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["campanhas"] });
+      toast.success("Campanha removida");
+    },
+    onError: (e: any) => toast.error(e.message || "Erro"),
+  });
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
@@ -69,11 +158,12 @@ function MarketingPage() {
             <p className="text-slate-500 font-bold text-sm">Gerencie suas campanhas e gatilhos automáticos</p>
           </div>
         </div>
-        <div className="flex items-center gap-3">
-          <Button className="bg-blue-600 hover:bg-blue-700 text-white font-black gap-2 h-12 rounded-xl shadow-lg shadow-blue-100">
-            <Plus className="w-5 h-5" /> Nova Campanha
-          </Button>
-        </div>
+        <Button
+          onClick={() => setOpen(true)}
+          className="bg-blue-600 hover:bg-blue-700 text-white font-black gap-2 h-12 rounded-xl shadow-lg shadow-blue-100"
+        >
+          <Plus className="w-5 h-5" /> Nova Campanha
+        </Button>
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
@@ -90,76 +180,81 @@ function MarketingPage() {
         </TabsList>
 
         <TabsContent value="campanhas" className="space-y-8">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            <div className="lg:col-span-2 space-y-8">
-               <Card className="border-none shadow-sm bg-white rounded-[32px] overflow-hidden">
-                  <CardHeader className="p-6 border-b border-slate-50">
-                     <CardTitle className="text-lg font-black">Histórico de Campanhas</CardTitle>
-                  </CardHeader>
-                  <CardContent className="p-0">
-                     <ScrollArea className="h-[400px]">
-                        <div className="divide-y divide-slate-50">
-                           {mockCampanhas.map((c) => (
-                             <div key={c.id} className="p-6 flex items-center justify-between hover:bg-slate-50 transition-all">
-                                <div className="flex items-center gap-4">
-                                   <div className={cn(
-                                     "w-10 h-10 rounded-xl flex items-center justify-center",
-                                     c.status === 'ativa' ? 'bg-blue-50 text-blue-600' : 'bg-slate-50 text-slate-400'
-                                   )}>
-                                     {c.status === 'ativa' ? <Zap className="w-5 h-5" /> : <Calendar className="w-5 h-5" />}
-                                   </div>
-                                   <div>
-                                      <h4 className="font-black text-slate-900">{c.nome}</h4>
-                                      <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{c.data} · {c.disparos} disparos</p>
-                                   </div>
-                                </div>
-                                <div className="flex items-center gap-8">
-                                   <div className="text-right">
-                                      <span className="text-[10px] font-black uppercase tracking-widest text-slate-300 block mb-1">Conversão</span>
-                                      <span className="text-sm font-black text-slate-900">{c.conversao}%</span>
-                                   </div>
-                                   <Badge className={cn(
-                                     "font-black text-[10px] uppercase tracking-widest px-3 py-1 border-none",
-                                     c.status === 'ativa' ? 'bg-emerald-100 text-emerald-600' : 'bg-blue-100 text-blue-600'
-                                   )}>
-                                     {c.status}
-                                   </Badge>
-                                </div>
-                             </div>
-                           ))}
+          <Card className="border-none shadow-sm bg-white rounded-[32px] overflow-hidden">
+            <CardHeader className="p-6 border-b border-slate-50">
+              <CardTitle className="text-lg font-black">Histórico de Campanhas</CardTitle>
+            </CardHeader>
+            <CardContent className="p-0">
+              <ScrollArea className="h-[500px]">
+                {isLoading ? (
+                  <div className="p-12 flex items-center justify-center text-slate-400">
+                    <Loader2 className="w-5 h-5 animate-spin" />
+                  </div>
+                ) : (campanhas ?? []).length === 0 ? (
+                  <div className="p-12 text-center text-sm font-bold text-slate-400">
+                    Nenhuma campanha criada ainda.
+                  </div>
+                ) : (
+                  <div className="divide-y divide-slate-50">
+                    {(campanhas ?? []).map((c: any) => (
+                      <div key={c.id} className="p-6 flex items-center justify-between hover:bg-slate-50 transition-all">
+                        <div className="flex items-center gap-4">
+                          <div className={cn(
+                            "w-10 h-10 rounded-xl flex items-center justify-center",
+                            c.status === "agendada" ? "bg-blue-50 text-blue-600" : c.status === "enviada" ? "bg-emerald-50 text-emerald-600" : "bg-slate-50 text-slate-400"
+                          )}>
+                            {c.status === "agendada" ? <Calendar className="w-5 h-5" /> : <Zap className="w-5 h-5" />}
+                          </div>
+                          <div>
+                            <h4 className="font-black text-slate-900">{c.nome}</h4>
+                            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                              {c.segmentacao} · {c.agendado_para ? format(new Date(c.agendado_para), "dd MMM yyyy", { locale: ptBR }) : "sem data"}
+                            </p>
+                          </div>
                         </div>
-                     </ScrollArea>
-                  </CardContent>
-               </Card>
-            </div>
-
-            <div className="space-y-8">
-               <Card className="border-none shadow-sm bg-[#0D1B3E] text-white rounded-[32px] p-6 overflow-hidden relative">
-                  <div className="absolute top-0 right-0 p-4 opacity-10">
-                     <Sparkles className="w-24 h-24" />
+                        <div className="flex items-center gap-4">
+                          <Badge className={cn(
+                            "font-black text-[10px] uppercase tracking-widest px-3 py-1 border-none",
+                            c.status === "agendada" ? "bg-blue-100 text-blue-600" :
+                            c.status === "enviada" ? "bg-emerald-100 text-emerald-600" :
+                            c.status === "cancelada" ? "bg-red-100 text-red-600" :
+                            "bg-slate-100 text-slate-500"
+                          )}>
+                            {c.status ?? "rascunho"}
+                          </Badge>
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button variant="ghost" size="sm" className="font-bold">Ações</Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              <DropdownMenuItem onClick={() => statusMutation.mutate({ id: c.id, status: "agendada" })}>
+                                Marcar agendada
+                              </DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => statusMutation.mutate({ id: c.id, status: "cancelada" })}>
+                                Cancelar
+                              </DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => statusMutation.mutate({ id: c.id, status: "rascunho" })}>
+                                Voltar para rascunho
+                              </DropdownMenuItem>
+                              <DropdownMenuItem className="text-red-600" onClick={() => deleteMutation.mutate(c.id)}>
+                                <Trash2 className="w-3.5 h-3.5 mr-2" /> Excluir
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </div>
+                      </div>
+                    ))}
                   </div>
-                  <h3 className="text-lg font-black mb-4 relative z-10 flex items-center gap-2">
-                    <Sparkles className="w-5 h-5 text-blue-400" /> Lu-Bot Marketing (Gemini)
-                  </h3>
-                  <div className="space-y-4 relative z-10">
-                     <div className="p-4 bg-white/5 rounded-2xl border border-white/10">
-                        <p className="text-xs font-bold text-blue-200 leading-relaxed italic">
-                          "Deseja que eu escreva uma mensagem personalizada para seus clientes VIP que não compram há 45 dias?"
-                        </p>
-                     </div>
-                     <Button className="w-full bg-blue-600 hover:bg-blue-700 h-12 rounded-xl font-black text-xs uppercase tracking-widest shadow-lg shadow-blue-900">
-                        Gerar com IA <ArrowRight className="w-4 h-4 ml-2" />
-                     </Button>
-                  </div>
-               </Card>
-            </div>
-          </div>
+                )}
+              </ScrollArea>
+            </CardContent>
+          </Card>
         </TabsContent>
 
         <TabsContent value="automacoes" className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {automacoes.map((auto) => (
-              <Card key={auto.title} className="border-none shadow-sm bg-white rounded-[32px] p-6 hover:shadow-md transition-all group border border-transparent hover:border-pink-100">
+              <Card key={auto.title} className="border-none shadow-sm bg-white rounded-[32px] p-6 hover:shadow-md transition-all">
                 <div className="flex justify-between items-start mb-4">
                   <div className={cn(
                     "w-12 h-12 rounded-2xl flex items-center justify-center transition-colors",
@@ -192,42 +287,72 @@ function MarketingPage() {
                 <p className="text-sm font-bold text-slate-400">Integração para envios automáticos</p>
               </div>
             </div>
-            
+
             <div className="space-y-6">
               <div className="p-4 bg-amber-50 rounded-2xl border border-amber-100 flex items-start gap-3">
                 <ShieldCheck className="w-5 h-5 text-amber-600 mt-0.5" />
                 <p className="text-xs font-bold text-amber-900 leading-relaxed">
-                  Utilize uma instância da Z-API para garantir a entrega das suas mensagens. Planos Pro+ permitem usar sua própria API.
+                  Configure a integração Z-API em <strong>Configurações → WhatsApp</strong>. Planos Pro+ permitem usar sua própria API.
                 </p>
-              </div>
-
-              <div className="grid gap-6">
-                <div className="grid gap-2">
-                  <Label htmlFor="instance" className="text-xs font-black uppercase tracking-widest text-slate-400 ml-1">ID da Instância</Label>
-                  <Input id="instance" placeholder="Ex: 3B..." className="h-12 rounded-xl border-slate-100 font-bold focus:ring-blue-600 focus:border-blue-600" />
-                </div>
-                <div className="grid gap-2">
-                  <Label htmlFor="token" className="text-xs font-black uppercase tracking-widest text-slate-400 ml-1">Token da Instância</Label>
-                  <Input id="token" type="password" placeholder="••••••••••••••••" className="h-12 rounded-xl border-slate-100 font-bold focus:ring-blue-600 focus:border-blue-600" />
-                </div>
-              </div>
-
-              <div className="flex items-center justify-between pt-4">
-                <div className="flex items-center gap-2">
-                  <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                  <span className="text-xs font-black uppercase tracking-widest text-emerald-600">Status: Conectado</span>
-                </div>
-                <Button className="bg-blue-600 hover:bg-blue-700 text-white font-black px-8 h-12 rounded-xl">
-                  Salvar Configurações
-                </Button>
               </div>
             </div>
           </Card>
         </TabsContent>
       </Tabs>
+
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Nova Campanha</DialogTitle>
+            <DialogDescription>Crie uma campanha de WhatsApp para seus clientes.</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label className="text-xs font-bold text-slate-500 mb-1 block">Nome</Label>
+              <Input value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Ex: Promoção de Inverno" />
+            </div>
+            <div>
+              <Label className="text-xs font-bold text-slate-500 mb-1 block">Mensagem</Label>
+              <Textarea
+                value={mensagem}
+                onChange={(e) => setMensagem(e.target.value)}
+                placeholder="Olá {nome}, ..."
+                rows={4}
+              />
+            </div>
+            <div>
+              <Label className="text-xs font-bold text-slate-500 mb-1 block">Segmentação</Label>
+              <Select value={segmentacao} onValueChange={setSegmentacao}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="todos">Todos os clientes</SelectItem>
+                  <SelectItem value="vip">VIPs</SelectItem>
+                  <SelectItem value="inativos">Inativos (60+ dias)</SelectItem>
+                  <SelectItem value="aniversariantes">Aniversariantes</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label className="text-xs font-bold text-slate-500 mb-1 block">Agendar para (opcional)</Label>
+              <Input
+                type="datetime-local"
+                value={agendado}
+                onChange={(e) => setAgendado(e.target.value)}
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setOpen(false)}>Cancelar</Button>
+            <Button
+              onClick={() => createMutation.mutate()}
+              disabled={createMutation.isPending || !nome || !mensagem}
+              className="bg-blue-600 hover:bg-blue-700 text-white"
+            >
+              {createMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : "Criar"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
-
-import { Clock } from "lucide-react";
-
