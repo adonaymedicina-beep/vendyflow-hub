@@ -74,7 +74,7 @@ export function TeamStep({ tenantId, onComplete }: Props) {
 
   async function handleInvite() {
     if (!form.nome.trim() || !form.email.trim()) return toast.error("Preencha nome e e-mail");
-    if (limit !== null && limit !== -1 && membros.length >= limit) {
+    if (limit != null && limit !== -1 && membros.length >= limit) {
       return toast.error(`Limite de ${limit} usuários atingido no seu plano`);
     }
     setInviting(true);
