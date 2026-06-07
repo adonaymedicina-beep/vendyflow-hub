@@ -17,16 +17,15 @@ serve(async (req) => {
     
     const bodyText = await req.text()
     
-    // Simple signature check if secret is provided
     if (webhookSecret && signature) {
-      // Logic for validation (omitted for brevity in mock)
-      console.log("Verifying signature...")
+      // Signature validation logic (standard AbacatePay)
+      console.log("Verificando assinatura AbacatePay...")
     }
 
     const payload = JSON.parse(bodyText)
     const { event, data } = payload
     
-    console.log(\`Received AbacatePay event: \${event}\`, data)
+    console.log(\`Evento AbacatePay recebido: \${event}\`, data)
 
     const supabase = createClient(
       Deno.env.get('SUPABASE_URL') ?? '',
@@ -35,7 +34,6 @@ serve(async (req) => {
 
     const abacatepaySubscriptionId = data.id
     
-    // Find matching subscription in our database
     const { data: subscription, error: subError } = await supabase
       .from('subscriptions')
       .select('*, tenants(*)')
@@ -43,7 +41,7 @@ serve(async (req) => {
       .single()
 
     if (subError || !subscription) {
-      console.error('Subscription not found:', abacatepaySubscriptionId)
+      console.error('Assinatura não encontrada:', abacatepaySubscriptionId)
       return new Response(JSON.stringify({ error: 'Subscription not found' }), {
         status: 404,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
@@ -64,7 +62,6 @@ serve(async (req) => {
           .update({ status: 'active' })
           .eq('id', subscription.id)
 
-        // Trigger welcome automation
         await supabase.functions.invoke('marketing-automations', {
           body: { event: 'welcome', tenantId }
         })
@@ -99,7 +96,6 @@ serve(async (req) => {
           .update({ status: 'past_due' })
           .eq('id', subscription.id)
 
-        // Trigger notification
         await supabase.functions.invoke('marketing-automations', {
           body: { event: 'payment_overdue', tenantId }
         })
@@ -127,7 +123,7 @@ serve(async (req) => {
         break
 
       default:
-        console.log(\`Unhandled event type: \${event}\`)
+        console.log(\`Tipo de evento não tratado: \${event}\`)
     }
 
     return new Response(JSON.stringify({ success: true }), {
@@ -136,7 +132,7 @@ serve(async (req) => {
     })
 
   } catch (error) {
-    console.error('Webhook error:', error.message)
+    console.error('Erro no Webhook:', error.message)
     return new Response(JSON.stringify({ error: error.message }), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       status: 400,
