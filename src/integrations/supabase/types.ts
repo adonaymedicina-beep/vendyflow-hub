@@ -4804,6 +4804,17 @@ export type Database = {
         Returns: boolean
       }
       check_trial_expiry: { Args: never; Returns: undefined }
+      create_tenant_for_signup: {
+        Args: {
+          _address: Json
+          _document: string
+          _email: string
+          _plan: string
+          _segments: string[]
+          _store_name: string
+        }
+        Returns: string
+      }
       decrypt_sensitive_data: {
         Args: { encrypted_text: string }
         Returns: string
