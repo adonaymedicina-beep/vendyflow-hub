@@ -14,6 +14,97 @@ export type Database = {
   }
   public: {
     Tables: {
+      app_errors: {
+        Row: {
+          context: string | null
+          created_at: string
+          id: string
+          message: string
+          stack: string | null
+          tenant_id: string | null
+          url: string | null
+          user_agent: string | null
+          user_id: string | null
+        }
+        Insert: {
+          context?: string | null
+          created_at?: string
+          id?: string
+          message: string
+          stack?: string | null
+          tenant_id?: string | null
+          url?: string | null
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          context?: string | null
+          created_at?: string
+          id?: string
+          message?: string
+          stack?: string | null
+          tenant_id?: string | null
+          url?: string | null
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "app_errors_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      audit_logs: {
+        Row: {
+          action: string
+          actor_user_id: string | null
+          created_at: string
+          details: Json | null
+          id: string
+          ip: unknown
+          resource: string | null
+          resource_id: string | null
+          tenant_id: string | null
+          user_agent: string | null
+        }
+        Insert: {
+          action: string
+          actor_user_id?: string | null
+          created_at?: string
+          details?: Json | null
+          id?: string
+          ip?: unknown
+          resource?: string | null
+          resource_id?: string | null
+          tenant_id?: string | null
+          user_agent?: string | null
+        }
+        Update: {
+          action?: string
+          actor_user_id?: string | null
+          created_at?: string
+          details?: Json | null
+          id?: string
+          ip?: unknown
+          resource?: string | null
+          resource_id?: string | null
+          tenant_id?: string | null
+          user_agent?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "audit_logs_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       feature_flags: {
         Row: {
           created_at: string
@@ -38,6 +129,33 @@ export type Database = {
           id?: string
           limit_value?: number | null
           plan?: string
+        }
+        Relationships: []
+      }
+      login_failures: {
+        Row: {
+          created_at: string
+          email: string | null
+          id: string
+          ip: unknown
+          reason: string | null
+          user_agent: string | null
+        }
+        Insert: {
+          created_at?: string
+          email?: string | null
+          id?: string
+          ip?: unknown
+          reason?: string | null
+          user_agent?: string | null
+        }
+        Update: {
+          created_at?: string
+          email?: string | null
+          id?: string
+          ip?: unknown
+          reason?: string | null
+          user_agent?: string | null
         }
         Relationships: []
       }
@@ -75,6 +193,137 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "lojas_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      mfa_backup_codes: {
+        Row: {
+          code_hash: string
+          created_at: string
+          id: string
+          used_at: string | null
+          user_id: string
+        }
+        Insert: {
+          code_hash: string
+          created_at?: string
+          id?: string
+          used_at?: string | null
+          user_id: string
+        }
+        Update: {
+          code_hash?: string
+          created_at?: string
+          id?: string
+          used_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      migration_jobs: {
+        Row: {
+          arquivo_url: string | null
+          created_at: string
+          criado_por: string | null
+          erros: number | null
+          id: string
+          importadas: number | null
+          mapeamento: Json | null
+          relatorio: Json | null
+          status: string
+          tenant_id: string
+          tipo: string
+          total_linhas: number | null
+          updated_at: string
+        }
+        Insert: {
+          arquivo_url?: string | null
+          created_at?: string
+          criado_por?: string | null
+          erros?: number | null
+          id?: string
+          importadas?: number | null
+          mapeamento?: Json | null
+          relatorio?: Json | null
+          status?: string
+          tenant_id: string
+          tipo: string
+          total_linhas?: number | null
+          updated_at?: string
+        }
+        Update: {
+          arquivo_url?: string | null
+          created_at?: string
+          criado_por?: string | null
+          erros?: number | null
+          id?: string
+          importadas?: number | null
+          mapeamento?: Json | null
+          relatorio?: Json | null
+          status?: string
+          tenant_id?: string
+          tipo?: string
+          total_linhas?: number | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "migration_jobs_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      migration_rows: {
+        Row: {
+          created_at: string
+          dados_mapeados: Json | null
+          dados_originais: Json | null
+          erro_msg: string | null
+          id: string
+          job_id: string
+          linha: number | null
+          status: string
+          tenant_id: string
+        }
+        Insert: {
+          created_at?: string
+          dados_mapeados?: Json | null
+          dados_originais?: Json | null
+          erro_msg?: string | null
+          id?: string
+          job_id: string
+          linha?: number | null
+          status?: string
+          tenant_id: string
+        }
+        Update: {
+          created_at?: string
+          dados_mapeados?: Json | null
+          dados_originais?: Json | null
+          erro_msg?: string | null
+          id?: string
+          job_id?: string
+          linha?: number | null
+          status?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "migration_rows_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "migration_jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "migration_rows_tenant_id_fkey"
             columns: ["tenant_id"]
             isOneToOne: false
             referencedRelation: "tenants"
@@ -172,6 +421,122 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      public_rate_limits: {
+        Row: {
+          action: string
+          attempts: number
+          id: string
+          ip: unknown
+          window_start: string
+        }
+        Insert: {
+          action: string
+          attempts?: number
+          id?: string
+          ip: unknown
+          window_start?: string
+        }
+        Update: {
+          action?: string
+          attempts?: number
+          id?: string
+          ip?: unknown
+          window_start?: string
+        }
+        Relationships: []
+      }
+      referrals: {
+        Row: {
+          converted_at: string | null
+          created_at: string
+          id: string
+          referral_code: string
+          referred_discount_pct: number | null
+          referred_tenant_id: string | null
+          referrer_tenant_id: string
+          reward_months: number | null
+          rewarded_at: string | null
+          status: string
+        }
+        Insert: {
+          converted_at?: string | null
+          created_at?: string
+          id?: string
+          referral_code: string
+          referred_discount_pct?: number | null
+          referred_tenant_id?: string | null
+          referrer_tenant_id: string
+          reward_months?: number | null
+          rewarded_at?: string | null
+          status?: string
+        }
+        Update: {
+          converted_at?: string | null
+          created_at?: string
+          id?: string
+          referral_code?: string
+          referred_discount_pct?: number | null
+          referred_tenant_id?: string | null
+          referrer_tenant_id?: string
+          reward_months?: number | null
+          rewarded_at?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "referrals_referred_tenant_id_fkey"
+            columns: ["referred_tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "referrals_referrer_tenant_id_fkey"
+            columns: ["referrer_tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      security_events: {
+        Row: {
+          created_at: string
+          details: Json | null
+          event_type: string
+          id: string
+          ip: unknown
+          tenant_id: string | null
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          details?: Json | null
+          event_type: string
+          id?: string
+          ip?: unknown
+          tenant_id?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          details?: Json | null
+          event_type?: string
+          id?: string
+          ip?: unknown
+          tenant_id?: string | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "security_events_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       subscriptions: {
         Row: {
@@ -406,6 +771,36 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      waitlist: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          nome: string
+          notificado: boolean | null
+          segmento: string | null
+          whatsapp: string | null
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          id?: string
+          nome: string
+          notificado?: boolean | null
+          segmento?: string | null
+          whatsapp?: string | null
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          nome?: string
+          notificado?: boolean | null
+          segmento?: string | null
+          whatsapp?: string | null
+        }
+        Relationships: []
       }
     }
     Views: {
