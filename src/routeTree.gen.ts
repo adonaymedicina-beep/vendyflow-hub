@@ -15,6 +15,7 @@ import { Route as AppRouteImport } from './routes/app'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppIndexRouteImport } from './routes/app/index'
 import { Route as AppProdutosRouteImport } from './routes/app/produtos'
+import { Route as AppPortalContadorRouteImport } from './routes/app/portal-contador'
 import { Route as AppPdvRouteImport } from './routes/app/pdv'
 import { Route as AppMalinhasRouteImport } from './routes/app/malinhas'
 import { Route as AppLubotRouteImport } from './routes/app/lubot'
@@ -30,6 +31,10 @@ import { Route as AppCentralIaRouteImport } from './routes/app/central-ia'
 import { Route as AppCampanhasRouteImport } from './routes/app/campanhas'
 import { Route as AppCaixaRouteImport } from './routes/app/caixa'
 import { Route as AppAtendimentosRouteImport } from './routes/app/atendimentos'
+import { Route as AppRhPontoRouteImport } from './routes/app/rh/ponto'
+import { Route as AppRhFuncionariosRouteImport } from './routes/app/rh/funcionarios'
+import { Route as AppRhFolhaRouteImport } from './routes/app/rh/folha'
+import { Route as AppFinanceiroCrediarioRouteImport } from './routes/app/financeiro/crediario'
 
 const OnboardingRoute = OnboardingRouteImport.update({
   id: '/onboarding',
@@ -59,6 +64,11 @@ const AppIndexRoute = AppIndexRouteImport.update({
 const AppProdutosRoute = AppProdutosRouteImport.update({
   id: '/produtos',
   path: '/produtos',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPortalContadorRoute = AppPortalContadorRouteImport.update({
+  id: '/portal-contador',
+  path: '/portal-contador',
   getParentRoute: () => AppRoute,
 } as any)
 const AppPdvRoute = AppPdvRouteImport.update({
@@ -136,6 +146,26 @@ const AppAtendimentosRoute = AppAtendimentosRouteImport.update({
   path: '/atendimentos',
   getParentRoute: () => AppRoute,
 } as any)
+const AppRhPontoRoute = AppRhPontoRouteImport.update({
+  id: '/rh/ponto',
+  path: '/rh/ponto',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppRhFuncionariosRoute = AppRhFuncionariosRouteImport.update({
+  id: '/rh/funcionarios',
+  path: '/rh/funcionarios',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppRhFolhaRoute = AppRhFolhaRouteImport.update({
+  id: '/rh/folha',
+  path: '/rh/folha',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppFinanceiroCrediarioRoute = AppFinanceiroCrediarioRouteImport.update({
+  id: '/crediario',
+  path: '/crediario',
+  getParentRoute: () => AppFinanceiroRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -152,13 +182,18 @@ export interface FileRoutesByFullPath {
   '/app/equipe': typeof AppEquipeRoute
   '/app/estoque-inteligente': typeof AppEstoqueInteligenteRoute
   '/app/etiquetas': typeof AppEtiquetasRoute
-  '/app/financeiro': typeof AppFinanceiroRoute
+  '/app/financeiro': typeof AppFinanceiroRouteWithChildren
   '/app/indicacoes': typeof AppIndicacoesRoute
   '/app/lubot': typeof AppLubotRoute
   '/app/malinhas': typeof AppMalinhasRoute
   '/app/pdv': typeof AppPdvRoute
+  '/app/portal-contador': typeof AppPortalContadorRoute
   '/app/produtos': typeof AppProdutosRoute
   '/app/': typeof AppIndexRoute
+  '/app/financeiro/crediario': typeof AppFinanceiroCrediarioRoute
+  '/app/rh/folha': typeof AppRhFolhaRoute
+  '/app/rh/funcionarios': typeof AppRhFuncionariosRoute
+  '/app/rh/ponto': typeof AppRhPontoRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -174,13 +209,18 @@ export interface FileRoutesByTo {
   '/app/equipe': typeof AppEquipeRoute
   '/app/estoque-inteligente': typeof AppEstoqueInteligenteRoute
   '/app/etiquetas': typeof AppEtiquetasRoute
-  '/app/financeiro': typeof AppFinanceiroRoute
+  '/app/financeiro': typeof AppFinanceiroRouteWithChildren
   '/app/indicacoes': typeof AppIndicacoesRoute
   '/app/lubot': typeof AppLubotRoute
   '/app/malinhas': typeof AppMalinhasRoute
   '/app/pdv': typeof AppPdvRoute
+  '/app/portal-contador': typeof AppPortalContadorRoute
   '/app/produtos': typeof AppProdutosRoute
   '/app': typeof AppIndexRoute
+  '/app/financeiro/crediario': typeof AppFinanceiroCrediarioRoute
+  '/app/rh/folha': typeof AppRhFolhaRoute
+  '/app/rh/funcionarios': typeof AppRhFuncionariosRoute
+  '/app/rh/ponto': typeof AppRhPontoRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -198,13 +238,18 @@ export interface FileRoutesById {
   '/app/equipe': typeof AppEquipeRoute
   '/app/estoque-inteligente': typeof AppEstoqueInteligenteRoute
   '/app/etiquetas': typeof AppEtiquetasRoute
-  '/app/financeiro': typeof AppFinanceiroRoute
+  '/app/financeiro': typeof AppFinanceiroRouteWithChildren
   '/app/indicacoes': typeof AppIndicacoesRoute
   '/app/lubot': typeof AppLubotRoute
   '/app/malinhas': typeof AppMalinhasRoute
   '/app/pdv': typeof AppPdvRoute
+  '/app/portal-contador': typeof AppPortalContadorRoute
   '/app/produtos': typeof AppProdutosRoute
   '/app/': typeof AppIndexRoute
+  '/app/financeiro/crediario': typeof AppFinanceiroCrediarioRoute
+  '/app/rh/folha': typeof AppRhFolhaRoute
+  '/app/rh/funcionarios': typeof AppRhFuncionariosRoute
+  '/app/rh/ponto': typeof AppRhPontoRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -228,8 +273,13 @@ export interface FileRouteTypes {
     | '/app/lubot'
     | '/app/malinhas'
     | '/app/pdv'
+    | '/app/portal-contador'
     | '/app/produtos'
     | '/app/'
+    | '/app/financeiro/crediario'
+    | '/app/rh/folha'
+    | '/app/rh/funcionarios'
+    | '/app/rh/ponto'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -250,8 +300,13 @@ export interface FileRouteTypes {
     | '/app/lubot'
     | '/app/malinhas'
     | '/app/pdv'
+    | '/app/portal-contador'
     | '/app/produtos'
     | '/app'
+    | '/app/financeiro/crediario'
+    | '/app/rh/folha'
+    | '/app/rh/funcionarios'
+    | '/app/rh/ponto'
   id:
     | '__root__'
     | '/'
@@ -273,8 +328,13 @@ export interface FileRouteTypes {
     | '/app/lubot'
     | '/app/malinhas'
     | '/app/pdv'
+    | '/app/portal-contador'
     | '/app/produtos'
     | '/app/'
+    | '/app/financeiro/crediario'
+    | '/app/rh/folha'
+    | '/app/rh/funcionarios'
+    | '/app/rh/ponto'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -326,6 +386,13 @@ declare module '@tanstack/react-router' {
       path: '/produtos'
       fullPath: '/app/produtos'
       preLoaderRoute: typeof AppProdutosRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/portal-contador': {
+      id: '/app/portal-contador'
+      path: '/portal-contador'
+      fullPath: '/app/portal-contador'
+      preLoaderRoute: typeof AppPortalContadorRouteImport
       parentRoute: typeof AppRoute
     }
     '/app/pdv': {
@@ -433,8 +500,48 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAtendimentosRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/rh/ponto': {
+      id: '/app/rh/ponto'
+      path: '/rh/ponto'
+      fullPath: '/app/rh/ponto'
+      preLoaderRoute: typeof AppRhPontoRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/rh/funcionarios': {
+      id: '/app/rh/funcionarios'
+      path: '/rh/funcionarios'
+      fullPath: '/app/rh/funcionarios'
+      preLoaderRoute: typeof AppRhFuncionariosRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/rh/folha': {
+      id: '/app/rh/folha'
+      path: '/rh/folha'
+      fullPath: '/app/rh/folha'
+      preLoaderRoute: typeof AppRhFolhaRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/financeiro/crediario': {
+      id: '/app/financeiro/crediario'
+      path: '/crediario'
+      fullPath: '/app/financeiro/crediario'
+      preLoaderRoute: typeof AppFinanceiroCrediarioRouteImport
+      parentRoute: typeof AppFinanceiroRoute
+    }
   }
 }
+
+interface AppFinanceiroRouteChildren {
+  AppFinanceiroCrediarioRoute: typeof AppFinanceiroCrediarioRoute
+}
+
+const AppFinanceiroRouteChildren: AppFinanceiroRouteChildren = {
+  AppFinanceiroCrediarioRoute: AppFinanceiroCrediarioRoute,
+}
+
+const AppFinanceiroRouteWithChildren = AppFinanceiroRoute._addFileChildren(
+  AppFinanceiroRouteChildren,
+)
 
 interface AppRouteChildren {
   AppAtendimentosRoute: typeof AppAtendimentosRoute
@@ -447,13 +554,17 @@ interface AppRouteChildren {
   AppEquipeRoute: typeof AppEquipeRoute
   AppEstoqueInteligenteRoute: typeof AppEstoqueInteligenteRoute
   AppEtiquetasRoute: typeof AppEtiquetasRoute
-  AppFinanceiroRoute: typeof AppFinanceiroRoute
+  AppFinanceiroRoute: typeof AppFinanceiroRouteWithChildren
   AppIndicacoesRoute: typeof AppIndicacoesRoute
   AppLubotRoute: typeof AppLubotRoute
   AppMalinhasRoute: typeof AppMalinhasRoute
   AppPdvRoute: typeof AppPdvRoute
+  AppPortalContadorRoute: typeof AppPortalContadorRoute
   AppProdutosRoute: typeof AppProdutosRoute
   AppIndexRoute: typeof AppIndexRoute
+  AppRhFolhaRoute: typeof AppRhFolhaRoute
+  AppRhFuncionariosRoute: typeof AppRhFuncionariosRoute
+  AppRhPontoRoute: typeof AppRhPontoRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
@@ -467,13 +578,17 @@ const AppRouteChildren: AppRouteChildren = {
   AppEquipeRoute: AppEquipeRoute,
   AppEstoqueInteligenteRoute: AppEstoqueInteligenteRoute,
   AppEtiquetasRoute: AppEtiquetasRoute,
-  AppFinanceiroRoute: AppFinanceiroRoute,
+  AppFinanceiroRoute: AppFinanceiroRouteWithChildren,
   AppIndicacoesRoute: AppIndicacoesRoute,
   AppLubotRoute: AppLubotRoute,
   AppMalinhasRoute: AppMalinhasRoute,
   AppPdvRoute: AppPdvRoute,
+  AppPortalContadorRoute: AppPortalContadorRoute,
   AppProdutosRoute: AppProdutosRoute,
   AppIndexRoute: AppIndexRoute,
+  AppRhFolhaRoute: AppRhFolhaRoute,
+  AppRhFuncionariosRoute: AppRhFuncionariosRoute,
+  AppRhPontoRoute: AppRhPontoRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
