@@ -1,186 +1,519 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { 
-  Search, 
-  ShoppingCart, 
-  User, 
-  Tag, 
-  Trash2, 
-  Plus, 
-  Minus, 
-  CreditCard, 
-  QrCode, 
+import {
+  Search,
+  ShoppingCart,
+  User,
+  Tag,
+  Trash2,
+  Plus,
+  Minus,
+  CreditCard,
+  QrCode,
   Banknote,
   Percent,
   ChevronRight,
   Loader2,
-  Scan
+  Scan,
+  X,
+  Receipt,
+  CheckCircle2,
+  FileText,
+  Wallet,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/app/pdv")({
   component: PDV,
 });
 
-interface Product {
+// ---------- Types ----------
+interface Variante {
   id: string;
   nome: string;
-  preco_venda: number;
-  categoria: string;
+  cor: string | null;
+  tamanho: string | null;
   estoque: number;
 }
-
-const mockProducts: Product[] = [
-  { id: "1", nome: "Vestido Midi Floral", preco_venda: 18990, categoria: "Vestidos", estoque: 12 },
-  { id: "2", nome: "Calça Jeans Slim", preco_venda: 12990, categoria: "Calças", estoque: 8 },
-  { id: "3", nome: "Blusa Seda Off White", preco_venda: 8990, categoria: "Blusas", estoque: 15 },
-  { id: "4", nome: "Bolsa Couro Legítimo", preco_venda: 34990, categoria: "Acessórios", estoque: 4 },
-];
-
-interface CartItem extends Product {
-  quantity: number;
+interface Produto {
+  id: string;
+  nome: string;
+  preco_venda: number; // cents
+  sku: string | null;
+  categoria?: string;
+  variantes: Variante[];
+}
+interface CartItem {
+  produto_id: string;
+  variante_id: string;
+  nome: string;
+  variante_nome: string;
+  preco_unitario: number;
+  quantidade: number;
+  desconto: number;
+  estoque: number;
+}
+interface Cliente {
+  id: string;
+  nome: string;
+  whatsapp: string | null;
+  total_compras: number | null;
+}
+type FormaPagamento = "dinheiro" | "pix" | "debito" | "credito" | "crediario";
+interface Pagamento {
+  forma_pagamento: FormaPagamento;
+  valor: number;
+  parcelas: number;
 }
 
+// ---------- Mock fallback ----------
+const mockProdutos: Produto[] = [
+  {
+    id: "m1", nome: "Vestido Midi Floral", preco_venda: 18990, sku: "VST001", categoria: "Vestidos",
+    variantes: [
+      { id: "m1a", nome: "P / Rosa", cor: "Rosa", tamanho: "P", estoque: 4 },
+      { id: "m1b", nome: "M / Rosa", cor: "Rosa", tamanho: "M", estoque: 6 },
+      { id: "m1c", nome: "G / Azul", cor: "Azul", tamanho: "G", estoque: 2 },
+    ],
+  },
+  {
+    id: "m2", nome: "Calça Jeans Slim", preco_venda: 12990, sku: "CLC002", categoria: "Calças",
+    variantes: [
+      { id: "m2a", nome: "38", cor: null, tamanho: "38", estoque: 3 },
+      { id: "m2b", nome: "40", cor: null, tamanho: "40", estoque: 5 },
+    ],
+  },
+  {
+    id: "m3", nome: "Blusa Seda Off White", preco_venda: 8990, sku: "BLS003", categoria: "Blusas",
+    variantes: [{ id: "m3a", nome: "Único", cor: "Off White", tamanho: "U", estoque: 15 }],
+  },
+  {
+    id: "m4", nome: "Bolsa Couro Legítimo", preco_venda: 34990, sku: "BLS004", categoria: "Acessórios",
+    variantes: [{ id: "m4a", nome: "Caramelo", cor: "Caramelo", tamanho: null, estoque: 4 }],
+  },
+  {
+    id: "m5", nome: "Sandália Verão", preco_venda: 14990, sku: "SND005", categoria: "Calçados",
+    variantes: [
+      { id: "m5a", nome: "36", cor: null, tamanho: "36", estoque: 2 },
+      { id: "m5b", nome: "37", cor: null, tamanho: "37", estoque: 3 },
+      { id: "m5c", nome: "38", cor: null, tamanho: "38", estoque: 1 },
+    ],
+  },
+  {
+    id: "m6", nome: "Camiseta Básica Cotton", preco_venda: 5990, sku: "CMT006", categoria: "Camisetas",
+    variantes: [{ id: "m6a", nome: "M / Preto", cor: "Preto", tamanho: "M", estoque: 20 }],
+  },
+];
+const mockClientes: Cliente[] = [
+  { id: "c1", nome: "Maria Silva", whatsapp: "11999990001", total_compras: 145000 },
+  { id: "c2", nome: "Joana Souza", whatsapp: "11999990002", total_compras: 89000 },
+  { id: "c3", nome: "Ana Costa", whatsapp: "11999990003", total_compras: 320000 },
+];
+
+// ---------- Formatters ----------
+const brl = (cents: number) => `R$ ${(cents / 100).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
 function PDV() {
-  const [cart, setCart] = useState<CartItem[]>([]);
+  const [produtos, setProdutos] = useState<Produto[]>(mockProdutos);
+  const [clientes, setClientes] = useState<Cliente[]>(mockClientes);
+  const [usingMock, setUsingMock] = useState(true);
+  const [tenantId, setTenantId] = useState<string | null>(null);
+  const [lojaId, setLojaId] = useState<string | null>(null);
+  const [userId, setUserId] = useState<string | null>(null);
+
   const [search, setSearch] = useState("");
+  const [cart, setCart] = useState<CartItem[]>([]);
+  const [clienteSelecionado, setClienteSelecionado] = useState<Cliente | null>(null);
+
+  // Discounts
+  const [descontoTipo, setDescontoTipo] = useState<"valor" | "percentual">("valor");
+  const [descontoInput, setDescontoInput] = useState("0");
+
+  // Dialogs
+  const [varianteDialog, setVarianteDialog] = useState<Produto | null>(null);
+  const [clienteDialogOpen, setClienteDialogOpen] = useState(false);
+  const [clienteSearch, setClienteSearch] = useState("");
+  const [pagamentoDialogOpen, setPagamentoDialogOpen] = useState(false);
+  const [reciboDialogOpen, setReciboDialogOpen] = useState(false);
+  const [ultimaVendaId, setUltimaVendaId] = useState<string | null>(null);
+
   const [loading, setLoading] = useState(false);
 
-  const subtotal = cart.reduce((acc, item) => acc + (item.preco_venda * item.quantity), 0);
-  const discount = 0;
-  const total = subtotal - discount;
+  // ---------- Load real data when possible ----------
+  useEffect(() => {
+    let mounted = true;
+    (async () => {
+      try {
+        const { data: { session } } = await supabase.auth.getSession();
+        if (!session) return;
+        if (!mounted) return;
+        setUserId(session.user.id);
 
-  const addToCart = (product: Product) => {
-    const existing = cart.find(i => i.id === product.id);
+        const { data: membership } = await supabase
+          .from("tenant_members")
+          .select("tenant_id")
+          .eq("user_id", session.user.id)
+          .limit(1)
+          .maybeSingle();
+        if (!membership || !mounted) return;
+        setTenantId(membership.tenant_id);
+
+        const { data: loja } = await supabase
+          .from("lojas")
+          .select("id")
+          .eq("tenant_id", membership.tenant_id)
+          .eq("is_principal", true)
+          .limit(1)
+          .maybeSingle();
+        if (loja && mounted) setLojaId(loja.id);
+
+        const { data: prods } = await supabase
+          .from("produtos")
+          .select("id, nome, preco_venda, sku, produto_variantes(id, nome, cor, tamanho, estoque)")
+          .eq("ativo", true)
+          .limit(200);
+        if (prods && prods.length > 0 && mounted) {
+          setProdutos(
+            prods.map((p: any) => ({
+              id: p.id,
+              nome: p.nome,
+              preco_venda: p.preco_venda || 0,
+              sku: p.sku,
+              variantes: p.produto_variantes ?? [],
+            }))
+          );
+          setUsingMock(false);
+        }
+
+        const { data: cli } = await supabase
+          .from("clientes")
+          .select("id, nome, whatsapp, total_compras")
+          .order("nome")
+          .limit(50);
+        if (cli && cli.length > 0 && mounted) setClientes(cli);
+      } catch {
+        // permanecemos com mock
+      }
+    })();
+    return () => { mounted = false; };
+  }, []);
+
+  // ---------- Computed ----------
+  const produtosFiltrados = useMemo(() => {
+    const s = search.trim().toLowerCase();
+    if (!s) return produtos;
+    return produtos.filter(
+      (p) => p.nome.toLowerCase().includes(s) || (p.sku ?? "").toLowerCase().includes(s)
+    );
+  }, [produtos, search]);
+
+  const subtotal = cart.reduce((acc, i) => acc + i.preco_unitario * i.quantidade, 0);
+  const desconto = useMemo(() => {
+    const v = parseFloat(descontoInput.replace(",", ".")) || 0;
+    if (descontoTipo === "percentual") return Math.round((subtotal * v) / 100);
+    return Math.round(v * 100);
+  }, [descontoInput, descontoTipo, subtotal]);
+  const total = Math.max(0, subtotal - desconto);
+
+  // ---------- Cart actions ----------
+  const adicionarItem = (produto: Produto, variante: Variante) => {
+    if (variante.estoque <= 0) {
+      toast.error("Sem estoque para esta variante");
+      return;
+    }
+    const existing = cart.find((i) => i.variante_id === variante.id);
     if (existing) {
-      setCart(cart.map(i => i.id === product.id ? { ...i, quantity: i.quantity + 1 } : i));
+      if (existing.quantidade + 1 > variante.estoque) {
+        toast.error("Estoque insuficiente");
+        return;
+      }
+      setCart(cart.map((i) => (i.variante_id === variante.id ? { ...i, quantidade: i.quantidade + 1 } : i)));
     } else {
-      setCart([...cart, { ...product, quantity: 1 }]);
+      setCart([
+        ...cart,
+        {
+          produto_id: produto.id,
+          variante_id: variante.id,
+          nome: produto.nome,
+          variante_nome: variante.nome,
+          preco_unitario: produto.preco_venda,
+          quantidade: 1,
+          desconto: 0,
+          estoque: variante.estoque,
+        },
+      ]);
+    }
+    toast.success(`${produto.nome} adicionado`);
+  };
+
+  const handleSelectProduto = (produto: Produto) => {
+    if (produto.variantes.length === 0) {
+      toast.error("Produto sem variantes cadastradas");
+      return;
+    }
+    if (produto.variantes.length === 1) {
+      adicionarItem(produto, produto.variantes[0]);
+    } else {
+      setVarianteDialog(produto);
     }
   };
 
-  const updateQuantity = (id: string, delta: number) => {
-    setCart(cart.map(i => {
-      if (i.id === id) {
-        const newQty = Math.max(1, i.quantity + delta);
-        return { ...i, quantity: newQty };
-      }
-      return i;
-    }));
+  const ajustarQtd = (variante_id: string, delta: number) => {
+    setCart((prev) =>
+      prev
+        .map((i) => {
+          if (i.variante_id !== variante_id) return i;
+          const nova = i.quantidade + delta;
+          if (nova > i.estoque) {
+            toast.error("Estoque insuficiente");
+            return i;
+          }
+          return { ...i, quantidade: nova };
+        })
+        .filter((i) => i.quantidade > 0)
+    );
   };
 
-  const removeItem = (id: string) => {
-    setCart(cart.filter(i => i.id !== id));
+  const removerItem = (variante_id: string) => {
+    setCart(cart.filter((i) => i.variante_id !== variante_id));
   };
 
-  const handleFinalize = () => {
-    if (cart.length === 0) return toast.error("Carrinho vazio");
+  const limparVenda = () => {
+    setCart([]);
+    setClienteSelecionado(null);
+    setDescontoInput("0");
+  };
+
+  // ---------- Pagamento ----------
+  const abrirPagamento = () => {
+    if (cart.length === 0) {
+      toast.error("Adicione produtos ao carrinho");
+      return;
+    }
+    setPagamentoDialogOpen(true);
+  };
+
+  const finalizarVenda = async (pagamentos: Pagamento[]) => {
+    if (cart.length === 0) return;
+    const somaPagamentos = pagamentos.reduce((a, p) => a + p.valor, 0);
+    if (somaPagamentos < total) {
+      toast.error("Valor pago menor que o total");
+      return;
+    }
+
     setLoading(true);
-    setTimeout(() => {
-      setLoading(false);
-      setCart([]);
+    try {
+      if (!usingMock && tenantId && lojaId && userId) {
+        // Sessão de caixa aberta
+        const { data: sessao } = await supabase
+          .from("caixa_sessoes")
+          .select("id")
+          .eq("loja_id", lojaId)
+          .eq("status", "aberto")
+          .order("aberto_em", { ascending: false })
+          .limit(1)
+          .maybeSingle();
+
+        if (!sessao) {
+          toast.error("Nenhum caixa aberto. Abra o caixa antes de vender.");
+          setLoading(false);
+          return;
+        }
+
+        const payload = {
+          tenant_id: tenantId,
+          loja_id: lojaId,
+          vendedor_id: userId,
+          cliente_id: clienteSelecionado?.id ?? null,
+          sessao_id: sessao.id,
+          subtotal,
+          desconto,
+          total,
+          itens: cart.map((i) => ({
+            produto_id: i.produto_id,
+            variante_id: i.variante_id,
+            quantidade: i.quantidade,
+            preco_unitario: i.preco_unitario,
+            subtotal: i.preco_unitario * i.quantidade,
+            total: i.preco_unitario * i.quantidade,
+          })),
+          pagamentos,
+        };
+
+        const { data, error } = await supabase.rpc("finalizar_venda", { _payload: payload as any });
+        if (error) throw error;
+        const result = data as { ok: boolean; venda_id?: string };
+        if (!result?.ok) throw new Error("Falha ao finalizar venda");
+        setUltimaVendaId(result.venda_id ?? null);
+      } else {
+        // Demo mode
+        await new Promise((r) => setTimeout(r, 800));
+        setUltimaVendaId("DEMO-" + Math.random().toString(36).slice(2, 8).toUpperCase());
+      }
+
+      setPagamentoDialogOpen(false);
+      setReciboDialogOpen(true);
       toast.success("Venda finalizada com sucesso!");
-    }, 1500);
+    } catch (e: any) {
+      toast.error(e.message ?? "Erro ao finalizar venda");
+    } finally {
+      setLoading(false);
+    }
   };
 
+  const novaVenda = () => {
+    setReciboDialogOpen(false);
+    limparVenda();
+  };
+
+  // ---------- Render ----------
   return (
-    <div className="h-[calc(100vh-120px)] flex gap-8 animate-in fade-in duration-500">
-      {/* Esquerda - Busca e Produtos */}
-      <div className="flex-1 flex flex-col gap-6">
-        <div className="flex items-center gap-4">
+    <div className="h-[calc(100vh-120px)] flex gap-6 animate-in fade-in duration-500">
+      {/* Esquerda - Produtos */}
+      <div className="flex-1 flex flex-col gap-4 min-w-0">
+        <div className="flex items-center gap-3">
           <div className="relative flex-1">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
-            <Input 
+            <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Buscar produto por nome, SKU ou bipar código..." 
-              className="pl-12 h-14 bg-white border-none shadow-sm font-bold text-lg rounded-2xl"
+              placeholder="Buscar por nome ou SKU..."
+              className="pl-12 h-14 bg-white border-none shadow-sm font-semibold text-base rounded-2xl"
             />
           </div>
-          <Button size="icon" variant="outline" className="h-14 w-14 rounded-2xl border-none shadow-sm bg-white">
+          <Button size="icon" variant="outline" className="h-14 w-14 rounded-2xl border-none shadow-sm bg-white" title="Leitor de código de barras">
             <Scan className="w-6 h-6" />
           </Button>
+          {usingMock && (
+            <Badge variant="outline" className="h-14 px-4 rounded-2xl font-bold text-xs uppercase tracking-widest bg-amber-50 border-amber-200 text-amber-700">
+              Modo Demo
+            </Badge>
+          )}
         </div>
 
         <ScrollArea className="flex-1">
-          <div className="grid grid-cols-2 lg:grid-cols-3 gap-6">
-            {mockProducts.map((p) => (
-              <Card 
-                key={p.id} 
-                className="cursor-pointer hover:border-blue-600 transition-all border-none shadow-sm bg-white overflow-hidden group"
-                onClick={() => addToCart(p)}
-              >
-                <div className="aspect-square bg-slate-100 flex items-center justify-center text-slate-300">
-                  <Tag className="w-12 h-12" />
-                </div>
-                <CardContent className="p-4">
-                  <Badge variant="secondary" className="mb-2 text-[10px] uppercase font-black tracking-widest bg-blue-50 text-blue-600">
-                    {p.categoria}
-                  </Badge>
-                  <h3 className="font-bold text-slate-900 mb-1 group-hover:text-blue-600">{p.nome}</h3>
-                  <div className="flex items-center justify-between mt-2">
-                    <span className="text-lg font-black text-slate-900">R$ {(p.preco_venda / 100).toFixed(2)}</span>
-                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{p.estoque} em estoque</span>
+          <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 pr-2">
+            {produtosFiltrados.map((p) => {
+              const estoqueTotal = p.variantes.reduce((a, v) => a + v.estoque, 0);
+              return (
+                <Card
+                  key={p.id}
+                  className={cn(
+                    "cursor-pointer hover:border-blue-600 transition-all border-none shadow-sm bg-white overflow-hidden group",
+                    estoqueTotal === 0 && "opacity-60 cursor-not-allowed"
+                  )}
+                  onClick={() => estoqueTotal > 0 && handleSelectProduto(p)}
+                >
+                  <div className="aspect-square bg-gradient-to-br from-slate-100 to-slate-50 flex items-center justify-center text-slate-300 relative">
+                    <Tag className="w-10 h-10" />
+                    {estoqueTotal === 0 && (
+                      <div className="absolute inset-0 bg-slate-900/60 flex items-center justify-center">
+                        <span className="text-white font-black text-xs uppercase tracking-widest">Esgotado</span>
+                      </div>
+                    )}
                   </div>
-                </CardContent>
-              </Card>
-            ))}
+                  <CardContent className="p-3">
+                    {p.categoria && (
+                      <Badge variant="secondary" className="mb-1.5 text-[9px] uppercase font-black tracking-widest bg-blue-50 text-blue-600">
+                        {p.categoria}
+                      </Badge>
+                    )}
+                    <h3 className="font-bold text-sm text-slate-900 mb-1 group-hover:text-blue-600 line-clamp-2 min-h-[2.5rem]">
+                      {p.nome}
+                    </h3>
+                    <div className="flex items-end justify-between mt-1">
+                      <span className="text-base font-black text-slate-900">{brl(p.preco_venda)}</span>
+                      <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">
+                        {estoqueTotal} un
+                      </span>
+                    </div>
+                  </CardContent>
+                </Card>
+              );
+            })}
+            {produtosFiltrados.length === 0 && (
+              <div className="col-span-full text-center py-16 text-slate-400 font-bold">
+                Nenhum produto encontrado
+              </div>
+            )}
           </div>
         </ScrollArea>
       </div>
 
       {/* Direita - Checkout */}
-      <div className="w-[450px] flex flex-col gap-6">
+      <div className="w-[420px] flex flex-col gap-4 flex-shrink-0">
         <Card className="flex-1 border-none shadow-sm bg-white rounded-3xl overflow-hidden flex flex-col">
-          <CardHeader className="bg-slate-900 text-white p-6">
+          <CardHeader className="bg-slate-900 text-white p-5">
             <div className="flex items-center justify-between">
-              <CardTitle className="text-xl font-black flex items-center gap-2">
-                <ShoppingCart className="w-6 h-6" />
-                Carrinho
+              <CardTitle className="text-lg font-black flex items-center gap-2">
+                <ShoppingCart className="w-5 h-5" />
+                Venda
               </CardTitle>
-              <Badge className="bg-blue-600 hover:bg-blue-700 font-bold border-none">{cart.length} itens</Badge>
+              <div className="flex items-center gap-2">
+                <Badge className="bg-blue-600 hover:bg-blue-700 font-bold border-none">{cart.length} itens</Badge>
+                {cart.length > 0 && (
+                  <button onClick={limparVenda} className="text-slate-400 hover:text-white transition-colors" title="Limpar venda">
+                    <X className="w-4 h-4" />
+                  </button>
+                )}
+              </div>
             </div>
           </CardHeader>
-          
+
           <CardContent className="flex-1 p-0 flex flex-col">
-            <ScrollArea className="flex-1 p-6">
+            <ScrollArea className="flex-1 p-5">
               {cart.length === 0 ? (
-                <div className="h-64 flex flex-col items-center justify-center text-slate-400 gap-4">
+                <div className="h-64 flex flex-col items-center justify-center text-slate-400 gap-3">
                   <ShoppingCart className="w-12 h-12 opacity-20" />
-                  <p className="font-bold text-sm uppercase tracking-widest">Carrinho vazio</p>
+                  <p className="font-bold text-xs uppercase tracking-widest">Carrinho vazio</p>
+                  <p className="text-xs text-slate-400">Toque em um produto para começar</p>
                 </div>
               ) : (
-                <div className="space-y-6">
+                <div className="space-y-4">
                   {cart.map((item) => (
-                    <div key={item.id} className="flex gap-4">
-                      <div className="w-16 h-16 bg-slate-100 rounded-xl flex items-center justify-center text-slate-300 flex-shrink-0">
-                        <Tag className="w-8 h-8" />
+                    <div key={item.variante_id} className="flex gap-3">
+                      <div className="w-12 h-12 bg-slate-100 rounded-lg flex items-center justify-center text-slate-300 flex-shrink-0">
+                        <Tag className="w-6 h-6" />
                       </div>
-                      <div className="flex-1">
-                        <div className="flex items-start justify-between">
-                          <h4 className="font-bold text-sm text-slate-900 leading-tight">{item.nome}</h4>
-                          <button onClick={() => removeItem(item.id)} className="text-slate-300 hover:text-red-500 transition-colors">
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <h4 className="font-bold text-sm text-slate-900 leading-tight truncate">{item.nome}</h4>
+                            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">{item.variante_nome}</p>
+                          </div>
+                          <button onClick={() => removerItem(item.variante_id)} className="text-slate-300 hover:text-red-500 transition-colors flex-shrink-0">
                             <Trash2 className="w-4 h-4" />
                           </button>
                         </div>
-                        <div className="flex items-center justify-between mt-3">
+                        <div className="flex items-center justify-between mt-2">
                           <div className="flex items-center gap-2">
-                            <button onClick={() => updateQuantity(item.id, -1)} className="w-6 h-6 rounded-lg bg-slate-50 flex items-center justify-center text-slate-500 hover:bg-slate-100">
+                            <button onClick={() => ajustarQtd(item.variante_id, -1)} className="w-6 h-6 rounded-lg bg-slate-100 flex items-center justify-center text-slate-500 hover:bg-slate-200">
                               <Minus className="w-3 h-3" />
                             </button>
-                            <span className="text-sm font-black w-6 text-center">{item.quantity}</span>
-                            <button onClick={() => updateQuantity(item.id, 1)} className="w-6 h-6 rounded-lg bg-slate-50 flex items-center justify-center text-slate-500 hover:bg-slate-100">
+                            <span className="text-sm font-black w-6 text-center">{item.quantidade}</span>
+                            <button onClick={() => ajustarQtd(item.variante_id, 1)} className="w-6 h-6 rounded-lg bg-slate-100 flex items-center justify-center text-slate-500 hover:bg-slate-200">
                               <Plus className="w-3 h-3" />
                             </button>
                           </div>
-                          <span className="text-sm font-black text-slate-900">R$ {(item.preco_venda * item.quantity / 100).toFixed(2)}</span>
+                          <span className="text-sm font-black text-slate-900">{brl(item.preco_unitario * item.quantidade)}</span>
                         </div>
                       </div>
                     </div>
@@ -189,57 +522,343 @@ function PDV() {
               )}
             </ScrollArea>
 
-            <div className="p-6 bg-slate-50 border-t border-slate-100 space-y-4">
-              <Button variant="ghost" className="w-full justify-between h-12 rounded-xl text-slate-500 font-bold hover:bg-white">
-                <div className="flex items-center gap-2 italic">
-                  <User className="w-4 h-4" /> Selecionar Cliente
+            <div className="p-5 bg-slate-50 border-t border-slate-100 space-y-3">
+              {/* Cliente */}
+              <Button
+                variant="ghost"
+                onClick={() => setClienteDialogOpen(true)}
+                className={cn(
+                  "w-full justify-between h-12 rounded-xl font-bold hover:bg-white",
+                  clienteSelecionado ? "text-slate-900 bg-white" : "text-slate-500"
+                )}
+              >
+                <div className="flex items-center gap-2 truncate">
+                  <User className="w-4 h-4" />
+                  {clienteSelecionado ? clienteSelecionado.nome : "Selecionar Cliente"}
                 </div>
-                <ChevronRight className="w-4 h-4" />
+                {clienteSelecionado ? (
+                  <X
+                    className="w-4 h-4"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setClienteSelecionado(null);
+                    }}
+                  />
+                ) : (
+                  <ChevronRight className="w-4 h-4" />
+                )}
               </Button>
-              
-              <div className="space-y-2">
-                <div className="flex justify-between text-sm font-bold text-slate-500">
+
+              {/* Desconto */}
+              <div className="grid grid-cols-[1fr_auto] gap-2 items-center">
+                <div className="relative">
+                  <Percent className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
+                  <Input
+                    type="number"
+                    min="0"
+                    value={descontoInput}
+                    onChange={(e) => setDescontoInput(e.target.value)}
+                    className="pl-9 h-10 bg-white border-none text-sm font-bold"
+                    placeholder="Desconto"
+                  />
+                </div>
+                <Select value={descontoTipo} onValueChange={(v) => setDescontoTipo(v as any)}>
+                  <SelectTrigger className="w-24 h-10 bg-white border-none font-bold text-xs">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="valor">R$</SelectItem>
+                    <SelectItem value="percentual">%</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <Separator className="my-2" />
+
+              <div className="space-y-1.5">
+                <div className="flex justify-between text-xs font-bold text-slate-500">
                   <span>Subtotal</span>
-                  <span>R$ {(subtotal / 100).toFixed(2)}</span>
+                  <span>{brl(subtotal)}</span>
                 </div>
-                <div className="flex justify-between text-sm font-bold text-blue-600">
-                  <div className="flex items-center gap-1"><Percent className="w-3 h-3" /> Desconto</div>
-                  <span>- R$ 0,00</span>
-                </div>
-                <Separator className="my-2" />
-                <div className="flex justify-between items-end">
-                  <span className="text-xs font-black uppercase tracking-widest text-slate-400 mb-1">Total a Pagar</span>
-                  <span className="text-3xl font-black text-slate-900 leading-none">R$ {(total / 100).toFixed(2)}</span>
+                {desconto > 0 && (
+                  <div className="flex justify-between text-xs font-bold text-blue-600">
+                    <span>Desconto</span>
+                    <span>- {brl(desconto)}</span>
+                  </div>
+                )}
+                <div className="flex justify-between items-end pt-1">
+                  <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-0.5">Total</span>
+                  <span className="text-2xl font-black text-slate-900 leading-none">{brl(total)}</span>
                 </div>
               </div>
             </div>
           </CardContent>
         </Card>
 
-        <div className="grid grid-cols-2 gap-4">
-          <div className="col-span-2 grid grid-cols-3 gap-3">
-            <Button variant="outline" className="h-16 flex-col gap-1 rounded-2xl font-black text-[10px] uppercase border-none shadow-sm bg-white hover:bg-blue-50 hover:text-blue-600 group transition-all">
-              <Banknote className="w-5 h-5 text-emerald-500 group-hover:scale-110 transition-transform" />
-              Dinheiro
-            </Button>
-            <Button variant="outline" className="h-16 flex-col gap-1 rounded-2xl font-black text-[10px] uppercase border-none shadow-sm bg-white hover:bg-blue-50 hover:text-blue-600 group transition-all">
-              <QrCode className="w-5 h-5 text-blue-600 group-hover:scale-110 transition-transform" />
-              PIX
-            </Button>
-            <Button variant="outline" className="h-16 flex-col gap-1 rounded-2xl font-black text-[10px] uppercase border-none shadow-sm bg-white hover:bg-blue-50 hover:text-blue-600 group transition-all">
-              <CreditCard className="w-5 h-5 text-purple-600 group-hover:scale-110 transition-transform" />
-              Cartão
-            </Button>
-          </div>
-          <Button 
-            disabled={loading}
-            onClick={handleFinalize}
-            className="col-span-2 h-16 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl font-black text-lg shadow-lg shadow-blue-100 flex items-center justify-center gap-2"
-          >
-            {loading ? <Loader2 className="w-6 h-6 animate-spin" /> : <>Finalizar Venda <ChevronRight className="w-6 h-6" /></>}
-          </Button>
-        </div>
+        <Button
+          disabled={loading || cart.length === 0}
+          onClick={abrirPagamento}
+          className="h-16 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl font-black text-base shadow-lg shadow-blue-100 flex items-center justify-center gap-2"
+        >
+          {loading ? (
+            <Loader2 className="w-6 h-6 animate-spin" />
+          ) : (
+            <>
+              <Wallet className="w-5 h-5" /> Finalizar Venda <ChevronRight className="w-6 h-6" />
+            </>
+          )}
+        </Button>
       </div>
+
+      {/* Dialog: Variantes */}
+      <Dialog open={!!varianteDialog} onOpenChange={(o) => !o && setVarianteDialog(null)}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="font-black">{varianteDialog?.nome}</DialogTitle>
+          </DialogHeader>
+          <div className="grid grid-cols-3 gap-2 pt-2">
+            {varianteDialog?.variantes.map((v) => (
+              <button
+                key={v.id}
+                disabled={v.estoque === 0}
+                onClick={() => {
+                  if (varianteDialog) adicionarItem(varianteDialog, v);
+                  setVarianteDialog(null);
+                }}
+                className={cn(
+                  "p-3 rounded-xl border-2 transition-all text-left",
+                  v.estoque === 0
+                    ? "border-slate-100 bg-slate-50 opacity-50 cursor-not-allowed"
+                    : "border-slate-100 hover:border-blue-600 hover:bg-blue-50"
+                )}
+              >
+                <div className="font-black text-sm">{v.nome}</div>
+                <div className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">
+                  {v.estoque > 0 ? `${v.estoque} disp.` : "Esgotado"}
+                </div>
+              </button>
+            ))}
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Dialog: Cliente */}
+      <Dialog open={clienteDialogOpen} onOpenChange={setClienteDialogOpen}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="font-black">Selecionar Cliente</DialogTitle>
+          </DialogHeader>
+          <Input
+            placeholder="Buscar por nome ou WhatsApp..."
+            value={clienteSearch}
+            onChange={(e) => setClienteSearch(e.target.value)}
+            className="h-12 font-semibold"
+          />
+          <ScrollArea className="max-h-72">
+            <div className="space-y-1">
+              {clientes
+                .filter((c) => {
+                  const s = clienteSearch.toLowerCase();
+                  if (!s) return true;
+                  return c.nome.toLowerCase().includes(s) || (c.whatsapp ?? "").includes(s);
+                })
+                .map((c) => (
+                  <button
+                    key={c.id}
+                    onClick={() => {
+                      setClienteSelecionado(c);
+                      setClienteDialogOpen(false);
+                    }}
+                    className="w-full text-left p-3 rounded-xl hover:bg-blue-50 transition-colors flex items-center justify-between"
+                  >
+                    <div>
+                      <div className="font-black text-sm">{c.nome}</div>
+                      <div className="text-xs text-slate-500 font-semibold">{c.whatsapp ?? "Sem WhatsApp"}</div>
+                    </div>
+                    <Badge variant="outline" className="font-bold">
+                      {brl(c.total_compras ?? 0)}
+                    </Badge>
+                  </button>
+                ))}
+              {clientes.length === 0 && <p className="text-center text-slate-400 py-8 font-bold">Sem clientes cadastrados</p>}
+            </div>
+          </ScrollArea>
+        </DialogContent>
+      </Dialog>
+
+      {/* Dialog: Pagamento */}
+      <DialogPagamento
+        open={pagamentoDialogOpen}
+        onClose={() => setPagamentoDialogOpen(false)}
+        total={total}
+        loading={loading}
+        onConfirm={finalizarVenda}
+      />
+
+      {/* Dialog: Recibo */}
+      <Dialog open={reciboDialogOpen} onOpenChange={setReciboDialogOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="sr-only">Venda Finalizada</DialogTitle>
+          </DialogHeader>
+          <div className="text-center py-6 space-y-4">
+            <div className="w-20 h-20 bg-emerald-100 rounded-full mx-auto flex items-center justify-center">
+              <CheckCircle2 className="w-12 h-12 text-emerald-600" />
+            </div>
+            <div>
+              <h2 className="text-2xl font-black text-slate-900">Venda Finalizada!</h2>
+              <p className="text-slate-500 font-semibold">Cupom #{ultimaVendaId?.slice(0, 8) ?? "—"}</p>
+            </div>
+            <div className="bg-slate-50 rounded-2xl p-6">
+              <div className="text-[10px] font-black uppercase tracking-widest text-slate-400">Total Recebido</div>
+              <div className="text-4xl font-black text-slate-900 mt-1">{brl(total)}</div>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <Button variant="outline" className="h-12 rounded-xl font-bold">
+                <Receipt className="w-4 h-4 mr-2" /> Imprimir
+              </Button>
+              <Button onClick={novaVenda} className="h-12 rounded-xl font-bold bg-blue-600 hover:bg-blue-700">
+                Nova Venda
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
+  );
+}
+
+// ---------- Pagamento Dialog ----------
+function DialogPagamento({
+  open,
+  onClose,
+  total,
+  loading,
+  onConfirm,
+}: {
+  open: boolean;
+  onClose: () => void;
+  total: number;
+  loading: boolean;
+  onConfirm: (pagamentos: Pagamento[]) => void;
+}) {
+  const [forma, setForma] = useState<FormaPagamento>("pix");
+  const [parcelas, setParcelas] = useState(1);
+  const [valorRecebido, setValorRecebido] = useState("");
+
+  useEffect(() => {
+    if (open) {
+      setForma("pix");
+      setParcelas(1);
+      setValorRecebido((total / 100).toFixed(2));
+    }
+  }, [open, total]);
+
+  const valorNum = Math.round((parseFloat(valorRecebido.replace(",", ".")) || 0) * 100);
+  const troco = forma === "dinheiro" ? Math.max(0, valorNum - total) : 0;
+
+  const opcoes: { key: FormaPagamento; label: string; icon: typeof Banknote; cor: string }[] = [
+    { key: "dinheiro", label: "Dinheiro", icon: Banknote, cor: "text-emerald-500" },
+    { key: "pix", label: "PIX", icon: QrCode, cor: "text-blue-600" },
+    { key: "debito", label: "Débito", icon: CreditCard, cor: "text-cyan-600" },
+    { key: "credito", label: "Crédito", icon: CreditCard, cor: "text-purple-600" },
+    { key: "crediario", label: "Crediário", icon: FileText, cor: "text-amber-600" },
+  ];
+
+  const handleConfirm = () => {
+    if (forma === "dinheiro" && valorNum < total) {
+      toast.error("Valor recebido insuficiente");
+      return;
+    }
+    const pagamento: Pagamento = {
+      forma_pagamento: forma,
+      valor: total,
+      parcelas: forma === "credito" || forma === "crediario" ? parcelas : 1,
+    };
+    onConfirm([pagamento]);
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onClose}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle className="font-black">Forma de Pagamento</DialogTitle>
+        </DialogHeader>
+
+        <div className="bg-slate-900 text-white rounded-2xl p-5 text-center">
+          <div className="text-[10px] font-black uppercase tracking-widest text-slate-400">Total a Pagar</div>
+          <div className="text-3xl font-black mt-1">{brl(total)}</div>
+        </div>
+
+        <RadioGroup value={forma} onValueChange={(v) => setForma(v as FormaPagamento)} className="grid grid-cols-5 gap-2">
+          {opcoes.map((o) => {
+            const Icon = o.icon;
+            return (
+              <Label
+                key={o.key}
+                htmlFor={`pgto-${o.key}`}
+                className={cn(
+                  "flex flex-col items-center gap-1 p-3 rounded-xl border-2 cursor-pointer transition-all",
+                  forma === o.key ? "border-blue-600 bg-blue-50" : "border-slate-100 hover:border-slate-300"
+                )}
+              >
+                <RadioGroupItem value={o.key} id={`pgto-${o.key}`} className="sr-only" />
+                <Icon className={cn("w-5 h-5", o.cor)} />
+                <span className="text-[10px] font-black uppercase tracking-widest">{o.label}</span>
+              </Label>
+            );
+          })}
+        </RadioGroup>
+
+        {forma === "dinheiro" && (
+          <div className="space-y-2">
+            <Label className="text-xs font-black uppercase tracking-widest text-slate-500">Valor Recebido</Label>
+            <Input
+              type="number"
+              step="0.01"
+              value={valorRecebido}
+              onChange={(e) => setValorRecebido(e.target.value)}
+              className="h-14 text-2xl font-black"
+            />
+            {troco > 0 && (
+              <div className="flex justify-between bg-emerald-50 text-emerald-700 p-3 rounded-xl font-black">
+                <span>Troco</span>
+                <span>{brl(troco)}</span>
+              </div>
+            )}
+          </div>
+        )}
+
+        {(forma === "credito" || forma === "crediario") && (
+          <div className="space-y-2">
+            <Label className="text-xs font-black uppercase tracking-widest text-slate-500">Parcelas</Label>
+            <Select value={String(parcelas)} onValueChange={(v) => setParcelas(parseInt(v))}>
+              <SelectTrigger className="h-12 font-bold">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {Array.from({ length: forma === "crediario" ? 12 : 12 }).map((_, i) => {
+                  const n = i + 1;
+                  return (
+                    <SelectItem key={n} value={String(n)}>
+                      {n}x de {brl(Math.round(total / n))}
+                    </SelectItem>
+                  );
+                })}
+              </SelectContent>
+            </Select>
+          </div>
+        )}
+
+        <DialogFooter className="gap-2">
+          <Button variant="outline" onClick={onClose} disabled={loading} className="flex-1 h-12 font-bold">
+            Cancelar
+          </Button>
+          <Button onClick={handleConfirm} disabled={loading} className="flex-1 h-12 font-bold bg-blue-600 hover:bg-blue-700">
+            {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : "Confirmar"}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
