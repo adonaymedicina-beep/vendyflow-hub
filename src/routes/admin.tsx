@@ -21,7 +21,7 @@ import {
   Smartphone,
   Mail,
   MoreHorizontal,
-  Flags,
+  Flag,
   MessageSquare
 } from "lucide-react";
 import { useState, useEffect } from "react";
