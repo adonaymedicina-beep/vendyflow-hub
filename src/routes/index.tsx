@@ -794,12 +794,6 @@ function Landing() {
               <a href="#cta-final" className="btn-outline">Falar com consultor</a>
             </div>
           </div>
-          <div className="plans-footer reveal">
-            <div className="pf-item"><span className="pfi">🔒</span>Sem fidelidade</div>
-            <div className="pf-item"><span className="pfi">🎁</span>7 dias grátis</div>
-            <div className="pf-item"><span className="pfi">📞</span>Suporte humano</div>
-            <div className="pf-item"><span className="pfi">⚡</span>Setup em 24h</div>
-          </div>
         </div>
       </section>
 
