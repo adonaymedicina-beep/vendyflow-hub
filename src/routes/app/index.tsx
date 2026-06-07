@@ -27,6 +27,9 @@ import { LuBotAssistant } from "@/components/dashboard/LuBotAssistant";
 
 export const Route = createFileRoute("/app/")({
   component: Dashboard,
+  head: () => ({
+    meta: [{ title: "Dashboard — Vendy360" }],
+  }),
 });
 
 
