@@ -70,7 +70,7 @@ function Atendimentos() {
         .from("clientes")
         .select("id, nome")
         .eq("tenant_id", tenantId)
-        .eq("ativo", true)
+        
         .order("nome")
         .limit(200);
       if (error) throw error;
