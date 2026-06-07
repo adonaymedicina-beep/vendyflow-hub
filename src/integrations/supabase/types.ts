@@ -1679,6 +1679,7 @@ export type Database = {
         Args: { _feature: string; _tenant_id: string }
         Returns: boolean
       }
+      finalizar_venda: { Args: { _payload: Json }; Returns: Json }
       get_active_tenant_count: { Args: never; Returns: number }
       get_feature_limit: {
         Args: { _feature: string; _tenant_id: string }
