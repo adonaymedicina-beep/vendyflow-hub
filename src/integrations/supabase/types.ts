@@ -251,6 +251,70 @@ export type Database = {
           },
         ]
       }
+      auditoria_estoque: {
+        Row: {
+          created_at: string | null
+          id: string
+          loja_id: string
+          produto_id: string
+          quantidade: number
+          referencia_id: string | null
+          saldo_anterior: number
+          saldo_posterior: number
+          tenant_id: string
+          tipo: string
+          usuario_id: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          loja_id: string
+          produto_id: string
+          quantidade: number
+          referencia_id?: string | null
+          saldo_anterior: number
+          saldo_posterior: number
+          tenant_id: string
+          tipo: string
+          usuario_id?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          loja_id?: string
+          produto_id?: string
+          quantidade?: number
+          referencia_id?: string | null
+          saldo_anterior?: number
+          saldo_posterior?: number
+          tenant_id?: string
+          tipo?: string
+          usuario_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "auditoria_estoque_loja_id_fkey"
+            columns: ["loja_id"]
+            isOneToOne: false
+            referencedRelation: "lojas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "auditoria_estoque_produto_id_fkey"
+            columns: ["produto_id"]
+            isOneToOne: false
+            referencedRelation: "produtos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "auditoria_estoque_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       automacoes: {
         Row: {
           ativa: boolean | null
@@ -2484,6 +2548,7 @@ export type Database = {
           data_vencimento: string | null
           descricao: string | null
           id: string
+          loja_id: string | null
           metodo_pagamento: string | null
           status: string | null
           tenant_id: string
@@ -2498,6 +2563,7 @@ export type Database = {
           data_vencimento?: string | null
           descricao?: string | null
           id?: string
+          loja_id?: string | null
           metodo_pagamento?: string | null
           status?: string | null
           tenant_id: string
@@ -2512,6 +2578,7 @@ export type Database = {
           data_vencimento?: string | null
           descricao?: string | null
           id?: string
+          loja_id?: string | null
           metodo_pagamento?: string | null
           status?: string | null
           tenant_id?: string
@@ -2520,6 +2587,13 @@ export type Database = {
           venda_id?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "lancamentos_financeiros_loja_id_fkey"
+            columns: ["loja_id"]
+            isOneToOne: false
+            referencedRelation: "lojas"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "lancamentos_financeiros_tenant_id_fkey"
             columns: ["tenant_id"]
@@ -3702,6 +3776,7 @@ export type Database = {
           descricao: string | null
           ean: string | null
           id: string
+          loja_id: string | null
           ncm: string | null
           nome: string
           preco_custo: number | null
@@ -3717,6 +3792,7 @@ export type Database = {
           descricao?: string | null
           ean?: string | null
           id?: string
+          loja_id?: string | null
           ncm?: string | null
           nome: string
           preco_custo?: number | null
@@ -3732,6 +3808,7 @@ export type Database = {
           descricao?: string | null
           ean?: string | null
           id?: string
+          loja_id?: string | null
           ncm?: string | null
           nome?: string
           preco_custo?: number | null
@@ -3746,6 +3823,13 @@ export type Database = {
             columns: ["categoria_id"]
             isOneToOne: false
             referencedRelation: "categorias"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "produtos_loja_id_fkey"
+            columns: ["loja_id"]
+            isOneToOne: false
+            referencedRelation: "lojas"
             referencedColumns: ["id"]
           },
           {
@@ -4138,6 +4222,7 @@ export type Database = {
           created_at: string
           deleted_at: string | null
           document: string | null
+          features: Json | null
           id: string
           logo_url: string | null
           onboarding_completed_at: string | null
@@ -4165,6 +4250,7 @@ export type Database = {
           created_at?: string
           deleted_at?: string | null
           document?: string | null
+          features?: Json | null
           id?: string
           logo_url?: string | null
           onboarding_completed_at?: string | null
@@ -4192,6 +4278,7 @@ export type Database = {
           created_at?: string
           deleted_at?: string | null
           document?: string | null
+          features?: Json | null
           id?: string
           logo_url?: string | null
           onboarding_completed_at?: string | null
@@ -4210,6 +4297,77 @@ export type Database = {
           zapi_token_encrypted?: string | null
         }
         Relationships: []
+      }
+      transferencias_estoque: {
+        Row: {
+          created_at: string | null
+          id: string
+          loja_destino_id: string
+          loja_origem_id: string
+          observacoes: string | null
+          produto_id: string
+          quantidade: number
+          responsavel_id: string | null
+          status: string
+          tenant_id: string
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          loja_destino_id: string
+          loja_origem_id: string
+          observacoes?: string | null
+          produto_id: string
+          quantidade: number
+          responsavel_id?: string | null
+          status?: string
+          tenant_id: string
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          loja_destino_id?: string
+          loja_origem_id?: string
+          observacoes?: string | null
+          produto_id?: string
+          quantidade?: number
+          responsavel_id?: string | null
+          status?: string
+          tenant_id?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "transferencias_estoque_loja_destino_id_fkey"
+            columns: ["loja_destino_id"]
+            isOneToOne: false
+            referencedRelation: "lojas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "transferencias_estoque_loja_origem_id_fkey"
+            columns: ["loja_origem_id"]
+            isOneToOne: false
+            referencedRelation: "lojas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "transferencias_estoque_produto_id_fkey"
+            columns: ["produto_id"]
+            isOneToOne: false
+            referencedRelation: "produtos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "transferencias_estoque_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       trial_feedback: {
         Row: {

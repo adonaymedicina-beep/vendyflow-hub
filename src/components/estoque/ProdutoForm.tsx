@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { useTenant } from "@/hooks/use-tenant";
+import { useMultiLojaStore } from "@/hooks/use-multi-loja";
 import { supabase } from "@/integrations/supabase/client";
+
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -33,7 +35,9 @@ interface ProdutoFormProps {
 
 export function ProdutoForm({ open, onOpenChange, onSuccess }: ProdutoFormProps) {
   const { tenantId } = useTenant();
+  const { selectedLojaId } = useMultiLojaStore();
   const [loading, setLoading] = useState(false);
+
   
   const [nome, setNome] = useState("");
   const [sku, setSku] = useState("");
@@ -73,10 +77,13 @@ export function ProdutoForm({ open, onOpenChange, onSuccess }: ProdutoFormProps)
           sku,
           preco_venda: Math.round(parseFloat(precoVenda.replace(",", ".")) * 100) || 0,
           preco_custo: Math.round(parseFloat(precoCusto.replace(",", ".")) * 100) || 0,
-          ativo: true
+          ativo: true,
+          loja_id: selectedLojaId as any
         })
         .select()
         .single();
+
+
 
       if (produtoError) throw produtoError;
 

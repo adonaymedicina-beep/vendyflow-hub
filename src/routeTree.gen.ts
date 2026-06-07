@@ -49,6 +49,7 @@ import { Route as AppFinanceiroDreRouteImport } from './routes/app/financeiro/dr
 import { Route as AppFinanceiroCrediarioRouteImport } from './routes/app/financeiro/crediario'
 import { Route as AppFinanceiroContasReceberRouteImport } from './routes/app/financeiro/contas-receber'
 import { Route as AppFinanceiroComissoesRouteImport } from './routes/app/financeiro/comissoes'
+import { Route as AppEstoqueTransferenciasRouteImport } from './routes/app/estoque/transferencias'
 import { Route as AppRhFuncionarioIdRouteImport } from './routes/app/rh/funcionario.$id'
 
 const OnboardingRoute = OnboardingRouteImport.update({
@@ -254,6 +255,12 @@ const AppFinanceiroComissoesRoute = AppFinanceiroComissoesRouteImport.update({
   path: '/comissoes',
   getParentRoute: () => AppFinanceiroRoute,
 } as any)
+const AppEstoqueTransferenciasRoute =
+  AppEstoqueTransferenciasRouteImport.update({
+    id: '/estoque/transferencias',
+    path: '/estoque/transferencias',
+    getParentRoute: () => AppRoute,
+  } as any)
 const AppRhFuncionarioIdRoute = AppRhFuncionarioIdRouteImport.update({
   id: '/rh/funcionario/$id',
   path: '/rh/funcionario/$id',
@@ -288,6 +295,7 @@ export interface FileRoutesByFullPath {
   '/app/produtos': typeof AppProdutosRoute
   '/portal-contador/$tenantSlug': typeof PortalContadorTenantSlugRouteWithChildren
   '/app/': typeof AppIndexRoute
+  '/app/estoque/transferencias': typeof AppEstoqueTransferenciasRoute
   '/app/financeiro/comissoes': typeof AppFinanceiroComissoesRoute
   '/app/financeiro/contas-receber': typeof AppFinanceiroContasReceberRoute
   '/app/financeiro/crediario': typeof AppFinanceiroCrediarioRoute
@@ -328,6 +336,7 @@ export interface FileRoutesByTo {
   '/app/portal-contador': typeof AppPortalContadorRoute
   '/app/produtos': typeof AppProdutosRoute
   '/app': typeof AppIndexRoute
+  '/app/estoque/transferencias': typeof AppEstoqueTransferenciasRoute
   '/app/financeiro/comissoes': typeof AppFinanceiroComissoesRoute
   '/app/financeiro/contas-receber': typeof AppFinanceiroContasReceberRoute
   '/app/financeiro/crediario': typeof AppFinanceiroCrediarioRoute
@@ -372,6 +381,7 @@ export interface FileRoutesById {
   '/app/produtos': typeof AppProdutosRoute
   '/portal-contador/$tenantSlug': typeof PortalContadorTenantSlugRouteWithChildren
   '/app/': typeof AppIndexRoute
+  '/app/estoque/transferencias': typeof AppEstoqueTransferenciasRoute
   '/app/financeiro/comissoes': typeof AppFinanceiroComissoesRoute
   '/app/financeiro/contas-receber': typeof AppFinanceiroContasReceberRoute
   '/app/financeiro/crediario': typeof AppFinanceiroCrediarioRoute
@@ -417,6 +427,7 @@ export interface FileRouteTypes {
     | '/app/produtos'
     | '/portal-contador/$tenantSlug'
     | '/app/'
+    | '/app/estoque/transferencias'
     | '/app/financeiro/comissoes'
     | '/app/financeiro/contas-receber'
     | '/app/financeiro/crediario'
@@ -457,6 +468,7 @@ export interface FileRouteTypes {
     | '/app/portal-contador'
     | '/app/produtos'
     | '/app'
+    | '/app/estoque/transferencias'
     | '/app/financeiro/comissoes'
     | '/app/financeiro/contas-receber'
     | '/app/financeiro/crediario'
@@ -500,6 +512,7 @@ export interface FileRouteTypes {
     | '/app/produtos'
     | '/portal-contador/$tenantSlug'
     | '/app/'
+    | '/app/estoque/transferencias'
     | '/app/financeiro/comissoes'
     | '/app/financeiro/contas-receber'
     | '/app/financeiro/crediario'
@@ -807,6 +820,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppFinanceiroComissoesRouteImport
       parentRoute: typeof AppFinanceiroRoute
     }
+    '/app/estoque/transferencias': {
+      id: '/app/estoque/transferencias'
+      path: '/estoque/transferencias'
+      fullPath: '/app/estoque/transferencias'
+      preLoaderRoute: typeof AppEstoqueTransferenciasRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/rh/funcionario/$id': {
       id: '/app/rh/funcionario/$id'
       path: '/rh/funcionario/$id'
@@ -861,6 +881,7 @@ interface AppRouteChildren {
   AppPortalContadorRoute: typeof AppPortalContadorRoute
   AppProdutosRoute: typeof AppProdutosRoute
   AppIndexRoute: typeof AppIndexRoute
+  AppEstoqueTransferenciasRoute: typeof AppEstoqueTransferenciasRoute
   AppRhFolhaRoute: typeof AppRhFolhaRoute
   AppRhFuncionariosRoute: typeof AppRhFuncionariosRoute
   AppRhPontoRoute: typeof AppRhPontoRoute
@@ -892,6 +913,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppPortalContadorRoute: AppPortalContadorRoute,
   AppProdutosRoute: AppProdutosRoute,
   AppIndexRoute: AppIndexRoute,
+  AppEstoqueTransferenciasRoute: AppEstoqueTransferenciasRoute,
   AppRhFolhaRoute: AppRhFolhaRoute,
   AppRhFuncionariosRoute: AppRhFuncionariosRoute,
   AppRhPontoRoute: AppRhPontoRoute,

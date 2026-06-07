@@ -32,7 +32,8 @@ import {
   Sun,
   Award,
   Target,
-  History as HistoryIcon
+  History as HistoryIcon,
+  ArrowRightLeft
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -46,6 +47,8 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 import { Link, useLocation } from "@tanstack/react-router";
+import { LojaSelector } from "./LojaSelector";
+
 
 interface NavItem {
   title: string;
@@ -96,8 +99,10 @@ const groups: NavGroup[] = [
       { title: "Trocas e Devoluções", href: "/app/trocas", icon: <RefreshCcw className="w-4 h-4" /> },
       { title: "Conferência", href: "/app/conferencia", icon: <Scan className="w-4 h-4" /> },
       { title: "Etiquetas", href: "/app/etiquetas", icon: <Tag className="w-4 h-4" /> },
+      { title: "Transferências", href: "/app/estoque/transferencias", icon: <ArrowRightLeft className="w-4 h-4" />, feature: "multi_loja" },
     ]
   },
+
   {
     title: "FINANCEIRO",
     icon: <DollarSign className="w-4 h-4" />,
@@ -143,14 +148,9 @@ export function AppSidebar() {
 
   return (
     <div className="flex flex-col h-screen w-64 bg-white dark:bg-[#0F172A] border-r border-slate-200 dark:border-slate-800 transition-all">
-      {/* Header */}
-      <div className="p-6 flex items-center gap-3">
-        <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center text-white font-bold">V</div>
-        <div className="flex flex-col">
-          <span className="text-lg font-black tracking-tight dark:text-white">Vendy<span className="text-blue-600">360</span></span>
-          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Loja Principal</span>
-        </div>
-      </div>
+      {/* Header & Loja Selector */}
+      <LojaSelector />
+
 
       <Separator className="opacity-50" />
 

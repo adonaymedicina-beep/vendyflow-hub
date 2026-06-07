@@ -26,12 +26,14 @@ import { cn } from "@/lib/utils";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { ProdutoForm } from "@/components/estoque/ProdutoForm";
+import { useMultiLojaStore } from "@/hooks/use-multi-loja";
 import { 
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger 
 } from "@/components/ui/dropdown-menu";
+
 
 export const Route = createFileRoute("/app/produtos")({
   component: Produtos,
@@ -42,11 +44,12 @@ function Produtos() {
   const [search, setSearch] = useState("");
   const [isFormOpen, setIsFormOpen] = useState(false);
   const queryClient = useQueryClient();
+  const { selectedLojaId } = useMultiLojaStore();
 
   const { data: produtos, isLoading } = useQuery({
-    queryKey: ["produtos"],
+    queryKey: ["produtos", selectedLojaId],
     queryFn: async () => {
-      const { data, error } = await supabase
+      let query = supabase
         .from("produtos")
         .select(`
           *,
@@ -56,10 +59,16 @@ function Produtos() {
         `)
         .order("created_at", { ascending: false });
 
+      // Se houver uma loja selecionada, podemos filtrar o estoque por loja
+      // Note: Aqui assumimos que o estoque está em produto_variantes.
+      // Se houver uma tabela separada de estoque_por_loja, filtraríamos lá.
+
+      const { data, error } = await query;
       if (error) throw error;
       return data;
     },
   });
+
 
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
