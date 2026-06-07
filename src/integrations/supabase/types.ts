@@ -437,10 +437,15 @@ export type Database = {
       caixa_sessoes: {
         Row: {
           aberto_em: string
+          audit_log: Json | null
           created_at: string
+          diferenca: number | null
           fechado_em: string | null
           id: string
           loja_id: string
+          reaberto_em: string | null
+          reaberto_por: string | null
+          saldo_declarado: number | null
           saldo_final: number | null
           saldo_inicial: number
           status: string
@@ -449,10 +454,15 @@ export type Database = {
         }
         Insert: {
           aberto_em?: string
+          audit_log?: Json | null
           created_at?: string
+          diferenca?: number | null
           fechado_em?: string | null
           id?: string
           loja_id: string
+          reaberto_em?: string | null
+          reaberto_por?: string | null
+          saldo_declarado?: number | null
           saldo_final?: number | null
           saldo_inicial?: number
           status?: string
@@ -461,10 +471,15 @@ export type Database = {
         }
         Update: {
           aberto_em?: string
+          audit_log?: Json | null
           created_at?: string
+          diferenca?: number | null
           fechado_em?: string | null
           id?: string
           loja_id?: string
+          reaberto_em?: string | null
+          reaberto_por?: string | null
+          saldo_declarado?: number | null
           saldo_final?: number | null
           saldo_inicial?: number
           status?: string
