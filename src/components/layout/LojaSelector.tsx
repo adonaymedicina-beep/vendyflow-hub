@@ -108,10 +108,14 @@ export function LojaSelector() {
             </DropdownMenuItem>
           ))}
           <DropdownMenuSeparator />
-          <DropdownMenuItem className="text-blue-600 font-medium">
+          <DropdownMenuItem
+            className="text-blue-600 font-medium"
+            onClick={() => navigate({ to: "/app/configuracoes/lojas" })}
+          >
             <PlusCircle className="w-4 h-4 mr-2" />
             Nova Loja
           </DropdownMenuItem>
+
         </DropdownMenuContent>
       </DropdownMenu>
     </div>
