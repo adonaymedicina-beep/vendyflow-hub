@@ -8,6 +8,7 @@ import {
   Calendar, 
   AlertCircle,
   MoreVertical,
+  XCircle,
   Mail,
   Smartphone,
   Briefcase,
@@ -38,25 +39,43 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export const Route = createFileRoute("/app/rh/funcionarios")({
   component: FuncionariosRH,
 });
+
+const emptyFuncionario = {
+  nome: "",
+  cpf: "",
+  cargo: "",
+  departamento: "",
+  email: "",
+  telefone: "",
+  tipo_contrato: "clt",
+  carga_horaria_semanal: 44,
+  data_admissao: format(new Date(), 'yyyy-MM-dd'),
+  salario_base: 0,
+};
 
 function FuncionariosRH() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState("");
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [newFuncionario, setNewFuncionario] = useState({
-    nome: "",
-    cpf: "",
-    cargo: "",
-    departamento: "",
-    data_admissao: format(new Date(), 'yyyy-MM-dd'),
-    salario_base: 0
-  });
+  const [funcionarioToDeactivate, setFuncionarioToDeactivate] = useState<{ id: string; nome: string } | null>(null);
+  const [newFuncionario, setNewFuncionario] = useState(emptyFuncionario);
 
   const { data: membership } = useQuery({
     queryKey: ['user-membership'],
@@ -82,14 +101,7 @@ function FuncionariosRH() {
       queryClient.invalidateQueries({ queryKey: ['funcionarios'] });
       toast.success("Funcionário admitido com sucesso!");
       setIsDialogOpen(false);
-      setNewFuncionario({
-        nome: "",
-        cpf: "",
-        cargo: "",
-        departamento: "",
-        data_admissao: format(new Date(), 'yyyy-MM-dd'),
-        salario_base: 0
-      });
+      setNewFuncionario(emptyFuncionario);
     },
     onError: (error) => {
       toast.error("Erro ao admitir: " + error.message);
@@ -98,7 +110,7 @@ function FuncionariosRH() {
   const { data: funcionarios, isLoading } = useQuery({
     queryKey: ['funcionarios', searchTerm],
     queryFn: async () => {
-      let query = supabase.from('funcionarios').select('*').order('nome');
+      let query = supabase.from('funcionarios').select('*').neq('status', 'demitido').order('nome');
       if (searchTerm) {
         query = query.or(`nome.ilike.%${searchTerm}%,cpf.ilike.%${searchTerm}%`);
       }
@@ -106,6 +118,22 @@ function FuncionariosRH() {
       if (error) throw error;
       return data;
     }
+  });
+
+  const desativarMutation = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase
+        .from('funcionarios')
+        .update({ status: 'demitido', data_demissao: format(new Date(), 'yyyy-MM-dd') })
+        .eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['funcionarios'] });
+      toast.success("Funcionário desativado.");
+      setFuncionarioToDeactivate(null);
+    },
+    onError: (error) => toast.error("Erro: " + error.message),
   });
 
   const { data: stats } = useQuery({
@@ -194,6 +222,52 @@ function FuncionariosRH() {
                     className="rounded-xl font-bold bg-slate-50 border-none h-12"
                     value={newFuncionario.departamento}
                     onChange={(e) => setNewFuncionario({...newFuncionario, departamento: e.target.value})}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">E-mail</Label>
+                  <Input
+                    type="email"
+                    placeholder="joao@email.com"
+                    className="rounded-xl font-bold bg-slate-50 border-none h-12"
+                    value={newFuncionario.email}
+                    onChange={(e) => setNewFuncionario({...newFuncionario, email: e.target.value})}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Telefone</Label>
+                  <Input
+                    placeholder="(11) 99999-9999"
+                    className="rounded-xl font-bold bg-slate-50 border-none h-12"
+                    value={newFuncionario.telefone}
+                    onChange={(e) => setNewFuncionario({...newFuncionario, telefone: e.target.value})}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Tipo de Contrato</Label>
+                  <Select
+                    value={newFuncionario.tipo_contrato}
+                    onValueChange={(v) => setNewFuncionario({...newFuncionario, tipo_contrato: v})}
+                  >
+                    <SelectTrigger className="rounded-xl font-bold bg-slate-50 border-none h-12">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="clt">CLT</SelectItem>
+                      <SelectItem value="pj">PJ</SelectItem>
+                      <SelectItem value="estagio">Estágio</SelectItem>
+                      <SelectItem value="temporario">Temporário</SelectItem>
+                      <SelectItem value="autonomo">Autônomo</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Carga Horária Semanal</Label>
+                  <Input
+                    type="number"
+                    className="rounded-xl font-bold bg-slate-50 border-none h-12"
+                    value={newFuncionario.carga_horaria_semanal}
+                    onChange={(e) => setNewFuncionario({...newFuncionario, carga_horaria_semanal: parseInt(e.target.value) || 44})}
                   />
                 </div>
                 <div className="space-y-2">
@@ -300,8 +374,17 @@ function FuncionariosRH() {
                        <Badge className={cn("font-black text-[9px] uppercase tracking-widest px-3 py-1 border-none", statusMap[f.status as keyof typeof statusMap]?.color || "bg-slate-100 text-slate-600")}>
                           {statusMap[f.status as keyof typeof statusMap]?.label || f.status}
                        </Badge>
-                       <Button variant="ghost" size="icon" className="h-10 w-10 text-slate-300">
-                         <MoreVertical className="w-4 h-4" />
+                       <Button
+                         variant="ghost"
+                         size="icon"
+                         className="h-10 w-10 text-slate-300 hover:text-red-600"
+                         onClick={(e) => {
+                           e.stopPropagation();
+                           setFuncionarioToDeactivate({ id: f.id, nome: f.nome });
+                         }}
+                         title="Desativar"
+                       >
+                         <XCircle className="w-4 h-4" />
                        </Button>
                     </div>
                   </div>
@@ -311,6 +394,26 @@ function FuncionariosRH() {
           </ScrollArea>
         </CardContent>
       </Card>
+
+      <AlertDialog open={!!funcionarioToDeactivate} onOpenChange={(o) => !o && setFuncionarioToDeactivate(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Desativar funcionário?</AlertDialogTitle>
+            <AlertDialogDescription>
+              {funcionarioToDeactivate?.nome} será marcado como demitido e removido da lista ativa. Esta ação pode ser revertida pelo banco de dados.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-red-600 hover:bg-red-700"
+              onClick={() => funcionarioToDeactivate && desativarMutation.mutate(funcionarioToDeactivate.id)}
+            >
+              Desativar
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

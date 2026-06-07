@@ -34,17 +34,42 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export const Route = createFileRoute("/app/rh/ponto")({
   component: PontoRH,
 });
 
+function computeTotalHoras(e1: string, s1: string, e2: string, s2: string): number {
+  const toMin = (t: string) => {
+    if (!t) return null;
+    const [h, m] = t.split(":").map(Number);
+    return h * 60 + (m || 0);
+  };
+  const m1a = toMin(e1), m1b = toMin(s1), m2a = toMin(e2), m2b = toMin(s2);
+  let total = 0;
+  if (m1a !== null && m1b !== null) total += Math.max(0, m1b - m1a);
+  if (m2a !== null && m2b !== null) total += Math.max(0, m2b - m2a);
+  return Math.round((total / 60) * 100) / 100;
+}
+
 function PontoRH() {
   const [searchTerm, setSearchTerm] = useState("");
+  const [manualOpen, setManualOpen] = useState(false);
+  const [manual, setManual] = useState({
+    funcionario_id: "",
+    entrada1: "",
+    saida1: "",
+    entrada2: "",
+    saida2: "",
+    justificativa: "",
+  });
   const queryClient = useQueryClient();
   const today = format(new Date(), 'yyyy-MM-dd');
 
@@ -155,6 +180,54 @@ function PontoRH() {
     }
   });
 
+  const { data: funcionariosAtivos } = useQuery({
+    queryKey: ['funcionarios-ativos', membership?.tenant_id],
+    queryFn: async () => {
+      if (!membership?.tenant_id) return [];
+      const { data } = await supabase
+        .from('funcionarios')
+        .select('id, nome')
+        .eq('tenant_id', membership.tenant_id)
+        .eq('status', 'ativo')
+        .order('nome');
+      return data || [];
+    },
+    enabled: !!membership?.tenant_id,
+  });
+
+  const registroManual = useMutation({
+    mutationFn: async () => {
+      if (!membership?.tenant_id) throw new Error("Tenant não identificado");
+      if (!manual.funcionario_id) throw new Error("Selecione um funcionário");
+      const { data: { user } } = await supabase.auth.getUser();
+      const total = computeTotalHoras(manual.entrada1, manual.saida1, manual.entrada2, manual.saida2);
+      const { error } = await supabase.from('registros_ponto').insert({
+        tenant_id: membership.tenant_id,
+        funcionario_id: manual.funcionario_id,
+        data: today,
+        entrada1: manual.entrada1 || null,
+        saida1: manual.saida1 || null,
+        entrada2: manual.entrada2 || null,
+        saida2: manual.saida2 || null,
+        total_horas: total,
+        tipo: 'normal',
+        ajustado_por: user?.id || null,
+        justificativa: manual.justificativa || null,
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['registros-ponto'] });
+      toast.success("Registro salvo!");
+      setManualOpen(false);
+      setManual({ funcionario_id: "", entrada1: "", saida1: "", entrada2: "", saida2: "", justificativa: "" });
+    },
+    onError: (e: Error) => toast.error("Erro: " + e.message),
+  });
+
+  const totalManual = computeTotalHoras(manual.entrada1, manual.saida1, manual.entrada2, manual.saida2);
+
+
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
       {/* Header */}
@@ -172,8 +245,8 @@ function PontoRH() {
           <Button variant="outline" className="font-black h-12 rounded-xl border-slate-200">
              <Download className="w-4 h-4 mr-2" /> Relatório XLSX
           </Button>
-          <Button className="bg-blue-600 hover:bg-blue-700 text-white font-black gap-2 h-12 rounded-xl shadow-lg shadow-blue-100">
-            Ajuste Manual
+          <Button onClick={() => setManualOpen(true)} className="bg-blue-600 hover:bg-blue-700 text-white font-black gap-2 h-12 rounded-xl shadow-lg shadow-blue-100">
+            Registrar Ponto
           </Button>
         </div>
       </div>
@@ -289,6 +362,66 @@ function PontoRH() {
            </Card>
         </div>
       </div>
+
+      <Dialog open={manualOpen} onOpenChange={setManualOpen}>
+        <DialogContent className="rounded-[32px] border-none shadow-2xl p-8 max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="text-2xl font-black">Registrar Ponto</DialogTitle>
+            <DialogDescription className="font-bold">Hoje · {format(new Date(), "dd/MM/yyyy")}</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 mt-4">
+            <div>
+              <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Funcionário</Label>
+              <Select value={manual.funcionario_id} onValueChange={(v) => setManual({...manual, funcionario_id: v})}>
+                <SelectTrigger className="rounded-xl bg-slate-50 border-none h-12 font-bold mt-1">
+                  <SelectValue placeholder="Selecione..." />
+                </SelectTrigger>
+                <SelectContent>
+                  {funcionariosAtivos?.map(f => (
+                    <SelectItem key={f.id} value={f.id}>{f.nome}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Entrada 1</Label>
+                <Input type="time" className="rounded-xl bg-slate-50 border-none h-12 font-bold mt-1" value={manual.entrada1} onChange={(e) => setManual({...manual, entrada1: e.target.value})} />
+              </div>
+              <div>
+                <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Saída 1</Label>
+                <Input type="time" className="rounded-xl bg-slate-50 border-none h-12 font-bold mt-1" value={manual.saida1} onChange={(e) => setManual({...manual, saida1: e.target.value})} />
+              </div>
+              <div>
+                <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Entrada 2</Label>
+                <Input type="time" className="rounded-xl bg-slate-50 border-none h-12 font-bold mt-1" value={manual.entrada2} onChange={(e) => setManual({...manual, entrada2: e.target.value})} />
+              </div>
+              <div>
+                <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Saída 2</Label>
+                <Input type="time" className="rounded-xl bg-slate-50 border-none h-12 font-bold mt-1" value={manual.saida2} onChange={(e) => setManual({...manual, saida2: e.target.value})} />
+              </div>
+            </div>
+            <div className="p-3 bg-blue-50 rounded-xl text-center">
+              <span className="text-[10px] font-black uppercase tracking-widest text-blue-400">Total Calculado</span>
+              <div className="text-2xl font-black text-blue-700">{totalManual}h</div>
+            </div>
+            <div>
+              <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Justificativa (opcional)</Label>
+              <Textarea className="rounded-xl bg-slate-50 border-none mt-1 font-bold" value={manual.justificativa} onChange={(e) => setManual({...manual, justificativa: e.target.value})} />
+            </div>
+          </div>
+          <DialogFooter className="mt-6 gap-2">
+            <Button variant="outline" className="rounded-xl font-black h-12 px-6" onClick={() => setManualOpen(false)}>Cancelar</Button>
+            <Button
+              className="bg-blue-600 hover:bg-blue-700 text-white font-black h-12 px-6 rounded-xl"
+              onClick={() => registroManual.mutate()}
+              disabled={registroManual.isPending}
+            >
+              {registroManual.isPending ? "Salvando..." : "Salvar Registro"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

@@ -28,6 +28,7 @@ import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
+import { format } from "date-fns";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { calculateINSS, calculateIRRF, calculateFGTS } from "@/lib/payroll-utils";
@@ -94,8 +95,7 @@ function FolhaPagamento() {
   const gerarFolha = useMutation({
     mutationFn: async () => {
       if (!membership?.tenant_id) return;
-      
-      // 1. Get all active employees
+
       const { data: funcionarios } = await supabase
         .from('funcionarios')
         .select('*')
@@ -104,28 +104,68 @@ function FolhaPagamento() {
 
       if (!funcionarios) return;
 
-      for (const f of funcionarios) {
-        // Calculate basic items
-        const inss = calculateINSS(f.salario_base);
-        const irrf = calculateIRRF(f.salario_base, inss);
-        // Simplified: assuming no extras/commissions for this bulk generation
-        const liquido = f.salario_base - inss - irrf;
+      // Período do mês atual
+      const inicio = new Date(currentYear, currentMonth - 1, 1).toISOString();
+      const fim = new Date(currentYear, currentMonth, 0, 23, 59, 59).toISOString();
 
-        const { error } = await supabase
+      for (const f of funcionarios) {
+        // Skip se já existe folha do mês
+        const { data: existente } = await supabase
           .from('folhas_pagamento')
-          .insert({
-            tenant_id: membership.tenant_id,
-            funcionario_id: f.id,
-            mes: currentMonth,
-            ano: currentYear,
-            salario_base: f.salario_base,
-            inss: inss,
-            irrf: irrf,
-            salario_liquido: liquido,
-            status: 'rascunho',
-            total_proventos: f.salario_base,
-            total_deducoes: inss + irrf
-          });
+          .select('id')
+          .eq('tenant_id', membership.tenant_id)
+          .eq('funcionario_id', f.id)
+          .eq('mes', currentMonth)
+          .eq('ano', currentYear)
+          .maybeSingle();
+        if (existente) continue;
+
+        // Horas trabalhadas no mês (a partir de registros_ponto)
+        const { data: pontos } = await supabase
+          .from('registros_ponto')
+          .select('total_horas')
+          .eq('funcionario_id', f.id)
+          .eq('tenant_id', membership.tenant_id)
+          .gte('data', inicio.slice(0, 10))
+          .lte('data', fim.slice(0, 10));
+        const horasTrabalhadas = (pontos || []).reduce((acc, p) => acc + Number(p.total_horas || 0), 0);
+        const horasExtras = (pontos || []).reduce((acc, p) => acc + Math.max(0, Number(p.total_horas || 0) - 8), 0);
+        const valorHoraExtra = Math.round((f.salario_base / 220) * 1.5 * horasExtras);
+
+        // Comissões aprovadas no período
+        const { data: coms } = await supabase
+          .from('comissoes')
+          .select('valor')
+          .eq('vendedor_id', f.id)
+          .eq('tenant_id', membership.tenant_id)
+          .eq('status', 'aprovada')
+          .gte('created_at', inicio)
+          .lte('created_at', fim);
+        const totalComissoes = (coms || []).reduce((acc, c) => acc + Number(c.valor || 0), 0);
+
+        const totalProventos = f.salario_base + valorHoraExtra + totalComissoes;
+        const inss = calculateINSS(totalProventos);
+        const irrf = calculateIRRF(totalProventos, inss);
+        const totalDeducoes = inss + irrf;
+        const liquido = totalProventos - totalDeducoes;
+
+        const { error } = await supabase.from('folhas_pagamento').insert({
+          tenant_id: membership.tenant_id,
+          funcionario_id: f.id,
+          mes: currentMonth,
+          ano: currentYear,
+          salario_base: f.salario_base,
+          horas_trabalhadas: horasTrabalhadas,
+          horas_extras: horasExtras,
+          valor_horas_extras: valorHoraExtra,
+          comissoes: totalComissoes,
+          total_proventos: totalProventos,
+          inss,
+          irrf,
+          total_deducoes: totalDeducoes,
+          salario_liquido: liquido,
+          status: 'rascunho',
+        });
         if (error) console.error("Erro ao gerar folha para", f.nome, error);
       }
     },
@@ -133,8 +173,25 @@ function FolhaPagamento() {
       queryClient.invalidateQueries({ queryKey: ['folhas-pagamento'] });
       toast.success("Folha gerada com sucesso!");
       setIsGenerating(false);
-    }
+    },
+    onError: (e: Error) => toast.error("Erro: " + e.message),
   });
+
+  const updateStatus = useMutation({
+    mutationFn: async ({ id, status }: { id: string; status: string }) => {
+      const update: { status: string; pago_em?: string } = { status };
+      if (status === 'paga') update.pago_em = format(new Date(), 'yyyy-MM-dd');
+      const { error } = await supabase.from('folhas_pagamento').update(update).eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: (_d, vars) => {
+      queryClient.invalidateQueries({ queryKey: ['folhas-pagamento'] });
+      toast.success(vars.status === 'aprovada' ? "Folha aprovada!" : "Folha marcada como paga!");
+    },
+    onError: (e: Error) => toast.error("Erro: " + e.message),
+  });
+
+  const [holerite, setHolerite] = useState<any>(null);
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
@@ -237,9 +294,36 @@ function FolhaPagamento() {
                             )}>
                                {f.status}
                             </Badge>
-                            <Button variant="ghost" size="icon" className="h-10 w-10 text-slate-300">
-                              <MoreVertical className="w-4 h-4" />
-                            </Button>
+                            <div className="flex items-center gap-1">
+                              {f.status === 'rascunho' && (
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  className="font-black text-[10px] uppercase rounded-lg h-9"
+                                  onClick={() => updateStatus.mutate({ id: f.id, status: 'aprovada' })}
+                                >
+                                  Aprovar
+                                </Button>
+                              )}
+                              {f.status === 'aprovada' && (
+                                <Button
+                                  size="sm"
+                                  className="bg-emerald-600 hover:bg-emerald-700 text-white font-black text-[10px] uppercase rounded-lg h-9"
+                                  onClick={() => updateStatus.mutate({ id: f.id, status: 'paga' })}
+                                >
+                                  Marcar Paga
+                                </Button>
+                              )}
+                              <Button
+                                size="icon"
+                                variant="ghost"
+                                className="h-9 w-9 text-slate-400 hover:text-slate-900"
+                                onClick={() => setHolerite(f)}
+                                title="Imprimir holerite"
+                              >
+                                <Printer className="w-4 h-4" />
+                              </Button>
+                            </div>
                          </div>
                       </div>
                     ))}
@@ -280,6 +364,65 @@ function FolhaPagamento() {
               disabled={gerarFolha.isPending}
             >
               {gerarFolha.isPending ? "Processando..." : "Confirmar Geração"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={!!holerite} onOpenChange={(o) => !o && setHolerite(null)}>
+        <DialogContent className="max-w-2xl rounded-2xl p-0 overflow-hidden">
+          <div className="p-8 holerite-print">
+            <style>{`@media print { .no-print { display: none !important } body { background: white } }`}</style>
+            <div className="flex items-start justify-between border-b-2 border-slate-900 pb-4 mb-6">
+              <div>
+                <h2 className="text-2xl font-black">Recibo de Pagamento</h2>
+                <p className="text-sm font-bold text-slate-500">Referência: {holerite?.mes}/{holerite?.ano}</p>
+              </div>
+              <div className="text-right text-xs font-bold text-slate-500">
+                Emitido em {format(new Date(), 'dd/MM/yyyy')}
+              </div>
+            </div>
+            <div className="mb-6">
+              <p className="text-xs font-bold text-slate-400 uppercase">Funcionário</p>
+              <p className="text-lg font-black">{holerite?.funcionarios?.nome}</p>
+              <p className="text-sm font-bold text-slate-500">{holerite?.funcionarios?.cargo}</p>
+            </div>
+            <table className="w-full mb-4 text-sm">
+              <thead className="bg-slate-100">
+                <tr><th className="text-left p-2 font-black">Proventos</th><th className="text-right p-2 font-black">Valor</th></tr>
+              </thead>
+              <tbody>
+                <tr><td className="p-2">Salário Base</td><td className="text-right p-2 font-bold">R$ {((holerite?.salario_base || 0) / 100).toFixed(2)}</td></tr>
+                <tr><td className="p-2">Horas Extras ({Number(holerite?.horas_extras || 0).toFixed(1)}h)</td><td className="text-right p-2 font-bold">R$ {((holerite?.valor_horas_extras || 0) / 100).toFixed(2)}</td></tr>
+                <tr><td className="p-2">Comissões</td><td className="text-right p-2 font-bold">R$ {((holerite?.comissoes || 0) / 100).toFixed(2)}</td></tr>
+                <tr className="border-t font-black"><td className="p-2">Total Proventos</td><td className="text-right p-2">R$ {((holerite?.total_proventos || 0) / 100).toFixed(2)}</td></tr>
+              </tbody>
+            </table>
+            <table className="w-full mb-4 text-sm">
+              <thead className="bg-slate-100">
+                <tr><th className="text-left p-2 font-black">Deduções</th><th className="text-right p-2 font-black">Valor</th></tr>
+              </thead>
+              <tbody>
+                <tr><td className="p-2">INSS</td><td className="text-right p-2 font-bold text-red-600">- R$ {((holerite?.inss || 0) / 100).toFixed(2)}</td></tr>
+                <tr><td className="p-2">IRRF</td><td className="text-right p-2 font-bold text-red-600">- R$ {((holerite?.irrf || 0) / 100).toFixed(2)}</td></tr>
+                <tr className="border-t font-black"><td className="p-2">Total Deduções</td><td className="text-right p-2 text-red-600">- R$ {((holerite?.total_deducoes || 0) / 100).toFixed(2)}</td></tr>
+              </tbody>
+            </table>
+            <div className="bg-emerald-600 text-white p-4 rounded-xl flex justify-between items-center">
+              <span className="font-black text-lg">Salário Líquido</span>
+              <span className="font-black text-2xl">R$ {((holerite?.salario_liquido || 0) / 100).toFixed(2)}</span>
+            </div>
+            <div className="mt-6 pt-6 border-t text-xs text-slate-500">
+              <p className="font-bold">FGTS (informativo, 8%): R$ {(((holerite?.total_proventos || 0) * 0.08) / 100).toFixed(2)}</p>
+              <div className="mt-12 pt-4 border-t border-slate-400 text-center">
+                Assinatura do Funcionário
+              </div>
+            </div>
+          </div>
+          <DialogFooter className="px-8 pb-6 no-print">
+            <Button variant="outline" onClick={() => setHolerite(null)}>Fechar</Button>
+            <Button className="bg-emerald-600 hover:bg-emerald-700" onClick={() => window.print()}>
+              <Printer className="w-4 h-4 mr-2" /> Imprimir
             </Button>
           </DialogFooter>
         </DialogContent>
