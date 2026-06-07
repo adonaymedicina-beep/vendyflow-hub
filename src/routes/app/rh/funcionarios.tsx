@@ -373,8 +373,17 @@ function FuncionariosRH() {
                        <Badge className={cn("font-black text-[9px] uppercase tracking-widest px-3 py-1 border-none", statusMap[f.status as keyof typeof statusMap]?.color || "bg-slate-100 text-slate-600")}>
                           {statusMap[f.status as keyof typeof statusMap]?.label || f.status}
                        </Badge>
-                       <Button variant="ghost" size="icon" className="h-10 w-10 text-slate-300">
-                         <MoreVertical className="w-4 h-4" />
+                       <Button
+                         variant="ghost"
+                         size="icon"
+                         className="h-10 w-10 text-slate-300 hover:text-red-600"
+                         onClick={(e) => {
+                           e.stopPropagation();
+                           setFuncionarioToDeactivate({ id: f.id, nome: f.nome });
+                         }}
+                         title="Desativar"
+                       >
+                         <XCircle className="w-4 h-4" />
                        </Button>
                     </div>
                   </div>
@@ -384,6 +393,26 @@ function FuncionariosRH() {
           </ScrollArea>
         </CardContent>
       </Card>
+
+      <AlertDialog open={!!funcionarioToDeactivate} onOpenChange={(o) => !o && setFuncionarioToDeactivate(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Desativar funcionário?</AlertDialogTitle>
+            <AlertDialogDescription>
+              {funcionarioToDeactivate?.nome} será marcado como demitido e removido da lista ativa. Esta ação pode ser revertida pelo banco de dados.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-red-600 hover:bg-red-700"
+              onClick={() => funcionarioToDeactivate && desativarMutation.mutate(funcionarioToDeactivate.id)}
+            >
+              Desativar
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
