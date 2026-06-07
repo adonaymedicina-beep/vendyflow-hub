@@ -35,6 +35,7 @@ import { Route as AppCampanhasRouteImport } from './routes/app/campanhas'
 import { Route as AppCaixaRouteImport } from './routes/app/caixa'
 import { Route as AppBackupsRouteImport } from './routes/app/backups'
 import { Route as AppAtendimentosRouteImport } from './routes/app/atendimentos'
+import { Route as AppMetasIndexRouteImport } from './routes/app/metas/index'
 import { Route as AppFinanceiroIndexRouteImport } from './routes/app/financeiro/index'
 import { Route as AppRhPontoRouteImport } from './routes/app/rh/ponto'
 import { Route as AppRhFuncionariosRouteImport } from './routes/app/rh/funcionarios'
@@ -175,6 +176,11 @@ const AppAtendimentosRoute = AppAtendimentosRouteImport.update({
   path: '/atendimentos',
   getParentRoute: () => AppRoute,
 } as any)
+const AppMetasIndexRoute = AppMetasIndexRouteImport.update({
+  id: '/metas/',
+  path: '/metas/',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppFinanceiroIndexRoute = AppFinanceiroIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -258,6 +264,7 @@ export interface FileRoutesByFullPath {
   '/app/rh/funcionarios': typeof AppRhFuncionariosRoute
   '/app/rh/ponto': typeof AppRhPontoRoute
   '/app/financeiro/': typeof AppFinanceiroIndexRoute
+  '/app/metas/': typeof AppMetasIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -293,6 +300,7 @@ export interface FileRoutesByTo {
   '/app/rh/funcionarios': typeof AppRhFuncionariosRoute
   '/app/rh/ponto': typeof AppRhPontoRoute
   '/app/financeiro': typeof AppFinanceiroIndexRoute
+  '/app/metas': typeof AppMetasIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -331,6 +339,7 @@ export interface FileRoutesById {
   '/app/rh/funcionarios': typeof AppRhFuncionariosRoute
   '/app/rh/ponto': typeof AppRhPontoRoute
   '/app/financeiro/': typeof AppFinanceiroIndexRoute
+  '/app/metas/': typeof AppMetasIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -370,6 +379,7 @@ export interface FileRouteTypes {
     | '/app/rh/funcionarios'
     | '/app/rh/ponto'
     | '/app/financeiro/'
+    | '/app/metas/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -405,6 +415,7 @@ export interface FileRouteTypes {
     | '/app/rh/funcionarios'
     | '/app/rh/ponto'
     | '/app/financeiro'
+    | '/app/metas'
   id:
     | '__root__'
     | '/'
@@ -442,6 +453,7 @@ export interface FileRouteTypes {
     | '/app/rh/funcionarios'
     | '/app/rh/ponto'
     | '/app/financeiro/'
+    | '/app/metas/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -636,6 +648,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAtendimentosRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/metas/': {
+      id: '/app/metas/'
+      path: '/metas'
+      fullPath: '/app/metas/'
+      preLoaderRoute: typeof AppMetasIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/financeiro/': {
       id: '/app/financeiro/'
       path: '/'
@@ -749,6 +768,7 @@ interface AppRouteChildren {
   AppRhFolhaRoute: typeof AppRhFolhaRoute
   AppRhFuncionariosRoute: typeof AppRhFuncionariosRoute
   AppRhPontoRoute: typeof AppRhPontoRoute
+  AppMetasIndexRoute: typeof AppMetasIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
@@ -776,6 +796,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppRhFolhaRoute: AppRhFolhaRoute,
   AppRhFuncionariosRoute: AppRhFuncionariosRoute,
   AppRhPontoRoute: AppRhPontoRoute,
+  AppMetasIndexRoute: AppMetasIndexRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
