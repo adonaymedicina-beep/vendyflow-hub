@@ -72,6 +72,10 @@ const CSS = `
 `;
 
 function Cadastro() {
+  useEffect(() => {
+    localStorage.removeItem("onboarding_completed");
+  }, []);
+
   const [currentStep, setCurrentStep] = useState(1);
   const [loading, setLoading] = useState(false);
   const [selectedSeg, setSelectedSeg] = useState("moda");
@@ -314,7 +318,7 @@ function Cadastro() {
                 </div>
               </div>
 
-              <Link to="/app" className="btn-next no-underline">Acessar meu painel agora →</Link>
+              <Link to="/onboarding" className="btn-next no-underline">Configurar minha loja agora →</Link>
             </div>
           )}
         </div>

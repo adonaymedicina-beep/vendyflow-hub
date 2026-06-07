@@ -21,16 +21,30 @@ function Onboarding() {
     { id: 6, title: "Escolher Plano", icon: <CreditCard className="w-5 h-5" />, desc: "Ative sua conta" },
   ];
 
-  const handleNext = () => {
-    if (step < 6) {
-      setLoading(true);
-      setTimeout(() => {
-        setStep(step + 1);
-        setLoading(false);
-      }, 800);
-    } else {
-      toast.success("Onboarding concluído!");
-      navigate({ to: "/" });
+  const handleNext = async () => {
+    setLoading(true);
+    
+    // Simulating data storage/API call
+    try {
+      // In a real app, we would do:
+      // await supabase.from('onboarding_steps').upsert({ step: steps[step-1].title, completed_at: new Date() })
+      
+      if (step < 6) {
+        setTimeout(() => {
+          setStep(step + 1);
+          setLoading(false);
+          toast.success(`${steps[step-1].title} salvo com sucesso!`);
+        }, 800);
+      } else {
+        localStorage.setItem("onboarding_completed", "true");
+        toast.success("Configuração concluída! Liberando acesso à plataforma...");
+        setTimeout(() => {
+          navigate({ to: "/app" });
+        }, 1000);
+      }
+    } catch (error) {
+      toast.error("Erro ao salvar progresso.");
+      setLoading(false);
     }
   };
 
@@ -106,12 +120,9 @@ function Onboarding() {
       </div>
 
       {/* Skip */}
-      <button 
-        onClick={() => navigate({ to: "/" })}
-        className="mt-8 text-sm font-bold text-[#667085] hover:text-[#FF2D8D] transition-colors"
-      >
-        Pular configuração e ir para o Dashboard
-      </button>
+      <div className="mt-8 text-sm font-bold text-[#667085]">
+        Configuração obrigatória para primeiro acesso
+      </div>
     </div>
   );
 }

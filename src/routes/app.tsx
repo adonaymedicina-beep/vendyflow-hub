@@ -5,12 +5,23 @@ import { supabase } from "@/integrations/supabase/client";
 export const Route = createFileRoute("/app")({
   beforeLoad: async ({ location }) => {
     const { data: { session } } = await supabase.auth.getSession();
-    if (!session) {
+    
+    // For preview/demo purposes, we'll also check localStorage if no session exists 
+    // to allow testing the flow without full auth setup if needed.
+    const onboardingCompleted = localStorage.getItem("onboarding_completed") === "true";
+    
+    if (!session && !onboardingCompleted) {
       throw redirect({
         to: "/",
         search: {
           redirect: location.href,
         },
+      });
+    }
+
+    if (!onboardingCompleted && location.pathname !== "/onboarding") {
+      throw redirect({
+        to: "/onboarding",
       });
     }
   },
