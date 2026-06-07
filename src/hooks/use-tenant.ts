@@ -48,6 +48,17 @@ export function useTenant() {
 
       if (linkError) throw linkError;
 
+      // Create a default store
+      const { error: storeError } = await supabase
+        .from("lojas")
+        .insert({
+          tenant_id: newTenant.id,
+          nome: "Loja Principal",
+          ativa: true
+        });
+
+      if (storeError) throw storeError;
+
       return newTenant.id;
     },
     enabled: !!user,
