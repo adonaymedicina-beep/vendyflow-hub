@@ -18,7 +18,7 @@ export const Route = createFileRoute('/api/public/hooks/recalculate-stock')({
         for (const tenant of tenants ?? []) {
           const { data: produtos } = await supabaseAdmin
             .from('produtos')
-            .select('id, nome, preco')
+            .select('id, nome')
             .eq('tenant_id', tenant.id);
 
           for (const p of produtos ?? []) {
