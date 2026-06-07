@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { 
   Users, 
   UserPlus, 
@@ -33,6 +33,7 @@ export const Route = createFileRoute("/app/rh/funcionarios")({
 });
 
 function FuncionariosRH() {
+  const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState("");
   const { data: funcionarios, isLoading } = useQuery({
     queryKey: ['funcionarios', searchTerm],
@@ -139,7 +140,11 @@ function FuncionariosRH() {
             ) : (
               <div className="divide-y divide-slate-50">
                 {funcionarios?.map((f) => (
-                  <div key={f.id} className="p-6 flex items-center justify-between hover:bg-slate-50 transition-all cursor-pointer group">
+                  <div 
+                    key={f.id} 
+                    className="p-6 flex items-center justify-between hover:bg-slate-50 transition-all cursor-pointer group"
+                    onClick={() => navigate({ to: `/app/rh/funcionario/${f.id}` })}
+                  >
                     <div className="flex items-center gap-4">
                       {f.foto_url ? (
                         <img src={f.foto_url} alt={f.nome} className="w-12 h-12 rounded-2xl object-cover" />
