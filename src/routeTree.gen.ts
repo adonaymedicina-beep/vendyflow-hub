@@ -39,7 +39,9 @@ import { Route as AppFinanceiroIndexRouteImport } from './routes/app/financeiro/
 import { Route as AppRhPontoRouteImport } from './routes/app/rh/ponto'
 import { Route as AppRhFuncionariosRouteImport } from './routes/app/rh/funcionarios'
 import { Route as AppRhFolhaRouteImport } from './routes/app/rh/folha'
+import { Route as AppFinanceiroTaxasRouteImport } from './routes/app/financeiro/taxas'
 import { Route as AppFinanceiroCrediarioRouteImport } from './routes/app/financeiro/crediario'
+import { Route as AppFinanceiroContasReceberRouteImport } from './routes/app/financeiro/contas-receber'
 
 const OnboardingRoute = OnboardingRouteImport.update({
   id: '/onboarding',
@@ -191,11 +193,22 @@ const AppRhFolhaRoute = AppRhFolhaRouteImport.update({
   path: '/rh/folha',
   getParentRoute: () => AppRoute,
 } as any)
+const AppFinanceiroTaxasRoute = AppFinanceiroTaxasRouteImport.update({
+  id: '/taxas',
+  path: '/taxas',
+  getParentRoute: () => AppFinanceiroRoute,
+} as any)
 const AppFinanceiroCrediarioRoute = AppFinanceiroCrediarioRouteImport.update({
   id: '/crediario',
   path: '/crediario',
   getParentRoute: () => AppFinanceiroRoute,
 } as any)
+const AppFinanceiroContasReceberRoute =
+  AppFinanceiroContasReceberRouteImport.update({
+    id: '/contas-receber',
+    path: '/contas-receber',
+    getParentRoute: () => AppFinanceiroRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -224,7 +237,9 @@ export interface FileRoutesByFullPath {
   '/app/portal-contador': typeof AppPortalContadorRoute
   '/app/produtos': typeof AppProdutosRoute
   '/app/': typeof AppIndexRoute
+  '/app/financeiro/contas-receber': typeof AppFinanceiroContasReceberRoute
   '/app/financeiro/crediario': typeof AppFinanceiroCrediarioRoute
+  '/app/financeiro/taxas': typeof AppFinanceiroTaxasRoute
   '/app/rh/folha': typeof AppRhFolhaRoute
   '/app/rh/funcionarios': typeof AppRhFuncionariosRoute
   '/app/rh/ponto': typeof AppRhPontoRoute
@@ -255,7 +270,9 @@ export interface FileRoutesByTo {
   '/app/portal-contador': typeof AppPortalContadorRoute
   '/app/produtos': typeof AppProdutosRoute
   '/app': typeof AppIndexRoute
+  '/app/financeiro/contas-receber': typeof AppFinanceiroContasReceberRoute
   '/app/financeiro/crediario': typeof AppFinanceiroCrediarioRoute
+  '/app/financeiro/taxas': typeof AppFinanceiroTaxasRoute
   '/app/rh/folha': typeof AppRhFolhaRoute
   '/app/rh/funcionarios': typeof AppRhFuncionariosRoute
   '/app/rh/ponto': typeof AppRhPontoRoute
@@ -289,7 +306,9 @@ export interface FileRoutesById {
   '/app/portal-contador': typeof AppPortalContadorRoute
   '/app/produtos': typeof AppProdutosRoute
   '/app/': typeof AppIndexRoute
+  '/app/financeiro/contas-receber': typeof AppFinanceiroContasReceberRoute
   '/app/financeiro/crediario': typeof AppFinanceiroCrediarioRoute
+  '/app/financeiro/taxas': typeof AppFinanceiroTaxasRoute
   '/app/rh/folha': typeof AppRhFolhaRoute
   '/app/rh/funcionarios': typeof AppRhFuncionariosRoute
   '/app/rh/ponto': typeof AppRhPontoRoute
@@ -324,7 +343,9 @@ export interface FileRouteTypes {
     | '/app/portal-contador'
     | '/app/produtos'
     | '/app/'
+    | '/app/financeiro/contas-receber'
     | '/app/financeiro/crediario'
+    | '/app/financeiro/taxas'
     | '/app/rh/folha'
     | '/app/rh/funcionarios'
     | '/app/rh/ponto'
@@ -355,7 +376,9 @@ export interface FileRouteTypes {
     | '/app/portal-contador'
     | '/app/produtos'
     | '/app'
+    | '/app/financeiro/contas-receber'
     | '/app/financeiro/crediario'
+    | '/app/financeiro/taxas'
     | '/app/rh/folha'
     | '/app/rh/funcionarios'
     | '/app/rh/ponto'
@@ -388,7 +411,9 @@ export interface FileRouteTypes {
     | '/app/portal-contador'
     | '/app/produtos'
     | '/app/'
+    | '/app/financeiro/contas-receber'
     | '/app/financeiro/crediario'
+    | '/app/financeiro/taxas'
     | '/app/rh/folha'
     | '/app/rh/funcionarios'
     | '/app/rh/ponto'
@@ -615,6 +640,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppRhFolhaRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/financeiro/taxas': {
+      id: '/app/financeiro/taxas'
+      path: '/taxas'
+      fullPath: '/app/financeiro/taxas'
+      preLoaderRoute: typeof AppFinanceiroTaxasRouteImport
+      parentRoute: typeof AppFinanceiroRoute
+    }
     '/app/financeiro/crediario': {
       id: '/app/financeiro/crediario'
       path: '/crediario'
@@ -622,16 +654,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppFinanceiroCrediarioRouteImport
       parentRoute: typeof AppFinanceiroRoute
     }
+    '/app/financeiro/contas-receber': {
+      id: '/app/financeiro/contas-receber'
+      path: '/contas-receber'
+      fullPath: '/app/financeiro/contas-receber'
+      preLoaderRoute: typeof AppFinanceiroContasReceberRouteImport
+      parentRoute: typeof AppFinanceiroRoute
+    }
   }
 }
 
 interface AppFinanceiroRouteChildren {
+  AppFinanceiroContasReceberRoute: typeof AppFinanceiroContasReceberRoute
   AppFinanceiroCrediarioRoute: typeof AppFinanceiroCrediarioRoute
+  AppFinanceiroTaxasRoute: typeof AppFinanceiroTaxasRoute
   AppFinanceiroIndexRoute: typeof AppFinanceiroIndexRoute
 }
 
 const AppFinanceiroRouteChildren: AppFinanceiroRouteChildren = {
+  AppFinanceiroContasReceberRoute: AppFinanceiroContasReceberRoute,
   AppFinanceiroCrediarioRoute: AppFinanceiroCrediarioRoute,
+  AppFinanceiroTaxasRoute: AppFinanceiroTaxasRoute,
   AppFinanceiroIndexRoute: AppFinanceiroIndexRoute,
 }
 
@@ -705,3 +748,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
