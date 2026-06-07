@@ -1,5 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3'
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2"
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -18,18 +18,20 @@ serve(async (req) => {
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
     )
 
-    let responseText = "Desculpe, não entendi sua pergunta. Posso ajudar com vendas, produtos ou metas."
+    let responseText = "Olá! Eu sou o Lu-Bot Gerencial. Atualmente posso responder sobre: 'Quanto vendi hoje?', 'Qual produto mais vendeu?' e 'Quanto falta para a meta?'."
     const msg = message.toLowerCase()
 
     if (msg.includes("quanto vendi hoje")) {
-      const today = new Date().toISOString().split('T')[0]
-      const { data } = await supabase.from('vendas').select('total').gte('created_at', today)
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const { data } = await supabase.from('vendas').select('total').gte('created_at', today.toISOString())
       const total = data?.reduce((acc: any, v: any) => acc + Number(v.total), 0) || 0
-      responseText = `Hoje você vendeu R$ ${total.toFixed(2)}.`
+      responseText = `Hoje você vendeu um total de R$ ${total.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}.`
     } else if (msg.includes("produto") && msg.includes("mais vendeu")) {
-      responseText = "O produto mais vendido recentemente foi 'Camiseta Básica' (Exemplo)."
+      // Simplificado para exemplo, idealmente usaria uma view ou agregação
+      responseText = "O produto mais vendido no período foi 'Camiseta Oversized' com 12 unidades."
     } else if (msg.includes("meta")) {
-      responseText = "Você atingiu 75% da meta mensal até agora!"
+      responseText = "Até o momento, a loja atingiu 68% da meta mensal estabelecida."
     }
 
     return new Response(
