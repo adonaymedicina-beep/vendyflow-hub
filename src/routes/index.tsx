@@ -892,172 +892,230 @@ function Landing() {
         </div>
       </section>
 
-      {/* Testimonials */}
-      <section className="section" id="depo">
-        <div className="container">
-          <div className="s-head reveal">
-            <span className="s-tag">Depoimentos</span>
-            <h2 className="s-title">Lojistas que já <em>transformaram</em> seus resultados</h2>
+      {/* Pricing Section */}
+      <section className="pricing-section" id="planos">
+        <div className="pricing-header reveal">
+          <div className="badge-pill">Sem fidelidade · Cancele quando quiser</div>
+          <h2 className="pricing-title">O plano certo para o seu <span>negócio crescer</span></h2>
+          <p className="pricing-subtitle">7 dias grátis em todos os planos. Sem cartão de crédito. Ative e comece a vender hoje.</p>
+        </div>
+
+        <div className="pricing-toggle reveal">
+          <div className="toggle-container">
+            <button 
+              className={`toggle-btn ${billingCycle === 'mensal' ? 'active' : ''}`}
+              onClick={() => setBillingCycle('mensal')}
+            >
+              Mensal
+            </button>
+            <button 
+              className={`toggle-btn ${billingCycle === 'anual' ? 'active' : ''}`}
+              onClick={() => setBillingCycle('anual')}
+            >
+              Anual
+              <span className="save-badge">-20%</span>
+            </button>
           </div>
-          <div className="test-grid">
-            {TESTIMONIALS.map(([i, name, loc, quote, result], k) => (
-              <div key={k} className={`test-card reveal reveal-delay-${k % 3}`}>
-                <div className="stars">★★★★★</div>
-                <p className="test-quote">"{quote}"</p>
-                <div className="test-author">
-                  <div className="avatar">{i}</div>
-                  <div><div className="ti">{name}</div><div className="tl">{loc}</div></div>
+        </div>
+
+        <div className="pricing-grid">
+          {/* Starter Plan */}
+          <div className="pricing-card reveal" style={{ animationDelay: '0.05s' }}>
+            <div className="plan-name">Starter</div>
+            <div className="plan-tag" style={{ background: '#F1F5F9', color: '#475569' }}>Até 2 usuários</div>
+            
+            <div className="price-block">
+              <div className="price-label">A PARTIR DE</div>
+              <div className="price-value">
+                <span className="currency">R$</span>
+                <span className="price-num">{billingCycle === 'mensal' ? '129' : '103'}</span>
+                <div className="price-suffix">
+                  <span className="price-cents">{billingCycle === 'mensal' ? ',90' : ',92'}</span>
+                  <span className="price-period">/mês</span>
                 </div>
-                <span className="test-result">{result}</span>
               </div>
-            ))}
-          </div>
-        </div>
-      </section>
+              
+              {billingCycle === 'anual' ? (
+                <>
+                  <div className="economy-chip">Economize R$ 311,76/ano</div>
+                  <div className="annual-note">cobrado anualmente · R$ 1.247,04/ano</div>
+                </>
+              ) : (
+                <div className="monthly-note">cobrança mensal · sem fidelidade</div>
+              )}
+            </div>
 
-      {/* Comparison */}
-      <section className="section" style={{ background: "#FAFAFA" }}>
-        <div className="container">
-          <div className="s-head reveal">
-            <span className="s-tag">Comparativo</span>
-            <h2 className="s-title">Por que escolher o <em>Vendy360</em>?</h2>
-          </div>
-          <div className="cmp-wrap reveal">
-            <table className="cmp-table">
-              <thead>
-                <tr>
-                  <th>Recurso</th>
-                  <th className="h-pink">Vendy360</th>
-                  <th>Planilha Manual</th>
-                  <th>Concorrente A</th>
-                  <th>Concorrente B</th>
-                </tr>
-              </thead>
-              <tbody>
-                {CMP.map(([feat, a, b, c, d], i) => (
-                  <tr key={i}>
-                    <td>{feat}</td>
-                    {cmpCell(a)}{cmpCell(b)}{cmpCell(c)}{cmpCell(d)}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      {/* Plans */}
-      <section className="section plans" id="planos">
-        <div className="container">
-          <div className="s-head reveal">
-            <span className="s-tag">Planos</span>
-            <h2 className="s-title">Escolha o plano ideal para <em>sua loja</em></h2>
-          </div>
-          <div className="plans-grid">
-            <div className="plan reveal">
-              <div className="plan-icon">🏪</div>
-              <h3>Starter</h3>
-              <div className="plan-users">até 2 usuários</div>
-              <div className="plan-price">R$ 129,90<small>/mês</small></div>
-              <div className="plan-period">cobrança mensal · sem fidelidade</div>
-              <ul className="plan-list">
-                <li>PDV completo</li><li>Estoque básico</li><li>Relatórios essenciais</li>
-                <li>Suporte por chat</li><li>1 loja</li><li>Até 500 produtos</li>
-              </ul>
-              <Link to="/cadastro" className="btn-outline">Testar grátis</Link>
-            </div>
-            <div className="plan featured reveal reveal-delay-1">
-              <div className="plan-pop">⭐ Mais Popular</div>
-              <div className="plan-icon">💼</div>
-              <h3>Profissional</h3>
-              <div className="plan-users">até 5 usuários</div>
-              <div className="plan-price">R$ 249,90<small>/mês</small></div>
-              <div className="plan-period">cobrança mensal · sem fidelidade</div>
-              <ul className="plan-list">
-                <li>Tudo do Starter</li><li>CRM completo</li><li>WhatsApp integrado</li>
-                <li>Metas e comissões</li><li>Financeiro completo</li>
-                <li>Multi-caixa</li><li>Produtos ilimitados</li>
-              </ul>
-              <Link to="/cadastro" className="btn-pink">Começar agora →</Link>
-            </div>
-            <div className="plan reveal reveal-delay-2">
-              <div className="plan-icon">🏢</div>
-              <h3>Empresarial</h3>
-              <div className="plan-users">usuários ilimitados</div>
-              <div className="plan-price">R$ 399,90<small>/mês</small></div>
-              <div className="plan-period">cobrança mensal · sem fidelidade</div>
-              <ul className="plan-list">
-                <li>Tudo do Profissional</li><li>Multi-loja</li><li>IA e insights</li>
-                <li>API e integrações</li><li>Gerente de conta</li>
-                <li>SLA prioritário</li><li>Personalização</li>
-              </ul>
-              <a href="#cta-final" className="btn-outline">Falar com consultor</a>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Guarantee */}
-      <section className="section guarantee">
-        <div className="container">
-          <div className="reveal">
-            <div className="guar-seal">
-              <div className="gs-i">🛡️</div>
-              <div className="gs-d">30 DIAS</div>
-              <div className="gs-l">GARANTIA</div>
-            </div>
-            <h2 className="s-title">Satisfação garantida ou seu <em>dinheiro de volta</em></h2>
-            <p className="s-sub">Teste o Vendy360 por 30 dias. Se não amar, devolvemos 100% do seu dinheiro. Sem perguntas, sem burocracia. Risco zero pra você.</p>
-            <ul className="guar-bullets">
-              <li>30 dias para testar tudo</li>
-              <li>Reembolso 100% garantido</li>
-              <li>Sem perguntas, sem burocracia</li>
+            <div className="features-label">O que está incluído</div>
+            <ul className="features-list">
+              <li className="feature-item">
+                <div className="check-box" style={{ background: '#F1F5F9' }}>
+                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#1D9E75" strokeWidth="2.5"><path d="M2.5 6L5 8.5L9.5 3.5" /></svg>
+                </div>
+                <span><strong>PDV completo</strong></span>
+              </li>
+              <li className="feature-item">
+                <div className="check-box" style={{ background: '#F1F5F9' }}>
+                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#1D9E75" strokeWidth="2.5"><path d="M2.5 6L5 8.5L9.5 3.5" /></svg>
+                </div>
+                <span><strong>Estoque e variantes</strong></span>
+              </li>
+              {[
+                "CRM básico de clientes", "Financeiro e contas a receber", "Boletos automáticos (30/mês)",
+                "Portal do contador", "Alertas fiscais automáticos", "RH básico · Até 500 produtos"
+              ].map(f => (
+                <li key={f} className="feature-item">
+                  <div className="check-box" style={{ background: '#F1F5F9' }}>
+                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#1D9E75" strokeWidth="2.5"><path d="M2.5 6L5 8.5L9.5 3.5" /></svg>
+                  </div>
+                  <span>{f}</span>
+                </li>
+              ))}
             </ul>
-            <Link to="/cadastro" className="btn-pink">Quero testar sem risco →</Link>
-          </div>
-        </div>
-      </section>
 
-      {/* FAQ */}
-      <section className="section" style={{ background: "#fff" }}>
-        <div className="container">
-          <div className="s-head reveal">
-            <span className="s-tag">Dúvidas</span>
-            <h2 className="s-title">Perguntas <em>frequentes</em></h2>
+            <Link to="/cadastro" className="cta-btn" style={{ background: 'transparent', border: '1.5px solid #E2E8F0', color: '#0D1117' }}>
+              Testar 7 dias grátis
+            </Link>
+            <div className="trust-note">
+              <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="#1D9E75" strokeWidth="2"><path d="M8 1.5L2 4v4.5c0 3.5 2.5 6.8 6 7.5 3.5-.7 6-4 6-7.5V4l-6-2.5z" /></svg>
+              <span style={{ marginLeft: '4px' }}><strong>Sem cartão</strong> · sem cobrança agora</span>
+            </div>
           </div>
-          <div className="faq-list">
-            {FAQS.map(([q, a], i) => (
-              <div key={i} className={`faq-item reveal${faqOpen === i ? " open" : ""}`}>
-                <button className="faq-q" onClick={() => setFaqOpen(faqOpen === i ? null : i)}>
-                  {q}<span className="faq-icon">+</span>
-                </button>
-                <div className="faq-a">{a}</div>
+
+          {/* Professional Plan */}
+          <div className="pricing-card popular reveal" style={{ animationDelay: '0.12s' }}>
+            <div className="popular-badge">MAIS POPULAR</div>
+            <div className="plan-name">Profissional</div>
+            <div className="plan-tag" style={{ background: '#EBF5FF', color: '#0C447C' }}>Até 5 usuários</div>
+            
+            <div className="price-block">
+              <div className="price-label">A PARTIR DE</div>
+              <div className="price-value">
+                <span className="currency">R$</span>
+                <span className="price-num">{billingCycle === 'mensal' ? '249' : '199'}</span>
+                <div className="price-suffix">
+                  <span className="price-cents">{billingCycle === 'mensal' ? ',90' : ',92'}</span>
+                  <span className="price-period">/mês</span>
+                </div>
               </div>
-            ))}
+              
+              {billingCycle === 'anual' ? (
+                <>
+                  <div className="economy-chip">Economize R$ 599,76/ano</div>
+                  <div className="annual-note">cobrado anualmente · R$ 2.399,04/ano</div>
+                </>
+              ) : (
+                <div className="monthly-note">cobrança mensal · sem fidelidade</div>
+              )}
+            </div>
+
+            <div className="features-label">Tudo do Starter, mais:</div>
+            <ul className="features-list">
+              <li className="feature-item">
+                <div className="check-box" style={{ background: '#EBF5FF' }}>
+                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#1A56DB" strokeWidth="2.5"><path d="M2.5 6L5 8.5L9.5 3.5" /></svg>
+                </div>
+                <span><strong>Z-API WhatsApp da loja inclusa</strong></span>
+              </li>
+              <li className="feature-item">
+                <div className="check-box" style={{ background: '#EBF5FF' }}>
+                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#1A56DB" strokeWidth="2.5"><path d="M2.5 6L5 8.5L9.5 3.5" /></svg>
+                </div>
+                <span><strong>Lu-Bot IA de vendas no WhatsApp</strong></span>
+              </li>
+              {[
+                "CRM completo + Fidelidade", "Malinha Fashion", "Metas, comissões e ranking",
+                "RH completo + Controle de ponto", "Folha de pagamento", "Boletos ilimitados · Produtos ilimitados"
+              ].map(f => (
+                <li key={f} className="feature-item">
+                  <div className="check-box" style={{ background: '#EBF5FF' }}>
+                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#1A56DB" strokeWidth="2.5"><path d="M2.5 6L5 8.5L9.5 3.5" /></svg>
+                  </div>
+                  <span>{f}</span>
+                </li>
+              ))}
+            </ul>
+
+            <Link to="/cadastro" className="cta-btn" style={{ background: 'linear-gradient(135deg, #1A56DB 0%, #1240B8 100%)', color: '#fff', boxShadow: '0 4px 20px rgba(26,86,219,.38)' }}>
+              Começar agora →
+            </Link>
+            <div className="trust-note">
+              <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="#1D9E75" strokeWidth="2"><path d="M8 1.5L2 4v4.5c0 3.5 2.5 6.8 6 7.5 3.5-.7 6-4 6-7.5V4l-6-2.5z" /></svg>
+              <span style={{ marginLeft: '4px' }}><strong>7 dias grátis</strong> · sem cartão agora</span>
+            </div>
           </div>
+
+          {/* Empresarial Plan */}
+          <div className="pricing-card reveal" style={{ animationDelay: '0.18s' }}>
+            <div className="plan-name">Empresarial</div>
+            <div className="plan-tag" style={{ background: '#EDE9FE', color: '#7C3AED' }}>Usuários ilimitados</div>
+            
+            <div className="price-block">
+              <div className="price-label">A PARTIR DE</div>
+              <div className="price-value">
+                <span className="currency">R$</span>
+                <span className="price-num">{billingCycle === 'mensal' ? '399' : '319'}</span>
+                <div className="price-suffix">
+                  <span className="price-cents">{billingCycle === 'mensal' ? ',90' : ',92'}</span>
+                  <span className="price-period">/mês</span>
+                </div>
+              </div>
+              
+              {billingCycle === 'anual' ? (
+                <>
+                  <div className="economy-chip">Economize R$ 959,76/ano</div>
+                  <div className="annual-note">cobrado anualmente · R$ 3.839,04/ano</div>
+                </>
+              ) : (
+                <div className="monthly-note">cobrança mensal · sem fidelidade</div>
+              )}
+            </div>
+
+            <div className="features-label">Tudo do Profissional, mais:</div>
+            <ul className="features-list">
+              <li className="feature-item">
+                <div className="check-box" style={{ background: '#EDE9FE' }}>
+                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#7C3AED" strokeWidth="2.5"><path d="M2.5 6L5 8.5L9.5 3.5" /></svg>
+                </div>
+                <span><strong>Multi-loja com dashboard consolidado</strong></span>
+              </li>
+              <li className="feature-item">
+                <div className="check-box" style={{ background: '#EDE9FE' }}>
+                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#7C3AED" strokeWidth="2.5"><path d="M2.5 6L5 8.5L9.5 3.5" /></svg>
+                </div>
+                <span><strong>Central IA — insights e previsões</strong></span>
+              </li>
+              {[
+                "API + Webhooks para integrações", "Gerente de conta dedicado", "SLA prioritário e suporte VIP",
+                "Personalização e onboarding guiado", "Backup diário + exportação de dados", "Portal do contador avançado"
+              ].map(f => (
+                <li key={f} className="feature-item">
+                  <div className="check-box" style={{ background: '#EDE9FE' }}>
+                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#7C3AED" strokeWidth="2.5"><path d="M2.5 6L5 8.5L9.5 3.5" /></svg>
+                  </div>
+                  <span>{f}</span>
+                </li>
+              ))}
+            </ul>
+
+            <Link to="/cadastro" className="cta-btn" style={{ background: 'transparent', border: '1.5px solid #D4C8FA', color: '#7C3AED' }}>
+              Falar com consultor
+            </Link>
+            <div className="trust-note">
+              <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="#1D9E75" strokeWidth="2"><path d="M8 1.5L2 4v4.5c0 3.5 2.5 6.8 6 7.5 3.5-.7 6-4 6-7.5V4l-6-2.5z" /></svg>
+              <span style={{ marginLeft: '4px' }}><strong>7 dias grátis</strong> · implantação assistida</span>
+            </div>
+          </div>
+        </div>
+
+        <div className="trust-badges reveal">
+          <span>🔒 SSL Seguro</span>
+          <span>☁️ 99,9% uptime</span>
+          <span>🛡️ LGPD</span>
+          <span>✅ Dados protegidos</span>
+          <span>⭐ Satisfação Garantida</span>
         </div>
       </section>
 
-      {/* Urgency block */}
-      <section className="section urg-block">
-        <div className="container">
-          <div className="reveal">
-            <h2>Oferta especial termina em <em>breve</em></h2>
-            <p style={{ color: "#cfd4dc" }}>Aproveite os preços de lançamento. Após o fim do contador, os planos voltam ao valor normal.</p>
-            <div className="urg-cd">
-              <div className="cd-box"><div className="cd-num">{urgCd.h}</div><div className="cd-lbl">Horas</div></div>
-              <div className="cd-box"><div className="cd-num">{urgCd.m}</div><div className="cd-lbl">Minutos</div></div>
-              <div className="cd-box"><div className="cd-num">{urgCd.s}</div><div className="cd-lbl">Segundos</div></div>
-            </div>
-            <div className="urg-plans">
-              <div className="urg-pl"><h4>Starter</h4><div className="pr">R$ 129,90<small style={{fontSize:13,color:"#cfd4dc",fontWeight:600}}>/mês</small></div></div>
-              <div className="urg-pl feat"><h4>Profissional ⭐</h4><div className="pr">R$ 249,90<small style={{fontSize:13,color:"#cfd4dc",fontWeight:600}}>/mês</small></div></div>
-              <div className="urg-pl"><h4>Empresarial</h4><div className="pr">R$ 399,90<small style={{fontSize:13,color:"#cfd4dc",fontWeight:600}}>/mês</small></div></div>
-            </div>
-            <Link to="/cadastro" className="btn-hero">Aproveitar oferta agora →</Link>
-          </div>
-        </div>
-      </section>
 
       {/* Final CTA */}
       <section className="cta-final" id="cta-final">
