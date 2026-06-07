@@ -49,7 +49,10 @@ serve(async (req) => {
       return await handleRestoreBackup(supabaseClient, tenant_id, backup_id);
     } else if (action === "cleanup") {
       return await handleCleanupBackups(supabaseClient, tenant_id);
+    } else if (action === "backup-all") {
+      return await handleBackupAllTenants(supabaseClient);
     }
+
 
     return new Response(JSON.stringify({ error: "Invalid action" }), {
       headers: { ...CORS_HEADERS, "Content-Type": "application/json" },
@@ -232,3 +235,27 @@ async function handleCleanupBackups(supabase, tenantId) {
     headers: { ...CORS_HEADERS, "Content-Type": "application/json" },
   });
 }
+
+async function handleBackupAllTenants(supabase) {
+  const { data: tenants, error } = await supabase
+    .from("tenants")
+    .select("id");
+
+  if (error) throw error;
+
+  const results = [];
+  for (const tenant of tenants) {
+    try {
+      await handleCreateBackup(supabase, tenant.id, "automatico");
+      results.push({ id: tenant.id, status: "success" });
+    } catch (err) {
+      console.error(`Failed backup for tenant ${tenant.id}:`, err);
+      results.push({ id: tenant.id, status: "error", message: err.message });
+    }
+  }
+
+  return new Response(JSON.stringify({ results }), {
+    headers: { ...CORS_HEADERS, "Content-Type": "application/json" },
+  });
+}
+
