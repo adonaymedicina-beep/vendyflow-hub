@@ -404,6 +404,39 @@ export type Database = {
           },
         ]
       }
+      plan_prices: {
+        Row: {
+          ativo: boolean | null
+          billing_cycle: string
+          created_at: string
+          external_plan_id: string | null
+          id: string
+          plan: string
+          price_cents: number
+          provider: string
+        }
+        Insert: {
+          ativo?: boolean | null
+          billing_cycle: string
+          created_at?: string
+          external_plan_id?: string | null
+          id?: string
+          plan: string
+          price_cents: number
+          provider?: string
+        }
+        Update: {
+          ativo?: boolean | null
+          billing_cycle?: string
+          created_at?: string
+          external_plan_id?: string | null
+          id?: string
+          plan?: string
+          price_cents?: number
+          provider?: string
+        }
+        Relationships: []
+      }
       platform_admins: {
         Row: {
           created_at: string

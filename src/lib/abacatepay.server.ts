@@ -1,118 +1,77 @@
-// Abacatepay wrapper (server-only). PIX recorrente — gateway principal BR.
-// https://abacatepay.com/docs
-// Env lida dentro das funções (process.env só existe em runtime no servidor).
+import { z } from 'zod';
 
-import { createHmac, timingSafeEqual } from "crypto";
+const ABACATEPAY_API_URL = 'https://api.abacatepay.com/v1';
 
-const BASE = "https://api.abacatepay.com/v1";
-
-function apiKey(): string {
-  const key = process.env.ABACATEPAY_API_KEY;
-  if (!key) throw new Error("ABACATEPAY_API_KEY não configurada");
-  return key;
-}
-
-async function abacateFetch<T = unknown>(
-  path: string,
-  init?: RequestInit,
-): Promise<T> {
-  const res = await fetch(`${BASE}${path}`, {
-    ...init,
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${apiKey()}`,
-      ...(init?.headers || {}),
-    },
-  });
-  const json = (await res.json().catch(() => ({}))) as Record<string, unknown>;
-  if (!res.ok) {
-    const msg = (json?.message as string) || `Abacatepay ${res.status}`;
-    throw new Error(msg);
-  }
-  return json as T;
-}
-
-export interface AbacateCustomer {
+export interface AbacatePayCustomer {
   id: string;
   name: string;
   email: string;
-  taxId: string;
-  cellphone?: string;
-}
-
-export async function createCustomer(input: {
-  name: string;
-  email: string;
-  cpfCnpj: string;
+  taxId: string; // CPF or CNPJ
   phone?: string;
-}): Promise<AbacateCustomer> {
-  const res = await abacateFetch<{ data: AbacateCustomer }>("/customer/create", {
-    method: "POST",
-    body: JSON.stringify({
-      name: input.name,
-      email: input.email,
-      taxId: input.cpfCnpj.replace(/\D/g, ""),
-      cellphone: input.phone?.replace(/\D/g, ""),
-    }),
-  });
-  return res.data;
 }
 
-export interface AbacateSubscription {
+export interface AbacatePaySubscription {
   id: string;
-  status: string;
-  pixQrCode?: string;
+  status: 'pending' | 'active' | 'overdue' | 'canceled';
   pixCode?: string;
+  pixQrCode?: string;
   expiresAt?: string;
-  url?: string;
 }
 
-export async function createSubscription(input: {
-  customerId: string;
-  externalPlanId: string;
-  callbackUrl: string;
-  metadata?: Record<string, string>;
-}): Promise<AbacateSubscription> {
-  const res = await abacateFetch<{ data: AbacateSubscription }>(
-    "/billing/create",
-    {
-      method: "POST",
-      body: JSON.stringify({
-        customerId: input.customerId,
-        products: [{ externalId: input.externalPlanId, quantity: 1 }],
-        returnUrl: input.callbackUrl,
-        completionUrl: input.callbackUrl,
-        frequency: "MONTHLY",
-        methods: ["PIX"],
-        metadata: input.metadata,
-      }),
-    },
-  );
-  return res.data;
-}
+export class AbacatePayService {
+  private apiKey: string;
 
-export async function cancelSubscription(subscriptionId: string) {
-  return abacateFetch(`/billing/${subscriptionId}/cancel`, { method: "POST" });
-}
+  constructor(apiKey: string) {
+    if (!apiKey) throw new Error('ABACATEPAY_API_KEY is required');
+    this.apiKey = apiKey;
+  }
 
-export async function getSubscription(subscriptionId: string) {
-  return abacateFetch(`/billing/${subscriptionId}`);
-}
+  private async request(path: string, options: RequestInit = {}) {
+    const response = await fetch(`${ABACATEPAY_API_URL}${path}`, {
+      ...options,
+      headers: {
+        'Authorization': `Bearer ${this.apiKey}`,
+        'Content-Type': 'application/json',
+        ...options.headers,
+      },
+    });
 
-/** Verifica HMAC do webhook (timing-safe). */
-export function verifyWebhookSignature(
-  rawBody: string,
-  signature: string | null,
-): boolean {
-  const secret = process.env.ABACATEPAY_WEBHOOK_SECRET;
-  if (!secret || !signature) return false;
-  const expected = createHmac("sha256", secret).update(rawBody).digest("hex");
-  const sigBuf = Buffer.from(signature);
-  const expBuf = Buffer.from(expected);
-  if (sigBuf.length !== expBuf.length) return false;
-  try {
-    return timingSafeEqual(sigBuf, expBuf);
-  } catch {
-    return false;
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({ message: 'Unknown error' }));
+      throw new Error(`AbacatePay Error: ${error.message || response.statusText}`);
+    }
+
+    return response.json();
+  }
+
+  async createCustomer(data: { name: string; email: string; taxId: string; phone?: string }): Promise<AbacatePayCustomer> {
+    return this.request('/customers', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async createSubscription(data: { customerId: string; planId: string; frequency: 'monthly' | 'yearly'; returnUrl: string }): Promise<AbacatePaySubscription> {
+    return this.request('/subscriptions', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async cancelSubscription(subscriptionId: string): Promise<void> {
+    await this.request(`/subscriptions/${subscriptionId}/cancel`, {
+      method: 'POST',
+    });
+  }
+
+  async getSubscription(subscriptionId: string): Promise<AbacatePaySubscription> {
+    return this.request(`/subscriptions/${subscriptionId}`);
+  }
+
+  async verifyWebhookSignature(payload: string, signature: string, secret: string): Promise<boolean> {
+    const crypto = await import('node:crypto');
+    const hmac = crypto.createHmac('sha256', secret);
+    const digest = hmac.update(payload).digest('hex');
+    return digest === signature;
   }
 }
