@@ -30,6 +30,7 @@ import { Route as AppCentralIaRouteImport } from './routes/app/central-ia'
 import { Route as AppCampanhasRouteImport } from './routes/app/campanhas'
 import { Route as AppCaixaRouteImport } from './routes/app/caixa'
 import { Route as AppAtendimentosRouteImport } from './routes/app/atendimentos'
+import { Route as AppRhPontoRouteImport } from './routes/app/rh/ponto'
 import { Route as AppRhFuncionariosRouteImport } from './routes/app/rh/funcionarios'
 
 const OnboardingRoute = OnboardingRouteImport.update({
@@ -137,6 +138,11 @@ const AppAtendimentosRoute = AppAtendimentosRouteImport.update({
   path: '/atendimentos',
   getParentRoute: () => AppRoute,
 } as any)
+const AppRhPontoRoute = AppRhPontoRouteImport.update({
+  id: '/rh/ponto',
+  path: '/rh/ponto',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppRhFuncionariosRoute = AppRhFuncionariosRouteImport.update({
   id: '/rh/funcionarios',
   path: '/rh/funcionarios',
@@ -166,6 +172,7 @@ export interface FileRoutesByFullPath {
   '/app/produtos': typeof AppProdutosRoute
   '/app/': typeof AppIndexRoute
   '/app/rh/funcionarios': typeof AppRhFuncionariosRoute
+  '/app/rh/ponto': typeof AppRhPontoRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -189,6 +196,7 @@ export interface FileRoutesByTo {
   '/app/produtos': typeof AppProdutosRoute
   '/app': typeof AppIndexRoute
   '/app/rh/funcionarios': typeof AppRhFuncionariosRoute
+  '/app/rh/ponto': typeof AppRhPontoRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -214,6 +222,7 @@ export interface FileRoutesById {
   '/app/produtos': typeof AppProdutosRoute
   '/app/': typeof AppIndexRoute
   '/app/rh/funcionarios': typeof AppRhFuncionariosRoute
+  '/app/rh/ponto': typeof AppRhPontoRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -240,6 +249,7 @@ export interface FileRouteTypes {
     | '/app/produtos'
     | '/app/'
     | '/app/rh/funcionarios'
+    | '/app/rh/ponto'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -263,6 +273,7 @@ export interface FileRouteTypes {
     | '/app/produtos'
     | '/app'
     | '/app/rh/funcionarios'
+    | '/app/rh/ponto'
   id:
     | '__root__'
     | '/'
@@ -287,6 +298,7 @@ export interface FileRouteTypes {
     | '/app/produtos'
     | '/app/'
     | '/app/rh/funcionarios'
+    | '/app/rh/ponto'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -445,6 +457,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAtendimentosRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/rh/ponto': {
+      id: '/app/rh/ponto'
+      path: '/rh/ponto'
+      fullPath: '/app/rh/ponto'
+      preLoaderRoute: typeof AppRhPontoRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/rh/funcionarios': {
       id: '/app/rh/funcionarios'
       path: '/rh/funcionarios'
@@ -474,6 +493,7 @@ interface AppRouteChildren {
   AppProdutosRoute: typeof AppProdutosRoute
   AppIndexRoute: typeof AppIndexRoute
   AppRhFuncionariosRoute: typeof AppRhFuncionariosRoute
+  AppRhPontoRoute: typeof AppRhPontoRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
@@ -495,6 +515,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppProdutosRoute: AppProdutosRoute,
   AppIndexRoute: AppIndexRoute,
   AppRhFuncionariosRoute: AppRhFuncionariosRoute,
+  AppRhPontoRoute: AppRhPontoRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
