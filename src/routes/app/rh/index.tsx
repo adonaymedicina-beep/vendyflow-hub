@@ -19,6 +19,7 @@ import { Progress } from "@/components/ui/progress";
 import { useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/app/rh/")({
   component: RHDashboard,
