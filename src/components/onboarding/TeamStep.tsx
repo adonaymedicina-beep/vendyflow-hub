@@ -142,15 +142,15 @@ export function TeamStep({ tenantId, onComplete }: Props) {
                 <Users className="w-4 h-4" />
               </div>
               <div>
-                <div className="font-bold text-sm">{m.user_id.slice(0, 8)}</div>
+                <div className="font-bold text-sm">{m.nome || m.user_id.slice(0, 8)}</div>
                 <div className="text-xs text-slate-500">Comissão {m.comissao_percentual ?? 0}%</div>
               </div>
             </div>
             <div className="flex items-center gap-2">
-              <Badge className={m.role === "owner" ? "bg-amber-100 text-amber-800" : "bg-slate-100 text-slate-700"}>
-                {m.role === "owner" ? "Proprietário" : m.role}
+              <Badge className={m.role === "admin" ? "bg-amber-100 text-amber-800" : "bg-slate-100 text-slate-700"}>
+                {m.role === "admin" ? "Proprietário" : m.role}
               </Badge>
-              {m.role !== "owner" && (
+              {m.role !== "admin" && (
                 <Button size="sm" variant="ghost" onClick={() => handleRemove(m.id, m.role)}>
                   <Trash2 className="w-4 h-4 text-red-500" />
                 </Button>
