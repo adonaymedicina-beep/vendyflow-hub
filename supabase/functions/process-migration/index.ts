@@ -1,5 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.42.0";
-import * as XLSX from "https://deno.land/x/sheetjs@v0.18.5/xlsx.mjs";
+import * as XLSX from "https://esm.sh/xlsx@0.18.5";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -17,7 +17,8 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
     );
 
-    const { jobId, action } = await req.json();
+    const body = await req.json();
+    const { jobId, action } = body;
 
     if (!jobId) throw new Error("Job ID missing");
 
@@ -50,15 +51,21 @@ Deno.serve(async (req) => {
         status: "pending"
       }).eq("id", jobId);
 
-      return new Response(JSON.stringify({ previewRows, totalRows, columns: Object.keys(rows[0] || {}) }), {
+      return new Response(JSON.stringify({ 
+        previewRows, 
+        totalRows, 
+        columns: rows.length > 0 ? Object.keys(rows[0] as object) : [] 
+      }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
     if (action === "import") {
-      // Run as async if it's large, but for now we'll do it sequentially
-      // In a real app, this should probably be a background task or handled via queues
-      await supabase.from("migration_jobs").update({ status: "processing", importadas: 0, erros: 0 }).eq("id", jobId);
+      await supabase.from("migration_jobs").update({ 
+        status: "processing", 
+        importadas: 0, 
+        erros: 0 
+      }).eq("id", jobId);
 
       const mapping = job.mapeamento;
       let importadas = 0;
