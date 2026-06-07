@@ -45,6 +45,7 @@ const PERMS: { k: string; l: string }[] = [
 export function TeamStep({ tenantId, onComplete }: Props) {
   const qc = useQueryClient();
   const { data: limit } = useFeatureLimit("usuarios_limit");
+  const invite = useServerFn(inviteTeamMember);
   const [form, setForm] = useState({
     nome: "",
     email: "",
@@ -60,7 +61,7 @@ export function TeamStep({ tenantId, onComplete }: Props) {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("tenant_members")
-        .select("id, role, user_id, comissao_percentual")
+        .select("id, role, user_id, nome, comissao_percentual")
         .eq("tenant_id", tenantId);
       if (error) throw error;
       return data ?? [];
@@ -81,13 +82,15 @@ export function TeamStep({ tenantId, onComplete }: Props) {
     }
     setInviting(true);
     try {
-      const { error } = await supabase.auth.signInWithOtp({
-        email: form.email.trim(),
-        options: {
-          data: { nome: form.nome, tenant_id: tenantId, role: form.cargo },
+      await invite({
+        data: {
+          tenantId,
+          email: form.email.trim(),
+          nome: form.nome.trim(),
+          role: form.cargo,
+          comissao: Number(form.comissao) || 0,
         },
       });
-      if (error) throw error;
       toast.success("Convite enviado para " + form.email);
       setForm({ nome: "", email: "", cargo: "vendedor", comissao: "5", perms: PRESETS.vendedor });
       qc.invalidateQueries({ queryKey: ["onboarding-membros", tenantId] });
@@ -97,6 +100,7 @@ export function TeamStep({ tenantId, onComplete }: Props) {
       setInviting(false);
     }
   }
+
 
   async function handleRemove(id: string, role: string) {
     if (role === "owner") return;
