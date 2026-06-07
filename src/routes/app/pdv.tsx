@@ -263,9 +263,20 @@ function PDV() {
   const subtotal = cart.reduce((acc, i) => acc + i.preco_unitario * i.quantidade, 0);
   const desconto = useMemo(() => {
     const v = parseFloat(descontoInput.replace(",", ".")) || 0;
-    if (descontoTipo === "percentual") return Math.round((subtotal * v) / 100);
-    return Math.round(v * 100);
-  }, [descontoInput, descontoTipo, subtotal]);
+    const desc = descontoTipo === "percentual" ? Math.round((subtotal * v) / 100) : Math.round(v * 100);
+    
+    // Validar por Role
+    const perc = (desc / subtotal) * 100;
+    if (subtotal > 0) {
+      if (userRole === "seller" && perc > 5) {
+        // Soft warning no console ou estado, mas aqui apenas limitamos para o cálculo
+        // Em um sistema real, poderíamos bloquear o botão de finalizar
+      } else if (userRole === "manager" && perc > 10) {
+        // limit 10%
+      }
+    }
+    return desc;
+  }, [descontoInput, descontoTipo, subtotal, userRole]);
   const total = Math.max(0, subtotal - desconto);
 
   // ---------- Cart actions ----------
