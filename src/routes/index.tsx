@@ -36,7 +36,59 @@ const CSS = `
   --shadow-lg:0 12px 48px rgba(0,0,0,.12),0 4px 16px rgba(0,0,0,.06);
   --shadow-pink:0 8px 32px rgba(26,86,219,.25);
 }
+.pricing-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 40px;
+}
+.pricing-toggle span {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.pricing-toggle span.active {
+  color: var(--text);
+}
+.toggle-btn {
+  width: 50px;
+  height: 26px;
+  background: var(--border);
+  border-radius: 100px;
+  position: relative;
+  transition: all .2s;
+  cursor: pointer;
+}
+.toggle-btn::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  background: #fff;
+  border-radius: 50%;
+  transition: all .2s;
+  box-shadow: 0 1px 3px rgba(0,0,0,.1);
+}
+.toggle-btn.annual {
+  background: var(--pink);
+}
+.toggle-btn.annual::after {
+  left: calc(100% - 23px);
+}
+.discount-badge {
+  background: #DCFCE7;
+  color: #166534;
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 100px;
+  font-weight: 800;
+  margin-left: 4px;
+}
 .vendy-landing *{box-sizing:border-box}
+
 .vendy-landing{font-family:'Plus Jakarta Sans',sans-serif;color:var(--text);line-height:1.5;background:#fff;-webkit-font-smoothing:antialiased}
 .vendy-landing a{text-decoration:none;color:inherit}
 .vendy-landing button{font-family:inherit;cursor:pointer;border:none;background:none}
@@ -398,7 +450,9 @@ function Landing() {
   const [urgCd, setUrgCd] = useState({ h: "23", m: "59", s: "59" });
   const [roiPerda, setRoiPerda] = useState("R$ 0");
   const [roiMsg, setRoiMsg] = useState("Preencha os dados acima para ver seu potencial");
+  const [isAnnual, setIsAnnual] = useState(false);
   const navigate = useNavigate();
+
 
   // Countdown to midnight
   useEffect(() => {
@@ -753,13 +807,22 @@ function Landing() {
             <span className="s-tag">Planos</span>
             <h2 className="s-title">Escolha o plano ideal para <em>sua loja</em></h2>
           </div>
+          <div className="pricing-toggle reveal" onClick={() => setIsAnnual(!isAnnual)} style={{ cursor: 'pointer' }}>
+            <span className={!isAnnual ? "active" : ""}>Mensal</span>
+            <div className={`toggle-btn ${isAnnual ? "annual" : ""}`}></div>
+            <span className={isAnnual ? "active" : ""}>
+              Anual <span className="discount-badge">20% OFF</span>
+            </span>
+          </div>
+
+
           <div className="plans-grid">
             <div className="plan reveal">
               <div className="plan-icon">🏪</div>
               <h3>Starter</h3>
               <div className="plan-users">até 2 usuários</div>
-              <div className="plan-price">R$ 129,90<small>/mês</small></div>
-              <div className="plan-period">cobrança mensal · sem fidelidade</div>
+              <div className="plan-price">{isAnnual ? "R$ 103,90" : "R$ 129,90"}<small>/mês</small></div>
+              <div className="plan-period">{isAnnual ? "cobrança anual · economia de 20%" : "cobrança mensal · sem fidelidade"}</div>
               <ul className="plan-list">
                 <li>PDV completo</li><li>Estoque básico</li><li>Relatórios essenciais</li>
                 <li>Suporte por chat</li><li>1 loja</li><li>Até 500 produtos</li>
@@ -771,8 +834,8 @@ function Landing() {
               <div className="plan-icon">💼</div>
               <h3>Profissional</h3>
               <div className="plan-users">até 5 usuários</div>
-              <div className="plan-price">R$ 249,90<small>/mês</small></div>
-              <div className="plan-period">cobrança mensal · sem fidelidade</div>
+              <div className="plan-price">{isAnnual ? "R$ 199,90" : "R$ 249,90"}<small>/mês</small></div>
+              <div className="plan-period">{isAnnual ? "cobrança anual · economia de 20%" : "cobrança mensal · sem fidelidade"}</div>
               <ul className="plan-list">
                 <li>Tudo do Starter</li><li>CRM completo</li><li>WhatsApp integrado</li>
                 <li>Metas e comissões</li><li>Financeiro completo</li>
@@ -784,8 +847,8 @@ function Landing() {
               <div className="plan-icon">🏢</div>
               <h3>Empresarial</h3>
               <div className="plan-users">usuários ilimitados</div>
-              <div className="plan-price">R$ 399,90<small>/mês</small></div>
-              <div className="plan-period">cobrança mensal · sem fidelidade</div>
+              <div className="plan-price">{isAnnual ? "R$ 319,90" : "R$ 399,90"}<small>/mês</small></div>
+              <div className="plan-period">{isAnnual ? "cobrança anual · economia de 20%" : "cobrança mensal · sem fidelidade"}</div>
               <ul className="plan-list">
                 <li>Tudo do Profissional</li><li>Multi-loja</li><li>IA e insights</li>
                 <li>API e integrações</li><li>Gerente de conta</li>
@@ -794,6 +857,7 @@ function Landing() {
               <a href="#cta-final" className="btn-outline">Falar com consultor</a>
             </div>
           </div>
+
         </div>
       </section>
 
@@ -850,10 +914,11 @@ function Landing() {
               <div className="cd-box"><div className="cd-num">{urgCd.s}</div><div className="cd-lbl">Segundos</div></div>
             </div>
             <div className="urg-plans">
-              <div className="urg-pl"><h4>Starter</h4><div className="pr">R$ 129,90<small style={{fontSize:13,color:"#cfd4dc",fontWeight:600}}>/mês</small></div></div>
-              <div className="urg-pl feat"><h4>Profissional ⭐</h4><div className="pr">R$ 249,90<small style={{fontSize:13,color:"#cfd4dc",fontWeight:600}}>/mês</small></div></div>
-              <div className="urg-pl"><h4>Empresarial</h4><div className="pr">R$ 399,90<small style={{fontSize:13,color:"#cfd4dc",fontWeight:600}}>/mês</small></div></div>
+              <div className="urg-pl"><h4>Starter</h4><div className="pr">{isAnnual ? "R$ 103,90" : "R$ 129,90"}<small style={{fontSize:13,color:"#cfd4dc",fontWeight:600}}>/mês</small></div></div>
+              <div className="urg-pl feat"><h4>Profissional ⭐</h4><div className="pr">{isAnnual ? "R$ 199,90" : "R$ 249,90"}<small style={{fontSize:13,color:"#cfd4dc",fontWeight:600}}>/mês</small></div></div>
+              <div className="urg-pl"><h4>Empresarial</h4><div className="pr">{isAnnual ? "R$ 319,90" : "R$ 399,90"}<small style={{fontSize:13,color:"#cfd4dc",fontWeight:600}}>/mês</small></div></div>
             </div>
+
             <Link to="/cadastro" className="btn-hero">Aproveitar oferta agora →</Link>
           </div>
         </div>
