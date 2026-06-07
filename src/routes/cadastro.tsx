@@ -12,9 +12,9 @@ export const Route = createFileRoute("/cadastro")({
 
 const CSS = `
 .reg-page{
-  --pink:#FF2D8D;
-  --pink2:#FF5AA5;
-  --pink-bg:#FFF0F7;
+  --pink:#1A56DB;
+  --pink2:#0EA5E9;
+  --pink-bg:#EFF6FF;
   --navy:#0D1B3E;
   --text:#101828;
   --muted:#667085;
@@ -39,10 +39,10 @@ const CSS = `
   cursor:pointer;
   display:flex;align-items:center;justify-content:center;gap:8px;
   transition:all .2s;
-  box-shadow:0 4px 20px rgba(255,45,141,.3);
+  box-shadow:0 4px 20px rgba(26,86,219,.3);
   margin-top:8px;
 }
-.reg-page .btn-next:hover{background:#e0257b;transform:translateY(-1px);box-shadow:0 8px 28px rgba(255,45,141,.4)}
+.reg-page .btn-next:hover{background:#1e429f;transform:translateY(-1px);box-shadow:0 8px 28px rgba(26,86,219,.4)}
 .reg-page .seg-card{
   border:1.5px solid var(--border);
   border-radius:var(--r-md);
@@ -56,7 +56,7 @@ const CSS = `
 .reg-page .seg-card.selected{
   border-color:var(--pink);
   background:var(--pink-bg);
-  box-shadow:0 0 0 3px rgba(255,45,141,.12);
+  box-shadow:0 0 0 3px rgba(26,86,219,.12);
 }
 .reg-page .plan-opt{
   display:flex;align-items:center;gap:16px;
@@ -204,8 +204,8 @@ function Cadastro() {
       {/* LEFT PANEL */}
       <div className="hidden md:flex md:w-[45%] bg-gradient-to-br from-[#0D1B3E] via-[#1a2f5e] to-[#2a1040] p-12 flex-col relative overflow-hidden">
         <Link to="/" className="flex items-center gap-2 text-2xl font-black text-white mb-16 relative z-10">
-          <div className="w-10 h-10 bg-[#FF2D8D] rounded-lg flex items-center justify-center font-black">V</div>
-          Vendy<span className="text-[#FF2D8D]">360</span>
+          <div className="w-10 h-10 bg-[#1A56DB] rounded-lg flex items-center justify-center font-black">V</div>
+          Vendy<span className="text-[#1A56DB]">360</span>
         </Link>
         <div className="relative z-10">
           <h2 className="text-4xl font-black text-white leading-tight mb-5">Sua loja merece uma<br/><em className="text-[#FF2D8D] not-italic">gestão inteligente.</em></h2>
