@@ -50,7 +50,7 @@ export const PosWizard = () => {
       const { data: clis } = await supabase.from('clientes').select('*').limit(50);
       if (clis) setClientes(clis);
 
-      const { data: vends } = await (supabase.from('vendedores') as any).select('*').eq('ativo', true);
+      const { data: vends } = await (supabase as any).from('vendedores').select('*').eq('ativo', true);
       if (vends) setVendedores(vends);
       else {
         // Fallback mock
