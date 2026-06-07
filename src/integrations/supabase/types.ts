@@ -4291,7 +4291,9 @@ export type Database = {
           updated_at: string
           whatsapp_phone: string | null
           zapi_client_token_encrypted: string | null
+          zapi_connected_at: string | null
           zapi_instance_id: string | null
+          zapi_token: string | null
           zapi_token_encrypted: string | null
         }
         Insert: {
@@ -4320,7 +4322,9 @@ export type Database = {
           updated_at?: string
           whatsapp_phone?: string | null
           zapi_client_token_encrypted?: string | null
+          zapi_connected_at?: string | null
           zapi_instance_id?: string | null
+          zapi_token?: string | null
           zapi_token_encrypted?: string | null
         }
         Update: {
@@ -4349,7 +4353,9 @@ export type Database = {
           updated_at?: string
           whatsapp_phone?: string | null
           zapi_client_token_encrypted?: string | null
+          zapi_connected_at?: string | null
           zapi_instance_id?: string | null
+          zapi_token?: string | null
           zapi_token_encrypted?: string | null
         }
         Relationships: []
