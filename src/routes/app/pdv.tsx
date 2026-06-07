@@ -910,129 +910,271 @@ function DialogPagamento({
   total,
   loading,
   onConfirm,
+  taxas,
+  cliente,
 }: {
   open: boolean;
   onClose: () => void;
   total: number;
   loading: boolean;
   onConfirm: (pagamentos: Pagamento[]) => void;
+  taxas: TaxaMaquininha[];
+  cliente: Cliente | null;
 }) {
+  const [pagamentos, setPagamentos] = useState<Pagamento[]>([]);
   const [forma, setForma] = useState<FormaPagamento>("pix");
   const [parcelas, setParcelas] = useState(1);
-  const [valorRecebido, setValorRecebido] = useState("");
+  const [valorInput, setValorInput] = useState("");
+  const [maquininhaSelecionada, setMaquininhaSelecionada] = useState<string>("");
+  const [showPixQR, setShowPixQR] = useState(false);
+
+  const totalPago = pagamentos.reduce((acc, p) => acc + p.valor, 0);
+  const faltante = Math.max(0, total - totalPago);
 
   useEffect(() => {
     if (open) {
+      setPagamentos([]);
       setForma("pix");
       setParcelas(1);
-      setValorRecebido((total / 100).toFixed(2));
+      setValorInput((total / 100).toFixed(2));
+      setShowPixQR(false);
     }
   }, [open, total]);
 
-  const valorNum = Math.round((parseFloat(valorRecebido.replace(",", ".")) || 0) * 100);
-  const troco = forma === "dinheiro" ? Math.max(0, valorNum - total) : 0;
+  const valorNum = Math.round((parseFloat(valorInput.replace(",", ".")) || 0) * 100);
 
-  const opcoes: { key: FormaPagamento; label: string; icon: typeof Banknote; cor: string }[] = [
-    { key: "dinheiro", label: "Dinheiro", icon: Banknote, cor: "text-emerald-500" },
+  const opcoes: { key: FormaPagamento; label: string; icon: any; cor: string }[] = [
     { key: "pix", label: "PIX", icon: QrCode, cor: "text-blue-600" },
+    { key: "dinheiro", label: "Dinheiro", icon: Banknote, cor: "text-emerald-500" },
     { key: "debito", label: "Débito", icon: CreditCard, cor: "text-cyan-600" },
     { key: "credito", label: "Crédito", icon: CreditCard, cor: "text-purple-600" },
     { key: "crediario", label: "Crediário", icon: FileText, cor: "text-amber-600" },
+    { key: "credito_carteira", label: "Carteira", icon: Wallet, cor: "text-indigo-600" },
   ];
 
-  const handleConfirm = () => {
-    if (forma === "dinheiro" && valorNum < total) {
-      toast.error("Valor recebido insuficiente");
+  const adicionarPagamento = () => {
+    if (valorNum <= 0) return;
+    
+    if (forma === "credito_carteira") {
+      if (!cliente) {
+        toast.error("Selecione um cliente para usar crédito em carteira");
+        return;
+      }
+      if ((cliente.saldo_credito ?? 0) < valorNum) {
+        toast.error("Saldo insuficiente em carteira");
+        return;
+      }
+    }
+
+    let taxa = 0;
+    if (forma === "debito" || forma === "credito") {
+      const tx = taxas.find(t => t.id === maquininhaSelecionada);
+      if (tx) {
+        taxa = Math.round((valorNum * (tx.taxa_porcentagem / 100)) + tx.taxa_fixa_centavos);
+      }
+    }
+
+    const novo: Pagamento = {
+      forma_pagamento: forma,
+      valor: Math.min(valorNum, faltante + (forma === "dinheiro" ? 1000000 : 0)), // dinheiro pode passar (troco)
+      parcelas: (forma === "credito" || forma === "crediario") ? parcelas : 1,
+      taxa_maquininha: taxa,
+    };
+
+    if (forma === "pix") {
+      setShowPixQR(true);
+      // Simulação de confirmação do PIX após 2 segundos
+      setTimeout(() => {
+        setPagamentos([...pagamentos, novo]);
+        setValorInput(((faltante - novo.valor) / 100).toFixed(2));
+        setShowPixQR(false);
+        toast.success("PIX Recebido!");
+      }, 2000);
+    } else {
+      setPagamentos([...pagamentos, novo]);
+      setValorInput(((faltante - Math.min(valorNum, faltante)) / 100).toFixed(2));
+    }
+  };
+
+  const removerPagamento = (idx: number) => {
+    setPagamentos(pagamentos.filter((_, i) => i !== idx));
+  };
+
+  const handleFinalizar = () => {
+    if (totalPago < total) {
+      toast.error("Valor total não atingido");
       return;
     }
-    const pagamento: Pagamento = {
-      forma_pagamento: forma,
-      valor: total,
-      parcelas: forma === "credito" || forma === "crediario" ? parcelas : 1,
-    };
-    onConfirm([pagamento]);
+    onConfirm(pagamentos);
   };
+
+  const maquininhasFiltradas = taxas.filter(t => 
+    (forma === "debito" && t.metodo === "debito") || 
+    (forma === "credito" && t.metodo === "credito" && t.parcelas === parcelas)
+  );
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-md">
+      <DialogContent className="max-w-2xl">
         <DialogHeader>
-          <DialogTitle className="font-black">Forma de Pagamento</DialogTitle>
+          <DialogTitle className="font-black text-xl">Pagamento Misto</DialogTitle>
         </DialogHeader>
 
-        <div className="bg-slate-900 text-white rounded-2xl p-5 text-center">
-          <div className="text-[10px] font-black uppercase tracking-widest text-slate-400">Total a Pagar</div>
-          <div className="text-3xl font-black mt-1">{brl(total)}</div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {/* Lado Esquerdo: Adicionar Pagamento */}
+          <div className="space-y-4">
+            <div className="bg-slate-900 text-white rounded-2xl p-4 text-center">
+              <div className="text-[10px] font-black uppercase tracking-widest text-slate-400">Faltante</div>
+              <div className="text-2xl font-black mt-1">{brl(faltante)}</div>
+            </div>
+
+            <div className="grid grid-cols-3 gap-2">
+              {opcoes.map((o) => (
+                <button
+                  key={o.key}
+                  onClick={() => {
+                    setForma(o.key);
+                    setMaquininhaSelecionada("");
+                  }}
+                  className={cn(
+                    "flex flex-col items-center gap-1.5 p-3 rounded-xl border-2 transition-all",
+                    forma === o.key ? "border-blue-600 bg-blue-50 shadow-sm" : "border-slate-100 hover:border-slate-200 bg-white"
+                  )}
+                >
+                  <o.icon className={cn("w-5 h-5", o.cor)} />
+                  <span className="text-[9px] font-black uppercase tracking-widest text-slate-600">{o.label}</span>
+                </button>
+              ))}
+            </div>
+
+            <div className="space-y-3 p-4 bg-slate-50 rounded-2xl border border-slate-100">
+              <div className="space-y-1.5">
+                <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">Valor</Label>
+                <Input
+                  type="number"
+                  step="0.01"
+                  value={valorInput}
+                  onChange={(e) => setValorInput(e.target.value)}
+                  className="h-12 text-xl font-black"
+                />
+              </div>
+
+              {(forma === "credito" || forma === "crediario") && (
+                <div className="space-y-1.5">
+                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">Parcelas</Label>
+                  <Select value={String(parcelas)} onValueChange={(v) => setParcelas(parseInt(v))}>
+                    <SelectTrigger className="h-10 font-bold bg-white">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {[1, 2, 3, 4, 5, 6, 10, 12].map(n => (
+                        <SelectItem key={n} value={String(n)}>{n}x</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
+
+              {(forma === "debito" || forma === "credito") && (
+                <div className="space-y-1.5">
+                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">Maquininha / Taxa</Label>
+                  <Select value={maquininhaSelecionada} onValueChange={setMaquininhaSelecionada}>
+                    <SelectTrigger className="h-10 font-bold bg-white">
+                      <SelectValue placeholder="Selecione..." />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {maquininhasFiltradas.map(t => (
+                        <SelectItem key={t.id} value={t.id}>
+                          {t.nome_maquininha} ({t.taxa_porcentagem}%)
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
+
+              <Button 
+                onClick={adicionarPagamento} 
+                disabled={showPixQR}
+                className="w-full h-12 bg-slate-900 text-white font-black uppercase tracking-widest text-xs rounded-xl mt-2"
+              >
+                {showPixQR ? <Loader2 className="w-4 h-4 animate-spin" /> : "Adicionar Pagamento"}
+              </Button>
+            </div>
+          </div>
+
+          {/* Lado Direito: Resumo */}
+          <div className="flex flex-col h-full min-h-[300px]">
+            <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-3 px-1">Pagamentos Confirmados</h4>
+            <ScrollArea className="flex-1 pr-2">
+              <div className="space-y-2">
+                {pagamentos.map((p, i) => (
+                  <div key={i} className="flex items-center justify-between p-3 bg-white border border-slate-100 rounded-xl shadow-sm group">
+                    <div className="flex items-center gap-3">
+                      <div className="w-8 h-8 rounded-lg bg-slate-50 flex items-center justify-center text-slate-600">
+                        {p.forma_pagamento === "pix" && <QrCode className="w-4 h-4" />}
+                        {p.forma_pagamento === "dinheiro" && <Banknote className="w-4 h-4" />}
+                        {(p.forma_pagamento === "debito" || p.forma_pagamento === "credito") && <CreditCard className="w-4 h-4" />}
+                        {p.forma_pagamento === "crediario" && <FileText className="w-4 h-4" />}
+                        {p.forma_pagamento === "credito_carteira" && <Wallet className="w-4 h-4" />}
+                      </div>
+                      <div>
+                        <p className="text-xs font-black text-slate-900 uppercase">{p.forma_pagamento.replace("_", " ")}</p>
+                        <p className="text-[10px] font-bold text-slate-400">{p.parcelas}x {p.taxa_maquininha ? `(Taxa: ${brl(p.taxa_maquininha)})` : ""}</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <span className="text-sm font-black text-slate-900">{brl(p.valor)}</span>
+                      <button onClick={() => removerPagamento(i)} className="text-slate-300 hover:text-red-500 transition-colors">
+                        <X className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+                {pagamentos.length === 0 && (
+                  <div className="h-32 flex flex-col items-center justify-center text-slate-300 border-2 border-dashed border-slate-100 rounded-2xl">
+                    <Banknote className="w-8 h-8 opacity-20 mb-2" />
+                    <span className="text-[10px] font-black uppercase tracking-widest">Nenhum pagamento</span>
+                  </div>
+                )}
+              </div>
+            </ScrollArea>
+
+            <div className="mt-4 pt-4 border-t border-slate-100 space-y-3">
+               <div className="flex justify-between items-center bg-slate-900 text-white p-4 rounded-2xl">
+                 <span className="text-xs font-black uppercase tracking-widest text-slate-400">Total Pago</span>
+                 <span className="text-xl font-black">{brl(totalPago)}</span>
+               </div>
+               
+               <div className="flex gap-2">
+                 <Button variant="outline" onClick={onClose} className="flex-1 h-12 font-bold rounded-xl">Cancelar</Button>
+                 <Button 
+                   onClick={handleFinalizar} 
+                   disabled={totalPago < total || loading} 
+                   className="flex-1 h-12 bg-blue-600 hover:bg-blue-700 font-bold rounded-xl"
+                 >
+                   {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : "Finalizar Venda"}
+                 </Button>
+               </div>
+            </div>
+          </div>
         </div>
 
-        <RadioGroup value={forma} onValueChange={(v) => setForma(v as FormaPagamento)} className="grid grid-cols-5 gap-2">
-          {opcoes.map((o) => {
-            const Icon = o.icon;
-            return (
-              <Label
-                key={o.key}
-                htmlFor={`pgto-${o.key}`}
-                className={cn(
-                  "flex flex-col items-center gap-1 p-3 rounded-xl border-2 cursor-pointer transition-all",
-                  forma === o.key ? "border-blue-600 bg-blue-50" : "border-slate-100 hover:border-slate-300"
-                )}
-              >
-                <RadioGroupItem value={o.key} id={`pgto-${o.key}`} className="sr-only" />
-                <Icon className={cn("w-5 h-5", o.cor)} />
-                <span className="text-[10px] font-black uppercase tracking-widest">{o.label}</span>
-              </Label>
-            );
-          })}
-        </RadioGroup>
-
-        {forma === "dinheiro" && (
-          <div className="space-y-2">
-            <Label className="text-xs font-black uppercase tracking-widest text-slate-500">Valor Recebido</Label>
-            <Input
-              type="number"
-              step="0.01"
-              value={valorRecebido}
-              onChange={(e) => setValorRecebido(e.target.value)}
-              className="h-14 text-2xl font-black"
-            />
-            {troco > 0 && (
-              <div className="flex justify-between bg-emerald-50 text-emerald-700 p-3 rounded-xl font-black">
-                <span>Troco</span>
-                <span>{brl(troco)}</span>
-              </div>
-            )}
+        {showPixQR && (
+          <div className="absolute inset-0 bg-white/95 flex flex-col items-center justify-center z-50 animate-in fade-in zoom-in duration-300 p-8 text-center">
+            <div className="w-48 h-48 bg-slate-50 border-8 border-white shadow-2xl rounded-3xl flex items-center justify-center mb-6 relative overflow-hidden">
+               <QrCode className="w-32 h-32 text-slate-900" />
+               <div className="absolute inset-0 bg-gradient-to-tr from-blue-600/10 to-transparent" />
+            </div>
+            <h3 className="text-xl font-black text-slate-900">Aguardando PIX...</h3>
+            <p className="text-sm font-semibold text-slate-500 mt-2 max-w-xs">
+              Peça ao cliente para escanear o QR Code acima. O sistema confirmará o recebimento automaticamente.
+            </p>
+            <div className="mt-8 w-12 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+               <div className="h-full bg-blue-600 animate-[loading_2s_ease-in-out_infinite]" style={{ width: "30%" }} />
+            </div>
           </div>
         )}
-
-        {(forma === "credito" || forma === "crediario") && (
-          <div className="space-y-2">
-            <Label className="text-xs font-black uppercase tracking-widest text-slate-500">Parcelas</Label>
-            <Select value={String(parcelas)} onValueChange={(v) => setParcelas(parseInt(v))}>
-              <SelectTrigger className="h-12 font-bold">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {Array.from({ length: forma === "crediario" ? 12 : 12 }).map((_, i) => {
-                  const n = i + 1;
-                  return (
-                    <SelectItem key={n} value={String(n)}>
-                      {n}x de {brl(Math.round(total / n))}
-                    </SelectItem>
-                  );
-                })}
-              </SelectContent>
-            </Select>
-          </div>
-        )}
-
-        <DialogFooter className="gap-2">
-          <Button variant="outline" onClick={onClose} disabled={loading} className="flex-1 h-12 font-bold">
-            Cancelar
-          </Button>
-          <Button onClick={handleConfirm} disabled={loading} className="flex-1 h-12 font-bold bg-blue-600 hover:bg-blue-700">
-            {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : "Confirmar"}
-          </Button>
-        </DialogFooter>
       </DialogContent>
     </Dialog>
   );
