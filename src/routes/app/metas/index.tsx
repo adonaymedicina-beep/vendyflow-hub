@@ -70,13 +70,13 @@ function MetasView() {
                </div>
                <div className="space-y-1">
                   <div className="flex justify-between text-[10px] font-black uppercase text-slate-400">
-                    <span>Meta: R$ {(v.meta / 100).toLocaleString()}</span>
+                    <span>Meta: R$ {(v.meta / 100).toLocaleString('pt-BR')}</span>
                     <span>{v.progress}%</span>
                   </div>
                   <Progress value={v.progress} className="h-2" />
                </div>
                <div className="text-xl font-black text-slate-900">
-                  R$ {(v.realizado / 100).toLocaleString()}
+                  R$ {(v.realizado / 100).toLocaleString('pt-BR')}
                </div>
             </CardContent>
           </Card>
