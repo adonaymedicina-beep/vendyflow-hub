@@ -1,4 +1,4 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.43.2";
 
 const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
 const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -29,6 +29,8 @@ Deno.serve(async (req) => {
     const notifications = [];
 
     for (const v of vencimentos) {
+      if (!v.data_vencimento) continue;
+      
       const dueDate = new Date(v.data_vencimento);
       dueDate.setHours(0, 0, 0, 0);
       
@@ -38,7 +40,6 @@ Deno.serve(async (req) => {
       const alertDays = v.impostos_config?.alerta_dias || [7, 3];
 
       if (alertDays.includes(diffDays)) {
-        // Fetch members separately to avoid deep nesting issues if any
         const { data: members } = await supabase
           .from('tenant_members')
           .select('user_id, role, nome')
@@ -56,7 +57,7 @@ Deno.serve(async (req) => {
               dias_restantes: diffDays,
               user_id: recipient.user_id,
               role: recipient.role,
-              whatsapp_phone: v.tenants.whatsapp_phone
+              whatsapp_phone: v.tenants?.whatsapp_phone
             });
           }
         }
@@ -75,7 +76,7 @@ Deno.serve(async (req) => {
       await supabase.from("alertas_impostos_historico").insert(historyEntries);
     }
 
-    return new Response(JSON.stringify({ triggered: notifications.length, details: notifications }), {
+    return new Response(JSON.stringify({ triggered: notifications.length }), {
       headers: { "Content-Type": "application/json" },
     });
   } catch (error) {
