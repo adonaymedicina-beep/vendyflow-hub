@@ -20,6 +20,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/hooks/use-tenant";
 import { useMultiLojaStore } from "@/hooks/use-multi-loja";
 import { cn } from "@/lib/utils";
+import { Logo } from "@/components/Logo";
 
 export function LojaSelector() {
   const { tenantId, checkFeature } = useTenant();
@@ -47,11 +48,7 @@ export function LojaSelector() {
   if (!isMultiLoja) {
     return (
       <div className="p-6 flex items-center gap-3">
-        <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center text-white font-bold">V</div>
-        <div className="flex flex-col">
-          <span className="text-lg font-black tracking-tight dark:text-white">Vendy<span className="text-blue-600">360</span></span>
-          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Loja Principal</span>
-        </div>
+        <Logo height={32} />
       </div>
     );
   }

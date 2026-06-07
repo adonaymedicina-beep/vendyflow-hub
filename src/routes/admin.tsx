@@ -35,6 +35,7 @@ import { cn } from "@/lib/utils";
 import { callAdminApi } from "@/lib/admin-api";
 import { useAuth } from "@/contexts/AuthContext";
 import { DashboardView } from "@/components/admin/DashboardView";
+import { Logo } from "@/components/Logo";
 import { TenantsView } from "@/components/admin/TenantsView";
 import { SubscriptionsView } from "@/components/admin/SubscriptionsView";
 import { WaitlistView } from "@/components/admin/WaitlistView";
@@ -108,11 +109,8 @@ function AdminPlatform() {
       <aside className="w-full md:w-80 bg-white border-r border-slate-100 flex flex-col h-screen sticky top-0">
         <div className="p-8 border-b border-slate-50">
           <div className="flex items-center gap-4">
-            <div className="w-10 h-10 bg-slate-900 rounded-xl flex items-center justify-center text-white">
-              <ShieldCheck className="w-6 h-6" />
-            </div>
+            <Logo height={36} />
             <div>
-              <h2 className="font-black text-slate-900 leading-tight">Vendy360</h2>
               <p className="text-[10px] font-black text-blue-600 uppercase tracking-widest">Platform Admin</p>
             </div>
           </div>
