@@ -31,10 +31,15 @@ export const Route = createFileRoute("/portal-contador/$tenantSlug")({
 
     // Log access
     await supabase.from("portal_contador_acessos").insert({
-      tenant_id: (await supabase.from("tenants").select("id").eq("slug", params.tenantSlug).single()).data?.id,
-      user_id: session.user.id,
-      user_agent: navigator.userAgent
-    });
+    const { data: tenantData } = await supabase.from("tenants").select("id").eq("slug", params.tenantSlug).single();
+    
+    if (tenantData) {
+      await supabase.from("portal_contador_acessos").insert({
+        tenant_id: tenantData.id,
+        user_id: session.user.id,
+        user_agent: navigator.userAgent
+      });
+    }
   },
   component: ContadorLayout,
 });

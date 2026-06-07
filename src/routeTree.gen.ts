@@ -15,6 +15,7 @@ import { Route as AppRouteImport } from './routes/app'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppIndexRouteImport } from './routes/app/index'
+import { Route as PortalContadorTenantSlugRouteImport } from './routes/portal-contador/$tenantSlug'
 import { Route as AppProdutosRouteImport } from './routes/app/produtos'
 import { Route as AppPortalContadorRouteImport } from './routes/app/portal-contador'
 import { Route as AppPdvRouteImport } from './routes/app/pdv'
@@ -79,6 +80,12 @@ const AppIndexRoute = AppIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AppRoute,
 } as any)
+const PortalContadorTenantSlugRoute =
+  PortalContadorTenantSlugRouteImport.update({
+    id: '/portal-contador/$tenantSlug',
+    path: '/portal-contador/$tenantSlug',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const AppProdutosRoute = AppProdutosRouteImport.update({
   id: '/produtos',
   path: '/produtos',
@@ -272,6 +279,7 @@ export interface FileRoutesByFullPath {
   '/app/pdv': typeof AppPdvRoute
   '/app/portal-contador': typeof AppPortalContadorRoute
   '/app/produtos': typeof AppProdutosRoute
+  '/portal-contador/$tenantSlug': typeof PortalContadorTenantSlugRoute
   '/app/': typeof AppIndexRoute
   '/app/financeiro/comissoes': typeof AppFinanceiroComissoesRoute
   '/app/financeiro/contas-receber': typeof AppFinanceiroContasReceberRoute
@@ -311,6 +319,7 @@ export interface FileRoutesByTo {
   '/app/pdv': typeof AppPdvRoute
   '/app/portal-contador': typeof AppPortalContadorRoute
   '/app/produtos': typeof AppProdutosRoute
+  '/portal-contador/$tenantSlug': typeof PortalContadorTenantSlugRoute
   '/app': typeof AppIndexRoute
   '/app/financeiro/comissoes': typeof AppFinanceiroComissoesRoute
   '/app/financeiro/contas-receber': typeof AppFinanceiroContasReceberRoute
@@ -353,6 +362,7 @@ export interface FileRoutesById {
   '/app/pdv': typeof AppPdvRoute
   '/app/portal-contador': typeof AppPortalContadorRoute
   '/app/produtos': typeof AppProdutosRoute
+  '/portal-contador/$tenantSlug': typeof PortalContadorTenantSlugRoute
   '/app/': typeof AppIndexRoute
   '/app/financeiro/comissoes': typeof AppFinanceiroComissoesRoute
   '/app/financeiro/contas-receber': typeof AppFinanceiroContasReceberRoute
@@ -396,6 +406,7 @@ export interface FileRouteTypes {
     | '/app/pdv'
     | '/app/portal-contador'
     | '/app/produtos'
+    | '/portal-contador/$tenantSlug'
     | '/app/'
     | '/app/financeiro/comissoes'
     | '/app/financeiro/contas-receber'
@@ -435,6 +446,7 @@ export interface FileRouteTypes {
     | '/app/pdv'
     | '/app/portal-contador'
     | '/app/produtos'
+    | '/portal-contador/$tenantSlug'
     | '/app'
     | '/app/financeiro/comissoes'
     | '/app/financeiro/contas-receber'
@@ -476,6 +488,7 @@ export interface FileRouteTypes {
     | '/app/pdv'
     | '/app/portal-contador'
     | '/app/produtos'
+    | '/portal-contador/$tenantSlug'
     | '/app/'
     | '/app/financeiro/comissoes'
     | '/app/financeiro/contas-receber'
@@ -498,6 +511,7 @@ export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
   CadastroRoute: typeof CadastroRoute
   OnboardingRoute: typeof OnboardingRoute
+  PortalContadorTenantSlugRoute: typeof PortalContadorTenantSlugRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -543,6 +557,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/app/'
       preLoaderRoute: typeof AppIndexRouteImport
       parentRoute: typeof AppRoute
+    }
+    '/portal-contador/$tenantSlug': {
+      id: '/portal-contador/$tenantSlug'
+      path: '/portal-contador/$tenantSlug'
+      fullPath: '/portal-contador/$tenantSlug'
+      preLoaderRoute: typeof PortalContadorTenantSlugRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/app/produtos': {
       id: '/app/produtos'
@@ -870,6 +891,7 @@ const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
   CadastroRoute: CadastroRoute,
   OnboardingRoute: OnboardingRoute,
+  PortalContadorTenantSlugRoute: PortalContadorTenantSlugRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
