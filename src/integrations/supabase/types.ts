@@ -292,6 +292,39 @@ export type Database = {
           },
         ]
       }
+      automacoes_marketing: {
+        Row: {
+          config: Json | null
+          created_at: string | null
+          gatilho: string
+          id: string
+          is_active: boolean | null
+          mensagem_template: string
+          tenant_id: string
+          updated_at: string | null
+        }
+        Insert: {
+          config?: Json | null
+          created_at?: string | null
+          gatilho: string
+          id?: string
+          is_active?: boolean | null
+          mensagem_template: string
+          tenant_id: string
+          updated_at?: string | null
+        }
+        Update: {
+          config?: Json | null
+          created_at?: string | null
+          gatilho?: string
+          id?: string
+          is_active?: boolean | null
+          mensagem_template?: string
+          tenant_id?: string
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       backup_logs: {
         Row: {
           arquivo_url: string | null
@@ -548,6 +581,45 @@ export type Database = {
           },
         ]
       }
+      campanhas: {
+        Row: {
+          agendado_para: string | null
+          created_at: string | null
+          id: string
+          mensagem_base: string
+          nome: string
+          segmentacao: string
+          status: string | null
+          tenant_id: string
+          updated_at: string | null
+          usar_ia: boolean | null
+        }
+        Insert: {
+          agendado_para?: string | null
+          created_at?: string | null
+          id?: string
+          mensagem_base: string
+          nome: string
+          segmentacao: string
+          status?: string | null
+          tenant_id: string
+          updated_at?: string | null
+          usar_ia?: boolean | null
+        }
+        Update: {
+          agendado_para?: string | null
+          created_at?: string | null
+          id?: string
+          mensagem_base?: string
+          nome?: string
+          segmentacao?: string
+          status?: string | null
+          tenant_id?: string
+          updated_at?: string | null
+          usar_ia?: boolean | null
+        }
+        Relationships: []
+      }
       categorias: {
         Row: {
           ativa: boolean | null
@@ -788,6 +860,39 @@ export type Database = {
           id?: string
           mensagem_template?: string | null
           tenant_id?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      configuracoes_zapi: {
+        Row: {
+          client_token: string | null
+          created_at: string | null
+          id: string
+          instance_id: string
+          is_active: boolean | null
+          tenant_id: string
+          token: string
+          updated_at: string | null
+        }
+        Insert: {
+          client_token?: string | null
+          created_at?: string | null
+          id?: string
+          instance_id: string
+          is_active?: boolean | null
+          tenant_id: string
+          token: string
+          updated_at?: string | null
+        }
+        Update: {
+          client_token?: string | null
+          created_at?: string | null
+          id?: string
+          instance_id?: string
+          is_active?: boolean | null
+          tenant_id?: string
+          token?: string
           updated_at?: string | null
         }
         Relationships: []
@@ -2457,6 +2562,60 @@ export type Database = {
           user_agent?: string | null
         }
         Relationships: []
+      }
+      logs_marketing: {
+        Row: {
+          automacao_id: string | null
+          campanha_id: string | null
+          cliente_id: string | null
+          contato: string
+          created_at: string | null
+          enviado_em: string | null
+          erro_mensagem: string | null
+          id: string
+          status: string | null
+          tenant_id: string
+        }
+        Insert: {
+          automacao_id?: string | null
+          campanha_id?: string | null
+          cliente_id?: string | null
+          contato: string
+          created_at?: string | null
+          enviado_em?: string | null
+          erro_mensagem?: string | null
+          id?: string
+          status?: string | null
+          tenant_id: string
+        }
+        Update: {
+          automacao_id?: string | null
+          campanha_id?: string | null
+          cliente_id?: string | null
+          contato?: string
+          created_at?: string | null
+          enviado_em?: string | null
+          erro_mensagem?: string | null
+          id?: string
+          status?: string | null
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "logs_marketing_automacao_id_fkey"
+            columns: ["automacao_id"]
+            isOneToOne: false
+            referencedRelation: "automacoes_marketing"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "logs_marketing_campanha_id_fkey"
+            columns: ["campanha_id"]
+            isOneToOne: false
+            referencedRelation: "campanhas"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       lojas: {
         Row: {
