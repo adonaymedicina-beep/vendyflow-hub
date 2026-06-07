@@ -12,9 +12,9 @@ export const Route = createFileRoute("/cadastro")({
 
 const CSS = `
 .reg-page{
-  --pink:#FF2D8D;
-  --pink2:#FF5AA5;
-  --pink-bg:#FFF0F7;
+  --pink:#1A56DB;
+  --pink2:#0EA5E9;
+  --pink-bg:#EFF6FF;
   --navy:#0D1B3E;
   --text:#101828;
   --muted:#667085;
@@ -39,10 +39,10 @@ const CSS = `
   cursor:pointer;
   display:flex;align-items:center;justify-content:center;gap:8px;
   transition:all .2s;
-  box-shadow:0 4px 20px rgba(255,45,141,.3);
+  box-shadow:0 4px 20px rgba(26,86,219,.3);
   margin-top:8px;
 }
-.reg-page .btn-next:hover{background:#e0257b;transform:translateY(-1px);box-shadow:0 8px 28px rgba(255,45,141,.4)}
+.reg-page .btn-next:hover{background:#1e429f;transform:translateY(-1px);box-shadow:0 8px 28px rgba(26,86,219,.4)}
 .reg-page .seg-card{
   border:1.5px solid var(--border);
   border-radius:var(--r-md);
@@ -56,7 +56,7 @@ const CSS = `
 .reg-page .seg-card.selected{
   border-color:var(--pink);
   background:var(--pink-bg);
-  box-shadow:0 0 0 3px rgba(255,45,141,.12);
+  box-shadow:0 0 0 3px rgba(26,86,219,.12);
 }
 .reg-page .plan-opt{
   display:flex;align-items:center;gap:16px;
@@ -204,11 +204,11 @@ function Cadastro() {
       {/* LEFT PANEL */}
       <div className="hidden md:flex md:w-[45%] bg-gradient-to-br from-[#0D1B3E] via-[#1a2f5e] to-[#2a1040] p-12 flex-col relative overflow-hidden">
         <Link to="/" className="flex items-center gap-2 text-2xl font-black text-white mb-16 relative z-10">
-          <div className="w-10 h-10 bg-[#FF2D8D] rounded-lg flex items-center justify-center font-black">V</div>
-          Vendy<span className="text-[#FF2D8D]">360</span>
+          <div className="w-10 h-10 bg-[#1A56DB] rounded-lg flex items-center justify-center font-black">V</div>
+          Vendy<span className="text-[#1A56DB]">360</span>
         </Link>
         <div className="relative z-10">
-          <h2 className="text-4xl font-black text-white leading-tight mb-5">Sua loja merece uma<br/><em className="text-[#FF2D8D] not-italic">gestão inteligente.</em></h2>
+          <h2 className="text-4xl font-black text-white leading-tight mb-5">Sua loja merece uma<br/><em className="text-[#1A56DB] not-italic">gestão inteligente.</em></h2>
           <p className="text-white/65 text-lg mb-12">Cadastre-se agora e tenha acesso completo ao sistema por 7 dias, sem precisar de cartão de crédito.</p>
           <div className="space-y-4">
             {[
@@ -219,7 +219,7 @@ function Cadastro() {
               { icon: "💰", label: "Financeiro completo: caixa, DRE e fluxo" }
             ].map((b, i) => (
               <div key={i} className="flex items-center gap-4 text-white/85 font-medium">
-                <div className="w-9 h-9 bg-[#FF2D8D]/20 border border-[#FF2D8D]/35 rounded-lg flex items-center justify-center text-lg">{b.icon}</div>
+                <div className="w-9 h-9 bg-blue-600/20 border border-blue-600/35 rounded-lg flex items-center justify-center text-lg">{b.icon}</div>
                 {b.label}
               </div>
             ))}
@@ -235,7 +235,7 @@ function Cadastro() {
               <div className="flex items-center justify-between mb-10">
                 {[1, 2, 3].map(s => (
                   <div key={s} className="flex items-center flex-1 last:flex-none">
-                    <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm transition-all ${currentStep >= s ? "bg-[#FF2D8D] text-white" : "bg-white border-2 border-[#E4E7EC] text-[#667085]"}`}>
+                    <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm transition-all ${currentStep >= s ? "bg-blue-600 text-white" : "bg-white border-2 border-[#E4E7EC] text-[#667085]"}`}>
                       {currentStep > s ? "✓" : s}
                     </div>
                     {s < 3 && <div className={`flex-1 h-0.5 mx-2 ${currentStep > s ? "bg-green-500" : "bg-[#E4E7EC]"}`} />}
@@ -252,25 +252,25 @@ function Cadastro() {
           {currentStep === 1 && (
             <div className="animate-in fade-in slide-in-from-right-4 duration-300">
               <div className="mb-8">
-                <span className="inline-block bg-[#FFF0F7] border border-[#FF2D8D]/20 text-[#FF2D8D] text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full mb-3">Etapa 1 de 3</span>
+                <span className="inline-block bg-blue-50 border border-blue-600/20 text-blue-600 text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full mb-3">Etapa 1 de 3</span>
                 <h1 className="text-2xl font-black text-[#101828]">Dados da sua loja</h1>
                 <p className="text-[#667085] text-sm mt-1">Precisamos de algumas informações básicas.</p>
               </div>
 
               <div className="space-y-4">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-[#101828]">Nome da loja <span className="text-[#FF2D8D]">*</span></label>
-                  <input className="w-full p-3.5 border border-[#E4E7EC] rounded-lg text-sm focus:border-[#FF2D8D] outline-none" placeholder="Ex: Boutique Elegance" value={formData.nomeLoja} onChange={e => updateFormData("nomeLoja", e.target.value)} />
+                  <label className="text-xs font-bold text-[#101828]">Nome da loja <span className="text-blue-600">*</span></label>
+                  <input className="w-full p-3.5 border border-[#E4E7EC] rounded-lg text-sm focus:border-blue-600 outline-none" placeholder="Ex: Boutique Elegance" value={formData.nomeLoja} onChange={e => updateFormData("nomeLoja", e.target.value)} />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-[#101828]">CNPJ <span className="text-[#FF2D8D]">*</span></label>
-                  <input className="w-full p-3.5 border border-[#E4E7EC] rounded-lg text-sm focus:border-[#FF2D8D] outline-none" placeholder="00.000.000/0001-00" value={formData.cnpj} onChange={e => updateFormData("cnpj", e.target.value)} />
+                  <label className="text-xs font-bold text-[#101828]">CNPJ <span className="text-blue-600">*</span></label>
+                  <input className="w-full p-3.5 border border-[#E4E7EC] rounded-lg text-sm focus:border-blue-600 outline-none" placeholder="00.000.000/0001-00" value={formData.cnpj} onChange={e => updateFormData("cnpj", e.target.value)} />
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-[#101828]">Estado <span className="text-[#FF2D8D]">*</span></label>
+                    <label className="text-xs font-bold text-[#101828]">Estado <span className="text-blue-600">*</span></label>
                     <select 
-                      className="w-full p-3.5 border border-[#E4E7EC] rounded-lg text-sm focus:border-[#FF2D8D] outline-none bg-white" 
+                      className="w-full p-3.5 border border-[#E4E7EC] rounded-lg text-sm focus:border-blue-600 outline-none bg-white" 
                       value={formData.estado} 
                       onChange={e => {
                         updateFormData("estado", e.target.value);
@@ -284,9 +284,9 @@ function Cadastro() {
                     </select>
                   </div>
                   <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-[#101828]">Cidade <span className="text-[#FF2D8D]">*</span></label>
+                    <label className="text-xs font-bold text-[#101828]">Cidade <span className="text-blue-600">*</span></label>
                     <select 
-                      className="w-full p-3.5 border border-[#E4E7EC] rounded-lg text-sm focus:border-[#FF2D8D] outline-none bg-white disabled:bg-gray-50" 
+                      className="w-full p-3.5 border border-[#E4E7EC] rounded-lg text-sm focus:border-blue-600 outline-none bg-white disabled:bg-gray-50" 
                       value={formData.cidade} 
                       onChange={e => updateFormData("cidade", e.target.value)}
                       disabled={!formData.estado || loadingCities}
@@ -299,8 +299,8 @@ function Cadastro() {
                   </div>
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-[#101828]">E-mail da loja <span className="text-[#FF2D8D]">*</span></label>
-                  <input className="w-full p-3.5 border border-[#E4E7EC] rounded-lg text-sm focus:border-[#FF2D8D] outline-none" placeholder="contato@minhaloja.com.br" value={formData.email} onChange={e => updateFormData("email", e.target.value)} />
+                  <label className="text-xs font-bold text-[#101828]">E-mail da loja <span className="text-blue-600">*</span></label>
+                  <input className="w-full p-3.5 border border-[#E4E7EC] rounded-lg text-sm focus:border-blue-600 outline-none" placeholder="contato@minhaloja.com.br" value={formData.email} onChange={e => updateFormData("email", e.target.value)} />
                 </div>
                 <button className="btn-next" onClick={() => goStep(2)}>Continuar para Segmento →</button>
               </div>
@@ -310,7 +310,7 @@ function Cadastro() {
           {currentStep === 2 && (
             <div className="animate-in fade-in slide-in-from-right-4 duration-300">
               <div className="mb-8">
-                <span className="inline-block bg-[#FFF0F7] border border-[#FF2D8D]/20 text-[#FF2D8D] text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full mb-3">Etapa 2 de 3</span>
+                <span className="inline-block bg-blue-50 border border-blue-600/20 text-blue-600 text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full mb-3">Etapa 2 de 3</span>
                 <h1 className="text-2xl font-black text-[#101828]">Qual é o segmento?</h1>
                 <p className="text-[#667085] text-sm mt-1">Vamos personalizar o sistema para você.</p>
               </div>
@@ -326,14 +326,14 @@ function Cadastro() {
                 ].map(s => (
                   <div key={s.id} className={`seg-card ${selectedSegs.includes(s.id) ? "selected" : ""}`} onClick={() => toggleSeg(s.id)}>
                     <div className="text-2xl mb-1">{s.icon}</div>
-                    <div className={`text-[10px] font-bold ${selectedSegs.includes(s.id) ? "text-[#FF2D8D]" : "text-[#101828]"}`}>{s.label}</div>
+                    <div className={`text-[10px] font-bold ${selectedSegs.includes(s.id) ? "text-blue-600" : "text-[#101828]"}`}>{s.label}</div>
                   </div>
                 ))}
               </div>
 
               <div className="space-y-4">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-[#101828]">Faturamento mensal estimado <span className="text-[#FF2D8D]">*</span></label>
+                  <label className="text-xs font-bold text-[#101828]">Faturamento mensal estimado <span className="text-blue-600">*</span></label>
                   <select className="w-full p-3.5 border border-[#E4E7EC] rounded-lg text-sm bg-white" value={formData.faturamento} onChange={e => updateFormData("faturamento", e.target.value)}>
                     <option value="">Selecione</option>
                     <option>Até R$10.000</option>
@@ -350,7 +350,7 @@ function Cadastro() {
           {currentStep === 3 && (
             <div className="animate-in fade-in slide-in-from-right-4 duration-300">
               <div className="mb-8">
-                <span className="inline-block bg-[#FFF0F7] border border-[#FF2D8D]/20 text-[#FF2D8D] text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full mb-3">Etapa 3 de 3</span>
+                <span className="inline-block bg-blue-50 border border-blue-600/20 text-blue-600 text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full mb-3">Etapa 3 de 3</span>
                 <h1 className="text-2xl font-black text-[#101828]">Escolha seu plano</h1>
                 <p className="text-[#667085] text-sm mt-1">Todos incluem 7 dias grátis.</p>
               </div>
@@ -362,18 +362,18 @@ function Cadastro() {
                   { id: "empresarial", name: "Empresarial", desc: "Multi-loja · Ilimitado", price: "R$399,90" }
                 ].map(p => (
                   <div key={p.id} className={`plan-opt ${selectedPlan === p.id ? "selected" : ""}`} onClick={() => setSelectedPlan(p.id)}>
-                    <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${selectedPlan === p.id ? "border-[#FF2D8D] bg-[#FF2D8D]" : "border-[#E4E7EC]"}`}>
+                    <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${selectedPlan === p.id ? "border-blue-600 bg-blue-600" : "border-[#E4E7EC]"}`}>
                       {selectedPlan === p.id && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
                     </div>
                     <div className="flex-1">
                       <div className="flex items-center gap-2">
                         <span className="text-sm font-bold text-[#101828]">{p.name}</span>
-                        {p.feat && <span className="bg-[#FF2D8D] text-white text-[8px] font-black px-2 py-0.5 rounded-full uppercase">Mais popular</span>}
+                        {p.feat && <span className="bg-blue-600 text-white text-[8px] font-black px-2 py-0.5 rounded-full uppercase">Mais popular</span>}
                       </div>
                       <div className="text-xs text-[#667085]">{p.desc}</div>
                     </div>
                     <div className="text-right">
-                      <div className={`text-base font-black ${selectedPlan === p.id ? "text-[#FF2D8D]" : "text-[#101828]"}`}>{p.price}</div>
+                      <div className={`text-base font-black ${selectedPlan === p.id ? "text-blue-600" : "text-[#101828]"}`}>{p.price}</div>
                       <div className="text-[10px] text-[#667085]">/mês</div>
                     </div>
                   </div>

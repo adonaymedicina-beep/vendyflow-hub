@@ -60,14 +60,14 @@ function Onboarding() {
       {/* Topbar */}
       <header className="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-6">
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 bg-[#FF2D8D] rounded-lg" />
-          <span className="font-black text-xl text-slate-900">Vendy<span className="text-[#FF2D8D]">360</span></span>
+          <div className="w-8 h-8 bg-blue-600 rounded-lg" />
+          <span className="font-black text-xl text-slate-900">Vendy<span className="text-blue-600">360</span></span>
         </div>
         <div className="flex items-center gap-4">
           <Badge className="bg-amber-100 text-amber-800 font-bold px-3 py-1 rounded-full">
             ⏱️ {tenant ? Math.ceil((new Date(tenant.trial_ends_at).getTime() - Date.now()) / 86400000) : 7} dias restantes
           </Badge>
-          <Button className="bg-[#FF2D8D] text-white rounded-full px-6 font-bold">Assinar agora →</Button>
+          <Button className="bg-blue-600 text-white rounded-full px-6 font-bold">Assinar agora →</Button>
           <div className="w-8 h-8 rounded-full bg-slate-200 flex items-center justify-center font-bold">
             {tenant?.store_name?.charAt(0) || "L"}
           </div>
@@ -82,7 +82,7 @@ function Onboarding() {
               key={item} 
               className={cn(
                 "p-3 rounded-lg font-bold flex items-center gap-3",
-                i === 0 ? "bg-[#FFF0F7] text-[#FF2D8D]" : "text-slate-400 cursor-not-allowed"
+                i === 0 ? "bg-blue-50 text-blue-600" : "text-slate-400 cursor-not-allowed"
               )}
             >
               {i === 0 ? <LayoutDashboard className="w-5 h-5" /> : <div className="w-5 h-5 bg-slate-200 rounded" />}
@@ -99,7 +99,7 @@ function Onboarding() {
           <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm mb-8">
             <div className="flex justify-between items-center mb-4">
               <h3 className="font-black text-lg">🚀 Configure sua loja em poucos minutos</h3>
-              <span className="font-black text-2xl text-[#FF2D8D]">{progress}%</span>
+              <span className="font-black text-2xl text-blue-600">{progress}%</span>
             </div>
             <Progress value={progress} className="h-2 bg-slate-100" />
             <p className="text-slate-400 text-sm font-bold mt-2">{completedSteps.length} de 6 etapas concluídas</p>
@@ -123,15 +123,15 @@ function Onboarding() {
             </div>
             <h2 className="text-2xl font-black">Sua loja está quase pronta!</h2>
             <p className="text-slate-500 font-bold mt-2 mb-8">Complete as etapas do onboarding ao lado para liberar todas as funcionalidades.</p>
-            <Button className="bg-[#FF2D8D] text-white px-8 py-6 rounded-xl font-black">Ver próximo passo →</Button>
+            <Button className="bg-blue-600 text-white px-8 py-6 rounded-xl font-black">Ver próximo passo →</Button>
           </div>
         </main>
 
         {/* Steps Panel */}
         <aside className="w-[300px] bg-white border-l border-slate-200 p-6">
           <h2 className="font-black text-lg mb-1">🎯 Configuração inicial</h2>
-          <div className="text-[#FF2D8D] font-black text-sm mb-4">{completedSteps.length}/6</div>
-          <Progress value={progress} className="h-1 bg-pink-100 mb-8" />
+          <div className="text-blue-600 font-black text-sm mb-4">{completedSteps.length}/6</div>
+          <Progress value={progress} className="h-1 bg-blue-100 mb-8" />
 
           <div className="space-y-4">
             {STEPS.map((s) => {
@@ -143,12 +143,12 @@ function Onboarding() {
                   onClick={() => setActiveStep(s.id)}
                   className={cn(
                     "p-4 rounded-xl border-2 flex items-center gap-4 cursor-pointer transition-all",
-                    isDone ? "border-green-500 bg-green-50" : isActive ? "border-[#FF2D8D] bg-[#FFF0F7]" : "border-slate-200 hover:border-slate-300"
+                    isDone ? "border-green-500 bg-green-50" : isActive ? "border-blue-600 bg-blue-50" : "border-slate-200 hover:border-slate-300"
                   )}
                 >
                   <div className={cn(
                     "w-8 h-8 rounded-full flex items-center justify-center font-black",
-                    isDone ? "bg-green-500 text-white" : isActive ? "bg-[#FF2D8D] text-white" : "border-2 border-slate-300 text-slate-400"
+                    isDone ? "bg-green-500 text-white" : isActive ? "bg-blue-600 text-white" : "border-2 border-slate-300 text-slate-400"
                   )}>
                     {isDone ? <Check className="w-4 h-4" /> : s.id}
                   </div>
@@ -169,7 +169,7 @@ function Onboarding() {
           <DialogContent className="max-w-xl rounded-[28px] p-0 overflow-hidden">
             <div className="p-8">
               <div className="flex items-center gap-3 mb-6">
-                <Badge className="bg-[#FFF0F7] text-[#FF2D8D] font-black uppercase tracking-widest">{`PASSO ${step.id} DE 6`}</Badge>
+                <Badge className="bg-blue-50 text-blue-600 font-black uppercase tracking-widest">{`PASSO ${step.id} DE 6`}</Badge>
                 <h2 className="font-black text-xl">{step.title}</h2>
               </div>
               <p className="text-slate-500 font-bold mb-8">{step.desc}</p>
@@ -180,7 +180,7 @@ function Onboarding() {
             </div>
             <div className="p-6 border-t border-slate-100 flex justify-between">
               <Button variant="outline" onClick={() => setActiveStep(Math.max(1, step.id - 1))} disabled={step.id === 1}>← Anterior</Button>
-              <Button className="bg-[#FF2D8D]" onClick={() => {
+              <Button className="bg-blue-600" onClick={() => {
                 setCompletedSteps(prev => [...new Set([...prev, step.title])]);
                 setActiveStep(null);
                 toast.success("Passo concluído!");

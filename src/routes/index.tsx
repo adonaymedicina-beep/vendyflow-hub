@@ -26,13 +26,13 @@ export const Route = createFileRoute("/")({
 
 const CSS = `
 :root{
-  --pink:#FF2D8D;--pink2:#FF5AA5;--pink-bg:#FFF0F7;
+  --pink:#1A56DB;--pink2:#0EA5E9;--pink-bg:#EFF6FF;
   --navy:#0D1B3E;--text:#101828;--muted:#667085;--border:#F2F4F7;--white:#fff;
   --r-sm:8px;--r-md:14px;--r-lg:20px;--r-xl:28px;
   --shadow-sm:0 1px 4px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
   --shadow-md:0 4px 20px rgba(0,0,0,.08),0 2px 8px rgba(0,0,0,.04);
   --shadow-lg:0 12px 48px rgba(0,0,0,.12),0 4px 16px rgba(0,0,0,.06);
-  --shadow-pink:0 8px 32px rgba(255,45,141,.25);
+  --shadow-pink:0 8px 32px rgba(26,86,219,.25);
 }
 .vendy-landing *{box-sizing:border-box}
 .vendy-landing{font-family:'Plus Jakarta Sans',sans-serif;color:var(--text);line-height:1.5;background:#fff;-webkit-font-smoothing:antialiased}
@@ -66,15 +66,15 @@ const CSS = `
 .vendy-landing .s-head{text-align:center}
 
 .vendy-landing .btn-pink{background:var(--pink);color:#fff;padding:12px 22px;border-radius:var(--r-sm);font-weight:700;font-size:14px;box-shadow:0 4px 20px rgba(255,45,141,.35);transition:all .2s;display:inline-flex;align-items:center;gap:8px}
-.vendy-landing .btn-pink:hover{background:#e0257b;transform:translateY(-2px)}
+.vendy-landing .btn-pink:hover{background:#1e429f;transform:translateY(-2px)}
 .vendy-landing .btn-outline{border:1.5px solid var(--border);padding:11px 20px;border-radius:var(--r-sm);font-weight:700;font-size:14px;color:var(--text);transition:all .2s;display:inline-flex;align-items:center;gap:8px}
 .vendy-landing .btn-outline:hover{border-color:var(--pink);color:var(--pink)}
 .vendy-landing .btn-hero{background:var(--pink);color:#fff;padding:18px 30px;border-radius:var(--r-md);font-weight:800;font-size:16px;box-shadow:var(--shadow-pink);transition:all .2s;display:inline-flex;align-items:center;gap:8px}
-.vendy-landing .btn-hero:hover{background:#e0257b;transform:translateY(-2px)}
+.vendy-landing .btn-hero:hover{background:#1e429f;transform:translateY(-2px)}
 .vendy-landing .btn-hero-ghost{padding:18px 30px;border-radius:var(--r-md);font-weight:800;font-size:16px;color:var(--text);border:1.5px solid var(--border);display:inline-flex;align-items:center;gap:8px;transition:all .2s}
 .vendy-landing .btn-hero-ghost:hover{border-color:var(--text)}
 
-.vendy-landing .urgency-bar{background:linear-gradient(90deg,#FF2D8D,#FF6B35,#FF2D8D);background-size:200% 100%;animation:vgradientShift 4s ease infinite;color:#fff;padding:10px 24px;display:flex;justify-content:center;align-items:center;gap:16px;flex-wrap:wrap;font-size:14px;font-weight:700}
+.vendy-landing .urgency-bar{background:linear-gradient(90deg,#1A56DB,#0EA5E9,#1A56DB);background-size:200% 100%;animation:vgradientShift 4s ease infinite;color:#fff;padding:10px 24px;display:flex;justify-content:center;align-items:center;gap:16px;flex-wrap:wrap;font-size:14px;font-weight:700}
 .vendy-landing .urgency-tag{background:rgba(255,255,255,.25);padding:4px 10px;border-radius:6px;font-size:11px;letter-spacing:1px}
 .vendy-landing .cd{display:inline-flex;gap:6px;align-items:center}
 .vendy-landing .cd-unit{background:rgba(255,255,255,.2);border-radius:6px;padding:4px 10px;font-weight:800;min-width:42px;text-align:center;font-variant-numeric:tabular-nums}
@@ -82,7 +82,7 @@ const CSS = `
 .vendy-landing .nav{position:sticky;top:0;z-index:100;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);background:rgba(255,255,255,.95);border-bottom:1px solid var(--border);height:72px;display:flex;align-items:center}
 .vendy-landing .nav-inner{display:flex;justify-content:space-between;align-items:center;width:100%}
 .vendy-landing .logo{font-size:24px;font-weight:900;letter-spacing:-1px}
-.vendy-landing .logo span{color:var(--pink)}
+.vendy-landing .logo span{color:var(--pink);font-weight:900}
 .vendy-landing .nav-links{display:flex;gap:32px;font-size:14px;font-weight:600}
 .vendy-landing .nav-links a{color:var(--muted);transition:color .2s}
 .vendy-landing .nav-links a:hover{color:var(--text)}
@@ -93,12 +93,12 @@ const CSS = `
 .vendy-landing .mobile-menu.open{display:flex}
 .vendy-landing .mobile-menu a{font-size:16px;font-weight:700;color:var(--text)}
 
-.vendy-landing .hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#fff 0%,#FFF5FA 50%,#fff 100%);padding:80px 0 96px}
+.vendy-landing .hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#fff 0%,#EFF6FF 50%,#fff 100%);padding:80px 0 96px}
 .vendy-landing .hero::before,.vendy-landing .hero::after{content:"";position:absolute;border-radius:50%;filter:blur(80px);pointer-events:none}
-.vendy-landing .hero::before{width:500px;height:500px;background:radial-gradient(circle,rgba(255,45,141,.18),transparent 70%);top:-150px;right:-150px}
+.vendy-landing .hero::before{width:500px;height:500px;background:radial-gradient(circle,rgba(26,86,219,.18),transparent 70%);top:-150px;right:-150px}
 .vendy-landing .hero::after{width:400px;height:400px;background:radial-gradient(circle,rgba(255,107,53,.12),transparent 70%);bottom:-100px;left:-100px}
 .vendy-landing .hero-grid{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center;position:relative;z-index:1}
-.vendy-landing .hero-badge{display:inline-flex;align-items:center;gap:8px;background:var(--pink-bg);border:1px solid #FFB8D9;color:var(--pink);font-weight:700;font-size:13px;padding:6px 14px;border-radius:100px;margin-bottom:24px}
+.vendy-landing .hero-badge{display:inline-flex;align-items:center;gap:8px;background:var(--pink-bg);border:1px solid #BFDBFE;color:var(--pink);font-weight:700;font-size:13px;padding:6px 14px;border-radius:100px;margin-bottom:24px}
 .vendy-landing .hero-badge .dot{width:8px;height:8px;background:var(--pink);border-radius:50%;animation:vpulse 2s infinite}
 .vendy-landing .hero h1{font-size:52px;font-weight:900;letter-spacing:-2px;line-height:1.1;margin-bottom:20px}
 .vendy-landing .hero-sub{font-size:18px;color:var(--muted);margin-bottom:28px;line-height:1.6}
@@ -109,7 +109,7 @@ const CSS = `
 .vendy-landing .hero-trust{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:13px;flex-wrap:wrap}
 .vendy-landing .hero-trust .tdot{width:4px;height:4px;background:#cfd4dc;border-radius:50%}
 .vendy-landing .hero-visual{position:relative}
-.vendy-landing .hero-screen{background:linear-gradient(135deg,var(--pink-bg),#fff);border-radius:var(--r-xl);min-height:480px;display:flex;align-items:center;justify-content:center;font-size:15px;color:var(--muted);box-shadow:var(--shadow-lg);transform:perspective(1200px) rotateY(-6deg) rotateX(3deg);transition:transform .5s ease;font-weight:600}
+.vendy-landing .hero-screen{background:linear-gradient(135deg,var(--pink-bg),#fff);border-radius:var(--r-xl);min-height:480px;display:flex;align-items:center;justify-content:center;font-size:15px;color:var(--muted);box-shadow:var(--shadow-lg);transform:perspective(1200px) rotateY(-6deg) rotateX(3deg);transition:transform .5s ease;font-weight:600;border:1px solid #BFDBFE}
 .vendy-landing .hero-screen:hover{transform:perspective(1200px) rotateY(-2deg) rotateX(1deg)}
 .vendy-landing .float-badge{position:absolute;background:#fff;border-radius:var(--r-md);padding:14px 18px;box-shadow:var(--shadow-lg);display:flex;align-items:center;gap:12px;animation:vfloat 4s ease-in-out infinite}
 .vendy-landing .float-badge.bl{bottom:30px;left:-20px}
@@ -127,7 +127,7 @@ const CSS = `
 .vendy-landing .problems{background:#FAFAFA}
 .vendy-landing .problems-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:48px}
 .vendy-landing .prob-card{background:#fff;border:1px solid var(--border);border-radius:var(--r-lg);padding:24px;transition:all .25s}
-.vendy-landing .prob-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-md);border-color:#FFD5E5}
+.vendy-landing .prob-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-md);border-color:#BFDBFE}
 .vendy-landing .prob-icon{font-size:32px;margin-bottom:12px}
 .vendy-landing .prob-card h3{font-size:16px;font-weight:800;margin-bottom:8px}
 .vendy-landing .prob-card p{font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:14px}
@@ -196,7 +196,7 @@ const CSS = `
 .vendy-landing .stars{color:#F79009;font-size:16px;margin-bottom:12px;letter-spacing:2px}
 .vendy-landing .test-quote{font-style:italic;font-size:14px;color:var(--text);line-height:1.6;margin-bottom:20px}
 .vendy-landing .test-author{display:flex;align-items:center;gap:12px;margin-bottom:14px}
-.vendy-landing .avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--pink),var(--pink2));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px}
+.vendy-landing .avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--pink),#0EA5E9);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px}
 .vendy-landing .test-author .ti{font-size:14px;font-weight:800}
 .vendy-landing .test-author .tl{font-size:12px;color:var(--muted);font-weight:600}
 .vendy-landing .test-result{display:inline-block;background:#F0FFF4;color:#039855;font-size:12px;font-weight:800;padding:4px 10px;border-radius:6px}
@@ -259,11 +259,11 @@ const CSS = `
 .vendy-landing .urg-cd .cd-lbl{font-size:11px;color:#cfd4dc;text-transform:uppercase;letter-spacing:1px;margin-top:6px;font-weight:700}
 .vendy-landing .urg-plans{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:880px;margin:0 auto 32px}
 .vendy-landing .urg-pl{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:var(--r-md);padding:24px;text-align:left}
-.vendy-landing .urg-pl.feat{border-color:var(--pink);background:rgba(255,45,141,.1)}
+.vendy-landing .urg-pl.feat{border-color:var(--pink);background:rgba(26,86,219,.1)}
 .vendy-landing .urg-pl h4{font-size:16px;font-weight:800;margin-bottom:6px}
 .vendy-landing .urg-pl .pr{font-size:24px;font-weight:900;color:var(--pink)}
 
-.vendy-landing .cta-final{background:linear-gradient(135deg,#FF2D8D,#FF5AA5);color:#fff;text-align:center;padding:96px 0}
+.vendy-landing .cta-final{background:linear-gradient(135deg,#1A56DB,#0EA5E9);color:#fff;text-align:center;padding:96px 0}
 .vendy-landing .cta-final h2{font-size:48px;font-weight:900;letter-spacing:-2px;line-height:1.1;margin-bottom:14px}
 .vendy-landing .cta-final p{font-size:18px;margin-bottom:32px;opacity:.95}
 .vendy-landing .cta-form{display:flex;gap:10px;max-width:520px;margin:0 auto 16px;flex-wrap:wrap}
