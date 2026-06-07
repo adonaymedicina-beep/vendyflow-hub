@@ -319,7 +319,7 @@ function Caixa() {
                             <div className="flex items-center gap-2 mt-1">
                               <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.1em]">{new Date(move.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</p>
                               <span className="w-1 h-1 bg-slate-200 rounded-full"></span>
-                              <Badge variant="ghost" className="h-4 p-0 font-black text-[10px] uppercase tracking-widest text-slate-300">{move.tipo}</Badge>
+                              <Badge variant="outline" className="h-4 p-0 font-black text-[10px] uppercase tracking-widest text-slate-300 border-none">{move.tipo}</Badge>
                             </div>
                           </div>
                         </div>
