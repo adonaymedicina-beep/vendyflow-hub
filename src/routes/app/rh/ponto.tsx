@@ -180,6 +180,54 @@ function PontoRH() {
     }
   });
 
+  const { data: funcionariosAtivos } = useQuery({
+    queryKey: ['funcionarios-ativos', membership?.tenant_id],
+    queryFn: async () => {
+      if (!membership?.tenant_id) return [];
+      const { data } = await supabase
+        .from('funcionarios')
+        .select('id, nome')
+        .eq('tenant_id', membership.tenant_id)
+        .eq('status', 'ativo')
+        .order('nome');
+      return data || [];
+    },
+    enabled: !!membership?.tenant_id,
+  });
+
+  const registroManual = useMutation({
+    mutationFn: async () => {
+      if (!membership?.tenant_id) throw new Error("Tenant não identificado");
+      if (!manual.funcionario_id) throw new Error("Selecione um funcionário");
+      const { data: { user } } = await supabase.auth.getUser();
+      const total = computeTotalHoras(manual.entrada1, manual.saida1, manual.entrada2, manual.saida2);
+      const { error } = await supabase.from('registros_ponto').insert({
+        tenant_id: membership.tenant_id,
+        funcionario_id: manual.funcionario_id,
+        data: today,
+        entrada1: manual.entrada1 || null,
+        saida1: manual.saida1 || null,
+        entrada2: manual.entrada2 || null,
+        saida2: manual.saida2 || null,
+        total_horas: total,
+        tipo: 'normal',
+        ajustado_por: user?.id || null,
+        observacao: manual.justificativa || null,
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['registros-ponto'] });
+      toast.success("Registro salvo!");
+      setManualOpen(false);
+      setManual({ funcionario_id: "", entrada1: "", saida1: "", entrada2: "", saida2: "", justificativa: "" });
+    },
+    onError: (e: Error) => toast.error("Erro: " + e.message),
+  });
+
+  const totalManual = computeTotalHoras(manual.entrada1, manual.saida1, manual.entrada2, manual.saida2);
+
+
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
       {/* Header */}
