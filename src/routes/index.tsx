@@ -80,7 +80,7 @@ const CSS = `
 .vendy-landing .cd{display:inline-flex;gap:6px;align-items:center}
 .vendy-landing .cd-unit{background:rgba(255,255,255,.2);border-radius:6px;padding:4px 10px;font-weight:800;min-width:42px;text-align:center;font-variant-numeric:tabular-nums}
 
-.vendy-landing .nav{position:sticky;top:0;z-index:100;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);background:rgba(255,255,255,.95);border-bottom:1px solid var(--border);height:72px;display:flex;align-items:center}
+.vendy-landing .nav{position:sticky;top:0;z-index:100;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);background:rgba(255,255,255,.95);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:12px 0}
 .vendy-landing .nav-inner{display:flex;justify-content:space-between;align-items:center;width:100%}
 .vendy-landing .logo{font-size:24px;font-weight:900;letter-spacing:-1px}
 .vendy-landing .logo span{color:var(--pink);font-weight:900}
@@ -477,7 +477,7 @@ function Landing() {
       {/* Navbar */}
       <nav className="nav">
         <div className="container nav-inner">
-          <Logo height={36} className="logo-img" />
+          <Logo height={144} className="logo-img" />
           <div className="nav-links">
             <a href="#features">Funcionalidades</a>
             <a href="#how">Como funciona</a>
@@ -878,7 +878,7 @@ function Landing() {
         <div className="container">
           <div className="footer-grid">
             <div>
-              <Logo height={40} className="brightness-0 invert mb-3" />
+              <Logo height={160} className="brightness-0 invert mb-3" />
               <p className="f-desc">Sistema de gestão completo para lojas de moda, calçados e cosméticos. Tudo o que você precisa para vender mais, em um só lugar.</p>
               <p className="f-cnpj">CNPJ: 00.000.000/0001-00</p>
             </div>
