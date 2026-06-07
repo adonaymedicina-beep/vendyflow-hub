@@ -59,9 +59,9 @@ function Onboarding() {
   return (
     <div className="min-h-screen bg-[#F7F8FA] flex flex-col">
       {/* Topbar */}
-      <header className="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-6">
+      <header className="h-24 bg-white border-b border-slate-200 flex items-center justify-between px-6">
         <div className="flex items-center gap-2">
-          <Logo height={32} />
+          <Logo height={128} />
         </div>
         <div className="flex items-center gap-4">
           <Badge className="bg-amber-100 text-amber-800 font-bold px-3 py-1 rounded-full">
