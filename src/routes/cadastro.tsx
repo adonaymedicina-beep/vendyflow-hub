@@ -204,8 +204,8 @@ function Cadastro() {
       
       {/* LEFT PANEL */}
       <div className="hidden md:flex md:w-[45%] bg-gradient-to-br from-[#0D1B3E] via-[#1a2f5e] to-[#2a1040] p-12 flex-col relative overflow-hidden">
-        <Link to="/" className="flex items-center mb-16 relative z-10 bg-white/95 rounded-xl px-3 py-2 self-start">
-          <Logo height={32} />
+        <Link to="/" className="flex items-center mb-16 relative z-10 self-start">
+          <Logo height={108} variant="white" />
         </Link>
         <div className="relative z-10">
           <h2 className="text-4xl font-black text-white leading-tight mb-5">Sua loja merece uma<br/><em className="text-[#1A56DB] not-italic">gestão inteligente.</em></h2>
