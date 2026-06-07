@@ -234,7 +234,7 @@ function CrediarioPage() {
                                     <DropdownMenuItem className="gap-2" onClick={() => sendWhatsAppMutation.mutate(p.id)}>
                                       <Send className="w-4 h-4 text-amber-500" /> Reenviar WhatsApp
                                     </DropdownMenuItem>
-                                    <DropdownMenuItem className="gap-2" onClick={() => window.open(p.link_boleto, '_blank')}>
+                                    <DropdownMenuItem className="gap-2" onClick={() => p.link_boleto && window.open(p.link_boleto, '_blank')}>
                                       <ExternalLink className="w-4 h-4 text-blue-500" /> Gerar 2ª Via
                                     </DropdownMenuItem>
                                     <DropdownMenuItem className="gap-2 text-emerald-600" onClick={() => updateStatusMutation.mutate({ id: p.id, status: 'pago' })}>
