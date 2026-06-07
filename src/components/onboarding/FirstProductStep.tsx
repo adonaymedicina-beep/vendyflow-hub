@@ -151,7 +151,8 @@ export function FirstProductStep({ tenantId, onComplete }: Props) {
                 <div className="min-w-0">
                   <div className="font-bold text-sm truncate">{p.nome}</div>
                   <div className="text-xs text-slate-500">
-                    R$ {(Number(p.preco || 0) / 100).toFixed(2)} · Estoque: {p.estoque ?? 0}
+                    R$ {(Number(typeof p.preco === "number" ? p.preco : 0) / 100).toFixed(2)}
+                    {typeof p.estoque === "number" ? ` · Estoque: ${p.estoque}` : ""}
                   </div>
                 </div>
               </div>
