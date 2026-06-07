@@ -60,8 +60,7 @@ function Onboarding() {
       {/* Topbar */}
       <header className="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-6">
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 bg-blue-600 rounded-lg" />
-          <span className="font-black text-xl text-slate-900">Vendy<span className="text-blue-600">360</span></span>
+          <Logo height={32} />
         </div>
         <div className="flex items-center gap-4">
           <Badge className="bg-amber-100 text-amber-800 font-bold px-3 py-1 rounded-full">
