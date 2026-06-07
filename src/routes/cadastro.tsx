@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+// navigate is used after signup to send the user to /checkout
 import { useState, useEffect } from "react";
 import { ArrowRight, Check, Lock, Loader2 } from "lucide-react";
 import { toast } from "sonner";
