@@ -436,6 +436,41 @@ export type Database = {
           },
         ]
       }
+      contador_access_logs: {
+        Row: {
+          action: string
+          contador_email: string
+          created_at: string
+          id: string
+          ip: unknown
+          tenant_id: string
+        }
+        Insert: {
+          action: string
+          contador_email: string
+          created_at?: string
+          id?: string
+          ip?: unknown
+          tenant_id: string
+        }
+        Update: {
+          action?: string
+          contador_email?: string
+          created_at?: string
+          id?: string
+          ip?: unknown
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contador_access_logs_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       credito_cliente: {
         Row: {
           cliente_id: string
@@ -1675,6 +1710,36 @@ export type Database = {
         }
         Relationships: []
       }
+      platform_settings: {
+        Row: {
+          id: string
+          maintenance_mode: boolean | null
+          max_tenants: number | null
+          platform_fee_percent: number | null
+          signup_enabled: boolean | null
+          support_whatsapp: string | null
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          maintenance_mode?: boolean | null
+          max_tenants?: number | null
+          platform_fee_percent?: number | null
+          signup_enabled?: boolean | null
+          support_whatsapp?: string | null
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          maintenance_mode?: boolean | null
+          max_tenants?: number | null
+          platform_fee_percent?: number | null
+          signup_enabled?: boolean | null
+          support_whatsapp?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       produto_variantes: {
         Row: {
           cor: string | null
@@ -1905,6 +1970,30 @@ export type Database = {
           },
         ]
       }
+      security_rules: {
+        Row: {
+          created_at: string
+          id: string
+          reason: string | null
+          type: string
+          value: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          reason?: string | null
+          type: string
+          value: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          reason?: string | null
+          type?: string
+          value?: string
+        }
+        Relationships: []
+      }
       subscriptions: {
         Row: {
           abacatepay_charge_id: string | null
@@ -1978,6 +2067,33 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      system_health_logs: {
+        Row: {
+          created_at: string
+          details: Json | null
+          id: string
+          latency_ms: number | null
+          service: string
+          status: string
+        }
+        Insert: {
+          created_at?: string
+          details?: Json | null
+          id?: string
+          latency_ms?: number | null
+          service: string
+          status: string
+        }
+        Update: {
+          created_at?: string
+          details?: Json | null
+          id?: string
+          latency_ms?: number | null
+          service?: string
+          status?: string
+        }
+        Relationships: []
       }
       tenant_members: {
         Row: {
