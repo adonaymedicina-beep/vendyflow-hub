@@ -514,7 +514,7 @@ function Landing() {
                 <li><span className="check-circle">✓</span>Relatórios automáticos que mostram onde crescer</li>
               </ul>
               <div className="hero-cta">
-                <a href="#cta-final" className="btn-hero">Começar teste grátis de 7 dias →</a>
+                <a href="/cadastro" target="_blank" className="btn-hero">Começar teste grátis de 7 dias →</a>
                 <a href="#how" className="btn-hero-ghost">Ver demonstração ▶</a>
               </div>
               <div className="hero-trust">
