@@ -17,6 +17,7 @@ import { Route as AppIndexRouteImport } from './routes/app/index'
 import { Route as AppProdutosRouteImport } from './routes/app/produtos'
 import { Route as AppPdvRouteImport } from './routes/app/pdv'
 import { Route as AppMalinhasRouteImport } from './routes/app/malinhas'
+import { Route as AppFinanceiroRouteImport } from './routes/app/financeiro'
 import { Route as AppEtiquetasRouteImport } from './routes/app/etiquetas'
 import { Route as AppEstoqueInteligenteRouteImport } from './routes/app/estoque-inteligente'
 import { Route as AppCrmRouteImport } from './routes/app/crm'
@@ -64,6 +65,11 @@ const AppMalinhasRoute = AppMalinhasRouteImport.update({
   path: '/malinhas',
   getParentRoute: () => AppRoute,
 } as any)
+const AppFinanceiroRoute = AppFinanceiroRouteImport.update({
+  id: '/financeiro',
+  path: '/financeiro',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppEtiquetasRoute = AppEtiquetasRouteImport.update({
   id: '/etiquetas',
   path: '/etiquetas',
@@ -106,6 +112,7 @@ export interface FileRoutesByFullPath {
   '/app/crm': typeof AppCrmRoute
   '/app/estoque-inteligente': typeof AppEstoqueInteligenteRoute
   '/app/etiquetas': typeof AppEtiquetasRoute
+  '/app/financeiro': typeof AppFinanceiroRoute
   '/app/malinhas': typeof AppMalinhasRoute
   '/app/pdv': typeof AppPdvRoute
   '/app/produtos': typeof AppProdutosRoute
@@ -121,6 +128,7 @@ export interface FileRoutesByTo {
   '/app/crm': typeof AppCrmRoute
   '/app/estoque-inteligente': typeof AppEstoqueInteligenteRoute
   '/app/etiquetas': typeof AppEtiquetasRoute
+  '/app/financeiro': typeof AppFinanceiroRoute
   '/app/malinhas': typeof AppMalinhasRoute
   '/app/pdv': typeof AppPdvRoute
   '/app/produtos': typeof AppProdutosRoute
@@ -138,6 +146,7 @@ export interface FileRoutesById {
   '/app/crm': typeof AppCrmRoute
   '/app/estoque-inteligente': typeof AppEstoqueInteligenteRoute
   '/app/etiquetas': typeof AppEtiquetasRoute
+  '/app/financeiro': typeof AppFinanceiroRoute
   '/app/malinhas': typeof AppMalinhasRoute
   '/app/pdv': typeof AppPdvRoute
   '/app/produtos': typeof AppProdutosRoute
@@ -156,6 +165,7 @@ export interface FileRouteTypes {
     | '/app/crm'
     | '/app/estoque-inteligente'
     | '/app/etiquetas'
+    | '/app/financeiro'
     | '/app/malinhas'
     | '/app/pdv'
     | '/app/produtos'
@@ -171,6 +181,7 @@ export interface FileRouteTypes {
     | '/app/crm'
     | '/app/estoque-inteligente'
     | '/app/etiquetas'
+    | '/app/financeiro'
     | '/app/malinhas'
     | '/app/pdv'
     | '/app/produtos'
@@ -187,6 +198,7 @@ export interface FileRouteTypes {
     | '/app/crm'
     | '/app/estoque-inteligente'
     | '/app/etiquetas'
+    | '/app/financeiro'
     | '/app/malinhas'
     | '/app/pdv'
     | '/app/produtos'
@@ -258,6 +270,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMalinhasRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/financeiro': {
+      id: '/app/financeiro'
+      path: '/financeiro'
+      fullPath: '/app/financeiro'
+      preLoaderRoute: typeof AppFinanceiroRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/etiquetas': {
       id: '/app/etiquetas'
       path: '/etiquetas'
@@ -310,6 +329,7 @@ interface AppRouteChildren {
   AppCrmRoute: typeof AppCrmRoute
   AppEstoqueInteligenteRoute: typeof AppEstoqueInteligenteRoute
   AppEtiquetasRoute: typeof AppEtiquetasRoute
+  AppFinanceiroRoute: typeof AppFinanceiroRoute
   AppMalinhasRoute: typeof AppMalinhasRoute
   AppPdvRoute: typeof AppPdvRoute
   AppProdutosRoute: typeof AppProdutosRoute
@@ -323,6 +343,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppCrmRoute: AppCrmRoute,
   AppEstoqueInteligenteRoute: AppEstoqueInteligenteRoute,
   AppEtiquetasRoute: AppEtiquetasRoute,
+  AppFinanceiroRoute: AppFinanceiroRoute,
   AppMalinhasRoute: AppMalinhasRoute,
   AppPdvRoute: AppPdvRoute,
   AppProdutosRoute: AppProdutosRoute,
