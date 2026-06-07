@@ -17,6 +17,8 @@ import { Route as AppIndexRouteImport } from './routes/app/index'
 import { Route as AppProdutosRouteImport } from './routes/app/produtos'
 import { Route as AppPdvRouteImport } from './routes/app/pdv'
 import { Route as AppMalinhasRouteImport } from './routes/app/malinhas'
+import { Route as AppLubotRouteImport } from './routes/app/lubot'
+import { Route as AppIndicacoesRouteImport } from './routes/app/indicacoes'
 import { Route as AppFinanceiroRouteImport } from './routes/app/financeiro'
 import { Route as AppEtiquetasRouteImport } from './routes/app/etiquetas'
 import { Route as AppEstoqueInteligenteRouteImport } from './routes/app/estoque-inteligente'
@@ -24,6 +26,7 @@ import { Route as AppEquipeRouteImport } from './routes/app/equipe'
 import { Route as AppCrmRouteImport } from './routes/app/crm'
 import { Route as AppConfiguracoesRouteImport } from './routes/app/configuracoes'
 import { Route as AppConferenciaRouteImport } from './routes/app/conferencia'
+import { Route as AppCentralIaRouteImport } from './routes/app/central-ia'
 import { Route as AppCampanhasRouteImport } from './routes/app/campanhas'
 import { Route as AppCaixaRouteImport } from './routes/app/caixa'
 import { Route as AppAtendimentosRouteImport } from './routes/app/atendimentos'
@@ -68,6 +71,16 @@ const AppMalinhasRoute = AppMalinhasRouteImport.update({
   path: '/malinhas',
   getParentRoute: () => AppRoute,
 } as any)
+const AppLubotRoute = AppLubotRouteImport.update({
+  id: '/lubot',
+  path: '/lubot',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppIndicacoesRoute = AppIndicacoesRouteImport.update({
+  id: '/indicacoes',
+  path: '/indicacoes',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppFinanceiroRoute = AppFinanceiroRouteImport.update({
   id: '/financeiro',
   path: '/financeiro',
@@ -103,6 +116,11 @@ const AppConferenciaRoute = AppConferenciaRouteImport.update({
   path: '/conferencia',
   getParentRoute: () => AppRoute,
 } as any)
+const AppCentralIaRoute = AppCentralIaRouteImport.update({
+  id: '/central-ia',
+  path: '/central-ia',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppCampanhasRoute = AppCampanhasRouteImport.update({
   id: '/campanhas',
   path: '/campanhas',
@@ -127,6 +145,7 @@ export interface FileRoutesByFullPath {
   '/app/atendimentos': typeof AppAtendimentosRoute
   '/app/caixa': typeof AppCaixaRoute
   '/app/campanhas': typeof AppCampanhasRoute
+  '/app/central-ia': typeof AppCentralIaRoute
   '/app/conferencia': typeof AppConferenciaRoute
   '/app/configuracoes': typeof AppConfiguracoesRoute
   '/app/crm': typeof AppCrmRoute
@@ -134,6 +153,8 @@ export interface FileRoutesByFullPath {
   '/app/estoque-inteligente': typeof AppEstoqueInteligenteRoute
   '/app/etiquetas': typeof AppEtiquetasRoute
   '/app/financeiro': typeof AppFinanceiroRoute
+  '/app/indicacoes': typeof AppIndicacoesRoute
+  '/app/lubot': typeof AppLubotRoute
   '/app/malinhas': typeof AppMalinhasRoute
   '/app/pdv': typeof AppPdvRoute
   '/app/produtos': typeof AppProdutosRoute
@@ -146,6 +167,7 @@ export interface FileRoutesByTo {
   '/app/atendimentos': typeof AppAtendimentosRoute
   '/app/caixa': typeof AppCaixaRoute
   '/app/campanhas': typeof AppCampanhasRoute
+  '/app/central-ia': typeof AppCentralIaRoute
   '/app/conferencia': typeof AppConferenciaRoute
   '/app/configuracoes': typeof AppConfiguracoesRoute
   '/app/crm': typeof AppCrmRoute
@@ -153,6 +175,8 @@ export interface FileRoutesByTo {
   '/app/estoque-inteligente': typeof AppEstoqueInteligenteRoute
   '/app/etiquetas': typeof AppEtiquetasRoute
   '/app/financeiro': typeof AppFinanceiroRoute
+  '/app/indicacoes': typeof AppIndicacoesRoute
+  '/app/lubot': typeof AppLubotRoute
   '/app/malinhas': typeof AppMalinhasRoute
   '/app/pdv': typeof AppPdvRoute
   '/app/produtos': typeof AppProdutosRoute
@@ -167,6 +191,7 @@ export interface FileRoutesById {
   '/app/atendimentos': typeof AppAtendimentosRoute
   '/app/caixa': typeof AppCaixaRoute
   '/app/campanhas': typeof AppCampanhasRoute
+  '/app/central-ia': typeof AppCentralIaRoute
   '/app/conferencia': typeof AppConferenciaRoute
   '/app/configuracoes': typeof AppConfiguracoesRoute
   '/app/crm': typeof AppCrmRoute
@@ -174,6 +199,8 @@ export interface FileRoutesById {
   '/app/estoque-inteligente': typeof AppEstoqueInteligenteRoute
   '/app/etiquetas': typeof AppEtiquetasRoute
   '/app/financeiro': typeof AppFinanceiroRoute
+  '/app/indicacoes': typeof AppIndicacoesRoute
+  '/app/lubot': typeof AppLubotRoute
   '/app/malinhas': typeof AppMalinhasRoute
   '/app/pdv': typeof AppPdvRoute
   '/app/produtos': typeof AppProdutosRoute
@@ -189,6 +216,7 @@ export interface FileRouteTypes {
     | '/app/atendimentos'
     | '/app/caixa'
     | '/app/campanhas'
+    | '/app/central-ia'
     | '/app/conferencia'
     | '/app/configuracoes'
     | '/app/crm'
@@ -196,6 +224,8 @@ export interface FileRouteTypes {
     | '/app/estoque-inteligente'
     | '/app/etiquetas'
     | '/app/financeiro'
+    | '/app/indicacoes'
+    | '/app/lubot'
     | '/app/malinhas'
     | '/app/pdv'
     | '/app/produtos'
@@ -208,6 +238,7 @@ export interface FileRouteTypes {
     | '/app/atendimentos'
     | '/app/caixa'
     | '/app/campanhas'
+    | '/app/central-ia'
     | '/app/conferencia'
     | '/app/configuracoes'
     | '/app/crm'
@@ -215,6 +246,8 @@ export interface FileRouteTypes {
     | '/app/estoque-inteligente'
     | '/app/etiquetas'
     | '/app/financeiro'
+    | '/app/indicacoes'
+    | '/app/lubot'
     | '/app/malinhas'
     | '/app/pdv'
     | '/app/produtos'
@@ -228,6 +261,7 @@ export interface FileRouteTypes {
     | '/app/atendimentos'
     | '/app/caixa'
     | '/app/campanhas'
+    | '/app/central-ia'
     | '/app/conferencia'
     | '/app/configuracoes'
     | '/app/crm'
@@ -235,6 +269,8 @@ export interface FileRouteTypes {
     | '/app/estoque-inteligente'
     | '/app/etiquetas'
     | '/app/financeiro'
+    | '/app/indicacoes'
+    | '/app/lubot'
     | '/app/malinhas'
     | '/app/pdv'
     | '/app/produtos'
@@ -306,6 +342,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMalinhasRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/lubot': {
+      id: '/app/lubot'
+      path: '/lubot'
+      fullPath: '/app/lubot'
+      preLoaderRoute: typeof AppLubotRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/indicacoes': {
+      id: '/app/indicacoes'
+      path: '/indicacoes'
+      fullPath: '/app/indicacoes'
+      preLoaderRoute: typeof AppIndicacoesRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/financeiro': {
       id: '/app/financeiro'
       path: '/financeiro'
@@ -355,6 +405,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppConferenciaRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/central-ia': {
+      id: '/app/central-ia'
+      path: '/central-ia'
+      fullPath: '/app/central-ia'
+      preLoaderRoute: typeof AppCentralIaRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/campanhas': {
       id: '/app/campanhas'
       path: '/campanhas'
@@ -383,6 +440,7 @@ interface AppRouteChildren {
   AppAtendimentosRoute: typeof AppAtendimentosRoute
   AppCaixaRoute: typeof AppCaixaRoute
   AppCampanhasRoute: typeof AppCampanhasRoute
+  AppCentralIaRoute: typeof AppCentralIaRoute
   AppConferenciaRoute: typeof AppConferenciaRoute
   AppConfiguracoesRoute: typeof AppConfiguracoesRoute
   AppCrmRoute: typeof AppCrmRoute
@@ -390,6 +448,8 @@ interface AppRouteChildren {
   AppEstoqueInteligenteRoute: typeof AppEstoqueInteligenteRoute
   AppEtiquetasRoute: typeof AppEtiquetasRoute
   AppFinanceiroRoute: typeof AppFinanceiroRoute
+  AppIndicacoesRoute: typeof AppIndicacoesRoute
+  AppLubotRoute: typeof AppLubotRoute
   AppMalinhasRoute: typeof AppMalinhasRoute
   AppPdvRoute: typeof AppPdvRoute
   AppProdutosRoute: typeof AppProdutosRoute
@@ -400,6 +460,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppAtendimentosRoute: AppAtendimentosRoute,
   AppCaixaRoute: AppCaixaRoute,
   AppCampanhasRoute: AppCampanhasRoute,
+  AppCentralIaRoute: AppCentralIaRoute,
   AppConferenciaRoute: AppConferenciaRoute,
   AppConfiguracoesRoute: AppConfiguracoesRoute,
   AppCrmRoute: AppCrmRoute,
@@ -407,6 +468,8 @@ const AppRouteChildren: AppRouteChildren = {
   AppEstoqueInteligenteRoute: AppEstoqueInteligenteRoute,
   AppEtiquetasRoute: AppEtiquetasRoute,
   AppFinanceiroRoute: AppFinanceiroRoute,
+  AppIndicacoesRoute: AppIndicacoesRoute,
+  AppLubotRoute: AppLubotRoute,
   AppMalinhasRoute: AppMalinhasRoute,
   AppPdvRoute: AppPdvRoute,
   AppProdutosRoute: AppProdutosRoute,
