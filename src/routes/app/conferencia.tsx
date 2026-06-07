@@ -1,48 +1,140 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { 
-  Scan, 
-  Search, 
-  CheckCircle2, 
-  AlertCircle, 
-  History, 
-  Printer, 
-  ChevronRight,
-  Camera,
-  Layers,
-  Box,
-  AlertTriangle,
-  RotateCcw
-} from "lucide-react";
-import { useState } from "react";
+import { Scan, CheckCircle2, AlertTriangle, Camera, RotateCcw, X, Plus } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Progress } from "@/components/ui/progress";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { supabase } from "@/integrations/supabase/client";
+import { useTenant } from "@/hooks/use-tenant";
+import { BrowserMultiFormatReader } from "@zxing/browser";
 
 export const Route = createFileRoute("/app/conferencia")({
   component: Conferencia,
 });
 
-function Conferencia() {
-  const [isScanning, setIsScanning] = useState(false);
-  const [step, setStep] = useState<"init" | "scanning" | "summary">("init");
+type ItemConf = {
+  produto_id: string;
+  nome: string;
+  ean: string;
+  esperado: number;
+  conferido: number;
+};
 
-  const mockAuditoria = [
-    { id: 1, produto: "Vestido Midi Floral", variant: "P / Azul", esperado: 12, conferido: 12, status: "ok" },
-    { id: 2, produto: "Calça Jeans Slim", variant: "42 / Preto", esperado: 8, conferido: 7, status: "divergente" },
-    { id: 3, produto: "Blusa Seda", variant: "M / Branco", esperado: 15, conferido: 15, status: "ok" },
-    { id: 4, produto: "T-shirt Básica", variant: "G / Rosa", esperado: 20, conferido: 22, status: "sobra" },
-  ];
+function Conferencia() {
+  const { tenantId } = useTenant();
+  const [step, setStep] = useState<"init" | "scanning">("init");
+  const [items, setItems] = useState<Record<string, ItemConf>>({});
+  const [eanManual, setEanManual] = useState("");
+  const [scannerActive, setScannerActive] = useState(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const readerRef = useRef<BrowserMultiFormatReader | null>(null);
+  const controlsRef = useRef<any>(null);
+  const lastScanRef = useRef<{ code: string; t: number }>({ code: "", t: 0 });
+
+  // Start/stop scanner
+  useEffect(() => {
+    if (!scannerActive || step !== "scanning") return;
+    const reader = new BrowserMultiFormatReader();
+    readerRef.current = reader;
+
+    reader
+      .decodeFromVideoDevice(undefined, videoRef.current!, (result) => {
+        if (!result) return;
+        const code = result.getText();
+        const now = Date.now();
+        if (code === lastScanRef.current.code && now - lastScanRef.current.t < 1500) return;
+        lastScanRef.current = { code, t: now };
+        registerEan(code);
+      })
+      .then((c) => {
+        controlsRef.current = c;
+      })
+      .catch((e) => {
+        toast.error("Câmera indisponível: " + (e?.message || e));
+        setScannerActive(false);
+      });
+
+    return () => {
+      try { controlsRef.current?.stop?.(); } catch {}
+      controlsRef.current = null;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scannerActive, step]);
+
+  const registerEan = async (ean: string) => {
+    if (!tenantId) return;
+    const code = ean.trim();
+    if (!code) return;
+
+    const { data: produto, error } = await supabase
+      .from("produtos")
+      .select("id, nome, ean")
+      .eq("tenant_id", tenantId)
+      .eq("ean", code)
+      .maybeSingle();
+
+    if (error || !produto) {
+      toast.error(`Produto não encontrado: ${code}`);
+      return;
+    }
+
+    setItems((prev) => {
+      const cur = prev[produto.id];
+      if (cur) {
+        return { ...prev, [produto.id]: { ...cur, conferido: cur.conferido + 1 } };
+      }
+      return {
+        ...prev,
+        [produto.id]: {
+          produto_id: produto.id,
+          nome: produto.nome,
+          ean: produto.ean || code,
+          esperado: 0,
+          conferido: 1,
+        },
+      };
+    });
+    toast.success(`Bipado: ${produto.nome}`);
+  };
 
   const handleStart = () => {
     setStep("scanning");
-    setIsScanning(true);
-    toast.info("Iniciando sessão de conferência...");
+    setScannerActive(true);
+    setItems({});
   };
+
+  const handleFinish = async () => {
+    if (!tenantId) return;
+    setScannerActive(false);
+    const lista = Object.values(items);
+    if (lista.length === 0) {
+      toast.info("Nenhum item conferido");
+      setStep("init");
+      return;
+    }
+    // Ajusta o estoque via movimentações
+    try {
+      for (const it of lista) {
+        await supabase.from("movimentacoes_estoque").insert({
+          tenant_id: tenantId,
+          variante_id: null,
+          tipo: "ajuste",
+          quantidade: it.conferido,
+          motivo: `Conferência: ${it.nome} (EAN ${it.ean})`,
+        } as any);
+      }
+      toast.success("Conferência finalizada e registrada");
+    } catch (e: any) {
+      toast.error("Falha ao registrar ajuste: " + e.message);
+    }
+    setStep("init");
+  };
+
+  const lista = Object.values(items);
 
   if (step === "init") {
     return (
@@ -52,22 +144,10 @@ function Conferencia() {
             <Scan className="w-10 h-10" />
           </div>
           <h2 className="text-3xl font-black text-slate-900 mb-2">Conferência</h2>
-          <p className="text-slate-500 font-bold mb-8 italic">Bipe produtos para realizar inventário ou auditoria de estoque.</p>
-          
-          <div className="grid grid-cols-2 gap-4 mb-8">
-            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 text-left">
-              <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-1">Última Conferência</span>
-              <div className="text-sm font-black text-slate-900 leading-tight">12/06/2026 · Loja 01</div>
-            </div>
-            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 text-left">
-              <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-1">Status</span>
-              <div className="text-sm font-black text-emerald-600 leading-tight flex items-center gap-1">
-                <CheckCircle2 className="w-3 h-3" /> Concluído
-              </div>
-            </div>
-          </div>
-
-          <Button 
+          <p className="text-slate-500 font-bold mb-8 italic">
+            Bipe produtos com a câmera para registrar ajustes de estoque.
+          </p>
+          <Button
             onClick={handleStart}
             className="w-full h-14 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl font-black text-lg shadow-lg shadow-blue-100"
           >
@@ -82,128 +162,146 @@ function Conferencia() {
     <div className="space-y-8 animate-in fade-in duration-500">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
-          <Button variant="ghost" onClick={() => setStep("init")} className="h-12 w-12 rounded-xl text-slate-400">
-             <RotateCcw className="w-6 h-6" />
+          <Button
+            variant="ghost"
+            onClick={() => { setScannerActive(false); setStep("init"); }}
+            className="h-12 w-12 rounded-xl text-slate-400"
+          >
+            <RotateCcw className="w-6 h-6" />
           </Button>
           <div>
             <h1 className="text-3xl font-black tracking-tight text-slate-900">Sessão Ativa</h1>
-            <p className="text-slate-500 font-bold text-sm">Escaneando Loja Principal · 14 de Junho</p>
+            <p className="text-slate-500 font-bold text-sm">
+              {lista.length} produto(s) conferido(s)
+            </p>
           </div>
         </div>
-        <div className="flex gap-3">
-          <Button variant="outline" className="h-12 px-6 rounded-xl font-black border-none shadow-sm bg-white">
-            <Printer className="w-5 h-5 mr-2" /> Relatório Parcial
-          </Button>
-          <Button onClick={() => { toast.success("Conferência finalizada!"); setStep("init"); }} className="h-12 px-6 rounded-xl font-black bg-blue-600 text-white shadow-lg shadow-blue-100">
-            Finalizar e Ajustar Estoque
-          </Button>
-        </div>
+        <Button
+          onClick={handleFinish}
+          className="h-12 px-6 rounded-xl font-black bg-blue-600 text-white shadow-lg shadow-blue-100"
+        >
+          Finalizar e Ajustar Estoque
+        </Button>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2 space-y-8">
-           {/* Scanning Interface */}
-           <Card className="border-none shadow-sm bg-slate-900 rounded-[32px] overflow-hidden aspect-video flex flex-col items-center justify-center text-white relative">
-              <div className="absolute inset-0 border-[40px] border-slate-900/50 flex items-center justify-center">
-                 <div className="w-64 h-64 border-2 border-blue-500 rounded-3xl relative">
-                    <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-0.5 bg-blue-500 animate-[bounce_2s_infinite]"></div>
-                 </div>
+          <Card className="border-none shadow-sm bg-slate-900 rounded-[32px] overflow-hidden aspect-video relative">
+            <video ref={videoRef} className="w-full h-full object-cover" muted playsInline />
+            <div className="absolute inset-0 pointer-events-none flex items-center justify-center">
+              <div className="w-64 h-64 border-2 border-blue-500 rounded-3xl relative">
+                <div className="absolute top-1/2 left-0 w-full h-0.5 bg-blue-500 animate-pulse" />
               </div>
-              <Camera className="w-12 h-12 text-blue-500 opacity-50 mb-4" />
-              <p className="text-sm font-black uppercase tracking-widest text-white/50 animate-pulse">Aguardando código de barras...</p>
-           </Card>
+            </div>
+            <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between">
+              <div className="flex items-center gap-2 bg-black/40 backdrop-blur px-3 py-2 rounded-xl">
+                <Camera className="w-4 h-4 text-blue-400" />
+                <span className="text-[10px] font-black uppercase tracking-widest text-white">
+                  {scannerActive ? "Lendo códigos..." : "Câmera pausada"}
+                </span>
+              </div>
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() => setScannerActive((v) => !v)}
+                className="font-black text-xs uppercase rounded-xl"
+              >
+                {scannerActive ? "Pausar" : "Retomar"}
+              </Button>
+            </div>
+          </Card>
 
-           {/* Items List */}
-           <Card className="border-none shadow-sm bg-white rounded-[32px] overflow-hidden">
-              <CardHeader className="p-6 border-b border-slate-50 flex flex-row items-center justify-between">
-                 <CardTitle className="text-lg font-black">Itens Conferidos</CardTitle>
-                 <div className="flex items-center gap-4">
-                    <Input placeholder="Digitar EAN manual..." className="w-48 h-10 bg-slate-50 border-none font-bold text-xs" />
-                    <Button variant="outline" className="h-10 px-4 rounded-xl font-bold border-slate-100">Adicionar</Button>
-                 </div>
-              </CardHeader>
-              <CardContent className="p-0">
-                 <ScrollArea className="h-[400px]">
-                    <div className="divide-y divide-slate-50">
-                       {mockAuditoria.map((item) => (
-                         <div key={item.id} className="p-6 flex items-center justify-between hover:bg-slate-50 transition-all">
-                            <div className="flex items-center gap-4">
-                               <div className={cn(
-                                 "w-10 h-10 rounded-xl flex items-center justify-center",
-                                 item.status === 'ok' ? 'bg-emerald-50 text-emerald-600' : 'bg-red-50 text-red-600'
-                               )}>
-                                 {item.status === 'ok' ? <CheckCircle2 className="w-5 h-5" /> : <AlertTriangle className="w-5 h-5" />}
-                               </div>
-                               <div>
-                                  <h4 className="font-black text-slate-900">{item.produto}</h4>
-                                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{item.variant}</p>
-                               </div>
+          <Card className="border-none shadow-sm bg-white rounded-[32px] overflow-hidden">
+            <CardHeader className="p-6 border-b border-slate-50 flex flex-row items-center justify-between gap-4">
+              <CardTitle className="text-lg font-black">Itens Conferidos</CardTitle>
+              <div className="flex items-center gap-2">
+                <Input
+                  placeholder="Digitar EAN manual..."
+                  value={eanManual}
+                  onChange={(e) => setEanManual(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      registerEan(eanManual);
+                      setEanManual("");
+                    }
+                  }}
+                  className="w-48 h-10 bg-slate-50 border-none font-bold text-xs"
+                />
+                <Button
+                  variant="outline"
+                  onClick={() => { registerEan(eanManual); setEanManual(""); }}
+                  className="h-10 px-4 rounded-xl font-bold border-slate-100"
+                >
+                  <Plus className="w-4 h-4" />
+                </Button>
+              </div>
+            </CardHeader>
+            <CardContent className="p-0">
+              <ScrollArea className="h-[300px]">
+                {lista.length === 0 ? (
+                  <div className="p-12 text-center text-slate-400 font-bold uppercase text-xs">
+                    Aponte a câmera para um código de barras
+                  </div>
+                ) : (
+                  <div className="divide-y divide-slate-50">
+                    {lista.map((it) => {
+                      const ok = it.conferido === it.esperado || it.esperado === 0;
+                      return (
+                        <div key={it.produto_id} className="p-6 flex items-center justify-between hover:bg-slate-50">
+                          <div className="flex items-center gap-4">
+                            <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center",
+                              ok ? "bg-emerald-50 text-emerald-600" : "bg-red-50 text-red-600")}>
+                              {ok ? <CheckCircle2 className="w-5 h-5" /> : <AlertTriangle className="w-5 h-5" />}
                             </div>
-                            <div className="flex items-center gap-8">
-                               <div className="text-center">
-                                  <span className="text-[10px] font-black uppercase tracking-widest text-slate-300 block mb-1">Esperado</span>
-                                  <span className="text-sm font-black text-slate-900">{item.esperado}</span>
-                               </div>
-                               <div className="text-center">
-                                  <span className="text-[10px] font-black uppercase tracking-widest text-slate-300 block mb-1">Conferido</span>
-                                  <span className={cn(
-                                    "text-sm font-black px-3 py-1 rounded-lg bg-slate-100",
-                                    item.conferido !== item.esperado && "text-red-500 bg-red-50"
-                                  )}>{item.conferido}</span>
-                               </div>
+                            <div>
+                              <h4 className="font-black text-slate-900">{it.nome}</h4>
+                              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">EAN {it.ean}</p>
                             </div>
-                         </div>
-                       ))}
-                    </div>
-                 </ScrollArea>
-              </CardContent>
-           </Card>
+                          </div>
+                          <div className="flex items-center gap-3">
+                            <span className="text-sm font-black px-3 py-1 rounded-lg bg-slate-100">
+                              {it.conferido}
+                            </span>
+                            <Button
+                              size="icon"
+                              variant="ghost"
+                              onClick={() => setItems(({ [it.produto_id]: _, ...rest }) => rest)}
+                              className="h-8 w-8 text-slate-300 hover:text-red-500"
+                            >
+                              <X className="w-4 h-4" />
+                            </Button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </ScrollArea>
+            </CardContent>
+          </Card>
         </div>
 
         <div className="space-y-8">
-           <Card className="border-none shadow-sm bg-white rounded-[32px] p-6">
-              <h3 className="text-lg font-black mb-6">Resumo Parcial</h3>
-              <div className="space-y-6">
-                 <div className="space-y-2">
-                    <div className="flex justify-between text-xs font-black uppercase tracking-widest">
-                       <span className="text-slate-400">Concluído</span>
-                       <span className="text-blue-600">65%</span>
-                    </div>
-                    <Progress value={65} className="h-2 bg-slate-100" />
-                 </div>
-                 <div className="grid grid-cols-2 gap-4">
-                    <div className="p-4 bg-emerald-50 rounded-2xl border border-emerald-100">
-                       <span className="text-[10px] font-black uppercase tracking-widest text-emerald-400 block mb-1">Corretos</span>
-                       <div className="text-2xl font-black text-emerald-600">142</div>
-                    </div>
-                    <div className="p-4 bg-red-50 rounded-2xl border border-red-100">
-                       <span className="text-[10px] font-black uppercase tracking-widest text-red-400 block mb-1">Divergentes</span>
-                       <div className="text-2xl font-black text-red-600">14</div>
-                    </div>
-                 </div>
+          <Card className="border-none shadow-sm bg-white rounded-[32px] p-6">
+            <h3 className="text-lg font-black mb-6">Resumo</h3>
+            <div className="space-y-6">
+              <div className="space-y-2">
+                <div className="flex justify-between text-xs font-black uppercase tracking-widest">
+                  <span className="text-slate-400">Itens distintos</span>
+                  <span className="text-blue-600">{lista.length}</span>
+                </div>
+                <Progress value={Math.min(100, lista.length * 10)} className="h-2 bg-slate-100" />
               </div>
-           </Card>
-
-           <Card className="border-none shadow-sm bg-[#0D1B3E] text-white rounded-[32px] p-6 overflow-hidden relative">
-              <div className="absolute top-0 right-0 p-4 opacity-10">
-                 <History className="w-24 h-24" />
+              <div className="p-4 bg-emerald-50 rounded-2xl border border-emerald-100">
+                <span className="text-[10px] font-black uppercase tracking-widest text-emerald-400 block mb-1">
+                  Total bipado
+                </span>
+                <div className="text-2xl font-black text-emerald-600">
+                  {lista.reduce((a, b) => a + b.conferido, 0)}
+                </div>
               </div>
-              <h3 className="text-lg font-black mb-4 relative z-10">Últimas Atividades</h3>
-              <div className="space-y-4 relative z-10">
-                 {[
-                   { t: "Vendido sem conferir", d: "Calça Jeans Slim (1 un)", time: "Há 12 min" },
-                   { t: "Entrada via NF", d: "Lote Vestidos Verão (40 un)", time: "Há 45 min" },
-                 ].map((act, i) => (
-                   <div key={i} className="p-3 bg-white/5 rounded-xl border border-white/10">
-                      <p className="text-sm font-black">{act.t}</p>
-                      <div className="flex justify-between items-end mt-1">
-                        <p className="text-[10px] font-bold text-white/40 uppercase tracking-widest">{act.d}</p>
-                        <p className="text-[10px] font-black text-blue-400">{act.time}</p>
-                      </div>
-                   </div>
-                 ))}
-              </div>
-           </Card>
+            </div>
+          </Card>
         </div>
       </div>
     </div>
