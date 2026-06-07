@@ -18,6 +18,7 @@ import { Route as AppIndexRouteImport } from './routes/app/index'
 import { Route as AppProdutosRouteImport } from './routes/app/produtos'
 import { Route as AppPortalContadorRouteImport } from './routes/app/portal-contador'
 import { Route as AppPdvRouteImport } from './routes/app/pdv'
+import { Route as AppNpsRouteImport } from './routes/app/nps'
 import { Route as AppMalinhasRouteImport } from './routes/app/malinhas'
 import { Route as AppLubotRouteImport } from './routes/app/lubot'
 import { Route as AppIndicacoesRouteImport } from './routes/app/indicacoes'
@@ -82,6 +83,11 @@ const AppPortalContadorRoute = AppPortalContadorRouteImport.update({
 const AppPdvRoute = AppPdvRouteImport.update({
   id: '/pdv',
   path: '/pdv',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppNpsRoute = AppNpsRouteImport.update({
+  id: '/nps',
+  path: '/nps',
   getParentRoute: () => AppRoute,
 } as any)
 const AppMalinhasRoute = AppMalinhasRouteImport.update({
@@ -207,6 +213,7 @@ export interface FileRoutesByFullPath {
   '/app/indicacoes': typeof AppIndicacoesRoute
   '/app/lubot': typeof AppLubotRoute
   '/app/malinhas': typeof AppMalinhasRoute
+  '/app/nps': typeof AppNpsRoute
   '/app/pdv': typeof AppPdvRoute
   '/app/portal-contador': typeof AppPortalContadorRoute
   '/app/produtos': typeof AppProdutosRoute
@@ -237,6 +244,7 @@ export interface FileRoutesByTo {
   '/app/indicacoes': typeof AppIndicacoesRoute
   '/app/lubot': typeof AppLubotRoute
   '/app/malinhas': typeof AppMalinhasRoute
+  '/app/nps': typeof AppNpsRoute
   '/app/pdv': typeof AppPdvRoute
   '/app/portal-contador': typeof AppPortalContadorRoute
   '/app/produtos': typeof AppProdutosRoute
@@ -269,6 +277,7 @@ export interface FileRoutesById {
   '/app/indicacoes': typeof AppIndicacoesRoute
   '/app/lubot': typeof AppLubotRoute
   '/app/malinhas': typeof AppMalinhasRoute
+  '/app/nps': typeof AppNpsRoute
   '/app/pdv': typeof AppPdvRoute
   '/app/portal-contador': typeof AppPortalContadorRoute
   '/app/produtos': typeof AppProdutosRoute
@@ -302,6 +311,7 @@ export interface FileRouteTypes {
     | '/app/indicacoes'
     | '/app/lubot'
     | '/app/malinhas'
+    | '/app/nps'
     | '/app/pdv'
     | '/app/portal-contador'
     | '/app/produtos'
@@ -332,6 +342,7 @@ export interface FileRouteTypes {
     | '/app/indicacoes'
     | '/app/lubot'
     | '/app/malinhas'
+    | '/app/nps'
     | '/app/pdv'
     | '/app/portal-contador'
     | '/app/produtos'
@@ -363,6 +374,7 @@ export interface FileRouteTypes {
     | '/app/indicacoes'
     | '/app/lubot'
     | '/app/malinhas'
+    | '/app/nps'
     | '/app/pdv'
     | '/app/portal-contador'
     | '/app/produtos'
@@ -444,6 +456,13 @@ declare module '@tanstack/react-router' {
       path: '/pdv'
       fullPath: '/app/pdv'
       preLoaderRoute: typeof AppPdvRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/nps': {
+      id: '/app/nps'
+      path: '/nps'
+      fullPath: '/app/nps'
+      preLoaderRoute: typeof AppNpsRouteImport
       parentRoute: typeof AppRoute
     }
     '/app/malinhas': {
@@ -618,6 +637,7 @@ interface AppRouteChildren {
   AppIndicacoesRoute: typeof AppIndicacoesRoute
   AppLubotRoute: typeof AppLubotRoute
   AppMalinhasRoute: typeof AppMalinhasRoute
+  AppNpsRoute: typeof AppNpsRoute
   AppPdvRoute: typeof AppPdvRoute
   AppPortalContadorRoute: typeof AppPortalContadorRoute
   AppProdutosRoute: typeof AppProdutosRoute
@@ -644,6 +664,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppIndicacoesRoute: AppIndicacoesRoute,
   AppLubotRoute: AppLubotRoute,
   AppMalinhasRoute: AppMalinhasRoute,
+  AppNpsRoute: AppNpsRoute,
   AppPdvRoute: AppPdvRoute,
   AppPortalContadorRoute: AppPortalContadorRoute,
   AppProdutosRoute: AppProdutosRoute,

@@ -14,7 +14,8 @@ import {
   ChevronRight,
   TrendingUp,
   Loader2,
-  Trash2
+  Trash2,
+  Heart
 } from "lucide-react";
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -24,6 +25,7 @@ import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { ClienteForm } from "@/components/crm/ClienteForm";
 import { toast } from "sonner";
@@ -116,6 +118,15 @@ function CRM() {
             className="bg-blue-600 hover:bg-blue-700 text-white font-black gap-2 h-12 rounded-xl shadow-lg shadow-blue-100"
           >
             <UserPlus className="w-5 h-5" /> Novo Cliente
+          </Button>
+          <Button 
+            asChild
+            variant="outline"
+            className="font-black h-12 rounded-xl border-slate-200 gap-2"
+          >
+            <Link to="/app/nps">
+              <Heart className="w-5 h-5 text-red-500" /> NPS
+            </Link>
           </Button>
         </div>
       </div>
