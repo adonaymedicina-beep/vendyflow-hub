@@ -94,6 +94,8 @@ function Cadastro() {
     estado: "",
     telefone: "",
     email: "",
+    senha: "",
+    confirmaSenha: "",
     funcionarios: "",
     faturamento: "",
     filiais: "1 loja"
