@@ -38,25 +38,43 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export const Route = createFileRoute("/app/rh/funcionarios")({
   component: FuncionariosRH,
 });
+
+const emptyFuncionario = {
+  nome: "",
+  cpf: "",
+  cargo: "",
+  departamento: "",
+  email: "",
+  telefone: "",
+  tipo_contrato: "clt",
+  carga_horaria_semanal: 44,
+  data_admissao: format(new Date(), 'yyyy-MM-dd'),
+  salario_base: 0,
+};
 
 function FuncionariosRH() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState("");
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [newFuncionario, setNewFuncionario] = useState({
-    nome: "",
-    cpf: "",
-    cargo: "",
-    departamento: "",
-    data_admissao: format(new Date(), 'yyyy-MM-dd'),
-    salario_base: 0
-  });
+  const [funcionarioToDeactivate, setFuncionarioToDeactivate] = useState<{ id: string; nome: string } | null>(null);
+  const [newFuncionario, setNewFuncionario] = useState(emptyFuncionario);
 
   const { data: membership } = useQuery({
     queryKey: ['user-membership'],
