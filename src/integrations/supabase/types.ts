@@ -628,7 +628,9 @@ export type Database = {
       comissoes: {
         Row: {
           created_at: string
+          data_pagamento: string | null
           id: string
+          paga: boolean | null
           status: string | null
           tenant_id: string
           valor: number
@@ -637,7 +639,9 @@ export type Database = {
         }
         Insert: {
           created_at?: string
+          data_pagamento?: string | null
           id?: string
+          paga?: boolean | null
           status?: string | null
           tenant_id: string
           valor: number
@@ -646,7 +650,9 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          data_pagamento?: string | null
           id?: string
+          paga?: boolean | null
           status?: string | null
           tenant_id?: string
           valor?: number
@@ -2402,6 +2408,42 @@ export type Database = {
           },
         ]
       }
+      maquininhas_taxas: {
+        Row: {
+          ativa: boolean | null
+          created_at: string | null
+          credito_avista_taxa: number | null
+          credito_parcelado_taxa: Json | null
+          debito_taxa: number | null
+          id: string
+          nome: string
+          pix_taxa: number | null
+          tenant_id: string
+        }
+        Insert: {
+          ativa?: boolean | null
+          created_at?: string | null
+          credito_avista_taxa?: number | null
+          credito_parcelado_taxa?: Json | null
+          debito_taxa?: number | null
+          id?: string
+          nome: string
+          pix_taxa?: number | null
+          tenant_id: string
+        }
+        Update: {
+          ativa?: boolean | null
+          created_at?: string | null
+          credito_avista_taxa?: number | null
+          credito_parcelado_taxa?: Json | null
+          debito_taxa?: number | null
+          id?: string
+          nome?: string
+          pix_taxa?: number | null
+          tenant_id?: string
+        }
+        Relationships: []
+      }
       metas_config: {
         Row: {
           ano: number
@@ -2449,6 +2491,72 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      metas_loja: {
+        Row: {
+          ano: number
+          created_at: string | null
+          id: string
+          loja_id: string
+          mes: number
+          tenant_id: string
+          valor_meta: number
+          valor_realizado: number | null
+        }
+        Insert: {
+          ano: number
+          created_at?: string | null
+          id?: string
+          loja_id: string
+          mes: number
+          tenant_id: string
+          valor_meta: number
+          valor_realizado?: number | null
+        }
+        Update: {
+          ano?: number
+          created_at?: string | null
+          id?: string
+          loja_id?: string
+          mes?: number
+          tenant_id?: string
+          valor_meta?: number
+          valor_realizado?: number | null
+        }
+        Relationships: []
+      }
+      metas_vendedores: {
+        Row: {
+          ano: number
+          created_at: string | null
+          id: string
+          mes: number
+          tenant_id: string
+          valor_meta: number
+          valor_realizado: number | null
+          vendedor_id: string
+        }
+        Insert: {
+          ano: number
+          created_at?: string | null
+          id?: string
+          mes: number
+          tenant_id: string
+          valor_meta: number
+          valor_realizado?: number | null
+          vendedor_id: string
+        }
+        Update: {
+          ano?: number
+          created_at?: string | null
+          id?: string
+          mes?: number
+          tenant_id?: string
+          valor_meta?: number
+          valor_realizado?: number | null
+          vendedor_id?: string
+        }
+        Relationships: []
       }
       mfa_backup_codes: {
         Row: {
@@ -2800,6 +2908,59 @@ export type Database = {
           },
           {
             foreignKeyName: "pagamentos_venda_venda_id_fkey"
+            columns: ["venda_id"]
+            isOneToOne: false
+            referencedRelation: "vendas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      parcelas_crediario: {
+        Row: {
+          asaas_id: string | null
+          cliente_id: string
+          created_at: string | null
+          data_pagamento: string | null
+          data_vencimento: string
+          id: string
+          link_boleto: string | null
+          numero_parcela: number
+          status: string | null
+          tenant_id: string
+          valor: number
+          venda_id: string
+        }
+        Insert: {
+          asaas_id?: string | null
+          cliente_id: string
+          created_at?: string | null
+          data_pagamento?: string | null
+          data_vencimento: string
+          id?: string
+          link_boleto?: string | null
+          numero_parcela: number
+          status?: string | null
+          tenant_id: string
+          valor: number
+          venda_id: string
+        }
+        Update: {
+          asaas_id?: string | null
+          cliente_id?: string
+          created_at?: string | null
+          data_pagamento?: string | null
+          data_vencimento?: string
+          id?: string
+          link_boleto?: string | null
+          numero_parcela?: number
+          status?: string | null
+          tenant_id?: string
+          valor?: number
+          venda_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "parcelas_crediario_venda_id_fkey"
             columns: ["venda_id"]
             isOneToOne: false
             referencedRelation: "vendas"
@@ -3850,6 +4011,10 @@ export type Database = {
           _user_id: string
         }
         Returns: Json
+      }
+      cancelar_venda_completo: {
+        Args: { p_venda_id: string }
+        Returns: undefined
       }
       check_feature: {
         Args: { _feature: string; _tenant_id: string }
