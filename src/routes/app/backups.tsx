@@ -183,7 +183,7 @@ function Backups() {
                                <div>
                                   <h4 className="font-black text-slate-900 capitalize">{b.tipo}</h4>
                                   <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                                    {format(new Date(b.created_at), "dd/MM/yyyy 'às' HH:mm", { locale: ptBR })} · {formatSize(b.tamanho_bytes)}
+                                    {format(new Date(b.created_at), "dd/MM/yyyy 'às' HH:mm", { locale: ptBR })} · {formatSize(b.tamanho_bytes || 0)}
                                   </p>
                                </div>
                             </div>
@@ -203,7 +203,7 @@ function Backups() {
                                      variant="ghost" 
                                      size="icon" 
                                      className="h-10 w-10 text-slate-300 hover:text-blue-600"
-                                     onClick={() => getBackupUrl(b.arquivo_url)}
+                                     onClick={() => b.arquivo_url && getBackupUrl(b.arquivo_url)}
                                    >
                                      <Download className="w-4 h-4" />
                                    </Button>
