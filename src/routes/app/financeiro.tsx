@@ -81,7 +81,25 @@ function Financeiro() {
 
         <TabsContent value="dashboard" className="space-y-8">
            {/* Add your existing dashboard grid here */}
-           <div className="text-sm font-bold text-slate-400">Dashboard em desenvolvimento...</div>
+           <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+             {[
+               { label: "Saldo em Caixa", value: "R$ 12.450", sub: "Disponível agora", color: "text-blue-600", icon: <CreditCard className="w-4 h-4" /> },
+               { label: "Receitas (Mês)", value: "R$ 48.200", sub: "+15% vs mês ant.", color: "text-emerald-600", icon: <ArrowUpRight className="w-4 h-4" /> },
+               { label: "Despesas (Mês)", value: "R$ 18.450", sub: "Gasto fixo: 42%", color: "text-red-600", icon: <ArrowDownRight className="w-4 h-4" /> },
+               { label: "Lucro Líquido", value: "R$ 29.750", sub: "Margem: 61.7%", color: "text-purple-600", icon: <TrendingUp className="w-4 h-4" /> },
+             ].map((s, i) => (
+               <Card key={i} className="border-none shadow-sm bg-white">
+                 <CardContent className="pt-6">
+                   <div className="flex items-center justify-between mb-1">
+                     <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">{s.label}</span>
+                     <div className="text-slate-300">{s.icon}</div>
+                   </div>
+                   <div className={cn("text-2xl font-black", s.color)}>{s.value}</div>
+                   <p className="text-[10px] font-bold text-slate-400 mt-1 uppercase tracking-widest">{s.sub}</p>
+                 </CardContent>
+               </Card>
+             ))}
+           </div>
         </TabsContent>
 
         <TabsContent value="lancamentos" className="space-y-6">
