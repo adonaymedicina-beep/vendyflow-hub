@@ -1,7 +1,10 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState, type ReactNode } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Store, Package, MessageCircle, Users, LayoutDashboard, CreditCard, Check } from "lucide-react";
 import { toast } from "sonner";
+import { motion, AnimatePresence } from "framer-motion";
+import confetti from "canvas-confetti";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -15,6 +18,7 @@ import { PaymentStep } from "@/components/onboarding/PaymentStep";
 import { PdvTourStep } from "@/components/onboarding/PdvTourStep";
 import { TeamStep } from "@/components/onboarding/TeamStep";
 import { WhatsappStep } from "@/components/onboarding/WhatsappStep";
+import { logOnboardingEvent } from "@/lib/onboarding-metrics.functions";
 import {
   ONBOARDING_STEP_KEYS,
   onboardingActiveStepKey,
