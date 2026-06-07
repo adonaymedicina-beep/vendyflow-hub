@@ -859,7 +859,7 @@ function Landing() {
         <div className="container reveal">
           <h2>Pronto para transformar sua loja?</h2>
           <p>Junte-se a +1.200 lojistas que já vendem mais com o Vendy360</p>
-          <form className="cta-form" onSubmit={(e) => { e.preventDefault(); alert("Cadastro recebido! Entraremos em contato."); }}>
+          <form className="cta-form" onSubmit={(e) => { e.preventDefault(); window.open("/cadastro", "_blank"); }}>
             <input type="email" placeholder="Seu melhor e-mail" required />
             <button type="submit">Começar grátis agora →</button>
           </form>
