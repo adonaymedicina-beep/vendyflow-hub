@@ -4288,6 +4288,7 @@ export type Database = {
           total_vendas: number
         }[]
       }
+      is_contador: { Args: never; Returns: boolean }
       is_superadmin: { Args: never; Returns: boolean }
       job_limpeza_sistema: { Args: never; Returns: undefined }
       my_role: { Args: never; Returns: string }

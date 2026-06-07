@@ -1,28 +1,31 @@
-Implement a comprehensive PDV (Point of Sale) module that acts as the source of truth for all sales operations.
+# Plan: Portal do Contador (Accountant Portal)
 
-### Frontend Enhancements
-- **Barcode Scanner**: Simulated barcode search by SKU/Code using a dedicated dialog.
-- **Variant Grid**: Replace simple list selection with a visual grid for color x size variants.
-- **Role-based Discounts**: Implement server-side role check (Seller: 5%, Manager: 10%, Admin: Unlimited) to validate discounts.
-- **Customer Integration**:
-    - Quick inline customer registration.
-    - Display wallet balance and loyalty points upon selection.
-- **Advanced Payments**:
-    - Mixed payment support (e.g., Cash + Pix).
-    - Automatic calculation of card machine fees based on the `financeiro_taxas_maquininhas` table.
-    - Change calculation for cash payments.
-    - PIX QR Code simulation.
-- **Upsell System**: Display "frequently bought together" suggestions when adding items.
-- **WhatsApp Receipts**: Option to send sale confirmation via WhatsApp.
+Implement an isolated, read-only area for accountants with dedicated dashboard, payroll, DRE, and fiscal document management.
 
-### Backend/RPC Updates
-- **Atomic `finalizar_venda`**: Enhance the existing RPC to handle:
-    - Wallet credit deduction.
-    - Crediário (Installments) generation.
-    - Precise tax recording.
-    - Loyalty point accumulation.
+## 1. Database & Security
+- Add `is_contador()` helper function to Postgres.
+- Update RLS on relevant tables (`vendas`, `folhas_pagamento`, `lancamentos_financeiros`, `funcionarios`, `alertas_fiscais`) to grant read-only access (SELECT) for users with the 'contador' role.
+- Ensure 'contador' role has NO permissions for INSERT, UPDATE, or DELETE on any operational tables.
+- Table `portal_contador_acessos` will track accountant logins for audit purposes.
 
-### Technical Details
-- Use `lucide-react` for iconography.
-- Implement state management for the complex "Mixed Payments" flow.
-- Ensure all operations are wrapped in the `finalizar_venda` RPC to maintain data integrity.
+## 2. Shared Layout & Components
+- Create `ContadorSidebar`: Navigation with Dashboard, Payroll, DRE, Sales, Taxes, and Documents.
+- Create `ContadorLayout`: A clean, focused wrapper for the portal, distinct from the main store app.
+
+## 3. Routes & Pages
+- `/portal-contador/$tenantSlug`:
+  - **Dashboard**: Fiscal KPIs (Monthly/Annual Revenue), Sales by Category chart, Staff summary.
+  - **Folhas de Pagamento**: Listing of all payroll records with individual and bulk download actions.
+  - **DRE & Fluxo**: Financial statement view with date range filters and XLSX/PDF export options.
+  - **Histórico de Vendas**: Detailed sales log for fiscal reconciliation.
+  - **Alertas de Impostos**: Tracking of tax deadlines (DAS, FGTS, etc.) and statuses.
+  - **Documentos Fiscais**: Repository for NFe XMLs, bank statements, and expense receipts.
+
+## 4. Authorization Logic
+- Use TanStack Router's `beforeLoad` to verify the user role in `tenant_members` for the specific tenant.
+- Redirect unauthorized users to the main app or login page.
+
+## Technical Details
+- **Role Check**: `my_role() = 'contador'`.
+- **Isolation**: Accountants will not see stock management, CRM, or marketing modules.
+- **Data Access**: PostgREST RLS will enforce the read-only constraint at the database level.
