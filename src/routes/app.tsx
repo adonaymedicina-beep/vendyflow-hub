@@ -10,38 +10,40 @@ export const Route = createFileRoute("/app")({
     const { data: { session } } = await supabase.auth.getSession();
 
     if (!session) {
-      const onboardingCompleted = localStorage.getItem("onboarding_completed") === "true";
-      if (!onboardingCompleted) {
+      throw redirect({
+        to: "/",
+        search: {
+          redirect: location.href,
+        },
+      });
+    }
+
+    // MFA check
+    const { data: member } = await supabase
+      .from("tenant_members")
+      .select("tenant_id, role")
+      .eq("user_id", session.user.id)
+      .maybeSingle();
+
+    if (member?.role === 'admin' || member?.role === 'owner') {
+      const { data: mfa } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+      if (mfa && mfa.nextLevel === 'aal2' && mfa.currentLevel !== 'aal2') {
+        console.warn("MFA (AAL2) is mandatory for admin roles.");
+      }
+    }
+
+    if (member?.tenant_id) {
+      const { data: tenant } = await supabase
+        .from("tenants")
+        .select("onboarding_completed_at")
+        .eq("id", member.tenant_id)
+        .maybeSingle();
+        
+      if (!tenant?.onboarding_completed_at && location.pathname !== "/onboarding") {
         throw redirect({
-          to: "/",
-          search: {
-            redirect: location.href,
-          },
+          to: "/onboarding",
         });
       }
-    }
-
-    if (session) {
-      // MFA (AAL2) requirement check for sensitive roles
-      const { data: member } = await supabase
-        .from("tenant_members")
-        .select("role")
-        .eq("user_id", session.user.id)
-        .maybeSingle();
-
-      if (member?.role === 'admin' || member?.role === 'owner') {
-        const { data: mfa } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-        if (mfa && mfa.nextLevel === 'aal2' && mfa.currentLevel !== 'aal2') {
-          console.warn("MFA (AAL2) is mandatory for admin roles.");
-        }
-      }
-    }
-
-    const onboardingCompleted = localStorage.getItem("onboarding_completed") === "true";
-    if (!onboardingCompleted && location.pathname !== "/onboarding") {
-      throw redirect({
-        to: "/onboarding",
-      });
     }
   },
   component: AppLayout,
