@@ -31,7 +31,8 @@ import {
   Moon,
   Sun,
   Award,
-  Target
+  Target,
+  History as HistoryIcon
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
