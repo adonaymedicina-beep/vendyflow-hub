@@ -594,90 +594,102 @@ function PDV() {
       </div>
 
       {/* Direita - Checkout */}
-      <div className="w-[420px] flex flex-col gap-4 flex-shrink-0">
-        <Card className="flex-1 border-none shadow-sm bg-white rounded-3xl overflow-hidden flex flex-col">
-          <CardHeader className="bg-slate-900 text-white p-5">
-            <div className="flex items-center justify-between">
-              <CardTitle className="text-lg font-black flex items-center gap-2">
-                <ShoppingCart className="w-5 h-5" />
-                Venda
-              </CardTitle>
-              <div className="flex items-center gap-2">
-                <Badge className="bg-blue-600 hover:bg-blue-700 font-bold border-none">{cart.length} itens</Badge>
-                {cart.length > 0 && (
-                  <button onClick={limparVenda} className="text-slate-400 hover:text-white transition-colors" title="Limpar venda">
-                    <X className="w-4 h-4" />
-                  </button>
-                )}
+      <div className="w-[440px] flex flex-col gap-4 flex-shrink-0">
+        <Card className="flex-1 border-none shadow-2xl bg-white dark:bg-slate-900 rounded-[2.5rem] overflow-hidden flex flex-col">
+          <CardHeader className="bg-slate-950 text-white p-8 pb-10 relative overflow-hidden">
+            <div className="relative z-10">
+              <div className="flex items-center justify-between mb-2">
+                <CardTitle className="text-2xl font-black flex items-center gap-3">
+                  <div className="p-2 bg-blue-600 rounded-2xl shadow-lg shadow-blue-500/20">
+                    <ShoppingCart className="w-6 h-6" />
+                  </div>
+                  Venda
+                </CardTitle>
+                <Badge className="bg-white/10 hover:bg-white/20 text-white border-none px-4 py-1.5 rounded-full font-black text-[10px] uppercase tracking-widest">
+                  {cart.length} {cart.length === 1 ? 'Item' : 'Itens'}
+                </Badge>
               </div>
+              <p className="text-slate-400 text-xs font-bold uppercase tracking-widest">Ponto de Venda Inteligente</p>
             </div>
+            {/* Efeito decorativo */}
+            <div className="absolute top-0 right-0 w-32 h-32 bg-blue-600/10 rounded-full blur-3xl -mr-16 -mt-16"></div>
           </CardHeader>
 
-          <CardContent className="flex-1 p-0 flex flex-col">
-            <ScrollArea className="flex-1 p-5">
+          <CardContent className="flex-1 p-0 flex flex-col -mt-6 bg-white dark:bg-slate-900 rounded-t-[2.5rem] relative z-20">
+            <ScrollArea className="flex-1 px-6 pt-8">
               {cart.length === 0 ? (
-                <div className="h-64 flex flex-col items-center justify-center text-slate-400 gap-3">
-                  <ShoppingCart className="w-12 h-12 opacity-20" />
-                  <p className="font-bold text-xs uppercase tracking-widest">Carrinho vazio</p>
-                  <p className="text-xs text-slate-400">Toque em um produto para começar</p>
+                <div className="h-64 flex flex-col items-center justify-center text-slate-300 gap-6 opacity-60">
+                  <div className="p-8 bg-slate-50 dark:bg-slate-800 rounded-full scale-110">
+                    <ShoppingBag className="w-16 h-16" />
+                  </div>
+                  <div className="text-center space-y-1">
+                    <p className="font-black text-sm uppercase tracking-widest text-slate-900 dark:text-white">Carrinho Vazio</p>
+                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-tight">Comece selecionando produtos à esquerda</p>
+                  </div>
                 </div>
               ) : (
-                <div className="space-y-4">
+                <div className="space-y-4 pb-6">
                   {cart.map((item) => (
-                    <div key={item.variante_id} className="flex gap-3">
-                      <div className="w-12 h-12 bg-slate-100 rounded-lg flex items-center justify-center text-slate-300 flex-shrink-0">
-                        <Tag className="w-6 h-6" />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-start justify-between gap-2">
-                          <div className="min-w-0">
-                            <h4 className="font-bold text-sm text-slate-900 leading-tight truncate">{item.nome}</h4>
-                            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">{item.variante_nome}</p>
-                          </div>
-                          <button onClick={() => removerItem(item.variante_id)} className="text-slate-300 hover:text-red-500 transition-colors flex-shrink-0">
-                            <Trash2 className="w-4 h-4" />
-                          </button>
+                    <div key={item.variante_id} className="group relative p-4 rounded-3xl bg-slate-50 dark:bg-slate-800/50 hover:bg-white hover:shadow-xl hover:shadow-slate-200/50 transition-all duration-300 border border-transparent hover:border-slate-100">
+                      <div className="flex gap-4">
+                        <div className="w-14 h-14 bg-white dark:bg-slate-900 rounded-2xl flex items-center justify-center text-slate-300 shadow-sm flex-shrink-0 group-hover:scale-110 transition-transform">
+                          <Tag className="w-6 h-6 group-hover:text-blue-600 transition-colors" />
                         </div>
-                        <div className="flex items-center justify-between mt-2">
-                          <div className="flex items-center gap-2">
-                            <button onClick={() => ajustarQtd(item.variante_id, -1)} className="w-6 h-6 rounded-lg bg-slate-100 flex items-center justify-center text-slate-500 hover:bg-slate-200">
-                              <Minus className="w-3 h-3" />
-                            </button>
-                            <span className="text-sm font-black w-6 text-center">{item.quantidade}</span>
-                            <button onClick={() => ajustarQtd(item.variante_id, 1)} className="w-6 h-6 rounded-lg bg-slate-100 flex items-center justify-center text-slate-500 hover:bg-slate-200">
-                              <Plus className="w-3 h-3" />
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="min-w-0">
+                              <h4 className="font-black text-sm text-slate-900 dark:text-white leading-tight truncate">{item.nome}</h4>
+                              <div className="flex items-center gap-2 mt-1">
+                                <Badge variant="outline" className="text-[9px] font-black uppercase tracking-tighter py-0 px-2 border-slate-200">
+                                  {item.variante_nome}
+                                </Badge>
+                                <span className="text-[10px] font-bold text-slate-400">{brl(item.preco_unitario)}</span>
+                              </div>
+                            </div>
+                            <button 
+                              onClick={() => removerItem(item.variante_id)} 
+                              className="text-slate-300 hover:text-red-500 transition-colors opacity-0 group-hover:opacity-100 p-1"
+                            >
+                              <X className="w-4 h-4" />
                             </button>
                           </div>
-                          <span className="text-sm font-black text-slate-900">{brl(item.preco_unitario * item.quantidade)}</span>
+                          <div className="flex items-center justify-between mt-3">
+                            <div className="flex items-center bg-white dark:bg-slate-900 rounded-xl border border-slate-100 dark:border-slate-800 p-1">
+                              <button onClick={() => ajustarQtd(item.variante_id, -1)} className="w-7 h-7 rounded-lg hover:bg-slate-50 flex items-center justify-center text-slate-500 transition-colors">
+                                <Minus className="w-3 h-3" />
+                              </button>
+                              <span className="text-xs font-black w-8 text-center">{item.quantidade}</span>
+                              <button onClick={() => ajustarQtd(item.variante_id, 1)} className="w-7 h-7 rounded-lg hover:bg-slate-50 flex items-center justify-center text-slate-500 transition-colors">
+                                <Plus className="w-3 h-3" />
+                              </button>
+                            </div>
+                            <span className="text-sm font-black text-slate-900 dark:text-white">{brl(item.preco_unitario * item.quantidade)}</span>
+                          </div>
                         </div>
                       </div>
                     </div>
                   ))}
 
-                  {/* Upsell */}
-                  {upsellProdutos.length > 0 && (
-                    <div className="mt-8 pt-6 border-t border-slate-100">
-                      <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-4 px-1">Combine com estes itens</h4>
+                  {/* Sugestões de Upsell */}
+                  {upsellProdutos.length > 0 && cart.length > 0 && (
+                    <div className="mt-8 pt-6 border-t border-slate-100 dark:border-slate-800">
+                      <div className="flex items-center justify-between mb-4 px-1">
+                        <h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-blue-600">Combine com</h4>
+                        <Sparkles className="w-3 h-3 text-blue-600 animate-pulse" />
+                      </div>
                       <div className="space-y-2">
                         {upsellProdutos.filter(p => !cart.some(ci => ci.produto_id === p.id)).slice(0, 2).map(p => (
-                          <div key={p.id} className="flex items-center justify-between bg-blue-50/50 p-2.5 rounded-xl border border-blue-100/50 group hover:bg-blue-100 transition-colors">
+                          <div key={p.id} className="flex items-center justify-between bg-blue-50/30 dark:bg-blue-900/10 p-3 rounded-2xl border border-blue-100/50 dark:border-blue-900/20 group hover:bg-blue-100 transition-all cursor-pointer" onClick={() => handleSelectProduto(p)}>
                             <div className="flex items-center gap-3">
-                              <div className="w-10 h-10 bg-white rounded-lg flex items-center justify-center text-blue-600 shadow-sm overflow-hidden">
-                                <Tag className="w-5 h-5 opacity-40" />
+                              <div className="w-10 h-10 bg-white dark:bg-slate-800 rounded-xl flex items-center justify-center text-blue-600 shadow-sm">
+                                <Plus className="w-4 h-4" />
                               </div>
                               <div className="min-w-0">
-                                <p className="text-[11px] font-bold text-slate-900 truncate">{p.nome}</p>
+                                <p className="text-[11px] font-black text-slate-900 dark:text-white truncate">{p.nome}</p>
                                 <p className="text-[10px] font-black text-blue-600 tracking-tight">{brl(p.preco_venda)}</p>
                               </div>
                             </div>
-                            <Button 
-                              size="sm" 
-                              variant="ghost" 
-                              onClick={() => handleSelectProduto(p)}
-                              className="h-8 w-8 p-0 rounded-lg hover:bg-blue-600 hover:text-white"
-                            >
-                              <Plus className="w-4 h-4" />
-                            </Button>
+                            <ChevronRight className="w-4 h-4 text-blue-400 opacity-0 group-hover:opacity-100 transition-opacity" />
                           </div>
                         ))}
                       </div>
@@ -687,149 +699,116 @@ function PDV() {
               )}
             </ScrollArea>
 
-            <div className="p-5 bg-slate-50 border-t border-slate-100 space-y-3">
-              {/* Cliente */}
-              <div className="space-y-2">
+            <div className="p-8 bg-slate-50 dark:bg-slate-800/50 border-t border-slate-100 dark:border-slate-800 space-y-6">
+              {/* Cliente e Benefícios */}
+              <div className="space-y-3">
                 <Button
                   variant="ghost"
                   onClick={() => setClienteDialogOpen(true)}
                   className={cn(
-                    "w-full justify-between h-12 rounded-xl font-bold hover:bg-white",
-                    clienteSelecionado ? "text-slate-900 bg-white" : "text-slate-500"
+                    "w-full justify-between h-14 rounded-2xl font-black text-xs uppercase tracking-widest transition-all",
+                    clienteSelecionado 
+                      ? "text-slate-900 bg-white shadow-md border-slate-100" 
+                      : "text-slate-400 bg-slate-100/50 border-dashed border-2 border-slate-200 hover:bg-slate-100"
                   )}
                 >
-                  <div className="flex items-center gap-2 truncate">
-                    <User className="w-4 h-4" />
-                    {clienteSelecionado ? clienteSelecionado.nome : "Selecionar Cliente"}
+                  <div className="flex items-center gap-3 truncate">
+                    <div className={cn("p-1.5 rounded-lg", clienteSelecionado ? "bg-blue-100 text-blue-600" : "bg-slate-200 text-slate-400")}>
+                      <User className="w-4 h-4" />
+                    </div>
+                    {clienteSelecionado ? clienteSelecionado.nome : "Identificar Cliente"}
                   </div>
                   {clienteSelecionado ? (
-                    <X
-                      className="w-4 h-4"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setClienteSelecionado(null);
-                      }}
-                    />
+                    <div className="flex items-center gap-2">
+                      <div className="h-4 w-px bg-slate-200 mx-1" />
+                      <X
+                        className="w-4 h-4 hover:text-red-500 transition-colors"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setClienteSelecionado(null);
+                        }}
+                      />
+                    </div>
                   ) : (
-                    <ChevronRight className="w-4 h-4" />
+                    <Plus className="w-4 h-4" />
                   )}
                 </Button>
 
                 {clienteSelecionado && (
-                  <div className="flex gap-2 px-1">
-                    <Badge variant="outline" className="flex-1 justify-center py-1 gap-1 border-blue-100 bg-blue-50/50 text-blue-700 font-bold">
-                      <Wallet className="w-3 h-3" /> {brl(clienteSelecionado.saldo_credito ?? 0)}
-                    </Badge>
-                    <Badge variant="outline" className="flex-1 justify-center py-1 gap-1 border-emerald-100 bg-emerald-50/50 text-emerald-700 font-bold">
-                      <CheckCircle2 className="w-3 h-3" /> {clienteSelecionado.pontos_fidelidade ?? 0} pts
-                    </Badge>
-                  </div>
-                )}
-              </div>
-
-              {/* Fidelidade */}
-              {clienteSelecionado && fidelidadeSaldo > 0 && (
-                <div className="flex items-center justify-between p-3 bg-emerald-50 rounded-xl border border-emerald-100">
-                  <div className="flex items-center gap-2">
-                    <Award className="w-4 h-4 text-emerald-600" />
-                    <div>
-                      <p className="text-[10px] font-black uppercase text-emerald-600">Usar Saldo</p>
-                      <p className="text-xs font-bold text-emerald-700">{fidelidadeSaldo} pts disponíveis</p>
+                  <div className="grid grid-cols-2 gap-2">
+                    <div className="p-3 bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800 flex flex-col items-center justify-center">
+                      <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">Crédito</span>
+                      <span className="text-sm font-black text-blue-600">{brl(clienteSelecionado.saldo_credito ?? 0)}</span>
+                    </div>
+                    <div className="p-3 bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800 flex flex-col items-center justify-center">
+                      <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">Pontos</span>
+                      <span className="text-sm font-black text-emerald-600">{clienteSelecionado.pontos_fidelidade ?? 0}</span>
                     </div>
                   </div>
-                  <Switch 
-                    checked={useFidelidade} 
-                    onCheckedChange={(val: boolean) => {
-                      setUseFidelidade(val);
-                      if (val) setFidelidadeValue(Math.min(fidelidadeSaldo, (subtotal - desconto) / 100));
-                    }} 
-
-                  />
-                </div>
-              )}
-
-              {/* Desconto */}
-              <div className="grid grid-cols-[1fr_auto] gap-2 items-center">
-                <div className="relative">
-                  <Percent className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
-                  <Input
-                    type="number"
-                    min="0"
-                    value={descontoInput}
-                    onChange={(e) => setDescontoInput(e.target.value)}
-                    className="pl-9 h-10 bg-white border-none text-sm font-bold"
-                    placeholder="Desconto"
-                  />
-                </div>
-                <Select value={descontoTipo} onValueChange={(v) => setDescontoTipo(v as any)}>
-                  <SelectTrigger className="w-24 h-10 bg-white border-none font-bold text-xs">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="valor">R$</SelectItem>
-                    <SelectItem value="percentual">%</SelectItem>
-                  </SelectContent>
-                </Select>
+                )}
               </div>
 
-              <Separator className="my-2" />
-
-              <div className="space-y-1.5">
-                <div className="flex justify-between text-xs font-bold text-slate-500">
-                  <span>Subtotal</span>
-                  <span>{brl(subtotal)}</span>
+              {/* Totais */}
+              <div className="space-y-3">
+                <div className="flex justify-between items-center px-1">
+                  <span className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Subtotal</span>
+                  <span className="text-sm font-bold text-slate-600">{brl(subtotal)}</span>
                 </div>
+                
                 {desconto > 0 && (
-                  <div className="flex justify-between text-xs font-bold text-blue-600">
-                    <span>Desconto</span>
-                    <span>- {brl(desconto)}</span>
+                  <div className="flex justify-between items-center px-1">
+                    <span className="text-[10px] font-black uppercase tracking-[0.2em] text-red-500">Desconto</span>
+                    <span className="text-sm font-black text-red-500">-{brl(desconto)}</span>
                   </div>
                 )}
-                {useFidelidade && (
-                  <div className="flex justify-between text-xs font-bold text-emerald-600">
-                    <span>Fidelidade</span>
-                    <span>- {brl(fidelidadeValue)}</span>
+
+                <div className="p-6 bg-slate-950 rounded-[2rem] shadow-xl shadow-slate-950/20 text-white relative overflow-hidden group">
+                  <div className="relative z-10 flex justify-between items-end">
+                    <div className="space-y-1">
+                      <p className="text-[10px] font-black uppercase tracking-[0.3em] text-blue-400">Total Final</p>
+                      <h2 className="text-4xl font-black tracking-tighter">{brl(total)}</h2>
+                    </div>
+                    {clienteSelecionado && (
+                      <div className="text-right">
+                        <p className="text-[10px] font-black uppercase tracking-widest text-slate-500">Ganhos</p>
+                        <p className="text-sm font-black text-amber-400">+{Math.floor(total / 100)} pts</p>
+                      </div>
+                    )}
                   </div>
-                )}
-                <div className="flex justify-between items-end pt-1">
-                  <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-0.5">Total</span>
-                  <span className="text-2xl font-black text-slate-900 leading-none">{brl(total)}</span>
+                  {/* Brilho decorativo */}
+                  <div className="absolute inset-0 bg-gradient-to-tr from-blue-600/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
                 </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3 pt-2">
+                <Button
+                  disabled={loading || loadingMalinha || cart.length === 0}
+                  onClick={abrirPagamento}
+                  className="col-span-2 h-16 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl font-black text-lg shadow-xl shadow-blue-600/20 active:scale-95 transition-all gap-3"
+                >
+                  {loading ? <Loader2 className="w-6 h-6 animate-spin" /> : <><CreditCard className="w-6 h-6" /> RECEBER</>}
+                </Button>
+                
+                <Button
+                  variant="outline"
+                  disabled={loading || loadingMalinha || cart.length === 0}
+                  onClick={criarMalinha}
+                  className="h-12 border-slate-200 dark:border-slate-700 rounded-xl font-black text-[10px] uppercase tracking-widest gap-2 bg-white dark:bg-slate-900"
+                >
+                  <ShoppingBag className="w-4 h-4" /> Malinha
+                </Button>
+                
+                <Button
+                  variant="outline"
+                  onClick={() => setDescontoInput("0")}
+                  className="h-12 border-slate-200 dark:border-slate-700 rounded-xl font-black text-[10px] uppercase tracking-widest bg-white dark:bg-slate-900"
+                >
+                  Limpar
+                </Button>
               </div>
             </div>
           </CardContent>
         </Card>
-
-        <div className="grid grid-cols-2 gap-4">
-          <Button
-            variant="outline"
-            disabled={loading || loadingMalinha || cart.length === 0}
-            onClick={criarMalinha}
-            className="h-16 border-blue-200 text-blue-700 bg-white hover:bg-blue-50 rounded-2xl font-black text-base flex items-center justify-center gap-2"
-          >
-            {loadingMalinha ? (
-              <Loader2 className="w-5 h-5 animate-spin" />
-            ) : (
-              <>
-                <ShoppingBag className="w-5 h-5" /> Malinha
-              </>
-            )}
-          </Button>
-
-          <Button
-            disabled={loading || loadingMalinha || cart.length === 0}
-            onClick={abrirPagamento}
-            className="h-16 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl font-black text-base shadow-lg shadow-blue-100 flex items-center justify-center gap-2"
-          >
-            {loading ? (
-              <Loader2 className="w-6 h-6 animate-spin" />
-            ) : (
-              <>
-                <Wallet className="w-5 h-5" /> Vender <ChevronRight className="w-6 h-6" />
-              </>
-            )}
-          </Button>
-        </div>
       </div>
 
       {/* Dialog: Sucesso Malinha */}
