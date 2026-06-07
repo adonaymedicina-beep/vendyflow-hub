@@ -476,7 +476,7 @@ function Landing() {
       {/* Navbar */}
       <nav className="nav">
         <div className="container nav-inner">
-          <div className="logo">Vendy<span>360</span></div>
+          <Logo height={36} className="logo-img" />
           <div className="nav-links">
             <a href="#features">Funcionalidades</a>
             <a href="#how">Como funciona</a>
@@ -877,7 +877,7 @@ function Landing() {
         <div className="container">
           <div className="footer-grid">
             <div>
-              <div className="f-logo">Vendy<span>360</span></div>
+              <Logo height={40} className="brightness-0 invert mb-3" />
               <p className="f-desc">Sistema de gestão completo para lojas de moda, calçados e cosméticos. Tudo o que você precisa para vender mais, em um só lugar.</p>
               <p className="f-cnpj">CNPJ: 00.000.000/0001-00</p>
             </div>
