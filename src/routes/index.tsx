@@ -462,6 +462,7 @@ function Landing() {
 
   return (
     <div className="vendy-landing">
+      <style dangerouslySetInnerHTML={{ __html: CSS }} />
 
       {/* Urgency Bar */}
       <div className="urgency-bar">
