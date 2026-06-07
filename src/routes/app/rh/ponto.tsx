@@ -245,8 +245,8 @@ function PontoRH() {
           <Button variant="outline" className="font-black h-12 rounded-xl border-slate-200">
              <Download className="w-4 h-4 mr-2" /> Relatório XLSX
           </Button>
-          <Button className="bg-blue-600 hover:bg-blue-700 text-white font-black gap-2 h-12 rounded-xl shadow-lg shadow-blue-100">
-            Ajuste Manual
+          <Button onClick={() => setManualOpen(true)} className="bg-blue-600 hover:bg-blue-700 text-white font-black gap-2 h-12 rounded-xl shadow-lg shadow-blue-100">
+            Registrar Ponto
           </Button>
         </div>
       </div>
