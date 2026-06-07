@@ -314,7 +314,7 @@ function Cadastro() {
                 </div>
               </div>
 
-              <Link to="/app" className="btn-next no-underline">Acessar meu painel agora →</Link>
+              <Link to="/onboarding" className="btn-next no-underline">Configurar minha loja agora →</Link>
             </div>
           )}
         </div>
