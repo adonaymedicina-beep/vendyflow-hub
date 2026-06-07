@@ -543,7 +543,12 @@ export type Database = {
           email: string | null
           endereco: Json | null
           id: string
+          inadimplente: boolean | null
+          metadata: Json | null
           nome: string
+          previsao_recompra: string | null
+          score_rfv: Json | null
+          segmento: string | null
           tenant_id: string
           ticket_medio: number | null
           total_compras: number | null
@@ -559,7 +564,12 @@ export type Database = {
           email?: string | null
           endereco?: Json | null
           id?: string
+          inadimplente?: boolean | null
+          metadata?: Json | null
           nome: string
+          previsao_recompra?: string | null
+          score_rfv?: Json | null
+          segmento?: string | null
           tenant_id: string
           ticket_medio?: number | null
           total_compras?: number | null
@@ -575,7 +585,12 @@ export type Database = {
           email?: string | null
           endereco?: Json | null
           id?: string
+          inadimplente?: boolean | null
+          metadata?: Json | null
           nome?: string
+          previsao_recompra?: string | null
+          score_rfv?: Json | null
+          segmento?: string | null
           tenant_id?: string
           ticket_medio?: number | null
           total_compras?: number | null
@@ -764,6 +779,121 @@ export type Database = {
             columns: ["venda_id"]
             isOneToOne: false
             referencedRelation: "vendas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      crm_funil_etapas: {
+        Row: {
+          cor: string | null
+          created_at: string | null
+          id: string
+          nome: string
+          ordem: number
+          tenant_id: string | null
+        }
+        Insert: {
+          cor?: string | null
+          created_at?: string | null
+          id?: string
+          nome: string
+          ordem: number
+          tenant_id?: string | null
+        }
+        Update: {
+          cor?: string | null
+          created_at?: string | null
+          id?: string
+          nome?: string
+          ordem?: number
+          tenant_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crm_funil_etapas_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "lojas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      crm_oportunidades: {
+        Row: {
+          cliente_id: string | null
+          created_at: string | null
+          data_fechamento_estimada: string | null
+          descricao: string | null
+          etapa_id: string | null
+          id: string
+          ordem_na_etapa: number | null
+          prioridade: string | null
+          status: string | null
+          tenant_id: string | null
+          titulo: string
+          updated_at: string | null
+          valor_estimado: number | null
+          vendedor_id: string | null
+        }
+        Insert: {
+          cliente_id?: string | null
+          created_at?: string | null
+          data_fechamento_estimada?: string | null
+          descricao?: string | null
+          etapa_id?: string | null
+          id?: string
+          ordem_na_etapa?: number | null
+          prioridade?: string | null
+          status?: string | null
+          tenant_id?: string | null
+          titulo: string
+          updated_at?: string | null
+          valor_estimado?: number | null
+          vendedor_id?: string | null
+        }
+        Update: {
+          cliente_id?: string | null
+          created_at?: string | null
+          data_fechamento_estimada?: string | null
+          descricao?: string | null
+          etapa_id?: string | null
+          id?: string
+          ordem_na_etapa?: number | null
+          prioridade?: string | null
+          status?: string | null
+          tenant_id?: string | null
+          titulo?: string
+          updated_at?: string | null
+          valor_estimado?: number | null
+          vendedor_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crm_oportunidades_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crm_oportunidades_etapa_id_fkey"
+            columns: ["etapa_id"]
+            isOneToOne: false
+            referencedRelation: "crm_funil_etapas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crm_oportunidades_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "lojas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crm_oportunidades_vendedor_id_fkey"
+            columns: ["vendedor_id"]
+            isOneToOne: false
+            referencedRelation: "funcionarios"
             referencedColumns: ["id"]
           },
         ]
@@ -3528,6 +3658,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      calcular_rfv_cliente: {
+        Args: { p_cliente_id: string }
+        Returns: undefined
+      }
       cancelar_assinatura: {
         Args: {
           _detalhes: string
