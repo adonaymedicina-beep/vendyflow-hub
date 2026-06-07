@@ -1,4 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { 
   TrendingUp, 
   Users, 
@@ -24,6 +25,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { LuBotAssistant } from "@/components/dashboard/LuBotAssistant";
+import { supabase } from "@/integrations/supabase/client";
+import { ONBOARDING_STEP_KEYS, onboardingSkippedStepsKey, type OnboardingStepKey } from "@/lib/onboarding-progress";
 
 export const Route = createFileRoute("/app/")({
   component: Dashboard,
@@ -61,6 +64,36 @@ const paymentData = [
 const COLORS = ["#1A56DB", "#0EA5E9", "#6366F1", "#A855F7"];
 
 function Dashboard() {
+  const [onboarding, setOnboarding] = useState({ loading: true, done: true, completed: 6 });
+
+  useEffect(() => {
+    (async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) return setOnboarding((current) => ({ ...current, loading: false }));
+      const { data: member } = await supabase
+        .from("tenant_members")
+        .select("tenant_id")
+        .eq("user_id", session.user.id)
+        .maybeSingle();
+      if (!member?.tenant_id) return setOnboarding((current) => ({ ...current, loading: false }));
+      const [{ data: tenant }, { data: steps }] = await Promise.all([
+        supabase.from("tenants").select("onboarding_completed_at").eq("id", member.tenant_id).maybeSingle(),
+        supabase.from("onboarding_steps").select("step").eq("tenant_id", member.tenant_id),
+      ]);
+      const completed = (steps ?? [])
+        .map((s: any) => s.step as OnboardingStepKey)
+        .filter((step: OnboardingStepKey) => ONBOARDING_STEP_KEYS.includes(step));
+      const skipped = JSON.parse(window.localStorage.getItem(onboardingSkippedStepsKey(member.tenant_id)) || "[]")
+        .filter((step: OnboardingStepKey) => ONBOARDING_STEP_KEYS.includes(step));
+      const totalProgress = new Set([...completed, ...skipped]).size;
+      setOnboarding({
+        loading: false,
+        done: Boolean(tenant?.onboarding_completed_at) || totalProgress >= ONBOARDING_STEP_KEYS.length,
+        completed: completed.length,
+      });
+    })();
+  }, []);
+
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
       {/* Header */}
@@ -76,6 +109,23 @@ function Dashboard() {
           <Button variant="outline" className="font-bold">Consolidado</Button>
         </div>
       </div>
+
+      {!onboarding.loading && !onboarding.done && (
+        <Card className="border-amber-200 bg-amber-50 shadow-sm">
+          <CardContent className="flex flex-col gap-4 py-5 md:flex-row md:items-center md:justify-between">
+            <div className="flex items-start gap-3">
+              <AlertCircle className="mt-0.5 h-5 w-5 text-amber-600" />
+              <div>
+                <div className="font-black text-amber-950">Onboarding incompleto</div>
+                <p className="text-sm font-semibold text-amber-800">{onboarding.completed} de 6 etapas concluídas. Continue para liberar a configuração completa da loja.</p>
+              </div>
+            </div>
+            <Button asChild className="bg-amber-600 text-white hover:bg-amber-700">
+              <Link to="/onboarding">Continuar onboarding <ArrowRight className="h-4 w-4" /></Link>
+            </Button>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Stats Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">

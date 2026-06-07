@@ -13,6 +13,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
+import { useOnboardingDraft } from "@/lib/onboarding-progress";
 
 const SEGMENTOS = [
   { v: "moda", l: "👗 Moda & Roupas" },
@@ -61,7 +62,7 @@ export function StoreDataStep({ tenantId, initial, onComplete }: Props) {
   const settings = initial?.settings ?? {};
   const address = initial?.address ?? {};
 
-  const [form, setForm] = useState({
+  const [form, setForm, clearDraft] = useOnboardingDraft(tenantId, "store_data", {
     store_name: initial?.store_name ?? "",
     segmento: settings.segmento ?? "",
     whatsapp: initial?.whatsapp_phone ?? "",
@@ -179,6 +180,7 @@ export function StoreDataStep({ tenantId, initial, onComplete }: Props) {
       if (stepErr) throw stepErr;
 
       toast.success("Dados da loja salvos!");
+      clearDraft();
       onComplete();
     } catch (e) {
       console.error(e);

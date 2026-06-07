@@ -1,7 +1,7 @@
-import { useState } from "react";
 import { Search, Plus, Minus, QrCode, CreditCard, Check, Printer, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useOnboardingDraft } from "@/lib/onboarding-progress";
 
 interface Props {
   tenantId: string;
@@ -15,8 +15,16 @@ const STEPS = [
   { n: 4, title: "Finalize e envie o comprovante", desc: "Imprima ou envie pelo WhatsApp direto para o cliente." },
 ];
 
-export function PdvTourStep({ tenantId: _tenantId, onComplete }: Props) {
-  const [sub, setSub] = useState(1);
+export function PdvTourStep({ tenantId, onComplete }: Props) {
+  const [tour, setTour, clearDraft] = useOnboardingDraft(tenantId, "pdv_tour", { sub: 1 });
+  const sub = Math.min(4, Math.max(1, Number(tour.sub) || 1));
+  const setSub = (next: number | ((current: number) => number)) => {
+    setTour((current) => {
+      const currentSub = Math.min(4, Math.max(1, Number(current.sub) || 1));
+      const value = typeof next === "function" ? next(currentSub) : next;
+      return { sub: Math.min(4, Math.max(1, value)) };
+    });
+  };
 
   return (
     <div className="space-y-6">
@@ -119,7 +127,7 @@ export function PdvTourStep({ tenantId: _tenantId, onComplete }: Props) {
         {sub < 4 ? (
           <Button onClick={() => setSub((s) => s + 1)} className="bg-blue-600 text-white">Próximo →</Button>
         ) : (
-          <Button onClick={onComplete} className="bg-green-600 text-white">Concluir tour ✓</Button>
+          <Button onClick={() => { clearDraft(); onComplete(); }} className="bg-green-600 text-white">Concluir tour ✓</Button>
         )}
       </div>
     </div>

@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { clearOnboardingDraft, hasOnboardingDraft, useOnboardingDraft } from "@/lib/onboarding-progress";
 import {
   Select,
   SelectContent,
@@ -42,7 +43,7 @@ const DEFAULTS: Toggles = {
 };
 
 export function PaymentStep({ tenantId, onComplete }: Props) {
-  const [t, setT] = useState<Toggles>(DEFAULTS);
+  const [t, setT] = useOnboardingDraft<Toggles>(tenantId, "payment", DEFAULTS);
   const [maquininhas, setMaquininhas] = useState<any[]>([]);
   const [novaMaq, setNovaMaq] = useState({ nome: "", bandeira: "" });
   const [saving, setSaving] = useState(false);
@@ -51,7 +52,7 @@ export function PaymentStep({ tenantId, onComplete }: Props) {
     (async () => {
       const { data: tenant } = await supabase.from("tenants").select("settings").eq("id", tenantId).maybeSingle();
       const p = (tenant?.settings as any)?.pagamentos;
-      if (p) setT({ ...DEFAULTS, ...p });
+      if (p && !hasOnboardingDraft(tenantId, "payment")) setT({ ...DEFAULTS, ...p });
       const { data: maqs } = await supabase
         .from("financeiro_taxas_maquininhas")
         .select("id, nome_maquininha, metodo")
@@ -92,6 +93,7 @@ export function PaymentStep({ tenantId, onComplete }: Props) {
       await supabase
         .from("onboarding_steps")
         .upsert({ tenant_id: tenantId, step: "payment" }, { onConflict: "tenant_id,step" });
+      clearOnboardingDraft(tenantId, "payment");
       toast.success("Formas de pagamento salvas!");
       onComplete();
     } catch (e: any) {

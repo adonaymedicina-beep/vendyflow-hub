@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useFeature } from "@/lib/plan-features";
+import { useOnboardingDraft } from "@/lib/onboarding-progress";
 
 interface Props {
   tenantId: string;
@@ -24,22 +25,28 @@ function maskPhone(v: string) {
 export function WhatsappStep({ tenantId, tenant, onComplete }: Props) {
   const navigate = useNavigate();
   const { data: hasZapi, isLoading } = useFeature("zapi_propria");
-  const [fase, setFase] = useState<"numero" | "qrcode" | "conectado">(
-    tenant?.zapi_instance_id ? "conectado" : "numero"
-  );
-  const [phone, setPhone] = useState("");
-  const [auto, setAuto] = useState({
+  const [draft, setDraft, clearDraft] = useOnboardingDraft(tenantId, "whatsapp", {
+    fase: tenant?.zapi_instance_id ? "conectado" : "numero",
+    phone: "",
     confirmacao: true,
     cobranca: true,
     aniversario: true,
     campanhas: false,
   });
   const [saving, setSaving] = useState(false);
+  const fase = draft.fase as "numero" | "qrcode" | "conectado";
+  const auto = {
+    confirmacao: draft.confirmacao,
+    cobranca: draft.cobranca,
+    aniversario: draft.aniversario,
+    campanhas: draft.campanhas,
+  };
 
   async function markDone() {
     await supabase
       .from("onboarding_steps")
       .upsert({ tenant_id: tenantId, step: "whatsapp" }, { onConflict: "tenant_id,step" });
+    clearDraft();
     onComplete();
   }
 
@@ -93,13 +100,13 @@ export function WhatsappStep({ tenantId, tenant, onComplete }: Props) {
           <Label>WhatsApp da loja</Label>
           <div className="flex gap-2 mt-1">
             <div className="h-11 px-3 rounded-lg border bg-slate-50 flex items-center font-bold text-sm">+55</div>
-            <Input value={phone} onChange={(e) => setPhone(maskPhone(e.target.value))} placeholder="(99) 99999-9999" className="h-11 flex-1" />
+            <Input value={draft.phone} onChange={(e) => setDraft((d) => ({ ...d, phone: maskPhone(e.target.value) }))} placeholder="(99) 99999-9999" className="h-11 flex-1" />
           </div>
         </div>
         <div className="rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 text-sm text-amber-900">
           ⚠️ Use um número exclusivo da loja — não pode ser o WhatsApp pessoal.
         </div>
-        <Button onClick={() => setFase("qrcode")} disabled={phone.length < 14} className="w-full bg-blue-600 text-white h-11 font-bold">
+        <Button onClick={() => setDraft((d) => ({ ...d, fase: "qrcode" }))} disabled={draft.phone.length < 14} className="w-full bg-blue-600 text-white h-11 font-bold">
           Conectar via QR Code →
         </Button>
       </div>
@@ -118,8 +125,8 @@ export function WhatsappStep({ tenantId, tenant, onComplete }: Props) {
           <li>3. Aponte para o QR Code acima</li>
         </ol>
         <div className="flex justify-center gap-3">
-          <Button variant="outline" onClick={() => setFase("numero")}>← Voltar</Button>
-          <Button onClick={() => setFase("conectado")} className="bg-blue-600 text-white">Simular conexão (teste)</Button>
+          <Button variant="outline" onClick={() => setDraft((d) => ({ ...d, fase: "numero" }))}>← Voltar</Button>
+          <Button onClick={() => setDraft((d) => ({ ...d, fase: "conectado" }))} className="bg-blue-600 text-white">Simular conexão (teste)</Button>
         </div>
       </div>
     );
@@ -149,7 +156,7 @@ export function WhatsappStep({ tenantId, tenant, onComplete }: Props) {
             <span className="text-sm font-bold">{it.l}</span>
             <Switch
               checked={(auto as any)[it.k]}
-              onCheckedChange={(v) => setAuto((a) => ({ ...a, [it.k]: v }))}
+              onCheckedChange={(v) => setDraft((d) => ({ ...d, [it.k]: v }))}
             />
           </div>
         ))}
