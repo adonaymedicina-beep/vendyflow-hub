@@ -4731,10 +4731,23 @@ export type Database = {
         Args: { _feature: string; _tenant_id: string }
         Returns: boolean
       }
+      check_rate_limit: {
+        Args: {
+          p_action: string
+          p_max_attempts: number
+          p_window_minutes: number
+        }
+        Returns: boolean
+      }
+      decrypt_sensitive_data: {
+        Args: { encrypted_text: string }
+        Returns: string
+      }
       disparar_campanha: {
         Args: { _mensagem: string; _segmento: string; _tenant_id: string }
         Returns: Json
       }
+      encrypt_sensitive_data: { Args: { plain_text: string }; Returns: string }
       finalizar_venda: { Args: { _payload: Json }; Returns: Json }
       fn_processar_aniversariantes_dia: { Args: never; Returns: undefined }
       get_active_tenant_count: { Args: never; Returns: number }
@@ -4756,7 +4769,18 @@ export type Database = {
       }
       is_contador: { Args: never; Returns: boolean }
       is_superadmin: { Args: never; Returns: boolean }
+      job_limpeza_lgpd: { Args: never; Returns: undefined }
       job_limpeza_sistema: { Args: never; Returns: undefined }
+      log_audit_action: {
+        Args: {
+          p_action: string
+          p_details?: Json
+          p_resource: string
+          p_resource_id: string
+          p_tenant_id: string
+        }
+        Returns: undefined
+      }
       my_role: { Args: never; Returns: string }
       my_tenant_id: { Args: never; Returns: string }
       resgatar_beneficio: {

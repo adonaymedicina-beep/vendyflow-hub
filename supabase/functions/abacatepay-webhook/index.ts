@@ -6,6 +6,26 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-abacatepay-signature',
 }
 
+const verifySignature = async (secret: string, body: string, signature: string) => {
+  const encoder = new TextEncoder();
+  const key = await crypto.subtle.importKey(
+    'raw',
+    encoder.encode(secret),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['verify']
+  );
+  
+  const sigBytes = new Uint8Array(signature.match(/.{1,2}/g)!.map(byte => parseInt(byte, 16)));
+  
+  return await crypto.subtle.verify(
+    'HMAC',
+    key,
+    sigBytes,
+    encoder.encode(body)
+  );
+};
+
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders })
@@ -18,7 +38,15 @@ serve(async (req) => {
     const bodyText = await req.text()
     
     if (webhookSecret && signature) {
-      console.log("Verificando assinatura AbacatePay...")
+      const isValid = await verifySignature(webhookSecret, bodyText, signature);
+      if (!isValid) {
+        console.error("Assinatura AbacatePay inválida!");
+        return new Response(JSON.stringify({ error: 'Invalid signature' }), {
+          status: 401,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        })
+      }
+      console.log("Assinatura AbacatePay verificada com sucesso.")
     }
 
     const payload = JSON.parse(bodyText)
