@@ -530,6 +530,54 @@ export type Database = {
           },
         ]
       }
+      encomendas: {
+        Row: {
+          cliente_id: string
+          created_at: string
+          detalhes: Json | null
+          id: string
+          prazo_entrega: string | null
+          status: string | null
+          tenant_id: string
+          total_estimado: number | null
+        }
+        Insert: {
+          cliente_id: string
+          created_at?: string
+          detalhes?: Json | null
+          id?: string
+          prazo_entrega?: string | null
+          status?: string | null
+          tenant_id: string
+          total_estimado?: number | null
+        }
+        Update: {
+          cliente_id?: string
+          created_at?: string
+          detalhes?: Json | null
+          id?: string
+          prazo_entrega?: string | null
+          status?: string | null
+          tenant_id?: string
+          total_estimado?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "encomendas_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "encomendas_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       feature_flags: {
         Row: {
           created_at: string
@@ -697,6 +745,103 @@ export type Database = {
           },
           {
             foreignKeyName: "fila_mensagens_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      funil_etapas: {
+        Row: {
+          created_at: string
+          id: string
+          nome: string
+          ordem: number
+          tenant_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          nome: string
+          ordem: number
+          tenant_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          nome?: string
+          ordem?: number
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "funil_etapas_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      funil_leads: {
+        Row: {
+          cliente_id: string
+          created_at: string
+          etapa_id: string | null
+          id: string
+          origem: string | null
+          produto_interesse_id: string | null
+          tenant_id: string
+          updated_at: string
+          valor_estimado: number | null
+        }
+        Insert: {
+          cliente_id: string
+          created_at?: string
+          etapa_id?: string | null
+          id?: string
+          origem?: string | null
+          produto_interesse_id?: string | null
+          tenant_id: string
+          updated_at?: string
+          valor_estimado?: number | null
+        }
+        Update: {
+          cliente_id?: string
+          created_at?: string
+          etapa_id?: string | null
+          id?: string
+          origem?: string | null
+          produto_interesse_id?: string | null
+          tenant_id?: string
+          updated_at?: string
+          valor_estimado?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "funil_leads_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "funil_leads_etapa_id_fkey"
+            columns: ["etapa_id"]
+            isOneToOne: false
+            referencedRelation: "funil_etapas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "funil_leads_produto_interesse_id_fkey"
+            columns: ["produto_interesse_id"]
+            isOneToOne: false
+            referencedRelation: "produtos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "funil_leads_tenant_id_fkey"
             columns: ["tenant_id"]
             isOneToOne: false
             referencedRelation: "tenants"
@@ -925,6 +1070,149 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "lojas_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      lubot_config: {
+        Row: {
+          ativo: boolean | null
+          created_at: string
+          horario_fim: string | null
+          horario_inicio: string | null
+          id: string
+          instrucoes_extras: string | null
+          mensagem_ausencia: string | null
+          nome_bot: string | null
+          produtos_destaque: string[] | null
+          tenant_id: string
+          tom: string | null
+          updated_at: string
+        }
+        Insert: {
+          ativo?: boolean | null
+          created_at?: string
+          horario_fim?: string | null
+          horario_inicio?: string | null
+          id?: string
+          instrucoes_extras?: string | null
+          mensagem_ausencia?: string | null
+          nome_bot?: string | null
+          produtos_destaque?: string[] | null
+          tenant_id: string
+          tom?: string | null
+          updated_at?: string
+        }
+        Update: {
+          ativo?: boolean | null
+          created_at?: string
+          horario_fim?: string | null
+          horario_inicio?: string | null
+          id?: string
+          instrucoes_extras?: string | null
+          mensagem_ausencia?: string | null
+          nome_bot?: string | null
+          produtos_destaque?: string[] | null
+          tenant_id?: string
+          tom?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lubot_config_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: true
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      lubot_conversas: {
+        Row: {
+          cliente_id: string | null
+          created_at: string
+          id: string
+          nome_contato: string | null
+          status: string | null
+          telefone: string
+          tenant_id: string
+          ultima_mensagem_em: string | null
+        }
+        Insert: {
+          cliente_id?: string | null
+          created_at?: string
+          id?: string
+          nome_contato?: string | null
+          status?: string | null
+          telefone: string
+          tenant_id: string
+          ultima_mensagem_em?: string | null
+        }
+        Update: {
+          cliente_id?: string | null
+          created_at?: string
+          id?: string
+          nome_contato?: string | null
+          status?: string | null
+          telefone?: string
+          tenant_id?: string
+          ultima_mensagem_em?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lubot_conversas_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lubot_conversas_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      lubot_mensagens: {
+        Row: {
+          content: string
+          conversa_id: string
+          created_at: string
+          id: string
+          role: string
+          tenant_id: string
+        }
+        Insert: {
+          content: string
+          conversa_id: string
+          created_at?: string
+          id?: string
+          role: string
+          tenant_id: string
+        }
+        Update: {
+          content?: string
+          conversa_id?: string
+          created_at?: string
+          id?: string
+          role?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lubot_mensagens_conversa_id_fkey"
+            columns: ["conversa_id"]
+            isOneToOne: false
+            referencedRelation: "lubot_conversas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lubot_mensagens_tenant_id_fkey"
             columns: ["tenant_id"]
             isOneToOne: false
             referencedRelation: "tenants"
