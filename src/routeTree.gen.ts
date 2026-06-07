@@ -35,6 +35,7 @@ import { Route as AppCampanhasRouteImport } from './routes/app/campanhas'
 import { Route as AppCaixaRouteImport } from './routes/app/caixa'
 import { Route as AppBackupsRouteImport } from './routes/app/backups'
 import { Route as AppAtendimentosRouteImport } from './routes/app/atendimentos'
+import { Route as AppVendasIndexRouteImport } from './routes/app/vendas/index'
 import { Route as AppMetasIndexRouteImport } from './routes/app/metas/index'
 import { Route as AppFinanceiroIndexRouteImport } from './routes/app/financeiro/index'
 import { Route as AppRhPontoRouteImport } from './routes/app/rh/ponto'
@@ -176,6 +177,11 @@ const AppAtendimentosRoute = AppAtendimentosRouteImport.update({
   path: '/atendimentos',
   getParentRoute: () => AppRoute,
 } as any)
+const AppVendasIndexRoute = AppVendasIndexRouteImport.update({
+  id: '/vendas/',
+  path: '/vendas/',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppMetasIndexRoute = AppMetasIndexRouteImport.update({
   id: '/metas/',
   path: '/metas/',
@@ -265,6 +271,7 @@ export interface FileRoutesByFullPath {
   '/app/rh/ponto': typeof AppRhPontoRoute
   '/app/financeiro/': typeof AppFinanceiroIndexRoute
   '/app/metas/': typeof AppMetasIndexRoute
+  '/app/vendas/': typeof AppVendasIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -301,6 +308,7 @@ export interface FileRoutesByTo {
   '/app/rh/ponto': typeof AppRhPontoRoute
   '/app/financeiro': typeof AppFinanceiroIndexRoute
   '/app/metas': typeof AppMetasIndexRoute
+  '/app/vendas': typeof AppVendasIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -340,6 +348,7 @@ export interface FileRoutesById {
   '/app/rh/ponto': typeof AppRhPontoRoute
   '/app/financeiro/': typeof AppFinanceiroIndexRoute
   '/app/metas/': typeof AppMetasIndexRoute
+  '/app/vendas/': typeof AppVendasIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -380,6 +389,7 @@ export interface FileRouteTypes {
     | '/app/rh/ponto'
     | '/app/financeiro/'
     | '/app/metas/'
+    | '/app/vendas/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -416,6 +426,7 @@ export interface FileRouteTypes {
     | '/app/rh/ponto'
     | '/app/financeiro'
     | '/app/metas'
+    | '/app/vendas'
   id:
     | '__root__'
     | '/'
@@ -454,6 +465,7 @@ export interface FileRouteTypes {
     | '/app/rh/ponto'
     | '/app/financeiro/'
     | '/app/metas/'
+    | '/app/vendas/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -648,6 +660,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAtendimentosRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/vendas/': {
+      id: '/app/vendas/'
+      path: '/vendas'
+      fullPath: '/app/vendas/'
+      preLoaderRoute: typeof AppVendasIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/metas/': {
       id: '/app/metas/'
       path: '/metas'
@@ -769,6 +788,7 @@ interface AppRouteChildren {
   AppRhFuncionariosRoute: typeof AppRhFuncionariosRoute
   AppRhPontoRoute: typeof AppRhPontoRoute
   AppMetasIndexRoute: typeof AppMetasIndexRoute
+  AppVendasIndexRoute: typeof AppVendasIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
@@ -797,6 +817,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppRhFuncionariosRoute: AppRhFuncionariosRoute,
   AppRhPontoRoute: AppRhPontoRoute,
   AppMetasIndexRoute: AppMetasIndexRoute,
+  AppVendasIndexRoute: AppVendasIndexRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
@@ -811,3 +832,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
