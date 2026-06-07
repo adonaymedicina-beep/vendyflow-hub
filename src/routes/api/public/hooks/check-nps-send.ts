@@ -38,6 +38,7 @@ export const Route = createFileRoute('/api/public/hooks/check-nps-send')({
             venda_id: v.id,
             cliente_id: v.cliente_id,
             token,
+            nota: 0,
           });
 
           await supabaseAdmin.from('fila_mensagens').insert({
