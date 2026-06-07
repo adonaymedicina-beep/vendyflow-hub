@@ -26,13 +26,13 @@ export const Route = createFileRoute("/")({
 
 const CSS = `
 :root{
-  --pink:#FF2D8D;--pink2:#FF5AA5;--pink-bg:#FFF0F7;
+  --pink:#1A56DB;--pink2:#0EA5E9;--pink-bg:#EFF6FF;
   --navy:#0D1B3E;--text:#101828;--muted:#667085;--border:#F2F4F7;--white:#fff;
   --r-sm:8px;--r-md:14px;--r-lg:20px;--r-xl:28px;
   --shadow-sm:0 1px 4px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
   --shadow-md:0 4px 20px rgba(0,0,0,.08),0 2px 8px rgba(0,0,0,.04);
   --shadow-lg:0 12px 48px rgba(0,0,0,.12),0 4px 16px rgba(0,0,0,.06);
-  --shadow-pink:0 8px 32px rgba(255,45,141,.25);
+  --shadow-pink:0 8px 32px rgba(26,86,219,.25);
 }
 .vendy-landing *{box-sizing:border-box}
 .vendy-landing{font-family:'Plus Jakarta Sans',sans-serif;color:var(--text);line-height:1.5;background:#fff;-webkit-font-smoothing:antialiased}
@@ -66,15 +66,15 @@ const CSS = `
 .vendy-landing .s-head{text-align:center}
 
 .vendy-landing .btn-pink{background:var(--pink);color:#fff;padding:12px 22px;border-radius:var(--r-sm);font-weight:700;font-size:14px;box-shadow:0 4px 20px rgba(255,45,141,.35);transition:all .2s;display:inline-flex;align-items:center;gap:8px}
-.vendy-landing .btn-pink:hover{background:#e0257b;transform:translateY(-2px)}
+.vendy-landing .btn-pink:hover{background:#1e429f;transform:translateY(-2px)}
 .vendy-landing .btn-outline{border:1.5px solid var(--border);padding:11px 20px;border-radius:var(--r-sm);font-weight:700;font-size:14px;color:var(--text);transition:all .2s;display:inline-flex;align-items:center;gap:8px}
 .vendy-landing .btn-outline:hover{border-color:var(--pink);color:var(--pink)}
 .vendy-landing .btn-hero{background:var(--pink);color:#fff;padding:18px 30px;border-radius:var(--r-md);font-weight:800;font-size:16px;box-shadow:var(--shadow-pink);transition:all .2s;display:inline-flex;align-items:center;gap:8px}
-.vendy-landing .btn-hero:hover{background:#e0257b;transform:translateY(-2px)}
+.vendy-landing .btn-hero:hover{background:#1e429f;transform:translateY(-2px)}
 .vendy-landing .btn-hero-ghost{padding:18px 30px;border-radius:var(--r-md);font-weight:800;font-size:16px;color:var(--text);border:1.5px solid var(--border);display:inline-flex;align-items:center;gap:8px;transition:all .2s}
 .vendy-landing .btn-hero-ghost:hover{border-color:var(--text)}
 
-.vendy-landing .urgency-bar{background:linear-gradient(90deg,#FF2D8D,#FF6B35,#FF2D8D);background-size:200% 100%;animation:vgradientShift 4s ease infinite;color:#fff;padding:10px 24px;display:flex;justify-content:center;align-items:center;gap:16px;flex-wrap:wrap;font-size:14px;font-weight:700}
+.vendy-landing .urgency-bar{background:linear-gradient(90deg,#1A56DB,#0EA5E9,#1A56DB);background-size:200% 100%;animation:vgradientShift 4s ease infinite;color:#fff;padding:10px 24px;display:flex;justify-content:center;align-items:center;gap:16px;flex-wrap:wrap;font-size:14px;font-weight:700}
 .vendy-landing .urgency-tag{background:rgba(255,255,255,.25);padding:4px 10px;border-radius:6px;font-size:11px;letter-spacing:1px}
 .vendy-landing .cd{display:inline-flex;gap:6px;align-items:center}
 .vendy-landing .cd-unit{background:rgba(255,255,255,.2);border-radius:6px;padding:4px 10px;font-weight:800;min-width:42px;text-align:center;font-variant-numeric:tabular-nums}
@@ -93,12 +93,12 @@ const CSS = `
 .vendy-landing .mobile-menu.open{display:flex}
 .vendy-landing .mobile-menu a{font-size:16px;font-weight:700;color:var(--text)}
 
-.vendy-landing .hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#fff 0%,#FFF5FA 50%,#fff 100%);padding:80px 0 96px}
+.vendy-landing .hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#fff 0%,#EFF6FF 50%,#fff 100%);padding:80px 0 96px}
 .vendy-landing .hero::before,.vendy-landing .hero::after{content:"";position:absolute;border-radius:50%;filter:blur(80px);pointer-events:none}
-.vendy-landing .hero::before{width:500px;height:500px;background:radial-gradient(circle,rgba(255,45,141,.18),transparent 70%);top:-150px;right:-150px}
+.vendy-landing .hero::before{width:500px;height:500px;background:radial-gradient(circle,rgba(26,86,219,.18),transparent 70%);top:-150px;right:-150px}
 .vendy-landing .hero::after{width:400px;height:400px;background:radial-gradient(circle,rgba(255,107,53,.12),transparent 70%);bottom:-100px;left:-100px}
 .vendy-landing .hero-grid{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center;position:relative;z-index:1}
-.vendy-landing .hero-badge{display:inline-flex;align-items:center;gap:8px;background:var(--pink-bg);border:1px solid #FFB8D9;color:var(--pink);font-weight:700;font-size:13px;padding:6px 14px;border-radius:100px;margin-bottom:24px}
+.vendy-landing .hero-badge{display:inline-flex;align-items:center;gap:8px;background:var(--pink-bg);border:1px solid #BFDBFE;color:var(--pink);font-weight:700;font-size:13px;padding:6px 14px;border-radius:100px;margin-bottom:24px}
 .vendy-landing .hero-badge .dot{width:8px;height:8px;background:var(--pink);border-radius:50%;animation:vpulse 2s infinite}
 .vendy-landing .hero h1{font-size:52px;font-weight:900;letter-spacing:-2px;line-height:1.1;margin-bottom:20px}
 .vendy-landing .hero-sub{font-size:18px;color:var(--muted);margin-bottom:28px;line-height:1.6}
@@ -127,7 +127,7 @@ const CSS = `
 .vendy-landing .problems{background:#FAFAFA}
 .vendy-landing .problems-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:48px}
 .vendy-landing .prob-card{background:#fff;border:1px solid var(--border);border-radius:var(--r-lg);padding:24px;transition:all .25s}
-.vendy-landing .prob-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-md);border-color:#FFD5E5}
+.vendy-landing .prob-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-md);border-color:#BFDBFE}
 .vendy-landing .prob-icon{font-size:32px;margin-bottom:12px}
 .vendy-landing .prob-card h3{font-size:16px;font-weight:800;margin-bottom:8px}
 .vendy-landing .prob-card p{font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:14px}
