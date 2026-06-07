@@ -856,6 +856,47 @@ function PDV() {
           </div>
         </DialogContent>
       </Dialog>
+
+      {/* Dialog: Scanner Simulado */}
+      <Dialog open={scannerOpen} onOpenChange={setScannerOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="font-black">Leitor de Código de Barras</DialogTitle>
+          </DialogHeader>
+          <div className="py-8 flex flex-col items-center justify-center gap-6">
+            <div className="w-64 h-48 bg-slate-900 rounded-2xl flex items-center justify-center relative overflow-hidden border-4 border-slate-800">
+               <div className="absolute inset-0 flex items-center justify-center">
+                  <div className="w-48 h-[2px] bg-red-500 shadow-[0_0_15px_red] animate-[bounce_2s_infinite]" />
+               </div>
+               <Scan className="w-12 h-12 text-slate-800" />
+               <div className="absolute top-2 right-2 flex gap-1">
+                 <div className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
+                 <span className="text-[8px] font-black text-white uppercase tracking-tighter">REC</span>
+               </div>
+            </div>
+            <p className="text-sm font-semibold text-slate-500 text-center px-8 leading-relaxed">
+              Posicione o código de barras no centro da área de leitura para identificação automática.
+            </p>
+            <div className="w-full space-y-2">
+               <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 px-1">Ou digite o código manualmente</Label>
+               <div className="flex gap-2">
+                 <Input 
+                   placeholder="SKU ou EAN..." 
+                   autoFocus
+                   onKeyDown={(e) => {
+                     if (e.key === "Enter") {
+                       handleBarcodeSearch((e.target as HTMLInputElement).value);
+                       setScannerOpen(false);
+                     }
+                   }}
+                   className="h-12 font-bold bg-slate-50 border-none shadow-inner" 
+                 />
+                 <Button onClick={() => setScannerOpen(false)} variant="secondary" className="h-12 font-bold px-6">X</Button>
+               </div>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
