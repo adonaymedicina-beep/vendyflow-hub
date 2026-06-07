@@ -94,8 +94,7 @@ function FolhaPagamento() {
   const gerarFolha = useMutation({
     mutationFn: async () => {
       if (!membership?.tenant_id) return;
-      
-      // 1. Get all active employees
+
       const { data: funcionarios } = await supabase
         .from('funcionarios')
         .select('*')
@@ -104,28 +103,68 @@ function FolhaPagamento() {
 
       if (!funcionarios) return;
 
-      for (const f of funcionarios) {
-        // Calculate basic items
-        const inss = calculateINSS(f.salario_base);
-        const irrf = calculateIRRF(f.salario_base, inss);
-        // Simplified: assuming no extras/commissions for this bulk generation
-        const liquido = f.salario_base - inss - irrf;
+      // Período do mês atual
+      const inicio = new Date(currentYear, currentMonth - 1, 1).toISOString();
+      const fim = new Date(currentYear, currentMonth, 0, 23, 59, 59).toISOString();
 
-        const { error } = await supabase
+      for (const f of funcionarios) {
+        // Skip se já existe folha do mês
+        const { data: existente } = await supabase
           .from('folhas_pagamento')
-          .insert({
-            tenant_id: membership.tenant_id,
-            funcionario_id: f.id,
-            mes: currentMonth,
-            ano: currentYear,
-            salario_base: f.salario_base,
-            inss: inss,
-            irrf: irrf,
-            salario_liquido: liquido,
-            status: 'rascunho',
-            total_proventos: f.salario_base,
-            total_deducoes: inss + irrf
-          });
+          .select('id')
+          .eq('tenant_id', membership.tenant_id)
+          .eq('funcionario_id', f.id)
+          .eq('mes', currentMonth)
+          .eq('ano', currentYear)
+          .maybeSingle();
+        if (existente) continue;
+
+        // Horas trabalhadas no mês (a partir de registros_ponto)
+        const { data: pontos } = await supabase
+          .from('registros_ponto')
+          .select('total_horas')
+          .eq('funcionario_id', f.id)
+          .eq('tenant_id', membership.tenant_id)
+          .gte('data', inicio.slice(0, 10))
+          .lte('data', fim.slice(0, 10));
+        const horasTrabalhadas = (pontos || []).reduce((acc, p) => acc + Number(p.total_horas || 0), 0);
+        const horasExtras = (pontos || []).reduce((acc, p) => acc + Math.max(0, Number(p.total_horas || 0) - 8), 0);
+        const valorHoraExtra = Math.round((f.salario_base / 220) * 1.5 * horasExtras);
+
+        // Comissões aprovadas no período
+        const { data: coms } = await supabase
+          .from('comissoes')
+          .select('valor')
+          .eq('vendedor_id', f.id)
+          .eq('tenant_id', membership.tenant_id)
+          .eq('status', 'aprovada')
+          .gte('created_at', inicio)
+          .lte('created_at', fim);
+        const totalComissoes = (coms || []).reduce((acc, c) => acc + Number(c.valor || 0), 0);
+
+        const totalProventos = f.salario_base + valorHoraExtra + totalComissoes;
+        const inss = calculateINSS(totalProventos);
+        const irrf = calculateIRRF(totalProventos, inss);
+        const totalDeducoes = inss + irrf;
+        const liquido = totalProventos - totalDeducoes;
+
+        const { error } = await supabase.from('folhas_pagamento').insert({
+          tenant_id: membership.tenant_id,
+          funcionario_id: f.id,
+          mes: currentMonth,
+          ano: currentYear,
+          salario_base: f.salario_base,
+          horas_trabalhadas: horasTrabalhadas,
+          horas_extras: horasExtras,
+          valor_horas_extras: valorHoraExtra,
+          comissoes: totalComissoes,
+          total_proventos: totalProventos,
+          inss,
+          irrf,
+          total_deducoes: totalDeducoes,
+          salario_liquido: liquido,
+          status: 'rascunho',
+        });
         if (error) console.error("Erro ao gerar folha para", f.nome, error);
       }
     },
@@ -133,8 +172,25 @@ function FolhaPagamento() {
       queryClient.invalidateQueries({ queryKey: ['folhas-pagamento'] });
       toast.success("Folha gerada com sucesso!");
       setIsGenerating(false);
-    }
+    },
+    onError: (e: Error) => toast.error("Erro: " + e.message),
   });
+
+  const updateStatus = useMutation({
+    mutationFn: async ({ id, status }: { id: string; status: string }) => {
+      const update: Record<string, unknown> = { status };
+      if (status === 'paga') update.pago_em = format(new Date(), 'yyyy-MM-dd');
+      const { error } = await supabase.from('folhas_pagamento').update(update).eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: (_d, vars) => {
+      queryClient.invalidateQueries({ queryKey: ['folhas-pagamento'] });
+      toast.success(vars.status === 'aprovada' ? "Folha aprovada!" : "Folha marcada como paga!");
+    },
+    onError: (e: Error) => toast.error("Erro: " + e.message),
+  });
+
+  const [holerite, setHolerite] = useState<any>(null);
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
