@@ -1355,6 +1355,54 @@ export type Database = {
           },
         ]
       }
+      estoque_classificacao: {
+        Row: {
+          calculado_em: string
+          classificacao: string
+          created_at: string
+          estoque_atual: number | null
+          giro_dias: number | null
+          id: string
+          justificativa: string | null
+          produto_id: string
+          recomendacao: string
+          tenant_id: string
+          ultima_venda: string | null
+          updated_at: string
+          vendas_30d: number | null
+        }
+        Insert: {
+          calculado_em?: string
+          classificacao?: string
+          created_at?: string
+          estoque_atual?: number | null
+          giro_dias?: number | null
+          id?: string
+          justificativa?: string | null
+          produto_id: string
+          recomendacao?: string
+          tenant_id: string
+          ultima_venda?: string | null
+          updated_at?: string
+          vendas_30d?: number | null
+        }
+        Update: {
+          calculado_em?: string
+          classificacao?: string
+          created_at?: string
+          estoque_atual?: number | null
+          giro_dias?: number | null
+          id?: string
+          justificativa?: string | null
+          produto_id?: string
+          recomendacao?: string
+          tenant_id?: string
+          ultima_venda?: string | null
+          updated_at?: string
+          vendas_30d?: number | null
+        }
+        Relationships: []
+      }
       estoque_movimentacoes: {
         Row: {
           created_at: string
