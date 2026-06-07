@@ -69,6 +69,14 @@ serve(async (req) => {
         // Gera cobranças no Abacatepay
         break
 
+      case 'process-referrals':
+        // Job mensal (dia 1, 07:00) valida e aplica recompensas
+        // 1. Buscar referrals status 'pending' com indicados que já pagaram
+        // 2. Criar rewards de 'free_month' para o indicador
+        // 3. Atualizar status do referral para 'converted'
+        console.log('Processando recompensas de indicação...')
+        break
+
       default:
         return new Response(JSON.stringify({ error: 'Tarefa desconhecida' }), {
           headers: { ...corsHeaders, 'Content-Type': 'application/json' },
