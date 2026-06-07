@@ -1,53 +1,151 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { 
-  MessageSquare, 
-  UserPlus, 
-  Search, 
-  Clock, 
-  ShoppingBag, 
-  XCircle, 
-  RefreshCcw, 
-  CheckCircle2, 
-  MoreVertical,
+import {
+  MessageSquare,
+  UserPlus,
+  Search,
+  Clock,
+  ShoppingBag,
   Filter,
   BarChart3,
-  Plus,
-  Users
+  Users,
+  Loader2,
 } from "lucide-react";
-import { useState } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useMemo, useState } from "react";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
-import { cn } from "@/lib/utils";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { useTenant } from "@/hooks/use-tenant";
+import { useAuth } from "@/contexts/AuthContext";
+import { format } from "date-fns";
+import { ptBR } from "date-fns/locale";
 
 export const Route = createFileRoute("/app/atendimentos")({
   component: Atendimentos,
 });
 
+const TIPO_OPTIONS = [
+  { value: "atendimento_loja", label: "Atendimento Loja" },
+  { value: "atendimento_wpp", label: "Atendimento WhatsApp" },
+  { value: "venda", label: "Venda Realizada" },
+  { value: "sem_compra", label: "Sem Compra" },
+  { value: "retorno", label: "Retorno Futuro" },
+];
+
 function Atendimentos() {
-  const [loading, setLoading] = useState(false);
+  const { tenantId } = useTenant();
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
+  const [search, setSearch] = useState("");
+  const [open, setOpen] = useState(false);
+  const [clienteId, setClienteId] = useState<string>("");
+  const [tipo, setTipo] = useState("atendimento_loja");
+  const [detalhes, setDetalhes] = useState("");
 
-  const mockAtendimentos = [
-    { id: 1, cliente: "Juliana Mendes", vendedor: "Admin", inicio: "14:10", duracao: "15 min", status: "em_andamento", tipo: "Loja Física" },
-    { id: 2, cliente: "Larissa Silva", vendedor: "Admin", inicio: "13:45", duracao: "20 min", status: "venda", tipo: "WhatsApp" },
-    { id: 3, cliente: "Beatriz Oliveira", vendedor: "Admin", inicio: "13:20", duracao: "10 min", status: "sem_compra", tipo: "Loja Física" },
-    { id: 4, cliente: "Carla Nunes", vendedor: "Admin", inicio: "12:50", duracao: "35 min", status: "malinha", tipo: "Loja Física" },
-  ];
+  const { data: clientes } = useQuery({
+    queryKey: ["clientes-mini", tenantId],
+    queryFn: async () => {
+      if (!tenantId) return [];
+      const { data, error } = await supabase
+        .from("clientes")
+        .select("id, nome")
+        .eq("tenant_id", tenantId)
+        
+        .order("nome")
+        .limit(200);
+      if (error) throw error;
+      return data ?? [];
+    },
+    enabled: !!tenantId,
+  });
 
-  const statusMap = {
-    em_andamento: { label: "Em Atendimento", color: "bg-blue-100 text-blue-600", icon: <Clock className="w-3 h-3" /> },
-    venda: { label: "Venda Realizada", color: "bg-emerald-100 text-emerald-600", icon: <CheckCircle2 className="w-3 h-3" /> },
-    sem_compra: { label: "Sem Compra", color: "bg-red-100 text-red-600", icon: <XCircle className="w-3 h-3" /> },
-    malinha: { label: "Virou Malinha", color: "bg-purple-100 text-purple-600", icon: <ShoppingBag className="w-3 h-3" /> },
-    retorno: { label: "Retorno Futuro", color: "bg-amber-100 text-amber-600", icon: <RefreshCcw className="w-3 h-3" /> },
-  };
+  const { data: interacoes, isLoading } = useQuery({
+    queryKey: ["atendimentos", tenantId],
+    queryFn: async () => {
+      if (!tenantId) return [];
+      const { data, error } = await supabase
+        .from("interacoes_cliente")
+        .select("id, tipo, detalhes, created_at, cliente_id, clientes(nome)")
+        .eq("tenant_id", tenantId)
+        .order("created_at", { ascending: false })
+        .limit(100);
+      if (error) throw error;
+      return (data ?? []) as any[];
+    },
+    enabled: !!tenantId,
+  });
+
+  const createMutation = useMutation({
+    mutationFn: async () => {
+      if (!tenantId || !user?.id) throw new Error("Sem sessão");
+      if (!clienteId) throw new Error("Selecione um cliente");
+      const { error } = await supabase.from("interacoes_cliente").insert({
+        tenant_id: tenantId,
+        cliente_id: clienteId,
+        vendedor_id: user.id,
+        tipo,
+        detalhes: detalhes || null,
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success("Atendimento registrado");
+      queryClient.invalidateQueries({ queryKey: ["atendimentos"] });
+      setOpen(false);
+      setClienteId("");
+      setDetalhes("");
+      setTipo("atendimento_loja");
+    },
+    onError: (e: any) => toast.error(e.message || "Erro ao registrar"),
+  });
+
+  const filtered = useMemo(() => {
+    const list = interacoes ?? [];
+    if (!search) return list;
+    const q = search.toLowerCase();
+    return list.filter(
+      (i: any) =>
+        i.clientes?.nome?.toLowerCase().includes(q) ||
+        i.detalhes?.toLowerCase().includes(q),
+    );
+  }, [interacoes, search]);
+
+  const hoje = useMemo(() => {
+    const now = new Date();
+    const start = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    return (interacoes ?? []).filter(
+      (i: any) => new Date(i.created_at).getTime() >= start,
+    );
+  }, [interacoes]);
+
+  const vendasHoje = hoje.filter((i: any) => i.tipo === "venda").length;
+  const conversao = hoje.length ? Math.round((vendasHoje / hoje.length) * 100) : 0;
+
+  const tipoLabel = (t: string) =>
+    TIPO_OPTIONS.find((o) => o.value === t)?.label ?? t;
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
-      {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
           <div className="w-12 h-12 bg-blue-100 rounded-2xl flex items-center justify-center text-blue-600">
@@ -55,23 +153,23 @@ function Atendimentos() {
           </div>
           <div>
             <h1 className="text-3xl font-black tracking-tight text-slate-900 dark:text-white">Atendimentos</h1>
-            <p className="text-slate-500 font-bold text-sm">Controle de fluxo e conversão de vendas</p>
+            <p className="text-slate-500 font-bold text-sm">Controle de fluxo e conversão</p>
           </div>
         </div>
-        <div className="flex items-center gap-3">
-          <Button className="bg-blue-600 hover:bg-blue-700 text-white font-black gap-2 h-12 rounded-xl shadow-lg shadow-blue-100">
-            <UserPlus className="w-5 h-5" /> Iniciar Atendimento
-          </Button>
-        </div>
+        <Button
+          onClick={() => setOpen(true)}
+          className="bg-blue-600 hover:bg-blue-700 text-white font-black gap-2 h-12 rounded-xl shadow-lg shadow-blue-100"
+        >
+          <UserPlus className="w-5 h-5" /> Novo Atendimento
+        </Button>
       </div>
 
-      {/* Metrics Row */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
         {[
-          { label: "Atendimentos Hoje", value: "24", sub: "+4 vs ontem", icon: <Users className="w-4 h-4" /> },
-          { label: "Conversão", value: "68%", sub: "Meta: 75%", icon: <BarChart3 className="w-4 h-4" /> },
-          { label: "Tempo Médio", value: "18min", sub: "-2min vs média", icon: <Clock className="w-4 h-4" /> },
-          { label: "Vendas Geradas", value: "R$ 8.450", sub: "16 vendas", icon: <ShoppingBag className="w-4 h-4" /> },
+          { label: "Atendimentos Hoje", value: String(hoje.length), icon: <Users className="w-4 h-4" /> },
+          { label: "Conversão", value: `${conversao}%`, icon: <BarChart3 className="w-4 h-4" /> },
+          { label: "Vendas Hoje", value: String(vendasHoje), icon: <ShoppingBag className="w-4 h-4" /> },
+          { label: "Total Registros", value: String(interacoes?.length ?? 0), icon: <Clock className="w-4 h-4" /> },
         ].map((s, i) => (
           <Card key={i} className="border-none shadow-sm bg-white">
             <CardContent className="pt-6">
@@ -80,69 +178,114 @@ function Atendimentos() {
                 <div className="text-slate-300">{s.icon}</div>
               </div>
               <div className="text-2xl font-black text-slate-900">{s.value}</div>
-              <p className="text-[10px] font-bold text-emerald-500 uppercase tracking-widest mt-1">{s.sub}</p>
             </CardContent>
           </Card>
         ))}
       </div>
 
-      {/* List */}
       <Card className="border-none shadow-sm bg-white rounded-3xl overflow-hidden">
         <CardHeader className="flex flex-row items-center justify-between border-b border-slate-50 p-6">
-          <div className="flex items-center gap-4">
-            <div className="relative w-64">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-              <Input placeholder="Filtrar atendimentos..." className="pl-9 h-10 bg-slate-50 border-none text-sm font-bold rounded-xl" />
-            </div>
-            <Button variant="outline" size="icon" className="h-10 w-10 border-slate-100 rounded-xl">
-              <Filter className="w-4 h-4 text-slate-400" />
-            </Button>
+          <div className="relative w-64">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+            <Input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Filtrar..."
+              className="pl-9 h-10 bg-slate-50 border-none text-sm font-bold rounded-xl"
+            />
           </div>
-          <div className="flex gap-2">
-            <Badge variant="outline" className="font-bold border-slate-100">Todos</Badge>
-            <Badge variant="outline" className="font-bold border-slate-100 bg-blue-50 text-blue-600 border-blue-100">Em Aberto</Badge>
-          </div>
+          <Badge variant="outline" className="font-bold border-slate-100">{filtered.length} registros</Badge>
         </CardHeader>
         <CardContent className="p-0">
           <ScrollArea className="h-[500px]">
-            <div className="divide-y divide-slate-50">
-              {mockAtendimentos.map((at) => (
-                <div key={at.id} className="p-6 flex items-center justify-between hover:bg-slate-50 transition-all">
-                  <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 bg-slate-100 rounded-2xl flex items-center justify-center text-slate-400 font-black">
-                      {at.cliente[0]}
+            {isLoading ? (
+              <div className="p-12 flex items-center justify-center text-slate-400">
+                <Loader2 className="w-5 h-5 animate-spin" />
+              </div>
+            ) : filtered.length === 0 ? (
+              <div className="p-12 text-center text-sm font-bold text-slate-400">
+                Nenhum atendimento registrado ainda.
+              </div>
+            ) : (
+              <div className="divide-y divide-slate-50">
+                {filtered.map((at: any) => (
+                  <div key={at.id} className="p-6 flex items-center justify-between hover:bg-slate-50 transition-all">
+                    <div className="flex items-center gap-4">
+                      <div className="w-12 h-12 bg-slate-100 rounded-2xl flex items-center justify-center text-slate-400 font-black">
+                        {(at.clientes?.nome ?? "?")[0]?.toUpperCase()}
+                      </div>
+                      <div>
+                        <h4 className="font-black text-slate-900">{at.clientes?.nome ?? "Cliente"}</h4>
+                        <p className="text-xs font-bold text-slate-400 mt-0.5">
+                          {at.detalhes || "Sem detalhes"}
+                        </p>
+                        <p className="text-[10px] font-bold text-slate-300 uppercase tracking-widest mt-1">
+                          {format(new Date(at.created_at), "dd MMM, HH:mm", { locale: ptBR })}
+                        </p>
+                      </div>
                     </div>
-                    <div>
-                      <h4 className="font-black text-slate-900 flex items-center gap-2">
-                        {at.cliente}
-                        <Badge className="bg-slate-100 text-slate-500 font-bold text-[9px] uppercase border-none">
-                          {at.tipo}
-                        </Badge>
-                      </h4>
-                      <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mt-0.5">
-                        Vendedor: {at.vendedor} · Iniciado às {at.inicio}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-8">
-                    <div className="text-right">
-                      <p className="text-[10px] font-black uppercase tracking-widest text-slate-300 mb-1">Duração</p>
-                      <p className="text-sm font-black text-slate-900">{at.duracao}</p>
-                    </div>
-                    <Badge className={cn("font-black text-[10px] uppercase tracking-widest px-3 py-1.5 border-none flex items-center gap-1.5", statusMap[at.status as keyof typeof statusMap].color)}>
-                      {statusMap[at.status as keyof typeof statusMap].icon}
-                      {statusMap[at.status as keyof typeof statusMap].label}
+                    <Badge className="bg-blue-50 text-blue-600 border-none font-black text-[10px] uppercase tracking-widest">
+                      {tipoLabel(at.tipo)}
                     </Badge>
-                    <Button variant="ghost" size="icon" className="h-10 w-10 text-slate-300 hover:text-slate-900">
-                      <MoreVertical className="w-4 h-4" />
-                    </Button>
                   </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
           </ScrollArea>
         </CardContent>
       </Card>
+
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Novo Atendimento</DialogTitle>
+            <DialogDescription>Registre uma interação com um cliente.</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <label className="text-xs font-bold text-slate-500 mb-1 block">Cliente</label>
+              <Select value={clienteId} onValueChange={setClienteId}>
+                <SelectTrigger><SelectValue placeholder="Selecione..." /></SelectTrigger>
+                <SelectContent>
+                  {(clientes ?? []).map((c: any) => (
+                    <SelectItem key={c.id} value={c.id}>{c.nome}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <label className="text-xs font-bold text-slate-500 mb-1 block">Tipo</label>
+              <Select value={tipo} onValueChange={setTipo}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  {TIPO_OPTIONS.map((o) => (
+                    <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <label className="text-xs font-bold text-slate-500 mb-1 block">Detalhes</label>
+              <Textarea
+                value={detalhes}
+                onChange={(e) => setDetalhes(e.target.value)}
+                placeholder="O que foi conversado / produto de interesse..."
+                rows={3}
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setOpen(false)}>Cancelar</Button>
+            <Button
+              onClick={() => createMutation.mutate()}
+              disabled={createMutation.isPending || !clienteId}
+              className="bg-blue-600 hover:bg-blue-700 text-white"
+            >
+              {createMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : "Registrar"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

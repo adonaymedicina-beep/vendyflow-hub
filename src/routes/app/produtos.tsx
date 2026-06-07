@@ -57,11 +57,8 @@ function Produtos() {
             *
           )
         `)
+        .eq("ativo", true)
         .order("created_at", { ascending: false });
-
-      // Se houver uma loja selecionada, podemos filtrar o estoque por loja
-      // Note: Aqui assumimos que o estoque está em produto_variantes.
-      // Se houver uma tabela separada de estoque_por_loja, filtraríamos lá.
 
       const { data, error } = await query;
       if (error) throw error;
@@ -70,19 +67,21 @@ function Produtos() {
   });
 
 
+
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase.from("produtos").delete().eq("id", id);
+      const { error } = await supabase.from("produtos").update({ ativo: false }).eq("id", id);
       if (error) throw error;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["produtos"] });
-      toast.success("Produto excluído!");
+      toast.success("Produto arquivado!");
     },
     onError: (error: any) => {
-      toast.error(error.message || "Erro ao excluir produto");
+      toast.error(error.message || "Erro ao arquivar produto");
     }
   });
+
 
   const filteredProdutos = produtos?.filter(p => 
     p.nome.toLowerCase().includes(search.toLowerCase()) || 
