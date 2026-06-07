@@ -45,6 +45,7 @@ export const Route = createFileRoute("/app/rh/funcionarios")({
 });
 
 function FuncionariosRH() {
+  const queryClient = useQueryClient();
   const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState("");
   const [isDialogOpen, setIsDialogOpen] = useState(false);
