@@ -528,7 +528,7 @@ function Landing() {
             <div className="hero-visual reveal reveal-delay-2">
               <div className="hero-screen" style={{ padding: 0, overflow: 'hidden' }}>
                 <img 
-                  src="/__l5e/assets-v1/229288e6-2cf8-440d-85ba-16ead7ec5214/vendy360-logo.png" 
+                  src="/dashboard-preview.png" 
                   alt="Dashboard Vendy360" 
                   className="w-full h-full object-cover"
                 />
