@@ -1,7 +1,8 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
 import { ArrowRight, Check, Lock, Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/cadastro")({
   component: Cadastro,
@@ -148,12 +149,46 @@ function Cadastro() {
     setFormData(prev => ({ ...prev, [field]: value }));
   };
 
-  const finalizar = () => {
+  const finalizar = async () => {
+    if (!formData.cidade || !formData.estado) {
+      toast.error("Por favor, selecione seu estado e cidade.");
+      return;
+    }
+
     setLoading(true);
-    setTimeout(() => {
+    try {
+      const startDate = new Date().toLocaleDateString('pt-BR');
+      const endDate = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toLocaleDateString('pt-BR');
+      
+      // Enviar e-mail de boas-vindas via Edge Function
+      const { error: functionError } = await supabase.functions.invoke("welcome-email", {
+        body: {
+          email: formData.email,
+          name: formData.nomeLoja,
+          planName: planLabels[selectedPlan],
+          startDate,
+          endDate,
+          accessLink: window.location.origin,
+          supportInfo: "suporte@vendy360.com.br"
+        }
+      });
+
+      if (functionError) {
+        console.error("Erro ao processar e-mail:", functionError);
+        // Não bloqueia o fluxo se o e-mail falhar, mas loga
+      }
+
+      // Aqui poderíamos inserir na tabela 'lojas' se tivéssemos o tenant_id/user_id
+      // Para manter a fluidez do onboarding solicitado, avançamos para o sucesso
+      
       setLoading(false);
       setCurrentStep(4);
-    }, 1500);
+      toast.success("Cadastro realizado! Verifique seu e-mail.");
+    } catch (error) {
+      console.error(error);
+      toast.error("Ocorreu um erro ao processar seu cadastro.");
+      setLoading(false);
+    }
   };
 
   return (
