@@ -1108,13 +1108,29 @@ function Landing() {
         </div>
 
         <div className="trust-badges reveal">
-          <span>🔒 SSL Seguro</span>
-          <span>☁️ 99,9% uptime</span>
-          <span>🛡️ LGPD</span>
-          <span>✅ Dados protegidos</span>
-          <span>⭐ Satisfação Garantida</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span style={{ fontSize: '13px', fontWeight: 600 }}>SSL Seguro</span>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M17.5 19c.7 0 1.3-.2 1.8-.7.5-.4.7-1 .7-1.7 0-1-.7-1.8-1.7-2-.1-2.2-1.9-4-4.2-4-.8 0-1.6.2-2.3.6C11 9.8 9.2 9 7.2 9 4.9 9 3 10.8 3 13.1c0 .4.1.8.2 1.2-1.1.2-1.9 1.1-1.9 2.2 0 1.2 1 2.2 2.2 2.2h14z"/></svg>
+            <span style={{ fontSize: '13px', fontWeight: 600 }}>99,9% Uptime</span>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <span style={{ fontSize: '13px', fontWeight: 600 }}>LGPD Protegido</span>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+            <span style={{ fontSize: '13px', fontWeight: 600 }}>Dados Criptografados</span>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            <span style={{ fontSize: '13px', fontWeight: 600 }}>Satisfação Garantida</span>
+          </div>
         </div>
       </section>
+
 
 
       {/* Final CTA */}
