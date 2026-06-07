@@ -534,6 +534,7 @@ export type Database = {
           total_compras: number | null
           ultima_compra: string | null
           updated_at: string
+          vendas_count: number | null
           whatsapp: string | null
         }
         Insert: {
@@ -549,6 +550,7 @@ export type Database = {
           total_compras?: number | null
           ultima_compra?: string | null
           updated_at?: string
+          vendas_count?: number | null
           whatsapp?: string | null
         }
         Update: {
@@ -564,6 +566,7 @@ export type Database = {
           total_compras?: number | null
           ultima_compra?: string | null
           updated_at?: string
+          vendas_count?: number | null
           whatsapp?: string | null
         }
         Relationships: [
@@ -1014,6 +1017,7 @@ export type Database = {
           tenant_id: string
           tipo: string
           valor_meta: number
+          valor_realizado: number | null
         }
         Insert: {
           created_at?: string | null
@@ -1023,6 +1027,7 @@ export type Database = {
           tenant_id: string
           tipo?: string
           valor_meta: number
+          valor_realizado?: number | null
         }
         Update: {
           created_at?: string | null
@@ -1032,6 +1037,7 @@ export type Database = {
           tenant_id?: string
           tipo?: string
           valor_meta?: number
+          valor_realizado?: number | null
         }
         Relationships: [
           {
@@ -2330,6 +2336,7 @@ export type Database = {
           forma_pagamento: string
           id: string
           parcelas: number | null
+          taxa_valor: number | null
           tenant_id: string
           valor: number
           venda_id: string
@@ -2339,6 +2346,7 @@ export type Database = {
           forma_pagamento: string
           id?: string
           parcelas?: number | null
+          taxa_valor?: number | null
           tenant_id: string
           valor: number
           venda_id: string
@@ -2348,6 +2356,7 @@ export type Database = {
           forma_pagamento?: string
           id?: string
           parcelas?: number | null
+          taxa_valor?: number | null
           tenant_id?: string
           valor?: number
           venda_id?: string
