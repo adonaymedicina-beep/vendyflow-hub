@@ -782,6 +782,75 @@ export type Database = {
           },
         ]
       }
+      crediario_parcelas: {
+        Row: {
+          cliente_id: string | null
+          created_at: string | null
+          data_pagamento: string | null
+          data_vencimento: string
+          id: string
+          lembrete_1d_enviado: boolean | null
+          lembrete_3d_enviado: boolean | null
+          link_boleto: string | null
+          link_pix: string | null
+          numero_parcela: number
+          status: Database["public"]["Enums"]["status_parcela"]
+          token_whatsapp: string | null
+          updated_at: string | null
+          valor: number
+          venda_id: string | null
+        }
+        Insert: {
+          cliente_id?: string | null
+          created_at?: string | null
+          data_pagamento?: string | null
+          data_vencimento: string
+          id?: string
+          lembrete_1d_enviado?: boolean | null
+          lembrete_3d_enviado?: boolean | null
+          link_boleto?: string | null
+          link_pix?: string | null
+          numero_parcela: number
+          status?: Database["public"]["Enums"]["status_parcela"]
+          token_whatsapp?: string | null
+          updated_at?: string | null
+          valor: number
+          venda_id?: string | null
+        }
+        Update: {
+          cliente_id?: string | null
+          created_at?: string | null
+          data_pagamento?: string | null
+          data_vencimento?: string
+          id?: string
+          lembrete_1d_enviado?: boolean | null
+          lembrete_3d_enviado?: boolean | null
+          link_boleto?: string | null
+          link_pix?: string | null
+          numero_parcela?: number
+          status?: Database["public"]["Enums"]["status_parcela"]
+          token_whatsapp?: string | null
+          updated_at?: string | null
+          valor?: number
+          venda_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crediario_parcelas_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crediario_parcelas_venda_id_fkey"
+            columns: ["venda_id"]
+            isOneToOne: false
+            referencedRelation: "vendas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       credito_cliente: {
         Row: {
           cliente_id: string
@@ -4255,6 +4324,7 @@ export type Database = {
         | "Aprovada"
         | "Venda Gerada"
         | "Devolvida"
+      status_parcela: "pendente" | "enviado" | "pago" | "vencido"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -4390,6 +4460,7 @@ export const Constants = {
         "Venda Gerada",
         "Devolvida",
       ],
+      status_parcela: ["pendente", "enviado", "pago", "vencido"],
     },
   },
 } as const
