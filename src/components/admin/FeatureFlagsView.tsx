@@ -2,10 +2,8 @@ import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import { Badge } from "@/components/ui/badge";
 import { 
   ShieldCheck, 
-  Lock, 
   Zap, 
   Layers,
   CheckCircle2,
@@ -30,7 +28,7 @@ export function FeatureFlagsView() {
     const { data, error } = await supabase
       .from('feature_flags')
       .select('*')
-      .order('feature_name');
+      .order('feature');
     
     if (error) console.error(error);
     else setFlags(data || []);
@@ -40,16 +38,19 @@ export function FeatureFlagsView() {
   const toggleFlag = async (id: string, current: boolean) => {
     const { error } = await supabase
       .from('feature_flags')
-      .update({ is_enabled: !current })
+      .update({ enabled: !current })
       .eq('id', id);
 
     if (error) {
       toast.error("Erro ao atualizar flag");
     } else {
       toast.success("Flag atualizada com sucesso");
-      setFlags(flags.map(f => f.id === id ? { ...f, is_enabled: !current } : f));
+      setFlags(flags.map(f => f.id === id ? { ...f, enabled: !current } : f));
     }
   };
+
+  // Agrupar flags por feature para exibição na tabela
+  const uniqueFeatures = Array.from(new Set(flags.map(f => f.feature)));
 
   return (
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
@@ -61,7 +62,7 @@ export function FeatureFlagsView() {
             </div>
             <CardTitle className="text-xl font-black text-slate-900">Feature Flags</CardTitle>
           </div>
-          <CardDescription className="font-bold">Controle dinâmico de funcionalidades por plano ou global</CardDescription>
+          <CardDescription className="font-bold">Controle dinâmico de funcionalidades por plano</CardDescription>
         </CardHeader>
 
         <div className="overflow-x-auto rounded-2xl border border-slate-50">
@@ -72,46 +73,41 @@ export function FeatureFlagsView() {
                 {plans.map(p => (
                   <th key={p} className="px-6 py-4 text-[10px] font-black uppercase text-slate-400 tracking-widest text-center">{p}</th>
                 ))}
-                <th className="px-6 py-4 text-[10px] font-black uppercase text-slate-400 tracking-widest text-center">Global</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-50">
               {loading ? (
                 <tr>
-                  <td colSpan={5} className="p-12 text-center text-slate-400 font-black uppercase text-[10px] animate-pulse">Consultando configuração de features...</td>
+                  <td colSpan={plans.length + 1} className="p-12 text-center text-slate-400 font-black uppercase text-[10px] animate-pulse">Consultando configuração de features...</td>
                 </tr>
-              ) : flags.map((f) => (
-                <tr key={f.id} className="hover:bg-slate-50/50 transition-colors">
+              ) : uniqueFeatures.map((featureName) => (
+                <tr key={featureName} className="hover:bg-slate-50/50 transition-colors">
                   <td className="px-6 py-6">
                     <div>
-                      <p className="font-black text-slate-900">{f.feature_name}</p>
-                      <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">{f.description}</p>
+                      <p className="font-black text-slate-900">{featureName}</p>
                     </div>
                   </td>
-                  {plans.map(p => (
-                    <td key={p} className="px-6 py-6 text-center">
-                      {f.plan_availability?.includes(p) ? (
-                        <CheckCircle2 className="w-5 h-5 text-emerald-500 mx-auto" />
-                      ) : (
-                        <XCircle className="w-5 h-5 text-slate-200 mx-auto" />
-                      )}
-                    </td>
-                  ))}
-                  <td className="px-6 py-6">
-                    <div className="flex justify-center">
-                      <Switch 
-                        checked={f.is_enabled} 
-                        onCheckedChange={() => toggleFlag(f.id, f.is_enabled)}
-                        className="data-[state=checked]:bg-slate-900"
-                      />
-                    </div>
-                  </td>
+                  {plans.map(p => {
+                    const flag = flags.find(f => f.feature === featureName && f.plan === p);
+                    return (
+                      <td key={p} className="px-6 py-6 text-center">
+                        <div className="flex justify-center">
+                          <Switch 
+                            checked={flag?.enabled || false} 
+                            onCheckedChange={() => flag && toggleFlag(flag.id, flag.enabled)}
+                            className="data-[state=checked]:bg-slate-900"
+                          />
+                        </div>
+                      </td>
+                    );
+                  })}
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
       </Card>
+
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
          <Card className="border-none shadow-sm bg-slate-900 text-white rounded-[32px] p-8">
