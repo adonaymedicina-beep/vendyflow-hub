@@ -406,6 +406,19 @@ function Cadastro() {
                 <p className="text-[#667085] text-sm mt-1">Todos incluem 7 dias grátis.</p>
               </div>
 
+              <div className="space-y-4 mb-6 p-4 border border-[#E4E7EC] rounded-xl bg-[#F9FAFB]">
+                <div className="text-xs font-black uppercase tracking-wider text-[#667085]">🔐 Crie sua senha de acesso</div>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-[#101828]">Senha <span className="text-blue-600">*</span></label>
+                  <input type="password" autoComplete="new-password" className="w-full p-3.5 border border-[#E4E7EC] rounded-lg text-sm focus:border-blue-600 outline-none bg-white" placeholder="Mínimo 6 caracteres" value={formData.senha} onChange={e => updateFormData("senha", e.target.value)} />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-[#101828]">Confirmar senha <span className="text-blue-600">*</span></label>
+                  <input type="password" autoComplete="new-password" className="w-full p-3.5 border border-[#E4E7EC] rounded-lg text-sm focus:border-blue-600 outline-none bg-white" placeholder="Repita a senha" value={formData.confirmaSenha} onChange={e => updateFormData("confirmaSenha", e.target.value)} />
+                </div>
+              </div>
+
+
               <div className="space-y-3 mb-6">
                 {[
                   { id: "starter", name: "Starter", desc: "1 loja · Até 2 usuários", price: "R$129,90" },
