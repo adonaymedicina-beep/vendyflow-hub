@@ -48,9 +48,24 @@ function PontoRH() {
   const queryClient = useQueryClient();
   const today = format(new Date(), 'yyyy-MM-dd');
 
-  const { data: registros, isLoading } = useQuery({
-    queryKey: ['registros-ponto', today, searchTerm],
+  const { data: membership } = useQuery({
+    queryKey: ['user-membership'],
     queryFn: async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error("Não autenticado");
+      const { data } = await supabase
+        .from('tenant_members')
+        .select('tenant_id')
+        .eq('user_id', user.id)
+        .single();
+      return data;
+    }
+  });
+
+  const { data: registros, isLoading } = useQuery({
+    queryKey: ['registros-ponto', today, searchTerm, membership?.tenant_id],
+    queryFn: async () => {
+      if (!membership?.tenant_id) return [];
       let query = supabase
         .from('registros_ponto')
         .select(`
@@ -61,39 +76,48 @@ function PontoRH() {
             cargo
           )
         `)
-        .eq('data', today);
+        .eq('data', today)
+        .eq('tenant_id', membership.tenant_id);
       
       const { data, error } = await query;
       if (error) throw error;
       return data;
-    }
+    },
+    enabled: !!membership?.tenant_id
   });
 
   const { data: stats } = useQuery({
-    queryKey: ['ponto-stats', today],
+    queryKey: ['ponto-stats', today, membership?.tenant_id],
     queryFn: async () => {
-      const { data: totalFunc } = await supabase.from('funcionarios').select('id', { count: 'exact' }).eq('status', 'ativo');
-      const total = totalFunc?.length || 0;
+      if (!membership?.tenant_id) return { total: 0, presentes: 0, porcentagem: 0 };
+      const { count: total } = await supabase
+        .from('funcionarios')
+        .select('id', { count: 'exact', head: true })
+        .eq('status', 'ativo')
+        .eq('tenant_id', membership.tenant_id);
+      
       const presentes = registros?.length || 0;
       
       return {
-        total,
+        total: total || 0,
         presentes,
-        porcentagem: total > 0 ? (presentes / total) * 100 : 0
+        porcentagem: total && total > 0 ? (presentes / total) * 100 : 0
       };
     },
-    enabled: !!registros
+    enabled: !!membership?.tenant_id && !!registros
   });
 
   const registrarPonto = useMutation({
     mutationFn: async (funcionarioId: string) => {
-      // Basic logic for registering point: find if today exists, if so update next empty slot
+      if (!membership?.tenant_id) throw new Error("Tenant não identificado");
+      
       const { data: existing } = await supabase
         .from('registros_ponto')
         .select('*')
         .eq('funcionario_id', funcionarioId)
         .eq('data', today)
-        .single();
+        .eq('tenant_id', membership.tenant_id)
+        .maybeSingle();
 
       const now = format(new Date(), 'HH:mm:ss');
 
@@ -114,6 +138,7 @@ function PontoRH() {
         const { error } = await supabase
           .from('registros_ponto')
           .insert({
+            tenant_id: membership.tenant_id,
             funcionario_id: funcionarioId,
             data: today,
             entrada1: now
@@ -203,7 +228,7 @@ function PontoRH() {
                                    <p className="text-[8px] font-black uppercase text-slate-300 mb-1">Total</p>
                                    <span className={cn(
                                      "text-xs font-black px-2 py-0.5 rounded",
-                                     p.horas_extras > 0 ? "bg-amber-100 text-amber-600" : "bg-emerald-100 text-emerald-600"
+                                     p.horas_extras && p.horas_extras > 0 ? "bg-amber-100 text-amber-600" : "bg-emerald-100 text-emerald-600"
                                    )}>{p.total_horas || 0}h</span>
                                 </div>
                              </div>
