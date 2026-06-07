@@ -144,7 +144,7 @@ function TransferenciasEstoque() {
                 {transferencias?.map((t) => (
                   <tr key={t.id} className="hover:bg-slate-50 transition-colors">
                     <td className="px-8 py-4 text-xs font-bold text-slate-500">
-                      {new Date(t.created_at).toLocaleDateString('pt-BR')}
+                      {new Date(t.created_at || "").toLocaleDateString('pt-BR')}
                     </td>
                     <td className="px-8 py-4">
                       <div className="flex flex-col">
@@ -230,7 +230,7 @@ function TransferModal({ open, onOpenChange, onSuccess }: { open: boolean, onOpe
     setLoading(true);
     try {
       const { error } = await supabase.from("transferencias_estoque").insert({
-        tenant_id: tenantId,
+        tenant_id: tenantId as string,
         loja_origem_id: lojaOrigem,
         loja_destino_id: lojaDestino,
         produto_id: produtoId,
@@ -261,7 +261,7 @@ function TransferModal({ open, onOpenChange, onSuccess }: { open: boolean, onOpe
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Origem</Label>
-              <Select onValueChange={setLojaOrigem} required>
+              <Select onValueChange={setLojaOrigem} required value={lojaOrigem}>
                 <SelectTrigger className="h-12 bg-slate-50 border-none font-bold rounded-xl">
                   <SelectValue placeholder="Selecione" />
                 </SelectTrigger>
@@ -272,7 +272,7 @@ function TransferModal({ open, onOpenChange, onSuccess }: { open: boolean, onOpe
             </div>
             <div className="space-y-2">
               <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Destino</Label>
-              <Select onValueChange={setLojaDestino} required>
+              <Select onValueChange={setLojaDestino} required value={lojaDestino}>
                 <SelectTrigger className="h-12 bg-slate-50 border-none font-bold rounded-xl">
                   <SelectValue placeholder="Selecione" />
                 </SelectTrigger>
@@ -281,10 +281,11 @@ function TransferModal({ open, onOpenChange, onSuccess }: { open: boolean, onOpe
                 </SelectContent>
               </Select>
             </div>
+
           </div>
           <div className="space-y-2">
             <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Produto</Label>
-            <Select onValueChange={setProdutoId} required>
+            <Select onValueChange={setProdutoId} required value={produtoId}>
               <SelectTrigger className="h-12 bg-slate-50 border-none font-bold rounded-xl">
                 <SelectValue placeholder="Selecione o produto" />
               </SelectTrigger>
@@ -293,6 +294,7 @@ function TransferModal({ open, onOpenChange, onSuccess }: { open: boolean, onOpe
               </SelectContent>
             </Select>
           </div>
+
           <div className="space-y-2">
             <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Quantidade</Label>
             <Input 
