@@ -17,7 +17,7 @@ export const Route = createFileRoute("/onboarding")({
 
 type StepKey = "store_data" | "first_product" | "payment" | "pdv_tour" | "team" | "whatsapp";
 
-const STEPS: { id: number; key: StepKey; title: string; icon: JSX.Element; desc: string }[] = [
+const STEPS: { id: number; key: StepKey; title: string; icon: React.ReactNode; desc: string }[] = [
   { id: 1, key: "store_data",   title: "Dados da loja",        icon: <Store className="w-5 h-5" />,          desc: "Configure nome e informações" },
   { id: 2, key: "first_product",title: "Primeiros produtos",   icon: <Package className="w-5 h-5" />,        desc: "Cadastre 3 itens" },
   { id: 3, key: "payment",      title: "Formas de pagamento",  icon: <CreditCard className="w-5 h-5" />,     desc: "Selecione métodos" },
