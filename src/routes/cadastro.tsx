@@ -159,6 +159,14 @@ function Cadastro() {
 
     setLoading(true);
     try {
+      // 1. Rate Limiting check
+      const canProceed = await checkRateLimit("signup", 3, 60);
+      if (!canProceed) {
+        toast.error("Muitas tentativas de cadastro. Por favor, aguarde uma hora.");
+        setLoading(false);
+        return;
+      }
+
       const startDate = new Date().toLocaleDateString('pt-BR');
       const endDate = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toLocaleDateString('pt-BR');
       
@@ -177,18 +185,14 @@ function Cadastro() {
 
       if (functionError) {
         console.error("Erro ao processar e-mail:", functionError);
-        // Não bloqueia o fluxo se o e-mail falhar, mas loga
       }
-
-      // Aqui poderíamos inserir na tabela 'lojas' se tivéssemos o tenant_id/user_id
-      // Para manter a fluidez do onboarding solicitado, avançamos para o sucesso
       
       setLoading(false);
       setCurrentStep(4);
       toast.success("Cadastro realizado! Verifique seu e-mail.");
     } catch (error) {
       console.error(error);
-      toast.error("Ocorreu um erro ao processar seu cadastro.");
+      toast.error(traduzirErro(error));
       setLoading(false);
     }
   };
