@@ -164,6 +164,14 @@ function Cadastro() {
       toast.error("Por favor, selecione seu estado e cidade.");
       return;
     }
+    if (!formData.senha || formData.senha.length < 6) {
+      toast.error("Crie uma senha com pelo menos 6 caracteres.");
+      return;
+    }
+    if (formData.senha !== formData.confirmaSenha) {
+      toast.error("As senhas não coincidem.");
+      return;
+    }
 
     setLoading(true);
     try {
@@ -175,11 +183,51 @@ function Cadastro() {
         return;
       }
 
+      // 2. Criar usuário no Auth
+      const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
+        email: formData.email,
+        password: formData.senha,
+        options: {
+          emailRedirectTo: `${window.location.origin}/onboarding`,
+          data: { store_name: formData.nomeLoja },
+        },
+      });
+      if (signUpError) throw signUpError;
+      if (!signUpData.user) throw new Error("Falha ao criar conta.");
+
+      // 3. Se a sessão não veio (confirmação de e-mail obrigatória), tenta logar
+      if (!signUpData.session) {
+        const { error: signInError } = await supabase.auth.signInWithPassword({
+          email: formData.email,
+          password: formData.senha,
+        });
+        if (signInError) {
+          toast.success("Cadastro realizado! Confirme seu e-mail para entrar.");
+          setLoading(false);
+          setCurrentStep(4);
+          return;
+        }
+      }
+
+      // 4. Criar tenant + vínculo via RPC SECURITY DEFINER
+      const { error: rpcError } = await supabase.rpc("create_tenant_for_signup", {
+        _store_name: formData.nomeLoja,
+        _document: formData.cnpj,
+        _plan: selectedPlan,
+        _segments: selectedSegs,
+        _address: {
+          cidade: formData.cidade,
+          estado: formData.estado,
+          telefone: formData.telefone,
+        },
+        _email: formData.email,
+      });
+      if (rpcError) throw rpcError;
+
+      // 5. E-mail de boas-vindas (não bloqueia)
       const startDate = new Date().toLocaleDateString('pt-BR');
       const endDate = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toLocaleDateString('pt-BR');
-      
-      // Enviar e-mail de boas-vindas via Edge Function
-      const { error: functionError } = await supabase.functions.invoke("welcome-email", {
+      supabase.functions.invoke("welcome-email", {
         body: {
           email: formData.email,
           name: formData.nomeLoja,
@@ -189,15 +237,11 @@ function Cadastro() {
           accessLink: window.location.origin,
           supportInfo: "suporte@vendy360.com.br"
         }
-      });
+      }).catch((err) => console.error("welcome-email:", err));
 
-      if (functionError) {
-        console.error("Erro ao processar e-mail:", functionError);
-      }
-      
       setLoading(false);
       setCurrentStep(4);
-      toast.success("Cadastro realizado! Verifique seu e-mail.");
+      toast.success("Cadastro realizado!");
     } catch (error) {
       console.error(error);
       toast.error(traduzirErro(error));
