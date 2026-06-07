@@ -545,12 +545,15 @@ export type Database = {
           id: string
           inadimplente: boolean | null
           metadata: Json | null
+          nivel_fidelidade_id: string | null
           nome: string
           previsao_recompra: string | null
+          saldo_fidelidade: number | null
           score_rfv: Json | null
           segmento: string | null
           tenant_id: string
           ticket_medio: number | null
+          total_acumulado_vendas: number | null
           total_compras: number | null
           ultima_compra: string | null
           updated_at: string
@@ -566,12 +569,15 @@ export type Database = {
           id?: string
           inadimplente?: boolean | null
           metadata?: Json | null
+          nivel_fidelidade_id?: string | null
           nome: string
           previsao_recompra?: string | null
+          saldo_fidelidade?: number | null
           score_rfv?: Json | null
           segmento?: string | null
           tenant_id: string
           ticket_medio?: number | null
+          total_acumulado_vendas?: number | null
           total_compras?: number | null
           ultima_compra?: string | null
           updated_at?: string
@@ -587,12 +593,15 @@ export type Database = {
           id?: string
           inadimplente?: boolean | null
           metadata?: Json | null
+          nivel_fidelidade_id?: string | null
           nome?: string
           previsao_recompra?: string | null
+          saldo_fidelidade?: number | null
           score_rfv?: Json | null
           segmento?: string | null
           tenant_id?: string
           ticket_medio?: number | null
+          total_acumulado_vendas?: number | null
           total_compras?: number | null
           ultima_compra?: string | null
           updated_at?: string
@@ -600,6 +609,13 @@ export type Database = {
           whatsapp?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "clientes_nivel_fidelidade_id_fkey"
+            columns: ["nivel_fidelidade_id"]
+            isOneToOne: false
+            referencedRelation: "niveis_fidelidade"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "clientes_tenant_id_fkey"
             columns: ["tenant_id"]
@@ -650,6 +666,47 @@ export type Database = {
             columns: ["venda_id"]
             isOneToOne: false
             referencedRelation: "vendas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      configuracoes_fidelidade: {
+        Row: {
+          cashback_percentual: number | null
+          created_at: string | null
+          id: string
+          loja_id: string | null
+          modo_fidelidade: string | null
+          pontos_por_real: number | null
+          updated_at: string | null
+          validade_dias: number | null
+        }
+        Insert: {
+          cashback_percentual?: number | null
+          created_at?: string | null
+          id?: string
+          loja_id?: string | null
+          modo_fidelidade?: string | null
+          pontos_por_real?: number | null
+          updated_at?: string | null
+          validade_dias?: number | null
+        }
+        Update: {
+          cashback_percentual?: number | null
+          created_at?: string | null
+          id?: string
+          loja_id?: string | null
+          modo_fidelidade?: string | null
+          pontos_por_real?: number | null
+          updated_at?: string | null
+          validade_dias?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "configuracoes_fidelidade_loja_id_fkey"
+            columns: ["loja_id"]
+            isOneToOne: false
+            referencedRelation: "lojas"
             referencedColumns: ["id"]
           },
         ]
@@ -975,6 +1032,57 @@ export type Database = {
             columns: ["tenant_id"]
             isOneToOne: false
             referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      extrato_fidelidade: {
+        Row: {
+          cliente_id: string
+          created_at: string | null
+          data_expiracao: string | null
+          descricao: string | null
+          id: string
+          pontos: number | null
+          tipo: string | null
+          valor: number
+          venda_id: string | null
+        }
+        Insert: {
+          cliente_id: string
+          created_at?: string | null
+          data_expiracao?: string | null
+          descricao?: string | null
+          id?: string
+          pontos?: number | null
+          tipo?: string | null
+          valor: number
+          venda_id?: string | null
+        }
+        Update: {
+          cliente_id?: string
+          created_at?: string | null
+          data_expiracao?: string | null
+          descricao?: string | null
+          id?: string
+          pontos?: number | null
+          tipo?: string | null
+          valor?: number
+          venda_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "extrato_fidelidade_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "extrato_fidelidade_venda_id_fkey"
+            columns: ["venda_id"]
+            isOneToOne: false
+            referencedRelation: "vendas"
             referencedColumns: ["id"]
           },
         ]
@@ -2497,6 +2605,33 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      niveis_fidelidade: {
+        Row: {
+          beneficio_extra_percentual: number | null
+          cor: string | null
+          created_at: string | null
+          id: string
+          nome: string
+          valor_minimo_acumulado: number
+        }
+        Insert: {
+          beneficio_extra_percentual?: number | null
+          cor?: string | null
+          created_at?: string | null
+          id?: string
+          nome: string
+          valor_minimo_acumulado: number
+        }
+        Update: {
+          beneficio_extra_percentual?: number | null
+          cor?: string | null
+          created_at?: string | null
+          id?: string
+          nome?: string
+          valor_minimo_acumulado?: number
+        }
+        Relationships: []
       }
       nps_respostas: {
         Row: {

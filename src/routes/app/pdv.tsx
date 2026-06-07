@@ -21,7 +21,8 @@ import {
   Wallet,
   Smartphone,
   ChevronLeft,
-  ShoppingBag
+  ShoppingBag,
+  Award
 } from "lucide-react";
 import { useEffect, useMemo, useState, useRef } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -30,6 +31,7 @@ import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
+import { Switch } from "@/components/ui/switch";
 import {
   Dialog,
   DialogContent,
@@ -156,6 +158,9 @@ function PDV() {
   const [search, setSearch] = useState("");
   const [cart, setCart] = useState<CartItem[]>([]);
   const [clienteSelecionado, setClienteSelecionado] = useState<Cliente | null>(null);
+  const [fidelidadeSaldo, setFidelidadeSaldo] = useState(0);
+  const [useFidelidade, setUseFidelidade] = useState(false);
+  const [fidelidadeValue, setFidelidadeValue] = useState(0);
 
   // Discounts
   const [descontoTipo, setDescontoTipo] = useState<"valor" | "percentual">("valor");
@@ -280,7 +285,7 @@ function PDV() {
     }
     return desc;
   }, [descontoInput, descontoTipo, subtotal, userRole]);
-  const total = Math.max(0, subtotal - desconto);
+  const total = Math.max(0, subtotal - desconto - (useFidelidade ? fidelidadeValue : 0));
 
   // ---------- Cart actions ----------
   const adicionarItem = (produto: Produto, variante: Variante) => {
@@ -722,6 +727,27 @@ function PDV() {
                 )}
               </div>
 
+              {/* Fidelidade */}
+              {clienteSelecionado && fidelidadeSaldo > 0 && (
+                <div className="flex items-center justify-between p-3 bg-emerald-50 rounded-xl border border-emerald-100">
+                  <div className="flex items-center gap-2">
+                    <Award className="w-4 h-4 text-emerald-600" />
+                    <div>
+                      <p className="text-[10px] font-black uppercase text-emerald-600">Usar Saldo</p>
+                      <p className="text-xs font-bold text-emerald-700">{fidelidadeSaldo} pts disponíveis</p>
+                    </div>
+                  </div>
+                  <Switch 
+                    checked={useFidelidade} 
+                    onCheckedChange={(val: boolean) => {
+                      setUseFidelidade(val);
+                      if (val) setFidelidadeValue(Math.min(fidelidadeSaldo, (subtotal - desconto) / 100));
+                    }} 
+
+                  />
+                </div>
+              )}
+
               {/* Desconto */}
               <div className="grid grid-cols-[1fr_auto] gap-2 items-center">
                 <div className="relative">
@@ -757,6 +783,12 @@ function PDV() {
                   <div className="flex justify-between text-xs font-bold text-blue-600">
                     <span>Desconto</span>
                     <span>- {brl(desconto)}</span>
+                  </div>
+                )}
+                {useFidelidade && (
+                  <div className="flex justify-between text-xs font-bold text-emerald-600">
+                    <span>Fidelidade</span>
+                    <span>- {brl(fidelidadeValue)}</span>
                   </div>
                 )}
                 <div className="flex justify-between items-end pt-1">
