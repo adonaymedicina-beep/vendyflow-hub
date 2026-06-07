@@ -750,6 +750,39 @@ export type Database = {
           },
         ]
       }
+      email_logs: {
+        Row: {
+          created_at: string | null
+          error_message: string | null
+          id: string
+          recipient_email: string
+          status: string
+          subject: string
+          tenant_id: string | null
+          type: string
+        }
+        Insert: {
+          created_at?: string | null
+          error_message?: string | null
+          id?: string
+          recipient_email: string
+          status: string
+          subject: string
+          tenant_id?: string | null
+          type: string
+        }
+        Update: {
+          created_at?: string | null
+          error_message?: string | null
+          id?: string
+          recipient_email?: string
+          status?: string
+          subject?: string
+          tenant_id?: string | null
+          type?: string
+        }
+        Relationships: []
+      }
       encomendas: {
         Row: {
           cliente_id: string
