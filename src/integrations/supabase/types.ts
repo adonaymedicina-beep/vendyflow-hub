@@ -2548,6 +2548,7 @@ export type Database = {
           data_vencimento: string | null
           descricao: string | null
           id: string
+          loja_id: string | null
           metodo_pagamento: string | null
           status: string | null
           tenant_id: string
@@ -2562,6 +2563,7 @@ export type Database = {
           data_vencimento?: string | null
           descricao?: string | null
           id?: string
+          loja_id?: string | null
           metodo_pagamento?: string | null
           status?: string | null
           tenant_id: string
@@ -2576,6 +2578,7 @@ export type Database = {
           data_vencimento?: string | null
           descricao?: string | null
           id?: string
+          loja_id?: string | null
           metodo_pagamento?: string | null
           status?: string | null
           tenant_id?: string
@@ -2584,6 +2587,13 @@ export type Database = {
           venda_id?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "lancamentos_financeiros_loja_id_fkey"
+            columns: ["loja_id"]
+            isOneToOne: false
+            referencedRelation: "lojas"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "lancamentos_financeiros_tenant_id_fkey"
             columns: ["tenant_id"]

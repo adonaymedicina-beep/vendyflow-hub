@@ -55,7 +55,7 @@ function DREView() {
         .lte("created_at", dateRange.to.toISOString());
       
       if (selectedLojaId) {
-        query = query.eq("vendas.loja_id", selectedLojaId);
+        query = query.filter("venda.loja_id", "eq", selectedLojaId);
       }
 
       const { data, error } = await query;
@@ -63,6 +63,7 @@ function DREView() {
       return data;
     },
   });
+
 
   const { data: lancamentos, isLoading: loadingLancamentos } = useQuery({
     queryKey: ["lancamentos-dre", dateRange.from, dateRange.to, selectedLojaId],
