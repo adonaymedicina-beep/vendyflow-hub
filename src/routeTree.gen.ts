@@ -19,6 +19,7 @@ import { Route as AppPdvRouteImport } from './routes/app/pdv'
 import { Route as AppMalinhasRouteImport } from './routes/app/malinhas'
 import { Route as AppEtiquetasRouteImport } from './routes/app/etiquetas'
 import { Route as AppEstoqueInteligenteRouteImport } from './routes/app/estoque-inteligente'
+import { Route as AppCrmRouteImport } from './routes/app/crm'
 import { Route as AppConferenciaRouteImport } from './routes/app/conferencia'
 import { Route as AppCaixaRouteImport } from './routes/app/caixa'
 import { Route as AppAtendimentosRouteImport } from './routes/app/atendimentos'
@@ -73,6 +74,11 @@ const AppEstoqueInteligenteRoute = AppEstoqueInteligenteRouteImport.update({
   path: '/estoque-inteligente',
   getParentRoute: () => AppRoute,
 } as any)
+const AppCrmRoute = AppCrmRouteImport.update({
+  id: '/crm',
+  path: '/crm',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppConferenciaRoute = AppConferenciaRouteImport.update({
   id: '/conferencia',
   path: '/conferencia',
@@ -97,6 +103,7 @@ export interface FileRoutesByFullPath {
   '/app/atendimentos': typeof AppAtendimentosRoute
   '/app/caixa': typeof AppCaixaRoute
   '/app/conferencia': typeof AppConferenciaRoute
+  '/app/crm': typeof AppCrmRoute
   '/app/estoque-inteligente': typeof AppEstoqueInteligenteRoute
   '/app/etiquetas': typeof AppEtiquetasRoute
   '/app/malinhas': typeof AppMalinhasRoute
@@ -111,6 +118,7 @@ export interface FileRoutesByTo {
   '/app/atendimentos': typeof AppAtendimentosRoute
   '/app/caixa': typeof AppCaixaRoute
   '/app/conferencia': typeof AppConferenciaRoute
+  '/app/crm': typeof AppCrmRoute
   '/app/estoque-inteligente': typeof AppEstoqueInteligenteRoute
   '/app/etiquetas': typeof AppEtiquetasRoute
   '/app/malinhas': typeof AppMalinhasRoute
@@ -127,6 +135,7 @@ export interface FileRoutesById {
   '/app/atendimentos': typeof AppAtendimentosRoute
   '/app/caixa': typeof AppCaixaRoute
   '/app/conferencia': typeof AppConferenciaRoute
+  '/app/crm': typeof AppCrmRoute
   '/app/estoque-inteligente': typeof AppEstoqueInteligenteRoute
   '/app/etiquetas': typeof AppEtiquetasRoute
   '/app/malinhas': typeof AppMalinhasRoute
@@ -144,6 +153,7 @@ export interface FileRouteTypes {
     | '/app/atendimentos'
     | '/app/caixa'
     | '/app/conferencia'
+    | '/app/crm'
     | '/app/estoque-inteligente'
     | '/app/etiquetas'
     | '/app/malinhas'
@@ -158,6 +168,7 @@ export interface FileRouteTypes {
     | '/app/atendimentos'
     | '/app/caixa'
     | '/app/conferencia'
+    | '/app/crm'
     | '/app/estoque-inteligente'
     | '/app/etiquetas'
     | '/app/malinhas'
@@ -173,6 +184,7 @@ export interface FileRouteTypes {
     | '/app/atendimentos'
     | '/app/caixa'
     | '/app/conferencia'
+    | '/app/crm'
     | '/app/estoque-inteligente'
     | '/app/etiquetas'
     | '/app/malinhas'
@@ -260,6 +272,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppEstoqueInteligenteRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/crm': {
+      id: '/app/crm'
+      path: '/crm'
+      fullPath: '/app/crm'
+      preLoaderRoute: typeof AppCrmRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/conferencia': {
       id: '/app/conferencia'
       path: '/conferencia'
@@ -288,6 +307,7 @@ interface AppRouteChildren {
   AppAtendimentosRoute: typeof AppAtendimentosRoute
   AppCaixaRoute: typeof AppCaixaRoute
   AppConferenciaRoute: typeof AppConferenciaRoute
+  AppCrmRoute: typeof AppCrmRoute
   AppEstoqueInteligenteRoute: typeof AppEstoqueInteligenteRoute
   AppEtiquetasRoute: typeof AppEtiquetasRoute
   AppMalinhasRoute: typeof AppMalinhasRoute
@@ -300,6 +320,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppAtendimentosRoute: AppAtendimentosRoute,
   AppCaixaRoute: AppCaixaRoute,
   AppConferenciaRoute: AppConferenciaRoute,
+  AppCrmRoute: AppCrmRoute,
   AppEstoqueInteligenteRoute: AppEstoqueInteligenteRoute,
   AppEtiquetasRoute: AppEtiquetasRoute,
   AppMalinhasRoute: AppMalinhasRoute,
@@ -319,3 +340,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
