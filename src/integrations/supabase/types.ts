@@ -3776,6 +3776,7 @@ export type Database = {
           descricao: string | null
           ean: string | null
           id: string
+          loja_id: string | null
           ncm: string | null
           nome: string
           preco_custo: number | null
@@ -3791,6 +3792,7 @@ export type Database = {
           descricao?: string | null
           ean?: string | null
           id?: string
+          loja_id?: string | null
           ncm?: string | null
           nome: string
           preco_custo?: number | null
@@ -3806,6 +3808,7 @@ export type Database = {
           descricao?: string | null
           ean?: string | null
           id?: string
+          loja_id?: string | null
           ncm?: string | null
           nome?: string
           preco_custo?: number | null
@@ -3820,6 +3823,13 @@ export type Database = {
             columns: ["categoria_id"]
             isOneToOne: false
             referencedRelation: "categorias"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "produtos_loja_id_fkey"
+            columns: ["loja_id"]
+            isOneToOne: false
+            referencedRelation: "lojas"
             referencedColumns: ["id"]
           },
           {

@@ -78,10 +78,11 @@ export function ProdutoForm({ open, onOpenChange, onSuccess }: ProdutoFormProps)
           preco_venda: Math.round(parseFloat(precoVenda.replace(",", ".")) * 100) || 0,
           preco_custo: Math.round(parseFloat(precoCusto.replace(",", ".")) * 100) || 0,
           ativo: true,
-          loja_id: selectedLojaId || undefined // if null (consolidado), let it be null or handle as needed
+          loja_id: selectedLojaId as any
         })
         .select()
         .single();
+
 
 
       if (produtoError) throw produtoError;
