@@ -224,6 +224,52 @@ function FuncionariosRH() {
                   />
                 </div>
                 <div className="space-y-2">
+                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">E-mail</Label>
+                  <Input
+                    type="email"
+                    placeholder="joao@email.com"
+                    className="rounded-xl font-bold bg-slate-50 border-none h-12"
+                    value={newFuncionario.email}
+                    onChange={(e) => setNewFuncionario({...newFuncionario, email: e.target.value})}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Telefone</Label>
+                  <Input
+                    placeholder="(11) 99999-9999"
+                    className="rounded-xl font-bold bg-slate-50 border-none h-12"
+                    value={newFuncionario.telefone}
+                    onChange={(e) => setNewFuncionario({...newFuncionario, telefone: e.target.value})}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Tipo de Contrato</Label>
+                  <Select
+                    value={newFuncionario.tipo_contrato}
+                    onValueChange={(v) => setNewFuncionario({...newFuncionario, tipo_contrato: v})}
+                  >
+                    <SelectTrigger className="rounded-xl font-bold bg-slate-50 border-none h-12">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="clt">CLT</SelectItem>
+                      <SelectItem value="pj">PJ</SelectItem>
+                      <SelectItem value="estagio">Estágio</SelectItem>
+                      <SelectItem value="temporario">Temporário</SelectItem>
+                      <SelectItem value="autonomo">Autônomo</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Carga Horária Semanal</Label>
+                  <Input
+                    type="number"
+                    className="rounded-xl font-bold bg-slate-50 border-none h-12"
+                    value={newFuncionario.carga_horaria_semanal}
+                    onChange={(e) => setNewFuncionario({...newFuncionario, carga_horaria_semanal: parseInt(e.target.value) || 44})}
+                  />
+                </div>
+                <div className="space-y-2">
                   <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Salário Base (Centavos)</Label>
                   <Input 
                     type="number"
