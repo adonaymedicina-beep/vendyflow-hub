@@ -7,6 +7,70 @@ export const Route = createFileRoute("/cadastro")({
   component: Cadastro,
 });
 
+const CSS = `
+.reg-page{
+  --pink:#FF2D8D;
+  --pink2:#FF5AA5;
+  --pink-bg:#FFF0F7;
+  --navy:#0D1B3E;
+  --text:#101828;
+  --muted:#667085;
+  --border:#E4E7EC;
+  --white:#fff;
+  --success:#16A34A;
+  --success-bg:#F0FFF4;
+  --error:#DC2626;
+  --r-sm:8px;
+  --r-md:12px;
+  --r-lg:20px;
+  --r-xl:28px;
+}
+.reg-page .btn-next{
+  width:100%;
+  padding:15px;
+  background:var(--pink);
+  color:#fff;
+  border:none;
+  border-radius:var(--r-sm);
+  font-size:15px;font-weight:700;
+  cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  transition:all .2s;
+  box-shadow:0 4px 20px rgba(255,45,141,.3);
+  margin-top:8px;
+}
+.reg-page .btn-next:hover{background:#e0257b;transform:translateY(-1px);box-shadow:0 8px 28px rgba(255,45,141,.4)}
+.reg-page .seg-card{
+  border:1.5px solid var(--border);
+  border-radius:var(--r-md);
+  padding:16px 12px;
+  text-align:center;
+  cursor:pointer;
+  transition:all .2s;
+  background:#fff;
+}
+.reg-page .seg-card:hover{border-color:var(--pink2);background:var(--pink-bg)}
+.reg-page .seg-card.selected{
+  border-color:var(--pink);
+  background:var(--pink-bg);
+  box-shadow:0 0 0 3px rgba(255,45,141,.12);
+}
+.reg-page .plan-opt{
+  display:flex;align-items:center;gap:16px;
+  padding:18px 20px;
+  border:1.5px solid var(--border);
+  border-radius:var(--r-md);
+  cursor:pointer;
+  transition:all .2s;
+  background:#fff;
+  position:relative;
+}
+.reg-page .plan-opt.selected{
+  border-color:var(--pink);
+  background:var(--pink-bg);
+}
+`;
+
 function Cadastro() {
   const [currentStep, setCurrentStep] = useState(1);
   const [loading, setLoading] = useState(false);
@@ -15,7 +79,7 @@ function Cadastro() {
   const [formData, setFormData] = useState({
     nomeLoja: "",
     cnpj: "",
-    cidade: "",
+    cidade: "São Luís",
     estado: "SP",
     telefone: "",
     email: "",
@@ -23,6 +87,9 @@ function Cadastro() {
     faturamento: "",
     filiais: "1 loja"
   });
+
+  const segLabels: any = {moda:'Moda & Roupas',calcados:'Calçados',cosmeticos:'Cosméticos',acessorios:'Acessórios',infantil:'Moda Infantil',outros:'Outros'};
+  const planLabels: any = {starter:'Starter — R$129,90/mês',profissional:'Profissional — R$249,90/mês',empresarial:'Empresarial — R$399,90/mês'};
 
   const goStep = (n: number) => {
     if (n > currentStep && !validateStep(currentStep)) return;
@@ -33,110 +100,221 @@ function Cadastro() {
   const validateStep = (s: number) => {
     if (s === 1) {
       if (!formData.nomeLoja.trim() || !formData.email.includes("@")) {
-        toast.error("Por favor, preencha os campos obrigatórios corretamente.");
+        toast.error("Por favor, preencha os campos obrigatórios.");
         return false;
       }
     }
     return true;
   };
 
-  const finalizar = () => {
-    setLoading(true);
-    // Simulating API call
-    setTimeout(() => {
-      setLoading(false);
-      setCurrentStep(4); // Success step
-    }, 1500);
-  };
-
   const updateFormData = (field: string, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));
   };
 
+  const finalizar = () => {
+    setLoading(true);
+    setTimeout(() => {
+      setLoading(false);
+      setCurrentStep(4);
+    }, 1500);
+  };
+
   return (
-    <div className="min-h-screen bg-[#F7F8FA] flex flex-col md:flex-row font-['Plus_Jakarta_Sans',sans-serif]">
-      {/* Left Panel */}
-      <div className="hidden md:flex md:w-1/2 bg-gradient-to-br from-[#0D1B3E] to-[#2a1040] p-12 flex-col relative overflow-hidden">
+    <div className="reg-page min-h-screen bg-[#F7F8FA] flex flex-col md:flex-row font-['Plus_Jakarta_Sans',sans-serif]">
+      <style>{CSS}</style>
+      
+      {/* LEFT PANEL */}
+      <div className="hidden md:flex md:w-[45%] bg-gradient-to-br from-[#0D1B3E] via-[#1a2f5e] to-[#2a1040] p-12 flex-col relative overflow-hidden">
+        <Link to="/" className="flex items-center gap-2 text-2xl font-black text-white mb-16 relative z-10">
+          <div className="w-10 h-10 bg-[#FF2D8D] rounded-lg flex items-center justify-center font-black">V</div>
+          Vendy<span className="text-[#FF2D8D]">360</span>
+        </Link>
         <div className="relative z-10">
-          <Link to="/" className="flex items-center gap-2 text-2xl font-black text-white mb-16">
-            <div className="w-10 h-10 bg-[#FF2D8D] rounded-lg flex items-center justify-center font-black">V</div>
-            Vendy<span>360</span>
-          </Link>
-          <h2 className="text-4xl font-black text-white leading-tight mb-5">Sua loja merece uma<br/><span className="text-[#FF2D8D]">gestão inteligente.</span></h2>
-          <p className="text-[#FFFFFF]/65 mb-12">Cadastre-se agora e tenha acesso completo ao sistema por 7 dias, sem precisar de cartão de crédito.</p>
-          <div className="flex flex-col gap-4">
-            {["PDV completo", "Estoque em tempo real", "CRM + Fidelidade", "Relatórios e BI", "Financeiro completo"].map((b, i) => (
-              <div key={i} className="flex items-center gap-4 text-[#FFFFFF]/85 font-medium">
-                <div className="w-9 h-9 bg-[#FF2D8D]/20 border border-[#FF2D8D]/35 rounded-lg flex items-center justify-center">✓</div>
-                {b}
+          <h2 className="text-4xl font-black text-white leading-tight mb-5">Sua loja merece uma<br/><em className="text-[#FF2D8D] not-italic">gestão inteligente.</em></h2>
+          <p className="text-white/65 text-lg mb-12">Cadastre-se agora e tenha acesso completo ao sistema por 7 dias, sem precisar de cartão de crédito.</p>
+          <div className="space-y-4">
+            {[
+              { icon: "🛒", label: "PDV completo com múltiplas formas de pagamento" },
+              { icon: "📦", label: "Estoque em tempo real com alertas de ruptura" },
+              { icon: "👥", label: "CRM + Fidelidade com WhatsApp automático" },
+              { icon: "📊", label: "Relatórios e BI com dashboards visuais" },
+              { icon: "💰", label: "Financeiro completo: caixa, DRE e fluxo" }
+            ].map((b, i) => (
+              <div key={i} className="flex items-center gap-4 text-white/85 font-medium">
+                <div className="w-9 h-9 bg-[#FF2D8D]/20 border border-[#FF2D8D]/35 rounded-lg flex items-center justify-center text-lg">{b.icon}</div>
+                {b.label}
               </div>
             ))}
           </div>
         </div>
       </div>
 
-      {/* Right Panel */}
-      <div className="flex-1 p-8 md:p-24 bg-white overflow-y-auto">
-        <div className="max-w-md w-full mx-auto">
-          {/* Progress */}
+      {/* RIGHT PANEL */}
+      <div className="flex-1 bg-white flex items-center justify-center p-6 md:p-12 overflow-y-auto">
+        <div className="max-w-md w-full">
           {currentStep <= 3 && (
-            <div className="flex items-center mb-10">
-              {[1, 2, 3].map((s) => (
-                <div key={s} className="flex items-center flex-1">
-                  <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold ${currentStep >= s ? "bg-[#FF2D8D] text-white" : "border-2 border-[#E4E7EC] text-[#667085]"}`}>
-                    {currentStep > s ? "✓" : s}
+            <>
+              <div className="flex items-center justify-between mb-10">
+                {[1, 2, 3].map(s => (
+                  <div key={s} className="flex items-center flex-1 last:flex-none">
+                    <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm transition-all ${currentStep >= s ? "bg-[#FF2D8D] text-white" : "bg-white border-2 border-[#E4E7EC] text-[#667085]"}`}>
+                      {currentStep > s ? "✓" : s}
+                    </div>
+                    {s < 3 && <div className={`flex-1 h-0.5 mx-2 ${currentStep > s ? "bg-green-500" : "bg-[#E4E7EC]"}`} />}
                   </div>
-                  {s < 3 && <div className={`flex-1 h-0.5 mx-2 ${currentStep > s ? "bg-green-500" : "bg-[#E4E7EC]"}`} />}
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+
+              <div className="bg-[#FFFBEB] border border-[#FDE68A] rounded-lg p-3 text-xs font-bold text-[#92400E] mb-8 flex items-center gap-2">
+                <span>🔥</span> Oferta especial ativa — <strong>7 dias grátis</strong> sem cartão de crédito
+              </div>
+            </>
           )}
 
-          {/* Steps */}
           {currentStep === 1 && (
-            <div className="space-y-6">
-              <h1 className="text-2xl font-black text-[#101828]">Dados da sua loja</h1>
-              <input className="w-full p-4 border rounded-lg" placeholder="Nome da loja" value={formData.nomeLoja} onChange={(e) => updateFormData("nomeLoja", e.target.value)} />
-              <input className="w-full p-4 border rounded-lg" placeholder="CNPJ" value={formData.cnpj} onChange={(e) => updateFormData("cnpj", e.target.value)} />
-              <input className="w-full p-4 border rounded-lg" placeholder="E-mail" value={formData.email} onChange={(e) => updateFormData("email", e.target.value)} />
-              <button className="w-full bg-[#FF2D8D] text-white p-4 rounded-lg font-bold" onClick={() => goStep(2)}>Continuar</button>
+            <div className="animate-in fade-in slide-in-from-right-4 duration-300">
+              <div className="mb-8">
+                <span className="inline-block bg-[#FFF0F7] border border-[#FF2D8D]/20 text-[#FF2D8D] text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full mb-3">Etapa 1 de 3</span>
+                <h1 className="text-2xl font-black text-[#101828]">Dados da sua loja</h1>
+                <p className="text-[#667085] text-sm mt-1">Precisamos de algumas informações básicas.</p>
+              </div>
+
+              <div className="space-y-4">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-[#101828]">Nome da loja <span className="text-[#FF2D8D]">*</span></label>
+                  <input className="w-full p-3.5 border border-[#E4E7EC] rounded-lg text-sm focus:border-[#FF2D8D] outline-none" placeholder="Ex: Boutique Elegance" value={formData.nomeLoja} onChange={e => updateFormData("nomeLoja", e.target.value)} />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-[#101828]">CNPJ <span className="text-[#FF2D8D]">*</span></label>
+                  <input className="w-full p-3.5 border border-[#E4E7EC] rounded-lg text-sm focus:border-[#FF2D8D] outline-none" placeholder="00.000.000/0001-00" value={formData.cnpj} onChange={e => updateFormData("cnpj", e.target.value)} />
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-[#101828]">Cidade <span className="text-[#FF2D8D]">*</span></label>
+                    <input className="w-full p-3.5 border border-[#E4E7EC] rounded-lg text-sm focus:border-[#FF2D8D] outline-none" placeholder="São Luís" value={formData.cidade} onChange={e => updateFormData("cidade", e.target.value)} />
+                  </div>
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-[#101828]">Estado <span className="text-[#FF2D8D]">*</span></label>
+                    <select className="w-full p-3.5 border border-[#E4E7EC] rounded-lg text-sm focus:border-[#FF2D8D] outline-none bg-white" value={formData.estado} onChange={e => updateFormData("estado", e.target.value)}>
+                      <option>MA</option><option>SP</option><option>RJ</option><option>MG</option>
+                    </select>
+                  </div>
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-[#101828]">E-mail da loja <span className="text-[#FF2D8D]">*</span></label>
+                  <input className="w-full p-3.5 border border-[#E4E7EC] rounded-lg text-sm focus:border-[#FF2D8D] outline-none" placeholder="contato@minhaloja.com.br" value={formData.email} onChange={e => updateFormData("email", e.target.value)} />
+                </div>
+                <button className="btn-next" onClick={() => goStep(2)}>Continuar para Segmento →</button>
+              </div>
             </div>
           )}
 
           {currentStep === 2 && (
-            <div className="space-y-6">
-              <h1 className="text-2xl font-black text-[#101828]">Segmento</h1>
-              <div className="grid grid-cols-2 gap-4">
-                {["Moda", "Calçados", "Cosméticos", "Acessórios"].map(s => (
-                  <div key={s} className={`p-4 border rounded-lg cursor-pointer ${selectedSeg === s ? "border-[#FF2D8D] bg-[#FFF0F7]" : ""}`} onClick={() => setSelectedSeg(s)}>
-                    {s}
+            <div className="animate-in fade-in slide-in-from-right-4 duration-300">
+              <div className="mb-8">
+                <span className="inline-block bg-[#FFF0F7] border border-[#FF2D8D]/20 text-[#FF2D8D] text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full mb-3">Etapa 2 de 3</span>
+                <h1 className="text-2xl font-black text-[#101828]">Qual é o segmento?</h1>
+                <p className="text-[#667085] text-sm mt-1">Vamos personalizar o sistema para você.</p>
+              </div>
+
+              <div className="grid grid-cols-3 gap-2.5 mb-6">
+                {[
+                  { id: "moda", icon: "👗", label: "Moda" },
+                  { id: "calcados", icon: "👟", label: "Calçados" },
+                  { id: "cosmeticos", icon: "💄", label: "Cosméticos" },
+                  { id: "acessorios", icon: "👜", label: "Acessórios" },
+                  { id: "infantil", icon: "🧸", label: "Infantil" },
+                  { id: "outros", icon: "🏪", label: "Outros" }
+                ].map(s => (
+                  <div key={s.id} className={`seg-card ${selectedSeg === s.id ? "selected" : ""}`} onClick={() => setSelectedSeg(s.id)}>
+                    <div className="text-2xl mb-1">{s.icon}</div>
+                    <div className={`text-[10px] font-bold ${selectedSeg === s.id ? "text-[#FF2D8D]" : "text-[#101828]"}`}>{s.label}</div>
                   </div>
                 ))}
               </div>
-              <button className="w-full bg-[#FF2D8D] text-white p-4 rounded-lg font-bold" onClick={() => goStep(3)}>Continuar</button>
+
+              <div className="space-y-4">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-[#101828]">Faturamento mensal estimado <span className="text-[#FF2D8D]">*</span></label>
+                  <select className="w-full p-3.5 border border-[#E4E7EC] rounded-lg text-sm bg-white" value={formData.faturamento} onChange={e => updateFormData("faturamento", e.target.value)}>
+                    <option value="">Selecione</option>
+                    <option>Até R$10.000</option>
+                    <option>R$10.001 a R$30.000</option>
+                    <option>R$30.001 a R$80.000</option>
+                  </select>
+                </div>
+                <button className="btn-next" onClick={() => goStep(3)}>Continuar para Plano →</button>
+                <button className="w-full p-3 text-sm font-bold text-[#667085]" onClick={() => goStep(1)}>← Voltar</button>
+              </div>
             </div>
           )}
 
           {currentStep === 3 && (
-            <div className="space-y-6">
-              <h1 className="text-2xl font-black text-[#101828]">Escolha o plano</h1>
-              {["Starter", "Profissional", "Empresarial"].map(p => (
-                <div key={p} className={`p-4 border rounded-lg cursor-pointer ${selectedPlan === p ? "border-[#FF2D8D] bg-[#FFF0F7]" : ""}`} onClick={() => setSelectedPlan(p)}>
-                  {p}
-                </div>
-              ))}
-              <button className="w-full bg-[#FF2D8D] text-white p-4 rounded-lg font-bold flex items-center justify-center gap-2" onClick={finalizar}>
-                {loading ? <Loader2 className="animate-spin" /> : "Ativar 7 dias grátis"}
+            <div className="animate-in fade-in slide-in-from-right-4 duration-300">
+              <div className="mb-8">
+                <span className="inline-block bg-[#FFF0F7] border border-[#FF2D8D]/20 text-[#FF2D8D] text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full mb-3">Etapa 3 de 3</span>
+                <h1 className="text-2xl font-black text-[#101828]">Escolha seu plano</h1>
+                <p className="text-[#667085] text-sm mt-1">Todos incluem 7 dias grátis.</p>
+              </div>
+
+              <div className="space-y-3 mb-6">
+                {[
+                  { id: "starter", name: "Starter", desc: "1 loja · Até 2 usuários", price: "R$129,90" },
+                  { id: "profissional", name: "Profissional", desc: "1 loja · Até 5 usuários", price: "R$249,90", feat: true },
+                  { id: "empresarial", name: "Empresarial", desc: "Multi-loja · Ilimitado", price: "R$399,90" }
+                ].map(p => (
+                  <div key={p.id} className={`plan-opt ${selectedPlan === p.id ? "selected" : ""}`} onClick={() => setSelectedPlan(p.id)}>
+                    <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${selectedPlan === p.id ? "border-[#FF2D8D] bg-[#FF2D8D]" : "border-[#E4E7EC]"}`}>
+                      {selectedPlan === p.id && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
+                    </div>
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm font-bold text-[#101828]">{p.name}</span>
+                        {p.feat && <span className="bg-[#FF2D8D] text-white text-[8px] font-black px-2 py-0.5 rounded-full uppercase">Mais popular</span>}
+                      </div>
+                      <div className="text-xs text-[#667085]">{p.desc}</div>
+                    </div>
+                    <div className="text-right">
+                      <div className={`text-base font-black ${selectedPlan === p.id ? "text-[#FF2D8D]" : "text-[#101828]"}`}>{p.price}</div>
+                      <div className="text-[10px] text-[#667085]">/mês</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <button className="btn-next" onClick={finalizar}>
+                {loading ? <Loader2 className="animate-spin" /> : "🚀 Ativar meus 7 dias grátis"}
               </button>
+              <button className="w-full p-3 text-sm font-bold text-[#667085]" onClick={() => goStep(2)}>← Voltar</button>
             </div>
           )}
 
           {currentStep === 4 && (
-            <div className="text-center">
-              <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6 text-green-600 font-black text-4xl">✓</div>
-              <h1 className="text-2xl font-black text-[#101828]">Conta criada!</h1>
-              <p className="text-[#667085] mt-2 mb-8">Seu período de teste foi ativado.</p>
-              <Link to="/app" className="block w-full bg-[#FF2D8D] text-white p-4 rounded-lg font-bold">Acessar meu painel</Link>
+            <div className="text-center animate-in zoom-in duration-500">
+              <div className="w-20 h-20 bg-[#F0FFF4] border-4 border-[#BBF7D0] rounded-full flex items-center justify-center mx-auto mb-6 text-4xl">🎉</div>
+              <h1 className="text-2xl font-black text-[#101828]">Conta criada com sucesso!</h1>
+              <p className="text-[#667085] mt-2 mb-8">Seu período de teste de 7 dias foi ativado. Você já pode acessar o painel.</p>
+
+              <div className="bg-[#F9FAFB] border border-[#E4E7EC] rounded-xl p-6 text-left space-y-3 mb-8">
+                <div className="flex justify-between items-center text-sm border-b border-[#E4E7EC] pb-2">
+                  <span className="text-[#667085] font-medium">Loja</span>
+                  <span className="text-[#101828] font-bold">{formData.nomeLoja}</span>
+                </div>
+                <div className="flex justify-between items-center text-sm border-b border-[#E4E7EC] pb-2">
+                  <span className="text-[#667085] font-medium">Segmento</span>
+                  <span className="text-[#101828] font-bold">{segLabels[selectedSeg]}</span>
+                </div>
+                <div className="flex justify-between items-center text-sm border-b border-[#E4E7EC] pb-2">
+                  <span className="text-[#667085] font-medium">Plano</span>
+                  <span className="text-[#101828] font-bold">{selectedPlan.charAt(0).toUpperCase() + selectedPlan.slice(1)}</span>
+                </div>
+                <div className="flex justify-between items-center text-sm">
+                  <span className="text-[#667085] font-medium">E-mail</span>
+                  <span className="text-[#101828] font-bold">{formData.email}</span>
+                </div>
+              </div>
+
+              <Link to="/app" className="btn-next no-underline">Acessar meu painel agora →</Link>
             </div>
           )}
         </div>
