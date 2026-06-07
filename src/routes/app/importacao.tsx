@@ -191,7 +191,7 @@ function Importacao() {
     setLoading(true);
     try {
       // Validate mapping
-      const requiredFields = FIELD_OPTIONS[importType!].filter(f => f.required);
+      const requiredFields = (FIELD_OPTIONS[importType as keyof typeof FIELD_OPTIONS] || []).filter(f => f.required);
       const missingFields = requiredFields.filter(f => !mapping[f.label]);
       
       if (missingFields.length > 0) {
