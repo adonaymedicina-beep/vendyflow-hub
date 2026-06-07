@@ -414,7 +414,12 @@ function PDV() {
             subtotal: i.preco_unitario * i.quantidade,
             total: i.preco_unitario * i.quantidade,
           })),
-          pagamentos,
+          pagamentos: pagamentos.map(p => ({
+            forma_pagamento: p.forma_pagamento,
+            valor: p.valor,
+            parcelas: p.parcelas,
+            taxa_valor: p.taxa_maquininha || 0
+          })),
         };
 
         const { data, error } = await supabase.rpc("finalizar_venda", { _payload: payload as any });
