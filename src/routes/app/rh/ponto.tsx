@@ -34,14 +34,30 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export const Route = createFileRoute("/app/rh/ponto")({
   component: PontoRH,
 });
+
+function computeTotalHoras(e1: string, s1: string, e2: string, s2: string): number {
+  const toMin = (t: string) => {
+    if (!t) return null;
+    const [h, m] = t.split(":").map(Number);
+    return h * 60 + (m || 0);
+  };
+  const m1a = toMin(e1), m1b = toMin(s1), m2a = toMin(e2), m2b = toMin(s2);
+  let total = 0;
+  if (m1a !== null && m1b !== null) total += Math.max(0, m1b - m1a);
+  if (m2a !== null && m2b !== null) total += Math.max(0, m2b - m2a);
+  return Math.round((total / 60) * 100) / 100;
+}
 
 function PontoRH() {
   const [searchTerm, setSearchTerm] = useState("");
