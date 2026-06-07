@@ -92,7 +92,7 @@ function Login() {
           <div className="absolute inset-0 opacity-[0.03] pointer-events-none bg-[linear-gradient(rgba(255,255,255,1)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,1)_1px,transparent_1px)] bg-[size:40px_40px]" />
 
           <div className="flex items-center gap-2.5 mb-13 relative z-10">
-            <div className="rounded-xl px-3 py-2">
+            <div className="rounded-xl px-0 py-2">
               <Logo height={56} variant="white" />
             </div>
           </div>
