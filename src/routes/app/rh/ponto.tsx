@@ -212,7 +212,7 @@ function PontoRH() {
         total_horas: total,
         tipo: 'normal',
         ajustado_por: user?.id || null,
-        observacao: manual.justificativa || null,
+        justificativa: manual.justificativa || null,
       });
       if (error) throw error;
     },
