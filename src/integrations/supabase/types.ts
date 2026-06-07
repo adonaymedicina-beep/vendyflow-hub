@@ -3189,6 +3189,17 @@ export type Database = {
       }
       show_limit: { Args: never; Returns: number }
       show_trgm: { Args: { "": string }; Returns: string[] }
+      transferir_estoque: {
+        Args: {
+          _destino_loja_id: string
+          _origem_loja_id: string
+          _quantidade: number
+          _tenant_id: string
+          _usuario_id: string
+          _variante_id: string
+        }
+        Returns: Json
+      }
       unaccent: { Args: { "": string }; Returns: string }
     }
     Enums: {

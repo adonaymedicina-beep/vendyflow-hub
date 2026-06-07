@@ -20,6 +20,7 @@ import { Route as AppPdvRouteImport } from './routes/app/pdv'
 import { Route as AppMalinhasRouteImport } from './routes/app/malinhas'
 import { Route as AppLubotRouteImport } from './routes/app/lubot'
 import { Route as AppIndicacoesRouteImport } from './routes/app/indicacoes'
+import { Route as AppImportacaoRouteImport } from './routes/app/importacao'
 import { Route as AppFinanceiroRouteImport } from './routes/app/financeiro'
 import { Route as AppEtiquetasRouteImport } from './routes/app/etiquetas'
 import { Route as AppEstoqueInteligenteRouteImport } from './routes/app/estoque-inteligente'
@@ -30,6 +31,7 @@ import { Route as AppConferenciaRouteImport } from './routes/app/conferencia'
 import { Route as AppCentralIaRouteImport } from './routes/app/central-ia'
 import { Route as AppCampanhasRouteImport } from './routes/app/campanhas'
 import { Route as AppCaixaRouteImport } from './routes/app/caixa'
+import { Route as AppBackupsRouteImport } from './routes/app/backups'
 import { Route as AppAtendimentosRouteImport } from './routes/app/atendimentos'
 import { Route as AppRhPontoRouteImport } from './routes/app/rh/ponto'
 import { Route as AppRhFuncionariosRouteImport } from './routes/app/rh/funcionarios'
@@ -91,6 +93,11 @@ const AppIndicacoesRoute = AppIndicacoesRouteImport.update({
   path: '/indicacoes',
   getParentRoute: () => AppRoute,
 } as any)
+const AppImportacaoRoute = AppImportacaoRouteImport.update({
+  id: '/importacao',
+  path: '/importacao',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppFinanceiroRoute = AppFinanceiroRouteImport.update({
   id: '/financeiro',
   path: '/financeiro',
@@ -141,6 +148,11 @@ const AppCaixaRoute = AppCaixaRouteImport.update({
   path: '/caixa',
   getParentRoute: () => AppRoute,
 } as any)
+const AppBackupsRoute = AppBackupsRouteImport.update({
+  id: '/backups',
+  path: '/backups',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppAtendimentosRoute = AppAtendimentosRouteImport.update({
   id: '/atendimentos',
   path: '/atendimentos',
@@ -173,6 +185,7 @@ export interface FileRoutesByFullPath {
   '/cadastro': typeof CadastroRoute
   '/onboarding': typeof OnboardingRoute
   '/app/atendimentos': typeof AppAtendimentosRoute
+  '/app/backups': typeof AppBackupsRoute
   '/app/caixa': typeof AppCaixaRoute
   '/app/campanhas': typeof AppCampanhasRoute
   '/app/central-ia': typeof AppCentralIaRoute
@@ -183,6 +196,7 @@ export interface FileRoutesByFullPath {
   '/app/estoque-inteligente': typeof AppEstoqueInteligenteRoute
   '/app/etiquetas': typeof AppEtiquetasRoute
   '/app/financeiro': typeof AppFinanceiroRouteWithChildren
+  '/app/importacao': typeof AppImportacaoRoute
   '/app/indicacoes': typeof AppIndicacoesRoute
   '/app/lubot': typeof AppLubotRoute
   '/app/malinhas': typeof AppMalinhasRoute
@@ -200,6 +214,7 @@ export interface FileRoutesByTo {
   '/cadastro': typeof CadastroRoute
   '/onboarding': typeof OnboardingRoute
   '/app/atendimentos': typeof AppAtendimentosRoute
+  '/app/backups': typeof AppBackupsRoute
   '/app/caixa': typeof AppCaixaRoute
   '/app/campanhas': typeof AppCampanhasRoute
   '/app/central-ia': typeof AppCentralIaRoute
@@ -210,6 +225,7 @@ export interface FileRoutesByTo {
   '/app/estoque-inteligente': typeof AppEstoqueInteligenteRoute
   '/app/etiquetas': typeof AppEtiquetasRoute
   '/app/financeiro': typeof AppFinanceiroRouteWithChildren
+  '/app/importacao': typeof AppImportacaoRoute
   '/app/indicacoes': typeof AppIndicacoesRoute
   '/app/lubot': typeof AppLubotRoute
   '/app/malinhas': typeof AppMalinhasRoute
@@ -229,6 +245,7 @@ export interface FileRoutesById {
   '/cadastro': typeof CadastroRoute
   '/onboarding': typeof OnboardingRoute
   '/app/atendimentos': typeof AppAtendimentosRoute
+  '/app/backups': typeof AppBackupsRoute
   '/app/caixa': typeof AppCaixaRoute
   '/app/campanhas': typeof AppCampanhasRoute
   '/app/central-ia': typeof AppCentralIaRoute
@@ -239,6 +256,7 @@ export interface FileRoutesById {
   '/app/estoque-inteligente': typeof AppEstoqueInteligenteRoute
   '/app/etiquetas': typeof AppEtiquetasRoute
   '/app/financeiro': typeof AppFinanceiroRouteWithChildren
+  '/app/importacao': typeof AppImportacaoRoute
   '/app/indicacoes': typeof AppIndicacoesRoute
   '/app/lubot': typeof AppLubotRoute
   '/app/malinhas': typeof AppMalinhasRoute
@@ -259,6 +277,7 @@ export interface FileRouteTypes {
     | '/cadastro'
     | '/onboarding'
     | '/app/atendimentos'
+    | '/app/backups'
     | '/app/caixa'
     | '/app/campanhas'
     | '/app/central-ia'
@@ -269,6 +288,7 @@ export interface FileRouteTypes {
     | '/app/estoque-inteligente'
     | '/app/etiquetas'
     | '/app/financeiro'
+    | '/app/importacao'
     | '/app/indicacoes'
     | '/app/lubot'
     | '/app/malinhas'
@@ -286,6 +306,7 @@ export interface FileRouteTypes {
     | '/cadastro'
     | '/onboarding'
     | '/app/atendimentos'
+    | '/app/backups'
     | '/app/caixa'
     | '/app/campanhas'
     | '/app/central-ia'
@@ -296,6 +317,7 @@ export interface FileRouteTypes {
     | '/app/estoque-inteligente'
     | '/app/etiquetas'
     | '/app/financeiro'
+    | '/app/importacao'
     | '/app/indicacoes'
     | '/app/lubot'
     | '/app/malinhas'
@@ -314,6 +336,7 @@ export interface FileRouteTypes {
     | '/cadastro'
     | '/onboarding'
     | '/app/atendimentos'
+    | '/app/backups'
     | '/app/caixa'
     | '/app/campanhas'
     | '/app/central-ia'
@@ -324,6 +347,7 @@ export interface FileRouteTypes {
     | '/app/estoque-inteligente'
     | '/app/etiquetas'
     | '/app/financeiro'
+    | '/app/importacao'
     | '/app/indicacoes'
     | '/app/lubot'
     | '/app/malinhas'
@@ -423,6 +447,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppIndicacoesRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/importacao': {
+      id: '/app/importacao'
+      path: '/importacao'
+      fullPath: '/app/importacao'
+      preLoaderRoute: typeof AppImportacaoRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/financeiro': {
       id: '/app/financeiro'
       path: '/financeiro'
@@ -493,6 +524,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppCaixaRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/backups': {
+      id: '/app/backups'
+      path: '/backups'
+      fullPath: '/app/backups'
+      preLoaderRoute: typeof AppBackupsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/atendimentos': {
       id: '/app/atendimentos'
       path: '/atendimentos'
@@ -545,6 +583,7 @@ const AppFinanceiroRouteWithChildren = AppFinanceiroRoute._addFileChildren(
 
 interface AppRouteChildren {
   AppAtendimentosRoute: typeof AppAtendimentosRoute
+  AppBackupsRoute: typeof AppBackupsRoute
   AppCaixaRoute: typeof AppCaixaRoute
   AppCampanhasRoute: typeof AppCampanhasRoute
   AppCentralIaRoute: typeof AppCentralIaRoute
@@ -555,6 +594,7 @@ interface AppRouteChildren {
   AppEstoqueInteligenteRoute: typeof AppEstoqueInteligenteRoute
   AppEtiquetasRoute: typeof AppEtiquetasRoute
   AppFinanceiroRoute: typeof AppFinanceiroRouteWithChildren
+  AppImportacaoRoute: typeof AppImportacaoRoute
   AppIndicacoesRoute: typeof AppIndicacoesRoute
   AppLubotRoute: typeof AppLubotRoute
   AppMalinhasRoute: typeof AppMalinhasRoute
@@ -569,6 +609,7 @@ interface AppRouteChildren {
 
 const AppRouteChildren: AppRouteChildren = {
   AppAtendimentosRoute: AppAtendimentosRoute,
+  AppBackupsRoute: AppBackupsRoute,
   AppCaixaRoute: AppCaixaRoute,
   AppCampanhasRoute: AppCampanhasRoute,
   AppCentralIaRoute: AppCentralIaRoute,
@@ -579,6 +620,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppEstoqueInteligenteRoute: AppEstoqueInteligenteRoute,
   AppEtiquetasRoute: AppEtiquetasRoute,
   AppFinanceiroRoute: AppFinanceiroRouteWithChildren,
+  AppImportacaoRoute: AppImportacaoRoute,
   AppIndicacoesRoute: AppIndicacoesRoute,
   AppLubotRoute: AppLubotRoute,
   AppMalinhasRoute: AppMalinhasRoute,
