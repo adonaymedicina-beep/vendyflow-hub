@@ -28,22 +28,33 @@ export const Route = createFileRoute("/app/rh/")({
 function RHDashboard() {
   const navigate = useNavigate();
 
-  const { data: stats } = useQuery({
-    queryKey: ['rh-dashboard-stats'],
+  const { data: membership } = useQuery({
+    queryKey: ['user-membership'],
     queryFn: async () => {
-      const { data: totalFunc } = await supabase.from('funcionarios').select('id', { count: 'exact' });
-      const { data: ativos } = await supabase.from('funcionarios').select('id', { count: 'exact' }).eq('status', 'ativo');
-      const { data: ferias } = await supabase.from('funcionarios').select('id', { count: 'exact' }).eq('status', 'ferias');
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return null;
+      const { data } = await supabase.from('tenant_members').select('tenant_id').eq('user_id', user.id).single();
+      return data;
+    }
+  });
+
+  const { data: stats } = useQuery({
+    queryKey: ['rh-dashboard-stats', membership?.tenant_id],
+    queryFn: async () => {
+      if (!membership?.tenant_id) return null;
+      const { count: total } = await supabase.from('funcionarios').select('id', { count: 'exact', head: true }).eq('tenant_id', membership.tenant_id);
+      const { count: ativos } = await supabase.from('funcionarios').select('id', { count: 'exact', head: true }).eq('status', 'ativo').eq('tenant_id', membership.tenant_id);
+      const { count: ferias } = await supabase.from('funcionarios').select('id', { count: 'exact', head: true }).eq('status', 'ferias').eq('tenant_id', membership.tenant_id);
       
-      // Simulating some values for now, but these could be complex queries
       return {
-        total: totalFunc?.length || 0,
-        ativos: ativos?.length || 0,
-        ferias: ferias?.length || 0,
+        total: total || 0,
+        ativos: ativos || 0,
+        ferias: ferias || 0,
         docsVencendo: 3, // Mock
         folhaMes: 3245000, // R$ 32.450,00
       };
-    }
+    },
+    enabled: !!membership?.tenant_id
   });
 
   return (
