@@ -13,13 +13,13 @@ export const useMultiLojaStore = create<MultiLojaState>()(
     (set) => ({
       selectedLojaId: null,
       isConsolidated: true,
-      setSelectedLojaId: (id) => set({ 
+      setSelectedLojaId: (id: string | null) => set({ 
         selectedLojaId: id,
         isConsolidated: id === null 
       }),
-      setIsConsolidated: (isConsolidated) => set({ 
+      setIsConsolidated: (isConsolidated: boolean) => set({ 
         isConsolidated,
-        selectedLojaId: isConsolidated ? null : undefined // will be set by the component
+        selectedLojaId: isConsolidated ? null : undefined 
       }),
     }),
     {

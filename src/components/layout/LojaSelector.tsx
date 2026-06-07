@@ -1,0 +1,119 @@
+import React from "react";
+import { 
+  Building2, 
+  ChevronDown, 
+  Globe, 
+  PlusCircle,
+  Check
+} from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Button } from "@/components/ui/button";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { useTenant } from "@/hooks/use-tenant";
+import { useMultiLojaStore } from "@/hooks/use-multi-loja";
+import { cn } from "@/lib/utils";
+
+export function LojaSelector() {
+  const { tenantId, checkFeature } = useTenant();
+  const { selectedLojaId, setSelectedLojaId } = useMultiLojaStore();
+  const isMultiLoja = checkFeature("multi_loja");
+
+  const { data: lojas } = useQuery({
+    queryKey: ["lojas", tenantId],
+    queryFn: async () => {
+      if (!tenantId) return [];
+      const { data, error } = await supabase
+        .from("lojas")
+        .select("*")
+        .eq("tenant_id", tenantId)
+        .eq("ativa", true);
+      
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!tenantId,
+  });
+
+  const selectedLoja = lojas?.find(l => l.id === selectedLojaId);
+
+  if (!isMultiLoja) {
+    return (
+      <div className="p-6 flex items-center gap-3">
+        <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center text-white font-bold">V</div>
+        <div className="flex flex-col">
+          <span className="text-lg font-black tracking-tight dark:text-white">Vendy<span className="text-blue-600">360</span></span>
+          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Loja Principal</span>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="p-4">
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button 
+            variant="ghost" 
+            className="w-full flex items-center justify-between p-2 h-auto hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800"
+          >
+            <div className="flex items-center gap-3 text-left">
+              <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center text-white font-bold shrink-0">
+                {selectedLojaId ? <Building2 className="w-4 h-4" /> : <Globe className="w-4 h-4" />}
+              </div>
+              <div className="flex flex-col overflow-hidden">
+                <span className="text-sm font-bold tracking-tight dark:text-white truncate">
+                  {selectedLojaId ? selectedLoja?.nome : "Consolidado"}
+                </span>
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                  {selectedLojaId ? "Loja Ativa" : "Todas as Lojas"}
+                </span>
+              </div>
+            </div>
+            <ChevronDown className="w-4 h-4 text-slate-400 shrink-0 ml-2" />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent className="w-56" align="start">
+          <DropdownMenuLabel>Selecionar Loja</DropdownMenuLabel>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem 
+            onClick={() => setSelectedLojaId(null)}
+            className="flex items-center justify-between"
+          >
+            <div className="flex items-center gap-2">
+              <Globe className="w-4 h-4" />
+              <span>Consolidado</span>
+            </div>
+            {!selectedLojaId && <Check className="w-4 h-4 text-blue-600" />}
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          {lojas?.map((loja) => (
+            <DropdownMenuItem 
+              key={loja.id}
+              onClick={() => setSelectedLojaId(loja.id)}
+              className="flex items-center justify-between"
+            >
+              <div className="flex items-center gap-2">
+                <Building2 className="w-4 h-4" />
+                <span>{loja.nome}</span>
+              </div>
+              {selectedLojaId === loja.id && <Check className="w-4 h-4 text-blue-600" />}
+            </DropdownMenuItem>
+          ))}
+          <DropdownMenuSeparator />
+          <DropdownMenuItem className="text-blue-600 font-medium">
+            <PlusCircle className="w-4 h-4 mr-2" />
+            Nova Loja
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
+  );
+}
