@@ -4,12 +4,15 @@ import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/app")({
   beforeLoad: async ({ location }) => {
+    // Skip auth checks during SSR — browser APIs aren't available
+    if (typeof window === "undefined") return;
+
     const { data: { session } } = await supabase.auth.getSession();
-    
-    // For preview/demo purposes, we'll also check localStorage if no session exists 
+
+    // For preview/demo purposes, we'll also check localStorage if no session exists
     // to allow testing the flow without full auth setup if needed.
     const onboardingCompleted = localStorage.getItem("onboarding_completed") === "true";
-    
+
     if (!session && !onboardingCompleted) {
       throw redirect({
         to: "/",
