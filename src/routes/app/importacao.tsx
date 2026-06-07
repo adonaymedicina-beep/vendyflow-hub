@@ -203,14 +203,14 @@ function Importacao() {
       await supabase
         .from("migration_jobs")
         .update({ mapeamento: mapping, status: "pending" })
-        .eq("id", jobId);
+        .eq("id", jobId!);
 
       setStep("processing");
       setProgress(0);
 
       // Call edge function to start import
       supabase.functions.invoke("process-migration", {
-        body: { jobId, action: "import" },
+        body: { jobId: jobId!, action: "import" },
       });
       
     } catch (error: any) {
