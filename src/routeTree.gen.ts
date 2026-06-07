@@ -34,6 +34,7 @@ import { Route as AppAtendimentosRouteImport } from './routes/app/atendimentos'
 import { Route as AppRhPontoRouteImport } from './routes/app/rh/ponto'
 import { Route as AppRhFuncionariosRouteImport } from './routes/app/rh/funcionarios'
 import { Route as AppRhFolhaRouteImport } from './routes/app/rh/folha'
+import { Route as AppFinanceiroCrediarioRouteImport } from './routes/app/financeiro/crediario'
 
 const OnboardingRoute = OnboardingRouteImport.update({
   id: '/onboarding',
@@ -160,6 +161,11 @@ const AppRhFolhaRoute = AppRhFolhaRouteImport.update({
   path: '/rh/folha',
   getParentRoute: () => AppRoute,
 } as any)
+const AppFinanceiroCrediarioRoute = AppFinanceiroCrediarioRouteImport.update({
+  id: '/crediario',
+  path: '/crediario',
+  getParentRoute: () => AppFinanceiroRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -176,7 +182,7 @@ export interface FileRoutesByFullPath {
   '/app/equipe': typeof AppEquipeRoute
   '/app/estoque-inteligente': typeof AppEstoqueInteligenteRoute
   '/app/etiquetas': typeof AppEtiquetasRoute
-  '/app/financeiro': typeof AppFinanceiroRoute
+  '/app/financeiro': typeof AppFinanceiroRouteWithChildren
   '/app/indicacoes': typeof AppIndicacoesRoute
   '/app/lubot': typeof AppLubotRoute
   '/app/malinhas': typeof AppMalinhasRoute
@@ -184,6 +190,7 @@ export interface FileRoutesByFullPath {
   '/app/portal-contador': typeof AppPortalContadorRoute
   '/app/produtos': typeof AppProdutosRoute
   '/app/': typeof AppIndexRoute
+  '/app/financeiro/crediario': typeof AppFinanceiroCrediarioRoute
   '/app/rh/folha': typeof AppRhFolhaRoute
   '/app/rh/funcionarios': typeof AppRhFuncionariosRoute
   '/app/rh/ponto': typeof AppRhPontoRoute
@@ -202,7 +209,7 @@ export interface FileRoutesByTo {
   '/app/equipe': typeof AppEquipeRoute
   '/app/estoque-inteligente': typeof AppEstoqueInteligenteRoute
   '/app/etiquetas': typeof AppEtiquetasRoute
-  '/app/financeiro': typeof AppFinanceiroRoute
+  '/app/financeiro': typeof AppFinanceiroRouteWithChildren
   '/app/indicacoes': typeof AppIndicacoesRoute
   '/app/lubot': typeof AppLubotRoute
   '/app/malinhas': typeof AppMalinhasRoute
@@ -210,6 +217,7 @@ export interface FileRoutesByTo {
   '/app/portal-contador': typeof AppPortalContadorRoute
   '/app/produtos': typeof AppProdutosRoute
   '/app': typeof AppIndexRoute
+  '/app/financeiro/crediario': typeof AppFinanceiroCrediarioRoute
   '/app/rh/folha': typeof AppRhFolhaRoute
   '/app/rh/funcionarios': typeof AppRhFuncionariosRoute
   '/app/rh/ponto': typeof AppRhPontoRoute
@@ -230,7 +238,7 @@ export interface FileRoutesById {
   '/app/equipe': typeof AppEquipeRoute
   '/app/estoque-inteligente': typeof AppEstoqueInteligenteRoute
   '/app/etiquetas': typeof AppEtiquetasRoute
-  '/app/financeiro': typeof AppFinanceiroRoute
+  '/app/financeiro': typeof AppFinanceiroRouteWithChildren
   '/app/indicacoes': typeof AppIndicacoesRoute
   '/app/lubot': typeof AppLubotRoute
   '/app/malinhas': typeof AppMalinhasRoute
@@ -238,6 +246,7 @@ export interface FileRoutesById {
   '/app/portal-contador': typeof AppPortalContadorRoute
   '/app/produtos': typeof AppProdutosRoute
   '/app/': typeof AppIndexRoute
+  '/app/financeiro/crediario': typeof AppFinanceiroCrediarioRoute
   '/app/rh/folha': typeof AppRhFolhaRoute
   '/app/rh/funcionarios': typeof AppRhFuncionariosRoute
   '/app/rh/ponto': typeof AppRhPontoRoute
@@ -267,6 +276,7 @@ export interface FileRouteTypes {
     | '/app/portal-contador'
     | '/app/produtos'
     | '/app/'
+    | '/app/financeiro/crediario'
     | '/app/rh/folha'
     | '/app/rh/funcionarios'
     | '/app/rh/ponto'
@@ -293,6 +303,7 @@ export interface FileRouteTypes {
     | '/app/portal-contador'
     | '/app/produtos'
     | '/app'
+    | '/app/financeiro/crediario'
     | '/app/rh/folha'
     | '/app/rh/funcionarios'
     | '/app/rh/ponto'
@@ -320,6 +331,7 @@ export interface FileRouteTypes {
     | '/app/portal-contador'
     | '/app/produtos'
     | '/app/'
+    | '/app/financeiro/crediario'
     | '/app/rh/folha'
     | '/app/rh/funcionarios'
     | '/app/rh/ponto'
@@ -509,8 +521,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppRhFolhaRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/financeiro/crediario': {
+      id: '/app/financeiro/crediario'
+      path: '/crediario'
+      fullPath: '/app/financeiro/crediario'
+      preLoaderRoute: typeof AppFinanceiroCrediarioRouteImport
+      parentRoute: typeof AppFinanceiroRoute
+    }
   }
 }
+
+interface AppFinanceiroRouteChildren {
+  AppFinanceiroCrediarioRoute: typeof AppFinanceiroCrediarioRoute
+}
+
+const AppFinanceiroRouteChildren: AppFinanceiroRouteChildren = {
+  AppFinanceiroCrediarioRoute: AppFinanceiroCrediarioRoute,
+}
+
+const AppFinanceiroRouteWithChildren = AppFinanceiroRoute._addFileChildren(
+  AppFinanceiroRouteChildren,
+)
 
 interface AppRouteChildren {
   AppAtendimentosRoute: typeof AppAtendimentosRoute
@@ -523,7 +554,7 @@ interface AppRouteChildren {
   AppEquipeRoute: typeof AppEquipeRoute
   AppEstoqueInteligenteRoute: typeof AppEstoqueInteligenteRoute
   AppEtiquetasRoute: typeof AppEtiquetasRoute
-  AppFinanceiroRoute: typeof AppFinanceiroRoute
+  AppFinanceiroRoute: typeof AppFinanceiroRouteWithChildren
   AppIndicacoesRoute: typeof AppIndicacoesRoute
   AppLubotRoute: typeof AppLubotRoute
   AppMalinhasRoute: typeof AppMalinhasRoute
@@ -547,7 +578,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppEquipeRoute: AppEquipeRoute,
   AppEstoqueInteligenteRoute: AppEstoqueInteligenteRoute,
   AppEtiquetasRoute: AppEtiquetasRoute,
-  AppFinanceiroRoute: AppFinanceiroRoute,
+  AppFinanceiroRoute: AppFinanceiroRouteWithChildren,
   AppIndicacoesRoute: AppIndicacoesRoute,
   AppLubotRoute: AppLubotRoute,
   AppMalinhasRoute: AppMalinhasRoute,
