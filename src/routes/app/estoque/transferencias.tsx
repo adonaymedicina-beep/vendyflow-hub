@@ -21,6 +21,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/hooks/use-tenant";
 import { useMultiLojaStore } from "@/hooks/use-multi-loja";
 import { toast } from "sonner";
+import { cn } from "@/lib/utils";
 import {
   Dialog,
   DialogContent,
@@ -29,6 +30,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+
 import {
   Select,
   SelectContent,
@@ -203,7 +205,7 @@ function TransferModal({ open, onOpenChange, onSuccess }: { open: boolean, onOpe
   const { data: lojas } = useQuery({
     queryKey: ["lojas-transfer", tenantId],
     queryFn: async () => {
-      const { data, error } = await supabase.from("lojas").select("*").eq("tenant_id", tenantId).eq("ativa", true);
+      const { data, error } = await supabase.from("lojas").select("*").eq("tenant_id", tenantId as string).eq("ativa", true);
       if (error) throw error;
       return data;
     },
@@ -213,7 +215,7 @@ function TransferModal({ open, onOpenChange, onSuccess }: { open: boolean, onOpe
   const { data: produtos } = useQuery({
     queryKey: ["produtos-transfer", tenantId],
     queryFn: async () => {
-      const { data, error } = await supabase.from("produtos").select("*").eq("tenant_id", tenantId);
+      const { data, error } = await supabase.from("produtos").select("*").eq("tenant_id", tenantId as string);
       if (error) throw error;
       return data;
     },
