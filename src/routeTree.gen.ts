@@ -26,6 +26,7 @@ import { Route as AppLubotRouteImport } from './routes/app/lubot'
 import { Route as AppIndicacoesRouteImport } from './routes/app/indicacoes'
 import { Route as AppImportacaoRouteImport } from './routes/app/importacao'
 import { Route as AppFinanceiroRouteImport } from './routes/app/financeiro'
+import { Route as AppFidelidadeRouteImport } from './routes/app/fidelidade'
 import { Route as AppEtiquetasRouteImport } from './routes/app/etiquetas'
 import { Route as AppEstoqueInteligenteRouteImport } from './routes/app/estoque-inteligente'
 import { Route as AppEquipeRouteImport } from './routes/app/equipe'
@@ -138,6 +139,11 @@ const AppImportacaoRoute = AppImportacaoRouteImport.update({
 const AppFinanceiroRoute = AppFinanceiroRouteImport.update({
   id: '/financeiro',
   path: '/financeiro',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppFidelidadeRoute = AppFidelidadeRouteImport.update({
+  id: '/fidelidade',
+  path: '/fidelidade',
   getParentRoute: () => AppRoute,
 } as any)
 const AppEtiquetasRoute = AppEtiquetasRouteImport.update({
@@ -297,6 +303,7 @@ export interface FileRoutesByFullPath {
   '/app/equipe': typeof AppEquipeRoute
   '/app/estoque-inteligente': typeof AppEstoqueInteligenteRoute
   '/app/etiquetas': typeof AppEtiquetasRoute
+  '/app/fidelidade': typeof AppFidelidadeRoute
   '/app/financeiro': typeof AppFinanceiroRouteWithChildren
   '/app/importacao': typeof AppImportacaoRoute
   '/app/indicacoes': typeof AppIndicacoesRoute
@@ -342,6 +349,7 @@ export interface FileRoutesByTo {
   '/app/equipe': typeof AppEquipeRoute
   '/app/estoque-inteligente': typeof AppEstoqueInteligenteRoute
   '/app/etiquetas': typeof AppEtiquetasRoute
+  '/app/fidelidade': typeof AppFidelidadeRoute
   '/app/importacao': typeof AppImportacaoRoute
   '/app/indicacoes': typeof AppIndicacoesRoute
   '/app/lubot': typeof AppLubotRoute
@@ -387,6 +395,7 @@ export interface FileRoutesById {
   '/app/equipe': typeof AppEquipeRoute
   '/app/estoque-inteligente': typeof AppEstoqueInteligenteRoute
   '/app/etiquetas': typeof AppEtiquetasRoute
+  '/app/fidelidade': typeof AppFidelidadeRoute
   '/app/financeiro': typeof AppFinanceiroRouteWithChildren
   '/app/importacao': typeof AppImportacaoRoute
   '/app/indicacoes': typeof AppIndicacoesRoute
@@ -435,6 +444,7 @@ export interface FileRouteTypes {
     | '/app/equipe'
     | '/app/estoque-inteligente'
     | '/app/etiquetas'
+    | '/app/fidelidade'
     | '/app/financeiro'
     | '/app/importacao'
     | '/app/indicacoes'
@@ -480,6 +490,7 @@ export interface FileRouteTypes {
     | '/app/equipe'
     | '/app/estoque-inteligente'
     | '/app/etiquetas'
+    | '/app/fidelidade'
     | '/app/importacao'
     | '/app/indicacoes'
     | '/app/lubot'
@@ -524,6 +535,7 @@ export interface FileRouteTypes {
     | '/app/equipe'
     | '/app/estoque-inteligente'
     | '/app/etiquetas'
+    | '/app/fidelidade'
     | '/app/financeiro'
     | '/app/importacao'
     | '/app/indicacoes'
@@ -682,6 +694,13 @@ declare module '@tanstack/react-router' {
       path: '/financeiro'
       fullPath: '/app/financeiro'
       preLoaderRoute: typeof AppFinanceiroRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/fidelidade': {
+      id: '/app/fidelidade'
+      path: '/fidelidade'
+      fullPath: '/app/fidelidade'
+      preLoaderRoute: typeof AppFidelidadeRouteImport
       parentRoute: typeof AppRoute
     }
     '/app/etiquetas': {
@@ -921,6 +940,7 @@ interface AppRouteChildren {
   AppEquipeRoute: typeof AppEquipeRoute
   AppEstoqueInteligenteRoute: typeof AppEstoqueInteligenteRoute
   AppEtiquetasRoute: typeof AppEtiquetasRoute
+  AppFidelidadeRoute: typeof AppFidelidadeRoute
   AppFinanceiroRoute: typeof AppFinanceiroRouteWithChildren
   AppImportacaoRoute: typeof AppImportacaoRoute
   AppIndicacoesRoute: typeof AppIndicacoesRoute
@@ -953,6 +973,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppEquipeRoute: AppEquipeRoute,
   AppEstoqueInteligenteRoute: AppEstoqueInteligenteRoute,
   AppEtiquetasRoute: AppEtiquetasRoute,
+  AppFidelidadeRoute: AppFidelidadeRoute,
   AppFinanceiroRoute: AppFinanceiroRouteWithChildren,
   AppImportacaoRoute: AppImportacaoRoute,
   AppIndicacoesRoute: AppIndicacoesRoute,

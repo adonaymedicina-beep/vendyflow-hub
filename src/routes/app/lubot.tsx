@@ -30,9 +30,16 @@ import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
+import { PlanGate } from "@/components/PlanGate";
+
 export const Route = createFileRoute("/app/lubot")({
-  component: LuBot,
+  component: () => (
+    <PlanGate feature="lubot" featureName="LuBot (Assistente WhatsApp)">
+      <LuBot />
+    </PlanGate>
+  ),
 });
+
 
 function LuBot() {
   const [activeTab, setActiveTab] = useState("conversas");
