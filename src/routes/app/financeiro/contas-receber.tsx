@@ -1,44 +1,113 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { CreditCard, Search, DollarSign, Clock, CheckCircle2, AlertCircle } from "lucide-react";
+import { Search, DollarSign, Clock, CheckCircle2, AlertCircle, Check } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
+import { useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useTenant } from "@/hooks/use-tenant";
+import { toast } from "sonner";
+import { format } from "date-fns";
 
 export const Route = createFileRoute("/app/financeiro/contas-receber")({
   component: ContasReceber,
 });
 
+const fmt = (cents: number) =>
+  new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format((cents || 0) / 100);
+
 function ContasReceber() {
-  const mockParcelas = [
-    { id: 1, cliente: "Mariana Costa", parcela: "1/3", valor: 12500, vencimento: "20/06/2026", status: "pendente" },
-    { id: 2, cliente: "Fernanda Lima", parcela: "2/2", valor: 45000, vencimento: "15/06/2026", status: "pago" },
-    { id: 3, cliente: "Juliana Silva", parcela: "1/5", valor: 8500, vencimento: "12/06/2026", status: "vencido" },
-  ];
+  const { tenantId } = useTenant();
+  const queryClient = useQueryClient();
+  const [search, setSearch] = useState("");
+
+  const { data: contas = [], isLoading } = useQuery({
+    queryKey: ["contas-receber", tenantId],
+    enabled: !!tenantId,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("lancamentos_financeiros")
+        .select("*")
+        .eq("tenant_id", tenantId!)
+        .eq("tipo", "receita")
+        .not("data_vencimento", "is", null)
+        .order("data_vencimento", { ascending: true });
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  const marcarPago = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase
+        .from("lancamentos_financeiros")
+        .update({ status: "pago", data_pagamento: new Date().toISOString() })
+        .eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["contas-receber"] });
+      toast.success("Pagamento registrado");
+    },
+    onError: (e: any) => toast.error(e.message),
+  });
+
+  const hoje = new Date();
+  const computed = contas.map((c) => {
+    const venc = c.data_vencimento ? new Date(c.data_vencimento) : null;
+    const status =
+      c.status === "pago"
+        ? "pago"
+        : venc && venc < hoje
+          ? "vencido"
+          : "pendente";
+    return { ...c, statusComputed: status };
+  });
+
+  const filtered = computed.filter((c) =>
+    (c.descricao || "").toLowerCase().includes(search.toLowerCase()),
+  );
+
+  const totals = filtered.reduce(
+    (acc, c) => {
+      if (c.statusComputed === "pago") acc.recebido += c.valor;
+      else if (c.statusComputed === "vencido") acc.vencido += c.valor;
+      else acc.aVencer += c.valor;
+      return acc;
+    },
+    { aVencer: 0, recebido: 0, vencido: 0 },
+  );
+
+  const statusColor: Record<string, string> = {
+    pago: "bg-emerald-100 text-emerald-600",
+    vencido: "bg-red-100 text-red-600",
+    pendente: "bg-blue-100 text-blue-600",
+  };
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-black tracking-tight text-slate-900">Contas a Receber</h1>
-          <p className="text-slate-500 font-bold text-sm">Gestão de crediário e parcelas</p>
-        </div>
+      <div>
+        <h1 className="text-3xl font-black tracking-tight text-slate-900">Contas a Receber</h1>
+        <p className="text-slate-500 font-bold text-sm">Recebíveis de vendas e crediário</p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {[
-          { label: "A Vencer", value: "R$ 8.420", color: "text-blue-600", icon: <Clock /> },
-          { label: "Recebido", value: "R$ 4.560", color: "text-emerald-600", icon: <CheckCircle2 /> },
-          { label: "Vencido", value: "R$ 1.250", color: "text-red-600", icon: <AlertCircle /> },
+          { label: "A Vencer", value: totals.aVencer, color: "text-blue-600", icon: <Clock className="w-4 h-4" /> },
+          { label: "Recebido", value: totals.recebido, color: "text-emerald-600", icon: <CheckCircle2 className="w-4 h-4" /> },
+          { label: "Vencido", value: totals.vencido, color: "text-red-600", icon: <AlertCircle className="w-4 h-4" /> },
         ].map((s, i) => (
           <Card key={i} className="border-none shadow-sm">
             <CardContent className="pt-6">
-               <div className="flex items-center justify-between mb-2">
-                 <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">{s.label}</span>
-                 <div className={s.color}>{s.icon}</div>
-               </div>
-               <div className={cn("text-2xl font-black", s.color)}>{s.value}</div>
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">{s.label}</span>
+                <div className={s.color}>{s.icon}</div>
+              </div>
+              <div className={cn("text-2xl font-black", s.color)}>{fmt(s.value)}</div>
             </CardContent>
           </Card>
         ))}
@@ -48,30 +117,55 @@ function ContasReceber() {
         <div className="p-6 border-b border-slate-50">
           <div className="relative w-full max-w-sm">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-            <Input placeholder="Buscar por cliente..." className="pl-9 h-11 bg-slate-50 border-none rounded-xl" />
+            <Input
+              placeholder="Buscar descrição..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="pl-9 h-11 bg-slate-50 border-none rounded-xl"
+            />
           </div>
         </div>
-        <ScrollArea className="h-[400px]">
-          <div className="divide-y divide-slate-50">
-            {mockParcelas.map((p) => (
-              <div key={p.id} className="p-6 flex items-center justify-between hover:bg-slate-50 transition-all">
-                <div className="flex items-center gap-4">
-                  <div className="w-10 h-10 bg-slate-100 rounded-xl flex items-center justify-center font-black">{p.cliente[0]}</div>
-                  <div>
-                    <h4 className="font-black text-slate-900">{p.cliente}</h4>
-                    <p className="text-[10px] font-bold text-slate-400 uppercase">Parcela {p.parcela}</p>
+        <ScrollArea className="h-[500px]">
+          {isLoading ? (
+            <div className="p-12 text-center text-slate-400 font-bold uppercase text-xs">Carregando...</div>
+          ) : filtered.length === 0 ? (
+            <div className="p-12 text-center text-slate-400 font-bold uppercase text-xs">Nenhuma conta a receber</div>
+          ) : (
+            <div className="divide-y divide-slate-50">
+              {filtered.map((p) => (
+                <div key={p.id} className="p-6 flex items-center justify-between hover:bg-slate-50 transition-all gap-4">
+                  <div className="flex items-center gap-4 min-w-0 flex-1">
+                    <div className="w-10 h-10 bg-slate-100 rounded-xl flex items-center justify-center">
+                      <DollarSign className="w-4 h-4 text-slate-400" />
+                    </div>
+                    <div className="min-w-0">
+                      <h4 className="font-black text-slate-900 truncate">{p.descricao || "Recebível"}</h4>
+                      <p className="text-[10px] font-bold text-slate-400 uppercase">
+                        {p.categoria || "—"} · Vence {p.data_vencimento ? format(new Date(p.data_vencimento), "dd/MM/yyyy") : "—"}
+                      </p>
+                    </div>
                   </div>
+                  <div className="text-right">
+                    <span className="block text-sm font-black">{fmt(p.valor)}</span>
+                  </div>
+                  <Badge className={cn("font-black uppercase tracking-widest text-[9px]", statusColor[p.statusComputed])}>
+                    {p.statusComputed}
+                  </Badge>
+                  {p.statusComputed !== "pago" && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="font-black text-[10px] uppercase rounded-xl"
+                      disabled={marcarPago.isPending}
+                      onClick={() => marcarPago.mutate(p.id)}
+                    >
+                      <Check className="w-3 h-3 mr-1" /> Pagar
+                    </Button>
+                  )}
                 </div>
-                <div className="text-right">
-                  <span className="block text-sm font-black">R$ {(p.valor / 100).toFixed(2)}</span>
-                  <span className="text-[10px] font-bold text-slate-400">Vence em {p.vencimento}</span>
-                </div>
-                <Badge className={cn("font-black uppercase tracking-widest text-[9px]", p.status === 'pago' ? "bg-emerald-100 text-emerald-600" : p.status === 'vencido' ? "bg-red-100 text-red-600" : "bg-blue-100 text-blue-600")}>
-                  {p.status}
-                </Badge>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </ScrollArea>
       </Card>
     </div>
