@@ -93,7 +93,7 @@ function Login() {
 
           <div className="flex items-center gap-2.5 mb-13 relative z-10">
             <div className="bg-white/95 rounded-xl px-3 py-2 backdrop-blur-md">
-              <Logo height={28} />
+              <Logo height={56} />
             </div>
           </div>
 
@@ -133,7 +133,7 @@ function Login() {
         <div className="p-12 flex flex-col justify-center bg-white">
           {/* Mobile Logo */}
           <div className="flex md:hidden items-center gap-2 mb-8">
-            <Logo height={28} />
+            <Logo height={56} />
           </div>
 
           <div className="mb-7">
