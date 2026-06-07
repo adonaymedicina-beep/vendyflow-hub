@@ -309,7 +309,7 @@ function Importacao() {
                </CardHeader>
                <CardContent className="p-8 space-y-6">
                   <div className="space-y-4">
-                    {FIELD_OPTIONS[importType!].map((field, i) => (
+                    {(FIELD_OPTIONS[importType as keyof typeof FIELD_OPTIONS] || []).map((field, i) => (
                       <div key={i} className="flex flex-col md:flex-row md:items-center gap-4 bg-slate-50/50 p-4 rounded-2xl border border-slate-100">
                          <div className="flex-1">
                             <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-1">
