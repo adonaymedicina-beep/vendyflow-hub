@@ -1638,6 +1638,7 @@ export type Database = {
         Row: {
           ativo: boolean
           avatar_url: string | null
+          comissao_percentual: number | null
           created_at: string
           id: string
           invited_by: string | null
@@ -1649,6 +1650,7 @@ export type Database = {
         Insert: {
           ativo?: boolean
           avatar_url?: string | null
+          comissao_percentual?: number | null
           created_at?: string
           id?: string
           invited_by?: string | null
@@ -1660,6 +1662,7 @@ export type Database = {
         Update: {
           ativo?: boolean
           avatar_url?: string | null
+          comissao_percentual?: number | null
           created_at?: string
           id?: string
           invited_by?: string | null
@@ -1906,6 +1909,10 @@ export type Database = {
       }
       finalizar_venda: { Args: { _payload: Json }; Returns: Json }
       get_active_tenant_count: { Args: never; Returns: number }
+      get_dre_consolidado: {
+        Args: { _fim: string; _inicio: string; _tenant_id: string }
+        Returns: Json
+      }
       get_feature_limit: {
         Args: { _feature: string; _tenant_id: string }
         Returns: number
