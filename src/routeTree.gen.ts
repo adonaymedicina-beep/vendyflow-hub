@@ -58,6 +58,8 @@ import { Route as AppEstoqueTransferenciasRouteImport } from './routes/app/estoq
 import { Route as AppConfiguracoesLojasRouteImport } from './routes/app/configuracoes.lojas'
 import { Route as AppRhFuncionarioIdRouteImport } from './routes/app/rh/funcionario.$id'
 import { Route as ApiPublicHooksCheckTrialExpiryRouteImport } from './routes/api/public/hooks/check-trial-expiry'
+import { Route as ApiPublicHooksCheckPaymentDueRouteImport } from './routes/api/public/hooks/check-payment-due'
+import { Route as ApiPublicHooksAutoCancelRouteImport } from './routes/api/public/hooks/auto-cancel'
 
 const OnboardingRoute = OnboardingRouteImport.update({
   id: '/onboarding',
@@ -309,6 +311,18 @@ const ApiPublicHooksCheckTrialExpiryRoute =
     path: '/api/public/hooks/check-trial-expiry',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicHooksCheckPaymentDueRoute =
+  ApiPublicHooksCheckPaymentDueRouteImport.update({
+    id: '/api/public/hooks/check-payment-due',
+    path: '/api/public/hooks/check-payment-due',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicHooksAutoCancelRoute =
+  ApiPublicHooksAutoCancelRouteImport.update({
+    id: '/api/public/hooks/auto-cancel',
+    path: '/api/public/hooks/auto-cancel',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -358,6 +372,8 @@ export interface FileRoutesByFullPath {
   '/app/rh/': typeof AppRhIndexRoute
   '/app/vendas/': typeof AppVendasIndexRoute
   '/portal-contador/$tenantSlug/': typeof PortalContadorTenantSlugIndexRoute
+  '/api/public/hooks/auto-cancel': typeof ApiPublicHooksAutoCancelRoute
+  '/api/public/hooks/check-payment-due': typeof ApiPublicHooksCheckPaymentDueRoute
   '/api/public/hooks/check-trial-expiry': typeof ApiPublicHooksCheckTrialExpiryRoute
   '/app/rh/funcionario/$id': typeof AppRhFuncionarioIdRoute
 }
@@ -406,6 +422,8 @@ export interface FileRoutesByTo {
   '/app/rh': typeof AppRhIndexRoute
   '/app/vendas': typeof AppVendasIndexRoute
   '/portal-contador/$tenantSlug': typeof PortalContadorTenantSlugIndexRoute
+  '/api/public/hooks/auto-cancel': typeof ApiPublicHooksAutoCancelRoute
+  '/api/public/hooks/check-payment-due': typeof ApiPublicHooksCheckPaymentDueRoute
   '/api/public/hooks/check-trial-expiry': typeof ApiPublicHooksCheckTrialExpiryRoute
   '/app/rh/funcionario/$id': typeof AppRhFuncionarioIdRoute
 }
@@ -458,6 +476,8 @@ export interface FileRoutesById {
   '/app/rh/': typeof AppRhIndexRoute
   '/app/vendas/': typeof AppVendasIndexRoute
   '/portal-contador/$tenantSlug/': typeof PortalContadorTenantSlugIndexRoute
+  '/api/public/hooks/auto-cancel': typeof ApiPublicHooksAutoCancelRoute
+  '/api/public/hooks/check-payment-due': typeof ApiPublicHooksCheckPaymentDueRoute
   '/api/public/hooks/check-trial-expiry': typeof ApiPublicHooksCheckTrialExpiryRoute
   '/app/rh/funcionario/$id': typeof AppRhFuncionarioIdRoute
 }
@@ -511,6 +531,8 @@ export interface FileRouteTypes {
     | '/app/rh/'
     | '/app/vendas/'
     | '/portal-contador/$tenantSlug/'
+    | '/api/public/hooks/auto-cancel'
+    | '/api/public/hooks/check-payment-due'
     | '/api/public/hooks/check-trial-expiry'
     | '/app/rh/funcionario/$id'
   fileRoutesByTo: FileRoutesByTo
@@ -559,6 +581,8 @@ export interface FileRouteTypes {
     | '/app/rh'
     | '/app/vendas'
     | '/portal-contador/$tenantSlug'
+    | '/api/public/hooks/auto-cancel'
+    | '/api/public/hooks/check-payment-due'
     | '/api/public/hooks/check-trial-expiry'
     | '/app/rh/funcionario/$id'
   id:
@@ -610,6 +634,8 @@ export interface FileRouteTypes {
     | '/app/rh/'
     | '/app/vendas/'
     | '/portal-contador/$tenantSlug/'
+    | '/api/public/hooks/auto-cancel'
+    | '/api/public/hooks/check-payment-due'
     | '/api/public/hooks/check-trial-expiry'
     | '/app/rh/funcionario/$id'
   fileRoutesById: FileRoutesById
@@ -622,6 +648,8 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   OnboardingRoute: typeof OnboardingRoute
   PortalContadorTenantSlugRoute: typeof PortalContadorTenantSlugRouteWithChildren
+  ApiPublicHooksAutoCancelRoute: typeof ApiPublicHooksAutoCancelRoute
+  ApiPublicHooksCheckPaymentDueRoute: typeof ApiPublicHooksCheckPaymentDueRoute
   ApiPublicHooksCheckTrialExpiryRoute: typeof ApiPublicHooksCheckTrialExpiryRoute
 }
 
@@ -970,6 +998,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksCheckTrialExpiryRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/check-payment-due': {
+      id: '/api/public/hooks/check-payment-due'
+      path: '/api/public/hooks/check-payment-due'
+      fullPath: '/api/public/hooks/check-payment-due'
+      preLoaderRoute: typeof ApiPublicHooksCheckPaymentDueRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/auto-cancel': {
+      id: '/api/public/hooks/auto-cancel'
+      path: '/api/public/hooks/auto-cancel'
+      fullPath: '/api/public/hooks/auto-cancel'
+      preLoaderRoute: typeof ApiPublicHooksAutoCancelRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -1102,8 +1144,20 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   OnboardingRoute: OnboardingRoute,
   PortalContadorTenantSlugRoute: PortalContadorTenantSlugRouteWithChildren,
+  ApiPublicHooksAutoCancelRoute: ApiPublicHooksAutoCancelRoute,
+  ApiPublicHooksCheckPaymentDueRoute: ApiPublicHooksCheckPaymentDueRoute,
   ApiPublicHooksCheckTrialExpiryRoute: ApiPublicHooksCheckTrialExpiryRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
