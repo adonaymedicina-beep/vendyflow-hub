@@ -109,7 +109,7 @@ function FuncionariosRH() {
   const { data: funcionarios, isLoading } = useQuery({
     queryKey: ['funcionarios', searchTerm],
     queryFn: async () => {
-      let query = supabase.from('funcionarios').select('*').order('nome');
+      let query = supabase.from('funcionarios').select('*').neq('status', 'demitido').order('nome');
       if (searchTerm) {
         query = query.or(`nome.ilike.%${searchTerm}%,cpf.ilike.%${searchTerm}%`);
       }
@@ -117,6 +117,22 @@ function FuncionariosRH() {
       if (error) throw error;
       return data;
     }
+  });
+
+  const desativarMutation = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase
+        .from('funcionarios')
+        .update({ status: 'demitido', data_demissao: format(new Date(), 'yyyy-MM-dd') })
+        .eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['funcionarios'] });
+      toast.success("Funcionário desativado.");
+      setFuncionarioToDeactivate(null);
+    },
+    onError: (error) => toast.error("Erro: " + error.message),
   });
 
   const { data: stats } = useQuery({
