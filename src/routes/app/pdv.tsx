@@ -771,15 +771,21 @@ function PDV() {
       {/* Dialog: Cliente */}
       <Dialog open={clienteDialogOpen} onOpenChange={setClienteDialogOpen}>
         <DialogContent className="max-w-lg">
-          <DialogHeader>
+          <DialogHeader className="flex flex-row items-center justify-between">
             <DialogTitle className="font-black">Selecionar Cliente</DialogTitle>
+            <Button size="sm" variant="outline" className="h-8 rounded-lg font-bold" onClick={() => setQuickAddClientOpen(true)}>
+              <Plus className="w-3.5 h-3.5 mr-1" /> Cadastro Rápido
+            </Button>
           </DialogHeader>
-          <Input
-            placeholder="Buscar por nome ou WhatsApp..."
-            value={clienteSearch}
-            onChange={(e) => setClienteSearch(e.target.value)}
-            className="h-12 font-semibold"
-          />
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+            <Input
+              placeholder="Buscar por nome ou WhatsApp..."
+              value={clienteSearch}
+              onChange={(e) => setClienteSearch(e.target.value)}
+              className="h-12 pl-10 font-semibold"
+            />
+          </div>
           <ScrollArea className="max-h-72">
             <div className="space-y-1">
               {clientes
