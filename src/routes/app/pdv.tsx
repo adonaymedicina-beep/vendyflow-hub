@@ -847,12 +847,24 @@ function PDV() {
               <div className="text-[10px] font-black uppercase tracking-widest text-slate-400">Total Recebido</div>
               <div className="text-4xl font-black text-slate-900 mt-1">{brl(total)}</div>
             </div>
-            <div className="grid grid-cols-2 gap-3">
-              <Button variant="outline" className="h-12 rounded-xl font-bold">
-                <Receipt className="w-4 h-4 mr-2" /> Imprimir
-              </Button>
-              <Button onClick={novaVenda} className="h-12 rounded-xl font-bold bg-blue-600 hover:bg-blue-700">
-                Nova Venda
+            <div className="grid grid-cols-1 gap-2">
+              <div className="grid grid-cols-2 gap-2">
+                <Button variant="outline" className="h-12 rounded-xl font-bold bg-white border-slate-200">
+                  <Receipt className="w-4 h-4 mr-2" /> Imprimir
+                </Button>
+                <Button 
+                  variant="outline" 
+                  onClick={() => {
+                    const msg = `Olá! Sua compra no Vendy360 foi finalizada com sucesso. Total: ${brl(total)}.`;
+                    window.open(`https://wa.me/${clienteSelecionado?.whatsapp || ""}?text=${encodeURIComponent(msg)}`, "_blank");
+                  }}
+                  className="h-12 rounded-xl font-bold bg-emerald-50 border-emerald-100 text-emerald-700 hover:bg-emerald-100"
+                >
+                  <Smartphone className="w-4 h-4 mr-2" /> WhatsApp
+                </Button>
+              </div>
+              <Button onClick={novaVenda} className="h-14 rounded-xl font-black bg-slate-900 text-white hover:bg-slate-800 shadow-xl shadow-slate-200 mt-2">
+                Nova Venda <Plus className="w-4 h-4 ml-2" />
               </Button>
             </div>
           </div>
