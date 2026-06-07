@@ -719,34 +719,51 @@ function PDV() {
         </Button>
       </div>
 
-      {/* Dialog: Variantes */}
+      {/* Dialog: Variantes (Grid) */}
       <Dialog open={!!varianteDialog} onOpenChange={(o) => !o && setVarianteDialog(null)}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="max-w-2xl">
           <DialogHeader>
-            <DialogTitle className="font-black">{varianteDialog?.nome}</DialogTitle>
+            <DialogTitle className="font-black text-xl">{varianteDialog?.nome}</DialogTitle>
           </DialogHeader>
-          <div className="grid grid-cols-3 gap-2 pt-2">
-            {varianteDialog?.variantes.map((v) => (
-              <button
-                key={v.id}
-                disabled={v.estoque === 0}
-                onClick={() => {
-                  if (varianteDialog) adicionarItem(varianteDialog, v);
-                  setVarianteDialog(null);
-                }}
-                className={cn(
-                  "p-3 rounded-xl border-2 transition-all text-left",
-                  v.estoque === 0
-                    ? "border-slate-100 bg-slate-50 opacity-50 cursor-not-allowed"
-                    : "border-slate-100 hover:border-blue-600 hover:bg-blue-50"
-                )}
-              >
-                <div className="font-black text-sm">{v.nome}</div>
-                <div className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">
-                  {v.estoque > 0 ? `${v.estoque} disp.` : "Esgotado"}
-                </div>
-              </button>
-            ))}
+          <div className="py-4">
+            <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-4 px-1">Selecione Cor e Tamanho</h4>
+            
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+              {varianteDialog?.variantes.map((v) => (
+                <button
+                  key={v.id}
+                  disabled={v.estoque <= 0}
+                  onClick={() => {
+                    if (varianteDialog) adicionarItem(varianteDialog, v);
+                    setVarianteDialog(null);
+                  }}
+                  className={cn(
+                    "relative p-4 rounded-2xl border-2 transition-all text-left flex flex-col justify-between h-28",
+                    v.estoque <= 0
+                      ? "border-slate-100 bg-slate-50 opacity-40 cursor-not-allowed"
+                      : "border-slate-100 hover:border-blue-600 hover:shadow-md group bg-white"
+                  )}
+                >
+                  <div>
+                    <div className="font-black text-sm text-slate-900 group-hover:text-blue-600">
+                      {v.tamanho || "U"} {v.cor && `/ ${v.cor}`}
+                    </div>
+                    <div className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">
+                      Ref: {v.id.slice(0, 4)}
+                    </div>
+                  </div>
+                  
+                  <div className="flex items-center justify-between">
+                    <Badge className={cn(
+                      "font-black text-[9px] uppercase tracking-tighter",
+                      v.estoque > 5 ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"
+                    )}>
+                      {v.estoque} em estoque
+                    </Badge>
+                  </div>
+                </button>
+              ))}
+            </div>
           </div>
         </DialogContent>
       </Dialog>
