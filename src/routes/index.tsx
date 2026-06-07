@@ -1097,9 +1097,9 @@ function Landing() {
               ))}
             </ul>
 
-            <Link to="/cadastro" className="cta-btn" style={{ background: 'transparent', border: '1.5px solid #D4C8FA', color: '#7C3AED' }}>
+            <a href="#cta-final" className="cta-btn" style={{ background: 'transparent', border: '1.5px solid #D4C8FA', color: '#7C3AED', textDecoration: 'none' }}>
               Falar com consultor
-            </Link>
+            </a>
             <div className="trust-note">
               <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="#1D9E75" strokeWidth="2"><path d="M8 1.5L2 4v4.5c0 3.5 2.5 6.8 6 7.5 3.5-.7 6-4 6-7.5V4l-6-2.5z" /></svg>
               <span style={{ marginLeft: '4px' }}><strong>7 dias grátis</strong> · implantação assistida</span>
