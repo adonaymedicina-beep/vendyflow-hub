@@ -753,7 +753,7 @@ function Landing() {
                 <li>PDV completo</li><li>Estoque básico</li><li>Relatórios essenciais</li>
                 <li>Suporte por chat</li><li>1 loja</li><li>Até 500 produtos</li>
               </ul>
-              <a href="#cta-final" className="btn-outline">Testar grátis</a>
+              <a href="/cadastro" target="_blank" className="btn-outline">Testar grátis</a>
             </div>
             <div className="plan featured reveal reveal-delay-1">
               <div className="plan-pop">⭐ Mais Popular</div>
