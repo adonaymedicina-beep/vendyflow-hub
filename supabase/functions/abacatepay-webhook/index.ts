@@ -131,7 +131,10 @@ serve(async (req) => {
       case 'subscription.canceled':
         await supabase
           .from('tenants')
-          .update({ status: 'canceled' })
+          .update({ 
+            status: 'canceled',
+            canceled_at: new Date().toISOString()
+          })
           .eq('id', tenantId)
         
         await supabase
@@ -142,6 +145,7 @@ serve(async (req) => {
           })
           .eq('id', subscription.id)
         break
+
 
       case 'charge.expired':
         await supabase.functions.invoke('marketing-automations', {
