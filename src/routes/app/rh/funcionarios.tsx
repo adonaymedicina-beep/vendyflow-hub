@@ -100,14 +100,7 @@ function FuncionariosRH() {
       queryClient.invalidateQueries({ queryKey: ['funcionarios'] });
       toast.success("Funcionário admitido com sucesso!");
       setIsDialogOpen(false);
-      setNewFuncionario({
-        nome: "",
-        cpf: "",
-        cargo: "",
-        departamento: "",
-        data_admissao: format(new Date(), 'yyyy-MM-dd'),
-        salario_base: 0
-      });
+      setNewFuncionario(emptyFuncionario);
     },
     onError: (error) => {
       toast.error("Erro ao admitir: " + error.message);
