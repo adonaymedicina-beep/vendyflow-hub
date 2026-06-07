@@ -1,4 +1,3 @@
-import { serve } from "https://deno.land/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.42.0";
 import * as XLSX from "https://deno.land/x/sheetjs@v0.18.5/xlsx.mjs";
 
@@ -7,7 +6,7 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-serve(async (req) => {
+Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
   }
@@ -22,7 +21,6 @@ serve(async (req) => {
 
     if (!jobId) throw new Error("Job ID missing");
 
-    // Fetch job details
     const { data: job, error: jobError } = await supabase
       .from("migration_jobs")
       .select("*")
@@ -31,7 +29,6 @@ serve(async (req) => {
 
     if (jobError || !job) throw new Error("Job not found");
 
-    // Get file from storage
     const { data: fileData, error: fileError } = await supabase.storage
       .from("migrations")
       .download(job.arquivo_url);
@@ -53,12 +50,14 @@ serve(async (req) => {
         status: "pending"
       }).eq("id", jobId);
 
-      return new Response(JSON.stringify({ previewRows, totalRows }), {
+      return new Response(JSON.stringify({ previewRows, totalRows, columns: Object.keys(rows[0] || {}) }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
     if (action === "import") {
+      // Run as async if it's large, but for now we'll do it sequentially
+      // In a real app, this should probably be a background task or handled via queues
       await supabase.from("migration_jobs").update({ status: "processing", importadas: 0, erros: 0 }).eq("id", jobId);
 
       const mapping = job.mapeamento;
@@ -66,10 +65,9 @@ serve(async (req) => {
       let erros = 0;
 
       for (let i = 0; i < rows.length; i++) {
-        const row = rows[i];
+        const row = rows[i] as any;
         const mappedData: any = {};
         
-        // Apply mapping
         Object.entries(mapping).forEach(([targetField, sourceField]: [string, any]) => {
           if (sourceField && row[sourceField] !== undefined) {
             mappedData[targetField] = row[sourceField];
@@ -87,12 +85,9 @@ serve(async (req) => {
             const { error } = await supabase.from("produtos").insert(mappedData);
             insertError = error;
           } else if (job.tipo === "funcionarios") {
-             // Handle some formatting for employees if needed
              const { error } = await supabase.from("funcionarios").insert(mappedData);
              insertError = error;
           } else if (job.tipo === "estoque") {
-             // Inventory requires mapping to a specific store and product/variant
-             // This is more complex, might need product lookup
              const { error } = await supabase.from("movimentacoes_estoque").insert({
                tenant_id: job.tenant_id,
                loja_id: mappedData.loja_id,
@@ -130,8 +125,7 @@ serve(async (req) => {
           });
         }
 
-        // Update progress every 10 rows or at the end
-        if (i % 10 === 0 || i === rows.length - 1) {
+        if (i % 20 === 0 || i === rows.length - 1) {
           await supabase.from("migration_jobs").update({
             importadas,
             erros,
@@ -145,10 +139,13 @@ serve(async (req) => {
       });
     }
 
-    throw new Error("Invalid action");
+    return new Response(JSON.stringify({ error: "Invalid action" }), {
+      status: 400,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
   } catch (error: any) {
     return new Response(JSON.stringify({ error: error.message }), {
-      status: 400,
+      status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }
