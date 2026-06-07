@@ -281,5 +281,3 @@ function Configuracoes() {
   );
 }
 
-// Corrigindo imports
-import { CheckCircle2 } from "lucide-react";
