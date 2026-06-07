@@ -1072,6 +1072,64 @@ export type Database = {
           },
         ]
       }
+      estoque_movimentacoes: {
+        Row: {
+          created_at: string
+          id: string
+          loja_destino_id: string | null
+          loja_origem_id: string | null
+          motivo: string | null
+          quantidade: number
+          tipo: string
+          usuario_id: string | null
+          variante_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          loja_destino_id?: string | null
+          loja_origem_id?: string | null
+          motivo?: string | null
+          quantidade: number
+          tipo: string
+          usuario_id?: string | null
+          variante_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          loja_destino_id?: string | null
+          loja_origem_id?: string | null
+          motivo?: string | null
+          quantidade?: number
+          tipo?: string
+          usuario_id?: string | null
+          variante_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "estoque_movimentacoes_loja_destino_id_fkey"
+            columns: ["loja_destino_id"]
+            isOneToOne: false
+            referencedRelation: "lojas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "estoque_movimentacoes_loja_origem_id_fkey"
+            columns: ["loja_origem_id"]
+            isOneToOne: false
+            referencedRelation: "lojas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "estoque_movimentacoes_variante_id_fkey"
+            columns: ["variante_id"]
+            isOneToOne: false
+            referencedRelation: "variantes_produto"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       extrato_fidelidade: {
         Row: {
           cliente_id: string
@@ -1491,6 +1549,38 @@ export type Database = {
           },
         ]
       }
+      fotos_produto: {
+        Row: {
+          created_at: string
+          id: string
+          ordem: number | null
+          produto_id: string
+          url_imagem: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          ordem?: number | null
+          produto_id: string
+          url_imagem: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          ordem?: number | null
+          produto_id?: string
+          url_imagem?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fotos_produto_produto_id_fkey"
+            columns: ["produto_id"]
+            isOneToOne: false
+            referencedRelation: "produtos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       funcionario_advertencias: {
         Row: {
           ciencia_funcionario: boolean | null
@@ -1901,6 +1991,45 @@ export type Database = {
             columns: ["tenant_id"]
             isOneToOne: false
             referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      itens_encomenda: {
+        Row: {
+          encomenda_id: string | null
+          id: string
+          preco_unitario: number | null
+          quantidade: number
+          variante_id: string | null
+        }
+        Insert: {
+          encomenda_id?: string | null
+          id?: string
+          preco_unitario?: number | null
+          quantidade: number
+          variante_id?: string | null
+        }
+        Update: {
+          encomenda_id?: string | null
+          id?: string
+          preco_unitario?: number | null
+          quantidade?: number
+          variante_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "itens_encomenda_encomenda_id_fkey"
+            columns: ["encomenda_id"]
+            isOneToOne: false
+            referencedRelation: "encomendas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "itens_encomenda_variante_id_fkey"
+            columns: ["variante_id"]
+            isOneToOne: false
+            referencedRelation: "variantes_produto"
             referencedColumns: ["id"]
           },
         ]
@@ -3733,6 +3862,53 @@ export type Database = {
             columns: ["tenant_id"]
             isOneToOne: false
             referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      variantes_produto: {
+        Row: {
+          cor: string | null
+          created_at: string
+          estoque_atual: number | null
+          estoque_minimo: number | null
+          id: string
+          preco_venda: number | null
+          produto_id: string
+          sku: string | null
+          tamanho: string | null
+          updated_at: string
+        }
+        Insert: {
+          cor?: string | null
+          created_at?: string
+          estoque_atual?: number | null
+          estoque_minimo?: number | null
+          id?: string
+          preco_venda?: number | null
+          produto_id: string
+          sku?: string | null
+          tamanho?: string | null
+          updated_at?: string
+        }
+        Update: {
+          cor?: string | null
+          created_at?: string
+          estoque_atual?: number | null
+          estoque_minimo?: number | null
+          id?: string
+          preco_venda?: number | null
+          produto_id?: string
+          sku?: string | null
+          tamanho?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "variantes_produto_produto_id_fkey"
+            columns: ["produto_id"]
+            isOneToOne: false
+            referencedRelation: "produtos"
             referencedColumns: ["id"]
           },
         ]
