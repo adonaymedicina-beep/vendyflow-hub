@@ -1,127 +1,166 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
-import { Check, ArrowRight, Store, Package, MessageCircle, Users, LayoutDashboard, CreditCard, Loader2 } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Store, Package, MessageCircle, Users, LayoutDashboard, CreditCard, Loader2, ArrowRight, X, ChevronRight, Check } from "lucide-react";
 import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
+import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 export const Route = createFileRoute("/onboarding")({
   component: Onboarding,
 });
 
+const STEPS = [
+  { id: 1, title: "Dados da loja", icon: <Store className="w-5 h-5" />, desc: "Configure nome e informações" },
+  { id: 2, title: "Primeiros produtos", icon: <Package className="w-5 h-5" />, desc: "Cadastre 3 itens" },
+  { id: 3, title: "Formas de pagamento", icon: <CreditCard className="w-5 h-5" />, desc: "Selecione métodos" },
+  { id: 4, title: "Aprenda o PDV", icon: <LayoutDashboard className="w-5 h-5" />, desc: "Primeira venda" },
+  { id: 5, title: "Adicione sua equipe", icon: <Users className="w-5 h-5" />, desc: "Convide vendedores" },
+  { id: 6, title: "Conectar WhatsApp", icon: <MessageCircle className="w-5 h-5" />, desc: "Ative automações" },
+];
+
 function Onboarding() {
-  const [step, setStep] = useState(1);
-  const [loading, setLoading] = useState(false);
+  const [completedSteps, setCompletedSteps] = useState<string[]>([]);
+  const [activeStep, setActiveStep] = useState<number | null>(null);
+  const [tenant, setTenant] = useState<any>(null);
   const navigate = useNavigate();
 
-  const steps = [
-    { id: 1, title: "Dados da Loja", icon: <Store className="w-5 h-5" />, desc: "Nome, logo e endereço" },
-    { id: 2, title: "Primeiro Produto", icon: <Package className="w-5 h-5" />, desc: "Cadastre seu estoque" },
-    { id: 3, title: "WhatsApp", icon: <MessageCircle className="w-5 h-5" />, desc: "Conecte sua conta" },
-    { id: 4, title: "Equipe", icon: <Users className="w-5 h-5" />, desc: "Convide vendedores" },
-    { id: 5, title: "Tour PDV", icon: <LayoutDashboard className="w-5 h-5" />, desc: "Conheça o sistema" },
-    { id: 6, title: "Escolher Plano", icon: <CreditCard className="w-5 h-5" />, desc: "Ative sua conta" },
-  ];
-
-  const handleNext = async () => {
-    setLoading(true);
-    
-    // Simulating data storage/API call
-    try {
-      // In a real app, we would do:
-      // await supabase.from('onboarding_steps').upsert({ step: steps[step-1].title, completed_at: new Date() })
+  useEffect(() => {
+    // Fetch tenant and progress
+    const fetchData = async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) return;
       
-      if (step < 6) {
-        setTimeout(() => {
-          setStep(step + 1);
-          setLoading(false);
-          toast.success(`${steps[step-1].title} salvo com sucesso!`);
-        }, 800);
-      } else {
-        localStorage.setItem("onboarding_completed", "true");
-        toast.success("Configuração concluída! Liberando acesso à plataforma...");
-        setTimeout(() => {
-          navigate({ to: "/app" });
-        }, 1000);
+      const { data: membership } = await supabase
+        .from("tenant_members")
+        .select("tenant_id, tenants(id, store_name, trial_ends_at)")
+        .eq("user_id", session.user.id)
+        .single();
+
+      if (membership?.tenants) {
+        setTenant(membership.tenants);
+        const { data: steps } = await supabase
+          .from("onboarding_steps")
+          .select("step")
+          .eq("tenant_id", membership.tenants.id);
+        
+        if (steps) setCompletedSteps(steps.map(s => s.step));
       }
-    } catch (error) {
-      toast.error("Erro ao salvar progresso.");
-      setLoading(false);
-    }
-  };
+    };
+    fetchData();
+  }, []);
+
+  const progress = Math.round((completedSteps.length / 6) * 100);
 
   return (
-    <div className="min-h-screen bg-[#FFF0F7] flex flex-col items-center py-12 px-6">
-      {/* Header */}
-      <div className="max-w-4xl w-full text-center mb-12">
-        <div className="text-2xl font-black mb-4">Vendy<span className="text-[#FF2D8D]">360</span></div>
-        <h1 className="text-3xl font-black text-[#0D1B3E] mb-2">Bem-vindo à revolução!</h1>
-        <p className="text-[#667085] font-bold">Vamos configurar sua loja em poucos minutos.</p>
-      </div>
-
-      {/* Progress Bar */}
-      <div className="max-w-4xl w-full grid grid-cols-6 gap-2 mb-12">
-        {steps.map((s) => (
-          <div key={s.id} className="space-y-2">
-            <div className={`h-2 rounded-full transition-all ${step >= s.id ? 'bg-[#FF2D8D]' : 'bg-pink-100'}`}></div>
-            <div className={`hidden md:block text-[10px] font-black uppercase tracking-widest text-center ${step === s.id ? 'text-[#FF2D8D]' : 'text-gray-400'}`}>
-              Passo {s.id}
-            </div>
-          </div>
-        ))}
-      </div>
-
-      {/* Step Content */}
-      <div className="max-w-xl w-full bg-white rounded-[32px] p-8 md:p-12 shadow-xl shadow-pink-100 border border-pink-50 relative overflow-hidden">
-        <div className="absolute top-0 right-0 p-8 text-pink-50 opacity-10">
-          {steps[step - 1].icon}
+    <div className="min-h-screen bg-[#F7F8FA] flex flex-col">
+      {/* Topbar */}
+      <header className="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-6">
+        <div className="flex items-center gap-2">
+          <div className="w-8 h-8 bg-[#FF2D8D] rounded-lg" />
+          <span className="font-black text-xl text-slate-900">Vendy<span className="text-[#FF2D8D]">360</span></span>
         </div>
-
-        <div className="relative z-10">
-          <div className="w-12 h-12 bg-pink-50 rounded-2xl flex items-center justify-center text-[#FF2D8D] mb-6">
-            {steps[step - 1].icon}
+        <div className="flex items-center gap-4">
+          <Badge className="bg-amber-100 text-amber-800 font-bold px-3 py-1 rounded-full">
+            ⏱️ {tenant ? Math.ceil((new Date(tenant.trial_ends_at).getTime() - Date.now()) / 86400000) : 7} dias restantes
+          </Badge>
+          <Button className="bg-[#FF2D8D] text-white rounded-full px-6 font-bold">Assinar agora →</Button>
+          <div className="w-8 h-8 rounded-full bg-slate-200 flex items-center justify-center font-bold">
+            {tenant?.store_name?.charAt(0) || "L"}
           </div>
-          
-          <h2 className="text-2xl font-black text-[#0D1B3E] mb-2">{steps[step - 1].title}</h2>
-          <p className="text-[#667085] font-bold mb-8">{steps[step - 1].desc}</p>
+        </div>
+      </header>
 
-          <div className="space-y-6 py-6 border-y border-pink-50">
-            {step === 1 && (
-              <div className="space-y-4">
-                <p className="text-sm font-bold text-[#667085]">Confirme os dados da sua loja para emissão de notas e cupons.</p>
-                <div className="bg-pink-50 p-4 rounded-xl border border-pink-100 flex items-center gap-3">
-                  <div className="w-10 h-10 bg-white rounded-lg flex items-center justify-center text-pink-200">
-                    <Store className="w-6 h-6" />
-                  </div>
-                  <div className="text-sm font-black text-[#0D1B3E]">Logo da Loja</div>
-                </div>
-              </div>
-            )}
-            {step === 2 && <p className="text-sm font-bold text-[#667085]">O controle de estoque começa cadastrando seu primeiro item.</p>}
-            {step === 3 && <p className="text-sm font-bold text-[#667085]">A Lu-Bot precisa do seu WhatsApp para enviar notificações e vender.</p>}
-            {step === 6 && (
-              <div className="bg-pink-50 p-6 rounded-2xl border-2 border-[#FF2D8D]">
-                <div className="text-xs font-black uppercase text-[#FF2D8D] mb-1">Assinatura</div>
-                <div className="text-2xl font-black text-[#0D1B3E] mb-2">Plano Profissional</div>
-                <div className="text-lg font-black text-[#FF2D8D]">R$ 189,90/mês</div>
-              </div>
-            )}
-            {![1, 2, 3, 6].includes(step) && <p className="text-sm font-bold text-[#667085]">Configure os últimos detalhes para começar a vender.</p>}
-          </div>
-
-          <div className="pt-8">
-            <button 
-              onClick={handleNext}
-              disabled={loading}
-              className="w-full bg-[#FF2D8D] text-white py-4 rounded-[12px] font-black shadow-xl shadow-pink-200 hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-2"
+      <div className="flex flex-1 overflow-hidden">
+        {/* Sidebar */}
+        <nav className="w-[220px] bg-white border-r border-slate-200 p-4 space-y-2">
+          {["Dashboard", "PDV / Vendas", "Estoque", "Clientes", "Financeiro", "Relatórios", "Equipe", "Configurações"].map((item, i) => (
+            <div 
+              key={item} 
+              className={cn(
+                "p-3 rounded-lg font-bold flex items-center gap-3",
+                i === 0 ? "bg-[#FFF0F7] text-[#FF2D8D]" : "text-slate-400 cursor-not-allowed"
+              )}
             >
-              {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : <>Continuar <ArrowRight className="w-5 h-5" /></>}
-            </button>
-          </div>
-        </div>
-      </div>
+              {i === 0 ? <LayoutDashboard className="w-5 h-5" /> : <div className="w-5 h-5 bg-slate-200 rounded" />}
+              {item}
+            </div>
+          ))}
+        </nav>
 
-      {/* Skip */}
-      <div className="mt-8 text-sm font-bold text-[#667085]">
-        Configuração obrigatória para primeiro acesso
+        {/* Main Area */}
+        <main className="flex-1 p-8 overflow-y-auto">
+          <h1 className="text-3xl font-black text-slate-900 mb-2">Bem-vinda, {tenant?.store_name || "Loja"}! 👋</h1>
+          <p className="text-slate-500 font-bold mb-8">Seu painel está pronto. Complete o onboarding ao lado para liberar tudo.</p>
+
+          <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm mb-8">
+            <div className="flex justify-between items-center mb-4">
+              <h3 className="font-black text-lg">🚀 Configure sua loja em poucos minutos</h3>
+              <span className="font-black text-2xl text-[#FF2D8D]">{progress}%</span>
+            </div>
+            <Progress value={progress} className="h-2 bg-slate-100" />
+            <p className="text-slate-400 text-sm font-bold mt-2">{completedSteps.length} de 6 etapas concluídas</p>
+          </div>
+
+          {/* Demo Metrics */}
+          <div className="grid grid-cols-4 gap-6">
+            {[ {l: "Vendas hoje", v: "R$0"}, {l: "Pedidos abertos", v: "0"}, {l: "Produtos em estoque", v: "0"}, {l: "Clientes", v: "0"} ].map(m => (
+              <div key={m.l} className="bg-white p-6 rounded-2xl border border-slate-200 relative">
+                <Badge className="absolute top-2 right-2 bg-slate-100 text-slate-500">DEMO</Badge>
+                <div className="text-slate-400 font-bold text-xs uppercase">{m.l}</div>
+                <div className="text-3xl font-black mt-1">{m.v}</div>
+              </div>
+            ))}
+          </div>
+
+          {/* Central Card */}
+          <div className="mt-12 bg-white rounded-3xl border border-slate-200 p-16 flex flex-col items-center text-center">
+            <div className="w-20 h-20 bg-slate-100 rounded-full flex items-center justify-center text-slate-400 mb-6">
+              <Store className="w-10 h-10" />
+            </div>
+            <h2 className="text-2xl font-black">Sua loja está quase pronta!</h2>
+            <p className="text-slate-500 font-bold mt-2 mb-8">Complete as etapas do onboarding ao lado para liberar todas as funcionalidades.</p>
+            <Button className="bg-[#FF2D8D] text-white px-8 py-6 rounded-xl font-black">Ver próximo passo →</Button>
+          </div>
+        </main>
+
+        {/* Steps Panel */}
+        <aside className="w-[300px] bg-white border-l border-slate-200 p-6">
+          <h2 className="font-black text-lg mb-1">🎯 Configuração inicial</h2>
+          <div className="text-[#FF2D8D] font-black text-sm mb-4">{completedSteps.length}/6</div>
+          <Progress value={progress} className="h-1 bg-pink-100 mb-8" />
+
+          <div className="space-y-4">
+            {STEPS.map((s) => {
+              const isDone = completedSteps.includes(s.title);
+              const isActive = activeStep === s.id;
+              return (
+                <div 
+                  key={s.id}
+                  onClick={() => setActiveStep(s.id)}
+                  className={cn(
+                    "p-4 rounded-xl border-2 flex items-center gap-4 cursor-pointer transition-all",
+                    isDone ? "border-green-500 bg-green-50" : isActive ? "border-[#FF2D8D] bg-[#FFF0F7]" : "border-slate-200 hover:border-slate-300"
+                  )}
+                >
+                  <div className={cn(
+                    "w-8 h-8 rounded-full flex items-center justify-center font-black",
+                    isDone ? "bg-green-500 text-white" : isActive ? "bg-[#FF2D8D] text-white" : "border-2 border-slate-300 text-slate-400"
+                  )}>
+                    {isDone ? <Check className="w-4 h-4" /> : s.id}
+                  </div>
+                  <div>
+                    <div className="font-black text-sm">{s.title}</div>
+                    <div className="text-[10px] font-bold text-slate-400">{s.desc}</div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </aside>
       </div>
     </div>
   );
