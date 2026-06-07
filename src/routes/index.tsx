@@ -450,7 +450,9 @@ function Landing() {
   const [urgCd, setUrgCd] = useState({ h: "23", m: "59", s: "59" });
   const [roiPerda, setRoiPerda] = useState("R$ 0");
   const [roiMsg, setRoiMsg] = useState("Preencha os dados acima para ver seu potencial");
+  const [isAnnual, setIsAnnual] = useState(false);
   const navigate = useNavigate();
+
 
   // Countdown to midnight
   useEffect(() => {
