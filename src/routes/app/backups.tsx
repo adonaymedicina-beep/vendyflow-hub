@@ -12,9 +12,10 @@ import {
   Trash2,
   Lock,
   ArrowRight,
-  HardDrive
+  HardDrive,
+  FileJson
 } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -22,27 +23,109 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { supabase } from "@/integrations/supabase/client";
+import { useTenant } from "@/hooks/use-tenant";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { format } from "date-fns";
+import { ptBR } from "date-fns/locale";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 
 export const Route = createFileRoute("/app/backups")({
   component: Backups,
 });
 
 function Backups() {
+  const { tenantId } = useTenant();
+  const queryClient = useQueryClient();
   const [loading, setLoading] = useState(false);
+  const [restoringId, setRestoringId] = useState<string | null>(null);
+  const [confirmText, setConfirmText] = useState("");
 
-  const mockBackups = [
-    { id: 1, tipo: "automatico", data: "Hoje, 03:30", tamanho: "12.4 MB", status: "sucesso" },
-    { id: 2, tipo: "manual", data: "Ontem, 16:45", tamanho: "12.2 MB", status: "sucesso" },
-    { id: 3, tipo: "automatico", data: "12/06/2026", tamanho: "11.8 MB", status: "sucesso" },
-    { id: 4, tipo: "automatico", data: "11/06/2026", tamanho: "11.5 MB", status: "erro" },
-  ];
+  const { data: backups, isLoading: isLoadingBackups } = useQuery({
+    queryKey: ["backups", tenantId],
+    queryFn: async () => {
+      if (!tenantId) return [];
+      const { data, error } = await supabase
+        .from("backup_logs")
+        .select("*")
+        .eq("tenant_id", tenantId)
+        .order("created_at", { ascending: false });
 
-  const handleManualBackup = () => {
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!tenantId,
+  });
+
+  const handleManualBackup = async () => {
+    if (!tenantId) return;
     setLoading(true);
-    setTimeout(() => {
+    try {
+      const { data, error } = await supabase.functions.invoke("manage-backups", {
+        body: { action: "create", type: "manual", tenant_id: tenantId },
+      });
+
+      if (error) throw error;
+      
+      toast.success("Backup iniciado com sucesso!");
+      queryClient.invalidateQueries({ queryKey: ["backups"] });
+    } catch (error: any) {
+      console.error(error);
+      toast.error("Erro ao realizar backup: " + error.message);
+    } finally {
       setLoading(false);
-      toast.success("Backup realizado com sucesso!");
-    }, 2000);
+    }
+  };
+
+  const handleRestore = async () => {
+    if (!tenantId || !restoringId) return;
+    if (confirmText !== "RESTAURAR") {
+      toast.error("Digite 'RESTAURAR' para confirmar");
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("manage-backups", {
+        body: { action: "restore", backup_id: restoringId, tenant_id: tenantId },
+      });
+
+      if (error) throw error;
+      
+      toast.success("Restauração concluída com sucesso!");
+      setRestoringId(null);
+      setConfirmText("");
+      queryClient.invalidateQueries({ queryKey: ["backups"] });
+    } catch (error: any) {
+      console.error(error);
+      toast.error("Erro ao restaurar backup: " + error.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const getBackupUrl = async (path: string) => {
+    const { data } = await supabase.storage.from("backups").createSignedUrl(path, 60);
+    if (data?.signedUrl) {
+      window.open(data.signedUrl, "_blank");
+    }
+  };
+
+  const formatSize = (bytes: number) => {
+    if (!bytes) return "0 B";
+    const k = 1024;
+    const sizes = ["B", "KB", "MB", "GB"];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + " " + sizes[i];
   };
 
   return (
@@ -80,33 +163,97 @@ function Backups() {
               <CardContent className="p-0">
                  <ScrollArea className="h-[500px]">
                     <div className="divide-y divide-slate-50">
-                       {mockBackups.map((b) => (
+                       {isLoadingBackups ? (
+                         <div className="p-8 text-center text-slate-400 font-bold">Carregando histórico...</div>
+                       ) : backups?.length === 0 ? (
+                         <div className="p-8 text-center text-slate-400 font-bold">Nenhum backup encontrado.</div>
+                       ) : backups?.map((b) => (
                          <div key={b.id} className="p-6 flex items-center justify-between hover:bg-slate-50 transition-all">
                             <div className="flex items-center gap-4">
                                <div className={cn(
                                  "w-10 h-10 rounded-xl flex items-center justify-center",
-                                 b.tipo === 'automatico' ? 'bg-blue-50 text-blue-600' : 'bg-purple-50 text-purple-600'
+                                 b.tipo === 'automatico' ? 'bg-blue-50 text-blue-600' : 
+                                 b.tipo === 'seguranca' ? 'bg-emerald-50 text-emerald-600' :
+                                 'bg-purple-50 text-purple-600'
                                )}>
-                                 {b.tipo === 'automatico' ? <Clock className="w-5 h-5" /> : <ShieldCheck className="w-5 h-5" />}
+                                 {b.tipo === 'automatico' ? <Clock className="w-5 h-5" /> : 
+                                  b.tipo === 'seguranca' ? <ShieldCheck className="w-5 h-5" /> :
+                                  <HardDrive className="w-5 h-5" />}
                                </div>
                                <div>
                                   <h4 className="font-black text-slate-900 capitalize">{b.tipo}</h4>
-                                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{b.data} · {b.tamanho}</p>
+                                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                                    {format(new Date(b.created_at), "dd/MM/yyyy 'às' HH:mm", { locale: ptBR })} · {formatSize(b.tamanho_bytes)}
+                                  </p>
                                </div>
                             </div>
                             <div className="flex items-center gap-4">
                                <Badge className={cn(
                                  "font-black text-[9px] uppercase tracking-widest px-3 py-1 border-none",
-                                 b.status === 'sucesso' ? 'bg-emerald-100 text-emerald-600' : 'bg-red-100 text-red-600'
+                                 b.status === 'sucesso' ? 'bg-emerald-100 text-emerald-600' : 
+                                 b.status === 'processando' ? 'bg-amber-100 text-amber-600' :
+                                 'bg-red-100 text-red-600'
                                )}>
                                  {b.status}
                                </Badge>
-                               <Button variant="ghost" size="icon" className="h-10 w-10 text-slate-300 hover:text-blue-600">
-                                 <Download className="w-4 h-4" />
-                               </Button>
-                               <Button variant="ghost" size="icon" className="h-10 w-10 text-slate-300">
-                                 <MoreVertical className="w-4 h-4" />
-                               </Button>
+                               
+                               {b.status === 'sucesso' && b.arquivo_url && (
+                                 <>
+                                   <Button 
+                                     variant="ghost" 
+                                     size="icon" 
+                                     className="h-10 w-10 text-slate-300 hover:text-blue-600"
+                                     onClick={() => getBackupUrl(b.arquivo_url)}
+                                   >
+                                     <Download className="w-4 h-4" />
+                                   </Button>
+                                   
+                                   <Dialog open={restoringId === b.id} onOpenChange={(open) => !open && setRestoringId(null)}>
+                                      <DialogTrigger asChild>
+                                        <Button 
+                                          variant="ghost" 
+                                          size="icon" 
+                                          className="h-10 w-10 text-slate-300 hover:text-red-600"
+                                          onClick={() => setRestoringId(b.id)}
+                                        >
+                                          <RefreshCw className="w-4 h-4" />
+                                        </Button>
+                                      </DialogTrigger>
+                                      <DialogContent className="rounded-[32px] p-8 border-none shadow-2xl">
+                                        <DialogHeader>
+                                          <DialogTitle className="text-xl font-black flex items-center gap-2 text-red-600">
+                                            <AlertCircle className="w-6 h-6" />
+                                            Confirmar Restauração
+                                          </DialogTitle>
+                                          <DialogDescription className="font-bold pt-4">
+                                            Isso substituirá <span className="text-red-600 font-black">TODOS</span> os dados atuais pelos dados deste backup ({format(new Date(b.created_at), "dd/MM/yyyy HH:mm")}).
+                                            Esta ação não pode ser desfeita após iniciada.
+                                          </DialogDescription>
+                                        </DialogHeader>
+                                        <div className="py-6 space-y-4">
+                                          <p className="text-sm font-bold text-slate-500 uppercase tracking-wider">Para confirmar, digite <span className="text-slate-900 font-black italic select-none">RESTAURAR</span> abaixo:</p>
+                                          <Input 
+                                            placeholder="Digite aqui..." 
+                                            value={confirmText}
+                                            onChange={(e) => setConfirmText(e.target.value.toUpperCase())}
+                                            className="h-12 rounded-xl font-black border-slate-200 focus:border-red-500 focus:ring-red-500"
+                                          />
+                                        </div>
+                                        <DialogFooter className="gap-2">
+                                          <Button variant="ghost" onClick={() => setRestoringId(null)} className="font-bold">Cancelar</Button>
+                                          <Button 
+                                            onClick={handleRestore}
+                                            disabled={confirmText !== "RESTAURAR" || loading}
+                                            className="bg-red-600 hover:bg-red-700 text-white font-black h-12 rounded-xl px-8"
+                                          >
+                                            {loading ? <RefreshCw className="w-5 h-5 animate-spin mr-2" /> : <Lock className="w-5 h-5 mr-2" />}
+                                            Sim, Restaurar Dados
+                                          </Button>
+                                        </DialogFooter>
+                                      </DialogContent>
+                                   </Dialog>
+                                 </>
+                               )}
                             </div>
                          </div>
                        ))}
@@ -131,7 +278,7 @@ function Backups() {
                  </div>
                  <div className="flex items-center justify-between text-xs font-bold">
                     <span className="text-slate-400 uppercase tracking-widest">Política de Retenção</span>
-                    <span className="text-white">30 Dias</span>
+                    <span className="text-white">30 Backups</span>
                  </div>
                  <Separator className="bg-white/10" />
                  <div className="flex items-center gap-3">
@@ -148,14 +295,22 @@ function Backups() {
                  <h3 className="font-black text-sm uppercase tracking-widest">Recuperação Crítica</h3>
               </div>
               <p className="text-xs font-bold text-red-700 leading-relaxed mb-6">
-                A restauração de um backup substituirá <span className="font-black">TODOS</span> os dados atuais. Esta ação é irreversível.
+                Um backup de segurança é criado <span className="font-black italic underline">automaticamente</span> antes de qualquer restauração para garantir que você possa voltar atrás se necessário.
               </p>
-              <Button variant="outline" className="w-full h-12 rounded-xl font-black text-xs uppercase tracking-widest border-red-200 text-red-600 hover:bg-red-100">
-                 <Lock className="w-4 h-4 mr-2" /> Restaurar Backup
-              </Button>
+              <div className="flex flex-col gap-2">
+                 <div className="flex items-center gap-2 text-[10px] font-bold text-red-400 uppercase">
+                    <CheckCircle2 className="w-3 h-3" />
+                    Snapshots de segurança: 7 dias
+                 </div>
+                 <div className="flex items-center gap-2 text-[10px] font-bold text-red-400 uppercase">
+                    <CheckCircle2 className="w-3 h-3" />
+                    Restaurar substitui tudo
+                 </div>
+              </div>
            </Card>
         </div>
       </div>
     </div>
   );
 }
+
