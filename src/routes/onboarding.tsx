@@ -196,29 +196,42 @@ function Onboarding() {
                 <StoreDataStep
                   tenantId={tenant.id}
                   initial={tenant}
+                  onComplete={async () => { await refresh(tenant.id); handleStepComplete("store_data"); }}
+                />
+              ) : step.key === "first_product" && tenant ? (
+                <FirstProductStep
+                  tenantId={tenant.id}
+                  onComplete={async () => { await refresh(tenant.id); handleStepComplete("first_product"); }}
+                />
+              ) : step.key === "payment" && tenant ? (
+                <PaymentStep
+                  tenantId={tenant.id}
+                  onComplete={async () => { await refresh(tenant.id); handleStepComplete("payment"); }}
+                />
+              ) : step.key === "pdv_tour" && tenant ? (
+                <PdvTourStep
+                  tenantId={tenant.id}
                   onComplete={async () => {
+                    await supabase
+                      .from("onboarding_steps")
+                      .upsert({ tenant_id: tenant.id, step: "pdv_tour" }, { onConflict: "tenant_id,step" });
                     await refresh(tenant.id);
-                    handleStepComplete("store_data");
+                    handleStepComplete("pdv_tour");
                   }}
                 />
-              ) : (
-                <div className="min-h-[200px] bg-slate-50 rounded-2xl p-6 flex flex-col items-center justify-center text-slate-400 font-bold gap-4">
-                  <p>Em construção — implementação em breve.</p>
-                  <Button
-                    onClick={async () => {
-                      if (!tenant) return;
-                      await supabase
-                        .from("onboarding_steps")
-                        .upsert({ tenant_id: tenant.id, step: step.key }, { onConflict: "tenant_id,step" });
-                      await refresh(tenant.id);
-                      handleStepComplete(step.key);
-                    }}
-                    className="bg-blue-600 text-white"
-                  >
-                    Marcar como concluído ✓
-                  </Button>
-                </div>
-              )}
+              ) : step.key === "team" && tenant ? (
+                <TeamStep
+                  tenantId={tenant.id}
+                  onComplete={async () => { await refresh(tenant.id); handleStepComplete("team"); }}
+                />
+              ) : step.key === "whatsapp" && tenant ? (
+                <WhatsappStep
+                  tenantId={tenant.id}
+                  tenant={tenant}
+                  onComplete={async () => { await refresh(tenant.id); handleStepComplete("whatsapp"); }}
+                />
+              ) : null}
+
             </div>
           </DialogContent>
         </Dialog>
