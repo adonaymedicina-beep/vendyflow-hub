@@ -4772,6 +4772,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      assert_tenant_member: { Args: { _tenant_id: string }; Returns: undefined }
       auto_cancel_tenants: { Args: never; Returns: undefined }
       calcular_rfv_cliente: {
         Args: { p_cliente_id: string }
