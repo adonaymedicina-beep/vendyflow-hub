@@ -358,7 +358,7 @@ function PDV() {
           pagamentos,
         };
 
-        const { data, error } = await supabase.rpc("finalizar_venda", { _payload: payload });
+        const { data, error } = await supabase.rpc("finalizar_venda", { _payload: payload as any });
         if (error) throw error;
         const result = data as { ok: boolean; venda_id?: string };
         if (!result?.ok) throw new Error("Falha ao finalizar venda");
