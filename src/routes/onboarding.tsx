@@ -48,6 +48,14 @@ function Onboarding() {
   const [activeStep, setActiveStep] = useState<number | null>(null);
   const [tenant, setTenant] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const celebratedRef = useRef(false);
+  const trackEvent = useServerFn(logOnboardingEvent);
+  const navigate = useNavigate();
+
+  function track(event: "step_started" | "step_completed" | "step_skipped" | "onboarding_completed", step?: StepKey) {
+    if (!tenant?.id) return;
+    trackEvent({ data: { tenantId: tenant.id, event, step } }).catch(() => {});
+  }
   const navigate = useNavigate();
 
   async function refresh(tenantId: string) {
