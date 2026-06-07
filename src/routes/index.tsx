@@ -807,13 +807,14 @@ function Landing() {
             <span className="s-tag">Planos</span>
             <h2 className="s-title">Escolha o plano ideal para <em>sua loja</em></h2>
           </div>
-          <div className="pricing-toggle reveal">
+          <div className="pricing-toggle reveal" onClick={() => setIsAnnual(!isAnnual)} style={{ cursor: 'pointer' }}>
             <span className={!isAnnual ? "active" : ""}>Mensal</span>
-            <div className={`toggle-btn ${isAnnual ? "annual" : ""}`} onClick={() => setIsAnnual(!isAnnual)}></div>
+            <div className={`toggle-btn ${isAnnual ? "annual" : ""}`}></div>
             <span className={isAnnual ? "active" : ""}>
               Anual <span className="discount-badge">20% OFF</span>
             </span>
           </div>
+
 
           <div className="plans-grid">
             <div className="plan reveal">
