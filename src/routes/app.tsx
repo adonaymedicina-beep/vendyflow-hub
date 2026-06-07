@@ -37,11 +37,19 @@ export const Route = createFileRoute("/app")({
       }
     }
 
-    const onboardingCompleted = localStorage.getItem("onboarding_completed") === "true";
-    if (!onboardingCompleted && location.pathname !== "/onboarding") {
-      throw redirect({
-        to: "/onboarding",
-      });
+    const { data: { session } } = await supabase.auth.getSession();
+    if (session) {
+      const { data: tenant } = await supabase
+        .from("tenants")
+        .select("onboarding_completed_at")
+        .eq("id", (await supabase.from("tenant_members").select("tenant_id").eq("user_id", session.user.id).single()).data?.tenant_id)
+        .single();
+        
+      if (!tenant?.onboarding_completed_at && location.pathname !== "/onboarding") {
+        throw redirect({
+          to: "/onboarding",
+        });
+      }
     }
   },
   component: AppLayout,
