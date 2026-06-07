@@ -105,6 +105,248 @@ export type Database = {
           },
         ]
       }
+      caixa_movimentacoes: {
+        Row: {
+          created_at: string
+          descricao: string | null
+          id: string
+          loja_id: string
+          sessao_id: string
+          tenant_id: string
+          tipo: string
+          valor: number
+        }
+        Insert: {
+          created_at?: string
+          descricao?: string | null
+          id?: string
+          loja_id: string
+          sessao_id: string
+          tenant_id: string
+          tipo: string
+          valor: number
+        }
+        Update: {
+          created_at?: string
+          descricao?: string | null
+          id?: string
+          loja_id?: string
+          sessao_id?: string
+          tenant_id?: string
+          tipo?: string
+          valor?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "caixa_movimentacoes_loja_id_fkey"
+            columns: ["loja_id"]
+            isOneToOne: false
+            referencedRelation: "lojas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "caixa_movimentacoes_sessao_id_fkey"
+            columns: ["sessao_id"]
+            isOneToOne: false
+            referencedRelation: "caixa_sessoes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "caixa_movimentacoes_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      caixa_sessoes: {
+        Row: {
+          aberto_em: string
+          created_at: string
+          fechado_em: string | null
+          id: string
+          loja_id: string
+          saldo_final: number | null
+          saldo_inicial: number
+          status: string
+          tenant_id: string
+          usuario_id: string
+        }
+        Insert: {
+          aberto_em?: string
+          created_at?: string
+          fechado_em?: string | null
+          id?: string
+          loja_id: string
+          saldo_final?: number | null
+          saldo_inicial?: number
+          status?: string
+          tenant_id: string
+          usuario_id: string
+        }
+        Update: {
+          aberto_em?: string
+          created_at?: string
+          fechado_em?: string | null
+          id?: string
+          loja_id?: string
+          saldo_final?: number | null
+          saldo_inicial?: number
+          status?: string
+          tenant_id?: string
+          usuario_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "caixa_sessoes_loja_id_fkey"
+            columns: ["loja_id"]
+            isOneToOne: false
+            referencedRelation: "lojas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "caixa_sessoes_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      categorias: {
+        Row: {
+          ativa: boolean | null
+          created_at: string
+          id: string
+          nome: string
+          tenant_id: string
+        }
+        Insert: {
+          ativa?: boolean | null
+          created_at?: string
+          id?: string
+          nome: string
+          tenant_id: string
+        }
+        Update: {
+          ativa?: boolean | null
+          created_at?: string
+          id?: string
+          nome?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "categorias_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      clientes: {
+        Row: {
+          created_at: string
+          data_nascimento: string | null
+          documento: string | null
+          email: string | null
+          endereco: Json | null
+          id: string
+          nome: string
+          tenant_id: string
+          ticket_medio: number | null
+          total_compras: number | null
+          ultima_compra: string | null
+          updated_at: string
+          whatsapp: string | null
+        }
+        Insert: {
+          created_at?: string
+          data_nascimento?: string | null
+          documento?: string | null
+          email?: string | null
+          endereco?: Json | null
+          id?: string
+          nome: string
+          tenant_id: string
+          ticket_medio?: number | null
+          total_compras?: number | null
+          ultima_compra?: string | null
+          updated_at?: string
+          whatsapp?: string | null
+        }
+        Update: {
+          created_at?: string
+          data_nascimento?: string | null
+          documento?: string | null
+          email?: string | null
+          endereco?: Json | null
+          id?: string
+          nome?: string
+          tenant_id?: string
+          ticket_medio?: number | null
+          total_compras?: number | null
+          ultima_compra?: string | null
+          updated_at?: string
+          whatsapp?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "clientes_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      comissoes: {
+        Row: {
+          created_at: string
+          id: string
+          status: string | null
+          tenant_id: string
+          valor: number
+          venda_id: string
+          vendedor_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          status?: string | null
+          tenant_id: string
+          valor: number
+          venda_id: string
+          vendedor_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          status?: string | null
+          tenant_id?: string
+          valor?: number
+          venda_id?: string
+          vendedor_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "comissoes_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "comissoes_venda_id_fkey"
+            columns: ["venda_id"]
+            isOneToOne: false
+            referencedRelation: "vendas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       feature_flags: {
         Row: {
           created_at: string
@@ -131,6 +373,121 @@ export type Database = {
           plan?: string
         }
         Relationships: []
+      }
+      itens_venda: {
+        Row: {
+          created_at: string
+          desconto: number | null
+          id: string
+          preco_unitario: number
+          produto_id: string
+          quantidade: number
+          subtotal: number
+          tenant_id: string
+          total: number
+          variante_id: string
+          venda_id: string
+        }
+        Insert: {
+          created_at?: string
+          desconto?: number | null
+          id?: string
+          preco_unitario: number
+          produto_id: string
+          quantidade?: number
+          subtotal: number
+          tenant_id: string
+          total: number
+          variante_id: string
+          venda_id: string
+        }
+        Update: {
+          created_at?: string
+          desconto?: number | null
+          id?: string
+          preco_unitario?: number
+          produto_id?: string
+          quantidade?: number
+          subtotal?: number
+          tenant_id?: string
+          total?: number
+          variante_id?: string
+          venda_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "itens_venda_produto_id_fkey"
+            columns: ["produto_id"]
+            isOneToOne: false
+            referencedRelation: "produtos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "itens_venda_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "itens_venda_variante_id_fkey"
+            columns: ["variante_id"]
+            isOneToOne: false
+            referencedRelation: "produto_variantes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "itens_venda_venda_id_fkey"
+            columns: ["venda_id"]
+            isOneToOne: false
+            referencedRelation: "vendas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      lancamentos_financeiros: {
+        Row: {
+          categoria: string | null
+          created_at: string
+          data_pagamento: string | null
+          data_vencimento: string | null
+          descricao: string | null
+          id: string
+          tenant_id: string
+          tipo: string
+          valor: number
+        }
+        Insert: {
+          categoria?: string | null
+          created_at?: string
+          data_pagamento?: string | null
+          data_vencimento?: string | null
+          descricao?: string | null
+          id?: string
+          tenant_id: string
+          tipo: string
+          valor: number
+        }
+        Update: {
+          categoria?: string | null
+          created_at?: string
+          data_pagamento?: string | null
+          data_vencimento?: string | null
+          descricao?: string | null
+          id?: string
+          tenant_id?: string
+          tipo?: string
+          valor?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lancamentos_financeiros_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       login_failures: {
         Row: {
@@ -193,6 +550,54 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "lojas_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      metas_config: {
+        Row: {
+          ano: number
+          created_at: string
+          id: string
+          loja_id: string
+          mes: number
+          tenant_id: string
+          valor_meta: number
+          valor_realizado: number | null
+        }
+        Insert: {
+          ano: number
+          created_at?: string
+          id?: string
+          loja_id: string
+          mes: number
+          tenant_id: string
+          valor_meta: number
+          valor_realizado?: number | null
+        }
+        Update: {
+          ano?: number
+          created_at?: string
+          id?: string
+          loja_id?: string
+          mes?: number
+          tenant_id?: string
+          valor_meta?: number
+          valor_realizado?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "metas_config_loja_id_fkey"
+            columns: ["loja_id"]
+            isOneToOne: false
+            referencedRelation: "lojas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "metas_config_tenant_id_fkey"
             columns: ["tenant_id"]
             isOneToOne: false
             referencedRelation: "tenants"
@@ -331,6 +736,61 @@ export type Database = {
           },
         ]
       }
+      movimentacoes_estoque: {
+        Row: {
+          created_at: string
+          id: string
+          loja_id: string
+          motivo: string | null
+          quantidade: number
+          tenant_id: string
+          tipo: string
+          variante_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          loja_id: string
+          motivo?: string | null
+          quantidade: number
+          tenant_id: string
+          tipo: string
+          variante_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          loja_id?: string
+          motivo?: string | null
+          quantidade?: number
+          tenant_id?: string
+          tipo?: string
+          variante_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "movimentacoes_estoque_loja_id_fkey"
+            columns: ["loja_id"]
+            isOneToOne: false
+            referencedRelation: "lojas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "movimentacoes_estoque_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "movimentacoes_estoque_variante_id_fkey"
+            columns: ["variante_id"]
+            isOneToOne: false
+            referencedRelation: "produto_variantes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       onboarding_steps: {
         Row: {
           completed_at: string
@@ -356,6 +816,51 @@ export type Database = {
             columns: ["tenant_id"]
             isOneToOne: false
             referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pagamentos_venda: {
+        Row: {
+          created_at: string
+          forma_pagamento: string
+          id: string
+          parcelas: number | null
+          tenant_id: string
+          valor: number
+          venda_id: string
+        }
+        Insert: {
+          created_at?: string
+          forma_pagamento: string
+          id?: string
+          parcelas?: number | null
+          tenant_id: string
+          valor: number
+          venda_id: string
+        }
+        Update: {
+          created_at?: string
+          forma_pagamento?: string
+          id?: string
+          parcelas?: number | null
+          tenant_id?: string
+          valor?: number
+          venda_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pagamentos_venda_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pagamentos_venda_venda_id_fkey"
+            columns: ["venda_id"]
+            isOneToOne: false
+            referencedRelation: "vendas"
             referencedColumns: ["id"]
           },
         ]
@@ -454,6 +959,120 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      produto_variantes: {
+        Row: {
+          cor: string | null
+          created_at: string
+          estoque: number | null
+          estoque_minimo: number | null
+          id: string
+          nome: string
+          produto_id: string
+          tamanho: string | null
+          tenant_id: string
+        }
+        Insert: {
+          cor?: string | null
+          created_at?: string
+          estoque?: number | null
+          estoque_minimo?: number | null
+          id?: string
+          nome: string
+          produto_id: string
+          tamanho?: string | null
+          tenant_id: string
+        }
+        Update: {
+          cor?: string | null
+          created_at?: string
+          estoque?: number | null
+          estoque_minimo?: number | null
+          id?: string
+          nome?: string
+          produto_id?: string
+          tamanho?: string | null
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "produto_variantes_produto_id_fkey"
+            columns: ["produto_id"]
+            isOneToOne: false
+            referencedRelation: "produtos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "produto_variantes_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      produtos: {
+        Row: {
+          ativo: boolean | null
+          categoria_id: string | null
+          created_at: string
+          descricao: string | null
+          ean: string | null
+          id: string
+          ncm: string | null
+          nome: string
+          preco_custo: number | null
+          preco_venda: number | null
+          sku: string | null
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          ativo?: boolean | null
+          categoria_id?: string | null
+          created_at?: string
+          descricao?: string | null
+          ean?: string | null
+          id?: string
+          ncm?: string | null
+          nome: string
+          preco_custo?: number | null
+          preco_venda?: number | null
+          sku?: string | null
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          ativo?: boolean | null
+          categoria_id?: string | null
+          created_at?: string
+          descricao?: string | null
+          ean?: string | null
+          id?: string
+          ncm?: string | null
+          nome?: string
+          preco_custo?: number | null
+          preco_venda?: number | null
+          sku?: string | null
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "produtos_categoria_id_fkey"
+            columns: ["categoria_id"]
+            isOneToOne: false
+            referencedRelation: "categorias"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "produtos_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       public_rate_limits: {
         Row: {
@@ -798,6 +1417,77 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "trial_feedback_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      vendas: {
+        Row: {
+          cliente_id: string | null
+          created_at: string
+          desconto: number
+          id: string
+          loja_id: string
+          sessao_id: string | null
+          status: string
+          subtotal: number
+          tenant_id: string
+          total: number
+          vendedor_id: string
+        }
+        Insert: {
+          cliente_id?: string | null
+          created_at?: string
+          desconto?: number
+          id?: string
+          loja_id: string
+          sessao_id?: string | null
+          status?: string
+          subtotal?: number
+          tenant_id: string
+          total?: number
+          vendedor_id: string
+        }
+        Update: {
+          cliente_id?: string | null
+          created_at?: string
+          desconto?: number
+          id?: string
+          loja_id?: string
+          sessao_id?: string | null
+          status?: string
+          subtotal?: number
+          tenant_id?: string
+          total?: number
+          vendedor_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vendas_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "vendas_loja_id_fkey"
+            columns: ["loja_id"]
+            isOneToOne: false
+            referencedRelation: "lojas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "vendas_sessao_id_fkey"
+            columns: ["sessao_id"]
+            isOneToOne: false
+            referencedRelation: "caixa_sessoes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "vendas_tenant_id_fkey"
             columns: ["tenant_id"]
             isOneToOne: false
             referencedRelation: "tenants"
