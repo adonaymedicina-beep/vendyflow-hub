@@ -298,7 +298,7 @@ function FuncionarioPerfil() {
                             <div>
                                <p className="font-black text-slate-900">{doc.tipo}</p>
                                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                                 {format(new Date(doc.created_at), "dd 'de' MMM, yyyy", { locale: ptBR })} · {(doc.tamanho_bytes / 1024).toFixed(0)}KB
+                                 {format(new Date(doc.created_at), "dd 'de' MMM, yyyy", { locale: ptBR })} · {(doc.tamanho_bytes ? doc.tamanho_bytes / 1024 : 0).toFixed(0)}KB
                                </p>
                             </div>
                          </div>
@@ -356,7 +356,7 @@ function FuncionarioPerfil() {
                                   <Calendar className="w-5 h-5" />
                                </div>
                                <div>
-                                  <p className="font-black text-slate-900">{format(new Date(f.data_inicio_gozo), 'dd/MM/yyyy')} - {format(new Date(f.data_fim_gozo), 'dd/MM/yyyy')}</p>
+                                  <p className="font-black text-slate-900">{f.data_inicio_gozo ? format(new Date(f.data_inicio_gozo), 'dd/MM/yyyy') : '--'} - {f.data_fim_gozo ? format(new Date(f.data_fim_gozo), 'dd/MM/yyyy') : '--'}</p>
                                   <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{f.dias_usufruidos} dias usufruídos</p>
                                </div>
                             </div>
@@ -408,7 +408,7 @@ function FuncionarioPerfil() {
                                  <Badge variant="outline" className="text-slate-400 border-slate-100 text-[9px] font-black uppercase px-2">Aguardando Ciência</Badge>
                                )}
                                {adv.documento_url && (
-                                 <Button variant="link" className="h-auto p-0 text-[10px] font-black text-indigo-600 uppercase tracking-widest" onClick={() => window.open(adv.documento_url, '_blank')}>Ver Comprovante</Button>
+                                 <Button variant="link" className="h-auto p-0 text-[10px] font-black text-indigo-600 uppercase tracking-widest" onClick={() => window.open(adv.documento_url!, '_blank')}>Ver Comprovante</Button>
                                )}
                             </div>
                          </div>

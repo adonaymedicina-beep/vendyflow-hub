@@ -47,6 +47,7 @@ import { Route as AppFinanceiroDreRouteImport } from './routes/app/financeiro/dr
 import { Route as AppFinanceiroCrediarioRouteImport } from './routes/app/financeiro/crediario'
 import { Route as AppFinanceiroContasReceberRouteImport } from './routes/app/financeiro/contas-receber'
 import { Route as AppFinanceiroComissoesRouteImport } from './routes/app/financeiro/comissoes'
+import { Route as AppRhFuncionarioIdRouteImport } from './routes/app/rh/funcionario.$id'
 
 const OnboardingRoute = OnboardingRouteImport.update({
   id: '/onboarding',
@@ -239,6 +240,11 @@ const AppFinanceiroComissoesRoute = AppFinanceiroComissoesRouteImport.update({
   path: '/comissoes',
   getParentRoute: () => AppFinanceiroRoute,
 } as any)
+const AppRhFuncionarioIdRoute = AppRhFuncionarioIdRouteImport.update({
+  id: '/rh/funcionario/$id',
+  path: '/rh/funcionario/$id',
+  getParentRoute: () => AppRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -279,6 +285,7 @@ export interface FileRoutesByFullPath {
   '/app/metas/': typeof AppMetasIndexRoute
   '/app/rh/': typeof AppRhIndexRoute
   '/app/vendas/': typeof AppVendasIndexRoute
+  '/app/rh/funcionario/$id': typeof AppRhFuncionarioIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -317,6 +324,7 @@ export interface FileRoutesByTo {
   '/app/metas': typeof AppMetasIndexRoute
   '/app/rh': typeof AppRhIndexRoute
   '/app/vendas': typeof AppVendasIndexRoute
+  '/app/rh/funcionario/$id': typeof AppRhFuncionarioIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -358,6 +366,7 @@ export interface FileRoutesById {
   '/app/metas/': typeof AppMetasIndexRoute
   '/app/rh/': typeof AppRhIndexRoute
   '/app/vendas/': typeof AppVendasIndexRoute
+  '/app/rh/funcionario/$id': typeof AppRhFuncionarioIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -400,6 +409,7 @@ export interface FileRouteTypes {
     | '/app/metas/'
     | '/app/rh/'
     | '/app/vendas/'
+    | '/app/rh/funcionario/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -438,6 +448,7 @@ export interface FileRouteTypes {
     | '/app/metas'
     | '/app/rh'
     | '/app/vendas'
+    | '/app/rh/funcionario/$id'
   id:
     | '__root__'
     | '/'
@@ -478,6 +489,7 @@ export interface FileRouteTypes {
     | '/app/metas/'
     | '/app/rh/'
     | '/app/vendas/'
+    | '/app/rh/funcionario/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -756,6 +768,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppFinanceiroComissoesRouteImport
       parentRoute: typeof AppFinanceiroRoute
     }
+    '/app/rh/funcionario/$id': {
+      id: '/app/rh/funcionario/$id'
+      path: '/rh/funcionario/$id'
+      fullPath: '/app/rh/funcionario/$id'
+      preLoaderRoute: typeof AppRhFuncionarioIdRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
 
@@ -809,6 +828,7 @@ interface AppRouteChildren {
   AppMetasIndexRoute: typeof AppMetasIndexRoute
   AppRhIndexRoute: typeof AppRhIndexRoute
   AppVendasIndexRoute: typeof AppVendasIndexRoute
+  AppRhFuncionarioIdRoute: typeof AppRhFuncionarioIdRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
@@ -839,6 +859,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppMetasIndexRoute: AppMetasIndexRoute,
   AppRhIndexRoute: AppRhIndexRoute,
   AppVendasIndexRoute: AppVendasIndexRoute,
+  AppRhFuncionarioIdRoute: AppRhFuncionarioIdRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
