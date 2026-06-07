@@ -78,19 +78,52 @@ function Cadastro() {
 
   const [currentStep, setCurrentStep] = useState(1);
   const [loading, setLoading] = useState(false);
-  const [selectedSeg, setSelectedSeg] = useState("moda");
+  const [selectedSegs, setSelectedSegs] = useState<string[]>(["moda"]);
   const [selectedPlan, setSelectedPlan] = useState("profissional");
+  const [ufs, setUfs] = useState<{ sigla: string; nome: string }[]>([]);
+  const [cities, setCities] = useState<string[]>([]);
+  const [loadingCities, setLoadingCities] = useState(false);
   const [formData, setFormData] = useState({
     nomeLoja: "",
     cnpj: "",
-    cidade: "São Luís",
-    estado: "SP",
+    cidade: "",
+    estado: "",
     telefone: "",
     email: "",
     funcionarios: "",
     faturamento: "",
     filiais: "1 loja"
   });
+
+  useEffect(() => {
+    fetch("https://servicodados.ibge.gov.br/api/v1/localidades/estados?orderBy=nome")
+      .then(res => res.json())
+      .then(data => setUfs(data))
+      .catch(err => console.error("Erro ao buscar UFs:", err));
+  }, []);
+
+  useEffect(() => {
+    if (formData.estado) {
+      setLoadingCities(true);
+      setCities([]);
+      fetch(`https://servicodados.ibge.gov.br/api/v1/localidades/estados/${formData.estado}/municipios?orderBy=nome`)
+        .then(res => res.json())
+        .then(data => {
+          setCities(data.map((c: any) => c.nome));
+          setLoadingCities(false);
+        })
+        .catch(err => {
+          console.error("Erro ao buscar cidades:", err);
+          setLoadingCities(false);
+        });
+    }
+  }, [formData.estado]);
+
+  const toggleSeg = (id: string) => {
+    setSelectedSegs(prev =>
+      prev.includes(id) ? prev.filter(i => i !== id) : [...prev, id]
+    );
+  };
 
   const segLabels: any = {moda:'Moda & Roupas',calcados:'Calçados',cosmeticos:'Cosméticos',acessorios:'Acessórios',infantil:'Moda Infantil',outros:'Outros'};
   const planLabels: any = {starter:'Starter — R$129,90/mês',profissional:'Profissional — R$249,90/mês',empresarial:'Empresarial — R$399,90/mês'};
@@ -194,13 +227,33 @@ function Cadastro() {
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-[#101828]">Cidade <span className="text-[#FF2D8D]">*</span></label>
-                    <input className="w-full p-3.5 border border-[#E4E7EC] rounded-lg text-sm focus:border-[#FF2D8D] outline-none" placeholder="São Luís" value={formData.cidade} onChange={e => updateFormData("cidade", e.target.value)} />
+                    <label className="text-xs font-bold text-[#101828]">Estado <span className="text-[#FF2D8D]">*</span></label>
+                    <select 
+                      className="w-full p-3.5 border border-[#E4E7EC] rounded-lg text-sm focus:border-[#FF2D8D] outline-none bg-white" 
+                      value={formData.estado} 
+                      onChange={e => {
+                        updateFormData("estado", e.target.value);
+                        updateFormData("cidade", "");
+                      }}
+                    >
+                      <option value="">Selecione</option>
+                      {ufs.map(uf => (
+                        <option key={uf.sigla} value={uf.sigla}>{uf.nome} ({uf.sigla})</option>
+                      ))}
+                    </select>
                   </div>
                   <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-[#101828]">Estado <span className="text-[#FF2D8D]">*</span></label>
-                    <select className="w-full p-3.5 border border-[#E4E7EC] rounded-lg text-sm focus:border-[#FF2D8D] outline-none bg-white" value={formData.estado} onChange={e => updateFormData("estado", e.target.value)}>
-                      <option>MA</option><option>SP</option><option>RJ</option><option>MG</option>
+                    <label className="text-xs font-bold text-[#101828]">Cidade <span className="text-[#FF2D8D]">*</span></label>
+                    <select 
+                      className="w-full p-3.5 border border-[#E4E7EC] rounded-lg text-sm focus:border-[#FF2D8D] outline-none bg-white disabled:bg-gray-50" 
+                      value={formData.cidade} 
+                      onChange={e => updateFormData("cidade", e.target.value)}
+                      disabled={!formData.estado || loadingCities}
+                    >
+                      <option value="">{loadingCities ? "Carregando..." : "Selecione"}</option>
+                      {cities.map(city => (
+                        <option key={city} value={city}>{city}</option>
+                      ))}
                     </select>
                   </div>
                 </div>
@@ -230,9 +283,9 @@ function Cadastro() {
                   { id: "infantil", icon: "🧸", label: "Infantil" },
                   { id: "outros", icon: "🏪", label: "Outros" }
                 ].map(s => (
-                  <div key={s.id} className={`seg-card ${selectedSeg === s.id ? "selected" : ""}`} onClick={() => setSelectedSeg(s.id)}>
+                  <div key={s.id} className={`seg-card ${selectedSegs.includes(s.id) ? "selected" : ""}`} onClick={() => toggleSeg(s.id)}>
                     <div className="text-2xl mb-1">{s.icon}</div>
-                    <div className={`text-[10px] font-bold ${selectedSeg === s.id ? "text-[#FF2D8D]" : "text-[#101828]"}`}>{s.label}</div>
+                    <div className={`text-[10px] font-bold ${selectedSegs.includes(s.id) ? "text-[#FF2D8D]" : "text-[#101828]"}`}>{s.label}</div>
                   </div>
                 ))}
               </div>
@@ -305,8 +358,8 @@ function Cadastro() {
                   <span className="text-[#101828] font-bold">{formData.nomeLoja}</span>
                 </div>
                 <div className="flex justify-between items-center text-sm border-b border-[#E4E7EC] pb-2">
-                  <span className="text-[#667085] font-medium">Segmento</span>
-                  <span className="text-[#101828] font-bold">{segLabels[selectedSeg]}</span>
+                  <span className="text-[#667085] font-medium">Segmentos</span>
+                  <span className="text-[#101828] font-bold">{selectedSegs.map(s => segLabels[s]).join(", ")}</span>
                 </div>
                 <div className="flex justify-between items-center text-sm border-b border-[#E4E7EC] pb-2">
                   <span className="text-[#667085] font-medium">Plano</span>
