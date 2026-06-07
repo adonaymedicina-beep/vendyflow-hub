@@ -368,6 +368,65 @@ function FolhaPagamento() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <Dialog open={!!holerite} onOpenChange={(o) => !o && setHolerite(null)}>
+        <DialogContent className="max-w-2xl rounded-2xl p-0 overflow-hidden">
+          <div className="p-8 holerite-print">
+            <style>{`@media print { .no-print { display: none !important } body { background: white } }`}</style>
+            <div className="flex items-start justify-between border-b-2 border-slate-900 pb-4 mb-6">
+              <div>
+                <h2 className="text-2xl font-black">Recibo de Pagamento</h2>
+                <p className="text-sm font-bold text-slate-500">Referência: {holerite?.mes}/{holerite?.ano}</p>
+              </div>
+              <div className="text-right text-xs font-bold text-slate-500">
+                Emitido em {format(new Date(), 'dd/MM/yyyy')}
+              </div>
+            </div>
+            <div className="mb-6">
+              <p className="text-xs font-bold text-slate-400 uppercase">Funcionário</p>
+              <p className="text-lg font-black">{holerite?.funcionarios?.nome}</p>
+              <p className="text-sm font-bold text-slate-500">{holerite?.funcionarios?.cargo}</p>
+            </div>
+            <table className="w-full mb-4 text-sm">
+              <thead className="bg-slate-100">
+                <tr><th className="text-left p-2 font-black">Proventos</th><th className="text-right p-2 font-black">Valor</th></tr>
+              </thead>
+              <tbody>
+                <tr><td className="p-2">Salário Base</td><td className="text-right p-2 font-bold">R$ {((holerite?.salario_base || 0) / 100).toFixed(2)}</td></tr>
+                <tr><td className="p-2">Horas Extras ({Number(holerite?.horas_extras || 0).toFixed(1)}h)</td><td className="text-right p-2 font-bold">R$ {((holerite?.valor_horas_extras || 0) / 100).toFixed(2)}</td></tr>
+                <tr><td className="p-2">Comissões</td><td className="text-right p-2 font-bold">R$ {((holerite?.comissoes || 0) / 100).toFixed(2)}</td></tr>
+                <tr className="border-t font-black"><td className="p-2">Total Proventos</td><td className="text-right p-2">R$ {((holerite?.total_proventos || 0) / 100).toFixed(2)}</td></tr>
+              </tbody>
+            </table>
+            <table className="w-full mb-4 text-sm">
+              <thead className="bg-slate-100">
+                <tr><th className="text-left p-2 font-black">Deduções</th><th className="text-right p-2 font-black">Valor</th></tr>
+              </thead>
+              <tbody>
+                <tr><td className="p-2">INSS</td><td className="text-right p-2 font-bold text-red-600">- R$ {((holerite?.inss || 0) / 100).toFixed(2)}</td></tr>
+                <tr><td className="p-2">IRRF</td><td className="text-right p-2 font-bold text-red-600">- R$ {((holerite?.irrf || 0) / 100).toFixed(2)}</td></tr>
+                <tr className="border-t font-black"><td className="p-2">Total Deduções</td><td className="text-right p-2 text-red-600">- R$ {((holerite?.total_deducoes || 0) / 100).toFixed(2)}</td></tr>
+              </tbody>
+            </table>
+            <div className="bg-emerald-600 text-white p-4 rounded-xl flex justify-between items-center">
+              <span className="font-black text-lg">Salário Líquido</span>
+              <span className="font-black text-2xl">R$ {((holerite?.salario_liquido || 0) / 100).toFixed(2)}</span>
+            </div>
+            <div className="mt-6 pt-6 border-t text-xs text-slate-500">
+              <p className="font-bold">FGTS (informativo, 8%): R$ {(((holerite?.total_proventos || 0) * 0.08) / 100).toFixed(2)}</p>
+              <div className="mt-12 pt-4 border-t border-slate-400 text-center">
+                Assinatura do Funcionário
+              </div>
+            </div>
+          </div>
+          <DialogFooter className="px-8 pb-6 no-print">
+            <Button variant="outline" onClick={() => setHolerite(null)}>Fechar</Button>
+            <Button className="bg-emerald-600 hover:bg-emerald-700" onClick={() => window.print()}>
+              <Printer className="w-4 h-4 mr-2" /> Imprimir
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
