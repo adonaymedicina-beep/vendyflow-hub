@@ -97,7 +97,7 @@ function MarketingPage() {
                                 <div className="flex items-center gap-4">
                                    <div className={cn(
                                      "w-10 h-10 rounded-xl flex items-center justify-center",
-                                     c.status === 'ativa' ? 'bg-pink-50 text-pink-600' : 'bg-slate-50 text-slate-400'
+                                     c.status === 'ativa' ? 'bg-blue-50 text-blue-600' : 'bg-slate-50 text-slate-400'
                                    )}>
                                      {c.status === 'ativa' ? <Zap className="w-5 h-5" /> : <Calendar className="w-5 h-5" />}
                                    </div>
@@ -197,11 +197,11 @@ function MarketingPage() {
               <div className="grid gap-6">
                 <div className="grid gap-2">
                   <Label htmlFor="instance" className="text-xs font-black uppercase tracking-widest text-slate-400 ml-1">ID da Instância</Label>
-                  <Input id="instance" placeholder="Ex: 3B..." className="h-12 rounded-xl border-slate-100 font-bold focus:ring-[#FF2D8D] focus:border-[#FF2D8D]" />
+                  <Input id="instance" placeholder="Ex: 3B..." className="h-12 rounded-xl border-slate-100 font-bold focus:ring-blue-600 focus:border-blue-600" />
                 </div>
                 <div className="grid gap-2">
                   <Label htmlFor="token" className="text-xs font-black uppercase tracking-widest text-slate-400 ml-1">Token da Instância</Label>
-                  <Input id="token" type="password" placeholder="••••••••••••••••" className="h-12 rounded-xl border-slate-100 font-bold focus:ring-[#FF2D8D] focus:border-[#FF2D8D]" />
+                  <Input id="token" type="password" placeholder="••••••••••••••••" className="h-12 rounded-xl border-slate-100 font-bold focus:ring-blue-600 focus:border-blue-600" />
                 </div>
               </div>
 
