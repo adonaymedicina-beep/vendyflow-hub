@@ -40,7 +40,8 @@ export const Route = createFileRoute("/app/rh/funcionario/$id")({
 });
 
 function FuncionarioPerfil() {
-  const { id } = Route.useParams();
+  const params = Route.useParams() as { id?: string } | undefined;
+  const id = params?.id ?? "";
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState("perfil");
