@@ -346,7 +346,7 @@ function Importacao() {
                     <table className="w-full text-left border-collapse">
                       <thead>
                         <tr className="bg-slate-50/50">
-                          {FIELD_OPTIONS[importType!].map(f => (
+                          {(FIELD_OPTIONS[importType as keyof typeof FIELD_OPTIONS] || []).map(f => (
                             <th key={f.label} className="p-4 text-[10px] font-black uppercase tracking-widest text-slate-400 border-b border-slate-100 min-w-[150px]">
                               {f.label}
                             </th>
