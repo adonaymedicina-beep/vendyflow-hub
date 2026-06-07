@@ -179,7 +179,7 @@ function FolhaPagamento() {
 
   const updateStatus = useMutation({
     mutationFn: async ({ id, status }: { id: string; status: string }) => {
-      const update: Record<string, unknown> = { status };
+      const update: { status: string; pago_em?: string } = { status };
       if (status === 'paga') update.pago_em = format(new Date(), 'yyyy-MM-dd');
       const { error } = await supabase.from('folhas_pagamento').update(update).eq('id', id);
       if (error) throw error;
