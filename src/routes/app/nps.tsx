@@ -10,7 +10,8 @@ import {
   MessageSquare, 
   Settings,
   BrainCircuit,
-  Calendar
+  Calendar,
+  AlertTriangle
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { 
@@ -41,20 +42,23 @@ export default function NPSPage() {
   const fetchNPSData = async () => {
     const { data, error } = await supabase
       .from('nps_respostas')
-      .select('*')
-      .not('respondido_em', 'is', null);
+      .select('*');
 
     if (data) {
-      const p = data.filter(d => d.nota >= 9).length;
-      const n = data.filter(d => d.nota >= 7 && d.nota <= 8).length;
-      const d = data.filter(d => d.nota <= 6).length;
-      const total = data.length;
+      const respondidos = data.filter(d => d.respondido_em !== null);
+      const p = respondidos.filter(d => d.nota >= 9).length;
+      const n = respondidos.filter(d => d.nota >= 7 && d.nota <= 8).length;
+      const d = respondidos.filter(d => d.nota <= 6).length;
+      const total = respondidos.length;
       
       const score = total > 0 ? Math.round(((p - d) / total) * 100) : 0;
 
       setStats({ total, promotores: p, neutros: n, detratores: d, score });
+      setFeedbacks(respondidos.sort((a, b) => new Date(b.respondido_em!).getTime() - new Date(a.respondido_em!).getTime()));
     }
   };
+
+  const [feedbacks, setFeedbacks] = useState<any[]>([]);
 
   return (
     <div className="p-6 space-y-6">
@@ -168,14 +172,60 @@ export default function NPSPage() {
         <TabsContent value="feedback">
           <Card>
             <CardHeader>
-              <CardTitle>Últimos Comentários</CardTitle>
-              <CardDescription>Respostas recentes com análise de sentimento</CardDescription>
+              <CardTitle>Últimos Feedbacks</CardTitle>
+              <CardDescription>Respostas recentes com análise de sentimento via IA</CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="text-center py-12 text-muted-foreground">
-                <MessageSquare className="h-12 w-12 mx-auto mb-4 opacity-20" />
-                <p>Nenhum feedback recebido ainda.</p>
-              </div>
+              {feedbacks.length > 0 ? (
+                <div className="space-y-4">
+                  {feedbacks.map((f, i) => (
+                    <div key={i} className="p-4 border rounded-lg flex gap-4">
+                      <div className={cn(
+                        "h-10 w-10 rounded-full flex items-center justify-center shrink-0",
+                        f.nota >= 9 ? "bg-green-100 text-green-700" : 
+                        f.nota >= 7 ? "bg-yellow-100 text-yellow-700" : "bg-red-100 text-red-700"
+                      )}>
+                        {f.nota}
+                      </div>
+                      <div className="flex-1 space-y-1">
+                        <div className="flex justify-between">
+                          <span className="font-bold">Cliente #{f.cliente_id?.substring(0, 5)}</span>
+                          <span className="text-xs text-muted-foreground">{new Date(f.respondido_em).toLocaleDateString()}</span>
+                        </div>
+                        <p className="text-sm italic">"{f.comentario || 'Sem comentário'}"</p>
+                        <div className="flex gap-2 mt-2">
+                          {f.sentimento && (
+                            <Badge variant="outline" className={cn(
+                              f.sentimento === 'Positivo' ? 'border-green-200 text-green-700' :
+                              f.sentimento === 'Negativo' ? 'border-red-200 text-red-700' : ''
+                            )}>
+                              {f.sentimento}
+                            </Badge>
+                          )}
+                          {f.categoria && (
+                            <Badge variant="secondary">{f.categoria}</Badge>
+                          )}
+                        </div>
+                        {f.resumo_ia && (
+                          <p className="text-xs text-muted-foreground mt-2 bg-slate-50 p-2 rounded flex items-center gap-1">
+                            <BrainCircuit className="h-3 w-3" /> {f.resumo_ia}
+                          </p>
+                        )}
+                        {f.nota <= 6 && (
+                          <div className="text-xs text-red-600 font-bold flex items-center gap-1 mt-1">
+                            <AlertTriangle className="h-3 w-3" /> Alerta enviado para o time
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center py-12 text-muted-foreground">
+                  <MessageSquare className="h-12 w-12 mx-auto mb-4 opacity-20" />
+                  <p>Nenhum feedback recebido ainda.</p>
+                </div>
+              )}
             </CardContent>
           </Card>
         </TabsContent>
