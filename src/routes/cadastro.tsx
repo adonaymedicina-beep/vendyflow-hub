@@ -208,7 +208,7 @@ function Cadastro() {
           Vendy<span className="text-[#1A56DB]">360</span>
         </Link>
         <div className="relative z-10">
-          <h2 className="text-4xl font-black text-white leading-tight mb-5">Sua loja merece uma<br/><em className="text-[#FF2D8D] not-italic">gestão inteligente.</em></h2>
+          <h2 className="text-4xl font-black text-white leading-tight mb-5">Sua loja merece uma<br/><em className="text-[#1A56DB] not-italic">gestão inteligente.</em></h2>
           <p className="text-white/65 text-lg mb-12">Cadastre-se agora e tenha acesso completo ao sistema por 7 dias, sem precisar de cartão de crédito.</p>
           <div className="space-y-4">
             {[
