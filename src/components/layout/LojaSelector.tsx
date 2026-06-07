@@ -16,11 +16,12 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { useQuery } from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/hooks/use-tenant";
 import { useMultiLojaStore } from "@/hooks/use-multi-loja";
-import { cn } from "@/lib/utils";
 import { Logo } from "@/components/Logo";
+
 
 export function LojaSelector() {
   const { tenantId, checkFeature } = useTenant();
