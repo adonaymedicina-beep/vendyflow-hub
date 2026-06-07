@@ -16,7 +16,9 @@ import {
   Printer,
   Archive,
   CreditCard,
-  DollarSign
+  DollarSign,
+  Loader2,
+  Calculator
 } from "lucide-react";
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -26,18 +28,113 @@ import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { calculateINSS, calculateIRRF, calculateFGTS } from "@/lib/payroll-utils";
+import { toast } from "sonner";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 export const Route = createFileRoute("/app/rh/folha")({
   component: FolhaPagamento,
 });
 
 function FolhaPagamento() {
-  const mockFolhas = [
-    { id: 1, nome: "Juliana Mendes", cargo: "Gerente", salario: 450000, comissao: 85000, descontos: 52000, liquido: 483000, status: "paga" },
-    { id: 2, nome: "Marcos Silva", cargo: "Vendedor", salario: 280000, comissao: 125000, descontos: 41000, liquido: 364000, status: "aprovada" },
-    { id: 3, nome: "Paula Souza", cargo: "Caixa", salario: 220000, comissao: 0, descontos: 32000, liquido: 188000, status: "rascunho" },
-    { id: 4, nome: "Ricardo Nunes", cargo: "Vendedor", salario: 280000, comissao: 45000, descontos: 38000, liquido: 287000, status: "rascunho" },
-  ];
+  const [searchTerm, setSearchTerm] = useState("");
+  const queryClient = useQueryClient();
+  const [isGenerating, setIsGenerating] = useState(false);
+  const currentMonth = new Date().getMonth() + 1;
+  const currentYear = new Date().getFullYear();
+
+  const { data: membership } = useQuery({
+    queryKey: ['user-membership'],
+    queryFn: async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error("Não autenticado");
+      const { data } = await supabase
+        .from('tenant_members')
+        .select('tenant_id')
+        .eq('user_id', user.id)
+        .single();
+      return data;
+    }
+  });
+
+  const { data: folhas, isLoading } = useQuery({
+    queryKey: ['folhas-pagamento', currentMonth, currentYear, searchTerm, membership?.tenant_id],
+    queryFn: async () => {
+      if (!membership?.tenant_id) return [];
+      let query = supabase
+        .from('folhas_pagamento')
+        .select(`
+          *,
+          funcionarios (
+            id,
+            nome,
+            cargo
+          )
+        `)
+        .eq('mes', currentMonth)
+        .eq('ano', currentYear)
+        .eq('tenant_id', membership.tenant_id);
+      
+      const { data, error } = await query;
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!membership?.tenant_id
+  });
+
+  const gerarFolha = useMutation({
+    mutationFn: async () => {
+      if (!membership?.tenant_id) return;
+      
+      // 1. Get all active employees
+      const { data: funcionarios } = await supabase
+        .from('funcionarios')
+        .select('*')
+        .eq('status', 'ativo')
+        .eq('tenant_id', membership.tenant_id);
+
+      if (!funcionarios) return;
+
+      for (const f of funcionarios) {
+        // Calculate basic items
+        const inss = calculateINSS(f.salario_base);
+        const irrf = calculateIRRF(f.salario_base, inss);
+        // Simplified: assuming no extras/commissions for this bulk generation
+        const liquido = f.salario_base - inss - irrf;
+
+        const { error } = await supabase
+          .from('folhas_pagamento')
+          .insert({
+            tenant_id: membership.tenant_id,
+            funcionario_id: f.id,
+            mes: currentMonth,
+            ano: currentYear,
+            salario_base: f.salario_base,
+            inss: inss,
+            irrf: irrf,
+            salario_liquido: liquido,
+            status: 'rascunho',
+            total_proventos: f.salario_base,
+            total_deducoes: inss + irrf
+          });
+        if (error) console.error("Erro ao gerar folha para", f.nome, error);
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['folhas-pagamento'] });
+      toast.success("Folha gerada com sucesso!");
+      setIsGenerating(false);
+    }
+  });
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
@@ -56,7 +153,10 @@ function FolhaPagamento() {
           <Button variant="outline" className="font-black h-12 rounded-xl border-slate-200">
              <Archive className="w-4 h-4 mr-2" /> Histórico
           </Button>
-          <Button className="bg-emerald-600 hover:bg-emerald-700 text-white font-black gap-2 h-12 rounded-xl shadow-lg shadow-emerald-100">
+          <Button 
+            onClick={() => setIsGenerating(true)}
+            className="bg-emerald-600 hover:bg-emerald-700 text-white font-black gap-2 h-12 rounded-xl shadow-lg shadow-emerald-100"
+          >
             Gerar Folha do Mês
           </Button>
         </div>
@@ -99,49 +199,91 @@ function FolhaPagamento() {
            </div>
         </CardHeader>
         <CardContent className="p-0">
-           <ScrollArea className="h-[550px]">
-              <div className="divide-y divide-slate-50">
-                 {mockFolhas.map((f) => (
-                   <div key={f.id} className="p-6 flex items-center justify-between hover:bg-slate-50 transition-all cursor-pointer group">
-                      <div className="flex items-center gap-4">
-                         <div className="w-12 h-12 bg-slate-100 rounded-2xl flex items-center justify-center text-slate-400 font-black group-hover:bg-emerald-50 group-hover:text-emerald-600 transition-colors">
-                            {f.nome[0]}
+            <ScrollArea className="h-[550px]">
+               {isLoading ? (
+                 <div className="flex items-center justify-center p-12">
+                   <Loader2 className="w-8 h-8 text-emerald-600 animate-spin" />
+                 </div>
+               ) : (
+                 <div className="divide-y divide-slate-50">
+                    {folhas?.map((f) => (
+                      <div key={f.id} className="p-6 flex items-center justify-between hover:bg-slate-50 transition-all cursor-pointer group">
+                         <div className="flex items-center gap-4">
+                            <div className="w-12 h-12 bg-slate-100 rounded-2xl flex items-center justify-center text-slate-400 font-black group-hover:bg-emerald-50 group-hover:text-emerald-600 transition-colors uppercase">
+                               {f.funcionarios?.nome?.[0] || '?'}
+                            </div>
+                            <div>
+                               <h4 className="font-black text-slate-900">{f.funcionarios?.nome}</h4>
+                               <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mt-0.5">{f.funcionarios?.cargo}</p>
+                            </div>
                          </div>
-                         <div>
-                            <h4 className="font-black text-slate-900">{f.nome}</h4>
-                            <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mt-0.5">{f.cargo}</p>
+                         <div className="flex items-center gap-12">
+                            <div className="text-right">
+                               <span className="text-[10px] font-black uppercase tracking-widest text-slate-300 block mb-1">Salário + Comis.</span>
+                               <span className="text-sm font-black text-slate-900">R$ {(((f.salario_base || 0) + (f.comissoes || 0)) / 100).toFixed(2)}</span>
+                            </div>
+                            <div className="text-right">
+                               <span className="text-[10px] font-black uppercase tracking-widest text-slate-300 block mb-1">Descontos</span>
+                               <span className="text-sm font-black text-red-500">- R$ {(f.total_deducoes / 100).toFixed(2)}</span>
+                            </div>
+                            <div className="text-right">
+                               <span className="text-[10px] font-black uppercase tracking-widest text-slate-300 block mb-1">Líquido</span>
+                               <span className="text-sm font-black text-emerald-600">R$ {(f.salario_liquido / 100).toFixed(2)}</span>
+                            </div>
+                            <Badge className={cn(
+                              "font-black text-[9px] uppercase tracking-widest px-3 py-1 border-none",
+                              f.status === 'paga' ? "bg-emerald-100 text-emerald-600" :
+                              f.status === 'aprovada' ? "bg-blue-100 text-blue-600" : "bg-slate-100 text-slate-400"
+                            )}>
+                               {f.status}
+                            </Badge>
+                            <Button variant="ghost" size="icon" className="h-10 w-10 text-slate-300">
+                              <MoreVertical className="w-4 h-4" />
+                            </Button>
                          </div>
                       </div>
-                      <div className="flex items-center gap-12">
-                         <div className="text-right">
-                            <span className="text-[10px] font-black uppercase tracking-widest text-slate-300 block mb-1">Salário + Comis.</span>
-                            <span className="text-sm font-black text-slate-900">R$ {((f.salario + f.comissao) / 100).toFixed(2)}</span>
-                         </div>
-                         <div className="text-right">
-                            <span className="text-[10px] font-black uppercase tracking-widest text-slate-300 block mb-1">Descontos</span>
-                            <span className="text-sm font-black text-red-500">- R$ {(f.descontos / 100).toFixed(2)}</span>
-                         </div>
-                         <div className="text-right">
-                            <span className="text-[10px] font-black uppercase tracking-widest text-slate-300 block mb-1">Líquido</span>
-                            <span className="text-sm font-black text-emerald-600">R$ {(f.liquido / 100).toFixed(2)}</span>
-                         </div>
-                         <Badge className={cn(
-                           "font-black text-[9px] uppercase tracking-widest px-3 py-1 border-none",
-                           f.status === 'paga' ? "bg-emerald-100 text-emerald-600" :
-                           f.status === 'aprovada' ? "bg-blue-100 text-blue-600" : "bg-slate-100 text-slate-400"
-                         )}>
-                            {f.status}
-                         </Badge>
-                         <Button variant="ghost" size="icon" className="h-10 w-10 text-slate-300">
-                           <MoreVertical className="w-4 h-4" />
-                         </Button>
-                      </div>
-                   </div>
-                 ))}
-              </div>
-           </ScrollArea>
-        </CardContent>
+                    ))}
+                    {folhas?.length === 0 && (
+                      <div className="p-12 text-center text-slate-400 font-bold">Nenhuma folha gerada para este mês.</div>
+                    )}
+                 </div>
+               )}
+            </ScrollArea>
+         </CardContent>
       </Card>
+
+      {/* Generation Confirmation Dialog */}
+      <Dialog open={isGenerating} onOpenChange={setIsGenerating}>
+        <DialogContent className="rounded-[32px] border-none shadow-2xl p-8 max-w-md">
+          <DialogHeader className="text-center">
+            <div className="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-3xl flex items-center justify-center mx-auto mb-4">
+              <Calculator className="w-8 h-8" />
+            </div>
+            <DialogTitle className="text-2xl font-black text-slate-900">Gerar Folha do Mês</DialogTitle>
+            <DialogDescription className="text-slate-500 font-bold mt-2">
+              Isso irá gerar rascunhos de holerites para todos os funcionários ativos com base no salário contratual.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="bg-amber-50 p-4 rounded-2xl border border-amber-100 mt-4">
+            <div className="flex gap-3">
+              <AlertCircle className="w-5 h-5 text-amber-600 shrink-0" />
+              <p className="text-[10px] font-bold text-amber-700 leading-relaxed uppercase tracking-wider">
+                Aviso: Os cálculos de INSS e IRRF são estimativas. Recomenda-se conferência contábil antes do pagamento.
+              </p>
+            </div>
+          </div>
+          <DialogFooter className="mt-8 gap-3 sm:justify-center">
+            <Button variant="outline" className="rounded-xl font-black h-12 px-8" onClick={() => setIsGenerating(false)}>Cancelar</Button>
+            <Button 
+              className="bg-emerald-600 hover:bg-emerald-700 text-white font-black h-12 px-8 rounded-xl shadow-lg shadow-emerald-100"
+              onClick={() => gerarFolha.mutate()}
+              disabled={gerarFolha.isPending}
+            >
+              {gerarFolha.isPending ? "Processando..." : "Confirmar Geração"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

@@ -13,7 +13,9 @@ import {
   Fingerprint,
   ChevronRight,
   ArrowRight,
-  User
+  User,
+  QrCode,
+  Loader2
 } from "lucide-react";
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -23,18 +25,135 @@ import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { format } from "date-fns";
+import { ptBR } from "date-fns/locale";
+import { toast } from "sonner";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 
 export const Route = createFileRoute("/app/rh/ponto")({
   component: PontoRH,
 });
 
 function PontoRH() {
-  const mockPonto = [
-    { id: 1, nome: "Marcos Silva", data: "Hoje", entrada: "08:00", intervalo_in: "12:00", intervalo_out: "13:00", saida: "17:00", total: "8.0h", status: "ok" },
-    { id: 2, nome: "Paula Souza", data: "Hoje", entrada: "08:15", intervalo_in: "12:00", intervalo_out: "13:00", saida: "--:--", total: "--", status: "em_aberto" },
-    { id: 3, nome: "Juliana Mendes", data: "Ontem", entrada: "08:00", intervalo_in: "12:00", intervalo_out: "13:30", saida: "18:00", total: "8.5h", status: "extra" },
-    { id: 4, nome: "Ricardo Nunes", data: "Ontem", entrada: "--:--", intervalo_in: "--:--", intervalo_out: "--:--", saida: "--:--", total: "0h", status: "falta" },
-  ];
+  const [searchTerm, setSearchTerm] = useState("");
+  const queryClient = useQueryClient();
+  const today = format(new Date(), 'yyyy-MM-dd');
+
+  const { data: membership } = useQuery({
+    queryKey: ['user-membership'],
+    queryFn: async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error("Não autenticado");
+      const { data } = await supabase
+        .from('tenant_members')
+        .select('tenant_id')
+        .eq('user_id', user.id)
+        .single();
+      return data;
+    }
+  });
+
+  const { data: registros, isLoading } = useQuery({
+    queryKey: ['registros-ponto', today, searchTerm, membership?.tenant_id],
+    queryFn: async () => {
+      if (!membership?.tenant_id) return [];
+      let query = supabase
+        .from('registros_ponto')
+        .select(`
+          *,
+          funcionarios (
+            id,
+            nome,
+            cargo
+          )
+        `)
+        .eq('data', today)
+        .eq('tenant_id', membership.tenant_id);
+      
+      const { data, error } = await query;
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!membership?.tenant_id
+  });
+
+  const { data: stats } = useQuery({
+    queryKey: ['ponto-stats', today, membership?.tenant_id],
+    queryFn: async () => {
+      if (!membership?.tenant_id) return { total: 0, presentes: 0, porcentagem: 0 };
+      const { count: total } = await supabase
+        .from('funcionarios')
+        .select('id', { count: 'exact', head: true })
+        .eq('status', 'ativo')
+        .eq('tenant_id', membership.tenant_id);
+      
+      const presentes = registros?.length || 0;
+      
+      return {
+        total: total || 0,
+        presentes,
+        porcentagem: total && total > 0 ? (presentes / total) * 100 : 0
+      };
+    },
+    enabled: !!membership?.tenant_id && !!registros
+  });
+
+  const registrarPonto = useMutation({
+    mutationFn: async (funcionarioId: string) => {
+      if (!membership?.tenant_id) throw new Error("Tenant não identificado");
+      
+      const { data: existing } = await supabase
+        .from('registros_ponto')
+        .select('*')
+        .eq('funcionario_id', funcionarioId)
+        .eq('data', today)
+        .eq('tenant_id', membership.tenant_id)
+        .maybeSingle();
+
+      const now = format(new Date(), 'HH:mm:ss');
+
+      if (existing) {
+        let updateData = {};
+        if (!existing.saida1) updateData = { saida1: now };
+        else if (!existing.entrada2) updateData = { entrada2: now };
+        else if (!existing.saida2) updateData = { saida2: now };
+        else if (!existing.entrada3) updateData = { entrada3: now };
+        else if (!existing.saida3) updateData = { saida3: now };
+
+        const { error } = await supabase
+          .from('registros_ponto')
+          .update(updateData)
+          .eq('id', existing.id);
+        if (error) throw error;
+      } else {
+        const { error } = await supabase
+          .from('registros_ponto')
+          .insert({
+            tenant_id: membership.tenant_id,
+            funcionario_id: funcionarioId,
+            data: today,
+            entrada1: now
+          });
+        if (error) throw error;
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['registros-ponto'] });
+      toast.success("Ponto registrado com sucesso!");
+    },
+    onError: (error) => {
+      toast.error("Erro ao registrar ponto: " + error.message);
+    }
+  });
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
@@ -69,52 +188,62 @@ function PontoRH() {
                        <Input placeholder="Buscar por funcionário..." className="pl-9 h-11 bg-slate-50 border-none text-sm font-bold rounded-xl" />
                     </div>
                  </div>
-                 <Badge variant="outline" className="font-bold border-slate-100">Hoje, 14 de Junho</Badge>
+                 <Badge variant="outline" className="font-bold border-slate-100 uppercase">
+                    {format(new Date(), "EEEE, dd 'de' MMMM", { locale: ptBR })}
+                 </Badge>
               </CardHeader>
-              <CardContent className="p-0">
-                 <ScrollArea className="h-[500px]">
-                    <div className="divide-y divide-slate-50">
-                       {mockPonto.map((p) => (
-                         <div key={p.id} className="p-6 flex items-center justify-between hover:bg-slate-50 transition-all">
-                            <div className="flex items-center gap-4">
-                               <div className="w-10 h-10 bg-slate-100 rounded-xl flex items-center justify-center text-slate-400 font-black">
-                                  {p.nome[0]}
-                               </div>
-                               <div>
-                                  <h4 className="font-black text-slate-900">{p.nome}</h4>
-                                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{p.data}</p>
-                               </div>
-                            </div>
-                            <div className="grid grid-cols-4 gap-6">
-                               <div className="text-center">
-                                  <p className="text-[8px] font-black uppercase text-slate-300 mb-1">Entrada</p>
-                                  <p className="text-xs font-black text-slate-900">{p.entrada}</p>
-                               </div>
-                               <div className="text-center">
-                                  <p className="text-[8px] font-black uppercase text-slate-300 mb-1">Intervalo</p>
-                                  <p className="text-xs font-black text-slate-900">{p.intervalo_in} - {p.intervalo_out}</p>
-                               </div>
-                               <div className="text-center">
-                                  <p className="text-[8px] font-black uppercase text-slate-300 mb-1">Saída</p>
-                                  <p className="text-xs font-black text-slate-900">{p.saida}</p>
-                               </div>
-                               <div className="text-center">
-                                  <p className="text-[8px] font-black uppercase text-slate-300 mb-1">Total</p>
-                                  <span className={cn(
-                                    "text-xs font-black px-2 py-0.5 rounded",
-                                    p.status === 'extra' ? "bg-amber-100 text-amber-600" :
-                                    p.status === 'falta' ? "bg-red-100 text-red-600" : "bg-emerald-100 text-emerald-600"
-                                  )}>{p.total}</span>
-                               </div>
-                            </div>
-                            <Button variant="ghost" size="icon" className="h-10 w-10 text-slate-300">
-                               <MoreVertical className="w-4 h-4" />
-                            </Button>
-                         </div>
-                       ))}
-                    </div>
-                 </ScrollArea>
-              </CardContent>
+               <CardContent className="p-0">
+                  <ScrollArea className="h-[500px]">
+                    {isLoading ? (
+                      <div className="flex items-center justify-center p-12">
+                        <Loader2 className="w-8 h-8 text-blue-600 animate-spin" />
+                      </div>
+                    ) : (
+                      <div className="divide-y divide-slate-50">
+                        {registros?.map((p) => (
+                          <div key={p.id} className="p-6 flex items-center justify-between hover:bg-slate-50 transition-all">
+                             <div className="flex items-center gap-4">
+                                <div className="w-10 h-10 bg-slate-100 rounded-xl flex items-center justify-center text-slate-400 font-black uppercase">
+                                   {p.funcionarios?.nome?.[0] || '?'}
+                                </div>
+                                <div>
+                                   <h4 className="font-black text-slate-900">{p.funcionarios?.nome}</h4>
+                                   <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{p.funcionarios?.cargo}</p>
+                                </div>
+                             </div>
+                             <div className="grid grid-cols-4 gap-6">
+                                <div className="text-center">
+                                   <p className="text-[8px] font-black uppercase text-slate-300 mb-1">Entrada</p>
+                                   <p className="text-xs font-black text-slate-900">{p.entrada1 || '--:--'}</p>
+                                </div>
+                                <div className="text-center">
+                                   <p className="text-[8px] font-black uppercase text-slate-300 mb-1">Intervalo</p>
+                                   <p className="text-xs font-black text-slate-900">{p.saida1 || '--:--'} - {p.entrada2 || '--:--'}</p>
+                                </div>
+                                <div className="text-center">
+                                   <p className="text-[8px] font-black uppercase text-slate-300 mb-1">Saída</p>
+                                   <p className="text-xs font-black text-slate-900">{p.saida2 || '--:--'}</p>
+                                </div>
+                                <div className="text-center">
+                                   <p className="text-[8px] font-black uppercase text-slate-300 mb-1">Total</p>
+                                   <span className={cn(
+                                     "text-xs font-black px-2 py-0.5 rounded",
+                                     p.horas_extras && p.horas_extras > 0 ? "bg-amber-100 text-amber-600" : "bg-emerald-100 text-emerald-600"
+                                   )}>{p.total_horas || 0}h</span>
+                                </div>
+                             </div>
+                             <Button variant="ghost" size="icon" className="h-10 w-10 text-slate-300">
+                                <MoreVertical className="w-4 h-4" />
+                             </Button>
+                          </div>
+                        ))}
+                        {registros?.length === 0 && (
+                          <div className="p-12 text-center text-slate-400 font-bold">Nenhum registro encontrado para hoje.</div>
+                        )}
+                      </div>
+                    )}
+                  </ScrollArea>
+               </CardContent>
            </Card>
         </div>
 
@@ -125,9 +254,9 @@ function PontoRH() {
                  <div className="space-y-2">
                     <div className="flex justify-between text-xs font-black uppercase tracking-widest text-slate-400">
                        <span>Presentes</span>
-                       <span className="text-emerald-600">8 / 12</span>
+                       <span className="text-emerald-600">{stats?.presentes || 0} / {stats?.total || 0}</span>
                     </div>
-                    <Progress value={66} className="h-1.5 bg-slate-100" />
+                    <Progress value={stats?.porcentagem || 0} className="h-1.5 bg-slate-100" />
                  </div>
                  <div className="grid grid-cols-2 gap-4">
                     <div className="p-4 bg-blue-50 rounded-2xl border border-blue-100 text-center">
