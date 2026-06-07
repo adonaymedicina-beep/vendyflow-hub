@@ -22,12 +22,7 @@ export const Route = createFileRoute("/")({
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://vendyflow-hub.lovable.app/" },
     ],
-    links: [
-      { rel: "canonical", href: "https://vendyflow-hub.lovable.app/" },
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" }
-    ],
+    links: [{ rel: "canonical", href: "https://vendyflow-hub.lovable.app/" }],
   }),
 });
 
@@ -219,350 +214,114 @@ const CSS = `
 .vendy-landing .cx{color:#D92D20;font-weight:900}
 .vendy-landing .cp{color:#F79009;font-weight:700;font-size:12px}
 
+.vendy-landing .plans{background:#FAFAFA}
+.vendy-landing .plans-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:48px auto 0;max-width:1100px}
+.vendy-landing .plan{background:#fff;border:1px solid var(--border);padding:36px 28px;text-align:center;transition:all .25s;position:relative}
+.vendy-landing .plan:first-child{border-radius:var(--r-lg) 0 0 var(--r-lg)}
+.vendy-landing .plan:last-child{border-radius:0 var(--r-lg) var(--r-lg) 0}
+.vendy-landing .plan.featured{border:2px solid var(--pink);border-radius:var(--r-lg);transform:scale(1.04);box-shadow:var(--shadow-lg);z-index:2}
+.vendy-landing .plan-pop{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:var(--pink);color:#fff;font-size:11px;font-weight:800;padding:5px 14px;border-radius:100px;text-transform:uppercase;letter-spacing:1px;box-shadow:var(--shadow-pink)}
+.vendy-landing .plan-icon{font-size:40px;margin-bottom:10px}
+.vendy-landing .plan h3{font-size:20px;font-weight:900;margin-bottom:4px}
+.vendy-landing .plan-users{font-size:12px;color:var(--muted);background:var(--border);padding:3px 10px;border-radius:6px;display:inline-block;margin-bottom:18px;font-weight:600}
+.vendy-landing .plan-price{font-size:38px;font-weight:900;letter-spacing:-1px;margin-bottom:4px}
+.vendy-landing .plan-price small{font-size:14px;color:var(--muted);font-weight:600}
+.vendy-landing .plan-period{font-size:12px;color:var(--muted);margin-bottom:24px}
+.vendy-landing .plan-list{text-align:left;margin-bottom:24px;display:flex;flex-direction:column;gap:10px}
+.vendy-landing .plan-list li{font-size:13px;display:flex;gap:8px;align-items:flex-start}
+.vendy-landing .plan-list li::before{content:"✓";color:var(--pink);font-weight:900;flex:0 0 14px}
+.vendy-landing .plan .btn-pink,.vendy-landing .plan .btn-outline{width:100%;justify-content:center}
+.vendy-landing .plans-footer{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:40px;text-align:center}
+.vendy-landing .pf-item{font-size:13px;font-weight:700;color:var(--muted)}
+.vendy-landing .pf-item .pfi{font-size:22px;display:block;margin-bottom:4px}
 
-/* New Pricing Styles */
-.pricing-section {
-  background: #F0F4FF;
-  background-image: 
-    radial-gradient(ellipse 70% 50% at 50% -10%, rgba(26,86,219,.10) 0%, transparent 60%),
-    radial-gradient(ellipse 50% 40% at 0% 80%, rgba(26,86,219,.06) 0%, transparent 55%);
-  padding: 64px 24px;
-  font-family: 'Plus Jakarta Sans', sans-serif;
-  text-align: center;
-}
+.vendy-landing .guarantee{background:#F0FFF4;text-align:center}
+.vendy-landing .guar-seal{width:180px;height:180px;border-radius:50%;border:6px solid #12B76A;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 auto 32px;box-shadow:0 12px 40px rgba(18,183,106,.25)}
+.vendy-landing .guar-seal .gs-i{font-size:42px;margin-bottom:4px}
+.vendy-landing .guar-seal .gs-d{font-size:24px;font-weight:900;color:#039855;line-height:1}
+.vendy-landing .guar-seal .gs-l{font-size:11px;font-weight:800;color:#039855;letter-spacing:2px;margin-top:4px}
+.vendy-landing .guar-bullets{display:flex;justify-content:center;gap:24px;margin:24px 0 32px;flex-wrap:wrap}
+.vendy-landing .guar-bullets li{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:#039855}
+.vendy-landing .guar-bullets li::before{content:"✓";font-weight:900}
 
-.pricing-header {
-  margin-bottom: 52px;
-}
+.vendy-landing .faq-list{max-width:780px;margin:48px auto 0;display:flex;flex-direction:column;gap:12px}
+.vendy-landing .faq-item{background:#fff;border:1px solid var(--border);border-radius:var(--r-md);overflow:hidden;transition:all .2s}
+.vendy-landing .faq-item.open{border-color:var(--pink);box-shadow:var(--shadow-sm)}
+.vendy-landing .faq-q{padding:20px 24px;width:100%;text-align:left;display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:700;color:var(--text)}
+.vendy-landing .faq-q .faq-icon{font-size:20px;color:var(--pink);transition:transform .3s;font-weight:900}
+.vendy-landing .faq-item.open .faq-icon{transform:rotate(45deg)}
+.vendy-landing .faq-a{max-height:0;overflow:hidden;transition:max-height .3s ease, padding .3s ease;padding:0 24px;font-size:14px;color:var(--muted);line-height:1.6}
+.vendy-landing .faq-item.open .faq-a{max-height:300px;padding:0 24px 20px}
 
-.badge-pill {
-  display: inline-flex;
-  background: #EBF5FF;
-  border: 1px solid #B5D4F4;
-  border-radius: 20px;
-  padding: 5px 14px;
-  font-size: 12px;
-  font-weight: 700;
-  color: #0C447C;
-  margin-bottom: 16px;
-}
+.vendy-landing .urg-block{background:var(--navy);color:#fff;text-align:center}
+.vendy-landing .urg-block h2{font-size:38px;font-weight:900;letter-spacing:-1px;margin-bottom:8px}
+.vendy-landing .urg-cd{display:inline-flex;gap:12px;margin:24px 0 40px;justify-content:center}
+.vendy-landing .urg-cd .cd-box{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:var(--r-md);padding:16px 22px;min-width:90px}
+.vendy-landing .urg-cd .cd-num{font-size:36px;font-weight:900;color:var(--pink);font-variant-numeric:tabular-nums;line-height:1}
+.vendy-landing .urg-cd .cd-lbl{font-size:11px;color:#cfd4dc;text-transform:uppercase;letter-spacing:1px;margin-top:6px;font-weight:700}
+.vendy-landing .urg-plans{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:880px;margin:0 auto 32px}
+.vendy-landing .urg-pl{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:var(--r-md);padding:24px;text-align:left}
+.vendy-landing .urg-pl.feat{border-color:var(--pink);background:rgba(26,86,219,.1)}
+.vendy-landing .urg-pl h4{font-size:16px;font-weight:800;margin-bottom:6px}
+.vendy-landing .urg-pl .pr{font-size:24px;font-weight:900;color:var(--pink)}
 
-.pricing-title {
-  font-size: 44px;
-  font-weight: 900;
-  letter-spacing: -1.2px;
-  line-height: 1.1;
-  margin-bottom: 14px;
-  color: #0D1117;
-}
+.vendy-landing .cta-final{background:linear-gradient(135deg,#1A56DB,#0EA5E9);color:#fff;text-align:center;padding:96px 0}
+.vendy-landing .cta-final h2{font-size:48px;font-weight:900;letter-spacing:-2px;line-height:1.1;margin-bottom:14px}
+.vendy-landing .cta-final p{font-size:18px;margin-bottom:32px;opacity:.95}
+.vendy-landing .cta-form{display:flex;gap:10px;max-width:520px;margin:0 auto 16px;flex-wrap:wrap}
+.vendy-landing .cta-form input{flex:1;min-width:240px;padding:16px 18px;border-radius:var(--r-md);border:none;font-size:15px;font-family:inherit}
+.vendy-landing .cta-form button{background:#0D1B3E;color:#fff;padding:16px 26px;border-radius:var(--r-md);font-weight:800;font-size:15px;transition:all .2s;display:inline-flex;align-items:center;gap:8px}
+.vendy-landing .cta-form button:hover{background:#000;transform:translateY(-2px)}
+.vendy-landing .cta-trust{display:flex;justify-content:center;gap:14px;font-size:13px;opacity:.9;flex-wrap:wrap;margin-top:14px}
 
-.pricing-title span {
-  background: linear-gradient(135deg, #1A56DB, #60A5FA);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
-}
+.vendy-landing .vfooter{background:#0D1B3E;color:#fff;padding:64px 0 32px}
+.vendy-landing .footer-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:40px;margin-bottom:40px}
+.vendy-landing .vfooter h4{font-size:14px;font-weight:800;text-transform:uppercase;letter-spacing:1px;margin-bottom:16px;color:#fff}
+.vendy-landing .vfooter ul{display:flex;flex-direction:column;gap:10px}
+.vendy-landing .vfooter a{color:#cfd4dc;font-size:14px;transition:color .2s}
+.vendy-landing .vfooter a:hover{color:#fff}
+.vendy-landing .vfooter .f-logo{font-size:24px;font-weight:900;margin-bottom:12px;color:#fff}
+.vendy-landing .vfooter .f-logo span{color:var(--pink)}
+.vendy-landing .vfooter .f-desc{font-size:14px;color:#cfd4dc;line-height:1.6;margin-bottom:12px}
+.vendy-landing .vfooter .f-cnpj{font-size:12px;color:#8a93a5}
+.vendy-landing .footer-bottom{border-top:1px solid rgba(255,255,255,.1);padding-top:24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;font-size:13px;color:#8a93a5}
+.vendy-landing .f-badges{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:#cfd4dc;font-weight:600}
 
-.pricing-subtitle {
-  font-size: 16px;
-  color: #475569;
-  max-width: 480px;
-  margin: 0 auto 28px;
-  line-height: 1.6;
-}
-
-.toggle-container {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  background: #FFFFFF;
-  border: 1px solid #E2E8F0;
-  border-radius: 20px;
-  padding: 5px 8px;
-  margin-bottom: 52px;
-}
-
-.toggle-btn {
-  padding: 4px 16px;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  border-radius: 14px;
-  transition: all .2s;
-  color: #475569;
-  border: none;
-  background: transparent;
-}
-
-.toggle-btn.active {
-  background: #1A56DB;
-  color: #fff;
-}
-
-.save-badge {
-  background: #EAF3DE;
-  color: #27500A;
-  font-size: 10px;
-  font-weight: 800;
-  border-radius: 10px;
-  padding: 2px 8px;
-  margin-left: 4px;
-}
-
-.pricing-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
-  max-width: 1040px;
-  margin: 0 auto 40px;
-  align-items: start;
-}
-
-@keyframes fadeUp {
-  from { opacity: 0; transform: translateY(24px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-.pricing-card {
-  background: #FFFFFF;
-  border: 1px solid #E2E8F0;
-  border-radius: 24px;
-  padding: 32px;
-  position: relative;
-  overflow: hidden;
-  transition: transform .25s ease, box-shadow .25s ease;
-  animation: fadeUp .5s ease both;
-  text-align: left;
-}
-
-.pricing-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 20px 60px rgba(0,0,0,.10);
-}
-
-.pricing-card.popular {
-  border: 2px solid #1A56DB;
-  margin-top: -16px;
-  padding-top: 40px;
-  box-shadow: 0 0 0 1px rgba(26,86,219,.12), 0 24px 64px rgba(26,86,219,.18);
-}
-
-.popular-badge {
-  position: absolute;
-  top: -14px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: linear-gradient(135deg, #1A56DB 0%, #1240B8 100%);
-  color: #fff;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: .08em;
-  text-transform: uppercase;
-  padding: 5px 16px;
-  border-radius: 20px;
-  box-shadow: 0 4px 14px rgba(26,86,219,.4);
-  white-space: nowrap;
-}
-
-.plan-name {
-  font-size: 22px;
-  font-weight: 800;
-  color: #0D1117;
-  letter-spacing: -0.3px;
-  margin-bottom: 8px;
-}
-
-.plan-tag {
-  display: inline-flex;
-  font-size: 11px;
-  font-weight: 600;
-  padding: 3px 10px;
-  border-radius: 20px;
-  margin-bottom: 18px;
-}
-
-.price-block {
-  border-top: 1px solid #E2E8F0;
-  padding: 20px 0;
-}
-
-.price-label {
-  font-size: 10px;
-  font-weight: 600;
-  color: #94A3B8;
-  text-transform: uppercase;
-  letter-spacing: .05em;
-  margin-bottom: 4px;
-}
-
-.price-value {
-  display: flex;
-  align-items: flex-start;
-  gap: 2px;
-}
-
-.currency {
-  font-size: 18px;
-  font-weight: 700;
-  color: #0D1117;
-  margin-top: 8px;
-}
-
-.price-num {
-  font-size: 46px;
-  font-weight: 900;
-  letter-spacing: -2px;
-  line-height: 1;
-  color: #0D1117;
-}
-
-.pricing-card.popular .price-num {
-  color: #1A56DB;
-}
-
-.price-suffix {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  padding-bottom: 6px;
-}
-
-.price-cents {
-  font-size: 13px;
-  font-weight: 600;
-  color: #94A3B8;
-}
-
-.price-period {
-  font-size: 11px;
-  font-weight: 500;
-  color: #94A3B8;
-}
-
-.economy-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  background: #EAF3DE;
-  color: #27500A;
-  border-radius: 20px;
-  padding: 3px 9px;
-  font-size: 11px;
-  font-weight: 700;
-  margin-top: 6px;
-}
-
-.annual-note {
-  font-size: 11px;
-  color: #94A3B8;
-  margin-top: 4px;
-}
-
-.monthly-note {
-  font-size: 13px;
-  color: #94A3B8;
-  margin-top: 4px;
-}
-
-.features-label {
-  font-size: 10px;
-  font-weight: 700;
-  color: #94A3B8;
-  text-transform: uppercase;
-  letter-spacing: .07em;
-  margin: 20px 0 10px;
-}
-
-.features-list {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-  margin-bottom: 28px;
-}
-
-.feature-item {
-  display: flex;
-  align-items: flex-start;
-  gap: 9px;
-  font-size: 13.5px;
-  color: #475569;
-  line-height: 1.45;
-}
-
-.check-box {
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  flex-shrink: 0;
-  margin-top: 1px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.cta-btn {
-  width: 100%;
-  height: 50px;
-  border-radius: 14px;
-  font-size: 14px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: all .2s;
-  border: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-}
-
-.trust-note {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  font-size: 11.5px;
-  color: #94A3B8;
-  margin-top: 10px;
-}
-
-.trust-badges {
-  display: flex;
-  justify-content: center;
-  gap: 48px;
-  margin-top: 40px;
-  opacity: 0.6;
-}
-
-.trust-badges img, .trust-badges svg {
-  height: 24px;
-}
-
-@media (max-width: 1024px) {
-  .pricing-grid {
-    grid-template-columns: 1fr;
-    max-width: 400px;
-  }
-  .pricing-card.popular {
-    margin-top: 0;
-  }
-  .trust-badges {
-    gap: 20px;
-    flex-wrap: wrap;
-  }
+@media (max-width:768px){
+  .vendy-landing .nav-links,.vendy-landing .nav-actions{display:none}
+  .vendy-landing .hamburger{display:flex}
+  .vendy-landing .section{padding:64px 0}
+  .vendy-landing .hero{padding:48px 0 64px}
+  .vendy-landing .hero-grid{grid-template-columns:1fr;gap:48px}
+  .vendy-landing .hero h1{font-size:34px;letter-spacing:-1px}
+  .vendy-landing .sp-grid{grid-template-columns:1fr 1fr;gap:24px 0}
+  .vendy-landing .sp-item{padding:8px 16px;border-bottom:1px solid var(--border)}
+  .vendy-landing .sp-item:nth-child(2){border-right:none}
+  .vendy-landing .sp-item:nth-child(3),.vendy-landing .sp-item:nth-child(4){border-bottom:none}
+  .vendy-landing .problems-grid{grid-template-columns:repeat(2,1fr)}
+  .vendy-landing .ba-grid,.vendy-landing .feat-grid,.vendy-landing .roi-grid,.vendy-landing .test-grid{grid-template-columns:1fr}
+  .vendy-landing .plans-grid{grid-template-columns:1fr;gap:16px}
+  .vendy-landing .plan{border-radius:var(--r-lg) !important}
+  .vendy-landing .plan.featured{transform:none}
+  .vendy-landing .plans-footer{grid-template-columns:1fr 1fr}
+  .vendy-landing .footer-grid{grid-template-columns:1fr;gap:32px}
+  .vendy-landing .s-title{font-size:30px}
+  .vendy-landing .cta-final h2{font-size:34px}
+  .vendy-landing .urg-block h2{font-size:28px}
+  .vendy-landing .cmp-table{font-size:12px}
+  .vendy-landing .cmp-table th,.vendy-landing .cmp-table td{padding:10px 8px}
+  .vendy-landing .cta-inline{grid-template-columns:1fr;text-align:center}
+  .vendy-landing .float-badge.bl{left:10px;bottom:10px}
+  .vendy-landing .float-badge.tr{right:10px;top:10px}
 }
 `;
-
-function pad(n: number) {
-  return String(n).padStart(2, "0");
-}
 
 const PROBLEMS = [
   ["📦", "Estoque Bagunçado", "Você não sabe o que tem, compra errado e fica com peças paradas.", "✕ Produtos parados e prejuízo"],
   ["👥", "Clientes que Não Voltam", "Sem histórico nem comunicação, o cliente compra uma vez e some.", "✕ Você vive atrás de novos clientes"],
   ["💸", "Caixa sem Controle", "Entradas e saídas misturadas, sem saber a real margem de lucro.", "✕ Decisões no achismo"],
   ["🎯", "Falta de Metas", "Sem números claros, vendedores trabalham sem direção.", "✕ Equipe perdida"],
-  ["📋", "Falta de Organização", "Cada dia uma improvisação, processos não documentados.", "✕ Retrabalho constante"],
+  ["📋", "Falta de Relatórios", "Você não sabe o que vende mais nem em qual horário.", "✕ Gestão às cegas"],
   ["⚡", "Atendimento Lento", "Fila no caixa, processos manuais, clientes impacientes.", "✕ Clientes desistem da compra"],
   ["👔", "Equipe sem Acompanhamento", "Comissões na planilha, conflitos toda semana.", "✕ Comissões no escuro"],
   ["🔄", "Falta de Organização", "Cada dia uma improvisação, processos não documentados.", "✕ Retrabalho constante"],
@@ -588,11 +347,52 @@ const TABS = [
   ["financeiro", "Financeiro", "💰", "Controle Financeiro", "Fluxo de caixa e DRE ao alcance de um clique"],
 ];
 
-function Landing() {
+const TESTIMONIALS = [
+  ["A", "Ana Paula", "Boutique Elegance · São Paulo", "Nunca imaginei ter tudo isso num sistema tão fácil. Hoje sei exatamente o que vende mais e em que horário.", "+45% faturamento"],
+  ["C", "Carlos Silva", "Calçados Estilo · Belo Horizonte", "O controle de estoque mudou completamente como gerencio minha loja. Acabou o achismo nas compras.", "+28% margem"],
+  ["F", "Fernanda Costa", "Cosméticos Belle · Rio de Janeiro", "Antes eu tinha 3 sistemas diferentes. Agora uso só o Vendy360 e ganhei tempo de volta.", "-2h por dia"],
+  ["R", "Roberto Almeida", "Moda Masculina RS · Porto Alegre", "A função de fidelidade por WhatsApp trouxe clientes que eu tinha perdido — surreal.", "+60% retorno"],
+  ["J", "Juliana Martins", "Fashion Kids · Brasília", "Os relatórios me mostraram que eu estava vendendo na hora errada. Mudei e o lucro disparou.", "+38% lucro"],
+  ["M", "Marcos Oliveira", "Outlet Modas · Fortaleza", "Minha equipe bateu a meta pela primeira vez em 2 anos. As comissões automáticas motivaram todo mundo.", "+52% meta"],
+];
 
+const CMP = [
+  ["PDV Completo", "v", "x", "p", "v"],
+  ["Estoque em Tempo Real", "v", "x", "p", "p"],
+  ["CRM + Fidelidade", "v", "x", "x", "p"],
+  ["Financeiro", "v", "p", "v", "v"],
+  ["Relatórios BI", "v", "x", "p", "p"],
+  ["WhatsApp Integrado", "v", "x", "x", "p"],
+  ["IA e Insights", "v", "x", "x", "x"],
+  ["Multi-loja", "v", "x", "p", "v"],
+  ["Suporte em PT", "v", "x", "v", "p"],
+  ["Preço justo", "v", "v", "x", "x"],
+];
+
+const FAQS = [
+  ["O Vendy360 funciona no celular?", "Sim! O Vendy360 é 100% responsivo e funciona em celulares, tablets e desktops. Você pode vender, consultar estoque e ver relatórios de qualquer lugar."],
+  ["Preciso instalar algum programa?", "Não. O Vendy360 é 100% na nuvem — basta acessar pelo navegador. Sem instalações, sem atualizações manuais."],
+  ["E se eu precisar de ajuda?", "Temos suporte em português via chat, WhatsApp e e-mail. Plano Empresarial conta com gerente de conta dedicado."],
+  ["Posso importar meus dados de outro sistema?", "Sim. Importamos produtos, clientes e estoque de planilhas Excel/CSV ou de outros sistemas em até 24h."],
+  ["Como funciona o período de teste?", "7 dias grátis com acesso a tudo. Não pedimos cartão de crédito no cadastro. Você só paga se aprovar."],
+  ["O Vendy360 emite nota fiscal?", "Sim, emitimos NFC-e e NF-e integradas com a sua SEFAZ — incluso em todos os planos a partir do Profissional."],
+  ["Funciona para mais de uma loja?", "Sim. O plano Empresarial inclui Multi-loja com consolidação automática de estoque, vendas e financeiro."],
+  ["Quais formas de pagamento são aceitas?", "Cartão de crédito, débito, PIX e boleto. A mensalidade pode ser paga em qualquer uma dessas formas."],
+];
+
+function cmpCell(v: string) {
+  if (v === "v") return <td className="cv">✓</td>;
+  if (v === "x") return <td className="cx">✗</td>;
+  return <td className="cp">Parcial</td>;
+}
+
+function pad(n: number) {
+  return String(n).padStart(2, "0");
+}
+
+function Landing() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [tab, setTab] = useState("pdv");
-  const [billingCycle, setBillingCycle] = useState<'mensal' | 'anual'>('mensal');
   const [faqOpen, setFaqOpen] = useState<number | null>(null);
   const [navCd, setNavCd] = useState({ h: "00", m: "00", s: "00" });
   const [urgCd, setUrgCd] = useState({ h: "23", m: "59", s: "59" });
@@ -892,246 +692,172 @@ function Landing() {
         </div>
       </section>
 
-      {/* Pricing Section */}
-      <section className="pricing-section" id="planos">
-        <div className="pricing-header reveal">
-          <div className="badge-pill">Sem fidelidade · Cancele quando quiser</div>
-          <h2 className="pricing-title">O plano certo para o seu <span>negócio crescer</span></h2>
-          <p className="pricing-subtitle">7 dias grátis em todos os planos. Sem cartão de crédito. Ative e comece a vender hoje.</p>
-        </div>
-
-        <div className="pricing-toggle reveal">
-          <div className="toggle-container">
-            <button 
-              className={`toggle-btn ${billingCycle === 'mensal' ? 'active' : ''}`}
-              onClick={() => setBillingCycle('mensal')}
-            >
-              Mensal
-            </button>
-            <button 
-              className={`toggle-btn ${billingCycle === 'anual' ? 'active' : ''}`}
-              onClick={() => setBillingCycle('anual')}
-            >
-              Anual
-              <span className="save-badge">-20%</span>
-            </button>
+      {/* Testimonials */}
+      <section className="section" id="depo">
+        <div className="container">
+          <div className="s-head reveal">
+            <span className="s-tag">Depoimentos</span>
+            <h2 className="s-title">Lojistas que já <em>transformaram</em> seus resultados</h2>
           </div>
-        </div>
-
-        <div className="pricing-grid">
-          {/* Starter Plan */}
-          <div className="pricing-card reveal" style={{ animationDelay: '0.05s' }}>
-            <div className="plan-name">Starter</div>
-            <div className="plan-tag" style={{ background: '#F1F5F9', color: '#475569' }}>Até 2 usuários</div>
-            
-            <div className="price-block">
-              <div className="price-label">A PARTIR DE</div>
-              <div className="price-value">
-                <span className="currency">R$</span>
-                <span className="price-num">{billingCycle === 'mensal' ? '129' : '103'}</span>
-                <div className="price-suffix">
-                  <span className="price-cents">{billingCycle === 'mensal' ? ',90' : ',92'}</span>
-                  <span className="price-period">/mês</span>
+          <div className="test-grid">
+            {TESTIMONIALS.map(([i, name, loc, quote, result], k) => (
+              <div key={k} className={`test-card reveal reveal-delay-${k % 3}`}>
+                <div className="stars">★★★★★</div>
+                <p className="test-quote">"{quote}"</p>
+                <div className="test-author">
+                  <div className="avatar">{i}</div>
+                  <div><div className="ti">{name}</div><div className="tl">{loc}</div></div>
                 </div>
+                <span className="test-result">{result}</span>
               </div>
-              
-              {billingCycle === 'anual' ? (
-                <>
-                  <div className="economy-chip">Economize R$ 311,76/ano</div>
-                  <div className="annual-note">cobrado anualmente · R$ 1.247,04/ano</div>
-                </>
-              ) : (
-                <div className="monthly-note">cobrança mensal · sem fidelidade</div>
-              )}
-            </div>
-
-            <div className="features-label">O que está incluído</div>
-            <ul className="features-list">
-              <li className="feature-item">
-                <div className="check-box" style={{ background: '#F1F5F9' }}>
-                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#1D9E75" strokeWidth="2.5"><path d="M2.5 6L5 8.5L9.5 3.5" /></svg>
-                </div>
-                <span><strong>PDV completo</strong></span>
-              </li>
-              <li className="feature-item">
-                <div className="check-box" style={{ background: '#F1F5F9' }}>
-                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#1D9E75" strokeWidth="2.5"><path d="M2.5 6L5 8.5L9.5 3.5" /></svg>
-                </div>
-                <span><strong>Estoque e variantes</strong></span>
-              </li>
-              {[
-                "CRM básico de clientes", "Financeiro e contas a receber", "Boletos automáticos (30/mês)",
-                "Portal do contador", "Alertas fiscais automáticos", "RH básico · Até 500 produtos"
-              ].map(f => (
-                <li key={f} className="feature-item">
-                  <div className="check-box" style={{ background: '#F1F5F9' }}>
-                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#1D9E75" strokeWidth="2.5"><path d="M2.5 6L5 8.5L9.5 3.5" /></svg>
-                  </div>
-                  <span>{f}</span>
-                </li>
-              ))}
-            </ul>
-
-            <Link to="/cadastro" className="cta-btn" style={{ background: 'transparent', border: '1.5px solid #E2E8F0', color: '#0D1117' }}>
-              Testar 7 dias grátis
-            </Link>
-            <div className="trust-note">
-              <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="#1D9E75" strokeWidth="2"><path d="M8 1.5L2 4v4.5c0 3.5 2.5 6.8 6 7.5 3.5-.7 6-4 6-7.5V4l-6-2.5z" /></svg>
-              <span style={{ marginLeft: '4px' }}><strong>Sem cartão</strong> · sem cobrança agora</span>
-            </div>
-          </div>
-
-          {/* Professional Plan */}
-          <div className="pricing-card popular reveal" style={{ animationDelay: '0.12s' }}>
-            <div className="popular-badge">MAIS POPULAR</div>
-            <div className="plan-name">Profissional</div>
-            <div className="plan-tag" style={{ background: '#EBF5FF', color: '#0C447C' }}>Até 5 usuários</div>
-            
-            <div className="price-block">
-              <div className="price-label">A PARTIR DE</div>
-              <div className="price-value">
-                <span className="currency">R$</span>
-                <span className="price-num">{billingCycle === 'mensal' ? '249' : '199'}</span>
-                <div className="price-suffix">
-                  <span className="price-cents">{billingCycle === 'mensal' ? ',90' : ',92'}</span>
-                  <span className="price-period">/mês</span>
-                </div>
-              </div>
-              
-              {billingCycle === 'anual' ? (
-                <>
-                  <div className="economy-chip">Economize R$ 599,76/ano</div>
-                  <div className="annual-note">cobrado anualmente · R$ 2.399,04/ano</div>
-                </>
-              ) : (
-                <div className="monthly-note">cobrança mensal · sem fidelidade</div>
-              )}
-            </div>
-
-            <div className="features-label">Tudo do Starter, mais:</div>
-            <ul className="features-list">
-              <li className="feature-item">
-                <div className="check-box" style={{ background: '#EBF5FF' }}>
-                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#1A56DB" strokeWidth="2.5"><path d="M2.5 6L5 8.5L9.5 3.5" /></svg>
-                </div>
-                <span><strong>Z-API WhatsApp da loja inclusa</strong></span>
-              </li>
-              <li className="feature-item">
-                <div className="check-box" style={{ background: '#EBF5FF' }}>
-                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#1A56DB" strokeWidth="2.5"><path d="M2.5 6L5 8.5L9.5 3.5" /></svg>
-                </div>
-                <span><strong>Lu-Bot IA de vendas no WhatsApp</strong></span>
-              </li>
-              {[
-                "CRM completo + Fidelidade", "Malinha Fashion", "Metas, comissões e ranking",
-                "RH completo + Controle de ponto", "Folha de pagamento", "Boletos ilimitados · Produtos ilimitados"
-              ].map(f => (
-                <li key={f} className="feature-item">
-                  <div className="check-box" style={{ background: '#EBF5FF' }}>
-                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#1A56DB" strokeWidth="2.5"><path d="M2.5 6L5 8.5L9.5 3.5" /></svg>
-                  </div>
-                  <span>{f}</span>
-                </li>
-              ))}
-            </ul>
-
-            <Link to="/cadastro" className="cta-btn" style={{ background: 'linear-gradient(135deg, #1A56DB 0%, #1240B8 100%)', color: '#fff', boxShadow: '0 4px 20px rgba(26,86,219,.38)' }}>
-              Começar agora →
-            </Link>
-            <div className="trust-note">
-              <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="#1D9E75" strokeWidth="2"><path d="M8 1.5L2 4v4.5c0 3.5 2.5 6.8 6 7.5 3.5-.7 6-4 6-7.5V4l-6-2.5z" /></svg>
-              <span style={{ marginLeft: '4px' }}><strong>7 dias grátis</strong> · sem cartão agora</span>
-            </div>
-          </div>
-
-          {/* Empresarial Plan */}
-          <div className="pricing-card reveal" style={{ animationDelay: '0.18s' }}>
-            <div className="plan-name">Empresarial</div>
-            <div className="plan-tag" style={{ background: '#EDE9FE', color: '#7C3AED' }}>Usuários ilimitados</div>
-            
-            <div className="price-block">
-              <div className="price-label">A PARTIR DE</div>
-              <div className="price-value">
-                <span className="currency">R$</span>
-                <span className="price-num">{billingCycle === 'mensal' ? '399' : '319'}</span>
-                <div className="price-suffix">
-                  <span className="price-cents">{billingCycle === 'mensal' ? ',90' : ',92'}</span>
-                  <span className="price-period">/mês</span>
-                </div>
-              </div>
-              
-              {billingCycle === 'anual' ? (
-                <>
-                  <div className="economy-chip">Economize R$ 959,76/ano</div>
-                  <div className="annual-note">cobrado anualmente · R$ 3.839,04/ano</div>
-                </>
-              ) : (
-                <div className="monthly-note">cobrança mensal · sem fidelidade</div>
-              )}
-            </div>
-
-            <div className="features-label">Tudo do Profissional, mais:</div>
-            <ul className="features-list">
-              <li className="feature-item">
-                <div className="check-box" style={{ background: '#EDE9FE' }}>
-                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#7C3AED" strokeWidth="2.5"><path d="M2.5 6L5 8.5L9.5 3.5" /></svg>
-                </div>
-                <span><strong>Multi-loja com dashboard consolidado</strong></span>
-              </li>
-              <li className="feature-item">
-                <div className="check-box" style={{ background: '#EDE9FE' }}>
-                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#7C3AED" strokeWidth="2.5"><path d="M2.5 6L5 8.5L9.5 3.5" /></svg>
-                </div>
-                <span><strong>Central IA — insights e previsões</strong></span>
-              </li>
-              {[
-                "API + Webhooks para integrações", "Gerente de conta dedicado", "SLA prioritário e suporte VIP",
-                "Personalização e onboarding guiado", "Backup diário + exportação de dados", "Portal do contador avançado"
-              ].map(f => (
-                <li key={f} className="feature-item">
-                  <div className="check-box" style={{ background: '#EDE9FE' }}>
-                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#7C3AED" strokeWidth="2.5"><path d="M2.5 6L5 8.5L9.5 3.5" /></svg>
-                  </div>
-                  <span>{f}</span>
-                </li>
-              ))}
-            </ul>
-
-            <a href="#cta-final" className="cta-btn" style={{ background: 'transparent', border: '1.5px solid #D4C8FA', color: '#7C3AED', textDecoration: 'none' }}>
-              Falar com consultor
-            </a>
-            <div className="trust-note">
-              <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="#1D9E75" strokeWidth="2"><path d="M8 1.5L2 4v4.5c0 3.5 2.5 6.8 6 7.5 3.5-.7 6-4 6-7.5V4l-6-2.5z" /></svg>
-              <span style={{ marginLeft: '4px' }}><strong>7 dias grátis</strong> · implantação assistida</span>
-            </div>
-          </div>
-        </div>
-
-        <div className="trust-badges reveal">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-            <span style={{ fontSize: '13px', fontWeight: 600 }}>SSL Seguro</span>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M17.5 19c.7 0 1.3-.2 1.8-.7.5-.4.7-1 .7-1.7 0-1-.7-1.8-1.7-2-.1-2.2-1.9-4-4.2-4-.8 0-1.6.2-2.3.6C11 9.8 9.2 9 7.2 9 4.9 9 3 10.8 3 13.1c0 .4.1.8.2 1.2-1.1.2-1.9 1.1-1.9 2.2 0 1.2 1 2.2 2.2 2.2h14z"/></svg>
-            <span style={{ fontSize: '13px', fontWeight: 600 }}>99,9% Uptime</span>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-            <span style={{ fontSize: '13px', fontWeight: 600 }}>LGPD Protegido</span>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
-            <span style={{ fontSize: '13px', fontWeight: 600 }}>Dados Criptografados</span>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-            <span style={{ fontSize: '13px', fontWeight: 600 }}>Satisfação Garantida</span>
+            ))}
           </div>
         </div>
       </section>
 
+      {/* Comparison */}
+      <section className="section" style={{ background: "#FAFAFA" }}>
+        <div className="container">
+          <div className="s-head reveal">
+            <span className="s-tag">Comparativo</span>
+            <h2 className="s-title">Por que escolher o <em>Vendy360</em>?</h2>
+          </div>
+          <div className="cmp-wrap reveal">
+            <table className="cmp-table">
+              <thead>
+                <tr>
+                  <th>Recurso</th>
+                  <th className="h-pink">Vendy360</th>
+                  <th>Planilha Manual</th>
+                  <th>Concorrente A</th>
+                  <th>Concorrente B</th>
+                </tr>
+              </thead>
+              <tbody>
+                {CMP.map(([feat, a, b, c, d], i) => (
+                  <tr key={i}>
+                    <td>{feat}</td>
+                    {cmpCell(a)}{cmpCell(b)}{cmpCell(c)}{cmpCell(d)}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
 
+      {/* Plans */}
+      <section className="section plans" id="planos">
+        <div className="container">
+          <div className="s-head reveal">
+            <span className="s-tag">Planos</span>
+            <h2 className="s-title">Escolha o plano ideal para <em>sua loja</em></h2>
+          </div>
+          <div className="plans-grid">
+            <div className="plan reveal">
+              <div className="plan-icon">🏪</div>
+              <h3>Starter</h3>
+              <div className="plan-users">até 2 usuários</div>
+              <div className="plan-price">R$ 129,90<small>/mês</small></div>
+              <div className="plan-period">cobrança mensal · sem fidelidade</div>
+              <ul className="plan-list">
+                <li>PDV completo</li><li>Estoque básico</li><li>Relatórios essenciais</li>
+                <li>Suporte por chat</li><li>1 loja</li><li>Até 500 produtos</li>
+              </ul>
+              <Link to="/cadastro" className="btn-outline">Testar grátis</Link>
+            </div>
+            <div className="plan featured reveal reveal-delay-1">
+              <div className="plan-pop">⭐ Mais Popular</div>
+              <div className="plan-icon">💼</div>
+              <h3>Profissional</h3>
+              <div className="plan-users">até 5 usuários</div>
+              <div className="plan-price">R$ 249,90<small>/mês</small></div>
+              <div className="plan-period">cobrança mensal · sem fidelidade</div>
+              <ul className="plan-list">
+                <li>Tudo do Starter</li><li>CRM completo</li><li>WhatsApp integrado</li>
+                <li>Metas e comissões</li><li>Financeiro completo</li>
+                <li>Multi-caixa</li><li>Produtos ilimitados</li>
+              </ul>
+              <Link to="/cadastro" className="btn-pink">Começar agora →</Link>
+            </div>
+            <div className="plan reveal reveal-delay-2">
+              <div className="plan-icon">🏢</div>
+              <h3>Empresarial</h3>
+              <div className="plan-users">usuários ilimitados</div>
+              <div className="plan-price">R$ 399,90<small>/mês</small></div>
+              <div className="plan-period">cobrança mensal · sem fidelidade</div>
+              <ul className="plan-list">
+                <li>Tudo do Profissional</li><li>Multi-loja</li><li>IA e insights</li>
+                <li>API e integrações</li><li>Gerente de conta</li>
+                <li>SLA prioritário</li><li>Personalização</li>
+              </ul>
+              <a href="#cta-final" className="btn-outline">Falar com consultor</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Guarantee */}
+      <section className="section guarantee">
+        <div className="container">
+          <div className="reveal">
+            <div className="guar-seal">
+              <div className="gs-i">🛡️</div>
+              <div className="gs-d">30 DIAS</div>
+              <div className="gs-l">GARANTIA</div>
+            </div>
+            <h2 className="s-title">Satisfação garantida ou seu <em>dinheiro de volta</em></h2>
+            <p className="s-sub">Teste o Vendy360 por 30 dias. Se não amar, devolvemos 100% do seu dinheiro. Sem perguntas, sem burocracia. Risco zero pra você.</p>
+            <ul className="guar-bullets">
+              <li>30 dias para testar tudo</li>
+              <li>Reembolso 100% garantido</li>
+              <li>Sem perguntas, sem burocracia</li>
+            </ul>
+            <Link to="/cadastro" className="btn-pink">Quero testar sem risco →</Link>
+          </div>
+        </div>
+      </section>
+
+      {/* FAQ */}
+      <section className="section" style={{ background: "#fff" }}>
+        <div className="container">
+          <div className="s-head reveal">
+            <span className="s-tag">Dúvidas</span>
+            <h2 className="s-title">Perguntas <em>frequentes</em></h2>
+          </div>
+          <div className="faq-list">
+            {FAQS.map(([q, a], i) => (
+              <div key={i} className={`faq-item reveal${faqOpen === i ? " open" : ""}`}>
+                <button className="faq-q" onClick={() => setFaqOpen(faqOpen === i ? null : i)}>
+                  {q}<span className="faq-icon">+</span>
+                </button>
+                <div className="faq-a">{a}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Urgency block */}
+      <section className="section urg-block">
+        <div className="container">
+          <div className="reveal">
+            <h2>Oferta especial termina em <em>breve</em></h2>
+            <p style={{ color: "#cfd4dc" }}>Aproveite os preços de lançamento. Após o fim do contador, os planos voltam ao valor normal.</p>
+            <div className="urg-cd">
+              <div className="cd-box"><div className="cd-num">{urgCd.h}</div><div className="cd-lbl">Horas</div></div>
+              <div className="cd-box"><div className="cd-num">{urgCd.m}</div><div className="cd-lbl">Minutos</div></div>
+              <div className="cd-box"><div className="cd-num">{urgCd.s}</div><div className="cd-lbl">Segundos</div></div>
+            </div>
+            <div className="urg-plans">
+              <div className="urg-pl"><h4>Starter</h4><div className="pr">R$ 129,90<small style={{fontSize:13,color:"#cfd4dc",fontWeight:600}}>/mês</small></div></div>
+              <div className="urg-pl feat"><h4>Profissional ⭐</h4><div className="pr">R$ 249,90<small style={{fontSize:13,color:"#cfd4dc",fontWeight:600}}>/mês</small></div></div>
+              <div className="urg-pl"><h4>Empresarial</h4><div className="pr">R$ 399,90<small style={{fontSize:13,color:"#cfd4dc",fontWeight:600}}>/mês</small></div></div>
+            </div>
+            <Link to="/cadastro" className="btn-hero">Aproveitar oferta agora →</Link>
+          </div>
+        </div>
+      </section>
 
       {/* Final CTA */}
       <section className="cta-final" id="cta-final">
