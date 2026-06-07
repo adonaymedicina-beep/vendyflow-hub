@@ -7,8 +7,12 @@ import {
   ArrowUpRight, 
   ArrowDownRight,
   AlertCircle,
-  MessageSquare
+  MessageSquare,
+  Star,
+  Sparkles,
+  ArrowRight
 } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { 
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
   BarChart, Bar, PieChart, Pie, Cell
