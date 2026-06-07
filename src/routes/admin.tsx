@@ -125,7 +125,7 @@ function AdminPlatform() {
             { id: "subscriptions", label: "Assinaturas", icon: DollarSign },
             { id: "waitlist", label: "Waitlist", icon: Clock },
             { id: "communication", label: "Comunicações", icon: MessageSquare },
-            { id: "features", label: "Feature Flags", icon: Lock },
+            { id: "features", label: "Feature Flags", icon: Flag },
             { id: "settings", label: "Configurações", icon: Settings },
           ].map((item) => (
             <button
