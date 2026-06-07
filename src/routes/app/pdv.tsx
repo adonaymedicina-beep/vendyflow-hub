@@ -454,11 +454,18 @@ function PDV() {
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && handleBarcodeSearch(search)}
               placeholder="Buscar por nome ou SKU..."
               className="pl-12 h-14 bg-white border-none shadow-sm font-semibold text-base rounded-2xl"
             />
           </div>
-          <Button size="icon" variant="outline" className="h-14 w-14 rounded-2xl border-none shadow-sm bg-white" title="Leitor de código de barras">
+          <Button 
+            size="icon" 
+            variant="outline" 
+            className="h-14 w-14 rounded-2xl border-none shadow-sm bg-white" 
+            onClick={() => setScannerOpen(true)}
+            title="Leitor de código de barras"
+          >
             <Scan className="w-6 h-6" />
           </Button>
           {usingMock && (
