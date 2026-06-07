@@ -32,7 +32,8 @@ import {
   Sun,
   Award,
   Target,
-  History as HistoryIcon
+  History as HistoryIcon,
+  ArrowRightLeft
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -98,8 +99,10 @@ const groups: NavGroup[] = [
       { title: "Trocas e Devoluções", href: "/app/trocas", icon: <RefreshCcw className="w-4 h-4" /> },
       { title: "Conferência", href: "/app/conferencia", icon: <Scan className="w-4 h-4" /> },
       { title: "Etiquetas", href: "/app/etiquetas", icon: <Tag className="w-4 h-4" /> },
+      { title: "Transferências", href: "/app/estoque/transferencias", icon: <ArrowRightLeft className="w-4 h-4" />, feature: "multi_loja" },
     ]
   },
+
   {
     title: "FINANCEIRO",
     icon: <DollarSign className="w-4 h-4" />,
