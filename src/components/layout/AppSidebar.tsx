@@ -73,6 +73,7 @@ const groups: NavGroup[] = [
       { title: "Caixa / Z", href: "/app/caixa", icon: <Calculator className="w-4 h-4" /> },
       { title: "Atendimentos", href: "/app/atendimentos", icon: <MessageSquare className="w-4 h-4" /> },
       { title: "Malinha Fashion", href: "/app/malinhas", icon: <ShoppingBag className="w-4 h-4" />, feature: "malinha" },
+      { title: "Histórico de Vendas", href: "/app/vendas", icon: <History className="w-4 h-4" /> },
     ]
   },
   {
