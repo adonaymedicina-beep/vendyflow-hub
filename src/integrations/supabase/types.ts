@@ -4463,6 +4463,70 @@ export type Database = {
           },
         ]
       }
+      trocas: {
+        Row: {
+          aprovada_por: string | null
+          cliente_id: string | null
+          created_at: string
+          id: string
+          motivo: string
+          observacoes: string | null
+          status: string
+          tenant_id: string
+          tipo: string
+          updated_at: string
+          venda_id: string | null
+        }
+        Insert: {
+          aprovada_por?: string | null
+          cliente_id?: string | null
+          created_at?: string
+          id?: string
+          motivo: string
+          observacoes?: string | null
+          status?: string
+          tenant_id: string
+          tipo?: string
+          updated_at?: string
+          venda_id?: string | null
+        }
+        Update: {
+          aprovada_por?: string | null
+          cliente_id?: string | null
+          created_at?: string
+          id?: string
+          motivo?: string
+          observacoes?: string | null
+          status?: string
+          tenant_id?: string
+          tipo?: string
+          updated_at?: string
+          venda_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trocas_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trocas_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trocas_venda_id_fkey"
+            columns: ["venda_id"]
+            isOneToOne: false
+            referencedRelation: "vendas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       variantes_produto: {
         Row: {
           cor: string | null
