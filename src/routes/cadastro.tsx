@@ -3,6 +3,8 @@ import { useState, useEffect } from "react";
 import { ArrowRight, Check, Lock, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { checkRateLimit } from "@/lib/security";
+import { traduzirErro } from "@/lib/erros-pt";
 
 export const Route = createFileRoute("/cadastro")({
   component: Cadastro,
