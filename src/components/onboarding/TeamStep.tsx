@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/select";
 import { useFeatureLimit } from "@/lib/plan-features";
 import { inviteTeamMember } from "@/lib/team-invite.functions";
+import { useOnboardingDraft } from "@/lib/onboarding-progress";
 
 interface Props {
   tenantId: string;
@@ -46,7 +47,7 @@ export function TeamStep({ tenantId, onComplete }: Props) {
   const qc = useQueryClient();
   const { data: limit } = useFeatureLimit("usuarios_limit");
   const invite = useServerFn(inviteTeamMember);
-  const [form, setForm] = useState({
+  const [form, setForm, clearDraft] = useOnboardingDraft(tenantId, "team", {
     nome: "",
     email: "",
     cargo: "vendedor" as Cargo,
@@ -92,6 +93,7 @@ export function TeamStep({ tenantId, onComplete }: Props) {
         },
       });
       toast.success("Convite enviado para " + form.email);
+      clearDraft();
       setForm({ nome: "", email: "", cargo: "vendedor", comissao: "5", perms: PRESETS.vendedor });
       qc.invalidateQueries({ queryKey: ["onboarding-membros", tenantId] });
     } catch (e: any) {
@@ -115,6 +117,7 @@ export function TeamStep({ tenantId, onComplete }: Props) {
       await supabase
         .from("onboarding_steps")
         .upsert({ tenant_id: tenantId, step: "team" }, { onConflict: "tenant_id,step" });
+      clearDraft();
       onComplete();
     } finally {
       setFinishing(false);

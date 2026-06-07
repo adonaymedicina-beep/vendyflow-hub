@@ -14,6 +14,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
+import { useOnboardingDraft } from "@/lib/onboarding-progress";
 
 interface Props {
   tenantId: string;
@@ -39,7 +40,7 @@ export function FirstProductStep({ tenantId, onComplete }: Props) {
   const qc = useQueryClient();
   const [saving, setSaving] = useState(false);
   const [finishing, setFinishing] = useState(false);
-  const [form, setForm] = useState({
+  const [form, setForm, clearDraft] = useOnboardingDraft(tenantId, "first_product", {
     nome: "",
     categoria: "",
     preco: "",
@@ -98,6 +99,7 @@ export function FirstProductStep({ tenantId, onComplete }: Props) {
         } as any);
       } catch {}
 
+      clearDraft();
       setForm({ nome: "", categoria: "", preco: "", estoque: "", codigo: "", custo: "" });
       qc.invalidateQueries({ queryKey: ["onboarding-produtos", tenantId] });
       toast.success("Produto adicionado!");
@@ -126,6 +128,7 @@ export function FirstProductStep({ tenantId, onComplete }: Props) {
       await supabase
         .from("onboarding_steps")
         .upsert({ tenant_id: tenantId, step: "first_product" }, { onConflict: "tenant_id,step" });
+      clearDraft();
       onComplete();
     } catch (e: any) {
       toast.error(e?.message || "Erro ao concluir");

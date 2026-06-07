@@ -32,19 +32,7 @@ export const Route = createFileRoute("/app")({
       }
     }
 
-    if (member?.tenant_id) {
-      const { data: tenant } = await supabase
-        .from("tenants")
-        .select("onboarding_completed_at")
-        .eq("id", member.tenant_id)
-        .maybeSingle();
-        
-      if (!tenant?.onboarding_completed_at && location.pathname !== "/onboarding") {
-        throw redirect({
-          to: "/onboarding",
-        });
-      }
-    }
+    // O app permanece acessível; o dashboard mostra um aviso se o onboarding ainda estiver incompleto.
   },
   component: AppLayout,
 });

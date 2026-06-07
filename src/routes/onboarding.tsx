@@ -15,12 +15,19 @@ import { PaymentStep } from "@/components/onboarding/PaymentStep";
 import { PdvTourStep } from "@/components/onboarding/PdvTourStep";
 import { TeamStep } from "@/components/onboarding/TeamStep";
 import { WhatsappStep } from "@/components/onboarding/WhatsappStep";
+import {
+  ONBOARDING_STEP_KEYS,
+  onboardingActiveStepKey,
+  onboardingSkippedStepsKey,
+  hasOnboardingDraft,
+  type OnboardingStepKey,
+} from "@/lib/onboarding-progress";
 
 export const Route = createFileRoute("/onboarding")({
   component: Onboarding,
 });
 
-type StepKey = "store_data" | "first_product" | "payment" | "pdv_tour" | "team" | "whatsapp";
+type StepKey = OnboardingStepKey;
 
 const STEPS: { id: number; key: StepKey; title: string; icon: ReactNode; desc: string }[] = [
   { id: 1, key: "store_data",   title: "Dados da loja",        icon: <Store className="w-5 h-5" />,          desc: "Configure nome e informações" },
@@ -33,8 +40,10 @@ const STEPS: { id: number; key: StepKey; title: string; icon: ReactNode; desc: s
 
 function Onboarding() {
   const [completed, setCompleted] = useState<StepKey[]>([]);
+  const [skipped, setSkipped] = useState<StepKey[]>([]);
   const [activeStep, setActiveStep] = useState<number | null>(null);
   const [tenant, setTenant] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
 
   async function refresh(tenantId: string) {
@@ -42,36 +51,85 @@ function Onboarding() {
       .from("onboarding_steps")
       .select("step")
       .eq("tenant_id", tenantId);
-    if (steps) setCompleted(steps.map((s: any) => s.step as StepKey));
+    const next = (steps ?? [])
+      .map((s: any) => s.step as StepKey)
+      .filter((step: StepKey) => ONBOARDING_STEP_KEYS.includes(step));
+    setCompleted(next);
+    return next;
   }
 
   useEffect(() => {
     (async () => {
       const { data: { session } } = await supabase.auth.getSession();
-      if (!session) return;
+      if (!session) {
+        setLoading(false);
+        return;
+      }
       const { data: membership } = await supabase
         .from("tenant_members")
         .select("tenant_id, tenants(id, store_name, trial_ends_at, logo_url, whatsapp_phone, document, address, settings)")
         .eq("user_id", session.user.id)
         .maybeSingle();
       if (membership?.tenants) {
-        setTenant(membership.tenants);
-        refresh((membership.tenants as any).id);
+        const currentTenant = membership.tenants as any;
+        const tenantId = currentTenant.id;
+        setTenant(currentTenant);
+        const done = await refresh(tenantId);
+        const storedSkipped = JSON.parse(window.localStorage.getItem(onboardingSkippedStepsKey(tenantId)) || "[]")
+          .filter((step: StepKey) => ONBOARDING_STEP_KEYS.includes(step));
+        const savedActive = Number(window.localStorage.getItem(onboardingActiveStepKey(tenantId)) || "0");
+        const draftStep = STEPS.find((s) => hasOnboardingDraft(tenantId, s.key) && !done.includes(s.key));
+        const resumedStep = STEPS.find((s) => s.id === savedActive && !done.includes(s.key) && !storedSkipped.includes(s.key));
+        const nextStep = resumedStep ?? draftStep ?? STEPS.find((s) => !done.includes(s.key) && !storedSkipped.includes(s.key));
+        setSkipped(storedSkipped);
+        if (nextStep) setActiveStep(nextStep.id);
       }
+      setLoading(false);
     })();
   }, []);
 
+  useEffect(() => {
+    if (!tenant?.id || activeStep === null) return;
+    window.localStorage.setItem(onboardingActiveStepKey(tenant.id), String(activeStep));
+  }, [activeStep, tenant?.id]);
+
+  const effectiveDone = new Set([...completed, ...skipped]);
   const progress = Math.round((completed.length / 6) * 100);
 
   function handleStepComplete(key: StepKey) {
-    setCompleted((prev) => (prev.includes(key) ? prev : [...prev, key]));
-    setActiveStep(null);
+    const nextCompleted = completed.includes(key) ? completed : [...completed, key];
+    const nextSkipped = skipped.filter((step) => step !== key);
+    setCompleted(nextCompleted);
+    setSkipped(nextSkipped);
+    if (tenant?.id) {
+      window.localStorage.setItem(onboardingSkippedStepsKey(tenant.id), JSON.stringify(nextSkipped));
+    }
     toast.success("Etapa concluída!");
-    // Auto-advance to next pending
+    if ([...nextCompleted, ...nextSkipped].length >= STEPS.length && tenant?.id) {
+      supabase.from("tenants").update({ onboarding_completed_at: new Date().toISOString() }).eq("id", tenant.id);
+    }
     setTimeout(() => {
-      const next = STEPS.find((s) => !completed.includes(s.key) && s.key !== key);
-      if (next) setActiveStep(next.id);
+      const next = STEPS.find((s) => !nextCompleted.includes(s.key) && !nextSkipped.includes(s.key));
+      setActiveStep(next?.id ?? null);
     }, 500);
+  }
+
+  function handleStepSkip(key: StepKey) {
+    const nextSkipped = skipped.includes(key) ? skipped : [...skipped, key];
+    setSkipped(nextSkipped);
+    if (tenant?.id) {
+      window.localStorage.setItem(onboardingSkippedStepsKey(tenant.id), JSON.stringify(nextSkipped));
+      if ([...completed, ...nextSkipped].length >= STEPS.length) {
+        supabase.from("tenants").update({ onboarding_completed_at: new Date().toISOString() }).eq("id", tenant.id);
+      }
+    }
+    toast.info("Etapa pulada. Você pode voltar nela depois.");
+    const next = STEPS.find((s) => !completed.includes(s.key) && !nextSkipped.includes(s.key));
+    setActiveStep(next?.id ?? null);
+  }
+
+  if (loading) {
+    return <div className="min-h-screen bg-[#F7F8FA] flex items-center justify-center font-black text-slate-400">Carregando onboarding...</div>;
   }
 
   return (
@@ -104,7 +162,7 @@ function Onboarding() {
             </div>
             <Progress value={progress} className="h-2" />
             <p className="text-slate-400 text-sm font-bold mt-2">
-              {completed.length} de 6 etapas concluídas
+              {completed.length} de 6 etapas concluídas{skipped.length ? ` · ${skipped.length} pulada(s)` : ""}
             </p>
           </div>
 
@@ -118,13 +176,13 @@ function Onboarding() {
             </p>
             <Button
               onClick={() => {
-                const next = STEPS.find((s) => !completed.includes(s.key));
+                const next = STEPS.find((s) => !effectiveDone.has(s.key));
                 if (next) setActiveStep(next.id);
                 else navigate({ to: "/app" });
               }}
               className="bg-blue-600 text-white px-8 py-6 rounded-xl font-black"
             >
-              {completed.length === 6 ? "Ir para o app →" : "Começar próxima etapa →"}
+              {effectiveDone.size === 6 ? "Ir para o app →" : "Continuar próxima etapa →"}
             </Button>
           </div>
         </main>
@@ -137,6 +195,8 @@ function Onboarding() {
           <div className="space-y-3">
             {STEPS.map((s) => {
               const isDone = completed.includes(s.key);
+              const isSkipped = skipped.includes(s.key);
+              const hasDraft = tenant?.id ? hasOnboardingDraft(tenant.id, s.key) : false;
               const isActive = activeStep === s.id;
               return (
                 <button
@@ -146,6 +206,8 @@ function Onboarding() {
                     "w-full text-left p-4 rounded-xl border-2 flex items-center gap-4 transition-all",
                     isDone
                       ? "border-green-500 bg-green-50"
+                      : isSkipped
+                      ? "border-amber-300 bg-amber-50"
                       : isActive
                       ? "border-blue-600 bg-blue-50"
                       : "border-slate-200 hover:border-slate-300"
@@ -156,16 +218,21 @@ function Onboarding() {
                       "w-8 h-8 rounded-full flex items-center justify-center font-black shrink-0",
                       isDone
                         ? "bg-green-500 text-white"
+                        : isSkipped
+                        ? "bg-amber-400 text-white"
                         : isActive
                         ? "bg-blue-600 text-white"
                         : "border-2 border-slate-300 text-slate-400"
                     )}
                   >
-                    {isDone ? <Check className="w-4 h-4" /> : s.id}
+                    {isDone ? <Check className="w-4 h-4" /> : isSkipped ? "↷" : s.id}
                   </div>
                   <div className="min-w-0">
-                    <div className="font-black text-sm">{s.title}</div>
-                    <div className="text-[10px] font-bold text-slate-400">{s.desc}</div>
+                    <div className="font-black text-sm flex items-center gap-2">
+                      {s.title}
+                      {hasDraft && !isDone && <span className="text-[9px] text-blue-600">rascunho</span>}
+                    </div>
+                    <div className="text-[10px] font-bold text-slate-400">{isSkipped ? "Pulada — retome quando quiser" : s.desc}</div>
                   </div>
                 </button>
               );
@@ -178,13 +245,25 @@ function Onboarding() {
         <Dialog
           key={step.id}
           open={activeStep === step.id}
-          onOpenChange={(open) => !open && setActiveStep(null)}
+          onOpenChange={(open) => {
+            if (!open) {
+              setActiveStep(null);
+              if (tenant?.id) window.localStorage.removeItem(onboardingActiveStepKey(tenant.id));
+            }
+          }}
         >
           <DialogContent className="max-w-2xl rounded-3xl p-0 max-h-[90vh] overflow-hidden flex flex-col">
             <DialogHeader className="px-8 pt-8 pb-2">
-              <Badge className="bg-blue-50 text-blue-700 font-black uppercase tracking-widest w-fit">
-                {`Passo ${step.id} de 6`}
-              </Badge>
+              <div className="flex items-center justify-between gap-3">
+                <Badge className="bg-blue-50 text-blue-700 font-black uppercase tracking-widest w-fit">
+                  {`Passo ${step.id} de 6`}
+                </Badge>
+                {!completed.includes(step.key) && (
+                  <Button variant="ghost" size="sm" onClick={() => handleStepSkip(step.key)} className="text-xs font-bold text-slate-500">
+                    Pular etapa
+                  </Button>
+                )}
+              </div>
               <DialogTitle className="font-black text-2xl mt-2">{step.title}</DialogTitle>
               <DialogDescription className="text-slate-500 font-medium">
                 {step.desc}
