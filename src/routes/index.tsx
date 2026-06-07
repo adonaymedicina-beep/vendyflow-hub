@@ -196,7 +196,7 @@ const CSS = `
 .vendy-landing .stars{color:#F79009;font-size:16px;margin-bottom:12px;letter-spacing:2px}
 .vendy-landing .test-quote{font-style:italic;font-size:14px;color:var(--text);line-height:1.6;margin-bottom:20px}
 .vendy-landing .test-author{display:flex;align-items:center;gap:12px;margin-bottom:14px}
-.vendy-landing .avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--pink),var(--pink2));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px}
+.vendy-landing .avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--pink),#0EA5E9);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px}
 .vendy-landing .test-author .ti{font-size:14px;font-weight:800}
 .vendy-landing .test-author .tl{font-size:12px;color:var(--muted);font-weight:600}
 .vendy-landing .test-result{display:inline-block;background:#F0FFF4;color:#039855;font-size:12px;font-weight:800;padding:4px 10px;border-radius:6px}
@@ -259,11 +259,11 @@ const CSS = `
 .vendy-landing .urg-cd .cd-lbl{font-size:11px;color:#cfd4dc;text-transform:uppercase;letter-spacing:1px;margin-top:6px;font-weight:700}
 .vendy-landing .urg-plans{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:880px;margin:0 auto 32px}
 .vendy-landing .urg-pl{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:var(--r-md);padding:24px;text-align:left}
-.vendy-landing .urg-pl.feat{border-color:var(--pink);background:rgba(255,45,141,.1)}
+.vendy-landing .urg-pl.feat{border-color:var(--pink);background:rgba(26,86,219,.1)}
 .vendy-landing .urg-pl h4{font-size:16px;font-weight:800;margin-bottom:6px}
 .vendy-landing .urg-pl .pr{font-size:24px;font-weight:900;color:var(--pink)}
 
-.vendy-landing .cta-final{background:linear-gradient(135deg,#FF2D8D,#FF5AA5);color:#fff;text-align:center;padding:96px 0}
+.vendy-landing .cta-final{background:linear-gradient(135deg,#1A56DB,#0EA5E9);color:#fff;text-align:center;padding:96px 0}
 .vendy-landing .cta-final h2{font-size:48px;font-weight:900;letter-spacing:-2px;line-height:1.1;margin-bottom:14px}
 .vendy-landing .cta-final p{font-size:18px;margin-bottom:32px;opacity:.95}
 .vendy-landing .cta-form{display:flex;gap:10px;max-width:520px;margin:0 auto 16px;flex-wrap:wrap}
