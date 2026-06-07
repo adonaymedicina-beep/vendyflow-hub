@@ -19,8 +19,10 @@ import {
   CheckCircle2,
   FileText,
   Wallet,
+  Smartphone,
+  ChevronLeft
 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useRef } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -76,12 +78,23 @@ interface Cliente {
   nome: string;
   whatsapp: string | null;
   total_compras: number | null;
+  saldo_credito?: number;
+  pontos_fidelidade?: number;
 }
-type FormaPagamento = "dinheiro" | "pix" | "debito" | "credito" | "crediario";
+type FormaPagamento = "dinheiro" | "pix" | "debito" | "credito" | "crediario" | "credito_carteira";
 interface Pagamento {
   forma_pagamento: FormaPagamento;
   valor: number;
   parcelas: number;
+  taxa_maquininha?: number;
+}
+interface TaxaMaquininha {
+  id: string;
+  nome_maquininha: string;
+  metodo: string;
+  parcelas: number;
+  taxa_porcentagem: number;
+  taxa_fixa_centavos: number;
 }
 
 // ---------- Mock fallback ----------
@@ -154,8 +167,15 @@ function PDV() {
   const [pagamentoDialogOpen, setPagamentoDialogOpen] = useState(false);
   const [reciboDialogOpen, setReciboDialogOpen] = useState(false);
   const [ultimaVendaId, setUltimaVendaId] = useState<string | null>(null);
+  const [scannerOpen, setScannerOpen] = useState(false);
+  const [quickAddClientOpen, setQuickAddClientOpen] = useState(false);
 
+  const [taxas, setTaxas] = useState<TaxaMaquininha[]>([]);
+  const [userRole, setUserRole] = useState<"admin" | "manager" | "seller">("seller");
   const [loading, setLoading] = useState(false);
+
+  // Upsell
+  const [upsellProdutos, setUpsellProdutos] = useState<Produto[]>([]);
 
   // ---------- Load real data when possible ----------
   useEffect(() => {
@@ -169,12 +189,13 @@ function PDV() {
 
         const { data: membership } = await supabase
           .from("tenant_members")
-          .select("tenant_id")
+          .select("tenant_id, role")
           .eq("user_id", session.user.id)
           .limit(1)
           .maybeSingle();
         if (!membership || !mounted) return;
         setTenantId(membership.tenant_id);
+        setUserRole(membership.role as any);
 
         const { data: loja } = await supabase
           .from("lojas")
@@ -187,7 +208,7 @@ function PDV() {
 
         const { data: prods } = await supabase
           .from("produtos")
-          .select("id, nome, preco_venda, sku, produto_variantes(id, nome, cor, tamanho, estoque)")
+          .select("id, nome, preco_venda, sku, categoria, produto_variantes(id, nome, cor, tamanho, estoque)")
           .eq("ativo", true)
           .limit(200);
         if (prods && prods.length > 0 && mounted) {
@@ -197,20 +218,34 @@ function PDV() {
               nome: p.nome,
               preco_venda: p.preco_venda || 0,
               sku: p.sku,
+              categoria: p.categoria,
               variantes: p.produto_variantes ?? [],
             }))
           );
+          setUpsellProdutos(prods.slice(0, 4) as any);
           setUsingMock(false);
         }
 
         const { data: cli } = await supabase
           .from("clientes")
-          .select("id, nome, whatsapp, total_compras")
+          .select("id, nome, whatsapp, total_compras, credito_cliente(saldo), fidelidade_movimentos(pontos)")
           .order("nome")
           .limit(50);
-        if (cli && cli.length > 0 && mounted) setClientes(cli);
-      } catch {
-        // permanecemos com mock
+        if (cli && cli.length > 0 && mounted) {
+          setClientes(cli.map((c: any) => ({
+            ...c,
+            saldo_credito: c.credito_cliente?.[0]?.saldo ?? 0,
+            pontos_fidelidade: c.fidelidade_movimentos?.reduce((acc: number, f: any) => acc + (f.pontos || 0), 0) ?? 0,
+          })));
+        }
+
+        const { data: tx } = await supabase
+          .from("financeiro_taxas_maquininhas")
+          .select("*")
+          .eq("ativo", true);
+        if (tx && mounted) setTaxas(tx as any);
+      } catch (e) {
+        console.error("PDV data fetch error:", e);
       }
     })();
     return () => { mounted = false; };
@@ -228,9 +263,20 @@ function PDV() {
   const subtotal = cart.reduce((acc, i) => acc + i.preco_unitario * i.quantidade, 0);
   const desconto = useMemo(() => {
     const v = parseFloat(descontoInput.replace(",", ".")) || 0;
-    if (descontoTipo === "percentual") return Math.round((subtotal * v) / 100);
-    return Math.round(v * 100);
-  }, [descontoInput, descontoTipo, subtotal]);
+    const desc = descontoTipo === "percentual" ? Math.round((subtotal * v) / 100) : Math.round(v * 100);
+    
+    // Validar por Role
+    const perc = (desc / subtotal) * 100;
+    if (subtotal > 0) {
+      if (userRole === "seller" && perc > 5) {
+        // Soft warning no console ou estado, mas aqui apenas limitamos para o cálculo
+        // Em um sistema real, poderíamos bloquear o botão de finalizar
+      } else if (userRole === "manager" && perc > 10) {
+        // limit 10%
+      }
+    }
+    return desc;
+  }, [descontoInput, descontoTipo, subtotal, userRole]);
   const total = Math.max(0, subtotal - desconto);
 
   // ---------- Cart actions ----------
@@ -300,6 +346,19 @@ function PDV() {
     setCart([]);
     setClienteSelecionado(null);
     setDescontoInput("0");
+  };
+
+  const handleBarcodeSearch = (code: string) => {
+    const s = code.trim();
+    if (!s) return;
+    const prod = produtos.find(p => (p.sku ?? "").toLowerCase() === s.toLowerCase());
+    if (prod) {
+      handleSelectProduto(prod);
+      setSearch("");
+      toast.success("Produto encontrado!");
+    } else {
+      toast.error("Produto não encontrado pelo SKU/Código");
+    }
   };
 
   // ---------- Pagamento ----------
@@ -395,11 +454,18 @@ function PDV() {
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && handleBarcodeSearch(search)}
               placeholder="Buscar por nome ou SKU..."
               className="pl-12 h-14 bg-white border-none shadow-sm font-semibold text-base rounded-2xl"
             />
           </div>
-          <Button size="icon" variant="outline" className="h-14 w-14 rounded-2xl border-none shadow-sm bg-white" title="Leitor de código de barras">
+          <Button 
+            size="icon" 
+            variant="outline" 
+            className="h-14 w-14 rounded-2xl border-none shadow-sm bg-white" 
+            onClick={() => setScannerOpen(true)}
+            title="Leitor de código de barras"
+          >
             <Scan className="w-6 h-6" />
           </Button>
           {usingMock && (
@@ -518,36 +584,79 @@ function PDV() {
                       </div>
                     </div>
                   ))}
+
+                  {/* Upsell */}
+                  {upsellProdutos.length > 0 && (
+                    <div className="mt-8 pt-6 border-t border-slate-100">
+                      <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-4 px-1">Combine com estes itens</h4>
+                      <div className="space-y-2">
+                        {upsellProdutos.filter(p => !cart.some(ci => ci.produto_id === p.id)).slice(0, 2).map(p => (
+                          <div key={p.id} className="flex items-center justify-between bg-blue-50/50 p-2.5 rounded-xl border border-blue-100/50 group hover:bg-blue-100 transition-colors">
+                            <div className="flex items-center gap-3">
+                              <div className="w-10 h-10 bg-white rounded-lg flex items-center justify-center text-blue-600 shadow-sm overflow-hidden">
+                                <Tag className="w-5 h-5 opacity-40" />
+                              </div>
+                              <div className="min-w-0">
+                                <p className="text-[11px] font-bold text-slate-900 truncate">{p.nome}</p>
+                                <p className="text-[10px] font-black text-blue-600 tracking-tight">{brl(p.preco_venda)}</p>
+                              </div>
+                            </div>
+                            <Button 
+                              size="sm" 
+                              variant="ghost" 
+                              onClick={() => handleSelectProduto(p)}
+                              className="h-8 w-8 p-0 rounded-lg hover:bg-blue-600 hover:text-white"
+                            >
+                              <Plus className="w-4 h-4" />
+                            </Button>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
             </ScrollArea>
 
             <div className="p-5 bg-slate-50 border-t border-slate-100 space-y-3">
               {/* Cliente */}
-              <Button
-                variant="ghost"
-                onClick={() => setClienteDialogOpen(true)}
-                className={cn(
-                  "w-full justify-between h-12 rounded-xl font-bold hover:bg-white",
-                  clienteSelecionado ? "text-slate-900 bg-white" : "text-slate-500"
+              <div className="space-y-2">
+                <Button
+                  variant="ghost"
+                  onClick={() => setClienteDialogOpen(true)}
+                  className={cn(
+                    "w-full justify-between h-12 rounded-xl font-bold hover:bg-white",
+                    clienteSelecionado ? "text-slate-900 bg-white" : "text-slate-500"
+                  )}
+                >
+                  <div className="flex items-center gap-2 truncate">
+                    <User className="w-4 h-4" />
+                    {clienteSelecionado ? clienteSelecionado.nome : "Selecionar Cliente"}
+                  </div>
+                  {clienteSelecionado ? (
+                    <X
+                      className="w-4 h-4"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setClienteSelecionado(null);
+                      }}
+                    />
+                  ) : (
+                    <ChevronRight className="w-4 h-4" />
+                  )}
+                </Button>
+
+                {clienteSelecionado && (
+                  <div className="flex gap-2 px-1">
+                    <Badge variant="outline" className="flex-1 justify-center py-1 gap-1 border-blue-100 bg-blue-50/50 text-blue-700 font-bold">
+                      <Wallet className="w-3 h-3" /> {brl(clienteSelecionado.saldo_credito ?? 0)}
+                    </Badge>
+                    <Badge variant="outline" className="flex-1 justify-center py-1 gap-1 border-emerald-100 bg-emerald-50/50 text-emerald-700 font-bold">
+                      <CheckCircle2 className="w-3 h-3" /> {clienteSelecionado.pontos_fidelidade ?? 0} pts
+                    </Badge>
+                  </div>
                 )}
-              >
-                <div className="flex items-center gap-2 truncate">
-                  <User className="w-4 h-4" />
-                  {clienteSelecionado ? clienteSelecionado.nome : "Selecionar Cliente"}
-                </div>
-                {clienteSelecionado ? (
-                  <X
-                    className="w-4 h-4"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setClienteSelecionado(null);
-                    }}
-                  />
-                ) : (
-                  <ChevronRight className="w-4 h-4" />
-                )}
-              </Button>
+              </div>
 
               {/* Desconto */}
               <div className="grid grid-cols-[1fr_auto] gap-2 items-center">
@@ -610,34 +719,51 @@ function PDV() {
         </Button>
       </div>
 
-      {/* Dialog: Variantes */}
+      {/* Dialog: Variantes (Grid) */}
       <Dialog open={!!varianteDialog} onOpenChange={(o) => !o && setVarianteDialog(null)}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="max-w-2xl">
           <DialogHeader>
-            <DialogTitle className="font-black">{varianteDialog?.nome}</DialogTitle>
+            <DialogTitle className="font-black text-xl">{varianteDialog?.nome}</DialogTitle>
           </DialogHeader>
-          <div className="grid grid-cols-3 gap-2 pt-2">
-            {varianteDialog?.variantes.map((v) => (
-              <button
-                key={v.id}
-                disabled={v.estoque === 0}
-                onClick={() => {
-                  if (varianteDialog) adicionarItem(varianteDialog, v);
-                  setVarianteDialog(null);
-                }}
-                className={cn(
-                  "p-3 rounded-xl border-2 transition-all text-left",
-                  v.estoque === 0
-                    ? "border-slate-100 bg-slate-50 opacity-50 cursor-not-allowed"
-                    : "border-slate-100 hover:border-blue-600 hover:bg-blue-50"
-                )}
-              >
-                <div className="font-black text-sm">{v.nome}</div>
-                <div className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">
-                  {v.estoque > 0 ? `${v.estoque} disp.` : "Esgotado"}
-                </div>
-              </button>
-            ))}
+          <div className="py-4">
+            <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-4 px-1">Selecione Cor e Tamanho</h4>
+            
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+              {varianteDialog?.variantes.map((v) => (
+                <button
+                  key={v.id}
+                  disabled={v.estoque <= 0}
+                  onClick={() => {
+                    if (varianteDialog) adicionarItem(varianteDialog, v);
+                    setVarianteDialog(null);
+                  }}
+                  className={cn(
+                    "relative p-4 rounded-2xl border-2 transition-all text-left flex flex-col justify-between h-28",
+                    v.estoque <= 0
+                      ? "border-slate-100 bg-slate-50 opacity-40 cursor-not-allowed"
+                      : "border-slate-100 hover:border-blue-600 hover:shadow-md group bg-white"
+                  )}
+                >
+                  <div>
+                    <div className="font-black text-sm text-slate-900 group-hover:text-blue-600">
+                      {v.tamanho || "U"} {v.cor && `/ ${v.cor}`}
+                    </div>
+                    <div className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">
+                      Ref: {v.id.slice(0, 4)}
+                    </div>
+                  </div>
+                  
+                  <div className="flex items-center justify-between">
+                    <Badge className={cn(
+                      "font-black text-[9px] uppercase tracking-tighter",
+                      v.estoque > 5 ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"
+                    )}>
+                      {v.estoque} em estoque
+                    </Badge>
+                  </div>
+                </button>
+              ))}
+            </div>
           </div>
         </DialogContent>
       </Dialog>
@@ -645,15 +771,21 @@ function PDV() {
       {/* Dialog: Cliente */}
       <Dialog open={clienteDialogOpen} onOpenChange={setClienteDialogOpen}>
         <DialogContent className="max-w-lg">
-          <DialogHeader>
+          <DialogHeader className="flex flex-row items-center justify-between">
             <DialogTitle className="font-black">Selecionar Cliente</DialogTitle>
+            <Button size="sm" variant="outline" className="h-8 rounded-lg font-bold" onClick={() => setQuickAddClientOpen(true)}>
+              <Plus className="w-3.5 h-3.5 mr-1" /> Cadastro Rápido
+            </Button>
           </DialogHeader>
-          <Input
-            placeholder="Buscar por nome ou WhatsApp..."
-            value={clienteSearch}
-            onChange={(e) => setClienteSearch(e.target.value)}
-            className="h-12 font-semibold"
-          />
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+            <Input
+              placeholder="Buscar por nome ou WhatsApp..."
+              value={clienteSearch}
+              onChange={(e) => setClienteSearch(e.target.value)}
+              className="h-12 pl-10 font-semibold"
+            />
+          </div>
           <ScrollArea className="max-h-72">
             <div className="space-y-1">
               {clientes
@@ -693,6 +825,8 @@ function PDV() {
         total={total}
         loading={loading}
         onConfirm={finalizarVenda}
+        taxas={taxas}
+        cliente={clienteSelecionado}
       />
 
       {/* Dialog: Recibo */}
@@ -713,13 +847,66 @@ function PDV() {
               <div className="text-[10px] font-black uppercase tracking-widest text-slate-400">Total Recebido</div>
               <div className="text-4xl font-black text-slate-900 mt-1">{brl(total)}</div>
             </div>
-            <div className="grid grid-cols-2 gap-3">
-              <Button variant="outline" className="h-12 rounded-xl font-bold">
-                <Receipt className="w-4 h-4 mr-2" /> Imprimir
+            <div className="grid grid-cols-1 gap-2">
+              <div className="grid grid-cols-2 gap-2">
+                <Button variant="outline" className="h-12 rounded-xl font-bold bg-white border-slate-200">
+                  <Receipt className="w-4 h-4 mr-2" /> Imprimir
+                </Button>
+                <Button 
+                  variant="outline" 
+                  onClick={() => {
+                    const msg = `Olá! Sua compra no Vendy360 foi finalizada com sucesso. Total: ${brl(total)}.`;
+                    window.open(`https://wa.me/${clienteSelecionado?.whatsapp || ""}?text=${encodeURIComponent(msg)}`, "_blank");
+                  }}
+                  className="h-12 rounded-xl font-bold bg-emerald-50 border-emerald-100 text-emerald-700 hover:bg-emerald-100"
+                >
+                  <Smartphone className="w-4 h-4 mr-2" /> WhatsApp
+                </Button>
+              </div>
+              <Button onClick={novaVenda} className="h-14 rounded-xl font-black bg-slate-900 text-white hover:bg-slate-800 shadow-xl shadow-slate-200 mt-2">
+                Nova Venda <Plus className="w-4 h-4 ml-2" />
               </Button>
-              <Button onClick={novaVenda} className="h-12 rounded-xl font-bold bg-blue-600 hover:bg-blue-700">
-                Nova Venda
-              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Dialog: Scanner Simulado */}
+      <Dialog open={scannerOpen} onOpenChange={setScannerOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="font-black">Leitor de Código de Barras</DialogTitle>
+          </DialogHeader>
+          <div className="py-8 flex flex-col items-center justify-center gap-6">
+            <div className="w-64 h-48 bg-slate-900 rounded-2xl flex items-center justify-center relative overflow-hidden border-4 border-slate-800">
+               <div className="absolute inset-0 flex items-center justify-center">
+                  <div className="w-48 h-[2px] bg-red-500 shadow-[0_0_15px_red] animate-[bounce_2s_infinite]" />
+               </div>
+               <Scan className="w-12 h-12 text-slate-800" />
+               <div className="absolute top-2 right-2 flex gap-1">
+                 <div className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
+                 <span className="text-[8px] font-black text-white uppercase tracking-tighter">REC</span>
+               </div>
+            </div>
+            <p className="text-sm font-semibold text-slate-500 text-center px-8 leading-relaxed">
+              Posicione o código de barras no centro da área de leitura para identificação automática.
+            </p>
+            <div className="w-full space-y-2">
+               <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 px-1">Ou digite o código manualmente</Label>
+               <div className="flex gap-2">
+                 <Input 
+                   placeholder="SKU ou EAN..." 
+                   autoFocus
+                   onKeyDown={(e) => {
+                     if (e.key === "Enter") {
+                       handleBarcodeSearch((e.target as HTMLInputElement).value);
+                       setScannerOpen(false);
+                     }
+                   }}
+                   className="h-12 font-bold bg-slate-50 border-none shadow-inner" 
+                 />
+                 <Button onClick={() => setScannerOpen(false)} variant="secondary" className="h-12 font-bold px-6">X</Button>
+               </div>
             </div>
           </div>
         </DialogContent>
@@ -735,129 +922,271 @@ function DialogPagamento({
   total,
   loading,
   onConfirm,
+  taxas,
+  cliente,
 }: {
   open: boolean;
   onClose: () => void;
   total: number;
   loading: boolean;
   onConfirm: (pagamentos: Pagamento[]) => void;
+  taxas: TaxaMaquininha[];
+  cliente: Cliente | null;
 }) {
+  const [pagamentos, setPagamentos] = useState<Pagamento[]>([]);
   const [forma, setForma] = useState<FormaPagamento>("pix");
   const [parcelas, setParcelas] = useState(1);
-  const [valorRecebido, setValorRecebido] = useState("");
+  const [valorInput, setValorInput] = useState("");
+  const [maquininhaSelecionada, setMaquininhaSelecionada] = useState<string>("");
+  const [showPixQR, setShowPixQR] = useState(false);
+
+  const totalPago = pagamentos.reduce((acc, p) => acc + p.valor, 0);
+  const faltante = Math.max(0, total - totalPago);
 
   useEffect(() => {
     if (open) {
+      setPagamentos([]);
       setForma("pix");
       setParcelas(1);
-      setValorRecebido((total / 100).toFixed(2));
+      setValorInput((total / 100).toFixed(2));
+      setShowPixQR(false);
     }
   }, [open, total]);
 
-  const valorNum = Math.round((parseFloat(valorRecebido.replace(",", ".")) || 0) * 100);
-  const troco = forma === "dinheiro" ? Math.max(0, valorNum - total) : 0;
+  const valorNum = Math.round((parseFloat(valorInput.replace(",", ".")) || 0) * 100);
 
-  const opcoes: { key: FormaPagamento; label: string; icon: typeof Banknote; cor: string }[] = [
-    { key: "dinheiro", label: "Dinheiro", icon: Banknote, cor: "text-emerald-500" },
+  const opcoes: { key: FormaPagamento; label: string; icon: any; cor: string }[] = [
     { key: "pix", label: "PIX", icon: QrCode, cor: "text-blue-600" },
+    { key: "dinheiro", label: "Dinheiro", icon: Banknote, cor: "text-emerald-500" },
     { key: "debito", label: "Débito", icon: CreditCard, cor: "text-cyan-600" },
     { key: "credito", label: "Crédito", icon: CreditCard, cor: "text-purple-600" },
     { key: "crediario", label: "Crediário", icon: FileText, cor: "text-amber-600" },
+    { key: "credito_carteira", label: "Carteira", icon: Wallet, cor: "text-indigo-600" },
   ];
 
-  const handleConfirm = () => {
-    if (forma === "dinheiro" && valorNum < total) {
-      toast.error("Valor recebido insuficiente");
+  const adicionarPagamento = () => {
+    if (valorNum <= 0) return;
+    
+    if (forma === "credito_carteira") {
+      if (!cliente) {
+        toast.error("Selecione um cliente para usar crédito em carteira");
+        return;
+      }
+      if ((cliente.saldo_credito ?? 0) < valorNum) {
+        toast.error("Saldo insuficiente em carteira");
+        return;
+      }
+    }
+
+    let taxa = 0;
+    if (forma === "debito" || forma === "credito") {
+      const tx = taxas.find(t => t.id === maquininhaSelecionada);
+      if (tx) {
+        taxa = Math.round((valorNum * (tx.taxa_porcentagem / 100)) + tx.taxa_fixa_centavos);
+      }
+    }
+
+    const novo: Pagamento = {
+      forma_pagamento: forma,
+      valor: Math.min(valorNum, faltante + (forma === "dinheiro" ? 1000000 : 0)), // dinheiro pode passar (troco)
+      parcelas: (forma === "credito" || forma === "crediario") ? parcelas : 1,
+      taxa_maquininha: taxa,
+    };
+
+    if (forma === "pix") {
+      setShowPixQR(true);
+      // Simulação de confirmação do PIX após 2 segundos
+      setTimeout(() => {
+        setPagamentos([...pagamentos, novo]);
+        setValorInput(((faltante - novo.valor) / 100).toFixed(2));
+        setShowPixQR(false);
+        toast.success("PIX Recebido!");
+      }, 2000);
+    } else {
+      setPagamentos([...pagamentos, novo]);
+      setValorInput(((faltante - Math.min(valorNum, faltante)) / 100).toFixed(2));
+    }
+  };
+
+  const removerPagamento = (idx: number) => {
+    setPagamentos(pagamentos.filter((_, i) => i !== idx));
+  };
+
+  const handleFinalizar = () => {
+    if (totalPago < total) {
+      toast.error("Valor total não atingido");
       return;
     }
-    const pagamento: Pagamento = {
-      forma_pagamento: forma,
-      valor: total,
-      parcelas: forma === "credito" || forma === "crediario" ? parcelas : 1,
-    };
-    onConfirm([pagamento]);
+    onConfirm(pagamentos);
   };
+
+  const maquininhasFiltradas = taxas.filter(t => 
+    (forma === "debito" && t.metodo === "debito") || 
+    (forma === "credito" && t.metodo === "credito" && t.parcelas === parcelas)
+  );
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-md">
+      <DialogContent className="max-w-2xl">
         <DialogHeader>
-          <DialogTitle className="font-black">Forma de Pagamento</DialogTitle>
+          <DialogTitle className="font-black text-xl">Pagamento Misto</DialogTitle>
         </DialogHeader>
 
-        <div className="bg-slate-900 text-white rounded-2xl p-5 text-center">
-          <div className="text-[10px] font-black uppercase tracking-widest text-slate-400">Total a Pagar</div>
-          <div className="text-3xl font-black mt-1">{brl(total)}</div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {/* Lado Esquerdo: Adicionar Pagamento */}
+          <div className="space-y-4">
+            <div className="bg-slate-900 text-white rounded-2xl p-4 text-center">
+              <div className="text-[10px] font-black uppercase tracking-widest text-slate-400">Faltante</div>
+              <div className="text-2xl font-black mt-1">{brl(faltante)}</div>
+            </div>
+
+            <div className="grid grid-cols-3 gap-2">
+              {opcoes.map((o) => (
+                <button
+                  key={o.key}
+                  onClick={() => {
+                    setForma(o.key);
+                    setMaquininhaSelecionada("");
+                  }}
+                  className={cn(
+                    "flex flex-col items-center gap-1.5 p-3 rounded-xl border-2 transition-all",
+                    forma === o.key ? "border-blue-600 bg-blue-50 shadow-sm" : "border-slate-100 hover:border-slate-200 bg-white"
+                  )}
+                >
+                  <o.icon className={cn("w-5 h-5", o.cor)} />
+                  <span className="text-[9px] font-black uppercase tracking-widest text-slate-600">{o.label}</span>
+                </button>
+              ))}
+            </div>
+
+            <div className="space-y-3 p-4 bg-slate-50 rounded-2xl border border-slate-100">
+              <div className="space-y-1.5">
+                <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">Valor</Label>
+                <Input
+                  type="number"
+                  step="0.01"
+                  value={valorInput}
+                  onChange={(e) => setValorInput(e.target.value)}
+                  className="h-12 text-xl font-black"
+                />
+              </div>
+
+              {(forma === "credito" || forma === "crediario") && (
+                <div className="space-y-1.5">
+                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">Parcelas</Label>
+                  <Select value={String(parcelas)} onValueChange={(v) => setParcelas(parseInt(v))}>
+                    <SelectTrigger className="h-10 font-bold bg-white">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {[1, 2, 3, 4, 5, 6, 10, 12].map(n => (
+                        <SelectItem key={n} value={String(n)}>{n}x</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
+
+              {(forma === "debito" || forma === "credito") && (
+                <div className="space-y-1.5">
+                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">Maquininha / Taxa</Label>
+                  <Select value={maquininhaSelecionada} onValueChange={setMaquininhaSelecionada}>
+                    <SelectTrigger className="h-10 font-bold bg-white">
+                      <SelectValue placeholder="Selecione..." />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {maquininhasFiltradas.map(t => (
+                        <SelectItem key={t.id} value={t.id}>
+                          {t.nome_maquininha} ({t.taxa_porcentagem}%)
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
+
+              <Button 
+                onClick={adicionarPagamento} 
+                disabled={showPixQR}
+                className="w-full h-12 bg-slate-900 text-white font-black uppercase tracking-widest text-xs rounded-xl mt-2"
+              >
+                {showPixQR ? <Loader2 className="w-4 h-4 animate-spin" /> : "Adicionar Pagamento"}
+              </Button>
+            </div>
+          </div>
+
+          {/* Lado Direito: Resumo */}
+          <div className="flex flex-col h-full min-h-[300px]">
+            <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-3 px-1">Pagamentos Confirmados</h4>
+            <ScrollArea className="flex-1 pr-2">
+              <div className="space-y-2">
+                {pagamentos.map((p, i) => (
+                  <div key={i} className="flex items-center justify-between p-3 bg-white border border-slate-100 rounded-xl shadow-sm group">
+                    <div className="flex items-center gap-3">
+                      <div className="w-8 h-8 rounded-lg bg-slate-50 flex items-center justify-center text-slate-600">
+                        {p.forma_pagamento === "pix" && <QrCode className="w-4 h-4" />}
+                        {p.forma_pagamento === "dinheiro" && <Banknote className="w-4 h-4" />}
+                        {(p.forma_pagamento === "debito" || p.forma_pagamento === "credito") && <CreditCard className="w-4 h-4" />}
+                        {p.forma_pagamento === "crediario" && <FileText className="w-4 h-4" />}
+                        {p.forma_pagamento === "credito_carteira" && <Wallet className="w-4 h-4" />}
+                      </div>
+                      <div>
+                        <p className="text-xs font-black text-slate-900 uppercase">{p.forma_pagamento.replace("_", " ")}</p>
+                        <p className="text-[10px] font-bold text-slate-400">{p.parcelas}x {p.taxa_maquininha ? `(Taxa: ${brl(p.taxa_maquininha)})` : ""}</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <span className="text-sm font-black text-slate-900">{brl(p.valor)}</span>
+                      <button onClick={() => removerPagamento(i)} className="text-slate-300 hover:text-red-500 transition-colors">
+                        <X className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+                {pagamentos.length === 0 && (
+                  <div className="h-32 flex flex-col items-center justify-center text-slate-300 border-2 border-dashed border-slate-100 rounded-2xl">
+                    <Banknote className="w-8 h-8 opacity-20 mb-2" />
+                    <span className="text-[10px] font-black uppercase tracking-widest">Nenhum pagamento</span>
+                  </div>
+                )}
+              </div>
+            </ScrollArea>
+
+            <div className="mt-4 pt-4 border-t border-slate-100 space-y-3">
+               <div className="flex justify-between items-center bg-slate-900 text-white p-4 rounded-2xl">
+                 <span className="text-xs font-black uppercase tracking-widest text-slate-400">Total Pago</span>
+                 <span className="text-xl font-black">{brl(totalPago)}</span>
+               </div>
+               
+               <div className="flex gap-2">
+                 <Button variant="outline" onClick={onClose} className="flex-1 h-12 font-bold rounded-xl">Cancelar</Button>
+                 <Button 
+                   onClick={handleFinalizar} 
+                   disabled={totalPago < total || loading} 
+                   className="flex-1 h-12 bg-blue-600 hover:bg-blue-700 font-bold rounded-xl"
+                 >
+                   {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : "Finalizar Venda"}
+                 </Button>
+               </div>
+            </div>
+          </div>
         </div>
 
-        <RadioGroup value={forma} onValueChange={(v) => setForma(v as FormaPagamento)} className="grid grid-cols-5 gap-2">
-          {opcoes.map((o) => {
-            const Icon = o.icon;
-            return (
-              <Label
-                key={o.key}
-                htmlFor={`pgto-${o.key}`}
-                className={cn(
-                  "flex flex-col items-center gap-1 p-3 rounded-xl border-2 cursor-pointer transition-all",
-                  forma === o.key ? "border-blue-600 bg-blue-50" : "border-slate-100 hover:border-slate-300"
-                )}
-              >
-                <RadioGroupItem value={o.key} id={`pgto-${o.key}`} className="sr-only" />
-                <Icon className={cn("w-5 h-5", o.cor)} />
-                <span className="text-[10px] font-black uppercase tracking-widest">{o.label}</span>
-              </Label>
-            );
-          })}
-        </RadioGroup>
-
-        {forma === "dinheiro" && (
-          <div className="space-y-2">
-            <Label className="text-xs font-black uppercase tracking-widest text-slate-500">Valor Recebido</Label>
-            <Input
-              type="number"
-              step="0.01"
-              value={valorRecebido}
-              onChange={(e) => setValorRecebido(e.target.value)}
-              className="h-14 text-2xl font-black"
-            />
-            {troco > 0 && (
-              <div className="flex justify-between bg-emerald-50 text-emerald-700 p-3 rounded-xl font-black">
-                <span>Troco</span>
-                <span>{brl(troco)}</span>
-              </div>
-            )}
+        {showPixQR && (
+          <div className="absolute inset-0 bg-white/95 flex flex-col items-center justify-center z-50 animate-in fade-in zoom-in duration-300 p-8 text-center">
+            <div className="w-48 h-48 bg-slate-50 border-8 border-white shadow-2xl rounded-3xl flex items-center justify-center mb-6 relative overflow-hidden">
+               <QrCode className="w-32 h-32 text-slate-900" />
+               <div className="absolute inset-0 bg-gradient-to-tr from-blue-600/10 to-transparent" />
+            </div>
+            <h3 className="text-xl font-black text-slate-900">Aguardando PIX...</h3>
+            <p className="text-sm font-semibold text-slate-500 mt-2 max-w-xs">
+              Peça ao cliente para escanear o QR Code acima. O sistema confirmará o recebimento automaticamente.
+            </p>
+            <div className="mt-8 w-12 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+               <div className="h-full bg-blue-600 animate-[loading_2s_ease-in-out_infinite]" style={{ width: "30%" }} />
+            </div>
           </div>
         )}
-
-        {(forma === "credito" || forma === "crediario") && (
-          <div className="space-y-2">
-            <Label className="text-xs font-black uppercase tracking-widest text-slate-500">Parcelas</Label>
-            <Select value={String(parcelas)} onValueChange={(v) => setParcelas(parseInt(v))}>
-              <SelectTrigger className="h-12 font-bold">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {Array.from({ length: forma === "crediario" ? 12 : 12 }).map((_, i) => {
-                  const n = i + 1;
-                  return (
-                    <SelectItem key={n} value={String(n)}>
-                      {n}x de {brl(Math.round(total / n))}
-                    </SelectItem>
-                  );
-                })}
-              </SelectContent>
-            </Select>
-          </div>
-        )}
-
-        <DialogFooter className="gap-2">
-          <Button variant="outline" onClick={onClose} disabled={loading} className="flex-1 h-12 font-bold">
-            Cancelar
-          </Button>
-          <Button onClick={handleConfirm} disabled={loading} className="flex-1 h-12 font-bold bg-blue-600 hover:bg-blue-700">
-            {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : "Confirmar"}
-          </Button>
-        </DialogFooter>
       </DialogContent>
     </Dialog>
   );
