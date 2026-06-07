@@ -62,10 +62,10 @@ export default function FidelidadePage() {
 
       if (error) throw error;
       
-      toast({ title: "Configuração atualizada", description: "As regras de fidelidade foram salvas." });
+      toast("Configuração atualizada", { description: "As regras de fidelidade foram salvas." });
       fetchData();
     } catch (error) {
-      toast({ title: "Erro ao salvar", variant: "destructive" });
+      toast("Erro ao salvar", { description: "Não foi possível atualizar as configurações." });
     }
   }
 

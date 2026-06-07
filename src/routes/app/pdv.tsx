@@ -725,6 +725,26 @@ function PDV() {
                 )}
               </div>
 
+              {/* Fidelidade */}
+              {clienteSelecionado && fidelidadeSaldo > 0 && (
+                <div className="flex items-center justify-between p-3 bg-emerald-50 rounded-xl border border-emerald-100">
+                  <div className="flex items-center gap-2">
+                    <Award className="w-4 h-4 text-emerald-600" />
+                    <div>
+                      <p className="text-[10px] font-black uppercase text-emerald-600">Usar Saldo</p>
+                      <p className="text-xs font-bold text-emerald-700">{fidelidadeSaldo} pts disponíveis</p>
+                    </div>
+                  </div>
+                  <Switch 
+                    checked={useFidelidade} 
+                    onCheckedChange={(val) => {
+                      setUseFidelidade(val);
+                      if (val) setFidelidadeValue(Math.min(fidelidadeSaldo, subtotal - desconto));
+                    }} 
+                  />
+                </div>
+              )}
+
               {/* Desconto */}
               <div className="grid grid-cols-[1fr_auto] gap-2 items-center">
                 <div className="relative">
@@ -760,6 +780,12 @@ function PDV() {
                   <div className="flex justify-between text-xs font-bold text-blue-600">
                     <span>Desconto</span>
                     <span>- {brl(desconto)}</span>
+                  </div>
+                )}
+                {useFidelidade && (
+                  <div className="flex justify-between text-xs font-bold text-emerald-600">
+                    <span>Fidelidade</span>
+                    <span>- {brl(fidelidadeValue)}</span>
                   </div>
                 )}
                 <div className="flex justify-between items-end pt-1">
