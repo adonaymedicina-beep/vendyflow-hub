@@ -348,6 +348,19 @@ function PDV() {
     setDescontoInput("0");
   };
 
+  const handleBarcodeSearch = (code: string) => {
+    const s = code.trim();
+    if (!s) return;
+    const prod = produtos.find(p => (p.sku ?? "").toLowerCase() === s.toLowerCase());
+    if (prod) {
+      handleSelectProduto(prod);
+      setSearch("");
+      toast.success("Produto encontrado!");
+    } else {
+      toast.error("Produto não encontrado pelo SKU/Código");
+    }
+  };
+
   // ---------- Pagamento ----------
   const abrirPagamento = () => {
     if (cart.length === 0) {
