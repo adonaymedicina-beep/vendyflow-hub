@@ -1,3 +1,7 @@
 {
-  "importMap": "../../functions/import_map.json"
+  "imports": {
+    "std/": "https://deno.land/std@0.168.0/",
+    "http/": "https://deno.land/std@0.168.0/http/",
+    "crypto": "https://deno.land/std@0.168.0/crypto/mod.ts"
+  }
 }

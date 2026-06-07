@@ -11,8 +11,12 @@ import {
   ChevronRight,
   Lock,
   Zap,
-  Palette
+  Palette,
+  History as HistoryIcon,
+  FileText,
+  CheckCircle2
 } from "lucide-react";
+
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
