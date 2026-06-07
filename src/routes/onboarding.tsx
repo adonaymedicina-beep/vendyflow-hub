@@ -10,6 +10,11 @@ import { cn } from "@/lib/utils";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Logo } from "@/components/Logo";
 import { StoreDataStep } from "@/components/onboarding/StoreDataStep";
+import { FirstProductStep } from "@/components/onboarding/FirstProductStep";
+import { PaymentStep } from "@/components/onboarding/PaymentStep";
+import { PdvTourStep } from "@/components/onboarding/PdvTourStep";
+import { TeamStep } from "@/components/onboarding/TeamStep";
+import { WhatsappStep } from "@/components/onboarding/WhatsappStep";
 
 export const Route = createFileRoute("/onboarding")({
   component: Onboarding,
