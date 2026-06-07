@@ -13,7 +13,8 @@ import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
 export default function FidelidadePage() {
-  const { toast } = useToast();
+  // const { toast } = useToast();
+
   const [loading, setLoading] = useState(true);
   const [config, setConfig] = useState<any>(null);
   const [niveis, setNiveis] = useState<any[]>([]);
