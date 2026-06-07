@@ -893,8 +893,9 @@ function Landing() {
           </div>
           <div className="faq-list">
             {FAQS.map(([q, a], i) => (
-              <div key={i} className={`faq-item reveal${faqOpen === i ? " open" : ""}`}>
-                <button className="faq-q" onClick={() => setFaqOpen(faqOpen === i ? null : i)}>
+              <div key={i} className={`faq-item reveal visible${faqOpen === i ? " open" : ""}`}>
+                <button type="button" className="faq-q" onClick={(e) => { e.preventDefault(); e.stopPropagation(); setFaqOpen(faqOpen === i ? null : i); }}>
+
                   {q}<span className="faq-icon">+</span>
                 </button>
                 <div className="faq-a">{a}</div>
