@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 interface LogoProps {
   className?: string;
   height?: number;
+  variant?: "default" | "white";
 }
 
 export function Logo({ className, height = 32 }: LogoProps) {
