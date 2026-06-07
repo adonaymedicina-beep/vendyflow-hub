@@ -25,6 +25,7 @@ import { Route as AppEquipeRouteImport } from './routes/app/equipe'
 import { Route as AppCrmRouteImport } from './routes/app/crm'
 import { Route as AppConfiguracoesRouteImport } from './routes/app/configuracoes'
 import { Route as AppConferenciaRouteImport } from './routes/app/conferencia'
+import { Route as AppCentralIaRouteImport } from './routes/app/central-ia'
 import { Route as AppCampanhasRouteImport } from './routes/app/campanhas'
 import { Route as AppCaixaRouteImport } from './routes/app/caixa'
 import { Route as AppAtendimentosRouteImport } from './routes/app/atendimentos'
@@ -109,6 +110,11 @@ const AppConferenciaRoute = AppConferenciaRouteImport.update({
   path: '/conferencia',
   getParentRoute: () => AppRoute,
 } as any)
+const AppCentralIaRoute = AppCentralIaRouteImport.update({
+  id: '/central-ia',
+  path: '/central-ia',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppCampanhasRoute = AppCampanhasRouteImport.update({
   id: '/campanhas',
   path: '/campanhas',
@@ -133,6 +139,7 @@ export interface FileRoutesByFullPath {
   '/app/atendimentos': typeof AppAtendimentosRoute
   '/app/caixa': typeof AppCaixaRoute
   '/app/campanhas': typeof AppCampanhasRoute
+  '/app/central-ia': typeof AppCentralIaRoute
   '/app/conferencia': typeof AppConferenciaRoute
   '/app/configuracoes': typeof AppConfiguracoesRoute
   '/app/crm': typeof AppCrmRoute
@@ -153,6 +160,7 @@ export interface FileRoutesByTo {
   '/app/atendimentos': typeof AppAtendimentosRoute
   '/app/caixa': typeof AppCaixaRoute
   '/app/campanhas': typeof AppCampanhasRoute
+  '/app/central-ia': typeof AppCentralIaRoute
   '/app/conferencia': typeof AppConferenciaRoute
   '/app/configuracoes': typeof AppConfiguracoesRoute
   '/app/crm': typeof AppCrmRoute
@@ -175,6 +183,7 @@ export interface FileRoutesById {
   '/app/atendimentos': typeof AppAtendimentosRoute
   '/app/caixa': typeof AppCaixaRoute
   '/app/campanhas': typeof AppCampanhasRoute
+  '/app/central-ia': typeof AppCentralIaRoute
   '/app/conferencia': typeof AppConferenciaRoute
   '/app/configuracoes': typeof AppConfiguracoesRoute
   '/app/crm': typeof AppCrmRoute
@@ -198,6 +207,7 @@ export interface FileRouteTypes {
     | '/app/atendimentos'
     | '/app/caixa'
     | '/app/campanhas'
+    | '/app/central-ia'
     | '/app/conferencia'
     | '/app/configuracoes'
     | '/app/crm'
@@ -218,6 +228,7 @@ export interface FileRouteTypes {
     | '/app/atendimentos'
     | '/app/caixa'
     | '/app/campanhas'
+    | '/app/central-ia'
     | '/app/conferencia'
     | '/app/configuracoes'
     | '/app/crm'
@@ -239,6 +250,7 @@ export interface FileRouteTypes {
     | '/app/atendimentos'
     | '/app/caixa'
     | '/app/campanhas'
+    | '/app/central-ia'
     | '/app/conferencia'
     | '/app/configuracoes'
     | '/app/crm'
@@ -374,6 +386,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppConferenciaRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/central-ia': {
+      id: '/app/central-ia'
+      path: '/central-ia'
+      fullPath: '/app/central-ia'
+      preLoaderRoute: typeof AppCentralIaRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/campanhas': {
       id: '/app/campanhas'
       path: '/campanhas'
@@ -402,6 +421,7 @@ interface AppRouteChildren {
   AppAtendimentosRoute: typeof AppAtendimentosRoute
   AppCaixaRoute: typeof AppCaixaRoute
   AppCampanhasRoute: typeof AppCampanhasRoute
+  AppCentralIaRoute: typeof AppCentralIaRoute
   AppConferenciaRoute: typeof AppConferenciaRoute
   AppConfiguracoesRoute: typeof AppConfiguracoesRoute
   AppCrmRoute: typeof AppCrmRoute
@@ -420,6 +440,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppAtendimentosRoute: AppAtendimentosRoute,
   AppCaixaRoute: AppCaixaRoute,
   AppCampanhasRoute: AppCampanhasRoute,
+  AppCentralIaRoute: AppCentralIaRoute,
   AppConferenciaRoute: AppConferenciaRoute,
   AppConfiguracoesRoute: AppConfiguracoesRoute,
   AppCrmRoute: AppCrmRoute,
