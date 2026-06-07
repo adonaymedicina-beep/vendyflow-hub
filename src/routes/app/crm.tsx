@@ -8,13 +8,13 @@ import {
   MessageCircle, 
   History, 
   MoreVertical,
-  Mail,
   Smartphone,
   Gift,
   AlertCircle,
   ChevronRight,
   TrendingUp,
-  CreditCard
+  Loader2,
+  Trash2
 } from "lucide-react";
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -22,22 +22,61 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { ClienteForm } from "@/components/crm/ClienteForm";
+import { toast } from "sonner";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 export const Route = createFileRoute("/app/crm")({
   component: CRM,
 });
 
 function CRM() {
-  const [loading, setLoading] = useState(false);
+  const [search, setSearch] = useState("");
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const queryClient = useQueryClient();
 
-  const mockClientes = [
-    { id: 1, nome: "Ana Beatriz", email: "ana@email.com", whatsapp: "(11) 98888-7777", total: 125000, ultima: "Há 12 dias", status: "ativo", score: 85, pontos: 1250 },
-    { id: 2, nome: "Carlos Eduardo", email: "carlos@email.com", whatsapp: "(11) 97777-6666", total: 45000, ultima: "Há 45 dias", status: "em_risco", score: 42, pontos: 450 },
-    { id: 3, nome: "Mariana Costa", email: "mari@email.com", whatsapp: "(11) 96666-5555", total: 320000, ultima: "Hoje", status: "vip", score: 98, pontos: 3200 },
-    { id: 4, nome: "Ricardo Oliveira", email: "ricardo@email.com", whatsapp: "(11) 95555-4444", total: 15000, ultima: "Há 92 dias", status: "inativo", score: 15, pontos: 150 },
-  ];
+  const { data: clientes, isLoading } = useQuery({
+    queryKey: ["clientes"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("clientes")
+        .select("*")
+        .order("nome");
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from("clientes").delete().eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["clientes"] });
+      toast.success("Cliente excluído!");
+    }
+  });
+
+  const getStatus = (cliente: any) => {
+    if (!cliente.ultima_compra) return "inativo";
+    const last = new Date(cliente.ultima_compra);
+    const now = new Date();
+    const diff = (now.getTime() - last.getTime()) / (1000 * 60 * 60 * 24);
+    
+    if (cliente.total_compras > 100000) return "vip";
+    if (diff > 60) return "em_risco";
+    if (diff > 120) return "inativo";
+    return "ativo";
+  };
 
   const statusMap = {
     vip: { label: "VIP", color: "bg-purple-100 text-purple-600", border: "border-purple-200" },
@@ -45,6 +84,15 @@ function CRM() {
     em_risco: { label: "Em Risco", color: "bg-amber-100 text-amber-600", border: "border-amber-200" },
     inativo: { label: "Inativo", color: "bg-red-100 text-red-600", border: "border-red-200" },
   };
+
+  const filteredClientes = clientes?.filter(c => 
+    c.nome.toLowerCase().includes(search.toLowerCase()) || 
+    c.whatsapp?.includes(search) ||
+    c.email?.toLowerCase().includes(search.toLowerCase())
+  );
+
+  const totalVIP = filteredClientes?.filter(c => getStatus(c) === "vip").length || 0;
+  const totalRisco = filteredClientes?.filter(c => getStatus(c) === "em_risco").length || 0;
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
@@ -63,7 +111,10 @@ function CRM() {
           <Button variant="outline" className="font-black h-12 rounded-xl border-slate-200">
              Exportar
           </Button>
-          <Button className="bg-blue-600 hover:bg-blue-700 text-white font-black gap-2 h-12 rounded-xl shadow-lg shadow-blue-100">
+          <Button 
+            onClick={() => setIsFormOpen(true)}
+            className="bg-blue-600 hover:bg-blue-700 text-white font-black gap-2 h-12 rounded-xl shadow-lg shadow-blue-100"
+          >
             <UserPlus className="w-5 h-5" /> Novo Cliente
           </Button>
         </div>
@@ -72,10 +123,10 @@ function CRM() {
       {/* Stats Row */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
         {[
-          { label: "Base Total", value: "2.450", sub: "+12 esta semana", icon: <Users className="w-4 h-4" /> },
-          { label: "Clientes VIP", value: "142", sub: "Giro: R$ 85k", icon: <Star className="w-4 h-4 text-purple-500" /> },
-          { label: "Em Risco", value: "85", sub: "Sem compra 60d+", icon: <AlertCircle className="w-4 h-4 text-amber-500" /> },
-          { label: "Recuperados", value: "12", sub: "Este mês", icon: <TrendingUp className="w-4 h-4 text-emerald-500" /> },
+          { label: "Base Total", value: filteredClientes?.length.toString() || "0", sub: "Clientes ativos", icon: <Users className="w-4 h-4" /> },
+          { label: "Clientes VIP", value: totalVIP.toString(), sub: "Gasto > R$ 1.000", icon: <Star className="w-4 h-4 text-purple-500" /> },
+          { label: "Em Risco", value: totalRisco.toString(), sub: "Sem compra 60d+", icon: <AlertCircle className="w-4 h-4 text-amber-500" /> },
+          { label: "Recuperados", value: "0", sub: "Este mês", icon: <TrendingUp className="w-4 h-4 text-emerald-500" /> },
         ].map((s, i) => (
           <Card key={i} className="border-none shadow-sm bg-white">
             <CardContent className="pt-6">
@@ -98,56 +149,74 @@ function CRM() {
               <div className="flex items-center gap-4">
                 <div className="relative w-80">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                  <Input placeholder="Buscar por nome, CPF ou WhatsApp..." className="pl-9 h-11 bg-slate-50 border-none text-sm font-bold rounded-xl" />
+                  <Input 
+                    placeholder="Buscar por nome, WhatsApp..." 
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    className="pl-9 h-11 bg-slate-50 border-none text-sm font-bold rounded-xl" 
+                  />
                 </div>
-                <Button variant="outline" size="icon" className="h-11 w-11 rounded-xl border-slate-100">
-                   <Filter className="w-4 h-4 text-slate-400" />
-                </Button>
               </div>
             </CardHeader>
             <CardContent className="p-0">
               <ScrollArea className="h-[600px]">
                 <div className="divide-y divide-slate-50">
-                  {mockClientes.map((c) => (
-                    <div key={c.id} className="p-6 flex items-center justify-between hover:bg-slate-50 transition-all cursor-pointer group">
-                      <div className="flex items-center gap-4">
-                        <div className="w-12 h-12 bg-slate-100 rounded-2xl flex items-center justify-center text-slate-400 font-black group-hover:bg-blue-50 group-hover:text-blue-600 transition-colors">
-                          {c.nome[0]}
-                        </div>
-                        <div>
-                          <h4 className="font-black text-slate-900 flex items-center gap-2">
-                            {c.nome}
-                            <Badge className={cn("font-black text-[9px] uppercase tracking-widest px-2 py-0.5 border", statusMap[c.status as keyof typeof statusMap].color, statusMap[c.status as keyof typeof statusMap].border)}>
-                              {statusMap[c.status as keyof typeof statusMap].label}
-                            </Badge>
-                          </h4>
-                          <div className="flex items-center gap-3 mt-1">
-                             <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest flex items-center gap-1">
-                               <Smartphone className="w-3 h-3" /> {c.whatsapp}
-                             </p>
-                             <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest flex items-center gap-1">
-                               <History className="w-3 h-3" /> Última: {c.ultima}
-                             </p>
+                  {isLoading ? (
+                    <div className="p-20 flex justify-center"><Loader2 className="w-8 h-8 animate-spin text-blue-600" /></div>
+                  ) : filteredClientes?.length === 0 ? (
+                    <div className="p-20 text-center text-slate-400 font-bold">Nenhum cliente encontrado.</div>
+                  ) : (
+                    filteredClientes?.map((c) => {
+                      const status = getStatus(c);
+                      return (
+                        <div key={c.id} className="p-6 flex items-center justify-between hover:bg-slate-50 transition-all cursor-pointer group">
+                          <div className="flex items-center gap-4">
+                            <div className="w-12 h-12 bg-slate-100 rounded-2xl flex items-center justify-center text-slate-400 font-black group-hover:bg-blue-50 group-hover:text-blue-600 transition-colors">
+                              {c.nome[0]}
+                            </div>
+                            <div>
+                              <h4 className="font-black text-slate-900 flex items-center gap-2">
+                                {c.nome}
+                                <Badge className={cn("font-black text-[9px] uppercase tracking-widest px-2 py-0.5 border", statusMap[status as keyof typeof statusMap].color, statusMap[status as keyof typeof statusMap].border)}>
+                                  {statusMap[status as keyof typeof statusMap].label}
+                                </Badge>
+                              </h4>
+                              <div className="flex items-center gap-3 mt-1">
+                                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest flex items-center gap-1">
+                                  <Smartphone className="w-3 h-3" /> {c.whatsapp || "Sem whats"}
+                                </p>
+                                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest flex items-center gap-1">
+                                  <History className="w-3 h-3" /> Última: {c.ultima_compra ? new Date(c.ultima_compra).toLocaleDateString() : "Nunca"}
+                                </p>
+                              </div>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-8">
+                            <div className="text-right">
+                              <span className="text-[10px] font-black uppercase tracking-widest text-slate-300 block mb-1">Gasto Total</span>
+                              <span className="text-sm font-black text-slate-900">R$ {((c.total_compras || 0) / 100).toLocaleString('pt-BR')}</span>
+                            </div>
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button variant="ghost" size="icon" className="h-10 w-10 text-slate-300 hover:text-slate-900">
+                                  <MoreVertical className="w-4 h-4" />
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="end" className="rounded-xl font-bold">
+                                <DropdownMenuItem className="cursor-pointer">Ver Perfil</DropdownMenuItem>
+                                <DropdownMenuItem 
+                                  className="text-red-600 cursor-pointer"
+                                  onClick={() => deleteMutation.mutate(c.id)}
+                                >
+                                  <Trash2 className="w-4 h-4 mr-2" /> Excluir
+                                </DropdownMenuItem>
+                              </DropdownMenuContent>
+                            </DropdownMenu>
                           </div>
                         </div>
-                      </div>
-                      <div className="flex items-center gap-8">
-                         <div className="text-right">
-                            <span className="text-[10px] font-black uppercase tracking-widest text-slate-300 block mb-1">Gasto Total</span>
-                            <span className="text-sm font-black text-slate-900">R$ {(c.total / 100).toFixed(2)}</span>
-                         </div>
-                         <div className="text-center">
-                            <span className="text-[10px] font-black uppercase tracking-widest text-slate-300 block mb-1">Fidelidade</span>
-                            <div className="flex items-center gap-1 text-sm font-black text-blue-600">
-                               <Gift className="w-4 h-4" /> {c.pontos}
-                            </div>
-                         </div>
-                         <Button variant="ghost" size="icon" className="h-10 w-10 text-slate-300 hover:text-slate-900">
-                           <MoreVertical className="w-4 h-4" />
-                         </Button>
-                      </div>
-                    </div>
-                  ))}
+                      );
+                    })
+                  )}
                 </div>
               </ScrollArea>
             </CardContent>
@@ -205,7 +274,7 @@ function CRM() {
                 <h3 className="font-black text-sm uppercase tracking-widest">Atenção Gerente</h3>
              </div>
              <p className="text-xs font-bold text-amber-700 leading-relaxed">
-               Sua base de clientes <span className="font-black">Em Risco</span> aumentou 12% nos últimos 7 dias. Recomendamos disparar uma campanha de reativação.
+               Sua base de clientes <span className="font-black">Em Risco</span> aumentou nos últimos 7 dias. Recomendamos disparar uma campanha de reativação.
              </p>
              <Button variant="link" className="text-amber-600 font-black text-xs uppercase tracking-widest p-0 mt-4 h-auto">
                Ver Clientes em Risco <ChevronRight className="w-4 h-4 inline" />
@@ -213,6 +282,12 @@ function CRM() {
           </Card>
         </div>
       </div>
+
+      <ClienteForm 
+        open={isFormOpen} 
+        onOpenChange={setIsFormOpen} 
+        onSuccess={() => queryClient.invalidateQueries({ queryKey: ["clientes"] })} 
+      />
     </div>
   );
 }
