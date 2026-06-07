@@ -572,7 +572,7 @@ function Landing() {
               <h3>Com o Vendy360 você ganha controle de tudo isso em um só lugar</h3>
               <div className="price">A partir de <strong>R$129,90/mês</strong> · sem fidelidade · setup em 24h</div>
             </div>
-            <a href="#cta-final" className="btn-pink">Testar grátis por 7 dias →</a>
+            <a href="/cadastro" target="_blank" className="btn-pink">Testar grátis por 7 dias →</a>
           </div>
         </div>
       </section>
