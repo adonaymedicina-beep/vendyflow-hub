@@ -20,6 +20,7 @@ import { Route as AppMalinhasRouteImport } from './routes/app/malinhas'
 import { Route as AppFinanceiroRouteImport } from './routes/app/financeiro'
 import { Route as AppEtiquetasRouteImport } from './routes/app/etiquetas'
 import { Route as AppEstoqueInteligenteRouteImport } from './routes/app/estoque-inteligente'
+import { Route as AppEquipeRouteImport } from './routes/app/equipe'
 import { Route as AppCrmRouteImport } from './routes/app/crm'
 import { Route as AppConferenciaRouteImport } from './routes/app/conferencia'
 import { Route as AppCampanhasRouteImport } from './routes/app/campanhas'
@@ -81,6 +82,11 @@ const AppEstoqueInteligenteRoute = AppEstoqueInteligenteRouteImport.update({
   path: '/estoque-inteligente',
   getParentRoute: () => AppRoute,
 } as any)
+const AppEquipeRoute = AppEquipeRouteImport.update({
+  id: '/equipe',
+  path: '/equipe',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppCrmRoute = AppCrmRouteImport.update({
   id: '/crm',
   path: '/crm',
@@ -117,6 +123,7 @@ export interface FileRoutesByFullPath {
   '/app/campanhas': typeof AppCampanhasRoute
   '/app/conferencia': typeof AppConferenciaRoute
   '/app/crm': typeof AppCrmRoute
+  '/app/equipe': typeof AppEquipeRoute
   '/app/estoque-inteligente': typeof AppEstoqueInteligenteRoute
   '/app/etiquetas': typeof AppEtiquetasRoute
   '/app/financeiro': typeof AppFinanceiroRoute
@@ -134,6 +141,7 @@ export interface FileRoutesByTo {
   '/app/campanhas': typeof AppCampanhasRoute
   '/app/conferencia': typeof AppConferenciaRoute
   '/app/crm': typeof AppCrmRoute
+  '/app/equipe': typeof AppEquipeRoute
   '/app/estoque-inteligente': typeof AppEstoqueInteligenteRoute
   '/app/etiquetas': typeof AppEtiquetasRoute
   '/app/financeiro': typeof AppFinanceiroRoute
@@ -153,6 +161,7 @@ export interface FileRoutesById {
   '/app/campanhas': typeof AppCampanhasRoute
   '/app/conferencia': typeof AppConferenciaRoute
   '/app/crm': typeof AppCrmRoute
+  '/app/equipe': typeof AppEquipeRoute
   '/app/estoque-inteligente': typeof AppEstoqueInteligenteRoute
   '/app/etiquetas': typeof AppEtiquetasRoute
   '/app/financeiro': typeof AppFinanceiroRoute
@@ -173,6 +182,7 @@ export interface FileRouteTypes {
     | '/app/campanhas'
     | '/app/conferencia'
     | '/app/crm'
+    | '/app/equipe'
     | '/app/estoque-inteligente'
     | '/app/etiquetas'
     | '/app/financeiro'
@@ -190,6 +200,7 @@ export interface FileRouteTypes {
     | '/app/campanhas'
     | '/app/conferencia'
     | '/app/crm'
+    | '/app/equipe'
     | '/app/estoque-inteligente'
     | '/app/etiquetas'
     | '/app/financeiro'
@@ -208,6 +219,7 @@ export interface FileRouteTypes {
     | '/app/campanhas'
     | '/app/conferencia'
     | '/app/crm'
+    | '/app/equipe'
     | '/app/estoque-inteligente'
     | '/app/etiquetas'
     | '/app/financeiro'
@@ -303,6 +315,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppEstoqueInteligenteRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/equipe': {
+      id: '/app/equipe'
+      path: '/equipe'
+      fullPath: '/app/equipe'
+      preLoaderRoute: typeof AppEquipeRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/crm': {
       id: '/app/crm'
       path: '/crm'
@@ -347,6 +366,7 @@ interface AppRouteChildren {
   AppCampanhasRoute: typeof AppCampanhasRoute
   AppConferenciaRoute: typeof AppConferenciaRoute
   AppCrmRoute: typeof AppCrmRoute
+  AppEquipeRoute: typeof AppEquipeRoute
   AppEstoqueInteligenteRoute: typeof AppEstoqueInteligenteRoute
   AppEtiquetasRoute: typeof AppEtiquetasRoute
   AppFinanceiroRoute: typeof AppFinanceiroRoute
@@ -362,6 +382,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppCampanhasRoute: AppCampanhasRoute,
   AppConferenciaRoute: AppConferenciaRoute,
   AppCrmRoute: AppCrmRoute,
+  AppEquipeRoute: AppEquipeRoute,
   AppEstoqueInteligenteRoute: AppEstoqueInteligenteRoute,
   AppEtiquetasRoute: AppEtiquetasRoute,
   AppFinanceiroRoute: AppFinanceiroRoute,
