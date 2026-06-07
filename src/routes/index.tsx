@@ -484,7 +484,7 @@ function Landing() {
           </div>
           <div className="nav-actions">
             <a href="/auth" className="btn-outline">Entrar</a>
-            <a href="#cta-final" className="btn-pink">Teste grátis →</a>
+            <a href="/cadastro" target="_blank" className="btn-pink">Teste grátis →</a>
           </div>
           <div className="hamburger" onClick={() => setMenuOpen(!menuOpen)}>
             <span></span><span></span><span></span>
