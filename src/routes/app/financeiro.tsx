@@ -132,13 +132,83 @@ function Financeiro() {
         </TabsContent>
 
         <TabsContent value="dre" className="space-y-6">
-           <Card className="border-none shadow-sm bg-white rounded-[32px] p-6">
-              <h3 className="font-black text-xl mb-6">Demonstrativo de Resultados</h3>
-              <div className="space-y-4 text-sm">
-                 <div className="flex justify-between font-bold"><span>Receita Operacional Bruta</span><span>R$ 48.200</span></div>
-                 <div className="flex justify-between text-red-500 font-bold"><span>CMV</span><span>- R$ 12.400</span></div>
-                 <Separator />
-                 <div className="flex justify-between font-black text-lg"><span>Resultado Operacional (EBITDA)</span><span className="text-emerald-600">R$ 35.800</span></div>
+           <Card className="border-none shadow-sm bg-white rounded-[32px] p-8">
+              <div className="flex justify-between items-end mb-10">
+                <div>
+                  <h3 className="font-black text-2xl text-slate-900">Demonstrativo de Resultados (DRE)</h3>
+                  <p className="text-slate-500 font-bold text-sm">Visão gerencial de performance · Junho 2026</p>
+                </div>
+                <Button variant="outline" className="font-black gap-2 h-11 rounded-xl">
+                  <Download className="w-4 h-4" /> Exportar PDF
+                </Button>
+              </div>
+
+              <div className="space-y-1">
+                 {/* Receitas */}
+                 <div className="group">
+                    <div className="flex justify-between items-center p-4 bg-slate-50/50 rounded-xl group-hover:bg-slate-50 transition-colors">
+                      <span className="font-black text-slate-700 uppercase tracking-wider text-xs">1. Receita Operacional Bruta</span>
+                      <span className="font-black text-slate-900">R$ 48.200,00</span>
+                    </div>
+                    <div className="pl-8 space-y-2 mt-2 mb-4">
+                       <div className="flex justify-between text-xs font-bold text-slate-400"><span>Vendas PDV</span><span>R$ 42.150,00</span></div>
+                       <div className="flex justify-between text-xs font-bold text-slate-400"><span>Crediário / Boletos</span><span>R$ 6.050,00</span></div>
+                    </div>
+                 </div>
+
+                 {/* Deduções */}
+                 <div className="group">
+                    <div className="flex justify-between items-center p-4 rounded-xl">
+                      <span className="font-black text-slate-500 uppercase tracking-wider text-xs">2. Deduções e Impostos</span>
+                      <span className="font-black text-red-500">- R$ 3.200,00</span>
+                    </div>
+                 </div>
+
+                 <Separator className="my-4" />
+                 
+                 <div className="flex justify-between items-center p-4 bg-emerald-50 rounded-xl mb-6">
+                    <span className="font-black text-emerald-800 uppercase tracking-wider text-sm">Receita Operacional Líquida</span>
+                    <span className="font-black text-emerald-600 text-lg">R$ 45.000,00</span>
+                 </div>
+
+                 {/* Custos */}
+                 <div className="group">
+                    <div className="flex justify-between items-center p-4 rounded-xl">
+                      <span className="font-black text-slate-700 uppercase tracking-wider text-xs">3. Custos de Mercadorias (CMV)</span>
+                      <span className="font-black text-red-500">- R$ 12.400,00</span>
+                    </div>
+                 </div>
+
+                 <div className="flex justify-between items-center p-4 border border-slate-100 rounded-xl mb-6">
+                    <span className="font-black text-slate-900 uppercase tracking-wider text-sm">Lucro Bruto</span>
+                    <span className="font-black text-slate-900 text-lg">R$ 32.600,00</span>
+                 </div>
+
+                 {/* Despesas */}
+                 <div className="group">
+                    <div className="flex justify-between items-center p-4 rounded-xl">
+                      <span className="font-black text-slate-700 uppercase tracking-wider text-xs">4. Despesas Operacionais</span>
+                      <span className="font-black text-red-500">- R$ 8.450,00</span>
+                    </div>
+                    <div className="pl-8 space-y-2 mt-2 mb-4">
+                       <div className="flex justify-between text-xs font-bold text-slate-400"><span>Aluguel e Infra</span><span>R$ 3.500,00</span></div>
+                       <div className="flex justify-between text-xs font-bold text-slate-400"><span>Equipe e RH</span><span>R$ 4.200,00</span></div>
+                       <div className="flex justify-between text-xs font-bold text-slate-400"><span>Marketing</span><span>R$ 750,00</span></div>
+                    </div>
+                 </div>
+
+                 <Separator className="my-6" />
+
+                 <div className="flex justify-between items-center p-6 bg-slate-900 text-white rounded-[24px] shadow-xl shadow-slate-200">
+                    <div>
+                      <span className="font-black uppercase tracking-[0.2em] text-[10px] text-slate-400 block mb-1">Lucro Líquido do Exercício</span>
+                      <span className="text-3xl font-black">R$ 24.150,00</span>
+                    </div>
+                    <div className="text-right">
+                       <span className="font-black text-emerald-400 text-sm block">Margem: 50.1%</span>
+                       <Badge className="bg-emerald-500/20 text-emerald-400 border-none font-black text-[10px] mt-2">PERFORMANCE EXCELENTE</Badge>
+                    </div>
+                 </div>
               </div>
            </Card>
         </TabsContent>
