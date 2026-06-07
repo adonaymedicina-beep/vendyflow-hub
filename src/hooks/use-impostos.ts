@@ -28,7 +28,7 @@ export const fetchImpostosConfig = async () => {
     .order('nome');
   
   if (error) throw error;
-  return data as ImpostoConfig[];
+  return (data as any) as ImpostoConfig[];
 };
 
 export const fetchVencimentos = async (status?: string) => {
@@ -38,10 +38,10 @@ export const fetchVencimentos = async (status?: string) => {
     .order('data_vencimento');
   
   if (status) {
-    query = query.eq('status', status);
+    query = (query as any).eq('status', status);
   }
   
   const { data, error } = await query;
   if (error) throw error;
-  return data as ImpostoVencimento[];
+  return (data as any) as ImpostoVencimento[];
 };
