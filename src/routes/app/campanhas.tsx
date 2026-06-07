@@ -54,7 +54,7 @@ function MarketingPage() {
     <div className="space-y-8 animate-in fade-in duration-500">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
-          <div className="w-12 h-12 bg-pink-100 rounded-2xl flex items-center justify-center text-[#FF2D8D]">
+          <div className="w-12 h-12 bg-blue-100 rounded-2xl flex items-center justify-center text-blue-600">
             <Megaphone className="w-6 h-6" />
           </div>
           <div>
@@ -63,7 +63,7 @@ function MarketingPage() {
           </div>
         </div>
         <div className="flex items-center gap-3">
-          <Button className="bg-[#FF2D8D] hover:bg-[#D9156B] text-white font-black gap-2 h-12 rounded-xl shadow-lg shadow-pink-100">
+          <Button className="bg-blue-600 hover:bg-blue-700 text-white font-black gap-2 h-12 rounded-xl shadow-lg shadow-blue-100">
             <Plus className="w-5 h-5" /> Nova Campanha
           </Button>
         </div>
@@ -71,13 +71,13 @@ function MarketingPage() {
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
         <TabsList className="bg-slate-100 p-1 rounded-2xl w-fit">
-          <TabsTrigger value="campanhas" className="rounded-xl font-bold px-6 py-2.5 data-[state=active]:bg-white data-[state=active]:text-[#FF2D8D] data-[state=active]:shadow-sm">
+          <TabsTrigger value="campanhas" className="rounded-xl font-bold px-6 py-2.5 data-[state=active]:bg-white data-[state=active]:text-blue-600 data-[state=active]:shadow-sm">
             <Megaphone className="w-4 h-4 mr-2" /> Campanhas
           </TabsTrigger>
-          <TabsTrigger value="automacoes" className="rounded-xl font-bold px-6 py-2.5 data-[state=active]:bg-white data-[state=active]:text-[#FF2D8D] data-[state=active]:shadow-sm">
+          <TabsTrigger value="automacoes" className="rounded-xl font-bold px-6 py-2.5 data-[state=active]:bg-white data-[state=active]:text-blue-600 data-[state=active]:shadow-sm">
             <Zap className="w-4 h-4 mr-2" /> Automações
           </TabsTrigger>
-          <TabsTrigger value="configuracoes" className="rounded-xl font-bold px-6 py-2.5 data-[state=active]:bg-white data-[state=active]:text-[#FF2D8D] data-[state=active]:shadow-sm">
+          <TabsTrigger value="configuracoes" className="rounded-xl font-bold px-6 py-2.5 data-[state=active]:bg-white data-[state=active]:text-blue-600 data-[state=active]:shadow-sm">
             <Settings className="w-4 h-4 mr-2" /> Z-API
           </TabsTrigger>
         </TabsList>
@@ -166,7 +166,7 @@ function MarketingPage() {
                 </div>
                 <h3 className="text-lg font-black text-slate-900 mb-1">{auto.title}</h3>
                 <p className="text-sm font-bold text-slate-400 mb-6">{auto.trigger}</p>
-                <Button variant="ghost" className="w-full justify-between font-black text-xs uppercase tracking-widest text-[#FF2D8D] hover:bg-pink-50 hover:text-[#FF2D8D] rounded-xl px-4">
+                <Button variant="ghost" className="w-full justify-between font-black text-xs uppercase tracking-widest text-blue-600 hover:bg-blue-50 hover:text-blue-600 rounded-xl px-4">
                   Configurar Gatilho <ArrowRight className="w-4 h-4" />
                 </Button>
               </Card>
@@ -210,7 +210,7 @@ function MarketingPage() {
                   <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                   <span className="text-xs font-black uppercase tracking-widest text-emerald-600">Status: Conectado</span>
                 </div>
-                <Button className="bg-[#FF2D8D] hover:bg-[#D9156B] text-white font-black px-8 h-12 rounded-xl">
+                <Button className="bg-blue-600 hover:bg-blue-700 text-white font-black px-8 h-12 rounded-xl">
                   Salvar Configurações
                 </Button>
               </div>
