@@ -44,6 +44,7 @@ export const Route = createFileRoute("/app/financeiro")({
 });
 
 function Financeiro() {
+  const { tenantId } = useTenant();
   const [lancamentos, setLancamentos] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -56,8 +57,8 @@ function Financeiro() {
   });
 
   useEffect(() => {
-    fetchLancamentos();
-  }, []);
+    if (tenantId) fetchLancamentos();
+  }, [tenantId]);
 
   async function fetchLancamentos() {
     const { data, error } = await supabase
@@ -70,12 +71,18 @@ function Financeiro() {
   }
 
   async function handleAddLancamento() {
+    if (!tenantId) return;
+
     const valorNum = Math.round(parseFloat(newLancamento.valor.replace(',', '.')) * 100);
     
     const { error } = await supabase
       .from("lancamentos_financeiros")
       .insert([{
-        ...newLancamento,
+        tenant_id: tenantId,
+        descricao: newLancamento.descricao,
+        tipo: newLancamento.tipo,
+        categoria: newLancamento.categoria,
+        data_vencimento: newLancamento.data_vencimento,
         valor: valorNum
       }]);
 
