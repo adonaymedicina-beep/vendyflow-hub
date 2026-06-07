@@ -807,13 +807,21 @@ function Landing() {
             <span className="s-tag">Planos</span>
             <h2 className="s-title">Escolha o plano ideal para <em>sua loja</em></h2>
           </div>
+          <div className="pricing-toggle reveal">
+            <span className={!isAnnual ? "active" : ""}>Mensal</span>
+            <div className={`toggle-btn ${isAnnual ? "annual" : ""}`} onClick={() => setIsAnnual(!isAnnual)}></div>
+            <span className={isAnnual ? "active" : ""}>
+              Anual <span className="discount-badge">20% OFF</span>
+            </span>
+          </div>
+
           <div className="plans-grid">
             <div className="plan reveal">
               <div className="plan-icon">🏪</div>
               <h3>Starter</h3>
               <div className="plan-users">até 2 usuários</div>
-              <div className="plan-price">R$ 129,90<small>/mês</small></div>
-              <div className="plan-period">cobrança mensal · sem fidelidade</div>
+              <div className="plan-price">{isAnnual ? "R$ 103,90" : "R$ 129,90"}<small>/mês</small></div>
+              <div className="plan-period">{isAnnual ? "cobrança anual · economia de 20%" : "cobrança mensal · sem fidelidade"}</div>
               <ul className="plan-list">
                 <li>PDV completo</li><li>Estoque básico</li><li>Relatórios essenciais</li>
                 <li>Suporte por chat</li><li>1 loja</li><li>Até 500 produtos</li>
@@ -825,8 +833,8 @@ function Landing() {
               <div className="plan-icon">💼</div>
               <h3>Profissional</h3>
               <div className="plan-users">até 5 usuários</div>
-              <div className="plan-price">R$ 249,90<small>/mês</small></div>
-              <div className="plan-period">cobrança mensal · sem fidelidade</div>
+              <div className="plan-price">{isAnnual ? "R$ 199,90" : "R$ 249,90"}<small>/mês</small></div>
+              <div className="plan-period">{isAnnual ? "cobrança anual · economia de 20%" : "cobrança mensal · sem fidelidade"}</div>
               <ul className="plan-list">
                 <li>Tudo do Starter</li><li>CRM completo</li><li>WhatsApp integrado</li>
                 <li>Metas e comissões</li><li>Financeiro completo</li>
@@ -838,8 +846,8 @@ function Landing() {
               <div className="plan-icon">🏢</div>
               <h3>Empresarial</h3>
               <div className="plan-users">usuários ilimitados</div>
-              <div className="plan-price">R$ 399,90<small>/mês</small></div>
-              <div className="plan-period">cobrança mensal · sem fidelidade</div>
+              <div className="plan-price">{isAnnual ? "R$ 319,90" : "R$ 399,90"}<small>/mês</small></div>
+              <div className="plan-period">{isAnnual ? "cobrança anual · economia de 20%" : "cobrança mensal · sem fidelidade"}</div>
               <ul className="plan-list">
                 <li>Tudo do Profissional</li><li>Multi-loja</li><li>IA e insights</li>
                 <li>API e integrações</li><li>Gerente de conta</li>
@@ -848,6 +856,7 @@ function Landing() {
               <a href="#cta-final" className="btn-outline">Falar com consultor</a>
             </div>
           </div>
+
         </div>
       </section>
 
