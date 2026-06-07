@@ -17,6 +17,7 @@ import { Route as AppIndexRouteImport } from './routes/app/index'
 import { Route as AppProdutosRouteImport } from './routes/app/produtos'
 import { Route as AppPdvRouteImport } from './routes/app/pdv'
 import { Route as AppMalinhasRouteImport } from './routes/app/malinhas'
+import { Route as AppLubotRouteImport } from './routes/app/lubot'
 import { Route as AppFinanceiroRouteImport } from './routes/app/financeiro'
 import { Route as AppEtiquetasRouteImport } from './routes/app/etiquetas'
 import { Route as AppEstoqueInteligenteRouteImport } from './routes/app/estoque-inteligente'
@@ -66,6 +67,11 @@ const AppPdvRoute = AppPdvRouteImport.update({
 const AppMalinhasRoute = AppMalinhasRouteImport.update({
   id: '/malinhas',
   path: '/malinhas',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppLubotRoute = AppLubotRouteImport.update({
+  id: '/lubot',
+  path: '/lubot',
   getParentRoute: () => AppRoute,
 } as any)
 const AppFinanceiroRoute = AppFinanceiroRouteImport.update({
@@ -134,6 +140,7 @@ export interface FileRoutesByFullPath {
   '/app/estoque-inteligente': typeof AppEstoqueInteligenteRoute
   '/app/etiquetas': typeof AppEtiquetasRoute
   '/app/financeiro': typeof AppFinanceiroRoute
+  '/app/lubot': typeof AppLubotRoute
   '/app/malinhas': typeof AppMalinhasRoute
   '/app/pdv': typeof AppPdvRoute
   '/app/produtos': typeof AppProdutosRoute
@@ -153,6 +160,7 @@ export interface FileRoutesByTo {
   '/app/estoque-inteligente': typeof AppEstoqueInteligenteRoute
   '/app/etiquetas': typeof AppEtiquetasRoute
   '/app/financeiro': typeof AppFinanceiroRoute
+  '/app/lubot': typeof AppLubotRoute
   '/app/malinhas': typeof AppMalinhasRoute
   '/app/pdv': typeof AppPdvRoute
   '/app/produtos': typeof AppProdutosRoute
@@ -174,6 +182,7 @@ export interface FileRoutesById {
   '/app/estoque-inteligente': typeof AppEstoqueInteligenteRoute
   '/app/etiquetas': typeof AppEtiquetasRoute
   '/app/financeiro': typeof AppFinanceiroRoute
+  '/app/lubot': typeof AppLubotRoute
   '/app/malinhas': typeof AppMalinhasRoute
   '/app/pdv': typeof AppPdvRoute
   '/app/produtos': typeof AppProdutosRoute
@@ -196,6 +205,7 @@ export interface FileRouteTypes {
     | '/app/estoque-inteligente'
     | '/app/etiquetas'
     | '/app/financeiro'
+    | '/app/lubot'
     | '/app/malinhas'
     | '/app/pdv'
     | '/app/produtos'
@@ -215,6 +225,7 @@ export interface FileRouteTypes {
     | '/app/estoque-inteligente'
     | '/app/etiquetas'
     | '/app/financeiro'
+    | '/app/lubot'
     | '/app/malinhas'
     | '/app/pdv'
     | '/app/produtos'
@@ -235,6 +246,7 @@ export interface FileRouteTypes {
     | '/app/estoque-inteligente'
     | '/app/etiquetas'
     | '/app/financeiro'
+    | '/app/lubot'
     | '/app/malinhas'
     | '/app/pdv'
     | '/app/produtos'
@@ -304,6 +316,13 @@ declare module '@tanstack/react-router' {
       path: '/malinhas'
       fullPath: '/app/malinhas'
       preLoaderRoute: typeof AppMalinhasRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/lubot': {
+      id: '/app/lubot'
+      path: '/lubot'
+      fullPath: '/app/lubot'
+      preLoaderRoute: typeof AppLubotRouteImport
       parentRoute: typeof AppRoute
     }
     '/app/financeiro': {
@@ -390,6 +409,7 @@ interface AppRouteChildren {
   AppEstoqueInteligenteRoute: typeof AppEstoqueInteligenteRoute
   AppEtiquetasRoute: typeof AppEtiquetasRoute
   AppFinanceiroRoute: typeof AppFinanceiroRoute
+  AppLubotRoute: typeof AppLubotRoute
   AppMalinhasRoute: typeof AppMalinhasRoute
   AppPdvRoute: typeof AppPdvRoute
   AppProdutosRoute: typeof AppProdutosRoute
@@ -407,6 +427,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppEstoqueInteligenteRoute: AppEstoqueInteligenteRoute,
   AppEtiquetasRoute: AppEtiquetasRoute,
   AppFinanceiroRoute: AppFinanceiroRoute,
+  AppLubotRoute: AppLubotRoute,
   AppMalinhasRoute: AppMalinhasRoute,
   AppPdvRoute: AppPdvRoute,
   AppProdutosRoute: AppProdutosRoute,
@@ -424,3 +445,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
