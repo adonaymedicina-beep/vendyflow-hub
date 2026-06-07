@@ -557,6 +557,37 @@ function pad(n: number) {
   return String(n).padStart(2, "0");
 }
 
+const PROBLEMS = [
+  ["📦", "Estoque Bagunçado", "Você não sabe o que tem, compra errado e fica com peças paradas.", "✕ Produtos parados e prejuízo"],
+  ["👥", "Clientes que Não Voltam", "Sem histórico nem comunicação, o cliente compra uma vez e some.", "✕ Você vive atrás de novos clientes"],
+  ["💸", "Caixa sem Controle", "Entradas e saídas misturadas, sem saber a real margem de lucro.", "✕ Decisões no achismo"],
+  ["🎯", "Falta de Metas", "Sem números claros, vendedores trabalham sem direção.", "✕ Equipe perdida"],
+  ["📋", "Falta de Organização", "Cada dia uma improvisação, processos não documentados.", "✕ Retrabalho constante"],
+  ["⚡", "Atendimento Lento", "Fila no caixa, processos manuais, clientes impacientes.", "✕ Clientes desistem da compra"],
+  ["👔", "Equipe sem Acompanhamento", "Comissões na planilha, conflitos toda semana.", "✕ Comissões no escuro"],
+  ["🔄", "Falta de Organização", "Cada dia uma improvisação, processos não documentados.", "✕ Retrabalho constante"],
+];
+
+const FEATURES = [
+  ["🛒", "PDV Inteligente", "Venda rápido com leitor de código, múltiplos pagamentos e troco automático.", "Velocidade máxima"],
+  ["📦", "Gestão de Estoque", "Controle entradas, saídas, alertas de ruptura e inventário em tempo real.", "Tempo real"],
+  ["👥", "CRM & Fidelidade", "Histórico completo, pontos, cashback e campanhas automáticas no WhatsApp.", "Retenção +40%"],
+  ["💰", "Financeiro Completo", "Contas a pagar/receber, fluxo de caixa e DRE simplificado.", "Controle total"],
+  ["📊", "Relatórios & BI", "Dashboards visuais com ranking de produtos, vendedores e horários.", "Decisão baseada em dados"],
+  ["📱", "WhatsApp Integrado", "Envio automático de cobranças, confirmações e promoções via Z-API.", "Automação Z-API"],
+  ["👔", "Gestão de Equipe", "Controle de ponto, metas por vendedor e comissões automáticas.", "Equipe motivada"],
+  ["🔗", "Multi-loja", "Gerencie várias filiais em uma única conta com consolidação automática.", "Plano Empresarial"],
+  ["🤖", "IA Integrada", "Sugestões de recompra, previsão de demanda e insights com Gemini AI.", "Powered by Gemini"],
+];
+
+const TABS = [
+  ["pdv", "PDV", "🛒", "Tela de Venda", "Interface limpa e rápida para finalizar vendas em segundos"],
+  ["estoque", "Estoque", "📦", "Painel de Estoque", "Visualize tudo em tempo real com alertas automáticos"],
+  ["relatorios", "Relatórios", "📊", "Dashboard Executivo", "Gráficos e métricas que mostram onde crescer"],
+  ["crm", "CRM", "👥", "Gestão de Clientes", "Histórico completo e automações de fidelidade"],
+  ["financeiro", "Financeiro", "💰", "Controle Financeiro", "Fluxo de caixa e DRE ao alcance de um clique"],
+];
+
 function Landing() {
 
   const [menuOpen, setMenuOpen] = useState(false);
