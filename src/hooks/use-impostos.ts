@@ -23,7 +23,7 @@ export type ImpostoVencimento = {
 
 export const fetchImpostosConfig = async () => {
   const { data, error } = await supabase
-    .from('impostos_config')
+    .from('impostos_config' as any)
     .select('*')
     .order('nome');
   
@@ -33,7 +33,7 @@ export const fetchImpostosConfig = async () => {
 
 export const fetchVencimentos = async (status?: string) => {
   let query = supabase
-    .from('impostos_vencimentos')
+    .from('impostos_vencimentos' as any)
     .select('*')
     .order('data_vencimento');
   

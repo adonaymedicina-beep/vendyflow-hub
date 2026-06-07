@@ -115,6 +115,51 @@ export type Database = {
           },
         ]
       }
+      alertas_impostos_historico: {
+        Row: {
+          destinatario: string
+          dias_antes: number
+          enviado_em: string | null
+          id: string
+          tenant_id: string
+          tipo_alerta: string
+          vencimento_id: string | null
+        }
+        Insert: {
+          destinatario: string
+          dias_antes: number
+          enviado_em?: string | null
+          id?: string
+          tenant_id: string
+          tipo_alerta: string
+          vencimento_id?: string | null
+        }
+        Update: {
+          destinatario?: string
+          dias_antes?: number
+          enviado_em?: string | null
+          id?: string
+          tenant_id?: string
+          tipo_alerta?: string
+          vencimento_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "alertas_impostos_historico_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "alertas_impostos_historico_vencimento_id_fkey"
+            columns: ["vencimento_id"]
+            isOneToOne: false
+            referencedRelation: "impostos_vencimentos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       app_errors: {
         Row: {
           context: string | null
@@ -2012,6 +2057,110 @@ export type Database = {
           },
           {
             foreignKeyName: "funil_leads_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      impostos_config: {
+        Row: {
+          alerta_dias: number[] | null
+          created_at: string | null
+          descricao: string | null
+          frequencia: Database["public"]["Enums"]["imposto_frequencia"] | null
+          id: string
+          nome: string
+          tenant_id: string
+          updated_at: string | null
+          vencimento_fixo: number | null
+        }
+        Insert: {
+          alerta_dias?: number[] | null
+          created_at?: string | null
+          descricao?: string | null
+          frequencia?: Database["public"]["Enums"]["imposto_frequencia"] | null
+          id?: string
+          nome: string
+          tenant_id: string
+          updated_at?: string | null
+          vencimento_fixo?: number | null
+        }
+        Update: {
+          alerta_dias?: number[] | null
+          created_at?: string | null
+          descricao?: string | null
+          frequencia?: Database["public"]["Enums"]["imposto_frequencia"] | null
+          id?: string
+          nome?: string
+          tenant_id?: string
+          updated_at?: string | null
+          vencimento_fixo?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "impostos_config_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      impostos_vencimentos: {
+        Row: {
+          competencia: string | null
+          comprovante_url: string | null
+          created_at: string | null
+          data_vencimento: string
+          id: string
+          imposto_id: string | null
+          nome_imposto: string
+          pago_em: string | null
+          status: string | null
+          tenant_id: string
+          updated_at: string | null
+          valor: number | null
+        }
+        Insert: {
+          competencia?: string | null
+          comprovante_url?: string | null
+          created_at?: string | null
+          data_vencimento: string
+          id?: string
+          imposto_id?: string | null
+          nome_imposto: string
+          pago_em?: string | null
+          status?: string | null
+          tenant_id: string
+          updated_at?: string | null
+          valor?: number | null
+        }
+        Update: {
+          competencia?: string | null
+          comprovante_url?: string | null
+          created_at?: string | null
+          data_vencimento?: string
+          id?: string
+          imposto_id?: string | null
+          nome_imposto?: string
+          pago_em?: string | null
+          status?: string | null
+          tenant_id?: string
+          updated_at?: string | null
+          valor?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "impostos_vencimentos_imposto_id_fkey"
+            columns: ["imposto_id"]
+            isOneToOne: false
+            referencedRelation: "impostos_config"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "impostos_vencimentos_tenant_id_fkey"
             columns: ["tenant_id"]
             isOneToOne: false
             referencedRelation: "tenants"
@@ -4302,6 +4451,10 @@ export type Database = {
         }
         Returns: Json
       }
+      seed_default_impostos: {
+        Args: { new_tenant_id: string }
+        Returns: undefined
+      }
       show_limit: { Args: never; Returns: number }
       show_trgm: { Args: { "": string }; Returns: string[] }
       transferir_estoque: {
@@ -4318,6 +4471,7 @@ export type Database = {
       unaccent: { Args: { "": string }; Returns: string }
     }
     Enums: {
+      imposto_frequencia: "mensal" | "trimestral" | "anual"
       malinha_status:
         | "Preparando"
         | "Enviada"
@@ -4453,6 +4607,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      imposto_frequencia: ["mensal", "trimestral", "anual"],
       malinha_status: [
         "Preparando",
         "Enviada",
