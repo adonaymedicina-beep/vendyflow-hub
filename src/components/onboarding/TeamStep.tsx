@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { Loader2, Trash2, Users } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -17,6 +18,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useFeatureLimit } from "@/lib/plan-features";
+import { inviteTeamMember } from "@/lib/team-invite.functions";
 
 interface Props {
   tenantId: string;
@@ -43,6 +45,7 @@ const PERMS: { k: string; l: string }[] = [
 export function TeamStep({ tenantId, onComplete }: Props) {
   const qc = useQueryClient();
   const { data: limit } = useFeatureLimit("usuarios_limit");
+  const invite = useServerFn(inviteTeamMember);
   const [form, setForm] = useState({
     nome: "",
     email: "",
@@ -58,7 +61,7 @@ export function TeamStep({ tenantId, onComplete }: Props) {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("tenant_members")
-        .select("id, role, user_id, comissao_percentual")
+        .select("id, role, user_id, nome, comissao_percentual")
         .eq("tenant_id", tenantId);
       if (error) throw error;
       return data ?? [];
@@ -79,13 +82,15 @@ export function TeamStep({ tenantId, onComplete }: Props) {
     }
     setInviting(true);
     try {
-      const { error } = await supabase.auth.signInWithOtp({
-        email: form.email.trim(),
-        options: {
-          data: { nome: form.nome, tenant_id: tenantId, role: form.cargo },
+      await invite({
+        data: {
+          tenantId,
+          email: form.email.trim(),
+          nome: form.nome.trim(),
+          role: form.cargo,
+          comissao: Number(form.comissao) || 0,
         },
       });
-      if (error) throw error;
       toast.success("Convite enviado para " + form.email);
       setForm({ nome: "", email: "", cargo: "vendedor", comissao: "5", perms: PRESETS.vendedor });
       qc.invalidateQueries({ queryKey: ["onboarding-membros", tenantId] });
@@ -96,8 +101,9 @@ export function TeamStep({ tenantId, onComplete }: Props) {
     }
   }
 
+
   async function handleRemove(id: string, role: string) {
-    if (role === "owner") return;
+    if (role === "admin") return;
     const { error } = await supabase.from("tenant_members").delete().eq("id", id);
     if (error) return toast.error(error.message);
     qc.invalidateQueries({ queryKey: ["onboarding-membros", tenantId] });
@@ -136,15 +142,15 @@ export function TeamStep({ tenantId, onComplete }: Props) {
                 <Users className="w-4 h-4" />
               </div>
               <div>
-                <div className="font-bold text-sm">{m.user_id.slice(0, 8)}</div>
+                <div className="font-bold text-sm">{m.nome || m.user_id.slice(0, 8)}</div>
                 <div className="text-xs text-slate-500">Comissão {m.comissao_percentual ?? 0}%</div>
               </div>
             </div>
             <div className="flex items-center gap-2">
-              <Badge className={m.role === "owner" ? "bg-amber-100 text-amber-800" : "bg-slate-100 text-slate-700"}>
-                {m.role === "owner" ? "Proprietário" : m.role}
+              <Badge className={m.role === "admin" ? "bg-amber-100 text-amber-800" : "bg-slate-100 text-slate-700"}>
+                {m.role === "admin" ? "Proprietário" : m.role}
               </Badge>
-              {m.role !== "owner" && (
+              {m.role !== "admin" && (
                 <Button size="sm" variant="ghost" onClick={() => handleRemove(m.id, m.role)}>
                   <Trash2 className="w-4 h-4 text-red-500" />
                 </Button>
