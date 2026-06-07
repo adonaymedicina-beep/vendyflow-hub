@@ -1,7 +1,10 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState, type ReactNode } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Store, Package, MessageCircle, Users, LayoutDashboard, CreditCard, Check } from "lucide-react";
 import { toast } from "sonner";
+import { motion, AnimatePresence } from "framer-motion";
+import confetti from "canvas-confetti";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -15,6 +18,7 @@ import { PaymentStep } from "@/components/onboarding/PaymentStep";
 import { PdvTourStep } from "@/components/onboarding/PdvTourStep";
 import { TeamStep } from "@/components/onboarding/TeamStep";
 import { WhatsappStep } from "@/components/onboarding/WhatsappStep";
+import { logOnboardingEvent } from "@/lib/onboarding-metrics.functions";
 import {
   ONBOARDING_STEP_KEYS,
   onboardingActiveStepKey,
@@ -44,7 +48,14 @@ function Onboarding() {
   const [activeStep, setActiveStep] = useState<number | null>(null);
   const [tenant, setTenant] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const celebratedRef = useRef(false);
+  const trackEvent = useServerFn(logOnboardingEvent);
   const navigate = useNavigate();
+
+  function track(event: "step_started" | "step_completed" | "step_skipped" | "onboarding_completed", step?: StepKey) {
+    if (!tenant?.id) return;
+    trackEvent({ data: { tenantId: tenant.id, event, step } }).catch(() => {});
+  }
 
   async function refresh(tenantId: string) {
     const { data: steps } = await supabase
@@ -96,6 +107,21 @@ function Onboarding() {
   const effectiveDone = new Set([...completed, ...skipped]);
   const progress = Math.round((completed.length / 6) * 100);
 
+  useEffect(() => {
+    if (effectiveDone.size >= STEPS.length && !celebratedRef.current && tenant?.id) {
+      celebratedRef.current = true;
+      const fire = (ratio: number, opts: confetti.Options) =>
+        confetti({ particleCount: Math.floor(200 * ratio), spread: 70, origin: { y: 0.7 }, ...opts });
+      fire(0.25, { startVelocity: 55 });
+      fire(0.2, { spread: 60 });
+      fire(0.35, { spread: 100, decay: 0.91, scalar: 0.8 });
+      fire(0.1, { spread: 120, startVelocity: 25, decay: 0.92, scalar: 1.2 });
+      fire(0.1, { spread: 120, startVelocity: 45 });
+      toast.success("🎉 Onboarding completo! Sua loja está pronta.");
+      track("onboarding_completed");
+    }
+  }, [effectiveDone.size, tenant?.id]);
+
   function handleStepComplete(key: StepKey) {
     const nextCompleted = completed.includes(key) ? completed : [...completed, key];
     const nextSkipped = skipped.filter((step) => step !== key);
@@ -105,6 +131,7 @@ function Onboarding() {
       window.localStorage.setItem(onboardingSkippedStepsKey(tenant.id), JSON.stringify(nextSkipped));
     }
     toast.success("Etapa concluída!");
+    track("step_completed", key);
     if ([...nextCompleted, ...nextSkipped].length >= STEPS.length && tenant?.id) {
       supabase.from("tenants").update({ onboarding_completed_at: new Date().toISOString() }).eq("id", tenant.id);
     }
@@ -124,6 +151,7 @@ function Onboarding() {
       }
     }
     toast.info("Etapa pulada. Você pode voltar nela depois.");
+    track("step_skipped", key);
     const next = STEPS.find((s) => !completed.includes(s.key) && !nextSkipped.includes(s.key));
     setActiveStep(next?.id ?? null);
   }
@@ -193,50 +221,61 @@ function Onboarding() {
           <Progress value={progress} className="h-1 mb-8" />
 
           <div className="space-y-3">
-            {STEPS.map((s) => {
-              const isDone = completed.includes(s.key);
-              const isSkipped = skipped.includes(s.key);
-              const hasDraft = tenant?.id ? hasOnboardingDraft(tenant.id, s.key) : false;
-              const isActive = activeStep === s.id;
-              return (
-                <button
-                  key={s.id}
-                  onClick={() => setActiveStep(s.id)}
-                  className={cn(
-                    "w-full text-left p-4 rounded-xl border-2 flex items-center gap-4 transition-all",
-                    isDone
-                      ? "border-green-500 bg-green-50"
-                      : isSkipped
-                      ? "border-amber-300 bg-amber-50"
-                      : isActive
-                      ? "border-blue-600 bg-blue-50"
-                      : "border-slate-200 hover:border-slate-300"
-                  )}
-                >
-                  <div
+            <AnimatePresence initial={false}>
+              {STEPS.map((s, idx) => {
+                const isDone = completed.includes(s.key);
+                const isSkipped = skipped.includes(s.key);
+                const hasDraft = tenant?.id ? hasOnboardingDraft(tenant.id, s.key) : false;
+                const isActive = activeStep === s.id;
+                return (
+                  <motion.button
+                    layout
+                    key={s.id}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.25, delay: idx * 0.04 }}
+                    whileHover={{ scale: 1.01 }}
+                    whileTap={{ scale: 0.99 }}
+                    onClick={() => {
+                      setActiveStep(s.id);
+                      if (!isDone) track("step_started", s.key);
+                    }}
                     className={cn(
-                      "w-8 h-8 rounded-full flex items-center justify-center font-black shrink-0",
+                      "w-full text-left p-4 rounded-xl border-2 flex items-center gap-4 transition-colors",
                       isDone
-                        ? "bg-green-500 text-white"
+                        ? "border-green-500 bg-green-50"
                         : isSkipped
-                        ? "bg-amber-400 text-white"
+                        ? "border-amber-300 bg-amber-50"
                         : isActive
-                        ? "bg-blue-600 text-white"
-                        : "border-2 border-slate-300 text-slate-400"
+                        ? "border-blue-600 bg-blue-50"
+                        : "border-slate-200 hover:border-slate-300"
                     )}
                   >
-                    {isDone ? <Check className="w-4 h-4" /> : isSkipped ? "↷" : s.id}
-                  </div>
-                  <div className="min-w-0">
-                    <div className="font-black text-sm flex items-center gap-2">
-                      {s.title}
-                      {hasDraft && !isDone && <span className="text-[9px] text-blue-600">rascunho</span>}
+                    <div
+                      className={cn(
+                        "w-8 h-8 rounded-full flex items-center justify-center font-black shrink-0",
+                        isDone
+                          ? "bg-green-500 text-white"
+                          : isSkipped
+                          ? "bg-amber-400 text-white"
+                          : isActive
+                          ? "bg-blue-600 text-white"
+                          : "border-2 border-slate-300 text-slate-400"
+                      )}
+                    >
+                      {isDone ? <Check className="w-4 h-4" /> : isSkipped ? "↷" : s.id}
                     </div>
-                    <div className="text-[10px] font-bold text-slate-400">{isSkipped ? "Pulada — retome quando quiser" : s.desc}</div>
-                  </div>
-                </button>
-              );
-            })}
+                    <div className="min-w-0">
+                      <div className="font-black text-sm flex items-center gap-2">
+                        {s.title}
+                        {hasDraft && !isDone && <span className="text-[9px] text-blue-600">rascunho</span>}
+                      </div>
+                      <div className="text-[10px] font-bold text-slate-400">{isSkipped ? "Pulada — retome quando quiser" : s.desc}</div>
+                    </div>
+                  </motion.button>
+                );
+              })}
+            </AnimatePresence>
           </div>
         </aside>
       </div>
