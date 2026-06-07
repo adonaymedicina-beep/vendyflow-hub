@@ -62,6 +62,7 @@ import { Route as ApiPublicHooksPurgeCanceledDataRouteImport } from './routes/ap
 import { Route as ApiPublicHooksDataRetentionWarningRouteImport } from './routes/api/public/hooks/data-retention-warning'
 import { Route as ApiPublicHooksCheckTrialExpiryRouteImport } from './routes/api/public/hooks/check-trial-expiry'
 import { Route as ApiPublicHooksCheckPaymentDueRouteImport } from './routes/api/public/hooks/check-payment-due'
+import { Route as ApiPublicHooksCheckNpsSendRouteImport } from './routes/api/public/hooks/check-nps-send'
 import { Route as ApiPublicHooksAutoCancelRouteImport } from './routes/api/public/hooks/auto-cancel'
 
 const OnboardingRoute = OnboardingRouteImport.update({
@@ -338,6 +339,12 @@ const ApiPublicHooksCheckPaymentDueRoute =
     path: '/api/public/hooks/check-payment-due',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicHooksCheckNpsSendRoute =
+  ApiPublicHooksCheckNpsSendRouteImport.update({
+    id: '/api/public/hooks/check-nps-send',
+    path: '/api/public/hooks/check-nps-send',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHooksAutoCancelRoute =
   ApiPublicHooksAutoCancelRouteImport.update({
     id: '/api/public/hooks/auto-cancel',
@@ -394,6 +401,7 @@ export interface FileRoutesByFullPath {
   '/app/vendas/': typeof AppVendasIndexRoute
   '/portal-contador/$tenantSlug/': typeof PortalContadorTenantSlugIndexRoute
   '/api/public/hooks/auto-cancel': typeof ApiPublicHooksAutoCancelRoute
+  '/api/public/hooks/check-nps-send': typeof ApiPublicHooksCheckNpsSendRoute
   '/api/public/hooks/check-payment-due': typeof ApiPublicHooksCheckPaymentDueRoute
   '/api/public/hooks/check-trial-expiry': typeof ApiPublicHooksCheckTrialExpiryRoute
   '/api/public/hooks/data-retention-warning': typeof ApiPublicHooksDataRetentionWarningRoute
@@ -447,6 +455,7 @@ export interface FileRoutesByTo {
   '/app/vendas': typeof AppVendasIndexRoute
   '/portal-contador/$tenantSlug': typeof PortalContadorTenantSlugIndexRoute
   '/api/public/hooks/auto-cancel': typeof ApiPublicHooksAutoCancelRoute
+  '/api/public/hooks/check-nps-send': typeof ApiPublicHooksCheckNpsSendRoute
   '/api/public/hooks/check-payment-due': typeof ApiPublicHooksCheckPaymentDueRoute
   '/api/public/hooks/check-trial-expiry': typeof ApiPublicHooksCheckTrialExpiryRoute
   '/api/public/hooks/data-retention-warning': typeof ApiPublicHooksDataRetentionWarningRoute
@@ -504,6 +513,7 @@ export interface FileRoutesById {
   '/app/vendas/': typeof AppVendasIndexRoute
   '/portal-contador/$tenantSlug/': typeof PortalContadorTenantSlugIndexRoute
   '/api/public/hooks/auto-cancel': typeof ApiPublicHooksAutoCancelRoute
+  '/api/public/hooks/check-nps-send': typeof ApiPublicHooksCheckNpsSendRoute
   '/api/public/hooks/check-payment-due': typeof ApiPublicHooksCheckPaymentDueRoute
   '/api/public/hooks/check-trial-expiry': typeof ApiPublicHooksCheckTrialExpiryRoute
   '/api/public/hooks/data-retention-warning': typeof ApiPublicHooksDataRetentionWarningRoute
@@ -562,6 +572,7 @@ export interface FileRouteTypes {
     | '/app/vendas/'
     | '/portal-contador/$tenantSlug/'
     | '/api/public/hooks/auto-cancel'
+    | '/api/public/hooks/check-nps-send'
     | '/api/public/hooks/check-payment-due'
     | '/api/public/hooks/check-trial-expiry'
     | '/api/public/hooks/data-retention-warning'
@@ -615,6 +626,7 @@ export interface FileRouteTypes {
     | '/app/vendas'
     | '/portal-contador/$tenantSlug'
     | '/api/public/hooks/auto-cancel'
+    | '/api/public/hooks/check-nps-send'
     | '/api/public/hooks/check-payment-due'
     | '/api/public/hooks/check-trial-expiry'
     | '/api/public/hooks/data-retention-warning'
@@ -671,6 +683,7 @@ export interface FileRouteTypes {
     | '/app/vendas/'
     | '/portal-contador/$tenantSlug/'
     | '/api/public/hooks/auto-cancel'
+    | '/api/public/hooks/check-nps-send'
     | '/api/public/hooks/check-payment-due'
     | '/api/public/hooks/check-trial-expiry'
     | '/api/public/hooks/data-retention-warning'
@@ -688,6 +701,7 @@ export interface RootRouteChildren {
   OnboardingRoute: typeof OnboardingRoute
   PortalContadorTenantSlugRoute: typeof PortalContadorTenantSlugRouteWithChildren
   ApiPublicHooksAutoCancelRoute: typeof ApiPublicHooksAutoCancelRoute
+  ApiPublicHooksCheckNpsSendRoute: typeof ApiPublicHooksCheckNpsSendRoute
   ApiPublicHooksCheckPaymentDueRoute: typeof ApiPublicHooksCheckPaymentDueRoute
   ApiPublicHooksCheckTrialExpiryRoute: typeof ApiPublicHooksCheckTrialExpiryRoute
   ApiPublicHooksDataRetentionWarningRoute: typeof ApiPublicHooksDataRetentionWarningRoute
@@ -1068,6 +1082,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksCheckPaymentDueRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/check-nps-send': {
+      id: '/api/public/hooks/check-nps-send'
+      path: '/api/public/hooks/check-nps-send'
+      fullPath: '/api/public/hooks/check-nps-send'
+      preLoaderRoute: typeof ApiPublicHooksCheckNpsSendRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/auto-cancel': {
       id: '/api/public/hooks/auto-cancel'
       path: '/api/public/hooks/auto-cancel'
@@ -1208,6 +1229,7 @@ const rootRouteChildren: RootRouteChildren = {
   OnboardingRoute: OnboardingRoute,
   PortalContadorTenantSlugRoute: PortalContadorTenantSlugRouteWithChildren,
   ApiPublicHooksAutoCancelRoute: ApiPublicHooksAutoCancelRoute,
+  ApiPublicHooksCheckNpsSendRoute: ApiPublicHooksCheckNpsSendRoute,
   ApiPublicHooksCheckPaymentDueRoute: ApiPublicHooksCheckPaymentDueRoute,
   ApiPublicHooksCheckTrialExpiryRoute: ApiPublicHooksCheckTrialExpiryRoute,
   ApiPublicHooksDataRetentionWarningRoute:
