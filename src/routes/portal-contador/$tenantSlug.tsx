@@ -22,15 +22,7 @@ export const Route = createFileRoute("/portal-contador/$tenantSlug")({
        throw redirect({ to: "/app" });
     }
 
-    const { data: tenantData } = await supabase.from("tenants").select("id").eq("slug", params.tenantSlug).single();
-    
-    if (tenantData) {
-      await supabase.from("portal_contador_acessos").insert({
-        tenant_id: tenantData.id,
-        user_id: session.user.id,
-        user_agent: typeof navigator !== 'undefined' ? navigator.userAgent : 'server'
-      });
-    }
+    // Optional: Log access here using contador_access_logs if needed
   },
   component: ContadorLayout,
 });
