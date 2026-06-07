@@ -825,6 +825,8 @@ function PDV() {
         total={total}
         loading={loading}
         onConfirm={finalizarVenda}
+        taxas={taxas}
+        cliente={clienteSelecionado}
       />
 
       {/* Dialog: Recibo */}
