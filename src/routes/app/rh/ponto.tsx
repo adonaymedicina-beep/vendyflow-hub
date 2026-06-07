@@ -362,6 +362,66 @@ function PontoRH() {
            </Card>
         </div>
       </div>
+
+      <Dialog open={manualOpen} onOpenChange={setManualOpen}>
+        <DialogContent className="rounded-[32px] border-none shadow-2xl p-8 max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="text-2xl font-black">Registrar Ponto</DialogTitle>
+            <DialogDescription className="font-bold">Hoje · {format(new Date(), "dd/MM/yyyy")}</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 mt-4">
+            <div>
+              <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Funcionário</Label>
+              <Select value={manual.funcionario_id} onValueChange={(v) => setManual({...manual, funcionario_id: v})}>
+                <SelectTrigger className="rounded-xl bg-slate-50 border-none h-12 font-bold mt-1">
+                  <SelectValue placeholder="Selecione..." />
+                </SelectTrigger>
+                <SelectContent>
+                  {funcionariosAtivos?.map(f => (
+                    <SelectItem key={f.id} value={f.id}>{f.nome}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Entrada 1</Label>
+                <Input type="time" className="rounded-xl bg-slate-50 border-none h-12 font-bold mt-1" value={manual.entrada1} onChange={(e) => setManual({...manual, entrada1: e.target.value})} />
+              </div>
+              <div>
+                <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Saída 1</Label>
+                <Input type="time" className="rounded-xl bg-slate-50 border-none h-12 font-bold mt-1" value={manual.saida1} onChange={(e) => setManual({...manual, saida1: e.target.value})} />
+              </div>
+              <div>
+                <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Entrada 2</Label>
+                <Input type="time" className="rounded-xl bg-slate-50 border-none h-12 font-bold mt-1" value={manual.entrada2} onChange={(e) => setManual({...manual, entrada2: e.target.value})} />
+              </div>
+              <div>
+                <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Saída 2</Label>
+                <Input type="time" className="rounded-xl bg-slate-50 border-none h-12 font-bold mt-1" value={manual.saida2} onChange={(e) => setManual({...manual, saida2: e.target.value})} />
+              </div>
+            </div>
+            <div className="p-3 bg-blue-50 rounded-xl text-center">
+              <span className="text-[10px] font-black uppercase tracking-widest text-blue-400">Total Calculado</span>
+              <div className="text-2xl font-black text-blue-700">{totalManual}h</div>
+            </div>
+            <div>
+              <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Justificativa (opcional)</Label>
+              <Textarea className="rounded-xl bg-slate-50 border-none mt-1 font-bold" value={manual.justificativa} onChange={(e) => setManual({...manual, justificativa: e.target.value})} />
+            </div>
+          </div>
+          <DialogFooter className="mt-6 gap-2">
+            <Button variant="outline" className="rounded-xl font-black h-12 px-6" onClick={() => setManualOpen(false)}>Cancelar</Button>
+            <Button
+              className="bg-blue-600 hover:bg-blue-700 text-white font-black h-12 px-6 rounded-xl"
+              onClick={() => registroManual.mutate()}
+              disabled={registroManual.isPending}
+            >
+              {registroManual.isPending ? "Salvando..." : "Salvar Registro"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
