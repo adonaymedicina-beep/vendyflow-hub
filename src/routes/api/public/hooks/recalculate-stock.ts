@@ -25,10 +25,10 @@ export const Route = createFileRoute('/api/public/hooks/recalculate-stock')({
             // estoque atual
             const { data: variantes } = await supabaseAdmin
               .from('variantes_produto')
-              .select('estoque')
+              .select('estoque_atual')
               .eq('produto_id', p.id);
             const estoqueAtual = (variantes ?? []).reduce(
-              (s: number, v: any) => s + (v.estoque ?? 0),
+              (s: number, v: any) => s + (v.estoque_atual ?? 0),
               0
             );
 
