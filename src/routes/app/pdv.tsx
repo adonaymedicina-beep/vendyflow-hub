@@ -189,12 +189,13 @@ function PDV() {
 
         const { data: membership } = await supabase
           .from("tenant_members")
-          .select("tenant_id")
+          .select("tenant_id, role")
           .eq("user_id", session.user.id)
           .limit(1)
           .maybeSingle();
         if (!membership || !mounted) return;
         setTenantId(membership.tenant_id);
+        setUserRole(membership.role as any);
 
         const { data: loja } = await supabase
           .from("lojas")
@@ -207,7 +208,7 @@ function PDV() {
 
         const { data: prods } = await supabase
           .from("produtos")
-          .select("id, nome, preco_venda, sku, produto_variantes(id, nome, cor, tamanho, estoque)")
+          .select("id, nome, preco_venda, sku, categoria, produto_variantes(id, nome, cor, tamanho, estoque)")
           .eq("ativo", true)
           .limit(200);
         if (prods && prods.length > 0 && mounted) {
@@ -217,20 +218,34 @@ function PDV() {
               nome: p.nome,
               preco_venda: p.preco_venda || 0,
               sku: p.sku,
+              categoria: p.categoria,
               variantes: p.produto_variantes ?? [],
             }))
           );
+          setUpsellProdutos(prods.slice(0, 4) as any);
           setUsingMock(false);
         }
 
         const { data: cli } = await supabase
           .from("clientes")
-          .select("id, nome, whatsapp, total_compras")
+          .select("id, nome, whatsapp, total_compras, credito_cliente(saldo), fidelidade_movimentos(pontos)")
           .order("nome")
           .limit(50);
-        if (cli && cli.length > 0 && mounted) setClientes(cli);
-      } catch {
-        // permanecemos com mock
+        if (cli && cli.length > 0 && mounted) {
+          setClientes(cli.map((c: any) => ({
+            ...c,
+            saldo_credito: c.credito_cliente?.[0]?.saldo ?? 0,
+            pontos_fidelidade: c.fidelidade_movimentos?.reduce((acc: number, f: any) => acc + (f.pontos || 0), 0) ?? 0,
+          })));
+        }
+
+        const { data: tx } = await supabase
+          .from("financeiro_taxas_maquininhas")
+          .select("*")
+          .eq("ativo", true);
+        if (tx && mounted) setTaxas(tx as any);
+      } catch (e) {
+        console.error("PDV data fetch error:", e);
       }
     })();
     return () => { mounted = false; };
