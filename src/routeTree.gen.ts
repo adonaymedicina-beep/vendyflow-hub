@@ -57,12 +57,14 @@ import { Route as AppFinanceiroComissoesRouteImport } from './routes/app/finance
 import { Route as AppEstoqueTransferenciasRouteImport } from './routes/app/estoque/transferencias'
 import { Route as AppConfiguracoesLojasRouteImport } from './routes/app/configuracoes.lojas'
 import { Route as AppRhFuncionarioIdRouteImport } from './routes/app/rh/funcionario.$id'
+import { Route as ApiPublicHooksRecalculateStockRouteImport } from './routes/api/public/hooks/recalculate-stock'
 import { Route as ApiPublicHooksRecalculateCrmRouteImport } from './routes/api/public/hooks/recalculate-crm'
 import { Route as ApiPublicHooksPurgeCanceledDataRouteImport } from './routes/api/public/hooks/purge-canceled-data'
 import { Route as ApiPublicHooksDataRetentionWarningRouteImport } from './routes/api/public/hooks/data-retention-warning'
 import { Route as ApiPublicHooksCheckTrialExpiryRouteImport } from './routes/api/public/hooks/check-trial-expiry'
 import { Route as ApiPublicHooksCheckPaymentDueRouteImport } from './routes/api/public/hooks/check-payment-due'
 import { Route as ApiPublicHooksCheckNpsSendRouteImport } from './routes/api/public/hooks/check-nps-send'
+import { Route as ApiPublicHooksBackupDiarioRouteImport } from './routes/api/public/hooks/backup-diario'
 import { Route as ApiPublicHooksAutoCancelRouteImport } from './routes/api/public/hooks/auto-cancel'
 
 const OnboardingRoute = OnboardingRouteImport.update({
@@ -309,6 +311,12 @@ const AppRhFuncionarioIdRoute = AppRhFuncionarioIdRouteImport.update({
   path: '/rh/funcionario/$id',
   getParentRoute: () => AppRoute,
 } as any)
+const ApiPublicHooksRecalculateStockRoute =
+  ApiPublicHooksRecalculateStockRouteImport.update({
+    id: '/api/public/hooks/recalculate-stock',
+    path: '/api/public/hooks/recalculate-stock',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHooksRecalculateCrmRoute =
   ApiPublicHooksRecalculateCrmRouteImport.update({
     id: '/api/public/hooks/recalculate-crm',
@@ -343,6 +351,12 @@ const ApiPublicHooksCheckNpsSendRoute =
   ApiPublicHooksCheckNpsSendRouteImport.update({
     id: '/api/public/hooks/check-nps-send',
     path: '/api/public/hooks/check-nps-send',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicHooksBackupDiarioRoute =
+  ApiPublicHooksBackupDiarioRouteImport.update({
+    id: '/api/public/hooks/backup-diario',
+    path: '/api/public/hooks/backup-diario',
     getParentRoute: () => rootRouteImport,
   } as any)
 const ApiPublicHooksAutoCancelRoute =
@@ -401,12 +415,14 @@ export interface FileRoutesByFullPath {
   '/app/vendas/': typeof AppVendasIndexRoute
   '/portal-contador/$tenantSlug/': typeof PortalContadorTenantSlugIndexRoute
   '/api/public/hooks/auto-cancel': typeof ApiPublicHooksAutoCancelRoute
+  '/api/public/hooks/backup-diario': typeof ApiPublicHooksBackupDiarioRoute
   '/api/public/hooks/check-nps-send': typeof ApiPublicHooksCheckNpsSendRoute
   '/api/public/hooks/check-payment-due': typeof ApiPublicHooksCheckPaymentDueRoute
   '/api/public/hooks/check-trial-expiry': typeof ApiPublicHooksCheckTrialExpiryRoute
   '/api/public/hooks/data-retention-warning': typeof ApiPublicHooksDataRetentionWarningRoute
   '/api/public/hooks/purge-canceled-data': typeof ApiPublicHooksPurgeCanceledDataRoute
   '/api/public/hooks/recalculate-crm': typeof ApiPublicHooksRecalculateCrmRoute
+  '/api/public/hooks/recalculate-stock': typeof ApiPublicHooksRecalculateStockRoute
   '/app/rh/funcionario/$id': typeof AppRhFuncionarioIdRoute
 }
 export interface FileRoutesByTo {
@@ -455,12 +471,14 @@ export interface FileRoutesByTo {
   '/app/vendas': typeof AppVendasIndexRoute
   '/portal-contador/$tenantSlug': typeof PortalContadorTenantSlugIndexRoute
   '/api/public/hooks/auto-cancel': typeof ApiPublicHooksAutoCancelRoute
+  '/api/public/hooks/backup-diario': typeof ApiPublicHooksBackupDiarioRoute
   '/api/public/hooks/check-nps-send': typeof ApiPublicHooksCheckNpsSendRoute
   '/api/public/hooks/check-payment-due': typeof ApiPublicHooksCheckPaymentDueRoute
   '/api/public/hooks/check-trial-expiry': typeof ApiPublicHooksCheckTrialExpiryRoute
   '/api/public/hooks/data-retention-warning': typeof ApiPublicHooksDataRetentionWarningRoute
   '/api/public/hooks/purge-canceled-data': typeof ApiPublicHooksPurgeCanceledDataRoute
   '/api/public/hooks/recalculate-crm': typeof ApiPublicHooksRecalculateCrmRoute
+  '/api/public/hooks/recalculate-stock': typeof ApiPublicHooksRecalculateStockRoute
   '/app/rh/funcionario/$id': typeof AppRhFuncionarioIdRoute
 }
 export interface FileRoutesById {
@@ -513,12 +531,14 @@ export interface FileRoutesById {
   '/app/vendas/': typeof AppVendasIndexRoute
   '/portal-contador/$tenantSlug/': typeof PortalContadorTenantSlugIndexRoute
   '/api/public/hooks/auto-cancel': typeof ApiPublicHooksAutoCancelRoute
+  '/api/public/hooks/backup-diario': typeof ApiPublicHooksBackupDiarioRoute
   '/api/public/hooks/check-nps-send': typeof ApiPublicHooksCheckNpsSendRoute
   '/api/public/hooks/check-payment-due': typeof ApiPublicHooksCheckPaymentDueRoute
   '/api/public/hooks/check-trial-expiry': typeof ApiPublicHooksCheckTrialExpiryRoute
   '/api/public/hooks/data-retention-warning': typeof ApiPublicHooksDataRetentionWarningRoute
   '/api/public/hooks/purge-canceled-data': typeof ApiPublicHooksPurgeCanceledDataRoute
   '/api/public/hooks/recalculate-crm': typeof ApiPublicHooksRecalculateCrmRoute
+  '/api/public/hooks/recalculate-stock': typeof ApiPublicHooksRecalculateStockRoute
   '/app/rh/funcionario/$id': typeof AppRhFuncionarioIdRoute
 }
 export interface FileRouteTypes {
@@ -572,12 +592,14 @@ export interface FileRouteTypes {
     | '/app/vendas/'
     | '/portal-contador/$tenantSlug/'
     | '/api/public/hooks/auto-cancel'
+    | '/api/public/hooks/backup-diario'
     | '/api/public/hooks/check-nps-send'
     | '/api/public/hooks/check-payment-due'
     | '/api/public/hooks/check-trial-expiry'
     | '/api/public/hooks/data-retention-warning'
     | '/api/public/hooks/purge-canceled-data'
     | '/api/public/hooks/recalculate-crm'
+    | '/api/public/hooks/recalculate-stock'
     | '/app/rh/funcionario/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -626,12 +648,14 @@ export interface FileRouteTypes {
     | '/app/vendas'
     | '/portal-contador/$tenantSlug'
     | '/api/public/hooks/auto-cancel'
+    | '/api/public/hooks/backup-diario'
     | '/api/public/hooks/check-nps-send'
     | '/api/public/hooks/check-payment-due'
     | '/api/public/hooks/check-trial-expiry'
     | '/api/public/hooks/data-retention-warning'
     | '/api/public/hooks/purge-canceled-data'
     | '/api/public/hooks/recalculate-crm'
+    | '/api/public/hooks/recalculate-stock'
     | '/app/rh/funcionario/$id'
   id:
     | '__root__'
@@ -683,12 +707,14 @@ export interface FileRouteTypes {
     | '/app/vendas/'
     | '/portal-contador/$tenantSlug/'
     | '/api/public/hooks/auto-cancel'
+    | '/api/public/hooks/backup-diario'
     | '/api/public/hooks/check-nps-send'
     | '/api/public/hooks/check-payment-due'
     | '/api/public/hooks/check-trial-expiry'
     | '/api/public/hooks/data-retention-warning'
     | '/api/public/hooks/purge-canceled-data'
     | '/api/public/hooks/recalculate-crm'
+    | '/api/public/hooks/recalculate-stock'
     | '/app/rh/funcionario/$id'
   fileRoutesById: FileRoutesById
 }
@@ -701,12 +727,14 @@ export interface RootRouteChildren {
   OnboardingRoute: typeof OnboardingRoute
   PortalContadorTenantSlugRoute: typeof PortalContadorTenantSlugRouteWithChildren
   ApiPublicHooksAutoCancelRoute: typeof ApiPublicHooksAutoCancelRoute
+  ApiPublicHooksBackupDiarioRoute: typeof ApiPublicHooksBackupDiarioRoute
   ApiPublicHooksCheckNpsSendRoute: typeof ApiPublicHooksCheckNpsSendRoute
   ApiPublicHooksCheckPaymentDueRoute: typeof ApiPublicHooksCheckPaymentDueRoute
   ApiPublicHooksCheckTrialExpiryRoute: typeof ApiPublicHooksCheckTrialExpiryRoute
   ApiPublicHooksDataRetentionWarningRoute: typeof ApiPublicHooksDataRetentionWarningRoute
   ApiPublicHooksPurgeCanceledDataRoute: typeof ApiPublicHooksPurgeCanceledDataRoute
   ApiPublicHooksRecalculateCrmRoute: typeof ApiPublicHooksRecalculateCrmRoute
+  ApiPublicHooksRecalculateStockRoute: typeof ApiPublicHooksRecalculateStockRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1047,6 +1075,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppRhFuncionarioIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/api/public/hooks/recalculate-stock': {
+      id: '/api/public/hooks/recalculate-stock'
+      path: '/api/public/hooks/recalculate-stock'
+      fullPath: '/api/public/hooks/recalculate-stock'
+      preLoaderRoute: typeof ApiPublicHooksRecalculateStockRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/recalculate-crm': {
       id: '/api/public/hooks/recalculate-crm'
       path: '/api/public/hooks/recalculate-crm'
@@ -1087,6 +1122,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/hooks/check-nps-send'
       fullPath: '/api/public/hooks/check-nps-send'
       preLoaderRoute: typeof ApiPublicHooksCheckNpsSendRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/backup-diario': {
+      id: '/api/public/hooks/backup-diario'
+      path: '/api/public/hooks/backup-diario'
+      fullPath: '/api/public/hooks/backup-diario'
+      preLoaderRoute: typeof ApiPublicHooksBackupDiarioRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/hooks/auto-cancel': {
@@ -1229,6 +1271,7 @@ const rootRouteChildren: RootRouteChildren = {
   OnboardingRoute: OnboardingRoute,
   PortalContadorTenantSlugRoute: PortalContadorTenantSlugRouteWithChildren,
   ApiPublicHooksAutoCancelRoute: ApiPublicHooksAutoCancelRoute,
+  ApiPublicHooksBackupDiarioRoute: ApiPublicHooksBackupDiarioRoute,
   ApiPublicHooksCheckNpsSendRoute: ApiPublicHooksCheckNpsSendRoute,
   ApiPublicHooksCheckPaymentDueRoute: ApiPublicHooksCheckPaymentDueRoute,
   ApiPublicHooksCheckTrialExpiryRoute: ApiPublicHooksCheckTrialExpiryRoute,
@@ -1236,7 +1279,18 @@ const rootRouteChildren: RootRouteChildren = {
     ApiPublicHooksDataRetentionWarningRoute,
   ApiPublicHooksPurgeCanceledDataRoute: ApiPublicHooksPurgeCanceledDataRoute,
   ApiPublicHooksRecalculateCrmRoute: ApiPublicHooksRecalculateCrmRoute,
+  ApiPublicHooksRecalculateStockRoute: ApiPublicHooksRecalculateStockRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
