@@ -78,12 +78,23 @@ interface Cliente {
   nome: string;
   whatsapp: string | null;
   total_compras: number | null;
+  saldo_credito?: number;
+  pontos_fidelidade?: number;
 }
-type FormaPagamento = "dinheiro" | "pix" | "debito" | "credito" | "crediario";
+type FormaPagamento = "dinheiro" | "pix" | "debito" | "credito" | "crediario" | "credito_carteira";
 interface Pagamento {
   forma_pagamento: FormaPagamento;
   valor: number;
   parcelas: number;
+  taxa_maquininha?: number;
+}
+interface TaxaMaquininha {
+  id: string;
+  nome_maquininha: string;
+  metodo: string;
+  parcelas: number;
+  taxa_porcentagem: number;
+  taxa_fixa_centavos: number;
 }
 
 // ---------- Mock fallback ----------
