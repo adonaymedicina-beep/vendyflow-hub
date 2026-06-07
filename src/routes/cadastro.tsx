@@ -5,7 +5,7 @@ import * as z from "zod";
 import { useState } from "react";
 import { ArrowRight, Shield, Check, Lock, Loader2 } from "lucide-react";
 import { toast } from "sonner";
-import { supabase } from "@/lib/supabase";
+import { supabase } from "@/integrations/supabase/client";
 
 const registerSchema = z.object({
   fullName: z.string().min(3, "Nome muito curto"),
