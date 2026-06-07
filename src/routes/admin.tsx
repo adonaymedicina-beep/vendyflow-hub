@@ -109,7 +109,7 @@ function AdminPlatform() {
       <aside className="w-full md:w-80 bg-white border-r border-slate-100 flex flex-col h-screen sticky top-0">
         <div className="p-8 border-b border-slate-50">
           <div className="flex flex-col gap-2">
-            <Logo height={108} />
+            <Logo height={128} />
             <div>
               <p className="text-[10px] font-black text-blue-600 uppercase tracking-widest">Platform Admin</p>
             </div>
