@@ -1,3 +1,4 @@
+import { createFileRoute } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -11,8 +12,18 @@ import { supabase } from "@/integrations/supabase/client";
 import { Star, TrendingUp, History, Settings, Award, Calendar, RefreshCcw } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import { PlanGate } from "@/components/PlanGate";
 
-export default function FidelidadePage() {
+export const Route = createFileRoute("/app/fidelidade")({
+  component: () => (
+    <PlanGate feature="fidelidade" featureName="Fidelidade & Recompensas">
+      <FidelidadePage />
+    </PlanGate>
+  ),
+});
+
+function FidelidadePage() {
+
   // const { toast } = useToast();
 
   const [loading, setLoading] = useState(true);
