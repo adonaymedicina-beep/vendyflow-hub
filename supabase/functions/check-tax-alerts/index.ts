@@ -1,4 +1,4 @@
-import { createClient } from "@supabase/supabase-js";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
 const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -7,8 +7,8 @@ const supabase = createClient(supabaseUrl, supabaseKey);
 Deno.serve(async (req) => {
   try {
     const today = new Date();
+    today.setHours(0, 0, 0, 0);
     
-    // 1. Get all pending tax due dates
     const { data: vencimentos, error: vError } = await supabase
       .from("impostos_vencimentos")
       .select(`
@@ -16,12 +16,7 @@ Deno.serve(async (req) => {
         tenants (
           id,
           store_name,
-          whatsapp_phone,
-          tenant_members (
-            user_id,
-            role,
-            nome
-          )
+          whatsapp_phone
         ),
         impostos_config (
           alerta_dias
@@ -35,34 +30,39 @@ Deno.serve(async (req) => {
 
     for (const v of vencimentos) {
       const dueDate = new Date(v.data_vencimento);
+      dueDate.setHours(0, 0, 0, 0);
+      
       const diffTime = dueDate.getTime() - today.getTime();
       const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
 
       const alertDays = v.impostos_config?.alerta_dias || [7, 3];
 
       if (alertDays.includes(diffDays)) {
-        // Prepare notification for Admin and Accountant
-        const members = v.tenants.tenant_members || [];
-        const recipients = members.filter((m: any) => m.role === 'admin' || m.role === 'contador');
+        // Fetch members separately to avoid deep nesting issues if any
+        const { data: members } = await supabase
+          .from('tenant_members')
+          .select('user_id, role, nome')
+          .eq('tenant_id', v.tenant_id)
+          .in('role', ['admin', 'contador']);
 
-        for (const recipient of recipients) {
-          notifications.push({
-            tenant_id: v.tenant_id,
-            vencimento_id: v.id,
-            nome_imposto: v.nome_imposto,
-            data_vencimento: v.data_vencimento,
-            valor: v.valor,
-            dias_restantes: diffDays,
-            user_id: recipient.user_id,
-            role: recipient.role,
-            whatsapp_phone: v.tenants.whatsapp_phone
-          });
+        if (members) {
+          for (const recipient of members) {
+            notifications.push({
+              tenant_id: v.tenant_id,
+              vencimento_id: v.id,
+              nome_imposto: v.nome_imposto,
+              data_vencimento: v.data_vencimento,
+              valor: v.valor,
+              dias_restantes: diffDays,
+              user_id: recipient.user_id,
+              role: recipient.role,
+              whatsapp_phone: v.tenants.whatsapp_phone
+            });
+          }
         }
       }
     }
 
-    // In a real scenario, here we would call Z-API or Email service
-    // For now, we log the alerts in the history table
     if (notifications.length > 0) {
       const historyEntries = notifications.map(n => ({
         tenant_id: n.tenant_id,
@@ -75,7 +75,7 @@ Deno.serve(async (req) => {
       await supabase.from("alertas_impostos_historico").insert(historyEntries);
     }
 
-    return new Response(JSON.stringify({ triggered: notifications.length }), {
+    return new Response(JSON.stringify({ triggered: notifications.length, details: notifications }), {
       headers: { "Content-Type": "application/json" },
     });
   } catch (error) {
