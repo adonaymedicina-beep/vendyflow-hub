@@ -111,7 +111,7 @@ const CSS = `
 .vendy-landing .hero-trust{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:13px;flex-wrap:wrap}
 .vendy-landing .hero-trust .tdot{width:4px;height:4px;background:#cfd4dc;border-radius:50%}
 .vendy-landing .hero-visual{position:relative}
-.vendy-landing .hero-screen{background:linear-gradient(135deg,var(--pink-bg),#fff);border-radius:var(--r-xl);min-height:480px;display:flex;align-items:center;justify-content:center;font-size:15px;color:var(--muted);box-shadow:var(--shadow-lg);transform:perspective(1200px) rotateY(-6deg) rotateX(3deg);transition:transform .5s ease;font-weight:600;border:1px solid #BFDBFE}
+.vendy-landing .hero-screen{background:linear-gradient(135deg,var(--pink-bg),#fff);border-radius:var(--r-xl);display:flex;align-items:center;justify-content:center;font-size:15px;color:var(--muted);box-shadow:var(--shadow-lg);transform:perspective(1200px) rotateY(-6deg) rotateX(3deg);transition:transform .5s ease;font-weight:600;border:1px solid #BFDBFE;aspect-ratio:16/10}
 .vendy-landing .hero-screen:hover{transform:perspective(1200px) rotateY(-2deg) rotateX(1deg)}
 .vendy-landing .float-badge{position:absolute;background:#fff;border-radius:var(--r-md);padding:14px 18px;box-shadow:var(--shadow-lg);display:flex;align-items:center;gap:12px;animation:vfloat 4s ease-in-out infinite}
 .vendy-landing .float-badge.bl{bottom:30px;left:-20px}
@@ -527,11 +527,11 @@ function Landing() {
               </div>
             </div>
             <div className="hero-visual reveal reveal-delay-2">
-              <div className="hero-screen" style={{ padding: 0, overflow: 'hidden' }}>
+              <div className="hero-screen" style={{ padding: 0, overflow: 'hidden', background: '#fff' }}>
                 <img 
                   src={dashboardPreview.url}
                   alt="Dashboard Vendy360 — Preview do Sistema" 
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-contain"
                 />
               </div>
               <div className="float-badge bl">
