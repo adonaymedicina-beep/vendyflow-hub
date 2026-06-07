@@ -144,8 +144,8 @@ function Importacao() {
       const { data: jobData, error: jobError } = await supabase
         .from("migration_jobs")
         .insert({
-          tenant_id: tenantId,
-          tipo: importType,
+          tenant_id: tenantId as string,
+          tipo: importType as string,
           status: "draft",
           arquivo_url: fileName,
           criado_por: user.id,
