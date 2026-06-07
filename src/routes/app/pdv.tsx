@@ -739,10 +739,11 @@ function PDV() {
                   </div>
                   <Switch 
                     checked={useFidelidade} 
-                    onCheckedChange={(val) => {
+                    onCheckedChange={(val: boolean) => {
                       setUseFidelidade(val);
-                      if (val) setFidelidadeValue(Math.min(fidelidadeSaldo, subtotal - desconto));
+                      if (val) setFidelidadeValue(Math.min(fidelidadeSaldo, (subtotal - desconto) / 100));
                     }} 
+
                   />
                 </div>
               )}
