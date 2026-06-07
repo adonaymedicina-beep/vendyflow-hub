@@ -57,17 +57,15 @@ function Produtos() {
             *
           )
         `)
+        .eq("ativo", true)
         .order("created_at", { ascending: false });
-
-      // Se houver uma loja selecionada, podemos filtrar o estoque por loja
-      // Note: Aqui assumimos que o estoque está em produto_variantes.
-      // Se houver uma tabela separada de estoque_por_loja, filtraríamos lá.
 
       const { data, error } = await query;
       if (error) throw error;
       return data;
     },
   });
+
 
 
   const deleteMutation = useMutation({
