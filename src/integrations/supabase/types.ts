@@ -4826,6 +4826,10 @@ export type Database = {
       encrypt_sensitive_data: { Args: { plain_text: string }; Returns: string }
       finalizar_venda: { Args: { _payload: Json }; Returns: Json }
       fn_processar_aniversariantes_dia: { Args: never; Returns: undefined }
+      fn_require_feature: {
+        Args: { _feature: string; _tenant_id: string }
+        Returns: undefined
+      }
       get_active_tenant_count: { Args: never; Returns: number }
       get_admin_dashboard_metrics: { Args: never; Returns: Json }
       get_dre_consolidado: {
