@@ -1913,6 +1913,15 @@ export type Database = {
       is_superadmin: { Args: never; Returns: boolean }
       my_role: { Args: never; Returns: string }
       my_tenant_id: { Args: never; Returns: string }
+      resgatar_beneficio: {
+        Args: {
+          _cliente_id: string
+          _tenant_id: string
+          _tipo: string
+          _valor: number
+        }
+        Returns: Json
+      }
       show_limit: { Args: never; Returns: number }
       show_trgm: { Args: { "": string }; Returns: string[] }
       unaccent: { Args: { "": string }; Returns: string }
