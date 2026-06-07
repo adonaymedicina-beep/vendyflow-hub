@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { createFileRoute } from "@tanstack/react-router";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -27,6 +28,10 @@ import {
   LineChart,
   Line
 } from "recharts";
+
+export const Route = createFileRoute("/app/nps")({
+  component: NPSPage,
+});
 
 export default function NPSPage() {
   const [stats, setStats] = useState({
