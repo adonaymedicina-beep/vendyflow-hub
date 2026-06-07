@@ -28,9 +28,16 @@ import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
 
+import { PlanGate } from "@/components/PlanGate";
+
 export const Route = createFileRoute("/app/campanhas")({
-  component: MarketingPage,
+  component: () => (
+    <PlanGate feature="campanhas" featureName="Campanhas & Marketing">
+      <MarketingPage />
+    </PlanGate>
+  ),
 });
+
 
 function MarketingPage() {
   const [activeTab, setActiveTab] = useState("campanhas");
