@@ -32,16 +32,16 @@ export const inviteTeamMember = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     // Check if user already exists with this email
-    const { data: existing } = await supabaseAdmin
-      .from("profiles" as any)
+    const { data: existing } = await (supabaseAdmin as any)
+      .from("profiles")
       .select("id, email")
       .eq("email", data.email)
       .maybeSingle();
 
     let invitedUserId: string;
 
-    if (existing?.id) {
-      invitedUserId = (existing as any).id;
+    if (existing && existing.id) {
+      invitedUserId = existing.id as string;
     } else {
       const { data: invited, error: inviteErr } = await supabaseAdmin.auth.admin.inviteUserByEmail(
         data.email,
