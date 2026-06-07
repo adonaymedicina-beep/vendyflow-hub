@@ -462,7 +462,18 @@ function Landing() {
 
   return (
     <div className="vendy-landing">
-      <style dangerouslySetInnerHTML={{ __html: CSS }} />
+
+      {/* Urgency Bar */}
+      <div className="urgency-bar">
+        <span>🔥 Oferta Black Friday encerra em:</span>
+        <span className="urgency-tag">ÚLTIMAS VAGAS</span>
+        <span className="cd">
+          <span className="cd-unit">{navCd.h}</span>:
+          <span className="cd-unit">{navCd.m}</span>:
+          <span className="cd-unit">{navCd.s}</span>
+        </span>
+      </div>
+
 
 
       {/* Navbar */}
