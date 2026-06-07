@@ -167,8 +167,15 @@ function PDV() {
   const [pagamentoDialogOpen, setPagamentoDialogOpen] = useState(false);
   const [reciboDialogOpen, setReciboDialogOpen] = useState(false);
   const [ultimaVendaId, setUltimaVendaId] = useState<string | null>(null);
+  const [scannerOpen, setScannerOpen] = useState(false);
+  const [quickAddClientOpen, setQuickAddClientOpen] = useState(false);
 
+  const [taxas, setTaxas] = useState<TaxaMaquininha[]>([]);
+  const [userRole, setUserRole] = useState<"admin" | "manager" | "seller">("seller");
   const [loading, setLoading] = useState(false);
+
+  // Upsell
+  const [upsellProdutos, setUpsellProdutos] = useState<Produto[]>([]);
 
   // ---------- Load real data when possible ----------
   useEffect(() => {
