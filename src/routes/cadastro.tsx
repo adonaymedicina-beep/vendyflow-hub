@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { checkRateLimit } from "@/lib/security";
 import { traduzirErro } from "@/lib/erros-pt";
+import { Logo } from "@/components/Logo";
 
 export const Route = createFileRoute("/cadastro")({
   component: Cadastro,
@@ -203,9 +204,8 @@ function Cadastro() {
       
       {/* LEFT PANEL */}
       <div className="hidden md:flex md:w-[45%] bg-gradient-to-br from-[#0D1B3E] via-[#1a2f5e] to-[#2a1040] p-12 flex-col relative overflow-hidden">
-        <Link to="/" className="flex items-center gap-2 text-2xl font-black text-white mb-16 relative z-10">
-          <div className="w-10 h-10 bg-[#1A56DB] rounded-lg flex items-center justify-center font-black">V</div>
-          Vendy<span className="text-[#1A56DB]">360</span>
+        <Link to="/" className="flex items-center mb-16 relative z-10 bg-white/95 rounded-xl px-3 py-2 self-start">
+          <Logo height={32} />
         </Link>
         <div className="relative z-10">
           <h2 className="text-4xl font-black text-white leading-tight mb-5">Sua loja merece uma<br/><em className="text-[#1A56DB] not-italic">gestão inteligente.</em></h2>
