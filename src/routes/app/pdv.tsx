@@ -584,6 +584,36 @@ function PDV() {
                       </div>
                     </div>
                   ))}
+
+                  {/* Upsell */}
+                  {upsellProdutos.length > 0 && (
+                    <div className="mt-8 pt-6 border-t border-slate-100">
+                      <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-4 px-1">Combine com estes itens</h4>
+                      <div className="space-y-2">
+                        {upsellProdutos.filter(p => !cart.some(ci => ci.produto_id === p.id)).slice(0, 2).map(p => (
+                          <div key={p.id} className="flex items-center justify-between bg-blue-50/50 p-2.5 rounded-xl border border-blue-100/50 group hover:bg-blue-100 transition-colors">
+                            <div className="flex items-center gap-3">
+                              <div className="w-10 h-10 bg-white rounded-lg flex items-center justify-center text-blue-600 shadow-sm overflow-hidden">
+                                <Tag className="w-5 h-5 opacity-40" />
+                              </div>
+                              <div className="min-w-0">
+                                <p className="text-[11px] font-bold text-slate-900 truncate">{p.nome}</p>
+                                <p className="text-[10px] font-black text-blue-600 tracking-tight">{brl(p.preco_venda)}</p>
+                              </div>
+                            </div>
+                            <Button 
+                              size="sm" 
+                              variant="ghost" 
+                              onClick={() => handleSelectProduto(p)}
+                              className="h-8 w-8 p-0 rounded-lg hover:bg-blue-600 hover:text-white"
+                            >
+                              <Plus className="w-4 h-4" />
+                            </Button>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
             </ScrollArea>
