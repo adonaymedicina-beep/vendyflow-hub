@@ -4216,6 +4216,7 @@ export type Database = {
           abacatepay_customer_id: string | null
           abacatepay_subscription_id: string | null
           address: Json | null
+          canceled_at: string | null
           contract_ip: unknown
           contract_signed_at: string | null
           contract_user_agent: string | null
@@ -4244,6 +4245,7 @@ export type Database = {
           abacatepay_customer_id?: string | null
           abacatepay_subscription_id?: string | null
           address?: Json | null
+          canceled_at?: string | null
           contract_ip?: unknown
           contract_signed_at?: string | null
           contract_user_agent?: string | null
@@ -4272,6 +4274,7 @@ export type Database = {
           abacatepay_customer_id?: string | null
           abacatepay_subscription_id?: string | null
           address?: Json | null
+          canceled_at?: string | null
           contract_ip?: unknown
           contract_signed_at?: string | null
           contract_user_agent?: string | null
@@ -4783,6 +4786,7 @@ export type Database = {
       }
       my_role: { Args: never; Returns: string }
       my_tenant_id: { Args: never; Returns: string }
+      process_tenant_lifecycle: { Args: never; Returns: undefined }
       resgatar_beneficio: {
         Args: {
           _cliente_id: string
