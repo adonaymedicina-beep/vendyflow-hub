@@ -477,7 +477,7 @@ function Landing() {
       {/* Navbar */}
       <nav className="nav">
         <div className="container nav-inner">
-          <Logo height={36} className="logo-img" />
+          <Logo height={144} className="logo-img" />
           <div className="nav-links">
             <a href="#features">Funcionalidades</a>
             <a href="#how">Como funciona</a>
