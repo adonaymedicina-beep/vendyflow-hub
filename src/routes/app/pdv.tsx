@@ -156,6 +156,9 @@ function PDV() {
   const [search, setSearch] = useState("");
   const [cart, setCart] = useState<CartItem[]>([]);
   const [clienteSelecionado, setClienteSelecionado] = useState<Cliente | null>(null);
+  const [fidelidadeSaldo, setFidelidadeSaldo] = useState(0);
+  const [useFidelidade, setUseFidelidade] = useState(false);
+  const [fidelidadeValue, setFidelidadeValue] = useState(0);
 
   // Discounts
   const [descontoTipo, setDescontoTipo] = useState<"valor" | "percentual">("valor");
@@ -280,7 +283,7 @@ function PDV() {
     }
     return desc;
   }, [descontoInput, descontoTipo, subtotal, userRole]);
-  const total = Math.max(0, subtotal - desconto);
+  const total = Math.max(0, subtotal - desconto - (useFidelidade ? fidelidadeValue : 0));
 
   // ---------- Cart actions ----------
   const adicionarItem = (produto: Produto, variante: Variante) => {
