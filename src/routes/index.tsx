@@ -36,7 +36,59 @@ const CSS = `
   --shadow-lg:0 12px 48px rgba(0,0,0,.12),0 4px 16px rgba(0,0,0,.06);
   --shadow-pink:0 8px 32px rgba(26,86,219,.25);
 }
+.pricing-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 40px;
+}
+.pricing-toggle span {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.pricing-toggle span.active {
+  color: var(--text);
+}
+.toggle-btn {
+  width: 50px;
+  height: 26px;
+  background: var(--border);
+  border-radius: 100px;
+  position: relative;
+  transition: all .2s;
+  cursor: pointer;
+}
+.toggle-btn::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  background: #fff;
+  border-radius: 50%;
+  transition: all .2s;
+  box-shadow: 0 1px 3px rgba(0,0,0,.1);
+}
+.toggle-btn.annual {
+  background: var(--pink);
+}
+.toggle-btn.annual::after {
+  left: calc(100% - 23px);
+}
+.discount-badge {
+  background: #DCFCE7;
+  color: #166534;
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 100px;
+  font-weight: 800;
+  margin-left: 4px;
+}
 .vendy-landing *{box-sizing:border-box}
+
 .vendy-landing{font-family:'Plus Jakarta Sans',sans-serif;color:var(--text);line-height:1.5;background:#fff;-webkit-font-smoothing:antialiased}
 .vendy-landing a{text-decoration:none;color:inherit}
 .vendy-landing button{font-family:inherit;cursor:pointer;border:none;background:none}
