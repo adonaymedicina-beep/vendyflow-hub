@@ -194,6 +194,44 @@ export type Database = {
           },
         ]
       }
+      backup_logs: {
+        Row: {
+          arquivo_url: string | null
+          created_at: string
+          id: string
+          status: string
+          tamanho_bytes: number | null
+          tenant_id: string
+          tipo: string
+        }
+        Insert: {
+          arquivo_url?: string | null
+          created_at?: string
+          id?: string
+          status?: string
+          tamanho_bytes?: number | null
+          tenant_id: string
+          tipo: string
+        }
+        Update: {
+          arquivo_url?: string | null
+          created_at?: string
+          id?: string
+          status?: string
+          tamanho_bytes?: number | null
+          tenant_id?: string
+          tipo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "backup_logs_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       caixa_movimentacoes: {
         Row: {
           created_at: string
@@ -1074,32 +1112,41 @@ export type Database = {
       lojas: {
         Row: {
           ativa: boolean
+          cnpj_especifico: string | null
           created_at: string
           endereco: Json | null
           id: string
           is_principal: boolean
           nome: string
+          responsavel_id: string | null
           slug: string
+          telefone_contato: string | null
           tenant_id: string
         }
         Insert: {
           ativa?: boolean
+          cnpj_especifico?: string | null
           created_at?: string
           endereco?: Json | null
           id?: string
           is_principal?: boolean
           nome: string
+          responsavel_id?: string | null
           slug: string
+          telefone_contato?: string | null
           tenant_id: string
         }
         Update: {
           ativa?: boolean
+          cnpj_especifico?: string | null
           created_at?: string
           endereco?: Json | null
           id?: string
           is_principal?: boolean
           nome?: string
+          responsavel_id?: string | null
           slug?: string
+          telefone_contato?: string | null
           tenant_id?: string
         }
         Relationships: [
@@ -2427,7 +2474,16 @@ export type Database = {
         Args: { _feature: string; _tenant_id: string }
         Returns: number
       }
+      get_vendas_consolidadas: {
+        Args: { _fim: string; _inicio: string; _tenant_id: string }
+        Returns: {
+          faturamento_total: number
+          loja_nome: string
+          total_vendas: number
+        }[]
+      }
       is_superadmin: { Args: never; Returns: boolean }
+      job_limpeza_sistema: { Args: never; Returns: undefined }
       my_role: { Args: never; Returns: string }
       my_tenant_id: { Args: never; Returns: string }
       resgatar_beneficio: {
