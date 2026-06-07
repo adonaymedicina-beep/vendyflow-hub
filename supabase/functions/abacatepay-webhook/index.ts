@@ -24,7 +24,7 @@ serve(async (req) => {
     const payload = JSON.parse(bodyText)
     const { event, data } = payload
     
-    console.log(`Evento AbacatePay recebido: ${event}`, data)
+    console.log("Evento AbacatePay recebido: " + event, data)
 
     const supabase = createClient(
       Deno.env.get('SUPABASE_URL') ?? '',
@@ -122,7 +122,7 @@ serve(async (req) => {
         break
 
       default:
-        console.log(`Tipo de evento não tratado: ${event}`)
+        console.log("Tipo de evento não tratado: " + event)
     }
 
     return new Response(JSON.stringify({ success: true }), {
