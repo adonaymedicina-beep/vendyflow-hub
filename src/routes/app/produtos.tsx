@@ -248,7 +248,7 @@ function Produtos() {
                   <div className="flex items-end justify-between pt-4 border-t border-slate-50">
                     <div className="space-y-1">
                       <span className="text-[10px] font-black uppercase tracking-widest text-slate-300 block">Preço Venda</span>
-                      <div className="text-xl font-black text-slate-900">R$ {(p.preco_venda / 100).toLocaleString('pt-BR')}</div>
+                      <div className="text-xl font-black text-slate-900">R$ {((p.preco_venda || 0) / 100).toLocaleString('pt-BR')}</div>
                     </div>
                     <div className="text-right space-y-1">
                       <span className="text-[10px] font-black uppercase tracking-widest text-slate-300 block">Estoque</span>
