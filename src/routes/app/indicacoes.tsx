@@ -1,24 +1,20 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { 
   Users, 
-  Link as LinkIcon, 
   Gift, 
   Copy, 
   CheckCircle2, 
-  TrendingUp, 
-  MoreVertical,
-  History,
+  Clock, 
   AlertCircle,
   Share2,
-  DollarSign,
-  ArrowRight
+  TrendingUp,
+  History
 } from "lucide-react";
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -28,167 +24,172 @@ export const Route = createFileRoute("/app/indicacoes")({
 });
 
 function Indicacoes() {
-  const [copied, setCopy] = useState(false);
-  const referralLink = "vendy360.com.br/r/boutique-fashion-912";
+  const [referralCode] = useState("VENDY88X");
+  const referralLink = `vendy360.com.br/r/${referralCode}`;
 
-  const handleCopy = () => {
-    navigator.clipboard.writeText(referralLink);
-    setCopy(true);
-    toast.success("Link copiado com sucesso!");
-    setTimeout(() => setCopy(false), 2000);
+  const copyToClipboard = (text: string) => {
+    navigator.clipboard.writeText(text);
+    toast.success("Copiado!", {
+      description: "Link de indicação copiado para a área de transferência.",
+    });
   };
-
-  const mockReferrals = [
-    { id: 1, loja: "Moda Verão", status: "convertida", data: "10/06/2026", recompensa: "1 mês grátis", ganho: true },
-    { id: 2, loja: "Estilo & Cia", status: "pendente", data: "12/06/2026", recompensa: "Aguardando pagamento", ganho: false },
-    { id: 3, loja: "Boutique Chic", status: "convertida", data: "05/06/2026", recompensa: "1 mês grátis", ganho: true },
-  ];
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
-          <div className="w-12 h-12 bg-pink-100 rounded-2xl flex items-center justify-center text-[#FF2D8D]">
-            <Users className="w-6 h-6" />
+          <div className="w-12 h-12 bg-emerald-100 rounded-2xl flex items-center justify-center text-emerald-600">
+            <Gift className="w-6 h-6" />
           </div>
           <div>
             <h1 className="text-3xl font-black tracking-tight text-slate-900">Programa de Indicação</h1>
-            <p className="text-slate-500 font-bold text-sm">Convide lojistas e ganhe mensalidades grátis</p>
+            <p className="text-slate-500 font-bold text-sm">Indique amigos e ganhe meses grátis</p>
           </div>
         </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <div className="lg:col-span-2 space-y-6">
-           {/* Referral Link Card */}
-           <Card className="border-none shadow-sm bg-white rounded-[32px] p-8 border border-slate-50">
-              <div className="flex items-center gap-4 mb-8">
-                 <div className="w-16 h-16 bg-blue-50 rounded-[24px] flex items-center justify-center text-blue-600">
-                    <Share2 className="w-8 h-8" />
-                 </div>
-                 <div>
-                    <h3 className="text-xl font-black text-slate-900">Seu Link Exclusivo</h3>
-                    <p className="text-sm font-bold text-slate-400">Compartilhe e ganhe benefícios reais</p>
-                 </div>
-              </div>
-              
-              <div className="flex gap-4 p-2 bg-slate-50 rounded-2xl border border-slate-100 mb-8">
-                 <div className="flex-1 px-4 py-3 font-bold text-slate-600 truncate">
-                    {referralLink}
-                 </div>
-                 <Button 
-                   onClick={handleCopy}
-                   className={cn(
-                     "h-12 px-8 rounded-xl font-black text-xs uppercase tracking-widest transition-all",
-                     copied ? "bg-emerald-500 hover:bg-emerald-600" : "bg-slate-900 hover:bg-slate-800"
-                   )}
-                 >
-                    {copied ? <CheckCircle2 className="w-4 h-4 mr-2" /> : <Copy className="w-4 h-4 mr-2" />}
-                    {copied ? "Copiado" : "Copiar Link"}
-                 </Button>
-              </div>
+        <div className="lg:col-span-2 space-y-8">
+          {/* Main Referral Card */}
+          <Card className="border-none shadow-sm bg-white rounded-[32px] p-8 overflow-hidden relative">
+            <div className="absolute top-0 right-0 p-8 opacity-5">
+              <Gift className="w-32 h-32 text-emerald-600" />
+            </div>
+            
+            <div className="relative z-10">
+              <h3 className="text-xl font-black mb-2">Seu link de indicação</h3>
+              <p className="text-slate-500 font-bold text-sm mb-8">
+                Compartilhe este link. Seus amigos ganham 20% de desconto no primeiro mês e você ganha 1 mês grátis!
+              </p>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                 <div className="p-6 bg-pink-50 rounded-[24px] border border-pink-100">
-                    <div className="text-[10px] font-black uppercase tracking-widest text-[#FF2D8D] mb-2">Para quem entra</div>
-                    <div className="text-2xl font-black text-slate-900">20% de Desconto</div>
-                    <p className="text-xs font-bold text-slate-500 mt-1">Válido para a primeira mensalidade de qualquer plano.</p>
-                 </div>
-                 <div className="p-6 bg-emerald-50 rounded-[24px] border border-emerald-100">
-                    <div className="text-[10px] font-black uppercase tracking-widest text-emerald-600 mb-2">Para você</div>
-                    <div className="text-2xl font-black text-slate-900">1 Mês Grátis</div>
-                    <p className="text-xs font-bold text-slate-500 mt-1">Ganhos ilimitados. Indicou 12? Tem 1 ano grátis.</p>
-                 </div>
+              <div className="flex flex-col md:flex-row gap-4">
+                <div className="flex-1 relative">
+                  <Input 
+                    value={referralLink} 
+                    readOnly 
+                    className="h-14 bg-slate-50 border-none font-bold rounded-2xl pr-12 text-slate-600" 
+                  />
+                  <div className="absolute right-4 top-1/2 -translate-y-1/2">
+                    <Share2 className="w-5 h-5 text-slate-300" />
+                  </div>
+                </div>
+                <Button 
+                  onClick={() => copyToClipboard(referralLink)}
+                  className="bg-emerald-600 hover:bg-emerald-700 text-white font-black h-14 px-8 rounded-2xl shadow-lg shadow-emerald-100 flex gap-2"
+                >
+                  <Copy className="w-4 h-4" /> Copiar Link
+                </Button>
               </div>
-           </Card>
+            </div>
+          </Card>
 
-           {/* Referrals History */}
-           <Card className="border-none shadow-sm bg-white rounded-[32px] overflow-hidden">
-              <CardHeader className="p-6 border-b border-slate-50">
-                 <CardTitle className="text-lg font-black">Histórico de Indicações</CardTitle>
-              </CardHeader>
-              <CardContent className="p-0">
-                 <ScrollArea className="h-[400px]">
-                    <div className="divide-y divide-slate-50">
-                       {mockReferrals.map((r) => (
-                         <div key={r.id} className="p-6 flex items-center justify-between hover:bg-slate-50 transition-all">
-                            <div className="flex items-center gap-4">
-                               <div className="w-12 h-12 bg-slate-100 rounded-2xl flex items-center justify-center text-slate-400 font-black">
-                                  {r.loja[0]}
-                               </div>
-                               <div>
-                                  <h4 className="font-black text-slate-900">{r.loja}</h4>
-                                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Cadastrado em {r.data}</p>
-                               </div>
-                            </div>
-                            <div className="flex items-center gap-8">
-                               <div className="text-right">
-                                  <p className="text-[10px] font-black uppercase tracking-widest text-slate-300 mb-1">Status</p>
-                                  <Badge className={cn(
-                                    "font-black text-[9px] uppercase tracking-widest px-3 py-1 border-none",
-                                    r.status === 'convertida' ? 'bg-emerald-100 text-emerald-600' : 'bg-blue-100 text-blue-600'
-                                  )}>
-                                     {r.status}
-                                  </Badge>
-                               </div>
-                               <div className="text-right">
-                                  <p className="text-[10px] font-black uppercase tracking-widest text-slate-300 mb-1">Recompensa</p>
-                                  <p className={cn("text-xs font-black", r.ganho ? "text-emerald-600" : "text-slate-400")}>{r.recompensa}</p>
-                               </div>
-                            </div>
-                         </div>
-                       ))}
+          {/* Statistics */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {[
+              { label: "Indicações Pendentes", value: "3", icon: Clock, color: "text-amber-500", bg: "bg-amber-50" },
+              { label: "Convertidas", value: "12", icon: CheckCircle2, color: "text-emerald-500", bg: "bg-emerald-50" },
+              { label: "Meses Ganhos", value: "8", icon: Gift, color: "text-blue-500", bg: "bg-blue-50" },
+            ].map((stat, i) => (
+              <Card key={i} className="border-none shadow-sm bg-white rounded-3xl p-6">
+                <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center mb-4", stat.bg)}>
+                  <stat.icon className={cn("w-5 h-5", stat.color)} />
+                </div>
+                <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">{stat.label}</p>
+                <h4 className="text-2xl font-black text-slate-900">{stat.value}</h4>
+              </Card>
+            ))}
+          </div>
+
+          {/* History */}
+          <Card className="border-none shadow-sm bg-white rounded-[32px] p-8">
+            <h3 className="text-lg font-black mb-8 flex items-center gap-2">
+              <History className="w-5 h-5 text-emerald-600" /> Histórico de Indicações
+            </h3>
+            
+            <div className="space-y-4">
+              {[
+                { name: "Loja da Maria", date: "15/05/2026", status: "Convertida", reward: "1 mês grátis aplicado" },
+                { name: "Fashion Kids", date: "02/05/2026", status: "Pendente", reward: "Aguardando pagamento" },
+                { name: "Tech Solutions", date: "28/04/2026", status: "Convertida", reward: "1 mês grátis aplicado" },
+              ].map((item, i) => (
+                <div key={i} className="flex items-center justify-between p-4 bg-slate-50/50 rounded-2xl border border-slate-50">
+                  <div className="flex items-center gap-4">
+                    <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center shadow-sm">
+                      <Users className="w-4 h-4 text-slate-400" />
                     </div>
-                 </ScrollArea>
-              </CardContent>
-           </Card>
+                    <div>
+                      <p className="text-sm font-black text-slate-900">{item.name}</p>
+                      <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{item.date}</p>
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <Badge className={cn(
+                      "text-[9px] font-black border-none uppercase mb-1",
+                      item.status === "Convertida" ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700"
+                    )}>
+                      {item.status}
+                    </Badge>
+                    <p className="text-[10px] font-bold text-slate-400 italic">{item.reward}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </Card>
         </div>
 
         <div className="space-y-8">
-           {/* Rewards Summary */}
-           <Card className="border-none shadow-sm bg-[#0D1B3E] text-white rounded-[32px] p-6 overflow-hidden relative">
-              <div className="absolute top-0 right-0 p-4 opacity-10">
-                 <Gift className="w-24 h-24" />
-              </div>
-              <h3 className="text-lg font-black mb-6 relative z-10 flex items-center gap-2">
-                <Gift className="w-5 h-5 text-pink-400" /> Seus Ganhos
-              </h3>
-              <div className="space-y-4 relative z-10">
-                 <div className="p-4 bg-white/5 rounded-2xl border border-white/10">
-                    <p className="text-[10px] font-black uppercase tracking-widest text-white/50 mb-1">Meses Economizados</p>
-                    <div className="text-3xl font-black">02 Meses</div>
-                    <p className="text-[10px] font-bold text-pink-400 mt-1 uppercase tracking-widest">Total: R$ 379,80</p>
-                 </div>
-                 <div className="p-4 bg-white/5 rounded-2xl border border-white/10">
-                    <p className="text-[10px] font-black uppercase tracking-widest text-white/50 mb-1">Taxa de Conversão</p>
-                    <div className="text-3xl font-black">66%</div>
-                    <p className="text-[10px] font-bold text-blue-400 mt-1 uppercase tracking-widest">Acima da média (40%)</p>
-                 </div>
-                 <Separator className="bg-white/10" />
-                 <Button className="w-full bg-pink-600 hover:bg-pink-700 h-12 rounded-xl font-black text-xs uppercase tracking-widest shadow-lg shadow-pink-900">
-                    Resgatar Créditos <ArrowRight className="w-4 h-4 ml-2" />
-                 </Button>
-              </div>
-           </Card>
+          {/* Info Card */}
+          <Card className="border-none shadow-sm bg-[#0D1B3E] text-white rounded-[32px] p-6">
+            <h3 className="text-lg font-black mb-6">Como funciona?</h3>
+            <div className="space-y-6">
+              {[
+                { title: "Compartilhe seu link", desc: "Envie para amigos que possuem lojas ou negócios." },
+                { title: "Eles ganham desconto", desc: "Ao assinar, eles recebem 20% de desconto no 1º mês." },
+                { title: "Você ganha tempo", desc: "Assim que eles pagarem a primeira mensalidade, você ganha 1 mês grátis." },
+              ].map((step, i) => (
+                <div key={i} className="flex gap-4">
+                  <div className="w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center text-[10px] font-black shrink-0">
+                    {i + 1}
+                  </div>
+                  <div>
+                    <h4 className="font-black text-sm mb-1">{step.title}</h4>
+                    <p className="text-xs text-slate-400 font-bold leading-relaxed">{step.desc}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </Card>
 
-           <Card className="border-none shadow-sm bg-white rounded-[32px] p-6 border border-slate-50">
-              <div className="flex items-center gap-3 text-blue-600 mb-4">
-                 <AlertCircle className="w-6 h-6" />
-                 <h3 className="font-black text-sm uppercase tracking-widest">Dica de Sucesso</h3>
+          {/* Warning Card */}
+          <Card className="border-none shadow-sm bg-amber-50 border border-amber-100 rounded-[32px] p-6">
+            <div className="flex items-center gap-3 text-amber-600 mb-4">
+              <AlertCircle className="w-5 h-5" />
+              <h3 className="font-black text-sm uppercase tracking-widest">Atenção</h3>
+            </div>
+            <p className="text-xs font-bold text-amber-800 leading-relaxed">
+              O benefício de indicação é aplicado automaticamente no próximo ciclo de faturamento após a conversão bem-sucedida do indicado.
+            </p>
+          </Card>
+
+          {/* Quick Stats Sidebar */}
+          <Card className="border-none shadow-sm bg-blue-50 rounded-[32px] p-6 border border-blue-100">
+            <h3 className="text-sm font-black mb-4 uppercase tracking-widest text-blue-900">Performance</h3>
+            <div className="space-y-4">
+              <div>
+                <div className="flex justify-between text-[10px] font-black uppercase tracking-widest text-blue-700 mb-2">
+                  <span>Conversão de Links</span>
+                  <span>65%</span>
+                </div>
+                <div className="h-2 bg-blue-100 rounded-full overflow-hidden">
+                  <div className="h-full bg-blue-600 w-[65%]" />
+                </div>
               </div>
-              <p className="text-xs font-bold text-slate-500 leading-relaxed">
-                Lojistas que compartilham o link em <span className="text-slate-900 font-black">grupos de empreendedores</span> no WhatsApp convertem 3x mais.
+              <p className="text-[10px] font-bold text-blue-600 leading-relaxed italic">
+                Seu link tem uma taxa de conversão acima da média da plataforma! Continue compartilhando.
               </p>
-              <div className="mt-6 space-y-3">
-                 <Button variant="outline" className="w-full h-11 rounded-xl font-black text-[10px] uppercase tracking-widest border-slate-100 flex items-center justify-center gap-2">
-                    <Share2 className="w-4 h-4" /> Whatsapp
-                 </Button>
-                 <Button variant="outline" className="w-full h-11 rounded-xl font-black text-[10px] uppercase tracking-widest border-slate-100 flex items-center justify-center gap-2">
-                    <History className="w-4 h-4" /> Ver Regulamento
-                 </Button>
-              </div>
-           </Card>
+            </div>
+          </Card>
         </div>
       </div>
     </div>
