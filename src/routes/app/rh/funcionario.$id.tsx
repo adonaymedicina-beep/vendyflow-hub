@@ -169,7 +169,7 @@ function FuncionarioPerfil() {
                     {funcionario.foto_url ? (
                       <img src={funcionario.foto_url} alt={funcionario.nome} className="w-full h-full object-cover" />
                     ) : (
-                      funcionario.nome[0]
+                      funcionario.nome?.[0] ?? "?"
                     )}
                  </div>
                  <label className="absolute bottom-0 right-0 w-10 h-10 bg-indigo-600 text-white rounded-2xl flex items-center justify-center cursor-pointer shadow-lg hover:scale-110 transition-transform">
