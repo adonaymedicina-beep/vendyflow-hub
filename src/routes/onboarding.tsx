@@ -107,6 +107,7 @@ function Onboarding() {
 
   const effectiveDone = new Set([...completed, ...skipped]);
   const progress = Math.round((completed.length / 6) * 100);
+  const activeStepConfig = STEPS.find((step) => step.id === activeStep) ?? null;
 
   useEffect(() => {
     if (effectiveDone.size >= STEPS.length && !celebratedRef.current && tenant?.id) {
@@ -281,10 +282,10 @@ function Onboarding() {
         </aside>
       </div>
 
-      {STEPS.map((step) => (
+      {activeStepConfig ? (
         <Dialog
-          key={step.id}
-          open={activeStep === step.id}
+          key={activeStepConfig.id}
+          open={true}
           onOpenChange={(open) => {
             if (!open) {
               setActiveStep(null);
@@ -296,38 +297,38 @@ function Onboarding() {
             <DialogHeader className="px-8 pt-8 pb-2">
               <div className="flex items-center justify-between gap-3">
                 <Badge className="bg-blue-50 text-blue-700 font-black uppercase tracking-widest w-fit">
-                  {`Passo ${step.id} de 6`}
+                  {`Passo ${activeStepConfig.id} de 6`}
                 </Badge>
-                {!completed.includes(step.key) && (
-                  <Button variant="ghost" size="sm" onClick={() => handleStepSkip(step.key)} className="text-xs font-bold text-slate-500">
+                {!completed.includes(activeStepConfig.key) && (
+                  <Button variant="ghost" size="sm" onClick={() => handleStepSkip(activeStepConfig.key)} className="text-xs font-bold text-slate-500">
                     Pular etapa
                   </Button>
                 )}
               </div>
-              <DialogTitle className="font-black text-2xl mt-2">{step.title}</DialogTitle>
+              <DialogTitle className="font-black text-2xl mt-2">{activeStepConfig.title}</DialogTitle>
               <DialogDescription className="text-slate-500 font-medium">
-                {step.desc}
+                {activeStepConfig.desc}
               </DialogDescription>
             </DialogHeader>
 
             <div className="px-8 pb-8 overflow-y-auto flex-1">
-              {step.key === "store_data" && tenant ? (
+              {activeStepConfig.key === "store_data" && tenant ? (
                 <StoreDataStep
                   tenantId={tenant.id}
                   initial={tenant}
                   onComplete={async () => { await refresh(tenant.id); handleStepComplete("store_data"); }}
                 />
-              ) : step.key === "first_product" && tenant ? (
+              ) : activeStepConfig.key === "first_product" && tenant ? (
                 <FirstProductStep
                   tenantId={tenant.id}
                   onComplete={async () => { await refresh(tenant.id); handleStepComplete("first_product"); }}
                 />
-              ) : step.key === "payment" && tenant ? (
+              ) : activeStepConfig.key === "payment" && tenant ? (
                 <PaymentStep
                   tenantId={tenant.id}
                   onComplete={async () => { await refresh(tenant.id); handleStepComplete("payment"); }}
                 />
-              ) : step.key === "pdv_tour" && tenant ? (
+              ) : activeStepConfig.key === "pdv_tour" && tenant ? (
                 <PdvTourStep
                   tenantId={tenant.id}
                   onComplete={async () => {
@@ -338,12 +339,12 @@ function Onboarding() {
                     handleStepComplete("pdv_tour");
                   }}
                 />
-              ) : step.key === "team" && tenant ? (
+              ) : activeStepConfig.key === "team" && tenant ? (
                 <TeamStep
                   tenantId={tenant.id}
                   onComplete={async () => { await refresh(tenant.id); handleStepComplete("team"); }}
                 />
-              ) : step.key === "whatsapp" && tenant ? (
+              ) : activeStepConfig.key === "whatsapp" && tenant ? (
                 <WhatsappStep
                   tenantId={tenant.id}
                   tenant={tenant}
@@ -354,7 +355,7 @@ function Onboarding() {
             </div>
           </DialogContent>
         </Dialog>
-      ))}
+      ) : null}
     </div>
   );
 }
