@@ -31,12 +31,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       },
     );
 
-    // THEN check existing session
-    supabase.auth.getSession().then(({ data: { session: s } }) => {
-      setSession(s);
-      setUser(s?.user ?? null);
-      setLoading(false);
-    });
+    // THEN check existing session. Be defensive because auth can briefly return
+    // an empty/undefined result during startup or storage recovery.
+    supabase.auth
+      .getSession()
+      .then((result) => {
+        const s = result?.data?.session ?? null;
+        setSession(s);
+        setUser(s?.user ?? null);
+      })
+      .catch(() => {
+        setSession(null);
+        setUser(null);
+      })
+      .finally(() => setLoading(false));
 
     return () => subscription.unsubscribe();
   }, []);
