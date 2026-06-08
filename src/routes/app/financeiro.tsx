@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Outlet, useMatches } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/hooks/use-tenant";
@@ -17,8 +17,15 @@ import {
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/app/financeiro")({
-  component: Financeiro,
+  component: FinanceiroLayout,
 });
+
+function FinanceiroLayout() {
+  const matches = useMatches();
+  const isChild = matches.some((m) => m.routeId !== "/app/financeiro" && m.routeId.startsWith("/app/financeiro/"));
+  if (isChild) return <Outlet />;
+  return <Financeiro />;
+}
 
 function Financeiro() {
   const { tenantId } = useTenant();
