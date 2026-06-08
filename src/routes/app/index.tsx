@@ -79,6 +79,91 @@ function Dashboard() {
     })();
   }, []);
 
+  useEffect(() => {
+    (async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) return;
+      const { data: member } = await supabase
+        .from("tenant_members")
+        .select("tenant_id")
+        .eq("user_id", session.user.id)
+        .maybeSingle();
+      const tid = member?.tenant_id;
+      if (!tid) return;
+
+      const sinceIso = new Date(Date.now() - 7 * 86400000).toISOString();
+
+      // Faturamento últimos 7 dias
+      const { data: vendasSemana } = await supabase
+        .from('vendas')
+        .select('total, created_at')
+        .eq('tenant_id', tid)
+        .eq('status', 'finalizada')
+        .gte('created_at', sinceIso);
+
+      const rev = Array.from({ length: 7 }, (_, i) => {
+        const d = new Date(); d.setDate(d.getDate() - (6 - i));
+        const dayStr = d.toISOString().split('T')[0];
+        const total = (vendasSemana ?? [])
+          .filter((v: any) => (v.created_at ?? '').startsWith(dayStr))
+          .reduce((acc: number, v: any) => acc + (v.total ?? 0), 0);
+        return { name: DIAS[d.getDay()], value: total / 100 };
+      });
+      setRevenueData(rev);
+
+      // Top produtos (últimos 30 dias)
+      const since30 = new Date(Date.now() - 30 * 86400000).toISOString();
+      const { data: itens } = await supabase
+        .from('itens_venda')
+        .select('quantidade, produtos:produto_id(nome), vendas!inner(created_at, status, tenant_id)')
+        .eq('vendas.tenant_id', tid)
+        .eq('vendas.status', 'finalizada')
+        .gte('vendas.created_at', since30);
+
+      const agg: Record<string, number> = {};
+      (itens ?? []).forEach((it: any) => {
+        const nome = it.produtos?.nome ?? 'Produto';
+        agg[nome] = (agg[nome] ?? 0) + (it.quantidade ?? 0);
+      });
+      const top = Object.entries(agg)
+        .map(([name, sales]) => ({ name, sales }))
+        .sort((a, b) => b.sales - a.sales)
+        .slice(0, 5);
+      setTopProducts(top);
+
+      // Formas de pagamento (últimos 30 dias)
+      const { data: pags } = await supabase
+        .from('pagamentos_venda')
+        .select('forma_pagamento, valor, vendas!inner(created_at, status, tenant_id)')
+        .eq('vendas.tenant_id', tid)
+        .eq('vendas.status', 'finalizada')
+        .gte('vendas.created_at', since30);
+
+      const pagAgg: Record<string, number> = {};
+      (pags ?? []).forEach((p: any) => {
+        const k = (p.forma_pagamento ?? 'outros') as string;
+        pagAgg[k] = (pagAgg[k] ?? 0) + (p.valor ?? 0);
+      });
+      const totalPag = Object.values(pagAgg).reduce((a, b) => a + b, 0);
+      const labelMap: Record<string, string> = {
+        pix: 'PIX', dinheiro: 'Dinheiro', credito: 'Cartão',
+        debito: 'Cartão', cartao: 'Cartão', crediario: 'Crediário',
+        credito_carteira: 'Crédito Loja',
+      };
+      const merged: Record<string, number> = {};
+      Object.entries(pagAgg).forEach(([k, v]) => {
+        const label = labelMap[k] ?? k;
+        merged[label] = (merged[label] ?? 0) + v;
+      });
+      setPaymentData(
+        Object.entries(merged).map(([name, value]) => ({
+          name,
+          value: totalPag > 0 ? Math.round((value / totalPag) * 100) : 0,
+        }))
+      );
+    })();
+  }, []);
+
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
       {/* Header */}
