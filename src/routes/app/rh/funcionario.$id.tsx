@@ -396,7 +396,7 @@ function FuncionarioPerfil() {
                                )}>{adv.tipo}</Badge>
                                <span className="text-sm font-black text-slate-900">{adv.motivo}</span>
                             </div>
-                            <span className="text-xs font-bold text-slate-400">{format(new Date(adv.data_advertencia), 'dd/MM/yyyy')}</span>
+                            <span className="text-xs font-bold text-slate-400">{adv.data_advertencia ? format(new Date(adv.data_advertencia), 'dd/MM/yyyy') : '--'}</span>
                          </div>
                          <p className="text-sm text-slate-600 font-medium leading-relaxed bg-white/50 p-4 rounded-2xl border border-slate-100 italic">
                             "{adv.descricao}"
