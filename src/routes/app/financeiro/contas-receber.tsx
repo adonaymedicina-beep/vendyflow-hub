@@ -37,7 +37,7 @@ function ContasReceber() {
         .not("data_vencimento", "is", null)
         .order("data_vencimento", { ascending: true });
       if (error) throw error;
-      return data;
+      return data ?? [];
     },
   });
 
