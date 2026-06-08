@@ -71,7 +71,8 @@ function Onboarding() {
 
   useEffect(() => {
     (async () => {
-      const { data: { session } } = await supabase.auth.getSession();
+      const sessionResult = await supabase.auth.getSession();
+      const session = sessionResult?.data?.session ?? null;
       if (!session) {
         setLoading(false);
         return;
