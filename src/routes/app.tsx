@@ -7,7 +7,8 @@ export const Route = createFileRoute("/app")({
     // Skip auth checks during SSR — browser APIs aren't available
     if (typeof window === "undefined") return;
 
-    const { data: { session } } = await supabase.auth.getSession();
+    const sessionResult = await supabase.auth.getSession();
+    const session = sessionResult?.data?.session ?? null;
 
     if (!session) {
       throw redirect({
