@@ -53,7 +53,8 @@ function Dashboard() {
 
   useEffect(() => {
     (async () => {
-      const { data: { session } } = await supabase.auth.getSession();
+      const sessionResult = await supabase.auth.getSession();
+      const session = sessionResult?.data?.session ?? null;
       if (!session) return setOnboarding((current) => ({ ...current, loading: false }));
       const { data: member } = await supabase
         .from("tenant_members")
@@ -81,7 +82,8 @@ function Dashboard() {
 
   useEffect(() => {
     (async () => {
-      const { data: { session } } = await supabase.auth.getSession();
+      const sessionResult = await supabase.auth.getSession();
+      const session = sessionResult?.data?.session ?? null;
       if (!session) return;
       const { data: member } = await supabase
         .from("tenant_members")
