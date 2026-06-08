@@ -37,7 +37,7 @@ export const PosWizard = () => {
   const [taxas, setTaxas] = useState<any[]>([]);
 
   useEffect(() => {
-    if (tenantId) loadInitialData();
+    if (tenantId) loadInitialData(tenantId);
   }, [tenantId]);
 
   const loadInitialData = async () => {
