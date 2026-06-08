@@ -60,7 +60,7 @@ export const PosWizard = () => {
       const { data: vends } = await supabase
         .from('tenant_members')
         .select('id, user_id, role, comissao_percentual, nome, avatar_url')
-        .eq('tenant_id', tenantId)
+        .eq('tenant_id', tid)
         .in('role', ['vendedor', 'gerente', 'admin', 'owner'])
         .eq('ativo', true);
 
