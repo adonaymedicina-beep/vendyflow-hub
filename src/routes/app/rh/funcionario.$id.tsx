@@ -196,15 +196,15 @@ function FuncionarioPerfil() {
                     </div>
                     <div>
                        <span className="text-[10px] font-black text-slate-300 uppercase tracking-widest block mb-1">Admissão</span>
-                       <span className="text-sm font-black text-slate-700">{format(new Date(funcionario.data_admissao), 'dd/MM/yyyy')}</span>
+                       <span className="text-sm font-black text-slate-700">{funcionario.data_admissao ? format(new Date(funcionario.data_admissao), 'dd/MM/yyyy') : '--'}</span>
                     </div>
                     <div>
                        <span className="text-[10px] font-black text-slate-300 uppercase tracking-widest block mb-1">Salário</span>
-                       <span className="text-sm font-black text-indigo-600">R$ {(funcionario.salario_base / 100).toFixed(2)}</span>
+                       <span className="text-sm font-black text-indigo-600">R$ {((funcionario.salario_base ?? 0) / 100).toFixed(2)}</span>
                     </div>
                     <div>
                        <span className="text-[10px] font-black text-slate-300 uppercase tracking-widest block mb-1">Carga Horária</span>
-                       <span className="text-sm font-black text-slate-700">{funcionario.carga_horaria_semanal}h / semana</span>
+                       <span className="text-sm font-black text-slate-700">{funcionario.carga_horaria_semanal ?? 0}h / semana</span>
                     </div>
                  </div>
               </div>
@@ -299,7 +299,7 @@ function FuncionarioPerfil() {
                             <div>
                                <p className="font-black text-slate-900">{doc.tipo}</p>
                                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                                 {format(new Date(doc.created_at), "dd 'de' MMM, yyyy", { locale: ptBR })} · {(doc.tamanho_bytes ? doc.tamanho_bytes / 1024 : 0).toFixed(0)}KB
+                                 {doc.created_at ? format(new Date(doc.created_at), "dd 'de' MMM, yyyy", { locale: ptBR }) : '--'} · {(doc.tamanho_bytes ? doc.tamanho_bytes / 1024 : 0).toFixed(0)}KB
                                </p>
                             </div>
                          </div>
@@ -396,7 +396,7 @@ function FuncionarioPerfil() {
                                )}>{adv.tipo}</Badge>
                                <span className="text-sm font-black text-slate-900">{adv.motivo}</span>
                             </div>
-                            <span className="text-xs font-bold text-slate-400">{format(new Date(adv.data_advertencia), 'dd/MM/yyyy')}</span>
+                            <span className="text-xs font-bold text-slate-400">{adv.data_advertencia ? format(new Date(adv.data_advertencia), 'dd/MM/yyyy') : '--'}</span>
                          </div>
                          <p className="text-sm text-slate-600 font-medium leading-relaxed bg-white/50 p-4 rounded-2xl border border-slate-100 italic">
                             "{adv.descricao}"
