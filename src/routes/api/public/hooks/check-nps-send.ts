@@ -3,7 +3,13 @@ import { createFileRoute } from '@tanstack/react-router';
 export const Route = createFileRoute('/api/public/hooks/check-nps-send')({
   server: {
     handlers: {
-      POST: async () => {
+      POST: async ({ request }) => {
+    const cronSecret = process.env.CRON_SECRET;
+    const authHeader = request.headers.get('Authorization');
+    if (!cronSecret || authHeader !== `Bearer ${cronSecret}`) {
+      return Response.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
         const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
         const appUrl = process.env.APP_URL ?? 'https://vendyflow-hub.lovable.app';
         const nowIso = new Date().toISOString();
