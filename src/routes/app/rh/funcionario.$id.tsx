@@ -196,15 +196,15 @@ function FuncionarioPerfil() {
                     </div>
                     <div>
                        <span className="text-[10px] font-black text-slate-300 uppercase tracking-widest block mb-1">Admissão</span>
-                       <span className="text-sm font-black text-slate-700">{format(new Date(funcionario.data_admissao), 'dd/MM/yyyy')}</span>
+                       <span className="text-sm font-black text-slate-700">{funcionario.data_admissao ? format(new Date(funcionario.data_admissao), 'dd/MM/yyyy') : '--'}</span>
                     </div>
                     <div>
                        <span className="text-[10px] font-black text-slate-300 uppercase tracking-widest block mb-1">Salário</span>
-                       <span className="text-sm font-black text-indigo-600">R$ {(funcionario.salario_base / 100).toFixed(2)}</span>
+                       <span className="text-sm font-black text-indigo-600">R$ {((funcionario.salario_base ?? 0) / 100).toFixed(2)}</span>
                     </div>
                     <div>
                        <span className="text-[10px] font-black text-slate-300 uppercase tracking-widest block mb-1">Carga Horária</span>
-                       <span className="text-sm font-black text-slate-700">{funcionario.carga_horaria_semanal}h / semana</span>
+                       <span className="text-sm font-black text-slate-700">{funcionario.carga_horaria_semanal ?? 0}h / semana</span>
                     </div>
                  </div>
               </div>
