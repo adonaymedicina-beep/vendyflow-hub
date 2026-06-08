@@ -36,32 +36,9 @@ export const Route = createFileRoute("/app/")({
 });
 
 
-const revenueData = [
-  { name: "Seg", value: 4500 },
-  { name: "Ter", value: 5200 },
-  { name: "Qua", value: 4800 },
-  { name: "Qui", value: 6100 },
-  { name: "Sex", value: 5900 },
-  { name: "Sáb", value: 8500 },
-  { name: "Dom", value: 3200 },
-];
-
-const topProducts = [
-  { name: "Vestido Floral", sales: 124 },
-  { name: "Jeans Slim", sales: 89 },
-  { name: "T-shirt Básica", sales: 76 },
-  { name: "Bolsa Couro", sales: 45 },
-  { name: "Sandália Verão", sales: 38 },
-];
-
-const paymentData = [
-  { name: "PIX", value: 45 },
-  { name: "Cartão", value: 35 },
-  { name: "Dinheiro", value: 15 },
-  { name: "Crediário", value: 5 },
-];
-
 const COLORS = ["#1A56DB", "#0EA5E9", "#6366F1", "#A855F7"];
+const DIAS = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+
 
 function Dashboard() {
   const [onboarding, setOnboarding] = useState({ loading: true, done: true, completed: 6 });
