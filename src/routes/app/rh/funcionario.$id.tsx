@@ -299,7 +299,7 @@ function FuncionarioPerfil() {
                             <div>
                                <p className="font-black text-slate-900">{doc.tipo}</p>
                                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                                 {format(new Date(doc.created_at), "dd 'de' MMM, yyyy", { locale: ptBR })} · {(doc.tamanho_bytes ? doc.tamanho_bytes / 1024 : 0).toFixed(0)}KB
+                                 {doc.created_at ? format(new Date(doc.created_at), "dd 'de' MMM, yyyy", { locale: ptBR }) : '--'} · {(doc.tamanho_bytes ? doc.tamanho_bytes / 1024 : 0).toFixed(0)}KB
                                </p>
                             </div>
                          </div>
