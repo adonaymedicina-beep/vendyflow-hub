@@ -40,7 +40,7 @@ export const PosWizard = () => {
     if (tenantId) loadInitialData(tenantId);
   }, [tenantId]);
 
-  const loadInitialData = async () => {
+  const loadInitialData = async (tid: string) => {
     try {
       // Produtos com variantes (fallback de nome de relação)
       const { data: prods } = await supabase
