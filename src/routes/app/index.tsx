@@ -42,6 +42,14 @@ const DIAS = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
 
 function Dashboard() {
   const [onboarding, setOnboarding] = useState({ loading: true, done: true, completed: 6 });
+  const [revenueData, setRevenueData] = useState<{ name: string; value: number }[]>(
+    Array.from({ length: 7 }, (_, i) => {
+      const d = new Date(); d.setDate(d.getDate() - (6 - i));
+      return { name: DIAS[d.getDay()], value: 0 };
+    })
+  );
+  const [topProducts, setTopProducts] = useState<{ name: string; sales: number }[]>([]);
+  const [paymentData, setPaymentData] = useState<{ name: string; value: number }[]>([]);
 
   useEffect(() => {
     (async () => {
