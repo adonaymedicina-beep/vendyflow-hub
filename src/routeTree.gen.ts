@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as UnsubscribeRouteImport } from './routes/unsubscribe'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as CheckoutRouteImport } from './routes/checkout'
@@ -75,6 +76,11 @@ import { Route as ApiPublicHooksCheckNpsSendRouteImport } from './routes/api/pub
 import { Route as ApiPublicHooksBackupDiarioRouteImport } from './routes/api/public/hooks/backup-diario'
 import { Route as ApiPublicHooksAutoCancelRouteImport } from './routes/api/public/hooks/auto-cancel'
 
+const UnsubscribeRoute = UnsubscribeRouteImport.update({
+  id: '/unsubscribe',
+  path: '/unsubscribe',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OnboardingRoute = OnboardingRouteImport.update({
   id: '/onboarding',
   path: '/onboarding',
@@ -425,6 +431,7 @@ export interface FileRoutesByFullPath {
   '/checkout': typeof CheckoutRoute
   '/login': typeof LoginRoute
   '/onboarding': typeof OnboardingRoute
+  '/unsubscribe': typeof UnsubscribeRoute
   '/app/alertas': typeof AppAlertasRoute
   '/app/atendimentos': typeof AppAtendimentosRoute
   '/app/backups': typeof AppBackupsRoute
@@ -491,6 +498,7 @@ export interface FileRoutesByTo {
   '/checkout': typeof CheckoutRoute
   '/login': typeof LoginRoute
   '/onboarding': typeof OnboardingRoute
+  '/unsubscribe': typeof UnsubscribeRoute
   '/app/alertas': typeof AppAlertasRoute
   '/app/atendimentos': typeof AppAtendimentosRoute
   '/app/backups': typeof AppBackupsRoute
@@ -557,6 +565,7 @@ export interface FileRoutesById {
   '/checkout': typeof CheckoutRoute
   '/login': typeof LoginRoute
   '/onboarding': typeof OnboardingRoute
+  '/unsubscribe': typeof UnsubscribeRoute
   '/app/alertas': typeof AppAlertasRoute
   '/app/atendimentos': typeof AppAtendimentosRoute
   '/app/backups': typeof AppBackupsRoute
@@ -626,6 +635,7 @@ export interface FileRouteTypes {
     | '/checkout'
     | '/login'
     | '/onboarding'
+    | '/unsubscribe'
     | '/app/alertas'
     | '/app/atendimentos'
     | '/app/backups'
@@ -692,6 +702,7 @@ export interface FileRouteTypes {
     | '/checkout'
     | '/login'
     | '/onboarding'
+    | '/unsubscribe'
     | '/app/alertas'
     | '/app/atendimentos'
     | '/app/backups'
@@ -757,6 +768,7 @@ export interface FileRouteTypes {
     | '/checkout'
     | '/login'
     | '/onboarding'
+    | '/unsubscribe'
     | '/app/alertas'
     | '/app/atendimentos'
     | '/app/backups'
@@ -825,6 +837,7 @@ export interface RootRouteChildren {
   CheckoutRoute: typeof CheckoutRoute
   LoginRoute: typeof LoginRoute
   OnboardingRoute: typeof OnboardingRoute
+  UnsubscribeRoute: typeof UnsubscribeRoute
   EmailUnsubscribeRoute: typeof EmailUnsubscribeRoute
   PortalContadorTenantSlugRoute: typeof PortalContadorTenantSlugRouteWithChildren
   LovableEmailSuppressionRoute: typeof LovableEmailSuppressionRoute
@@ -846,6 +859,13 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/unsubscribe': {
+      id: '/unsubscribe'
+      path: '/unsubscribe'
+      fullPath: '/unsubscribe'
+      preLoaderRoute: typeof UnsubscribeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/onboarding': {
       id: '/onboarding'
       path: '/onboarding'
@@ -1433,6 +1453,7 @@ const rootRouteChildren: RootRouteChildren = {
   CheckoutRoute: CheckoutRoute,
   LoginRoute: LoginRoute,
   OnboardingRoute: OnboardingRoute,
+  UnsubscribeRoute: UnsubscribeRoute,
   EmailUnsubscribeRoute: EmailUnsubscribeRoute,
   PortalContadorTenantSlugRoute: PortalContadorTenantSlugRouteWithChildren,
   LovableEmailSuppressionRoute: LovableEmailSuppressionRoute,
