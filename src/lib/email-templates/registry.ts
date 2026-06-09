@@ -1,5 +1,14 @@
 import type { ComponentType } from 'react'
 
+import { template as welcome } from './welcome'
+import { template as trialEnding } from './trial-ending'
+import { template as trialExpired } from './trial-expired'
+import { template as subscriptionActivated } from './subscription-activated'
+import { template as invoiceGenerated } from './invoice-generated'
+import { template as paymentFailed } from './payment-failed'
+import { template as subscriptionCanceled } from './subscription-canceled'
+import { template as accountReactivated } from './account-reactivated'
+
 export interface TemplateEntry {
   component: ComponentType<any>
   subject: string | ((data: Record<string, any>) => string)
@@ -9,15 +18,13 @@ export interface TemplateEntry {
   to?: string
 }
 
-/**
- * Template registry — maps template names to their React Email components.
- * Import and register new templates here after creating them in this directory.
- *
- * Example:
- *   import { template as welcomeTemplate } from './welcome'
- *   // then add to TEMPLATES: 'welcome': welcomeTemplate
- */
 export const TEMPLATES: Record<string, TemplateEntry> = {
-  // Add templates here as they are created, e.g.:
-  // 'welcome': welcomeTemplate,
+  welcome,
+  'trial-ending': trialEnding,
+  'trial-expired': trialExpired,
+  'subscription-activated': subscriptionActivated,
+  'invoice-generated': invoiceGenerated,
+  'payment-failed': paymentFailed,
+  'subscription-canceled': subscriptionCanceled,
+  'account-reactivated': accountReactivated,
 }
