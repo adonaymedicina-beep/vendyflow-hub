@@ -191,7 +191,7 @@ function Dashboard() {
                 </button>
               </div>
 
-              <VendyRobot />
+              <VendyRobot size={220} />
             </div>
           </div>
         </div>
