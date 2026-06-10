@@ -243,8 +243,12 @@ function Cadastro() {
 
       setLoading(false);
       toast.success("Cadastro realizado!");
-      // Redireciona para checkout para finalizar a assinatura
-      navigate({ to: "/checkout", search: { plano: selectedPlan } });
+      // Trial gratuito vai direto para onboarding; planos pagos vão para checkout
+      if (!selectedPlan || selectedPlan === "trial") {
+        navigate({ to: "/onboarding" });
+      } else {
+        navigate({ to: "/checkout", search: { plano: selectedPlan } });
+      }
       return;
     } catch (error) {
       console.error(error);
