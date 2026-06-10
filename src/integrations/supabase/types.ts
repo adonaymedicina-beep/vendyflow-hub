@@ -3907,6 +3907,7 @@ export type Database = {
         Row: {
           ativo: boolean | null
           categoria_id: string | null
+          codigo_barras: string | null
           created_at: string
           descricao: string | null
           ean: string | null
@@ -3923,6 +3924,7 @@ export type Database = {
         Insert: {
           ativo?: boolean | null
           categoria_id?: string | null
+          codigo_barras?: string | null
           created_at?: string
           descricao?: string | null
           ean?: string | null
@@ -3939,6 +3941,7 @@ export type Database = {
         Update: {
           ativo?: boolean | null
           categoria_id?: string | null
+          codigo_barras?: string | null
           created_at?: string
           descricao?: string | null
           ean?: string | null
