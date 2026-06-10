@@ -1,26 +1,41 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
 import {
   DollarSign,
   Tag,
   Users,
   Star,
-  Calendar,
-  Bell,
+  Calendar as CalendarIcon,
   ChevronDown,
-  Gift,
   ArrowRight,
   Sparkles,
   HelpCircle,
   Sun,
   CalendarDays,
   CalendarRange,
+  Store,
+  UserCircle2,
+  Gift,
 } from "lucide-react";
+import { format } from "date-fns";
+import { ptBR } from "date-fns/locale";
+import type { DateRange } from "react-day-picker";
 import { KpiCard } from "@/components/dashboard/KpiCard";
 import { PerfCard } from "@/components/dashboard/PerfCard";
 import { VendyRobot } from "@/components/dashboard/VendyRobot";
 import { SalesChart } from "@/components/dashboard/SalesChart";
 import { ActionsList } from "@/components/dashboard/ActionsList";
 import { InactiveClients } from "@/components/dashboard/InactiveClients";
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/app/")({
   component: Dashboard,
@@ -28,42 +43,91 @@ export const Route = createFileRoute("/app/")({
 });
 
 function Dashboard() {
+  const [range, setRange] = useState<DateRange | undefined>({
+    from: new Date(),
+    to: new Date(),
+  });
+  const [vendedora, setVendedora] = useState("todas");
+  const [loja, setLoja] = useState("todas");
+
+  const rangeLabel =
+    range?.from && range?.to
+      ? `${format(range.from, "dd MMM", { locale: ptBR })} - ${format(range.to, "dd MMM", { locale: ptBR })}`
+      : range?.from
+      ? format(range.from, "dd 'de' MMMM", { locale: ptBR })
+      : "Selecionar período";
+
   return (
     <div
       className="-m-8 bg-[#F9FAFB] min-h-[calc(100vh-0px)]"
       style={{ fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif' }}
     >
       {/* Topbar */}
-      <div className="h-[60px] bg-white border-b border-[#E5E7EB] flex items-center justify-between px-5">
+      <div className="bg-white border-b border-[#E5E7EB] flex items-center justify-between px-5 py-3 gap-4 flex-wrap">
         <div>
           <h1 className="text-[20px] font-extrabold text-[#0D1117] leading-tight">
             Bom dia, Adonay 👋
           </h1>
-          <p className="text-[12px] text-[#6B7280]">Aqui está o resumo da sua loja hoje.</p>
+          <p className="text-[12px] text-[#6B7280]">
+            Aqui está o resumo da sua loja hoje.
+          </p>
         </div>
-        <div className="flex items-center gap-4">
-          <div className="flex items-center gap-2 border border-[#E5E7EB] rounded-full px-3 py-[5px]">
-            <Calendar className="h-3.5 w-3.5 text-[#1A56DB]" />
-            <span className="text-[12px] font-semibold text-[#0D1117]">Hoje, 05 de Junho</span>
-          </div>
-          <button className="relative h-9 w-9 rounded-full border border-[#E5E7EB] flex items-center justify-center hover:bg-[#F9FAFB]">
-            <Bell className="h-4 w-4 text-[#374151]" />
-            <span className="absolute -top-1 -right-1 h-4 min-w-4 px-1 rounded-full bg-[#1A56DB] text-white text-[9px] font-bold flex items-center justify-center">
-              3
-            </span>
-          </button>
-          <div className="flex items-center gap-2 border border-[#E5E7EB] rounded-[22px] pl-1 pr-3 py-1">
-            <div className="h-7 w-7 rounded-full bg-[#374151] text-white text-[10px] font-bold flex items-center justify-center">
-              AD
-            </div>
-            <div className="leading-tight">
-              <div className="text-[12px] font-bold text-[#0D1117]">Adonay</div>
-              <div className="text-[9.5px] text-[#6B7280]">Administrador</div>
-            </div>
-            <ChevronDown className="h-3.5 w-3.5 text-[#6B7280]" />
-          </div>
+        <div className="flex items-center gap-2 flex-wrap">
+          {/* Filtro de Data */}
+          <Popover>
+            <PopoverTrigger asChild>
+              <button
+                className={cn(
+                  "flex items-center gap-2 border border-[#E5E7EB] bg-white rounded-full px-3 h-9 text-[12px] font-semibold text-[#0D1117] hover:bg-[#F9FAFB]",
+                )}
+              >
+                <CalendarIcon className="h-3.5 w-3.5 text-[#1A56DB]" />
+                {rangeLabel}
+                <ChevronDown className="h-3.5 w-3.5 text-[#6B7280]" />
+              </button>
+            </PopoverTrigger>
+            <PopoverContent className="w-auto p-0" align="end">
+              <Calendar
+                mode="range"
+                selected={range}
+                onSelect={setRange}
+                numberOfMonths={2}
+                locale={ptBR}
+                initialFocus
+                className={cn("p-3 pointer-events-auto")}
+              />
+            </PopoverContent>
+          </Popover>
+
+          {/* Vendedoras */}
+          <Select value={vendedora} onValueChange={setVendedora}>
+            <SelectTrigger className="h-9 rounded-full border-[#E5E7EB] bg-white text-[12px] font-semibold text-[#0D1117] px-3 gap-2 w-auto">
+              <UserCircle2 className="h-3.5 w-3.5 text-[#1A56DB]" />
+              <SelectValue placeholder="Vendedoras" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="todas">Todas as vendedoras</SelectItem>
+              <SelectItem value="ana">Ana</SelectItem>
+              <SelectItem value="bruna">Bruna</SelectItem>
+              <SelectItem value="carla">Carla</SelectItem>
+            </SelectContent>
+          </Select>
+
+          {/* Loja */}
+          <Select value={loja} onValueChange={setLoja}>
+            <SelectTrigger className="h-9 rounded-full border-[#E5E7EB] bg-white text-[12px] font-semibold text-[#0D1117] px-3 gap-2 w-auto">
+              <Store className="h-3.5 w-3.5 text-[#1A56DB]" />
+              <SelectValue placeholder="Loja" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="todas">Todas as lojas</SelectItem>
+              <SelectItem value="matriz">Matriz</SelectItem>
+              <SelectItem value="filial-1">Filial 1</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
       </div>
+
 
       {/* Main content */}
       <div className="p-5 flex flex-col gap-3.5">
