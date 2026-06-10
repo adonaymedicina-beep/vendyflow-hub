@@ -15,6 +15,7 @@ import {
   CalendarRange,
   Store,
   UserCircle2,
+  Gift,
 } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
