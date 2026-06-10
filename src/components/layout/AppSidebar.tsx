@@ -46,8 +46,20 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
-import { Link, useLocation } from "@tanstack/react-router";
+import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { LojaSelector } from "./LojaSelector";
+import { useAuth } from "@/contexts/AuthContext";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
 
 interface NavItem {
@@ -144,7 +156,15 @@ const groups: NavGroup[] = [
 
 export function AppSidebar() {
   const location = useLocation();
+  const navigate = useNavigate();
+  const { signOut, user } = useAuth();
   const [openGroup, setOpenGroup] = React.useState<string | null>("OPERAÇÃO");
+
+  const handleSignOut = async () => {
+    await signOut();
+    navigate({ to: "/", replace: true });
+  };
+
 
   return (
     <div className="flex flex-col h-screen w-64 bg-white dark:bg-[#0F172A] border-r border-slate-200 dark:border-slate-800 transition-all">
@@ -212,10 +232,14 @@ export function AppSidebar() {
         <div className="flex items-center gap-3 mb-4">
           <Avatar className="w-9 h-9 border-2 border-blue-100 dark:border-blue-900">
             <AvatarImage src="" />
-            <AvatarFallback className="bg-blue-600 text-white font-bold">AD</AvatarFallback>
+            <AvatarFallback className="bg-blue-600 text-white font-bold">
+              {user?.email?.charAt(0).toUpperCase() ?? "U"}
+            </AvatarFallback>
           </Avatar>
-          <div className="flex flex-col">
-            <span className="text-sm font-bold dark:text-white">Admin</span>
+          <div className="flex flex-col min-w-0">
+            <span className="text-sm font-bold dark:text-white truncate">
+              {user?.email ?? "Usuário"}
+            </span>
             <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Proprietário</span>
           </div>
         </div>
@@ -223,11 +247,35 @@ export function AppSidebar() {
           <Button variant="ghost" size="icon" className="text-slate-500 hover:text-blue-600">
             <Moon className="w-4 h-4" />
           </Button>
-          <Button variant="ghost" size="icon" className="text-slate-500 hover:text-red-500">
-            <LogOut className="w-4 h-4" />
-          </Button>
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="text-slate-500 hover:text-red-500 gap-2"
+              >
+                <LogOut className="w-4 h-4" />
+                Sair
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Sair do sistema?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  Você será desconectado e precisará fazer login novamente para acessar o sistema.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                <AlertDialogAction onClick={handleSignOut} className="bg-red-600 hover:bg-red-700">
+                  Sair
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
         </div>
       </div>
+
     </div>
   );
 }
