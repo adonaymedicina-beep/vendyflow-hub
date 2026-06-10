@@ -156,7 +156,15 @@ const groups: NavGroup[] = [
 
 export function AppSidebar() {
   const location = useLocation();
+  const navigate = useNavigate();
+  const { signOut, user } = useAuth();
   const [openGroup, setOpenGroup] = React.useState<string | null>("OPERAÇÃO");
+
+  const handleSignOut = async () => {
+    await signOut();
+    navigate({ to: "/", replace: true });
+  };
+
 
   return (
     <div className="flex flex-col h-screen w-64 bg-white dark:bg-[#0F172A] border-r border-slate-200 dark:border-slate-800 transition-all">
