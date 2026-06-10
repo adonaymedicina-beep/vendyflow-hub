@@ -112,7 +112,7 @@ function Dashboard() {
         </div>
 
         {/* Metas + IA */}
-        <div className="grid grid-cols-1 xl:grid-cols-[1fr_420px] gap-3">
+        <div className="grid grid-cols-1 xl:grid-cols-[1.3fr_1fr] gap-3">
           {/* Card azul de metas */}
           <div className="rounded-[14px] p-5" style={{ background: "#1A56DB" }}>
             <div className="flex items-center gap-2 mb-4">
