@@ -1,411 +1,259 @@
-import { useEffect, useState } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { 
-  TrendingUp, 
-  Users, 
-  ShoppingBag, 
-  DollarSign, 
-  ArrowUpRight, 
-  ArrowDownRight,
-  AlertCircle,
-  MessageSquare,
+import { createFileRoute } from "@tanstack/react-router";
+import {
+  DollarSign,
+  Tag,
+  Users,
   Star,
-  Sparkles,
+  Calendar,
+  Bell,
+  ChevronDown,
+  Gift,
   ArrowRight,
-  Bot
+  Sparkles,
+  HelpCircle,
+  Sun,
+  CalendarDays,
+  CalendarRange,
 } from "lucide-react";
-import { cn } from "@/lib/utils";
-import { 
-  LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
-  BarChart, Bar, PieChart, Pie, Cell
-} from "recharts";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { LuBotAssistant } from "@/components/dashboard/LuBotAssistant";
-import { supabase } from "@/integrations/supabase/client";
-import { ONBOARDING_STEP_KEYS, onboardingSkippedStepsKey, type OnboardingStepKey } from "@/lib/onboarding-progress";
+import { KpiCard } from "@/components/dashboard/KpiCard";
+import { PerfCard } from "@/components/dashboard/PerfCard";
+import { VendyRobot } from "@/components/dashboard/VendyRobot";
+import { SalesChart } from "@/components/dashboard/SalesChart";
+import { ActionsList } from "@/components/dashboard/ActionsList";
+import { InactiveClients } from "@/components/dashboard/InactiveClients";
 
 export const Route = createFileRoute("/app/")({
   component: Dashboard,
-  head: () => ({
-    meta: [{ title: "Dashboard — Vendy360" }],
-  }),
+  head: () => ({ meta: [{ title: "Dashboard — Vendy360" }] }),
 });
 
-
-const COLORS = ["#1A56DB", "#0EA5E9", "#6366F1", "#A855F7"];
-const DIAS = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
-
-
 function Dashboard() {
-  const [onboarding, setOnboarding] = useState({ loading: true, done: true, completed: 6 });
-  const [revenueData, setRevenueData] = useState<{ name: string; value: number }[]>(
-    Array.from({ length: 7 }, (_, i) => {
-      const d = new Date(); d.setDate(d.getDate() - (6 - i));
-      return { name: DIAS[d.getDay()], value: 0 };
-    })
-  );
-  const [topProducts, setTopProducts] = useState<{ name: string; sales: number }[]>([]);
-  const [paymentData, setPaymentData] = useState<{ name: string; value: number }[]>([]);
-
-  useEffect(() => {
-    (async () => {
-      const sessionResult = await supabase.auth.getSession();
-      const session = sessionResult?.data?.session ?? null;
-      if (!session) return setOnboarding((current) => ({ ...current, loading: false }));
-      const { data: member } = await supabase
-        .from("tenant_members")
-        .select("tenant_id")
-        .eq("user_id", session.user.id)
-        .maybeSingle();
-      if (!member?.tenant_id) return setOnboarding((current) => ({ ...current, loading: false }));
-      const [{ data: tenant }, { data: steps }] = await Promise.all([
-        supabase.from("tenants").select("onboarding_completed_at").eq("id", member.tenant_id).maybeSingle(),
-        supabase.from("onboarding_steps").select("step").eq("tenant_id", member.tenant_id),
-      ]);
-      const completed = (steps ?? [])
-        .map((s: any) => s.step as OnboardingStepKey)
-        .filter((step: OnboardingStepKey) => ONBOARDING_STEP_KEYS.includes(step));
-      const skipped = JSON.parse(window.localStorage.getItem(onboardingSkippedStepsKey(member.tenant_id)) || "[]")
-        .filter((step: OnboardingStepKey) => ONBOARDING_STEP_KEYS.includes(step));
-      const totalProgress = new Set([...completed, ...skipped]).size;
-      setOnboarding({
-        loading: false,
-        done: Boolean(tenant?.onboarding_completed_at) || totalProgress >= ONBOARDING_STEP_KEYS.length,
-        completed: completed.length,
-      });
-    })();
-  }, []);
-
-  useEffect(() => {
-    (async () => {
-      const sessionResult = await supabase.auth.getSession();
-      const session = sessionResult?.data?.session ?? null;
-      if (!session) return;
-      const { data: member } = await supabase
-        .from("tenant_members")
-        .select("tenant_id")
-        .eq("user_id", session.user.id)
-        .maybeSingle();
-      const tid = member?.tenant_id;
-      if (!tid) return;
-
-      const sinceIso = new Date(Date.now() - 7 * 86400000).toISOString();
-
-      // Faturamento últimos 7 dias
-      const { data: vendasSemana } = await supabase
-        .from('vendas')
-        .select('total, created_at')
-        .eq('tenant_id', tid)
-        .eq('status', 'finalizada')
-        .gte('created_at', sinceIso);
-
-      const rev = Array.from({ length: 7 }, (_, i) => {
-        const d = new Date(); d.setDate(d.getDate() - (6 - i));
-        const dayStr = d.toISOString().split('T')[0];
-        const total = (vendasSemana ?? [])
-          .filter((v: any) => (v.created_at ?? '').startsWith(dayStr))
-          .reduce((acc: number, v: any) => acc + (v.total ?? 0), 0);
-        return { name: DIAS[d.getDay()], value: total / 100 };
-      });
-      setRevenueData(rev);
-
-      // Top produtos (últimos 30 dias)
-      const since30 = new Date(Date.now() - 30 * 86400000).toISOString();
-      const { data: itens } = await supabase
-        .from('itens_venda')
-        .select('quantidade, produtos:produto_id(nome), vendas!inner(created_at, status, tenant_id)')
-        .eq('vendas.tenant_id', tid)
-        .eq('vendas.status', 'finalizada')
-        .gte('vendas.created_at', since30);
-
-      const agg: Record<string, number> = {};
-      (itens ?? []).forEach((it: any) => {
-        const nome = it.produtos?.nome ?? 'Produto';
-        agg[nome] = (agg[nome] ?? 0) + (it.quantidade ?? 0);
-      });
-      const top = Object.entries(agg)
-        .map(([name, sales]) => ({ name, sales }))
-        .sort((a, b) => b.sales - a.sales)
-        .slice(0, 5);
-      setTopProducts(top);
-
-      // Formas de pagamento (últimos 30 dias)
-      const { data: pags } = await supabase
-        .from('pagamentos_venda')
-        .select('forma_pagamento, valor, vendas!inner(created_at, status, tenant_id)')
-        .eq('vendas.tenant_id', tid)
-        .eq('vendas.status', 'finalizada')
-        .gte('vendas.created_at', since30);
-
-      const pagAgg: Record<string, number> = {};
-      (pags ?? []).forEach((p: any) => {
-        const k = (p.forma_pagamento ?? 'outros') as string;
-        pagAgg[k] = (pagAgg[k] ?? 0) + (p.valor ?? 0);
-      });
-      const totalPag = Object.values(pagAgg).reduce((a, b) => a + b, 0);
-      const labelMap: Record<string, string> = {
-        pix: 'PIX', dinheiro: 'Dinheiro', credito: 'Cartão',
-        debito: 'Cartão', cartao: 'Cartão', crediario: 'Crediário',
-        credito_carteira: 'Crédito Loja',
-      };
-      const merged: Record<string, number> = {};
-      Object.entries(pagAgg).forEach(([k, v]) => {
-        const label = labelMap[k] ?? k;
-        merged[label] = (merged[label] ?? 0) + v;
-      });
-      setPaymentData(
-        Object.entries(merged).map(([name, value]) => ({
-          name,
-          value: totalPag > 0 ? Math.round((value / totalPag) * 100) : 0,
-        }))
-      );
-    })();
-  }, []);
-
   return (
-    <div className="space-y-8 animate-in fade-in duration-500">
-      {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div
+      className="-m-8 bg-[#F9FAFB] min-h-[calc(100vh-0px)]"
+      style={{ fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif' }}
+    >
+      {/* Topbar */}
+      <div className="h-[60px] bg-white border-b border-[#E5E7EB] flex items-center justify-between px-5">
         <div>
-          <h1 className="text-3xl font-black tracking-tight text-slate-900 dark:text-white">Dashboard</h1>
-          <p className="text-slate-500 dark:text-slate-400 font-medium">Bem-vindo de volta, Admin. Aqui está o resumo da sua loja hoje.</p>
+          <h1 className="text-[20px] font-extrabold text-[#0D1117] leading-tight">
+            Bom dia, Adonay 👋
+          </h1>
+          <p className="text-[12px] text-[#6B7280]">Aqui está o resumo da sua loja hoje.</p>
         </div>
-        <div className="flex items-center gap-3">
-          <Badge variant="outline" className="px-4 py-2 font-bold border-slate-200 dark:border-slate-800">
-            Loja Principal
-          </Badge>
-          <Button variant="outline" className="font-bold">Consolidado</Button>
+        <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2 border border-[#E5E7EB] rounded-full px-3 py-[5px]">
+            <Calendar className="h-3.5 w-3.5 text-[#1A56DB]" />
+            <span className="text-[12px] font-semibold text-[#0D1117]">Hoje, 05 de Junho</span>
+          </div>
+          <button className="relative h-9 w-9 rounded-full border border-[#E5E7EB] flex items-center justify-center hover:bg-[#F9FAFB]">
+            <Bell className="h-4 w-4 text-[#374151]" />
+            <span className="absolute -top-1 -right-1 h-4 min-w-4 px-1 rounded-full bg-[#1A56DB] text-white text-[9px] font-bold flex items-center justify-center">
+              3
+            </span>
+          </button>
+          <div className="flex items-center gap-2 border border-[#E5E7EB] rounded-[22px] pl-1 pr-3 py-1">
+            <div className="h-7 w-7 rounded-full bg-[#374151] text-white text-[10px] font-bold flex items-center justify-center">
+              AD
+            </div>
+            <div className="leading-tight">
+              <div className="text-[12px] font-bold text-[#0D1117]">Adonay</div>
+              <div className="text-[9.5px] text-[#6B7280]">Administrador</div>
+            </div>
+            <ChevronDown className="h-3.5 w-3.5 text-[#6B7280]" />
+          </div>
         </div>
       </div>
 
-      {!onboarding.loading && !onboarding.done && (
-        <Card className="border-amber-200 bg-amber-50 shadow-sm">
-          <CardContent className="flex flex-col gap-4 py-5 md:flex-row md:items-center md:justify-between">
-            <div className="flex items-start gap-3">
-              <AlertCircle className="mt-0.5 h-5 w-5 text-amber-600" />
-              <div>
-                <div className="font-black text-amber-950">Onboarding incompleto</div>
-                <p className="text-sm font-semibold text-amber-800">{onboarding.completed} de 6 etapas concluídas. Continue para liberar a configuração completa da loja.</p>
-              </div>
+      {/* Main content */}
+      <div className="p-5 flex flex-col gap-3.5">
+        {/* KPIs */}
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
+          <KpiCard
+            icon={<DollarSign className="h-4 w-4" stroke="#1D4ED8" />}
+            iconBg="#DBEAFE"
+            label="Faturamento hoje"
+            value="R$ 882,14"
+            meta="Meta: R$ 415,25"
+            badge={{ text: "↑ 212% da meta", tone: "green" }}
+            spark={[20, 28, 24, 36, 42, 50, 64]}
+            sparkColor="#16A34A"
+          />
+          <KpiCard
+            icon={<Tag className="h-4 w-4" stroke="#7C3AED" />}
+            iconBg="#EDE9FE"
+            label="Ticket médio"
+            value="R$ 88,21"
+            meta="Meta: R$ 75,00"
+            badge={{ text: "↑ +17% vs meta", tone: "green" }}
+            spark={[30, 34, 32, 40, 44, 52, 58]}
+            sparkColor="#1A56DB"
+          />
+          <KpiCard
+            icon={<Users className="h-4 w-4" stroke="#0D9488" />}
+            iconBg="#CCFBF1"
+            label="Clientes atendidos"
+            value="10"
+            meta="Meta: 8"
+            badge={{ text: "↑ +25% vs meta", tone: "green" }}
+            spark={[2, 4, 5, 4, 6, 8, 10]}
+            sparkColor="#16A34A"
+          />
+          <KpiCard
+            icon={<Star className="h-4 w-4" stroke="#D97706" />}
+            iconBg="#FEF3C7"
+            label="NPS (Mensal)"
+            value="100"
+            meta="19 respostas"
+            badge={{ text: "Excelente", tone: "blue" }}
+            spark={[60, 70, 75, 82, 88, 94, 100]}
+            sparkColor="#1A56DB"
+          />
+        </div>
+
+        {/* Metas + IA */}
+        <div className="grid grid-cols-1 xl:grid-cols-[1fr_420px] gap-3">
+          {/* Card azul de metas */}
+          <div className="rounded-[14px] p-5" style={{ background: "#1A56DB" }}>
+            <div className="flex items-center gap-2 mb-4">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-white/70">
+                Desempenho de metas
+              </span>
+              <HelpCircle className="h-3.5 w-3.5 text-white/70" />
             </div>
-            <Button asChild className="bg-amber-600 text-white hover:bg-amber-700">
-              <Link to="/onboarding">Continuar onboarding <ArrowRight className="h-4 w-4" /></Link>
-            </Button>
-          </CardContent>
-        </Card>
-      )}
-
-      {/* Stats Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <Card className="border-none shadow-md bg-white dark:bg-slate-900/50 hover:shadow-lg transition-all duration-300 group">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-xs font-black uppercase tracking-widest text-slate-500">Faturamento Hoje</CardTitle>
-            <div className="p-2 bg-blue-50 dark:bg-blue-900/20 rounded-lg group-hover:scale-110 transition-transform">
-              <DollarSign className="w-4 h-4 text-blue-600" />
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+              <PerfCard
+                icon={<Sun className="h-3.5 w-3.5 text-white" />}
+                title="Meta do dia"
+                meta="R$ 15.000,00"
+                realizado="R$ 9.850,45"
+                percent={65.7}
+                falta="R$ 5.149,55"
+              />
+              <PerfCard
+                icon={<CalendarDays className="h-3.5 w-3.5 text-white" />}
+                title="Meta da semana"
+                meta="R$ 80.000,00"
+                realizado="R$ 48.750,20"
+                percent={60.9}
+                falta="R$ 31.249,80"
+              />
+              <PerfCard
+                icon={<CalendarRange className="h-3.5 w-3.5 text-white" />}
+                title="Meta do mês"
+                meta="R$ 300.000,00"
+                realizado="R$ 178.900,00"
+                percent={59.6}
+                falta="R$ 121.100,00"
+              />
             </div>
-          </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-black text-slate-900 dark:text-white">R$ 4.250,00</div>
-            <p className="text-xs font-bold text-green-500 mt-2 flex items-center gap-1">
-              <div className="w-4 h-4 rounded-full bg-green-100 flex items-center justify-center">
-                <ArrowUpRight className="w-2.5 h-2.5" />
-              </div>
-              <span>+12%</span>
-              <span className="text-slate-400 font-medium ml-1">vs ontem</span>
-            </p>
-          </CardContent>
-        </Card>
+          </div>
 
-        <Card className="border-none shadow-md bg-white dark:bg-slate-900/50 hover:shadow-lg transition-all duration-300 group">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-xs font-black uppercase tracking-widest text-slate-500">Ticket Médio</CardTitle>
-            <div className="p-2 bg-purple-50 dark:bg-purple-900/20 rounded-lg group-hover:scale-110 transition-transform">
-              <TrendingUp className="w-4 h-4 text-purple-600" />
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-black text-slate-900 dark:text-white">R$ 185,40</div>
-            <p className="text-xs font-bold text-green-500 mt-2 flex items-center gap-1">
-              <div className="w-4 h-4 rounded-full bg-green-100 flex items-center justify-center">
-                <ArrowUpRight className="w-2.5 h-2.5" />
-              </div>
-              <span>+5%</span>
-              <span className="text-slate-400 font-medium ml-1">vs média</span>
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card className="border-none shadow-md bg-white dark:bg-slate-900/50 hover:shadow-lg transition-all duration-300 group">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-xs font-black uppercase tracking-widest text-slate-500">Conversão</CardTitle>
-            <div className="p-2 bg-emerald-50 dark:bg-emerald-900/20 rounded-lg group-hover:scale-110 transition-transform">
-              <Users className="w-4 h-4 text-emerald-600" />
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-black text-slate-900 dark:text-white">24%</div>
-            <p className="text-xs font-bold text-slate-400 mt-2 flex items-center gap-1">
-              <span className="font-black text-emerald-500">48</span>
-              <span>atendimentos realizados hoje</span>
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card className="border-none shadow-md bg-white dark:bg-slate-900/50 hover:shadow-lg transition-all duration-300 group">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-xs font-black uppercase tracking-widest text-slate-500">Meta Diária</CardTitle>
-            <div className="p-2 bg-amber-50 dark:bg-amber-900/20 rounded-lg group-hover:scale-110 transition-transform">
-              <Star className="w-4 h-4 text-amber-500" />
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-black text-slate-900 dark:text-white">82%</div>
-            <Progress value={82} className="h-1.5 mt-3 bg-slate-100 dark:bg-slate-800" />
-          </CardContent>
-        </Card>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Main Charts */}
-        <div className="lg:col-span-2 space-y-8">
-          <Card className="border-none shadow-sm dark:bg-slate-900/50 overflow-hidden">
-            <CardHeader>
-              <CardTitle className="text-lg font-black">Faturamento 7 Dias</CardTitle>
-              <CardDescription>Acompanhamento de vendas na última semana</CardDescription>
-            </CardHeader>
-            <CardContent className="h-[300px] mt-4">
-              <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={revenueData}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
-                  <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{fontSize: 12, fontWeight: 600}} />
-                  <YAxis axisLine={false} tickLine={false} tick={{fontSize: 12, fontWeight: 600}} />
-                  <Tooltip 
-                    contentStyle={{borderRadius: '12px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)'}}
-                    itemStyle={{fontWeight: 700}}
-                  />
-                  <Line 
-                    type="monotone" 
-                    dataKey="value" 
-                    stroke="#1A56DB" 
-                    strokeWidth={4} 
-                    dot={{r: 6, fill: "#1A56DB", strokeWidth: 0}} 
-                    activeDot={{r: 8}}
-                  />
-                </LineChart>
-              </ResponsiveContainer>
-            </CardContent>
-          </Card>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            <Card className="border-none shadow-sm dark:bg-slate-900/50">
-              <CardHeader>
-                <CardTitle className="text-lg font-black">Top 5 Produtos</CardTitle>
-              </CardHeader>
-              <CardContent className="h-[250px]">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={topProducts} layout="vertical">
-                    <XAxis type="number" hide />
-                    <YAxis dataKey="name" type="category" axisLine={false} tickLine={false} tick={{fontSize: 11, fontWeight: 700}} width={100} />
-                    <Bar dataKey="sales" fill="#1A56DB" radius={[0, 4, 4, 0]} barSize={20} />
-                  </BarChart>
-                </ResponsiveContainer>
-              </CardContent>
-            </Card>
-
-            <Card className="border-none shadow-sm dark:bg-slate-900/50">
-              <CardHeader>
-                <CardTitle className="text-lg font-black">Meios de Pagamento</CardTitle>
-              </CardHeader>
-              <CardContent className="h-[250px] flex items-center">
-                <ResponsiveContainer width="100%" height="100%">
-                  <PieChart>
-                    <Pie
-                      data={paymentData}
-                      cx="50%"
-                      cy="50%"
-                      innerRadius={60}
-                      outerRadius={80}
-                      paddingAngle={5}
-                      dataKey="value"
-                    >
-                      {paymentData.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                      ))}
-                    </Pie>
-                    <Tooltip />
-                  </PieChart>
-                </ResponsiveContainer>
-                <div className="space-y-2">
-                  {paymentData.map((p, i) => (
-                    <div key={i} className="flex items-center gap-2">
-                      <div className="w-3 h-3 rounded-full" style={{backgroundColor: COLORS[i]}} />
-                      <span className="text-xs font-bold text-slate-500 uppercase tracking-widest">{p.name}</span>
-                    </div>
-                  ))}
+          {/* Assistente IA */}
+          <div className="rounded-[14px] border border-[#E5E7EB] bg-white p-5">
+            <div className="grid grid-cols-[1fr_auto] gap-3 items-start">
+              <div className="flex flex-col gap-3">
+                <div className="flex items-center gap-2">
+                  <Sparkles className="h-[22px] w-[22px] text-[#1A56DB]" />
+                  <span className="text-[15px] font-bold text-[#0D1117]">
+                    Assistente Vendy IA
+                  </span>
+                  <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-[#EBF5FF] text-[#1A56DB]">
+                    BETA
+                  </span>
                 </div>
-              </CardContent>
-            </Card>
+
+                <ul className="flex flex-col gap-2">
+                  {[
+                    "Hoje você vendeu 212% da meta diária. Excelente! 🚀",
+                    "Seu ticket médio está 17% acima da média.",
+                    "Existem 18 clientes sem comprar há mais de 45 dias.",
+                  ].map((t, i) => (
+                    <li key={i} className="flex items-start gap-2">
+                      <span className="h-[7px] w-[7px] rounded-full bg-[#1A56DB] mt-[7px] shrink-0" />
+                      <span className="text-[12.5px] text-[#374151] leading-snug">{t}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <div className="rounded-[9px] bg-[#F0F7FF] px-3 py-2.5">
+                  <div className="text-[12.5px] text-[#374151]">
+                    Uma campanha de recuperação pode gerar
+                  </div>
+                  <div className="text-[12.5px] font-bold text-[#1A56DB]">
+                    até R$ 2.800,00 em vendas.
+                  </div>
+                </div>
+
+                <button className="flex items-center justify-center gap-2 bg-[#1A56DB] hover:bg-[#0C3BAA] text-white font-bold text-[13px] rounded-[10px] px-4 py-3 transition-colors">
+                  Ver sugestões da IA
+                  <ArrowRight className="h-4 w-4" />
+                </button>
+              </div>
+
+              <VendyRobot />
+            </div>
           </div>
         </div>
 
-        {/* Sidebar Dashboard */}
-        <div className="space-y-8">
-          <Card className="border-none shadow-sm bg-blue-600 text-white">
-            <CardHeader>
-              <CardTitle className="text-lg font-black flex items-center gap-2">
-                <Progress value={65} className="h-2 bg-blue-400" />
-                Meta do Mês
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-3xl font-black">R$ 84.500 / R$ 130k</div>
-              <p className="text-sm font-bold opacity-80 mt-2">Você está a 65% do seu objetivo mensal.</p>
-              <div className="mt-6 p-4 bg-white/10 rounded-xl">
-                <div className="text-xs font-bold uppercase tracking-widest opacity-60">Projeção Final</div>
-                <div className="text-xl font-black">R$ 142.300,00</div>
-              </div>
-            </CardContent>
-          </Card>
+        {/* Gráfico + Ações + Inativos */}
+        <div className="grid grid-cols-1 xl:grid-cols-[1fr_220px_220px] gap-3">
+          {/* Evolução de vendas */}
+          <div className="rounded-[14px] border border-[#E5E7EB] bg-white p-[18px]">
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-[12px] font-bold uppercase tracking-wider text-[#6B7280]">
+                Evolução de vendas
+              </span>
+              <button className="flex items-center gap-1 bg-[#F9FAFB] border border-[#E5E7EB] rounded-[7px] px-2.5 py-1 text-[11px] font-semibold text-[#374151]">
+                Últimos 7 dias
+                <ChevronDown className="h-3 w-3" />
+              </button>
+            </div>
+            <SalesChart />
+            <div className="flex items-center justify-center gap-4 mt-2 text-[11px] text-[#6B7280]">
+              <span className="flex items-center gap-1.5">
+                <span className="inline-block w-4 h-[2px] bg-[#1A56DB] rounded-full" />
+                Vendas
+              </span>
+              <span className="flex items-center gap-1.5">
+                <span
+                  className="inline-block w-4 h-[2px] rounded-full"
+                  style={{
+                    background:
+                      "repeating-linear-gradient(90deg,rgba(26,86,219,0.5) 0 3px,transparent 3px 6px)",
+                  }}
+                />
+                Média
+              </span>
+            </div>
+            <div className="text-center mt-3">
+              <a className="text-[12px] font-bold text-[#1A56DB] hover:underline" href="#">
+                Ver relatório completo →
+              </a>
+            </div>
+          </div>
 
-          <Card className="border-none shadow-sm dark:bg-slate-900/50">
-            <CardHeader className="flex flex-row items-center justify-between">
-              <CardTitle className="text-lg font-black flex items-center gap-2">
-                <AlertCircle className="w-5 h-5 text-red-500" />
-                Alertas Ativos
-              </CardTitle>
-              <Badge variant="destructive" className="font-bold">4</Badge>
-            </CardHeader>
-            <CardContent>
-              <ScrollArea className="h-[300px] pr-4">
-                <div className="space-y-4">
-                  {[
-                    { t: "Estoque em Ruptura", d: "12 produtos sem estoque agora", p: "Alta" },
-                    { t: "Contas Vencidas", d: "3 boletos aguardando pagamento", p: "Média" },
-                    { t: "Clientes Inativos", d: "45 clientes não compram há 60 dias", p: "Baixa" },
-                    { t: "Ponto Pendente", d: "2 funcionários sem registro de saída", p: "Média" },
-                  ].map((alert, i) => (
-                    <div key={i} className="p-4 rounded-xl border border-slate-100 dark:border-slate-800 space-y-1">
-                      <div className="flex items-center justify-between">
-                        <span className="text-sm font-black text-slate-900 dark:text-white">{alert.t}</span>
-                        <span className={cn(
-                          "text-[10px] font-black uppercase px-2 py-0.5 rounded-full",
-                          alert.p === 'Alta' ? 'bg-red-100 text-red-600' : 'bg-amber-100 text-amber-600'
-                        )}>{alert.p}</span>
-                      </div>
-                      <p className="text-xs font-medium text-slate-500">{alert.d}</p>
-                    </div>
-                  ))}
-                </div>
-              </ScrollArea>
-            </CardContent>
-          </Card>
+          <ActionsList />
+          <InactiveClients />
+        </div>
 
-          <LuBotAssistant />
-
+        {/* Banner indicação */}
+        <div className="rounded-[14px] border border-[#E5E7EB] bg-white px-5 py-4 flex items-center gap-3.5">
+          <div className="h-10 w-10 rounded-[10px] bg-[#EFF6FF] flex items-center justify-center">
+            <Gift className="h-5 w-5 text-[#1A56DB]" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <div className="text-[13.5px] font-bold text-[#1A56DB]">
+              Indique o Vendy360 e ganhe 1 mês grátis
+            </div>
+            <div className="text-[12px] text-[#6B7280]">
+              Para cada amigo que assinar, você ganha 1 mês de Premium.
+            </div>
+          </div>
+          <button className="flex items-center gap-2 bg-[#1A56DB] hover:bg-[#0C3BAA] text-white text-[13px] font-bold rounded-[9px] px-5 py-2.5 transition-colors">
+            Indicar agora
+            <ArrowRight className="h-4 w-4" />
+          </button>
         </div>
       </div>
     </div>
