@@ -202,61 +202,61 @@ export const CarrinhoStage: React.FC<CarrinhoStageProps> = ({
 
 
         {/* RIGHT - Resumo */}
-        <div className="flex flex-col gap-4 min-h-0">
-          <div className="bg-white rounded-3xl border border-slate-100 p-6">
-            <div className="flex items-center gap-2 mb-5">
-              <Receipt className="w-5 h-5 text-blue-600" />
-              <h3 className="font-black text-slate-900">Resumo financeiro</h3>
+        <div className="flex flex-col gap-3 min-h-0">
+          <div className="bg-white rounded-3xl border border-slate-100 p-4">
+            <div className="flex items-center gap-2 mb-3">
+              <Receipt className="w-4 h-4 text-blue-600" />
+              <h3 className="font-black text-sm text-slate-900">Resumo financeiro</h3>
             </div>
 
-            <div className="flex items-center justify-between mb-4">
-              <span className="text-sm font-bold text-slate-500">Subtotal</span>
-              <span className="text-sm font-black text-slate-900">{brl(subtotal)}</span>
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-xs font-bold text-slate-500">Subtotal</span>
+              <span className="text-xs font-black text-slate-900">{brl(subtotal)}</span>
             </div>
 
-            <div className="rounded-2xl border border-slate-100 p-4 mb-3">
+            <div className="rounded-2xl border border-slate-100 p-3 mb-2">
               <div className="flex items-center justify-between gap-3">
-                <span className="text-xs font-black text-slate-600">Desconto da venda</span>
+                <span className="text-[11px] font-black text-slate-600">Desconto da venda</span>
                 <div className="flex items-center gap-2">
                   <div className="flex bg-slate-50 rounded-md p-0.5">
                     <button
                       onClick={() => setDescontoVenda({ ...descontoVenda, tipo: 'percent' })}
-                      className={cn("px-2 py-1 rounded text-[10px] font-black", descontoVenda.tipo === 'percent' ? "bg-blue-600 text-white" : "text-slate-500")}
+                      className={cn("px-1.5 py-0.5 rounded text-[9px] font-black", descontoVenda.tipo === 'percent' ? "bg-blue-600 text-white" : "text-slate-500")}
                     >%</button>
                     <button
                       onClick={() => setDescontoVenda({ ...descontoVenda, tipo: 'reais' })}
-                      className={cn("px-2 py-1 rounded text-[10px] font-black", descontoVenda.tipo === 'reais' ? "bg-blue-600 text-white" : "text-slate-500")}
+                      className={cn("px-1.5 py-0.5 rounded text-[9px] font-black", descontoVenda.tipo === 'reais' ? "bg-blue-600 text-white" : "text-slate-500")}
                     >R$</button>
                   </div>
                   <Input
                     type="number"
                     value={descontoVenda.valor}
                     onChange={(e) => setDescontoVenda({ ...descontoVenda, valor: parseFloat(e.target.value) || 0 })}
-                    className="h-8 w-20 text-center text-xs font-black border-slate-100 bg-slate-50 rounded-md"
+                    className="h-7 w-16 text-center text-[11px] font-black border-slate-100 bg-slate-50 rounded-md"
                   />
                 </div>
               </div>
             </div>
 
-            <div className="rounded-2xl border border-slate-100 p-4 mb-5">
-              <div className="flex items-center gap-2 mb-2">
-                <Ticket className="w-4 h-4 text-blue-600" />
-                <span className="text-xs font-black text-slate-600">Cupom de desconto</span>
+            <div className="rounded-2xl border border-slate-100 p-3 mb-3">
+              <div className="flex items-center gap-2 mb-1.5">
+                <Ticket className="w-3.5 h-3.5 text-blue-600" />
+                <span className="text-[11px] font-black text-slate-600">Cupom de desconto</span>
               </div>
               <div className="flex gap-2">
                 <Input
                   value={cupom}
                   onChange={(e) => setCupom(e.target.value)}
                   placeholder="Código do cupom (opcional)"
-                  className="h-10 bg-slate-50 border-none rounded-lg text-xs font-semibold"
+                  className="h-8 bg-slate-50 border-none rounded-lg text-[11px] font-semibold"
                 />
-                <Button className="h-10 px-4 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-black text-xs">Aplicar</Button>
+                <Button className="h-8 px-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-black text-[11px]">Aplicar</Button>
               </div>
             </div>
 
-            <div className="border-t border-slate-100 pt-4 flex items-center justify-between">
-              <span className="text-base font-black text-slate-900">Total final</span>
-              <span className="text-2xl font-black text-blue-600">{brl(totalVenda)}</span>
+            <div className="border-t border-slate-100 pt-3 flex items-center justify-between">
+              <span className="text-sm font-black text-slate-900">Total final</span>
+              <span className="text-xl font-black text-blue-600">{brl(totalVenda)}</span>
             </div>
           </div>
 
@@ -264,22 +264,22 @@ export const CarrinhoStage: React.FC<CarrinhoStageProps> = ({
       </div>
 
       {/* Footer */}
-      <div className="flex items-center justify-between bg-white rounded-3xl border border-slate-100 p-4">
+      <div className="flex items-center justify-between bg-white rounded-3xl border border-slate-100 px-4 py-2.5">
         <div className="flex items-center gap-4">
-          <Button variant="outline" onClick={onBack} className="h-12 rounded-xl font-black text-xs gap-2">
-            <ChevronLeft className="w-4 h-4" /> Voltar
+          <Button variant="outline" onClick={onBack} className="h-9 rounded-xl font-black text-[11px] gap-2">
+            <ChevronLeft className="w-3.5 h-3.5" /> Voltar
           </Button>
           <div>
-            <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">{cart.length} {cart.length === 1 ? 'item' : 'itens'}</p>
-            <p className="text-lg font-black text-blue-600">{brl(totalVenda)}</p>
+            <p className="text-[9px] font-black uppercase tracking-widest text-slate-400">{cart.length} {cart.length === 1 ? 'item' : 'itens'}</p>
+            <p className="text-base font-black text-blue-600">{brl(totalVenda)}</p>
           </div>
         </div>
         <Button
           disabled={cart.length === 0}
           onClick={onContinue}
-          className="h-12 px-8 rounded-xl bg-blue-600 hover:bg-blue-700 font-black text-xs uppercase tracking-widest gap-2 shadow-lg shadow-blue-600/20"
+          className="h-9 px-6 rounded-xl bg-blue-600 hover:bg-blue-700 font-black text-[11px] uppercase tracking-widest gap-2 shadow-lg shadow-blue-600/20"
         >
-          Avançar <ChevronRight className="w-4 h-4" />
+          Avançar <ChevronRight className="w-3.5 h-3.5" />
         </Button>
       </div>
     </div>
