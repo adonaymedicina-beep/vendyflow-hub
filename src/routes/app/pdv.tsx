@@ -7,8 +7,9 @@ export const Route = createFileRoute("/app/pdv")({
 
 function PDVPage() {
   return (
-    <div className="h-[calc(100vh-100px)] p-6 overflow-hidden">
+    <div className="h-[calc(100vh-40px)] px-6 pt-4 pb-2 overflow-hidden">
       <PosWizard />
     </div>
+
   );
 }
