@@ -65,18 +65,18 @@ export const CarrinhoStage: React.FC<CarrinhoStageProps> = ({
   };
 
   return (
-    <div className="h-full flex flex-col gap-4">
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-4 flex-1 min-h-0">
+    <div className="h-full flex flex-col gap-3 min-h-0 overflow-hidden">
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-3 flex-1 min-h-0">
         {/* LEFT - Tabela de itens */}
-        <div className="bg-white rounded-3xl border border-slate-100 p-6 flex flex-col min-h-0">
-          <div className="flex items-center gap-3 mb-1">
-            <div className="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-black text-sm">3</div>
-            <h2 className="text-xl font-black text-slate-900">Carrinho</h2>
+        <div className="bg-white rounded-3xl border border-slate-100 p-4 flex flex-col min-h-0">
+          <div className="flex items-center gap-2 mb-0.5">
+            <div className="w-6 h-6 rounded-full bg-blue-600 text-white flex items-center justify-center font-black text-xs">3</div>
+            <h2 className="text-base font-black text-slate-900">Carrinho</h2>
           </div>
-          <p className="text-sm font-semibold text-slate-400 ml-11 mb-5">Revise os itens e finalize seu pedido</p>
+          <p className="text-xs font-semibold text-slate-400 ml-8 mb-3">Revise os itens e finalize seu pedido</p>
 
           <div className="rounded-2xl border border-slate-100 overflow-hidden flex-1 flex flex-col min-h-0">
-            <div className="grid grid-cols-[2fr_1fr_1fr_1.2fr_1fr_auto] gap-2 px-4 py-3 bg-slate-50/50 text-[10px] font-black uppercase tracking-widest text-slate-400">
+            <div className="grid grid-cols-[2fr_1fr_1fr_1.2fr_1fr_auto] gap-2 px-3 py-2 bg-slate-50/50 text-[9px] font-black uppercase tracking-widest text-slate-400">
               <span>Produto</span>
               <span className="text-center">Qtd</span>
               <span className="text-center">Unit.</span>
@@ -115,40 +115,40 @@ export const CarrinhoStage: React.FC<CarrinhoStageProps> = ({
 
 
                     <div className="flex items-center justify-center gap-1">
-                      <button onClick={() => ajustarQtd(item.variante_id, -1)} className="w-7 h-7 rounded-md bg-slate-50 hover:bg-slate-100 flex items-center justify-center text-slate-500">
-                        <Minus className="w-3.5 h-3.5" />
+                      <button onClick={() => ajustarQtd(item.variante_id, -1)} className="w-6 h-6 rounded-md bg-slate-50 hover:bg-slate-100 flex items-center justify-center text-slate-500">
+                        <Minus className="w-3 h-3" />
                       </button>
-                      <span className="w-8 text-center text-sm font-black">{item.quantidade}</span>
-                      <button onClick={() => ajustarQtd(item.variante_id, 1)} className="w-7 h-7 rounded-md bg-slate-50 hover:bg-slate-100 flex items-center justify-center text-slate-500">
-                        <Plus className="w-3.5 h-3.5" />
+                      <span className="w-7 text-center text-xs font-black">{item.quantidade}</span>
+                      <button onClick={() => ajustarQtd(item.variante_id, 1)} className="w-6 h-6 rounded-md bg-slate-50 hover:bg-slate-100 flex items-center justify-center text-slate-500">
+                        <Plus className="w-3 h-3" />
                       </button>
                     </div>
 
-                    <p className="text-center text-sm font-black text-slate-900">{brl(item.preco_unitario)}</p>
+                    <p className="text-center text-xs font-black text-slate-900">{brl(item.preco_unitario)}</p>
 
                     <div className="flex items-center gap-1">
                       <div className="flex bg-slate-50 rounded-md p-0.5">
                         <button
                           onClick={() => setDescontoItem(item.variante_id, 'percent', item.desconto_valor || 0)}
-                          className={cn("px-2 py-1 rounded text-[10px] font-black", item.desconto_tipo === 'percent' ? "bg-blue-600 text-white" : "text-slate-500")}
+                          className={cn("px-1.5 py-0.5 rounded text-[9px] font-black", item.desconto_tipo === 'percent' ? "bg-blue-600 text-white" : "text-slate-500")}
                         >%</button>
                         <button
                           onClick={() => setDescontoItem(item.variante_id, 'reais', item.desconto_valor || 0)}
-                          className={cn("px-2 py-1 rounded text-[10px] font-black", item.desconto_tipo === 'reais' ? "bg-blue-600 text-white" : "text-slate-500")}
+                          className={cn("px-1.5 py-0.5 rounded text-[9px] font-black", item.desconto_tipo === 'reais' ? "bg-blue-600 text-white" : "text-slate-500")}
                         >R$</button>
                       </div>
                       <Input
                         type="number"
                         value={item.desconto_valor || 0}
                         onChange={(e) => setDescontoItem(item.variante_id, item.desconto_tipo, parseFloat(e.target.value) || 0)}
-                        className="h-8 text-center text-xs font-black border-slate-100 bg-white rounded-md"
+                        className="h-7 text-center text-[11px] font-black border-slate-100 bg-white rounded-md"
                       />
                     </div>
 
-                    <p className="text-right text-sm font-black text-blue-600">{brl(calcTotalItem(item))}</p>
+                    <p className="text-right text-xs font-black text-blue-600">{brl(calcTotalItem(item))}</p>
 
                     <button onClick={() => removerItem(item.variante_id)} className="text-slate-300 hover:text-red-500">
-                      <Trash2 className="w-4 h-4" />
+                      <Trash2 className="w-3.5 h-3.5" />
                     </button>
                   </div>
                 ))}
@@ -156,16 +156,16 @@ export const CarrinhoStage: React.FC<CarrinhoStageProps> = ({
             </ScrollArea>
           </div>
 
-          <Button variant="outline" onClick={onBack} className="mt-4 h-12 rounded-xl border-2 border-dashed border-blue-200 bg-blue-50/30 text-blue-600 font-black text-xs gap-2 w-fit">
-            <Plus className="w-4 h-4" /> Adicionar mais produtos
+          <Button variant="outline" onClick={onBack} className="mt-3 h-9 rounded-xl border-2 border-dashed border-blue-200 bg-blue-50/30 text-blue-600 font-black text-[11px] gap-2 w-fit">
+            <Plus className="w-3.5 h-3.5" /> Adicionar mais produtos
           </Button>
 
-          <div className="mt-4 flex items-center gap-2 flex-wrap">
-            <div className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-slate-400 mr-1">
+          <div className="mt-3 flex items-center gap-2 flex-wrap">
+            <div className="flex items-center gap-1.5 text-[9px] font-black uppercase tracking-widest text-slate-400 mr-1">
               <Users className="w-3 h-3" /> Vendedor
             </div>
             {vendedoresSelecionados.map(v => (
-              <span key={v.id} className="inline-flex items-center gap-1.5 bg-blue-50 text-blue-600 rounded-full px-2.5 py-1 text-[11px] font-black">
+              <span key={v.id} className="inline-flex items-center gap-1.5 bg-blue-50 text-blue-600 rounded-full px-2.5 py-0.5 text-[10px] font-black">
                 {v.nome}
                 <button onClick={() => toggleVendedor(v)} className="text-blue-400 hover:text-blue-700">
                   <X className="w-3 h-3" />
@@ -174,7 +174,7 @@ export const CarrinhoStage: React.FC<CarrinhoStageProps> = ({
             ))}
             <button
               onClick={() => setShowVendedorPicker(!showVendedorPicker)}
-              className="inline-flex items-center gap-1.5 border border-dashed border-blue-200 text-blue-600 rounded-full px-2.5 py-1 text-[11px] font-black hover:bg-blue-50"
+              className="inline-flex items-center gap-1.5 border border-dashed border-blue-200 text-blue-600 rounded-full px-2.5 py-0.5 text-[10px] font-black hover:bg-blue-50"
             >
               <Plus className="w-3 h-3" /> Adicionar
             </button>
