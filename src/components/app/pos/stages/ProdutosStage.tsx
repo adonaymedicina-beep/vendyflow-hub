@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
-import { Search, Scan, Tag, ShoppingBag, Plus, Minus, X, ChevronRight, ChevronLeft, Sparkles } from 'lucide-react';
+import { Search, Scan, ShoppingBag, Plus, Heart, ChevronRight, ChevronLeft, Shirt, Sparkles, Package, Tag, Star, LayoutGrid } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
@@ -16,225 +15,196 @@ interface ProdutosStageProps {
   onBack: () => void;
 }
 
-export const ProdutosStage: React.FC<ProdutosStageProps> = ({ 
-  produtos, 
-  cart, 
-  setCart, 
-  onContinue, 
-  onBack 
-}) => {
+const brl = (cents: number) => `R$ ${(cents / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
+
+const categorias = [
+  { key: null, label: 'Todos', icon: LayoutGrid },
+  { key: 'Roupas', label: 'Roupas', icon: Shirt },
+  { key: 'Skin Care', label: 'Skin Care', icon: Sparkles },
+  { key: 'Acessórios', label: 'Acessórios', icon: Package },
+  { key: 'Promoções', label: 'Promoções', icon: Tag },
+  { key: 'Lançamentos', label: 'Lançamentos', icon: Star },
+];
+
+export const ProdutosStage: React.FC<ProdutosStageProps> = ({ produtos, cart, setCart, onContinue, onBack }) => {
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<string | null>(null);
 
-  const brl = (cents: number) => `R$ ${(cents / 100).toLocaleString("pt-BR", { minimumFractionDigits: 2 })}`;
-
   const filteredProdutos = produtos.filter(p => {
-    const matchesSearch = p.nome.toLowerCase().includes(search.toLowerCase()) || (p.sku && p.sku.toLowerCase().includes(search.toLowerCase()));
+    const matchesSearch = p.nome?.toLowerCase().includes(search.toLowerCase()) || (p.sku && p.sku.toLowerCase().includes(search.toLowerCase()));
     const matchesCategory = categoryFilter ? p.categoria === categoryFilter : true;
     return matchesSearch && matchesCategory;
   });
 
-  const categories = Array.from(new Set(produtos.map(p => p.categoria).filter(Boolean)));
-
   const adicionarItem = (produto: any) => {
-    const variante = produto.variantes?.[0]; // Simplificado por enquanto
-    if (!variante || variante.estoque <= 0) {
-      toast.error("Sem estoque disponível");
-      return;
-    }
+    const variante = produto.variantes?.[0];
+    if (!variante || variante.estoque <= 0) { toast.error("Sem estoque disponível"); return; }
 
     const existing = cart.find((i) => i.variante_id === variante.id);
     if (existing) {
-      if (existing.quantidade + 1 > variante.estoque) {
-        toast.error("Estoque insuficiente");
-        return;
-      }
+      if (existing.quantidade + 1 > variante.estoque) { toast.error("Estoque insuficiente"); return; }
       setCart(cart.map((i) => (i.variante_id === variante.id ? { ...i, quantidade: i.quantidade + 1 } : i)));
     } else {
-      setCart([
-        ...cart,
-        {
-          produto_id: produto.id,
-          variante_id: variante.id,
-          nome: produto.nome,
-          variante_nome: variante.nome || 'Padrão',
-          preco_unitario: produto.preco_venda,
-          quantidade: 1,
-          estoque: variante.estoque,
-        },
-      ]);
+      setCart([...cart, {
+        produto_id: produto.id,
+        variante_id: variante.id,
+        nome: produto.nome,
+        sku: produto.sku,
+        categoria: produto.categoria,
+        variante_nome: variante.nome || 'Padrão',
+        preco_unitario: produto.preco_venda,
+        quantidade: 1,
+        estoque: variante.estoque,
+        desconto_tipo: 'percent',
+        desconto_valor: 0,
+      }]);
+      toast.success(`${produto.nome} adicionado!`);
     }
-  };
-
-  const ajustarQtd = (variante_id: string, delta: number) => {
-    setCart(cart.map(item => {
-      if (item.variante_id === variante_id) {
-        const nova = item.quantidade + delta;
-        if (nova > item.estoque) {
-          toast.error("Estoque insuficiente");
-          return item;
-        }
-        return { ...item, quantidade: Math.max(0, nova) };
-      }
-      return item;
-    }).filter(i => i.quantidade > 0));
-  };
-
-  const removerItem = (variante_id: string) => {
-    setCart(cart.filter(i => i.variante_id !== variante_id));
   };
 
   const subtotal = cart.reduce((acc, i) => acc + i.preco_unitario * i.quantidade, 0);
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 h-full">
-      {/* Catálogo - Col 8 */}
-      <div className="lg:col-span-8 flex flex-col gap-6 h-full">
-        <div className="flex gap-4">
-          <div className="relative flex-1">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
-            <Input
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Buscar por nome, SKU ou Código..."
-              className="h-14 pl-12 bg-white border-none shadow-sm rounded-2xl text-lg font-semibold"
-            />
+    <div className="h-full flex flex-col gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-4 flex-1 min-h-0">
+        {/* LEFT - Catálogo */}
+        <div className="bg-white rounded-3xl border border-slate-100 p-6 flex flex-col min-h-0">
+          <div className="flex items-center gap-3 mb-1">
+            <div className="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-black text-sm">2</div>
+            <h2 className="text-xl font-black text-slate-900">Produtos</h2>
           </div>
-          <Button variant="outline" className="h-14 w-14 rounded-2xl bg-white border-none shadow-sm">
-            <Scan className="w-6 h-6" />
-          </Button>
-        </div>
+          <p className="text-sm font-semibold text-slate-400 ml-11 mb-5">Selecione os produtos para adicionar ao carrinho</p>
 
-        <div className="flex gap-2 pb-2 overflow-x-auto no-scrollbar">
-          <Button 
-            variant={categoryFilter === null ? 'default' : 'outline'}
-            onClick={() => setCategoryFilter(null)}
-            className="rounded-full h-10 px-6 font-black text-[10px] uppercase tracking-widest"
-          >
-            Todos
-          </Button>
-          {categories.map(cat => (
-            <Button
-              key={cat}
-              variant={categoryFilter === cat ? 'default' : 'outline'}
-              onClick={() => setCategoryFilter(cat)}
-              className="rounded-full h-10 px-6 font-black text-[10px] uppercase tracking-widest whitespace-nowrap"
-            >
-              {cat}
+          <div className="flex gap-3 mb-4">
+            <div className="relative flex-1">
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+              <Input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Buscar produto (código de barras, SKU, nome)..."
+                className="h-12 pl-11 bg-slate-50 border-none rounded-xl font-semibold"
+              />
+            </div>
+            <Button variant="outline" className="h-12 w-12 rounded-xl bg-slate-50 border-none text-blue-600">
+              <Scan className="w-5 h-5" />
             </Button>
-          ))}
-        </div>
+          </div>
 
-        <ScrollArea className="flex-1 pr-4">
-          <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4">
-            {filteredProdutos.map(p => {
-              const estoqueTotal = p.variantes?.reduce((a: any, v: any) => a + v.estoque, 0) || 0;
+          <div className="flex gap-2 mb-5 overflow-x-auto pb-1">
+            {categorias.map(cat => {
+              const active = categoryFilter === cat.key;
+              const Icon = cat.icon;
               return (
-                <Card 
-                  key={p.id}
+                <button
+                  key={cat.label}
+                  onClick={() => setCategoryFilter(cat.key)}
                   className={cn(
-                    "cursor-pointer hover:border-blue-600 transition-all border-none shadow-sm bg-white overflow-hidden group",
-                    estoqueTotal === 0 && "opacity-60 grayscale cursor-not-allowed"
+                    "shrink-0 inline-flex items-center gap-2 px-4 h-10 rounded-xl font-black text-xs transition-all",
+                    active
+                      ? "bg-blue-600 text-white shadow-md shadow-blue-600/20"
+                      : "bg-slate-50 text-slate-600 hover:bg-slate-100"
                   )}
-                  onClick={() => estoqueTotal > 0 && adicionarItem(p)}
                 >
-                  <div className="aspect-square bg-slate-50 flex items-center justify-center text-slate-200 relative overflow-hidden">
-                    <Tag className="w-12 h-12" />
-                    <div className="absolute inset-0 bg-black/0 group-hover:bg-black/5 transition-colors" />
-                    {estoqueTotal > 0 && (
-                       <Button size="icon" className="absolute bottom-2 right-2 rounded-xl bg-blue-600 shadow-lg scale-0 group-hover:scale-100 transition-transform">
-                          <Plus className="w-4 h-4" />
-                       </Button>
-                    )}
-                  </div>
-                  <CardContent className="p-3">
-                    <p className="text-[9px] font-black text-blue-600 uppercase tracking-widest mb-1">{p.categoria || 'Geral'}</p>
-                    <h4 className="font-bold text-sm text-slate-900 line-clamp-2 min-h-[2.5rem]">{p.nome}</h4>
-                    <div className="flex items-end justify-between mt-2">
-                       <p className="text-base font-black text-slate-900">{brl(p.preco_venda)}</p>
-                       <p className="text-[10px] font-bold text-slate-400">{estoqueTotal} un</p>
-                    </div>
-                  </CardContent>
-                </Card>
+                  <Icon className="w-3.5 h-3.5" /> {cat.label}
+                </button>
               );
             })}
           </div>
-        </ScrollArea>
-      </div>
 
-      {/* Carrinho - Col 4 */}
-      <div className="lg:col-span-4 flex flex-col h-full gap-4">
-        <Card className="flex-1 flex flex-col border-none shadow-sm bg-white rounded-3xl overflow-hidden">
-          <div className="p-6 border-b border-slate-50 flex items-center justify-between">
-            <h3 className="text-sm font-black uppercase tracking-[0.2em] text-slate-900 flex items-center gap-2">
-              <ShoppingBag className="w-4 h-4 text-blue-600" /> Carrinho
-            </h3>
-            <Badge className="bg-blue-600 text-white rounded-lg">{cart.length} itens</Badge>
-          </div>
-          
-          <ScrollArea className="flex-1 p-6">
-            {cart.length === 0 ? (
-              <div className="h-full flex flex-col items-center justify-center text-center opacity-30 mt-12">
-                <ShoppingBag className="w-12 h-12 mb-4" />
-                <p className="text-xs font-black uppercase tracking-widest">Carrinho Vazio</p>
-              </div>
-            ) : (
-              <div className="space-y-4">
-                {cart.map(item => (
-                  <div key={item.variante_id} className="group p-4 rounded-2xl bg-slate-50 border border-transparent hover:border-slate-100 hover:bg-white hover:shadow-lg hover:shadow-slate-100/50 transition-all">
-                    <div className="flex gap-4">
-                      <div className="w-12 h-12 rounded-xl bg-white shadow-sm flex items-center justify-center text-slate-200">
-                         <Tag className="w-6 h-6" />
+          <ScrollArea className="flex-1 -mr-2 pr-2">
+            <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4">
+              {filteredProdutos.map(p => {
+                const estoqueTotal = p.variantes?.reduce((a: any, v: any) => a + v.estoque, 0) || 0;
+                return (
+                  <div key={p.id} className="rounded-2xl border border-slate-100 bg-white overflow-hidden group hover:shadow-md transition-all">
+                    <div className="aspect-square bg-gradient-to-br from-slate-50 to-slate-100 flex items-center justify-center text-slate-300 relative">
+                      <Package className="w-12 h-12" />
+                      <button className="absolute top-2 right-2 w-8 h-8 rounded-full bg-white shadow-sm flex items-center justify-center text-blue-600 hover:bg-blue-50">
+                        <Heart className="w-4 h-4" />
+                      </button>
+                    </div>
+                    <div className="p-3">
+                      <div className="flex gap-1 flex-wrap mb-1.5">
+                        <Badge className="bg-blue-50 text-blue-600 border-none font-black text-[9px] rounded-md">{p.categoria || 'Geral'}</Badge>
+                        {estoqueTotal > 5 && <Badge className="bg-emerald-50 text-emerald-600 border-none font-black text-[9px] rounded-md">Mais vendidos</Badge>}
                       </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-start justify-between gap-2">
-                          <h5 className="font-bold text-sm text-slate-900 truncate">{item.nome}</h5>
-                          <button onClick={() => removerItem(item.variante_id)} className="text-slate-300 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-all">
-                             <X className="w-4 h-4" />
-                          </button>
+                      <h4 className="font-black text-sm text-slate-900 uppercase line-clamp-1">{p.nome}</h4>
+                      <p className="text-[10px] font-bold text-slate-400 mb-2">SKU: {p.sku || '—'}</p>
+                      <p className="text-base font-black text-blue-600 mb-2">{brl(p.preco_venda)}</p>
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 bg-slate-50 rounded-lg px-2 py-1.5 flex-1">
+                          <span className="text-[9px] font-black uppercase text-slate-400 tracking-wider">Estoque</span>
+                          <span className="text-xs font-black text-slate-900">{estoqueTotal}</span>
                         </div>
-                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-tight mb-2">{item.variante_nome}</p>
-                        <div className="flex items-center justify-between">
-                           <div className="flex items-center bg-white rounded-lg border border-slate-100 p-0.5">
-                              <button onClick={() => ajustarQtd(item.variante_id, -1)} className="w-6 h-6 rounded-md hover:bg-slate-50 flex items-center justify-center">
-                                 <Minus className="w-3 h-3 text-slate-400" />
-                              </button>
-                              <span className="w-8 text-center text-xs font-black">{item.quantidade}</span>
-                              <button onClick={() => ajustarQtd(item.variante_id, 1)} className="w-6 h-6 rounded-md hover:bg-slate-50 flex items-center justify-center">
-                                 <Plus className="w-3 h-3 text-slate-400" />
-                              </button>
-                           </div>
-                           <p className="font-black text-sm text-slate-900">{brl(item.preco_unitario * item.quantidade)}</p>
-                        </div>
+                        <Button
+                          size="icon"
+                          disabled={estoqueTotal === 0}
+                          onClick={() => adicionarItem(p)}
+                          className="h-9 w-9 rounded-lg bg-blue-600 hover:bg-blue-700 shadow-md shadow-blue-600/20"
+                        >
+                          <ShoppingBag className="w-4 h-4" />
+                        </Button>
                       </div>
                     </div>
+                  </div>
+                );
+              })}
+            </div>
+          </ScrollArea>
+        </div>
+
+        {/* RIGHT - Itens adicionados */}
+        <div className="bg-white rounded-3xl border border-slate-100 p-6 flex flex-col min-h-0">
+          <div className="flex items-center gap-2 mb-5">
+            <ShoppingBag className="w-5 h-5 text-blue-600" />
+            <h3 className="font-black text-slate-900">Itens adicionados</h3>
+          </div>
+
+          <ScrollArea className="flex-1 -mr-2 pr-2">
+            {cart.length === 0 ? (
+              <div className="border-2 border-dashed border-slate-100 rounded-2xl p-8 flex flex-col items-center justify-center text-center text-slate-300 min-h-[160px]">
+                <ShoppingBag className="w-10 h-10 mb-3" />
+                <p className="text-sm font-bold text-slate-400">Nenhum item no carrinho.</p>
+              </div>
+            ) : (
+              <div className="space-y-2">
+                {cart.map(item => (
+                  <div key={item.variante_id} className="flex items-center gap-3 p-3 rounded-xl border border-slate-100">
+                    <div className="w-10 h-10 rounded-lg bg-slate-50 flex items-center justify-center text-slate-300">
+                      <Package className="w-5 h-5" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-xs font-black text-slate-900 truncate">{item.nome}</p>
+                      <p className="text-[10px] font-bold text-slate-400">{item.quantidade}x {brl(item.preco_unitario)}</p>
+                    </div>
+                    <p className="text-xs font-black text-blue-600">{brl(item.preco_unitario * item.quantidade)}</p>
                   </div>
                 ))}
               </div>
             )}
           </ScrollArea>
 
-          <div className="p-8 bg-slate-950 text-white space-y-4">
-             <div className="flex justify-between items-end">
-                <div>
-                   <p className="text-blue-400 text-[9px] font-black uppercase tracking-[0.3em] mb-1">Subtotal da Venda</p>
-                   <h2 className="text-3xl font-black">{brl(subtotal)}</h2>
-                </div>
-             </div>
-             <div className="grid grid-cols-2 gap-3 pt-2">
-                <Button variant="ghost" onClick={onBack} className="text-white hover:bg-white/10 font-black text-[10px] uppercase tracking-widest gap-2">
-                   <ChevronLeft className="w-4 h-4" /> Voltar
-                </Button>
-                <Button 
-                  disabled={cart.length === 0}
-                  onClick={onContinue}
-                  className="bg-blue-600 hover:bg-blue-700 text-white font-black text-[10px] uppercase tracking-widest gap-2 shadow-xl shadow-blue-600/20"
-                >
-                   Continuar <ChevronRight className="w-4 h-4" />
-                </Button>
-             </div>
+          <div className="border-t border-slate-100 pt-4 mt-4">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-slate-400">Subtotal ({cart.length} itens)</span>
+              <span className="text-2xl font-black text-blue-600">{brl(subtotal)}</span>
+            </div>
           </div>
-        </Card>
+        </div>
+      </div>
+
+      {/* Footer */}
+      <div className="flex items-center justify-between bg-white rounded-3xl border border-slate-100 p-4">
+        <Button variant="outline" onClick={onBack} className="h-12 rounded-xl font-black text-xs gap-2">
+          <ChevronLeft className="w-4 h-4" /> Voltar
+        </Button>
+        <Button
+          disabled={cart.length === 0}
+          onClick={onContinue}
+          className="h-12 px-8 rounded-xl bg-blue-600 hover:bg-blue-700 font-black text-xs uppercase tracking-widest gap-2 shadow-lg shadow-blue-600/20"
+        >
+          Continuar <ChevronRight className="w-4 h-4" />
+        </Button>
       </div>
     </div>
   );

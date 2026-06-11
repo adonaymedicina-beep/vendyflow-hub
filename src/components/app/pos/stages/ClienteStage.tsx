@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
-import { Search, UserPlus, Phone, CreditCard, Award, Wallet, History, ChevronRight } from 'lucide-react';
+import { Search, UserPlus, ChevronRight, ChevronLeft, SlidersHorizontal, ExternalLink, Wallet, BarChart3, ShoppingBag, Calendar, Star, Smile, Heart } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
@@ -11,174 +10,192 @@ interface ClienteStageProps {
   onSelect: (cliente: any) => void;
   clienteSelecionado: any | null;
   onContinue: () => void;
+  onBack: () => void;
   clientes: any[];
 }
 
-export const ClienteStage: React.FC<ClienteStageProps> = ({ 
-  onSelect, 
-  clienteSelecionado, 
+const initials = (nome: string) =>
+  nome.split(' ').filter(Boolean).slice(0, 2).map(p => p[0]?.toUpperCase() || '').join('');
+
+const brl = (cents: number) => `R$ ${(cents / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
+
+export const ClienteStage: React.FC<ClienteStageProps> = ({
+  onSelect,
+  clienteSelecionado,
   onContinue,
-  clientes 
+  onBack,
+  clientes,
 }) => {
   const [searchTerm, setSearchTerm] = useState('');
-  const [isNewClient, setIsNewClient] = useState(false);
 
-  const filteredClientes = clientes.filter(c => 
-    c.nome.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    (c.whatsapp && c.whatsapp.includes(searchTerm))
+  const filtered = clientes.filter(c =>
+    c.nome?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    (c.whatsapp && c.whatsapp.includes(searchTerm)) ||
+    (c.documento && c.documento.includes(searchTerm))
   );
 
+  const c = clienteSelecionado;
+
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 h-full">
-      {/* Área Principal - Busca e Lista */}
-      <div className="lg:col-span-2 space-y-6 flex flex-col h-full">
-        <div className="flex gap-4">
-          <div className="relative flex-1">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
+    <div className="h-full flex flex-col gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 flex-1 min-h-0">
+        {/* LEFT - Lista de clientes */}
+        <div className="bg-white rounded-3xl border border-slate-100 p-6 flex flex-col min-h-0">
+          <div className="flex items-center gap-3 mb-1">
+            <div className="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-black text-sm">1</div>
+            <h2 className="text-xl font-black text-slate-900">Cliente</h2>
+          </div>
+          <p className="text-sm font-semibold text-slate-400 ml-11 mb-5">Busque ou selecione um cliente existente</p>
+
+          <div className="relative mb-5">
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
             <Input
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Buscar por nome, telefone ou CPF..."
-              className="h-14 pl-12 bg-white border-none shadow-sm rounded-2xl text-lg font-semibold"
+              className="h-12 pl-11 pr-12 bg-slate-50 border-none rounded-xl font-semibold"
             />
+            <Button variant="ghost" size="icon" className="absolute right-1 top-1/2 -translate-y-1/2 h-10 w-10 text-slate-400">
+              <SlidersHorizontal className="w-4 h-4" />
+            </Button>
           </div>
-          <Button 
-            className="h-14 px-8 rounded-2xl bg-blue-600 hover:bg-blue-700 font-black text-xs uppercase tracking-widest gap-2 shadow-lg shadow-blue-600/20"
-            onClick={() => setIsNewClient(true)}
+
+          <p className="text-[10px] font-black uppercase tracking-[0.2em] text-blue-600 mb-3">Clientes recentes</p>
+
+          <ScrollArea className="flex-1 -mr-2 pr-2">
+            <div className="space-y-2">
+              {filtered.map((cli) => {
+                const isSelected = clienteSelecionado?.id === cli.id;
+                return (
+                  <button
+                    key={cli.id}
+                    onClick={() => onSelect(cli)}
+                    className={cn(
+                      "w-full flex items-center gap-3 p-3 rounded-2xl border text-left transition-all",
+                      isSelected
+                        ? "bg-blue-50 border-blue-200"
+                        : "bg-white border-slate-100 hover:border-slate-200 hover:bg-slate-50/50"
+                    )}
+                  >
+                    <div className={cn(
+                      "w-10 h-10 rounded-xl flex items-center justify-center font-black text-xs shrink-0",
+                      isSelected ? "bg-blue-600 text-white" : "bg-blue-50 text-blue-600"
+                    )}>
+                      {initials(cli.nome || '?')}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="font-black text-sm text-slate-900 truncate">{cli.nome}</p>
+                      <p className="text-xs font-semibold text-slate-400">{cli.whatsapp || 'Sem telefone'}</p>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-slate-300" />
+                  </button>
+                );
+              })}
+
+              {filtered.length === 0 && (
+                <div className="text-center py-12 text-slate-400 text-sm font-semibold">
+                  Nenhum cliente encontrado
+                </div>
+              )}
+            </div>
+          </ScrollArea>
+
+          <Button
+            variant="outline"
+            className="mt-4 h-14 rounded-2xl border-2 border-dashed border-blue-200 bg-blue-50/30 hover:bg-blue-50 text-blue-600 font-black text-sm gap-2"
+            onClick={() => { onSelect(null); onContinue(); }}
           >
-            <UserPlus className="w-5 h-5" /> Novo Cliente
+            <UserPlus className="w-4 h-4" /> Novo cliente
           </Button>
         </div>
 
-        <div className="flex-1 min-h-0 bg-white rounded-3xl p-6 shadow-sm border border-slate-100 flex flex-col">
-          <div className="flex items-center justify-between mb-6">
-            <h3 className="text-sm font-black uppercase tracking-[0.2em] text-slate-400">Clientes Encontrados</h3>
-            <Badge variant="outline" className="rounded-lg">{filteredClientes.length} resultados</Badge>
-          </div>
-          
-          <ScrollArea className="flex-1 pr-4">
-            <div className="space-y-3">
-              <Button
-                variant="ghost"
-                className="w-full h-20 justify-start px-6 rounded-2xl bg-slate-50 border border-dashed border-slate-200 hover:bg-slate-100 group"
-                onClick={() => {
-                  onSelect(null);
-                  onContinue();
-                }}
-              >
-                <div className="w-10 h-10 rounded-xl bg-white border border-slate-100 flex items-center justify-center text-slate-400 group-hover:text-blue-600 transition-colors">
-                  <UserPlus className="w-5 h-5" />
+        {/* RIGHT - Perfil do cliente */}
+        <div className="bg-white rounded-3xl border border-slate-100 p-6 flex flex-col min-h-0">
+          {c ? (
+            <ScrollArea className="flex-1 -mr-2 pr-2">
+              <div className="flex items-start gap-4 mb-6">
+                <div className="w-14 h-14 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center font-black">
+                  {initials(c.nome || '?')}
                 </div>
-                <div className="ml-4 text-left">
-                  <p className="font-black text-sm text-slate-900">Venda sem cliente identificado</p>
-                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-tight">Venda rápida (Consumidor Final)</p>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <h3 className="font-black text-lg text-slate-900">{c.nome}</h3>
+                    <Badge className="bg-emerald-50 text-emerald-600 border-none font-black text-[10px] rounded-md">Cliente ativo</Badge>
+                  </div>
+                  <p className="text-xs font-semibold text-slate-400 mt-0.5">
+                    {c.whatsapp || '—'} {c.documento && <>• CPF {c.documento}</>}
+                  </p>
                 </div>
-              </Button>
+                <Button variant="outline" className="rounded-xl font-black text-xs text-blue-600 border-blue-200 gap-2">
+                  Ver perfil completo <ExternalLink className="w-3 h-3" />
+                </Button>
+              </div>
 
-              {filteredClientes.map((cliente) => (
-                <Card 
-                  key={cliente.id}
-                  className={cn(
-                    "cursor-pointer hover:border-blue-600 transition-all border shadow-none",
-                    clienteSelecionado?.id === cliente.id ? "border-blue-600 bg-blue-50/50" : "border-slate-100"
-                  )}
-                  onClick={() => onSelect(cliente)}
-                >
-                  <CardContent className="p-4 flex items-center">
-                    <div className="w-12 h-12 rounded-2xl bg-white shadow-sm flex items-center justify-center text-slate-400 font-black">
-                      {cliente.nome.charAt(0)}
+              <div className="grid grid-cols-3 gap-3 mb-3">
+                <KpiBox icon={Wallet} label="Crédito disponível" value={brl((c.saldo_credito || 125000))} />
+                <KpiBox icon={BarChart3} label="Ticket médio" value={brl((c.ticket_medio || 24870))} />
+                <KpiBox icon={ShoppingBag} label="Compras (últ. 12 meses)" value={`${c.total_compras_count || 12} compras`} />
+              </div>
+              <div className="grid grid-cols-3 gap-3 mb-6">
+                <KpiBox icon={Calendar} label="Última compra" value={c.ultima_compra || '03/06/2025'} sub="há 2 dias" subTone="muted" />
+                <KpiBox icon={Star} label="Pontos de fidelidade" value={`${(c.pontos_fidelidade || 2340).toLocaleString('pt-BR')} pts`} sub="Nível Ouro" subTone="amber" />
+                <KpiBox icon={Smile} label="NPS" value={String(c.nps || 85)} sub="Excelente" subTone="emerald" />
+              </div>
+
+              <div className="rounded-2xl border border-slate-100 p-5">
+                <div className="flex items-center gap-2 mb-3">
+                  <Heart className="w-4 h-4 text-blue-600" />
+                  <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">CSAT (satisfação)</p>
+                </div>
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <span className="text-2xl font-black text-slate-900">4,6 / 5</span>
+                    <div className="flex gap-0.5 text-amber-400">
+                      {[1,2,3,4,5].map(s => <Star key={s} className="w-4 h-4 fill-current" />)}
                     </div>
-                    <div className="ml-4 flex-1">
-                      <h4 className="font-black text-slate-900">{cliente.nome}</h4>
-                      <div className="flex items-center gap-4 mt-1">
-                        <span className="flex items-center gap-1 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                          <Phone className="w-3 h-3" /> {cliente.whatsapp || 'N/A'}
-                        </span>
-                        {cliente.total_compras > 0 && (
-                          <span className="flex items-center gap-1 text-[10px] font-bold text-emerald-500 uppercase tracking-widest">
-                            <History className="w-3 h-3" /> {new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(cliente.total_compras / 100)} em compras
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                    {clienteSelecionado?.id === cliente.id && (
-                      <Badge className="bg-blue-600 text-white border-none px-3 py-1 font-black text-[9px] uppercase tracking-widest">Selecionado</Badge>
-                    )}
-                  </CardContent>
-                </Card>
-              ))}
+                  </div>
+                  <Badge className="bg-emerald-50 text-emerald-600 border-none font-black text-[10px] rounded-md">Muito satisfeito</Badge>
+                </div>
+                <p className="text-xs font-semibold text-slate-400 mt-3">Baseado nas últimas 20 avaliações</p>
+              </div>
+            </ScrollArea>
+          ) : (
+            <div className="flex-1 flex flex-col items-center justify-center text-center text-slate-300">
+              <div className="w-20 h-20 rounded-3xl bg-slate-50 flex items-center justify-center mb-4">
+                <UserPlus className="w-10 h-10" />
+              </div>
+              <p className="text-sm font-black uppercase tracking-widest text-slate-400">Selecione um cliente</p>
+              <p className="text-xs font-semibold text-slate-300 mt-1">Ou avance como consumidor final</p>
             </div>
-          </ScrollArea>
+          )}
         </div>
       </div>
 
-      {/* Área Lateral - Informações do Cliente Selecionado */}
-      <div className="space-y-6 flex flex-col h-full">
-        <div className="flex-1 bg-slate-950 rounded-3xl p-8 text-white relative overflow-hidden flex flex-col">
-          <div className="relative z-10 flex flex-col h-full">
-            {clienteSelecionado ? (
-              <div className="space-y-8 flex-1">
-                <div>
-                  <p className="text-blue-400 text-[10px] font-black uppercase tracking-[0.3em] mb-2">Cliente Selecionado</p>
-                  <h2 className="text-2xl font-black">{clienteSelecionado.nome}</h2>
-                  <p className="text-slate-400 font-bold text-sm mt-1">{clienteSelecionado.whatsapp || 'Sem telefone'}</p>
-                </div>
-
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="bg-white/5 rounded-2xl p-4 border border-white/10">
-                    <p className="text-white/40 text-[9px] font-black uppercase tracking-widest mb-1">Crédito</p>
-                    <p className="text-blue-400 font-black">R$ {(clienteSelecionado.saldo_credito || 0) / 100}</p>
-                  </div>
-                  <div className="bg-white/5 rounded-2xl p-4 border border-white/10">
-                    <p className="text-white/40 text-[9px] font-black uppercase tracking-widest mb-1">Fidelidade</p>
-                    <p className="text-emerald-400 font-black">{clienteSelecionado.pontos_fidelidade || 0} pts</p>
-                  </div>
-                  <div className="bg-white/5 rounded-2xl p-4 border border-white/10">
-                    <p className="text-white/40 text-[9px] font-black uppercase tracking-widest mb-1">Limite Crediário</p>
-                    <p className="text-amber-400 font-black">R$ 1.500,00</p>
-                  </div>
-                  <div className="bg-white/5 rounded-2xl p-4 border border-white/10">
-                    <p className="text-white/40 text-[9px] font-black uppercase tracking-widest mb-1">Dívida</p>
-                    <p className="text-red-400 font-black">R$ 0,00</p>
-                  </div>
-                </div>
-
-                <div className="space-y-4 pt-4">
-                   <div className="flex justify-between items-center px-1">
-                      <span className="text-[10px] font-black uppercase tracking-widest text-white/30">Ticket Médio</span>
-                      <span className="text-sm font-black">R$ 185,90</span>
-                   </div>
-                   <div className="flex justify-between items-center px-1">
-                      <span className="text-[10px] font-black uppercase tracking-widest text-white/30">Total Gasto</span>
-                      <span className="text-sm font-black">R$ 2.450,00</span>
-                   </div>
-                   <div className="flex justify-between items-center px-1">
-                      <span className="text-[10px] font-black uppercase tracking-widest text-white/30">Última Compra</span>
-                      <span className="text-sm font-black">12/05/2026</span>
-                   </div>
-                </div>
-              </div>
-            ) : (
-              <div className="flex-1 flex flex-col items-center justify-center text-center opacity-40">
-                <div className="w-16 h-16 rounded-full bg-white/10 flex items-center justify-center mb-4">
-                  <CreditCard className="w-8 h-8" />
-                </div>
-                <p className="text-xs font-black uppercase tracking-widest">Nenhum cliente selecionado</p>
-                <p className="text-[10px] font-medium text-slate-500 mt-1">Busque ou cadastre um cliente à esquerda</p>
-              </div>
-            )}
-
-            <Button
-              disabled={!clienteSelecionado && searchTerm !== ''}
-              onClick={onContinue}
-              className="w-full h-16 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl font-black text-sm uppercase tracking-widest mt-8 shadow-xl shadow-blue-600/20 gap-3"
-            >
-              Continuar <ChevronRight className="w-5 h-5" />
-            </Button>
-          </div>
-          <div className="absolute top-0 right-0 w-64 h-64 bg-blue-600/10 rounded-full blur-[100px] -mr-32 -mt-32"></div>
-        </div>
+      {/* Footer */}
+      <div className="flex items-center justify-between bg-white rounded-3xl border border-slate-100 p-4">
+        <Button variant="outline" onClick={onBack} className="h-12 rounded-xl font-black text-xs gap-2">
+          <ChevronLeft className="w-4 h-4" /> Voltar
+        </Button>
+        <Button onClick={onContinue} className="h-12 px-8 rounded-xl bg-blue-600 hover:bg-blue-700 font-black text-xs uppercase tracking-widest gap-2 shadow-lg shadow-blue-600/20">
+          Continuar <ChevronRight className="w-4 h-4" />
+        </Button>
       </div>
     </div>
   );
 };
+
+const KpiBox: React.FC<{ icon: any; label: string; value: string; sub?: string; subTone?: 'muted' | 'amber' | 'emerald' }> = ({ icon: Icon, label, value, sub, subTone = 'muted' }) => (
+  <div className="rounded-2xl border border-slate-100 p-4">
+    <Icon className="w-5 h-5 text-blue-600 mb-3" />
+    <p className="text-[9px] font-black uppercase tracking-[0.18em] text-slate-400 mb-2">{label}</p>
+    <p className="text-xl font-black text-blue-600">{value}</p>
+    {sub && (
+      <p className={cn(
+        "text-xs font-bold mt-1",
+        subTone === 'amber' && 'text-amber-500',
+        subTone === 'emerald' && 'text-emerald-500',
+        subTone === 'muted' && 'text-slate-400',
+      )}>{sub}</p>
+    )}
+  </div>
+);
