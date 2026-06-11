@@ -99,18 +99,10 @@ export const CarrinhoStage: React.FC<CarrinhoStageProps> = ({
                   estoque: 99,
                 }]).map(item => (
                   <div key={item.variante_id} className="grid grid-cols-[2fr_1fr_1fr_1.2fr_1fr_auto] gap-2 px-4 py-4 items-center">
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-12 h-12 rounded-xl bg-slate-50 flex items-center justify-center text-slate-300 shrink-0">
-                        <Package className="w-5 h-5" />
-                      </div>
-                      <div className="min-w-0">
-                        <p className="font-black text-sm text-slate-900 uppercase truncate">{item.nome}</p>
-                        <p className="text-[10px] font-bold text-slate-400">SKU: {item.sku || '—'}</p>
-                        {item.categoria && (
-                          <span className="inline-block mt-1 text-[9px] font-black text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded-md">{item.categoria}</span>
-                        )}
-                      </div>
+                    <div className="min-w-0">
+                      <p className="font-black text-sm text-slate-900 uppercase truncate">{item.nome}</p>
                     </div>
+
 
                     <div className="flex items-center justify-center gap-1">
                       <button onClick={() => ajustarQtd(item.variante_id, -1)} className="w-7 h-7 rounded-md bg-slate-50 hover:bg-slate-100 flex items-center justify-center text-slate-500">
@@ -158,40 +150,26 @@ export const CarrinhoStage: React.FC<CarrinhoStageProps> = ({
             <Plus className="w-4 h-4" /> Adicionar mais produtos
           </Button>
 
-          <div className="mt-5">
-            <label className="text-xs font-black text-slate-600">Observação do pedido</label>
-            <Textarea
-              value={observacao}
-              onChange={(e) => setObservacao(e.target.value.slice(0, 300))}
-              placeholder="Adicionar observação sobre o pedido..."
-              className="mt-2 min-h-[80px] resize-none bg-slate-50/50 border-slate-100 rounded-2xl text-sm font-semibold"
-            />
-            <p className="text-right text-[10px] font-bold text-slate-400 mt-1">{observacao.length}/300</p>
-          </div>
-
-          <div className="mt-4 rounded-2xl border border-slate-100 p-4">
-            <div className="flex items-center gap-2 mb-3">
-              <Users className="w-4 h-4 text-slate-400" />
-              <span className="text-xs font-black text-slate-600">Vendedor(es)</span>
+          <div className="mt-4 flex items-center gap-2 flex-wrap">
+            <div className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-slate-400 mr-1">
+              <Users className="w-3 h-3" /> Vendedor
             </div>
-            <div className="flex items-center gap-2 flex-wrap">
-              {vendedoresSelecionados.map(v => (
-                <span key={v.id} className="inline-flex items-center gap-2 bg-blue-50 text-blue-600 rounded-full px-3 py-1.5 text-xs font-black">
-                  {v.nome}
-                  <button onClick={() => toggleVendedor(v)} className="text-blue-400 hover:text-blue-700">
-                    <X className="w-3 h-3" />
-                  </button>
-                </span>
-              ))}
-              <button
-                onClick={() => setShowVendedorPicker(!showVendedorPicker)}
-                className="inline-flex items-center gap-2 border-2 border-dashed border-blue-200 text-blue-600 rounded-full px-3 py-1.5 text-xs font-black hover:bg-blue-50"
-              >
-                <Plus className="w-3 h-3" /> Adicionar vendedor
-              </button>
-            </div>
+            {vendedoresSelecionados.map(v => (
+              <span key={v.id} className="inline-flex items-center gap-1.5 bg-blue-50 text-blue-600 rounded-full px-2.5 py-1 text-[11px] font-black">
+                {v.nome}
+                <button onClick={() => toggleVendedor(v)} className="text-blue-400 hover:text-blue-700">
+                  <X className="w-3 h-3" />
+                </button>
+              </span>
+            ))}
+            <button
+              onClick={() => setShowVendedorPicker(!showVendedorPicker)}
+              className="inline-flex items-center gap-1.5 border border-dashed border-blue-200 text-blue-600 rounded-full px-2.5 py-1 text-[11px] font-black hover:bg-blue-50"
+            >
+              <Plus className="w-3 h-3" /> Adicionar
+            </button>
             {showVendedorPicker && (
-              <div className="mt-3 grid grid-cols-2 md:grid-cols-3 gap-2">
+              <div className="w-full mt-2 flex flex-wrap gap-1.5">
                 {vendedoresDisponiveis.map(v => {
                   const sel = vendedoresSelecionados.find(x => x.id === v.id);
                   return (
@@ -199,7 +177,7 @@ export const CarrinhoStage: React.FC<CarrinhoStageProps> = ({
                       key={v.id}
                       onClick={() => toggleVendedor(v)}
                       className={cn(
-                        "text-xs font-black px-3 py-2 rounded-xl border text-left",
+                        "text-[11px] font-black px-2.5 py-1 rounded-full border",
                         sel ? "border-blue-600 bg-blue-50 text-blue-600" : "border-slate-100 hover:border-slate-200 text-slate-700"
                       )}
                     >
@@ -211,6 +189,7 @@ export const CarrinhoStage: React.FC<CarrinhoStageProps> = ({
             )}
           </div>
         </div>
+
 
         {/* RIGHT - Resumo */}
         <div className="flex flex-col gap-4 min-h-0">
