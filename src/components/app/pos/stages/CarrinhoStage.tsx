@@ -98,16 +98,16 @@ export const CarrinhoStage: React.FC<CarrinhoStageProps> = ({
                   desconto_valor: 0,
                   estoque: 99,
                 }]).map(item => (
-                  <div key={item.variante_id} className="grid grid-cols-[2fr_1fr_1fr_1.2fr_1fr_auto] gap-2 px-4 py-4 items-center">
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-12 h-12 rounded-xl bg-slate-50 flex items-center justify-center text-slate-300 shrink-0">
-                        <Package className="w-5 h-5" />
+                  <div key={item.variante_id} className="grid grid-cols-[2fr_1fr_1fr_1.2fr_1fr_auto] gap-2 px-3 py-2.5 items-center">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <div className="w-9 h-9 rounded-lg bg-slate-50 flex items-center justify-center text-slate-300 shrink-0">
+                        <Package className="w-4 h-4" />
                       </div>
                       <div className="min-w-0">
-                        <p className="font-black text-sm text-slate-900 uppercase truncate">{item.nome}</p>
-                        <p className="text-[10px] font-bold text-slate-400">SKU: {item.sku || '—'}</p>
+                        <p className="font-black text-xs text-slate-900 uppercase truncate">{item.nome}</p>
+                        <p className="text-[9px] font-bold text-slate-400">SKU: {item.sku || '—'}</p>
                         {item.categoria && (
-                          <span className="inline-block mt-1 text-[9px] font-black text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded-md">{item.categoria}</span>
+                          <span className="inline-block mt-0.5 text-[8px] font-black text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded-md">{item.categoria}</span>
                         )}
                       </div>
                     </div>
