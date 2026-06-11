@@ -250,15 +250,6 @@ export const CarrinhoStage: React.FC<CarrinhoStageProps> = ({
             </div>
           </div>
 
-          <div className="bg-blue-50/50 rounded-3xl border border-blue-100 p-5 flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center text-blue-600 shrink-0">
-              <ShieldCheck className="w-5 h-5" />
-            </div>
-            <div>
-              <p className="text-xs font-black text-slate-900">Compra 100% segura</p>
-              <p className="text-[11px] font-semibold text-slate-500">Seus dados estão protegidos e sua compra é segura.</p>
-            </div>
-          </div>
         </div>
       </div>
 
