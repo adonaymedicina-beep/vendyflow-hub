@@ -174,5 +174,7 @@
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     zoom: 0.75;
+    min-height: calc(100vh / 0.75);
+    width: calc(100vw / 0.75);
   }
 }
