@@ -87,7 +87,17 @@ export const CarrinhoStage: React.FC<CarrinhoStageProps> = ({
 
             <ScrollArea className="flex-1">
               <div className="divide-y divide-slate-50">
-                {cart.map(item => (
+                {(cart.length > 0 ? cart : [{
+                  variante_id: 'mock-1',
+                  nome: 'Ácido Tranexamico',
+                  sku: '7891234567891',
+                  categoria: 'Skin Care',
+                  quantidade: 1,
+                  preco_unitario: 12990,
+                  desconto_tipo: 'percent' as const,
+                  desconto_valor: 0,
+                  estoque: 99,
+                }]).map(item => (
                   <div key={item.variante_id} className="grid grid-cols-[2fr_1fr_1fr_1.2fr_1fr_auto] gap-2 px-4 py-4 items-center">
                     <div className="flex items-center gap-3 min-w-0">
                       <div className="w-12 h-12 rounded-xl bg-slate-50 flex items-center justify-center text-slate-300 shrink-0">
