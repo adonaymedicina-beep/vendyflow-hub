@@ -1,154 +1,103 @@
 import React from 'react';
-import { CheckCircle2, Receipt, Share2, FileText, Printer, ChevronLeft, ShoppingBag, TrendingUp, Award, Target } from 'lucide-react';
+import { CheckCircle2, Printer, MessageCircle, Plus, Eye, ChevronRight, Receipt, Calendar, User, DollarSign, CreditCard, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { Badge } from '@/components/ui/badge';
 
 interface FinalizacaoStageProps {
   venda: any;
-  onFinish: () => void;
-  onBack: () => void;
+  onNovaVenda: () => void;
   loading: boolean;
 }
 
-export const FinalizacaoStage: React.FC<FinalizacaoStageProps> = ({ 
-  venda, 
-  onFinish, 
-  onBack,
-  loading 
-}) => {
-  const brl = (cents: number) => `R$ ${(cents / 100).toLocaleString("pt-BR", { minimumFractionDigits: 2 })}`;
+const brl = (cents: number) => `R$ ${(cents / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
 
-  const subtotal = venda.cart.reduce((acc: number, i: any) => acc + i.preco_unitario * i.quantidade, 0);
-  const total = subtotal; // Simplificado sem descontos por enquanto no resumo
+export const FinalizacaoStage: React.FC<FinalizacaoStageProps> = ({ venda, onNovaVenda, loading }) => {
+  const dataFmt = new Date().toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  const formaPagamento = venda.pagamentos?.[0]?.forma_pagamento || 'dinheiro';
+  const totalPago = venda.pagamentos?.reduce((a: number, p: any) => a + p.valor, 0) || venda.total;
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 h-full overflow-hidden">
-      {/* Conferência de Itens */}
-      <div className="lg:col-span-8 flex flex-col gap-6 h-full min-h-0">
-         <div className="flex items-center justify-between">
-            <div>
-               <h2 className="text-2xl font-black text-slate-900 flex items-center gap-3">
-                  <CheckCircle2 className="w-8 h-8 text-emerald-500" /> Conferência Final
-               </h2>
-               <p className="text-slate-500 font-bold text-sm">Revise os detalhes da venda antes de finalizar</p>
+    <div className="h-full flex flex-col gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-4 flex-1 min-h-0 overflow-auto">
+        {/* LEFT - Sucesso */}
+        <div className="bg-white rounded-3xl border border-slate-100 p-10 flex flex-col items-center justify-center">
+          <div className="relative mb-6">
+            <div className="absolute inset-0 -m-6 opacity-30">
+              {[...Array(8)].map((_, i) => (
+                <span key={i} className="absolute w-2 h-2 rounded-full" style={{
+                  background: ['#60a5fa', '#34d399', '#f472b6', '#fbbf24'][i % 4],
+                  top: `${Math.random() * 100}%`, left: `${Math.random() * 100}%`,
+                }} />
+              ))}
             </div>
-         </div>
-
-         <ScrollArea className="flex-1 pr-4">
-            <div className="space-y-6">
-               <Card className="border-none shadow-sm bg-white rounded-3xl p-8">
-                  <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-6 flex items-center gap-2">
-                     <ShoppingBag className="w-4 h-4" /> Produtos no Carrinho
-                  </h3>
-                  <div className="space-y-4">
-                     {venda.cart.map((item: any) => (
-                        <div key={item.variante_id} className="flex justify-between items-center py-2 border-b border-slate-50 last:border-none">
-                           <div className="flex gap-4">
-                              <div className="w-10 h-10 rounded-xl bg-slate-50 flex items-center justify-center text-slate-300">
-                                 <ShoppingBag className="w-5 h-5" />
-                              </div>
-                              <div>
-                                 <p className="font-bold text-sm text-slate-900">{item.nome}</p>
-                                 <p className="text-[10px] font-bold text-slate-400 uppercase tracking-tight">{item.quantidade}x {item.variante_nome}</p>
-                              </div>
-                           </div>
-                           <p className="font-black text-sm text-slate-900">{brl(item.preco_unitario * item.quantidade)}</p>
-                        </div>
-                     ))}
-                  </div>
-               </Card>
-
-               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <Card className="border-none shadow-sm bg-white rounded-3xl p-8">
-                     <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-6">Pagamentos</h3>
-                     <div className="space-y-3">
-                        {venda.pagamentos.map((p: any, i: number) => (
-                           <div key={i} className="flex justify-between items-center text-sm font-bold">
-                              <span className="uppercase text-slate-500">{p.forma_pagamento.replace('_', ' ')}</span>
-                              <span className="text-slate-900">{brl(p.valor)}</span>
-                           </div>
-                        ))}
-                     </div>
-                  </Card>
-                  
-                  <Card className="border-none shadow-sm bg-white rounded-3xl p-8">
-                     <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-6">Vendedores</h3>
-                     <div className="space-y-3">
-                        {venda.vendedores.map((v: any) => (
-                           <div key={v.id} className="flex justify-between items-center text-sm font-bold">
-                              <span className="text-slate-500">{v.nome}</span>
-                              <Badge variant="outline" className="rounded-lg">{v.participacao}%</Badge>
-                           </div>
-                        ))}
-                     </div>
-                  </Card>
-               </div>
+            <div className="relative w-24 h-24 rounded-full bg-emerald-500 flex items-center justify-center shadow-xl shadow-emerald-500/30">
+              <CheckCircle2 className="w-14 h-14 text-white" strokeWidth={3} />
             </div>
-         </ScrollArea>
-      </div>
+          </div>
 
-      {/* Resumo Financeiro e Ações */}
-      <div className="lg:col-span-4 flex flex-col gap-6 h-full">
-         <div className="flex-1 flex flex-col gap-4">
-            <Card className="bg-slate-950 text-white rounded-[2.5rem] p-8 space-y-8">
-               <div className="space-y-1">
-                  <p className="text-blue-400 text-[10px] font-black uppercase tracking-[0.3em]">Total da Venda</p>
-                  <h2 className="text-4xl font-black">{brl(total)}</h2>
-               </div>
+          <h2 className="text-3xl font-black text-slate-900 mb-2">Venda realizada com sucesso!</h2>
+          <p className="text-sm font-bold text-slate-400 mb-8">Comprovante gerado e estoque atualizado.</p>
 
-               <div className="grid grid-cols-2 gap-4">
-                  <div className="p-4 bg-white/5 rounded-2xl border border-white/10">
-                     <p className="text-white/40 text-[9px] font-black uppercase tracking-widest mb-1">Lucro Est.</p>
-                     <p className="text-sm font-black text-emerald-400">R$ 189,50</p>
-                  </div>
-                  <div className="p-4 bg-white/5 rounded-2xl border border-white/10">
-                     <p className="text-white/40 text-[9px] font-black uppercase tracking-widest mb-1">Margem</p>
-                     <p className="text-sm font-black text-blue-400">42%</p>
-                  </div>
-               </div>
+          <div className="grid grid-cols-2 gap-3 w-full max-w-md mb-3">
+            <InfoCard icon={Receipt} label="Nº da venda" value={venda.numero || '#0000000'} />
+            <InfoCard icon={Calendar} label="Data" value={dataFmt} />
+            <InfoCard icon={User} label="Cliente" value={venda.cliente?.nome || 'Consumidor Final'} />
+            <InfoCard icon={DollarSign} label="Total" value={brl(venda.total)} valueClass="text-emerald-500" />
+          </div>
 
-               <div className="space-y-4 pt-4 border-t border-white/5">
-                  <div className="flex justify-between items-center">
-                     <div className="flex items-center gap-2 text-white/50">
-                        <Award className="w-4 h-4" />
-                        <span className="text-[10px] font-black uppercase tracking-widest">Pontos Fidelidade</span>
-                     </div>
-                     <span className="text-sm font-black text-amber-400">+{Math.floor(total / 100)} pts</span>
-                  </div>
-                  <div className="flex justify-between items-center">
-                     <div className="flex items-center gap-2 text-white/50">
-                        <Target className="w-4 h-4" />
-                        <span className="text-[10px] font-black uppercase tracking-widest">Comissão Gerada</span>
-                     </div>
-                     <span className="text-sm font-black text-white">{brl(total * 0.03)}</span>
-                  </div>
-               </div>
-            </Card>
-
-            <div className="grid grid-cols-2 gap-3">
-               <Button variant="outline" className="h-14 rounded-2xl border-slate-100 bg-white font-black text-[10px] uppercase tracking-widest gap-2">
-                  <Printer className="w-4 h-4" /> Imprimir
-               </Button>
-               <Button variant="outline" className="h-14 rounded-2xl border-slate-100 bg-white font-black text-[10px] uppercase tracking-widest gap-2">
-                  <Share2 className="w-4 h-4" /> WhatsApp
-               </Button>
+          <div className="w-full max-w-md rounded-2xl border border-slate-100 p-4 flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+              <CreditCard className="w-5 h-5" />
             </div>
+            <div className="flex-1">
+              <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Pagamento</p>
+              <p className="text-sm font-black text-slate-900 capitalize">{formaPagamento.replace('_', ' ')}</p>
+            </div>
+            <p className="text-sm font-black text-slate-900">{brl(totalPago)}</p>
+          </div>
 
-            <Button 
-              disabled={loading}
-              onClick={onFinish}
-              className="h-20 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl font-black text-lg uppercase tracking-widest shadow-2xl shadow-blue-600/20 gap-3"
-            >
-               {loading ? "PROCESSANDO..." : "FINALIZAR VENDA"}
-            </Button>
-            
-            <Button variant="ghost" onClick={onBack} disabled={loading} className="font-black text-[10px] uppercase tracking-widest text-slate-400">
-               <ChevronLeft className="w-4 h-4 mr-1" /> Voltar para pagamentos
-            </Button>
-         </div>
+          <div className="flex items-center gap-2 mt-6 text-xs font-bold text-slate-400">
+            <ShieldCheck className="w-4 h-4 text-emerald-500" /> Seus dados estão protegidos
+          </div>
+        </div>
+
+        {/* RIGHT - Próximas ações */}
+        <div className="bg-white rounded-3xl border border-slate-100 p-6">
+          <h3 className="text-lg font-black text-slate-900 mb-5">Próximas ações</h3>
+          <div className="space-y-3">
+            <ActionButton variant="primary" icon={Printer} label="Imprimir comprovante" onClick={() => window.print()} />
+            <ActionButton variant="success" icon={MessageCircle} label="Enviar por WhatsApp" onClick={() => {}} />
+            <ActionButton variant="ghost" icon={Plus} label="Nova venda" onClick={onNovaVenda} />
+            <ActionButton variant="ghost" icon={Eye} label="Ver detalhes da venda" onClick={() => {}} />
+          </div>
+        </div>
       </div>
     </div>
+  );
+};
+
+const InfoCard: React.FC<{ icon: any; label: string; value: string; valueClass?: string }> = ({ icon: Icon, label, value, valueClass = 'text-slate-900' }) => (
+  <div className="rounded-2xl border border-slate-100 p-4 flex items-center gap-3">
+    <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+      <Icon className="w-5 h-5" />
+    </div>
+    <div className="min-w-0">
+      <p className="text-[9px] font-black uppercase tracking-widest text-slate-400">{label}</p>
+      <p className={`text-sm font-black truncate ${valueClass}`}>{value}</p>
+    </div>
+  </div>
+);
+
+const ActionButton: React.FC<{ variant: 'primary' | 'success' | 'ghost'; icon: any; label: string; onClick: () => void }> = ({ variant, icon: Icon, label, onClick }) => {
+  const styles = {
+    primary: 'bg-blue-600 hover:bg-blue-700 text-white shadow-lg shadow-blue-600/20',
+    success: 'bg-emerald-500 hover:bg-emerald-600 text-white shadow-lg shadow-emerald-500/20',
+    ghost: 'bg-white hover:bg-slate-50 text-slate-900 border border-slate-100',
+  } as const;
+  return (
+    <button onClick={onClick} className={`w-full flex items-center gap-3 p-4 rounded-2xl font-black text-sm transition-all ${styles[variant]}`}>
+      <Icon className="w-5 h-5" />
+      <span className="flex-1 text-left">{label}</span>
+      <ChevronRight className="w-4 h-4 opacity-70" />
+    </button>
   );
 };
