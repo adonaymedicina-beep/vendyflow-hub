@@ -244,8 +244,8 @@ function Cadastro() {
 
       setLoading(false);
       toast.success("Cadastro realizado!");
-      // Trial gratuito vai direto para onboarding; planos pagos vão para checkout
-      if (!selectedPlan || selectedPlan === "trial") {
+      // Trial gratuito vai direto para onboarding; "pagar agora" vai para checkout
+      if (modoContratacao === "trial") {
         navigate({ to: "/onboarding" });
       } else {
         navigate({ to: "/checkout", search: { plano: selectedPlan } });
