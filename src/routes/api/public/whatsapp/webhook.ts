@@ -82,7 +82,7 @@ export const Route = createFileRoute("/api/public/whatsapp/webhook")({
               supabase: supabaseAdmin,
               ctx: {
                 tenantId: cfg.tenant_id,
-                lojaId: cfg.loja_id,
+                lojaId: cfg.loja_id as string,
                 configuracaoId: cfg.id,
                 modo: cfg.modo as any,
               },
