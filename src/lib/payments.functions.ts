@@ -77,7 +77,7 @@ export const createCheckoutSession = createServerFn({ method: "POST" })
           : undefined;
 
       // Pix só pode ser usado em pagamento avulso (não recorrente) e exige conta Stripe BR.
-      const paymentMethodTypes = isRecurring ? ["card"] : ["card", "pix"];
+      const paymentMethodTypes: Array<"card" | "pix"> = isRecurring ? ["card"] : ["card", "pix"];
 
       const session = await stripe.checkout.sessions.create({
         line_items: [{ price: stripePrice.id, quantity: 1 }],
