@@ -1,15 +1,16 @@
-import { createServerFn } from '@tanstack/react-start';
+import { createServerFn } from "@tanstack/react-start";
 
-type StripeEnv = 'sandbox' | 'live';
+type StripeEnv = "sandbox" | "live";
+type StripeClient = ReturnType<typeof import("./stripe.server").createStripeClient>;
 
 type CheckoutSessionResult = { clientSecret: string } | { error: string };
 
 async function resolveOrCreateCustomer(
-  stripe: any,
+  stripe: StripeClient,
   options: { email?: string; userId?: string },
 ): Promise<string> {
   if (options.userId && !/^[a-zA-Z0-9_-]+$/.test(options.userId)) {
-    throw new Error('Invalid userId');
+    throw new Error("Invalid userId");
   }
   if (options.userId) {
     const found = await stripe.customers.search({
@@ -37,43 +38,54 @@ async function resolveOrCreateCustomer(
   return created.id;
 }
 
-export const createCheckoutSession = createServerFn({ method: 'POST' })
-  .inputValidator((data: {
-    priceId: string;
-    customerEmail?: string;
-    userId?: string;
-    returnUrl: string;
-    environment: StripeEnv;
-  }) => {
-    if (!/^[a-zA-Z0-9_-]+$/.test(data.priceId)) throw new Error('Invalid priceId');
-    return data;
-  })
+export const createCheckoutSession = createServerFn({ method: "POST" })
+  .inputValidator(
+    (data: {
+      priceId: string;
+      customerEmail?: string;
+      userId?: string;
+      returnUrl: string;
+      environment: StripeEnv;
+    }) => {
+      if (!/^[a-zA-Z0-9_-]+$/.test(data.priceId)) throw new Error("Invalid priceId");
+      return data;
+    },
+  )
   .handler(async ({ data }): Promise<CheckoutSessionResult> => {
     try {
-      const { createStripeClient, getStripeErrorMessage } = await import('./stripe.server');
+      const { createStripeClient } = await import("./stripe.server");
       const stripe = createStripeClient(data.environment);
 
       const prices = await stripe.prices.list({ lookup_keys: [data.priceId] });
-      if (!prices.data.length) throw new Error('Preço não encontrado');
+      if (!prices.data.length) throw new Error("Preço não encontrado");
       const stripePrice = prices.data[0];
-      const isRecurring = stripePrice.type === 'recurring';
+      const isRecurring = stripePrice.type === "recurring";
+      let productDescription: string | undefined;
+      if (!isRecurring) {
+        const productId =
+          typeof stripePrice.product === "string" ? stripePrice.product : stripePrice.product.id;
+        const product = await stripe.products.retrieve(productId);
+        productDescription = product.name;
+      }
 
-      const customerId = (data.customerEmail || data.userId)
-        ? await resolveOrCreateCustomer(stripe, {
-            email: data.customerEmail,
-            userId: data.userId,
-          })
-        : undefined;
+      const customerId =
+        data.customerEmail || data.userId
+          ? await resolveOrCreateCustomer(stripe, {
+              email: data.customerEmail,
+              userId: data.userId,
+            })
+          : undefined;
 
       // Pix só pode ser usado em pagamento avulso (não recorrente) e exige conta Stripe BR.
-      const paymentMethodTypes = isRecurring ? ['card'] : ['card', 'pix'];
+      const paymentMethodTypes: Array<"card" | "pix"> = isRecurring ? ["card"] : ["card", "pix"];
 
       const session = await stripe.checkout.sessions.create({
         line_items: [{ price: stripePrice.id, quantity: 1 }],
-        mode: isRecurring ? 'subscription' : 'payment',
-        ui_mode: 'embedded',
+        mode: isRecurring ? "subscription" : "payment",
+        ui_mode: "embedded_page",
         return_url: data.returnUrl,
         payment_method_types: paymentMethodTypes,
+        ...(!isRecurring && { payment_intent_data: { description: productDescription } }),
         ...(!isRecurring && {
           payment_method_options: {
             pix: { expires_after_seconds: 1800 },
@@ -84,13 +96,11 @@ export const createCheckoutSession = createServerFn({ method: 'POST' })
           metadata: { userId: data.userId, priceId: data.priceId },
           ...(isRecurring && { subscription_data: { metadata: { userId: data.userId } } }),
         }),
-      } as any);
+      });
 
-
-
-      return { clientSecret: session.client_secret ?? '' };
+      return { clientSecret: session.client_secret ?? "" };
     } catch (error) {
-      const { getStripeErrorMessage } = await import('./stripe.server');
+      const { getStripeErrorMessage } = await import("./stripe.server");
       return { error: getStripeErrorMessage(error) };
     }
   });
