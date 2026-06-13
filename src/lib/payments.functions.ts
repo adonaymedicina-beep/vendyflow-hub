@@ -57,6 +57,14 @@ export const createCheckoutSession = createServerFn({ method: 'POST' })
       if (!prices.data.length) throw new Error('Preço não encontrado');
       const stripePrice = prices.data[0];
       const isRecurring = stripePrice.type === 'recurring';
+      let productDescription: string | undefined;
+      if (!isRecurring) {
+        const productId = typeof stripePrice.product === 'string'
+          ? stripePrice.product
+          : stripePrice.product.id;
+        const product = await stripe.products.retrieve(productId);
+        productDescription = product.name;
+      }
 
       const customerId = (data.customerEmail || data.userId)
         ? await resolveOrCreateCustomer(stripe, {
@@ -71,9 +79,10 @@ export const createCheckoutSession = createServerFn({ method: 'POST' })
       const session = await stripe.checkout.sessions.create({
         line_items: [{ price: stripePrice.id, quantity: 1 }],
         mode: isRecurring ? 'subscription' : 'payment',
-        ui_mode: 'embedded',
+        ui_mode: 'embedded_page',
         return_url: data.returnUrl,
         payment_method_types: paymentMethodTypes,
+        ...(!isRecurring && { payment_intent_data: { description: productDescription } }),
         ...(!isRecurring && {
           payment_method_options: {
             pix: { expires_after_seconds: 1800 },
