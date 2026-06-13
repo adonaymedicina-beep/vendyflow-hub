@@ -932,34 +932,57 @@ export type Database = {
         Row: {
           client_token: string | null
           created_at: string | null
+          ia_ativa: boolean
           id: string
           instance_id: string
           is_active: boolean | null
+          loja_id: string | null
+          modo: string
+          numero_whatsapp: string | null
           tenant_id: string
           token: string
           updated_at: string | null
+          webhook_secret: string | null
         }
         Insert: {
           client_token?: string | null
           created_at?: string | null
+          ia_ativa?: boolean
           id?: string
           instance_id: string
           is_active?: boolean | null
+          loja_id?: string | null
+          modo?: string
+          numero_whatsapp?: string | null
           tenant_id: string
           token: string
           updated_at?: string | null
+          webhook_secret?: string | null
         }
         Update: {
           client_token?: string | null
           created_at?: string | null
+          ia_ativa?: boolean
           id?: string
           instance_id?: string
           is_active?: boolean | null
+          loja_id?: string | null
+          modo?: string
+          numero_whatsapp?: string | null
           tenant_id?: string
           token?: string
           updated_at?: string | null
+          webhook_secret?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "configuracoes_zapi_loja_id_fkey"
+            columns: ["loja_id"]
+            isOneToOne: false
+            referencedRelation: "lojas"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       contador_access_logs: {
         Row: {
@@ -2884,6 +2907,7 @@ export type Database = {
           horario_inicio: string | null
           id: string
           instrucoes_extras: string | null
+          loja_id: string | null
           mensagem_ausencia: string | null
           nome_bot: string | null
           produtos_destaque: string[] | null
@@ -2898,6 +2922,7 @@ export type Database = {
           horario_inicio?: string | null
           id?: string
           instrucoes_extras?: string | null
+          loja_id?: string | null
           mensagem_ausencia?: string | null
           nome_bot?: string | null
           produtos_destaque?: string[] | null
@@ -2912,6 +2937,7 @@ export type Database = {
           horario_inicio?: string | null
           id?: string
           instrucoes_extras?: string | null
+          loja_id?: string | null
           mensagem_ausencia?: string | null
           nome_bot?: string | null
           produtos_destaque?: string[] | null
@@ -2920,6 +2946,13 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "lubot_config_loja_id_fkey"
+            columns: ["loja_id"]
+            isOneToOne: false
+            referencedRelation: "lojas"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "lubot_config_tenant_id_fkey"
             columns: ["tenant_id"]
@@ -2932,9 +2965,13 @@ export type Database = {
       lubot_conversas: {
         Row: {
           cliente_id: string | null
+          configuracao_id: string | null
           created_at: string
+          ia_pausada: boolean
           id: string
+          loja_id: string | null
           nome_contato: string | null
+          resumo: string | null
           status: string | null
           telefone: string
           tenant_id: string
@@ -2942,9 +2979,13 @@ export type Database = {
         }
         Insert: {
           cliente_id?: string | null
+          configuracao_id?: string | null
           created_at?: string
+          ia_pausada?: boolean
           id?: string
+          loja_id?: string | null
           nome_contato?: string | null
+          resumo?: string | null
           status?: string | null
           telefone: string
           tenant_id: string
@@ -2952,9 +2993,13 @@ export type Database = {
         }
         Update: {
           cliente_id?: string | null
+          configuracao_id?: string | null
           created_at?: string
+          ia_pausada?: boolean
           id?: string
+          loja_id?: string | null
           nome_contato?: string | null
+          resumo?: string | null
           status?: string | null
           telefone?: string
           tenant_id?: string
@@ -2966,6 +3011,20 @@ export type Database = {
             columns: ["cliente_id"]
             isOneToOne: false
             referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lubot_conversas_configuracao_id_fkey"
+            columns: ["configuracao_id"]
+            isOneToOne: false
+            referencedRelation: "configuracoes_zapi"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lubot_conversas_loja_id_fkey"
+            columns: ["loja_id"]
+            isOneToOne: false
+            referencedRelation: "lojas"
             referencedColumns: ["id"]
           },
           {
@@ -2985,6 +3044,8 @@ export type Database = {
           id: string
           role: string
           tenant_id: string
+          tool_calls: Json | null
+          tool_name: string | null
         }
         Insert: {
           content: string
@@ -2993,6 +3054,8 @@ export type Database = {
           id?: string
           role: string
           tenant_id: string
+          tool_calls?: Json | null
+          tool_name?: string | null
         }
         Update: {
           content?: string
@@ -3001,6 +3064,8 @@ export type Database = {
           id?: string
           role?: string
           tenant_id?: string
+          tool_calls?: Json | null
+          tool_name?: string | null
         }
         Relationships: [
           {

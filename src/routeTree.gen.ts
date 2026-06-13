@@ -53,6 +53,7 @@ import { Route as LovableEmailSuppressionRouteImport } from './routes/lovable/em
 import { Route as AppRhPontoRouteImport } from './routes/app/rh/ponto'
 import { Route as AppRhFuncionariosRouteImport } from './routes/app/rh/funcionarios'
 import { Route as AppRhFolhaRouteImport } from './routes/app/rh/folha'
+import { Route as AppLubotNumerosRouteImport } from './routes/app/lubot.numeros'
 import { Route as AppFinanceiroTaxasRouteImport } from './routes/app/financeiro/taxas'
 import { Route as AppFinanceiroDreRouteImport } from './routes/app/financeiro/dre'
 import { Route as AppFinanceiroCrediarioRouteImport } from './routes/app/financeiro/crediario'
@@ -66,6 +67,7 @@ import { Route as LovableEmailQueueProcessRouteImport } from './routes/lovable/e
 import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
 import { Route as AppRhFuncionarioIdRouteImport } from './routes/app/rh/funcionario.$id'
+import { Route as ApiPublicWhatsappWebhookRouteImport } from './routes/api/public/whatsapp/webhook'
 import { Route as ApiPublicHooksRecalculateStockRouteImport } from './routes/api/public/hooks/recalculate-stock'
 import { Route as ApiPublicHooksRecalculateCrmRouteImport } from './routes/api/public/hooks/recalculate-crm'
 import { Route as ApiPublicHooksPurgeCanceledDataRouteImport } from './routes/api/public/hooks/purge-canceled-data'
@@ -298,6 +300,11 @@ const AppRhFolhaRoute = AppRhFolhaRouteImport.update({
   path: '/rh/folha',
   getParentRoute: () => AppRoute,
 } as any)
+const AppLubotNumerosRoute = AppLubotNumerosRouteImport.update({
+  id: '/numeros',
+  path: '/numeros',
+  getParentRoute: () => AppLubotRoute,
+} as any)
 const AppFinanceiroTaxasRoute = AppFinanceiroTaxasRouteImport.update({
   id: '/taxas',
   path: '/taxas',
@@ -368,6 +375,12 @@ const AppRhFuncionarioIdRoute = AppRhFuncionarioIdRouteImport.update({
   path: '/rh/funcionario/$id',
   getParentRoute: () => AppRoute,
 } as any)
+const ApiPublicWhatsappWebhookRoute =
+  ApiPublicWhatsappWebhookRouteImport.update({
+    id: '/api/public/whatsapp/webhook',
+    path: '/api/public/whatsapp/webhook',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHooksRecalculateStockRoute =
   ApiPublicHooksRecalculateStockRouteImport.update({
     id: '/api/public/hooks/recalculate-stock',
@@ -449,7 +462,7 @@ export interface FileRoutesByFullPath {
   '/app/financeiro': typeof AppFinanceiroRouteWithChildren
   '/app/importacao': typeof AppImportacaoRoute
   '/app/indicacoes': typeof AppIndicacoesRoute
-  '/app/lubot': typeof AppLubotRoute
+  '/app/lubot': typeof AppLubotRouteWithChildren
   '/app/malinhas': typeof AppMalinhasRoute
   '/app/nps': typeof AppNpsRoute
   '/app/pdv': typeof AppPdvRoute
@@ -466,6 +479,7 @@ export interface FileRoutesByFullPath {
   '/app/financeiro/crediario': typeof AppFinanceiroCrediarioRoute
   '/app/financeiro/dre': typeof AppFinanceiroDreRoute
   '/app/financeiro/taxas': typeof AppFinanceiroTaxasRoute
+  '/app/lubot/numeros': typeof AppLubotNumerosRoute
   '/app/rh/folha': typeof AppRhFolhaRoute
   '/app/rh/funcionarios': typeof AppRhFuncionariosRoute
   '/app/rh/ponto': typeof AppRhPontoRoute
@@ -484,6 +498,7 @@ export interface FileRoutesByFullPath {
   '/api/public/hooks/purge-canceled-data': typeof ApiPublicHooksPurgeCanceledDataRoute
   '/api/public/hooks/recalculate-crm': typeof ApiPublicHooksRecalculateCrmRoute
   '/api/public/hooks/recalculate-stock': typeof ApiPublicHooksRecalculateStockRoute
+  '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
   '/app/rh/funcionario/$id': typeof AppRhFuncionarioIdRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
@@ -515,7 +530,7 @@ export interface FileRoutesByTo {
   '/app/fidelidade': typeof AppFidelidadeRoute
   '/app/importacao': typeof AppImportacaoRoute
   '/app/indicacoes': typeof AppIndicacoesRoute
-  '/app/lubot': typeof AppLubotRoute
+  '/app/lubot': typeof AppLubotRouteWithChildren
   '/app/malinhas': typeof AppMalinhasRoute
   '/app/nps': typeof AppNpsRoute
   '/app/pdv': typeof AppPdvRoute
@@ -531,6 +546,7 @@ export interface FileRoutesByTo {
   '/app/financeiro/crediario': typeof AppFinanceiroCrediarioRoute
   '/app/financeiro/dre': typeof AppFinanceiroDreRoute
   '/app/financeiro/taxas': typeof AppFinanceiroTaxasRoute
+  '/app/lubot/numeros': typeof AppLubotNumerosRoute
   '/app/rh/folha': typeof AppRhFolhaRoute
   '/app/rh/funcionarios': typeof AppRhFuncionariosRoute
   '/app/rh/ponto': typeof AppRhPontoRoute
@@ -549,6 +565,7 @@ export interface FileRoutesByTo {
   '/api/public/hooks/purge-canceled-data': typeof ApiPublicHooksPurgeCanceledDataRoute
   '/api/public/hooks/recalculate-crm': typeof ApiPublicHooksRecalculateCrmRoute
   '/api/public/hooks/recalculate-stock': typeof ApiPublicHooksRecalculateStockRoute
+  '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
   '/app/rh/funcionario/$id': typeof AppRhFuncionarioIdRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
@@ -583,7 +600,7 @@ export interface FileRoutesById {
   '/app/financeiro': typeof AppFinanceiroRouteWithChildren
   '/app/importacao': typeof AppImportacaoRoute
   '/app/indicacoes': typeof AppIndicacoesRoute
-  '/app/lubot': typeof AppLubotRoute
+  '/app/lubot': typeof AppLubotRouteWithChildren
   '/app/malinhas': typeof AppMalinhasRoute
   '/app/nps': typeof AppNpsRoute
   '/app/pdv': typeof AppPdvRoute
@@ -600,6 +617,7 @@ export interface FileRoutesById {
   '/app/financeiro/crediario': typeof AppFinanceiroCrediarioRoute
   '/app/financeiro/dre': typeof AppFinanceiroDreRoute
   '/app/financeiro/taxas': typeof AppFinanceiroTaxasRoute
+  '/app/lubot/numeros': typeof AppLubotNumerosRoute
   '/app/rh/folha': typeof AppRhFolhaRoute
   '/app/rh/funcionarios': typeof AppRhFuncionariosRoute
   '/app/rh/ponto': typeof AppRhPontoRoute
@@ -618,6 +636,7 @@ export interface FileRoutesById {
   '/api/public/hooks/purge-canceled-data': typeof ApiPublicHooksPurgeCanceledDataRoute
   '/api/public/hooks/recalculate-crm': typeof ApiPublicHooksRecalculateCrmRoute
   '/api/public/hooks/recalculate-stock': typeof ApiPublicHooksRecalculateStockRoute
+  '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
   '/app/rh/funcionario/$id': typeof AppRhFuncionarioIdRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
@@ -670,6 +689,7 @@ export interface FileRouteTypes {
     | '/app/financeiro/crediario'
     | '/app/financeiro/dre'
     | '/app/financeiro/taxas'
+    | '/app/lubot/numeros'
     | '/app/rh/folha'
     | '/app/rh/funcionarios'
     | '/app/rh/ponto'
@@ -688,6 +708,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/purge-canceled-data'
     | '/api/public/hooks/recalculate-crm'
     | '/api/public/hooks/recalculate-stock'
+    | '/api/public/whatsapp/webhook'
     | '/app/rh/funcionario/$id'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
@@ -735,6 +756,7 @@ export interface FileRouteTypes {
     | '/app/financeiro/crediario'
     | '/app/financeiro/dre'
     | '/app/financeiro/taxas'
+    | '/app/lubot/numeros'
     | '/app/rh/folha'
     | '/app/rh/funcionarios'
     | '/app/rh/ponto'
@@ -753,6 +775,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/purge-canceled-data'
     | '/api/public/hooks/recalculate-crm'
     | '/api/public/hooks/recalculate-stock'
+    | '/api/public/whatsapp/webhook'
     | '/app/rh/funcionario/$id'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
@@ -803,6 +826,7 @@ export interface FileRouteTypes {
     | '/app/financeiro/crediario'
     | '/app/financeiro/dre'
     | '/app/financeiro/taxas'
+    | '/app/lubot/numeros'
     | '/app/rh/folha'
     | '/app/rh/funcionarios'
     | '/app/rh/ponto'
@@ -821,6 +845,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/purge-canceled-data'
     | '/api/public/hooks/recalculate-crm'
     | '/api/public/hooks/recalculate-stock'
+    | '/api/public/whatsapp/webhook'
     | '/app/rh/funcionario/$id'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
@@ -850,6 +875,7 @@ export interface RootRouteChildren {
   ApiPublicHooksPurgeCanceledDataRoute: typeof ApiPublicHooksPurgeCanceledDataRoute
   ApiPublicHooksRecalculateCrmRoute: typeof ApiPublicHooksRecalculateCrmRoute
   ApiPublicHooksRecalculateStockRoute: typeof ApiPublicHooksRecalculateStockRoute
+  ApiPublicWhatsappWebhookRoute: typeof ApiPublicWhatsappWebhookRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
   LovableEmailAuthWebhookRoute: typeof LovableEmailAuthWebhookRoute
   LovableEmailQueueProcessRoute: typeof LovableEmailQueueProcessRoute
@@ -1167,6 +1193,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppRhFolhaRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/lubot/numeros': {
+      id: '/app/lubot/numeros'
+      path: '/numeros'
+      fullPath: '/app/lubot/numeros'
+      preLoaderRoute: typeof AppLubotNumerosRouteImport
+      parentRoute: typeof AppLubotRoute
+    }
     '/app/financeiro/taxas': {
       id: '/app/financeiro/taxas'
       path: '/taxas'
@@ -1257,6 +1290,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/app/rh/funcionario/$id'
       preLoaderRoute: typeof AppRhFuncionarioIdRouteImport
       parentRoute: typeof AppRoute
+    }
+    '/api/public/whatsapp/webhook': {
+      id: '/api/public/whatsapp/webhook'
+      path: '/api/public/whatsapp/webhook'
+      fullPath: '/api/public/whatsapp/webhook'
+      preLoaderRoute: typeof ApiPublicWhatsappWebhookRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/public/hooks/recalculate-stock': {
       id: '/api/public/hooks/recalculate-stock'
@@ -1357,6 +1397,18 @@ const AppFinanceiroRouteWithChildren = AppFinanceiroRoute._addFileChildren(
   AppFinanceiroRouteChildren,
 )
 
+interface AppLubotRouteChildren {
+  AppLubotNumerosRoute: typeof AppLubotNumerosRoute
+}
+
+const AppLubotRouteChildren: AppLubotRouteChildren = {
+  AppLubotNumerosRoute: AppLubotNumerosRoute,
+}
+
+const AppLubotRouteWithChildren = AppLubotRoute._addFileChildren(
+  AppLubotRouteChildren,
+)
+
 interface AppRouteChildren {
   AppAlertasRoute: typeof AppAlertasRoute
   AppAtendimentosRoute: typeof AppAtendimentosRoute
@@ -1375,7 +1427,7 @@ interface AppRouteChildren {
   AppFinanceiroRoute: typeof AppFinanceiroRouteWithChildren
   AppImportacaoRoute: typeof AppImportacaoRoute
   AppIndicacoesRoute: typeof AppIndicacoesRoute
-  AppLubotRoute: typeof AppLubotRoute
+  AppLubotRoute: typeof AppLubotRouteWithChildren
   AppMalinhasRoute: typeof AppMalinhasRoute
   AppNpsRoute: typeof AppNpsRoute
   AppPdvRoute: typeof AppPdvRoute
@@ -1411,7 +1463,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppFinanceiroRoute: AppFinanceiroRouteWithChildren,
   AppImportacaoRoute: AppImportacaoRoute,
   AppIndicacoesRoute: AppIndicacoesRoute,
-  AppLubotRoute: AppLubotRoute,
+  AppLubotRoute: AppLubotRouteWithChildren,
   AppMalinhasRoute: AppMalinhasRoute,
   AppNpsRoute: AppNpsRoute,
   AppPdvRoute: AppPdvRoute,
@@ -1467,6 +1519,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicHooksPurgeCanceledDataRoute: ApiPublicHooksPurgeCanceledDataRoute,
   ApiPublicHooksRecalculateCrmRoute: ApiPublicHooksRecalculateCrmRoute,
   ApiPublicHooksRecalculateStockRoute: ApiPublicHooksRecalculateStockRoute,
+  ApiPublicWhatsappWebhookRoute: ApiPublicWhatsappWebhookRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
   LovableEmailAuthWebhookRoute: LovableEmailAuthWebhookRoute,
   LovableEmailQueueProcessRoute: LovableEmailQueueProcessRoute,
@@ -1476,13 +1529,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
