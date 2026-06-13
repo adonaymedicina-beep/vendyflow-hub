@@ -14,8 +14,28 @@ export interface ProcessMessageInput {
 
 const HISTORICO_LIMITE = 20;
 
+// Custo por 1M tokens (Gemini 3 Flash, aprox em BRL — 1 USD ≈ R$ 5,20)
+const PRICE_IN_BRL_PER_1M = 0.39;   // ~US$ 0,075/1M
+const PRICE_OUT_BRL_PER_1M = 1.56;  // ~US$ 0,30/1M
+
 export async function processarMensagemLuBot(input: ProcessMessageInput) {
   const { supabase, ctx, conversaId, mensagemUsuario, telefone } = input;
+
+  // 0. Verificar cota da loja ANTES de chamar IA
+  const { data: cota } = await supabase.rpc("get_or_create_cota_ia", { _loja_id: ctx.lojaId });
+  if (cota && (cota.status === "bloqueada" || cota.status === "pausada_manual")) {
+    await supabase.from("lubot_mensagens").insert({
+      tenant_id: ctx.tenantId,
+      conversa_id: conversaId,
+      role: "user",
+      content: mensagemUsuario,
+    });
+    return {
+      skipped: true,
+      reason: "cota_esgotada",
+      resposta: "Em instantes um de nossos atendentes responderá você. Aguarde um momento!",
+    };
+  }
 
   // 1. Salvar mensagem do usuário
   await supabase.from("lubot_mensagens").insert({
@@ -80,18 +100,38 @@ export async function processarMensagemLuBot(input: ProcessMessageInput) {
     }
   }
 
-  // 7. Persistir resposta
+
+  // 7. Calcular tokens e custo
+  const tokensIn = result.usage?.inputTokens ?? 0;
+  const tokensOut = result.usage?.outputTokens ?? 0;
+  const custoBrl =
+    (tokensIn / 1_000_000) * PRICE_IN_BRL_PER_1M +
+    (tokensOut / 1_000_000) * PRICE_OUT_BRL_PER_1M;
+
+  // 8. Persistir resposta com tokens
   await supabase.from("lubot_mensagens").insert({
     tenant_id: ctx.tenantId,
     conversa_id: conversaId,
     role: "assistant",
     content: respostaIA,
+    tokens_in: tokensIn,
+    tokens_out: tokensOut,
+    custo_brl: custoBrl,
+    modelo: "google/gemini-3-flash-preview",
     tool_calls: result.steps.flatMap((s) =>
       (s.toolCalls || []).map((tc) => ({ name: tc.toolName, input: tc.input }))
     ),
   });
 
-  // 8. Atualizar conversa
+  // 9. Registrar consumo e checar bloqueio
+  await supabase.rpc("registrar_consumo_ia", {
+    _loja_id: ctx.lojaId,
+    _tokens_in: tokensIn,
+    _tokens_out: tokensOut,
+    _custo_brl: custoBrl,
+  });
+
+  // 10. Atualizar conversa
   await supabase
     .from("lubot_conversas")
     .update({
@@ -105,5 +145,6 @@ export async function processarMensagemLuBot(input: ProcessMessageInput) {
     resposta: respostaIA,
     escalou,
     telefone,
+    tokens: { in: tokensIn, out: tokensOut, custo_brl: custoBrl },
   };
 }
