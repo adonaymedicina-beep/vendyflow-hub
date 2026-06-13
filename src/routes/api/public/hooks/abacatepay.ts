@@ -45,7 +45,7 @@ export const Route = createFileRoute('/api/public/hooks/abacatepay')({
             .eq('abacatepay_charge_id', chargeId)
             .maybeSingle();
           if (sub) {
-            if (sub.billing_cycle === 'anual') periodEnd.setFullYear(periodEnd.getFullYear() + 1);
+            if (sub.billing_cycle === 'annual' || sub.billing_cycle === 'anual') periodEnd.setFullYear(periodEnd.getFullYear() + 1);
             else periodEnd.setMonth(periodEnd.getMonth() + 1);
             await supabaseAdmin
               .from('subscriptions')
