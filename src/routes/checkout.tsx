@@ -401,6 +401,26 @@ function CheckoutPage() {
                 </div>
               </div>
 
+              <div className="vc-sec-label">Seus dados</div>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 20 }}>
+                <div className="vc-field" style={{ gridColumn: "1 / -1" }}>
+                  <label>Nome completo *</label>
+                  <input value={custName} onChange={(e) => setCustName(e.target.value)} placeholder="Seu nome" />
+                </div>
+                <div className="vc-field">
+                  <label>Email *</label>
+                  <input type="email" value={custEmail} onChange={(e) => setCustEmail(e.target.value)} placeholder="voce@email.com" />
+                </div>
+                <div className="vc-field">
+                  <label>CPF ou CNPJ *</label>
+                  <input value={custTaxId} onChange={(e) => setCustTaxId(maskCpfCnpj(e.target.value))} placeholder="000.000.000-00" />
+                </div>
+                <div className="vc-field" style={{ gridColumn: "1 / -1" }}>
+                  <label>Celular (opcional)</label>
+                  <input value={custPhone} onChange={(e) => setCustPhone(maskPhone(e.target.value))} placeholder="(11) 99999-9999" />
+                </div>
+              </div>
+
               <div className="vc-sec-label">Forma de pagamento</div>
               <div className="vc-payment-methods">
                 {/* PIX */}
