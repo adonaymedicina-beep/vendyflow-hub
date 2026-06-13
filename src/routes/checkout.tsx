@@ -1,5 +1,7 @@
 import { createFileRoute, useNavigate, useSearch } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
+import { Logo } from "@/components/Logo";
+
 
 type PlanKey = "starter" | "pro" | "emp";
 type Cycle = "mensal" | "anual";
