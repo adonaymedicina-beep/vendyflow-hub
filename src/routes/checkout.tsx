@@ -166,7 +166,7 @@ function CheckoutPage() {
               <span className="vc-lp-p">/mês</span>
             </div>
             <div className="vc-l-bill">
-              {cycle === 'anual' ? `cobrado anualmente · R$ ${fmt(p.anualTotal)}/ano` : 'cobrança mensal · sem fidelidade'}
+              {cycle === 'anual' ? `pagamento único · R$ ${fmt(p.anualTotal)} · acesso por 365 dias` : `pagamento único · acesso por 30 dias`}
             </div>
             {cycle === 'anual' && (
               <div className="vc-l-eco">
