@@ -97,6 +97,20 @@ function CheckoutPage() {
   const [pixSec, setPixSec] = useState(1799);
   const [copyState, setCopyState] = useState(false);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  // Dados do cliente
+  const [custName, setCustName] = useState("");
+  const [custEmail, setCustEmail] = useState("");
+  const [custTaxId, setCustTaxId] = useState("");
+  const [custPhone, setCustPhone] = useState("");
+
+  // PIX real do AbacatePay
+  const [pixData, setPixData] = useState<{ id: string; brCode: string; brCodeBase64: string } | null>(null);
+
+  const createPix = useServerFn(createPixCheckout);
+  const checkPix = useServerFn(checkPixCheckout);
+  const createCard = useServerFn(createCardCheckout);
 
   const p = planos[plan];
   const t = tests[plan];
@@ -104,25 +118,31 @@ function CheckoutPage() {
   const ecoVal = p.mensal * 12 - p.anualTotal;
 
   useEffect(() => {
-    timerRef.current = setInterval(() => {
-      setPixSec((s) => (s > 0 ? s - 1 : 0));
-    }, 1000);
+    timerRef.current = setInterval(() => setPixSec((s) => (s > 0 ? s - 1 : 0)), 1000);
     return () => {
       if (timerRef.current) clearInterval(timerRef.current);
+      if (pollRef.current) clearInterval(pollRef.current);
     };
   }, []);
 
   useEffect(() => {
-    if (success && timerRef.current) clearInterval(timerRef.current);
+    if (success) {
+      if (timerRef.current) clearInterval(timerRef.current);
+      if (pollRef.current) clearInterval(pollRef.current);
+    }
   }, [success]);
 
   const pixTimer = `${String(Math.floor(pixSec / 60)).padStart(2, "0")}:${String(pixSec % 60).padStart(2, "0")}`;
-  const labels: Record<PM, string> = { pix: "Pagar via PIX", credito: "Confirmar pagamento", debito: "Confirmar débito" };
+  const labels: Record<PM, string> = {
+    pix: pixData ? "Aguardando pagamento..." : "Gerar PIX",
+    credito: "Pagar com cartão",
+    debito: "Pagar com cartão",
+  };
 
-  const pixCode =
-    "00020126580014br.gov.bcb.pix0136a629532e-7693-4846-b028-f142b80c3c3a5204000053039865802BR5925VENDY360 GESTAO6304B1C2";
+  const pixCode = pixData?.brCode ?? "";
 
   const copy = () => {
+    if (!pixCode) return;
     navigator.clipboard.writeText(pixCode).then(() => {
       setCopyState(true);
       setTimeout(() => setCopyState(false), 2000);
@@ -137,6 +157,18 @@ function CheckoutPage() {
     let x = v.replace(/\D/g, "").slice(0, 4);
     if (x.length > 2) x = x.slice(0, 2) + "/" + x.slice(2);
     return x;
+  };
+  const maskCpfCnpj = (v: string) => {
+    const x = v.replace(/\D/g, "").slice(0, 14);
+    if (x.length <= 11) {
+      return x.replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d{1,2})$/, "$1-$2");
+    }
+    return x.replace(/^(\d{2})(\d)/, "$1.$2").replace(/^(\d{2})\.(\d{3})(\d)/, "$1.$2.$3").replace(/\.(\d{3})(\d)/, ".$1/$2").replace(/(\d{4})(\d)/, "$1-$2");
+  };
+  const maskPhone = (v: string) => {
+    const x = v.replace(/\D/g, "").slice(0, 11);
+    if (x.length <= 10) return x.replace(/(\d{2})(\d)/, "($1) $2").replace(/(\d{4})(\d)/, "$1-$2");
+    return x.replace(/(\d{2})(\d)/, "($1) $2").replace(/(\d{5})(\d)/, "$1-$2");
   };
 
   const confetti = () => {
@@ -158,17 +190,69 @@ function CheckoutPage() {
     confetti();
   };
 
-  const processPay = () => {
+  const validateCustomer = (): boolean => {
+    const taxDigits = custTaxId.replace(/\D/g, "");
+    if (custName.trim().length < 3) { toast.error("Informe seu nome completo"); return false; }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(custEmail)) { toast.error("Email inválido"); return false; }
+    if (taxDigits.length !== 11 && taxDigits.length !== 14) { toast.error("CPF ou CNPJ inválido"); return false; }
+    return true;
+  };
+
+  const startPixPolling = (id: string) => {
+    if (pollRef.current) clearInterval(pollRef.current);
+    pollRef.current = setInterval(async () => {
+      try {
+        const res = await checkPix({ data: { id } });
+        if (res?.status === "PAID") {
+          if (pollRef.current) clearInterval(pollRef.current);
+          simPay();
+        } else if (res?.status === "EXPIRED" || res?.status === "CANCELLED") {
+          if (pollRef.current) clearInterval(pollRef.current);
+          toast.error("PIX expirou. Gere um novo código.");
+          setPixData(null);
+        }
+      } catch (e) {
+        // mantém polling em erros transitórios
+      }
+    }, 3500);
+  };
+
+  const processPay = async () => {
+    if (!validateCustomer()) return;
+    const taxDigits = custTaxId.replace(/\D/g, "");
+    const phoneDigits = custPhone.replace(/\D/g, "");
+    const customer = {
+      name: custName.trim(),
+      email: custEmail.trim().toLowerCase(),
+      taxId: taxDigits,
+      cellphone: phoneDigits || undefined,
+    };
+
     if (pm === "pix") {
+      if (pixData) return; // já gerado
       setLoading(true);
-      setTimeout(() => setLoading(false), 1200);
+      try {
+        const res = await createPix({ data: { plan, cycle, customer } });
+        setPixData({ id: res.id, brCode: res.brCode, brCodeBase64: res.brCodeBase64 });
+        setPixSec(1800);
+        startPixPolling(res.id);
+      } catch (e: any) {
+        toast.error(e?.message || "Erro ao gerar PIX");
+      } finally {
+        setLoading(false);
+      }
       return;
     }
+
+    // Cartão crédito/débito → redireciona pro AbacatePay
     setLoading(true);
-    setTimeout(() => {
+    try {
+      const res = await createCard({ data: { plan, cycle, customer } });
+      window.location.href = res.url;
+    } catch (e: any) {
+      toast.error(e?.message || "Erro ao iniciar pagamento");
       setLoading(false);
-      simPay();
-    }, 2000);
+    }
   };
 
   const parcelText = `${parcelas}x de R$ ${fmt(price / parcelas)} sem juros`;
