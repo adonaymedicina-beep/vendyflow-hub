@@ -25,9 +25,11 @@ import { Logo } from "@/components/Logo";
 
 export function LojaSelector() {
   const { tenantId, checkFeature } = useTenant();
-  const { selectedLojaId, setSelectedLojaId } = useMultiLojaStore();
+  const rawSelectedLojaId = useMultiLojaStore((s) => s.selectedLojaId);
+  const setSelectedLojaId = useMultiLojaStore((s) => s.setSelectedLojaId);
+  const selectedLojaId = typeof rawSelectedLojaId === "string" ? rawSelectedLojaId : null;
   const navigate = useNavigate();
-  const isMultiLoja = checkFeature("multi_loja");
+  const isMultiLoja = !!checkFeature("multi_loja");
 
 
   const { data: lojas = [] } = useQuery({
@@ -70,7 +72,7 @@ export function LojaSelector() {
               </div>
               <div className="flex flex-col overflow-hidden">
                 <span className="text-sm font-bold tracking-tight dark:text-white truncate">
-                  {selectedLojaId ? selectedLoja?.nome : "Consolidado"}
+                  {selectedLojaId ? String(selectedLoja?.nome ?? "") : "Consolidado"}
                 </span>
                 <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
                   {selectedLojaId ? "Loja Ativa" : "Todas as Lojas"}
@@ -102,7 +104,7 @@ export function LojaSelector() {
             >
               <div className="flex items-center gap-2">
                 <Building2 className="w-4 h-4" />
-                <span>{loja.nome}</span>
+                <span>{String(loja.nome ?? "")}</span>
               </div>
               {selectedLojaId === loja.id && <Check className="w-4 h-4 text-blue-600" />}
             </DropdownMenuItem>
