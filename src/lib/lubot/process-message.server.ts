@@ -1,4 +1,4 @@
-import { generateText, stepCountIs, type ModelMessage } from "ai";
+import { generateText, type ModelMessage } from "ai";
 import { createLovableAiGatewayProvider } from "@/lib/ai-gateway.server";
 import { buildSystemPrompt, type LuBotContext } from "./prompt.server";
 import { buildLuBotTools } from "./tools.server";
@@ -87,14 +87,15 @@ export async function processarMensagemLuBot(input: ProcessMessageInput) {
     system,
     messages,
     tools,
-    stopWhen: stepCountIs(50),
+    stopWhen: ({ steps }) => (steps?.length ?? 0) >= 8,
   });
 
   const respostaIA = result.text?.trim() || "Desculpe, não consegui processar agora.";
 
   // 6. Verificar se alguma tool pediu escalar
   let escalou = false;
-  for (const step of result.steps) {
+  const steps = result.steps ?? [];
+  for (const step of steps) {
     for (const tc of step.toolCalls || []) {
       if (tc.toolName === "escalar_humano") escalou = true;
     }
@@ -118,7 +119,7 @@ export async function processarMensagemLuBot(input: ProcessMessageInput) {
     tokens_out: tokensOut,
     custo_brl: custoBrl,
     modelo: "google/gemini-3-flash-preview",
-    tool_calls: result.steps.flatMap((s) =>
+    tool_calls: steps.flatMap((s) =>
       (s.toolCalls || []).map((tc) => ({ name: tc.toolName, input: tc.input }))
     ),
   });
