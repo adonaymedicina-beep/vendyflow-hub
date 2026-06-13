@@ -728,8 +728,8 @@ const CSS = `
 .vc-pix-timer-right { margin-left:auto; font-size:11px; font-weight:600; color:#166534; }
 
 .vc-qr-row { display:flex; align-items:flex-start; gap:20px; margin-bottom:14px; }
-.vc-qr-box { width:120px; height:120px; border:1.5px solid var(--vc-border); border-radius:12px; padding:8px; background:#fff; flex-shrink:0; position:relative; display:flex; align-items:center; justify-content:center; }
-.vc-qr-box svg { width:104px; height:104px; }
+.vc-qr-box { width:240px; height:240px; border:1.5px solid var(--vc-border); border-radius:12px; padding:12px; background:#fff; flex-shrink:0; position:relative; display:flex; align-items:center; justify-content:center; }
+.vc-qr-box svg { width:216px; height:216px; }
 .vc-qr-v-logo { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:24px; height:24px; background:var(--vc-blue); border-radius:5px; display:flex; align-items:center; justify-content:center; border:2px solid #fff; }
 .vc-qr-v-logo svg { width:12px; height:12px; }
 .vc-qr-instructions { flex:1; }
