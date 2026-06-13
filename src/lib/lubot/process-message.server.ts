@@ -100,16 +100,6 @@ export async function processarMensagemLuBot(input: ProcessMessageInput) {
     }
   }
 
-  // 7. Persistir resposta
-  await supabase.from("lubot_mensagens").insert({
-    tenant_id: ctx.tenantId,
-    conversa_id: conversaId,
-    role: "assistant",
-    content: respostaIA,
-    tool_calls: result.steps.flatMap((s) =>
-      (s.toolCalls || []).map((tc) => ({ name: tc.toolName, input: tc.input }))
-    ),
-  });
 
   // 7. Calcular tokens e custo
   const tokensIn = result.usage?.inputTokens ?? 0;
