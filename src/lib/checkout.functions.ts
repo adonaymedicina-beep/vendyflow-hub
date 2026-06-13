@@ -10,6 +10,7 @@ const PLAN_PRICES_CENTS = {
 
 type PlanKey = keyof typeof PLAN_PRICES_CENTS;
 type Cycle = 'mensal' | 'anual';
+type BillingCycle = 'monthly' | 'annual';
 
 const customerSchema = z.object({
   name: z.string().trim().min(3).max(120),
@@ -26,6 +27,10 @@ const baseInput = z.object({
 
 function getAmountCents(plan: PlanKey, cycle: Cycle) {
   return PLAN_PRICES_CENTS[plan][cycle];
+}
+
+function toBillingCycle(cycle: Cycle): BillingCycle {
+  return cycle === 'anual' ? 'annual' : 'monthly';
 }
 
 async function getTenantId(supabase: any, userId: string): Promise<string> {
@@ -61,10 +66,11 @@ export const createPixCheckout = createServerFn({ method: 'POST' })
     });
 
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+    const billingCycle = toBillingCycle(data.cycle);
     const { error } = await supabaseAdmin.from('subscriptions').insert({
       tenant_id: tenantId,
       plan: data.plan,
-      billing_cycle: data.cycle === 'anual' ? 'annual' : 'monthly',
+      billing_cycle: billingCycle,
       status: 'trialing',
       price_cents: amount,
       payment_provider: 'abacatepay',
@@ -118,10 +124,11 @@ export const createCardCheckout = createServerFn({ method: 'POST' })
     });
 
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+    const billingCycle = toBillingCycle(data.cycle);
     const { error } = await supabaseAdmin.from('subscriptions').insert({
       tenant_id: tenantId,
       plan: data.plan,
-      billing_cycle: data.cycle === 'anual' ? 'annual' : 'monthly',
+      billing_cycle: billingCycle,
       status: 'trialing',
       price_cents: amount,
       payment_provider: 'abacatepay',
