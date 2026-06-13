@@ -1,15 +1,16 @@
-import { createServerFn } from '@tanstack/react-start';
+import { createServerFn } from "@tanstack/react-start";
 
-type StripeEnv = 'sandbox' | 'live';
+type StripeEnv = "sandbox" | "live";
+type StripeClient = ReturnType<typeof import("./stripe.server").createStripeClient>;
 
 type CheckoutSessionResult = { clientSecret: string } | { error: string };
 
 async function resolveOrCreateCustomer(
-  stripe: any,
+  stripe: StripeClient,
   options: { email?: string; userId?: string },
 ): Promise<string> {
   if (options.userId && !/^[a-zA-Z0-9_-]+$/.test(options.userId)) {
-    throw new Error('Invalid userId');
+    throw new Error("Invalid userId");
   }
   if (options.userId) {
     const found = await stripe.customers.search({
@@ -37,26 +38,28 @@ async function resolveOrCreateCustomer(
   return created.id;
 }
 
-export const createCheckoutSession = createServerFn({ method: 'POST' })
-  .inputValidator((data: {
-    priceId: string;
-    customerEmail?: string;
-    userId?: string;
-    returnUrl: string;
-    environment: StripeEnv;
-  }) => {
-    if (!/^[a-zA-Z0-9_-]+$/.test(data.priceId)) throw new Error('Invalid priceId');
-    return data;
-  })
+export const createCheckoutSession = createServerFn({ method: "POST" })
+  .inputValidator(
+    (data: {
+      priceId: string;
+      customerEmail?: string;
+      userId?: string;
+      returnUrl: string;
+      environment: StripeEnv;
+    }) => {
+      if (!/^[a-zA-Z0-9_-]+$/.test(data.priceId)) throw new Error("Invalid priceId");
+      return data;
+    },
+  )
   .handler(async ({ data }): Promise<CheckoutSessionResult> => {
     try {
-      const { createStripeClient, getStripeErrorMessage } = await import('./stripe.server');
+      const { createStripeClient } = await import("./stripe.server");
       const stripe = createStripeClient(data.environment);
 
       const prices = await stripe.prices.list({ lookup_keys: [data.priceId] });
-      if (!prices.data.length) throw new Error('Preço não encontrado');
+      if (!prices.data.length) throw new Error("Preço não encontrado");
       const stripePrice = prices.data[0];
-      const isRecurring = stripePrice.type === 'recurring';
+      const isRecurring = stripePrice.type === "recurring";
       let productDescription: string | undefined;
       if (!isRecurring) {
         const productId = typeof stripePrice.product === 'string'
