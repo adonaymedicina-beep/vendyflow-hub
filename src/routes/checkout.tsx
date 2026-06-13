@@ -61,9 +61,9 @@ const planos: Record<PlanKey, { nome: string; sub: string; mensal: number; anual
 };
 
 const PRICE_IDS: Record<PlanKey, Record<Cycle, string>> = {
-  starter: { mensal: 'starter_monthly', anual: 'starter_annual' },
-  pro: { mensal: 'pro_monthly', anual: 'pro_annual' },
-  emp: { mensal: 'emp_monthly', anual: 'emp_annual' },
+  starter: { mensal: 'starter_monthly_once', anual: 'starter_annual_once' },
+  pro: { mensal: 'pro_monthly_once', anual: 'pro_annual_once' },
+  emp: { mensal: 'emp_monthly_once', anual: 'emp_annual_once' },
 };
 
 const fmt = (v: number) => v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
