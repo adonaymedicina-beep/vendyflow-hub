@@ -79,7 +79,6 @@ import { Route as ApiPublicHooksCheckPaymentDueRouteImport } from './routes/api/
 import { Route as ApiPublicHooksCheckNpsSendRouteImport } from './routes/api/public/hooks/check-nps-send'
 import { Route as ApiPublicHooksBackupDiarioRouteImport } from './routes/api/public/hooks/backup-diario'
 import { Route as ApiPublicHooksAutoCancelRouteImport } from './routes/api/public/hooks/auto-cancel'
-import { Route as ApiPublicHooksAbacatepayRouteImport } from './routes/api/public/hooks/abacatepay'
 
 const UnsubscribeRoute = UnsubscribeRouteImport.update({
   id: '/unsubscribe',
@@ -449,12 +448,6 @@ const ApiPublicHooksAutoCancelRoute =
     path: '/api/public/hooks/auto-cancel',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiPublicHooksAbacatepayRoute =
-  ApiPublicHooksAbacatepayRouteImport.update({
-    id: '/api/public/hooks/abacatepay',
-    path: '/api/public/hooks/abacatepay',
-    getParentRoute: () => rootRouteImport,
-  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -510,7 +503,6 @@ export interface FileRoutesByFullPath {
   '/app/rh/': typeof AppRhIndexRoute
   '/app/vendas/': typeof AppVendasIndexRoute
   '/portal-contador/$tenantSlug/': typeof PortalContadorTenantSlugIndexRoute
-  '/api/public/hooks/abacatepay': typeof ApiPublicHooksAbacatepayRoute
   '/api/public/hooks/auto-cancel': typeof ApiPublicHooksAutoCancelRoute
   '/api/public/hooks/backup-diario': typeof ApiPublicHooksBackupDiarioRoute
   '/api/public/hooks/check-nps-send': typeof ApiPublicHooksCheckNpsSendRoute
@@ -580,7 +572,6 @@ export interface FileRoutesByTo {
   '/app/rh': typeof AppRhIndexRoute
   '/app/vendas': typeof AppVendasIndexRoute
   '/portal-contador/$tenantSlug': typeof PortalContadorTenantSlugIndexRoute
-  '/api/public/hooks/abacatepay': typeof ApiPublicHooksAbacatepayRoute
   '/api/public/hooks/auto-cancel': typeof ApiPublicHooksAutoCancelRoute
   '/api/public/hooks/backup-diario': typeof ApiPublicHooksBackupDiarioRoute
   '/api/public/hooks/check-nps-send': typeof ApiPublicHooksCheckNpsSendRoute
@@ -654,7 +645,6 @@ export interface FileRoutesById {
   '/app/rh/': typeof AppRhIndexRoute
   '/app/vendas/': typeof AppVendasIndexRoute
   '/portal-contador/$tenantSlug/': typeof PortalContadorTenantSlugIndexRoute
-  '/api/public/hooks/abacatepay': typeof ApiPublicHooksAbacatepayRoute
   '/api/public/hooks/auto-cancel': typeof ApiPublicHooksAutoCancelRoute
   '/api/public/hooks/backup-diario': typeof ApiPublicHooksBackupDiarioRoute
   '/api/public/hooks/check-nps-send': typeof ApiPublicHooksCheckNpsSendRoute
@@ -729,7 +719,6 @@ export interface FileRouteTypes {
     | '/app/rh/'
     | '/app/vendas/'
     | '/portal-contador/$tenantSlug/'
-    | '/api/public/hooks/abacatepay'
     | '/api/public/hooks/auto-cancel'
     | '/api/public/hooks/backup-diario'
     | '/api/public/hooks/check-nps-send'
@@ -799,7 +788,6 @@ export interface FileRouteTypes {
     | '/app/rh'
     | '/app/vendas'
     | '/portal-contador/$tenantSlug'
-    | '/api/public/hooks/abacatepay'
     | '/api/public/hooks/auto-cancel'
     | '/api/public/hooks/backup-diario'
     | '/api/public/hooks/check-nps-send'
@@ -872,7 +860,6 @@ export interface FileRouteTypes {
     | '/app/rh/'
     | '/app/vendas/'
     | '/portal-contador/$tenantSlug/'
-    | '/api/public/hooks/abacatepay'
     | '/api/public/hooks/auto-cancel'
     | '/api/public/hooks/backup-diario'
     | '/api/public/hooks/check-nps-send'
@@ -904,7 +891,6 @@ export interface RootRouteChildren {
   EmailUnsubscribeRoute: typeof EmailUnsubscribeRoute
   PortalContadorTenantSlugRoute: typeof PortalContadorTenantSlugRouteWithChildren
   LovableEmailSuppressionRoute: typeof LovableEmailSuppressionRoute
-  ApiPublicHooksAbacatepayRoute: typeof ApiPublicHooksAbacatepayRoute
   ApiPublicHooksAutoCancelRoute: typeof ApiPublicHooksAutoCancelRoute
   ApiPublicHooksBackupDiarioRoute: typeof ApiPublicHooksBackupDiarioRoute
   ApiPublicHooksCheckNpsSendRoute: typeof ApiPublicHooksCheckNpsSendRoute
@@ -1415,13 +1401,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksAutoCancelRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/hooks/abacatepay': {
-      id: '/api/public/hooks/abacatepay'
-      path: '/api/public/hooks/abacatepay'
-      fullPath: '/api/public/hooks/abacatepay'
-      preLoaderRoute: typeof ApiPublicHooksAbacatepayRouteImport
-      parentRoute: typeof rootRouteImport
-    }
   }
 }
 
@@ -1572,7 +1551,6 @@ const rootRouteChildren: RootRouteChildren = {
   EmailUnsubscribeRoute: EmailUnsubscribeRoute,
   PortalContadorTenantSlugRoute: PortalContadorTenantSlugRouteWithChildren,
   LovableEmailSuppressionRoute: LovableEmailSuppressionRoute,
-  ApiPublicHooksAbacatepayRoute: ApiPublicHooksAbacatepayRoute,
   ApiPublicHooksAutoCancelRoute: ApiPublicHooksAutoCancelRoute,
   ApiPublicHooksBackupDiarioRoute: ApiPublicHooksBackupDiarioRoute,
   ApiPublicHooksCheckNpsSendRoute: ApiPublicHooksCheckNpsSendRoute,
