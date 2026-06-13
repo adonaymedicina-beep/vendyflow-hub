@@ -72,7 +72,7 @@ export function LojaSelector() {
               </div>
               <div className="flex flex-col overflow-hidden">
                 <span className="text-sm font-bold tracking-tight dark:text-white truncate">
-                  {selectedLojaId ? selectedLoja?.nome : "Consolidado"}
+                  {selectedLojaId ? String(selectedLoja?.nome ?? "") : "Consolidado"}
                 </span>
                 <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
                   {selectedLojaId ? "Loja Ativa" : "Todas as Lojas"}
