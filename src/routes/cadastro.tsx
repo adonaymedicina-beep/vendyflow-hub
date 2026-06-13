@@ -86,6 +86,7 @@ function Cadastro() {
   const [loading, setLoading] = useState(false);
   const [selectedSegs, setSelectedSegs] = useState<string[]>(["moda"]);
   const [selectedPlan, setSelectedPlan] = useState("profissional");
+  const [modoContratacao, setModoContratacao] = useState<"trial" | "pagar">("trial");
   const [ufs, setUfs] = useState<{ sigla: string; nome: string }[]>([]);
   const [cities, setCities] = useState<string[]>([]);
   const [loadingCities, setLoadingCities] = useState(false);
