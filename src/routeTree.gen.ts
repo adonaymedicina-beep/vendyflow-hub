@@ -69,6 +69,7 @@ import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/em
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
 import { Route as AppRhFuncionarioIdRouteImport } from './routes/app/rh/funcionario.$id'
 import { Route as ApiPublicWhatsappWebhookRouteImport } from './routes/api/public/whatsapp/webhook'
+import { Route as ApiPublicHooksResetCotasIaRouteImport } from './routes/api/public/hooks/reset-cotas-ia'
 import { Route as ApiPublicHooksRecalculateStockRouteImport } from './routes/api/public/hooks/recalculate-stock'
 import { Route as ApiPublicHooksRecalculateCrmRouteImport } from './routes/api/public/hooks/recalculate-crm'
 import { Route as ApiPublicHooksPurgeCanceledDataRouteImport } from './routes/api/public/hooks/purge-canceled-data'
@@ -387,6 +388,12 @@ const ApiPublicWhatsappWebhookRoute =
     path: '/api/public/whatsapp/webhook',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicHooksResetCotasIaRoute =
+  ApiPublicHooksResetCotasIaRouteImport.update({
+    id: '/api/public/hooks/reset-cotas-ia',
+    path: '/api/public/hooks/reset-cotas-ia',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHooksRecalculateStockRoute =
   ApiPublicHooksRecalculateStockRouteImport.update({
     id: '/api/public/hooks/recalculate-stock',
@@ -505,6 +512,7 @@ export interface FileRoutesByFullPath {
   '/api/public/hooks/purge-canceled-data': typeof ApiPublicHooksPurgeCanceledDataRoute
   '/api/public/hooks/recalculate-crm': typeof ApiPublicHooksRecalculateCrmRoute
   '/api/public/hooks/recalculate-stock': typeof ApiPublicHooksRecalculateStockRoute
+  '/api/public/hooks/reset-cotas-ia': typeof ApiPublicHooksResetCotasIaRoute
   '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
   '/app/rh/funcionario/$id': typeof AppRhFuncionarioIdRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -573,6 +581,7 @@ export interface FileRoutesByTo {
   '/api/public/hooks/purge-canceled-data': typeof ApiPublicHooksPurgeCanceledDataRoute
   '/api/public/hooks/recalculate-crm': typeof ApiPublicHooksRecalculateCrmRoute
   '/api/public/hooks/recalculate-stock': typeof ApiPublicHooksRecalculateStockRoute
+  '/api/public/hooks/reset-cotas-ia': typeof ApiPublicHooksResetCotasIaRoute
   '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
   '/app/rh/funcionario/$id': typeof AppRhFuncionarioIdRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -645,6 +654,7 @@ export interface FileRoutesById {
   '/api/public/hooks/purge-canceled-data': typeof ApiPublicHooksPurgeCanceledDataRoute
   '/api/public/hooks/recalculate-crm': typeof ApiPublicHooksRecalculateCrmRoute
   '/api/public/hooks/recalculate-stock': typeof ApiPublicHooksRecalculateStockRoute
+  '/api/public/hooks/reset-cotas-ia': typeof ApiPublicHooksResetCotasIaRoute
   '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
   '/app/rh/funcionario/$id': typeof AppRhFuncionarioIdRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -718,6 +728,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/purge-canceled-data'
     | '/api/public/hooks/recalculate-crm'
     | '/api/public/hooks/recalculate-stock'
+    | '/api/public/hooks/reset-cotas-ia'
     | '/api/public/whatsapp/webhook'
     | '/app/rh/funcionario/$id'
     | '/lovable/email/auth/preview'
@@ -786,6 +797,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/purge-canceled-data'
     | '/api/public/hooks/recalculate-crm'
     | '/api/public/hooks/recalculate-stock'
+    | '/api/public/hooks/reset-cotas-ia'
     | '/api/public/whatsapp/webhook'
     | '/app/rh/funcionario/$id'
     | '/lovable/email/auth/preview'
@@ -857,6 +869,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/purge-canceled-data'
     | '/api/public/hooks/recalculate-crm'
     | '/api/public/hooks/recalculate-stock'
+    | '/api/public/hooks/reset-cotas-ia'
     | '/api/public/whatsapp/webhook'
     | '/app/rh/funcionario/$id'
     | '/lovable/email/auth/preview'
@@ -887,6 +900,7 @@ export interface RootRouteChildren {
   ApiPublicHooksPurgeCanceledDataRoute: typeof ApiPublicHooksPurgeCanceledDataRoute
   ApiPublicHooksRecalculateCrmRoute: typeof ApiPublicHooksRecalculateCrmRoute
   ApiPublicHooksRecalculateStockRoute: typeof ApiPublicHooksRecalculateStockRoute
+  ApiPublicHooksResetCotasIaRoute: typeof ApiPublicHooksResetCotasIaRoute
   ApiPublicWhatsappWebhookRoute: typeof ApiPublicWhatsappWebhookRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
   LovableEmailAuthWebhookRoute: typeof LovableEmailAuthWebhookRoute
@@ -1317,6 +1331,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicWhatsappWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/reset-cotas-ia': {
+      id: '/api/public/hooks/reset-cotas-ia'
+      path: '/api/public/hooks/reset-cotas-ia'
+      fullPath: '/api/public/hooks/reset-cotas-ia'
+      preLoaderRoute: typeof ApiPublicHooksResetCotasIaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/recalculate-stock': {
       id: '/api/public/hooks/recalculate-stock'
       path: '/api/public/hooks/recalculate-stock'
@@ -1540,6 +1561,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicHooksPurgeCanceledDataRoute: ApiPublicHooksPurgeCanceledDataRoute,
   ApiPublicHooksRecalculateCrmRoute: ApiPublicHooksRecalculateCrmRoute,
   ApiPublicHooksRecalculateStockRoute: ApiPublicHooksRecalculateStockRoute,
+  ApiPublicHooksResetCotasIaRoute: ApiPublicHooksResetCotasIaRoute,
   ApiPublicWhatsappWebhookRoute: ApiPublicWhatsappWebhookRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
   LovableEmailAuthWebhookRoute: LovableEmailAuthWebhookRoute,
