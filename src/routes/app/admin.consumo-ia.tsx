@@ -84,7 +84,7 @@ function ConsumoIaPage() {
   });
 
   const updateMut = useMutation({
-    mutationFn: async (p: { id: string; patch: Partial<Cota> }) => {
+    mutationFn: async (p: { id: string; patch: Record<string, any> }) => {
       const { error } = await supabase
         .from("loja_cotas_ia")
         .update(p.patch)

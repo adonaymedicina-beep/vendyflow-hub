@@ -61,6 +61,7 @@ import { Route as AppFinanceiroContasReceberRouteImport } from './routes/app/fin
 import { Route as AppFinanceiroComissoesRouteImport } from './routes/app/financeiro/comissoes'
 import { Route as AppEstoqueTransferenciasRouteImport } from './routes/app/estoque/transferencias'
 import { Route as AppConfiguracoesLojasRouteImport } from './routes/app/configuracoes.lojas'
+import { Route as AppAdminConsumoIaRouteImport } from './routes/app/admin.consumo-ia'
 import { Route as LovableEmailTransactionalSendRouteImport } from './routes/lovable/email/transactional/send'
 import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
 import { Route as LovableEmailQueueProcessRouteImport } from './routes/lovable/email/queue/process'
@@ -342,6 +343,11 @@ const AppConfiguracoesLojasRoute = AppConfiguracoesLojasRouteImport.update({
   path: '/lojas',
   getParentRoute: () => AppConfiguracoesRoute,
 } as any)
+const AppAdminConsumoIaRoute = AppAdminConsumoIaRouteImport.update({
+  id: '/admin/consumo-ia',
+  path: '/admin/consumo-ia',
+  getParentRoute: () => AppRoute,
+} as any)
 const LovableEmailTransactionalSendRoute =
   LovableEmailTransactionalSendRouteImport.update({
     id: '/lovable/email/transactional/send',
@@ -472,6 +478,7 @@ export interface FileRoutesByFullPath {
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/portal-contador/$tenantSlug': typeof PortalContadorTenantSlugRouteWithChildren
   '/app/': typeof AppIndexRoute
+  '/app/admin/consumo-ia': typeof AppAdminConsumoIaRoute
   '/app/configuracoes/lojas': typeof AppConfiguracoesLojasRoute
   '/app/estoque/transferencias': typeof AppEstoqueTransferenciasRoute
   '/app/financeiro/comissoes': typeof AppFinanceiroComissoesRoute
@@ -539,6 +546,7 @@ export interface FileRoutesByTo {
   '/app/trocas': typeof AppTrocasRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/app': typeof AppIndexRoute
+  '/app/admin/consumo-ia': typeof AppAdminConsumoIaRoute
   '/app/configuracoes/lojas': typeof AppConfiguracoesLojasRoute
   '/app/estoque/transferencias': typeof AppEstoqueTransferenciasRoute
   '/app/financeiro/comissoes': typeof AppFinanceiroComissoesRoute
@@ -610,6 +618,7 @@ export interface FileRoutesById {
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/portal-contador/$tenantSlug': typeof PortalContadorTenantSlugRouteWithChildren
   '/app/': typeof AppIndexRoute
+  '/app/admin/consumo-ia': typeof AppAdminConsumoIaRoute
   '/app/configuracoes/lojas': typeof AppConfiguracoesLojasRoute
   '/app/estoque/transferencias': typeof AppEstoqueTransferenciasRoute
   '/app/financeiro/comissoes': typeof AppFinanceiroComissoesRoute
@@ -682,6 +691,7 @@ export interface FileRouteTypes {
     | '/email/unsubscribe'
     | '/portal-contador/$tenantSlug'
     | '/app/'
+    | '/app/admin/consumo-ia'
     | '/app/configuracoes/lojas'
     | '/app/estoque/transferencias'
     | '/app/financeiro/comissoes'
@@ -749,6 +759,7 @@ export interface FileRouteTypes {
     | '/app/trocas'
     | '/email/unsubscribe'
     | '/app'
+    | '/app/admin/consumo-ia'
     | '/app/configuracoes/lojas'
     | '/app/estoque/transferencias'
     | '/app/financeiro/comissoes'
@@ -819,6 +830,7 @@ export interface FileRouteTypes {
     | '/email/unsubscribe'
     | '/portal-contador/$tenantSlug'
     | '/app/'
+    | '/app/admin/consumo-ia'
     | '/app/configuracoes/lojas'
     | '/app/estoque/transferencias'
     | '/app/financeiro/comissoes'
@@ -1249,6 +1261,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppConfiguracoesLojasRouteImport
       parentRoute: typeof AppConfiguracoesRoute
     }
+    '/app/admin/consumo-ia': {
+      id: '/app/admin/consumo-ia'
+      path: '/admin/consumo-ia'
+      fullPath: '/app/admin/consumo-ia'
+      preLoaderRoute: typeof AppAdminConsumoIaRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/lovable/email/transactional/send': {
       id: '/lovable/email/transactional/send'
       path: '/lovable/email/transactional/send'
@@ -1435,6 +1454,7 @@ interface AppRouteChildren {
   AppProdutosRoute: typeof AppProdutosRoute
   AppTrocasRoute: typeof AppTrocasRoute
   AppIndexRoute: typeof AppIndexRoute
+  AppAdminConsumoIaRoute: typeof AppAdminConsumoIaRoute
   AppEstoqueTransferenciasRoute: typeof AppEstoqueTransferenciasRoute
   AppRhFolhaRoute: typeof AppRhFolhaRoute
   AppRhFuncionariosRoute: typeof AppRhFuncionariosRoute
@@ -1471,6 +1491,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppProdutosRoute: AppProdutosRoute,
   AppTrocasRoute: AppTrocasRoute,
   AppIndexRoute: AppIndexRoute,
+  AppAdminConsumoIaRoute: AppAdminConsumoIaRoute,
   AppEstoqueTransferenciasRoute: AppEstoqueTransferenciasRoute,
   AppRhFolhaRoute: AppRhFolhaRoute,
   AppRhFuncionariosRoute: AppRhFuncionariosRoute,
