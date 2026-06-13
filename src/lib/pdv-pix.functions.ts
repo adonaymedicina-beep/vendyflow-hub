@@ -41,15 +41,24 @@ export const criarCobrancaPix = createServerFn({ method: 'POST' })
     });
 
     // Registra pagamento como pendente
+    // Buscar tenant_id da venda (obrigatório por RLS)
+    const { data: venda, error: vErr } = await context.supabase
+      .from('vendas')
+      .select('tenant_id')
+      .eq('id', data.vendaId)
+      .single();
+    if (vErr || !venda) throw new Error('Venda não encontrada');
+
     await context.supabase.from('pagamentos_venda').insert({
       venda_id: data.vendaId,
+      tenant_id: (venda as { tenant_id: string }).tenant_id,
       forma_pagamento: 'pix',
       valor: data.valorCentavos / 100,
       status: 'pending',
       provider: 'abacatepay',
       provider_id: qr.id,
       qr_code_payload: qr.brCode,
-    } as never);
+    });
 
     return {
       id: qr.id,
