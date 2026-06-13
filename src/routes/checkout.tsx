@@ -227,7 +227,7 @@ function CheckoutPage() {
       name: custName.trim(),
       email: custEmail.trim().toLowerCase(),
       taxId: taxDigits,
-      cellphone: phoneDigits || undefined,
+      cellphone: phoneDigits,
     };
 
     if (pm === "pix") {
