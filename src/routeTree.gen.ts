@@ -69,6 +69,7 @@ import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/em
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
 import { Route as AppRhFuncionarioIdRouteImport } from './routes/app/rh/funcionario.$id'
 import { Route as ApiPublicWhatsappWebhookRouteImport } from './routes/api/public/whatsapp/webhook'
+import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
 import { Route as ApiPublicHooksResetCotasIaRouteImport } from './routes/api/public/hooks/reset-cotas-ia'
 import { Route as ApiPublicHooksRecalculateStockRouteImport } from './routes/api/public/hooks/recalculate-stock'
 import { Route as ApiPublicHooksRecalculateCrmRouteImport } from './routes/api/public/hooks/recalculate-crm'
@@ -79,7 +80,6 @@ import { Route as ApiPublicHooksCheckPaymentDueRouteImport } from './routes/api/
 import { Route as ApiPublicHooksCheckNpsSendRouteImport } from './routes/api/public/hooks/check-nps-send'
 import { Route as ApiPublicHooksBackupDiarioRouteImport } from './routes/api/public/hooks/backup-diario'
 import { Route as ApiPublicHooksAutoCancelRouteImport } from './routes/api/public/hooks/auto-cancel'
-import { Route as ApiPublicHooksAbacatepayRouteImport } from './routes/api/public/hooks/abacatepay'
 
 const UnsubscribeRoute = UnsubscribeRouteImport.update({
   id: '/unsubscribe',
@@ -389,6 +389,12 @@ const ApiPublicWhatsappWebhookRoute =
     path: '/api/public/whatsapp/webhook',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicPaymentsWebhookRoute =
+  ApiPublicPaymentsWebhookRouteImport.update({
+    id: '/api/public/payments/webhook',
+    path: '/api/public/payments/webhook',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHooksResetCotasIaRoute =
   ApiPublicHooksResetCotasIaRouteImport.update({
     id: '/api/public/hooks/reset-cotas-ia',
@@ -449,12 +455,6 @@ const ApiPublicHooksAutoCancelRoute =
     path: '/api/public/hooks/auto-cancel',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiPublicHooksAbacatepayRoute =
-  ApiPublicHooksAbacatepayRouteImport.update({
-    id: '/api/public/hooks/abacatepay',
-    path: '/api/public/hooks/abacatepay',
-    getParentRoute: () => rootRouteImport,
-  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -510,7 +510,6 @@ export interface FileRoutesByFullPath {
   '/app/rh/': typeof AppRhIndexRoute
   '/app/vendas/': typeof AppVendasIndexRoute
   '/portal-contador/$tenantSlug/': typeof PortalContadorTenantSlugIndexRoute
-  '/api/public/hooks/abacatepay': typeof ApiPublicHooksAbacatepayRoute
   '/api/public/hooks/auto-cancel': typeof ApiPublicHooksAutoCancelRoute
   '/api/public/hooks/backup-diario': typeof ApiPublicHooksBackupDiarioRoute
   '/api/public/hooks/check-nps-send': typeof ApiPublicHooksCheckNpsSendRoute
@@ -521,6 +520,7 @@ export interface FileRoutesByFullPath {
   '/api/public/hooks/recalculate-crm': typeof ApiPublicHooksRecalculateCrmRoute
   '/api/public/hooks/recalculate-stock': typeof ApiPublicHooksRecalculateStockRoute
   '/api/public/hooks/reset-cotas-ia': typeof ApiPublicHooksResetCotasIaRoute
+  '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
   '/app/rh/funcionario/$id': typeof AppRhFuncionarioIdRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -580,7 +580,6 @@ export interface FileRoutesByTo {
   '/app/rh': typeof AppRhIndexRoute
   '/app/vendas': typeof AppVendasIndexRoute
   '/portal-contador/$tenantSlug': typeof PortalContadorTenantSlugIndexRoute
-  '/api/public/hooks/abacatepay': typeof ApiPublicHooksAbacatepayRoute
   '/api/public/hooks/auto-cancel': typeof ApiPublicHooksAutoCancelRoute
   '/api/public/hooks/backup-diario': typeof ApiPublicHooksBackupDiarioRoute
   '/api/public/hooks/check-nps-send': typeof ApiPublicHooksCheckNpsSendRoute
@@ -591,6 +590,7 @@ export interface FileRoutesByTo {
   '/api/public/hooks/recalculate-crm': typeof ApiPublicHooksRecalculateCrmRoute
   '/api/public/hooks/recalculate-stock': typeof ApiPublicHooksRecalculateStockRoute
   '/api/public/hooks/reset-cotas-ia': typeof ApiPublicHooksResetCotasIaRoute
+  '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
   '/app/rh/funcionario/$id': typeof AppRhFuncionarioIdRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -654,7 +654,6 @@ export interface FileRoutesById {
   '/app/rh/': typeof AppRhIndexRoute
   '/app/vendas/': typeof AppVendasIndexRoute
   '/portal-contador/$tenantSlug/': typeof PortalContadorTenantSlugIndexRoute
-  '/api/public/hooks/abacatepay': typeof ApiPublicHooksAbacatepayRoute
   '/api/public/hooks/auto-cancel': typeof ApiPublicHooksAutoCancelRoute
   '/api/public/hooks/backup-diario': typeof ApiPublicHooksBackupDiarioRoute
   '/api/public/hooks/check-nps-send': typeof ApiPublicHooksCheckNpsSendRoute
@@ -665,6 +664,7 @@ export interface FileRoutesById {
   '/api/public/hooks/recalculate-crm': typeof ApiPublicHooksRecalculateCrmRoute
   '/api/public/hooks/recalculate-stock': typeof ApiPublicHooksRecalculateStockRoute
   '/api/public/hooks/reset-cotas-ia': typeof ApiPublicHooksResetCotasIaRoute
+  '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
   '/app/rh/funcionario/$id': typeof AppRhFuncionarioIdRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -729,7 +729,6 @@ export interface FileRouteTypes {
     | '/app/rh/'
     | '/app/vendas/'
     | '/portal-contador/$tenantSlug/'
-    | '/api/public/hooks/abacatepay'
     | '/api/public/hooks/auto-cancel'
     | '/api/public/hooks/backup-diario'
     | '/api/public/hooks/check-nps-send'
@@ -740,6 +739,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/recalculate-crm'
     | '/api/public/hooks/recalculate-stock'
     | '/api/public/hooks/reset-cotas-ia'
+    | '/api/public/payments/webhook'
     | '/api/public/whatsapp/webhook'
     | '/app/rh/funcionario/$id'
     | '/lovable/email/auth/preview'
@@ -799,7 +799,6 @@ export interface FileRouteTypes {
     | '/app/rh'
     | '/app/vendas'
     | '/portal-contador/$tenantSlug'
-    | '/api/public/hooks/abacatepay'
     | '/api/public/hooks/auto-cancel'
     | '/api/public/hooks/backup-diario'
     | '/api/public/hooks/check-nps-send'
@@ -810,6 +809,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/recalculate-crm'
     | '/api/public/hooks/recalculate-stock'
     | '/api/public/hooks/reset-cotas-ia'
+    | '/api/public/payments/webhook'
     | '/api/public/whatsapp/webhook'
     | '/app/rh/funcionario/$id'
     | '/lovable/email/auth/preview'
@@ -872,7 +872,6 @@ export interface FileRouteTypes {
     | '/app/rh/'
     | '/app/vendas/'
     | '/portal-contador/$tenantSlug/'
-    | '/api/public/hooks/abacatepay'
     | '/api/public/hooks/auto-cancel'
     | '/api/public/hooks/backup-diario'
     | '/api/public/hooks/check-nps-send'
@@ -883,6 +882,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/recalculate-crm'
     | '/api/public/hooks/recalculate-stock'
     | '/api/public/hooks/reset-cotas-ia'
+    | '/api/public/payments/webhook'
     | '/api/public/whatsapp/webhook'
     | '/app/rh/funcionario/$id'
     | '/lovable/email/auth/preview'
@@ -904,7 +904,6 @@ export interface RootRouteChildren {
   EmailUnsubscribeRoute: typeof EmailUnsubscribeRoute
   PortalContadorTenantSlugRoute: typeof PortalContadorTenantSlugRouteWithChildren
   LovableEmailSuppressionRoute: typeof LovableEmailSuppressionRoute
-  ApiPublicHooksAbacatepayRoute: typeof ApiPublicHooksAbacatepayRoute
   ApiPublicHooksAutoCancelRoute: typeof ApiPublicHooksAutoCancelRoute
   ApiPublicHooksBackupDiarioRoute: typeof ApiPublicHooksBackupDiarioRoute
   ApiPublicHooksCheckNpsSendRoute: typeof ApiPublicHooksCheckNpsSendRoute
@@ -915,6 +914,7 @@ export interface RootRouteChildren {
   ApiPublicHooksRecalculateCrmRoute: typeof ApiPublicHooksRecalculateCrmRoute
   ApiPublicHooksRecalculateStockRoute: typeof ApiPublicHooksRecalculateStockRoute
   ApiPublicHooksResetCotasIaRoute: typeof ApiPublicHooksResetCotasIaRoute
+  ApiPublicPaymentsWebhookRoute: typeof ApiPublicPaymentsWebhookRoute
   ApiPublicWhatsappWebhookRoute: typeof ApiPublicWhatsappWebhookRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
   LovableEmailAuthWebhookRoute: typeof LovableEmailAuthWebhookRoute
@@ -1345,6 +1345,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicWhatsappWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/payments/webhook': {
+      id: '/api/public/payments/webhook'
+      path: '/api/public/payments/webhook'
+      fullPath: '/api/public/payments/webhook'
+      preLoaderRoute: typeof ApiPublicPaymentsWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/reset-cotas-ia': {
       id: '/api/public/hooks/reset-cotas-ia'
       path: '/api/public/hooks/reset-cotas-ia'
@@ -1413,13 +1420,6 @@ declare module '@tanstack/react-router' {
       path: '/api/public/hooks/auto-cancel'
       fullPath: '/api/public/hooks/auto-cancel'
       preLoaderRoute: typeof ApiPublicHooksAutoCancelRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/hooks/abacatepay': {
-      id: '/api/public/hooks/abacatepay'
-      path: '/api/public/hooks/abacatepay'
-      fullPath: '/api/public/hooks/abacatepay'
-      preLoaderRoute: typeof ApiPublicHooksAbacatepayRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -1572,7 +1572,6 @@ const rootRouteChildren: RootRouteChildren = {
   EmailUnsubscribeRoute: EmailUnsubscribeRoute,
   PortalContadorTenantSlugRoute: PortalContadorTenantSlugRouteWithChildren,
   LovableEmailSuppressionRoute: LovableEmailSuppressionRoute,
-  ApiPublicHooksAbacatepayRoute: ApiPublicHooksAbacatepayRoute,
   ApiPublicHooksAutoCancelRoute: ApiPublicHooksAutoCancelRoute,
   ApiPublicHooksBackupDiarioRoute: ApiPublicHooksBackupDiarioRoute,
   ApiPublicHooksCheckNpsSendRoute: ApiPublicHooksCheckNpsSendRoute,
@@ -1584,6 +1583,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicHooksRecalculateCrmRoute: ApiPublicHooksRecalculateCrmRoute,
   ApiPublicHooksRecalculateStockRoute: ApiPublicHooksRecalculateStockRoute,
   ApiPublicHooksResetCotasIaRoute: ApiPublicHooksResetCotasIaRoute,
+  ApiPublicPaymentsWebhookRoute: ApiPublicPaymentsWebhookRoute,
   ApiPublicWhatsappWebhookRoute: ApiPublicWhatsappWebhookRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
   LovableEmailAuthWebhookRoute: LovableEmailAuthWebhookRoute,

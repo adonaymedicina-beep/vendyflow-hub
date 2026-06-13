@@ -4405,6 +4405,7 @@ export type Database = {
           abacatepay_charge_id: string | null
           abacatepay_subscription_id: string | null
           billing_cycle: string
+          cancel_at_period_end: boolean
           cancel_feedback: string | null
           cancel_reason: string | null
           canceled_at: string | null
@@ -4412,20 +4413,26 @@ export type Database = {
           current_period_end: string | null
           current_period_start: string | null
           discount_pct: number | null
+          environment: string
           id: string
           payment_provider: string
-          plan: string
-          price_cents: number
+          plan: string | null
+          price_cents: number | null
+          price_id: string | null
+          product_id: string | null
           referral_code: string | null
           status: string
+          stripe_customer_id: string | null
           stripe_subscription_id: string | null
-          tenant_id: string
+          tenant_id: string | null
           updated_at: string
+          user_id: string | null
         }
         Insert: {
           abacatepay_charge_id?: string | null
           abacatepay_subscription_id?: string | null
           billing_cycle?: string
+          cancel_at_period_end?: boolean
           cancel_feedback?: string | null
           cancel_reason?: string | null
           canceled_at?: string | null
@@ -4433,20 +4440,26 @@ export type Database = {
           current_period_end?: string | null
           current_period_start?: string | null
           discount_pct?: number | null
+          environment?: string
           id?: string
           payment_provider?: string
-          plan: string
-          price_cents?: number
+          plan?: string | null
+          price_cents?: number | null
+          price_id?: string | null
+          product_id?: string | null
           referral_code?: string | null
           status?: string
+          stripe_customer_id?: string | null
           stripe_subscription_id?: string | null
-          tenant_id: string
+          tenant_id?: string | null
           updated_at?: string
+          user_id?: string | null
         }
         Update: {
           abacatepay_charge_id?: string | null
           abacatepay_subscription_id?: string | null
           billing_cycle?: string
+          cancel_at_period_end?: boolean
           cancel_feedback?: string | null
           cancel_reason?: string | null
           canceled_at?: string | null
@@ -4454,15 +4467,20 @@ export type Database = {
           current_period_end?: string | null
           current_period_start?: string | null
           discount_pct?: number | null
+          environment?: string
           id?: string
           payment_provider?: string
-          plan?: string
-          price_cents?: number
+          plan?: string | null
+          price_cents?: number | null
+          price_id?: string | null
+          product_id?: string | null
           referral_code?: string | null
           status?: string
+          stripe_customer_id?: string | null
           stripe_subscription_id?: string | null
-          tenant_id?: string
+          tenant_id?: string | null
           updated_at?: string
+          user_id?: string | null
         }
         Relationships: [
           {
