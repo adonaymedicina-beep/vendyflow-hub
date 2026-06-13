@@ -24,6 +24,7 @@ export const Route = createFileRoute('/api/public/hooks/auto-cancel')({
           .lt('updated_at', sevenDaysAgo.toISOString());
 
         for (const sub of toCancel ?? []) {
+          if (!sub.tenant_id) continue;
           await supabaseAdmin
             .from('tenants')
             .update({ status: 'canceled', deleted_at: nowIso })

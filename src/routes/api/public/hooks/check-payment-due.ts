@@ -20,6 +20,7 @@ export const Route = createFileRoute('/api/public/hooks/check-payment-due')({
           .lt('current_period_end', nowIso);
 
         for (const sub of overdue ?? []) {
+          if (!sub.tenant_id) continue;
           await supabaseAdmin.from('subscriptions').update({ status: 'past_due' }).eq('id', sub.id);
           const tenantPhone = (sub.tenants as any)?.whatsapp_phone;
           if (tenantPhone) {
