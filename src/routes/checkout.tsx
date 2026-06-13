@@ -1,7 +1,9 @@
 import { createFileRoute, useNavigate, useSearch } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
 import { Logo } from "@/components/Logo";
-
+import { createPixCheckout, checkPixCheckout, createCardCheckout } from "@/lib/checkout.functions";
+import { toast } from "sonner";
 
 type PlanKey = "starter" | "pro" | "emp";
 type Cycle = "mensal" | "anual";
@@ -95,6 +97,20 @@ function CheckoutPage() {
   const [pixSec, setPixSec] = useState(1799);
   const [copyState, setCopyState] = useState(false);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  // Dados do cliente
+  const [custName, setCustName] = useState("");
+  const [custEmail, setCustEmail] = useState("");
+  const [custTaxId, setCustTaxId] = useState("");
+  const [custPhone, setCustPhone] = useState("");
+
+  // PIX real do AbacatePay
+  const [pixData, setPixData] = useState<{ id: string; brCode: string; brCodeBase64: string } | null>(null);
+
+  const createPix = useServerFn(createPixCheckout);
+  const checkPix = useServerFn(checkPixCheckout);
+  const createCard = useServerFn(createCardCheckout);
 
   const p = planos[plan];
   const t = tests[plan];
@@ -102,25 +118,31 @@ function CheckoutPage() {
   const ecoVal = p.mensal * 12 - p.anualTotal;
 
   useEffect(() => {
-    timerRef.current = setInterval(() => {
-      setPixSec((s) => (s > 0 ? s - 1 : 0));
-    }, 1000);
+    timerRef.current = setInterval(() => setPixSec((s) => (s > 0 ? s - 1 : 0)), 1000);
     return () => {
       if (timerRef.current) clearInterval(timerRef.current);
+      if (pollRef.current) clearInterval(pollRef.current);
     };
   }, []);
 
   useEffect(() => {
-    if (success && timerRef.current) clearInterval(timerRef.current);
+    if (success) {
+      if (timerRef.current) clearInterval(timerRef.current);
+      if (pollRef.current) clearInterval(pollRef.current);
+    }
   }, [success]);
 
   const pixTimer = `${String(Math.floor(pixSec / 60)).padStart(2, "0")}:${String(pixSec % 60).padStart(2, "0")}`;
-  const labels: Record<PM, string> = { pix: "Pagar via PIX", credito: "Confirmar pagamento", debito: "Confirmar débito" };
+  const labels: Record<PM, string> = {
+    pix: pixData ? "Aguardando pagamento..." : "Gerar PIX",
+    credito: "Pagar com cartão",
+    debito: "Pagar com cartão",
+  };
 
-  const pixCode =
-    "00020126580014br.gov.bcb.pix0136a629532e-7693-4846-b028-f142b80c3c3a5204000053039865802BR5925VENDY360 GESTAO6304B1C2";
+  const pixCode = pixData?.brCode ?? "";
 
   const copy = () => {
+    if (!pixCode) return;
     navigator.clipboard.writeText(pixCode).then(() => {
       setCopyState(true);
       setTimeout(() => setCopyState(false), 2000);
@@ -135,6 +157,18 @@ function CheckoutPage() {
     let x = v.replace(/\D/g, "").slice(0, 4);
     if (x.length > 2) x = x.slice(0, 2) + "/" + x.slice(2);
     return x;
+  };
+  const maskCpfCnpj = (v: string) => {
+    const x = v.replace(/\D/g, "").slice(0, 14);
+    if (x.length <= 11) {
+      return x.replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d{1,2})$/, "$1-$2");
+    }
+    return x.replace(/^(\d{2})(\d)/, "$1.$2").replace(/^(\d{2})\.(\d{3})(\d)/, "$1.$2.$3").replace(/\.(\d{3})(\d)/, ".$1/$2").replace(/(\d{4})(\d)/, "$1-$2");
+  };
+  const maskPhone = (v: string) => {
+    const x = v.replace(/\D/g, "").slice(0, 11);
+    if (x.length <= 10) return x.replace(/(\d{2})(\d)/, "($1) $2").replace(/(\d{4})(\d)/, "$1-$2");
+    return x.replace(/(\d{2})(\d)/, "($1) $2").replace(/(\d{5})(\d)/, "$1-$2");
   };
 
   const confetti = () => {
@@ -156,17 +190,69 @@ function CheckoutPage() {
     confetti();
   };
 
-  const processPay = () => {
+  const validateCustomer = (): boolean => {
+    const taxDigits = custTaxId.replace(/\D/g, "");
+    if (custName.trim().length < 3) { toast.error("Informe seu nome completo"); return false; }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(custEmail)) { toast.error("Email inválido"); return false; }
+    if (taxDigits.length !== 11 && taxDigits.length !== 14) { toast.error("CPF ou CNPJ inválido"); return false; }
+    return true;
+  };
+
+  const startPixPolling = (id: string) => {
+    if (pollRef.current) clearInterval(pollRef.current);
+    pollRef.current = setInterval(async () => {
+      try {
+        const res = await checkPix({ data: { id } });
+        if (res?.status === "PAID") {
+          if (pollRef.current) clearInterval(pollRef.current);
+          simPay();
+        } else if (res?.status === "EXPIRED" || res?.status === "CANCELLED") {
+          if (pollRef.current) clearInterval(pollRef.current);
+          toast.error("PIX expirou. Gere um novo código.");
+          setPixData(null);
+        }
+      } catch (e) {
+        // mantém polling em erros transitórios
+      }
+    }, 3500);
+  };
+
+  const processPay = async () => {
+    if (!validateCustomer()) return;
+    const taxDigits = custTaxId.replace(/\D/g, "");
+    const phoneDigits = custPhone.replace(/\D/g, "");
+    const customer = {
+      name: custName.trim(),
+      email: custEmail.trim().toLowerCase(),
+      taxId: taxDigits,
+      cellphone: phoneDigits || undefined,
+    };
+
     if (pm === "pix") {
+      if (pixData) return; // já gerado
       setLoading(true);
-      setTimeout(() => setLoading(false), 1200);
+      try {
+        const res = await createPix({ data: { plan, cycle, customer } });
+        setPixData({ id: res.id, brCode: res.brCode, brCodeBase64: res.brCodeBase64 });
+        setPixSec(1800);
+        startPixPolling(res.id);
+      } catch (e: any) {
+        toast.error(e?.message || "Erro ao gerar PIX");
+      } finally {
+        setLoading(false);
+      }
       return;
     }
+
+    // Cartão crédito/débito → redireciona pro AbacatePay
     setLoading(true);
-    setTimeout(() => {
+    try {
+      const res = await createCard({ data: { plan, cycle, customer } });
+      window.location.href = res.url;
+    } catch (e: any) {
+      toast.error(e?.message || "Erro ao iniciar pagamento");
       setLoading(false);
-      simPay();
-    }, 2000);
+    }
   };
 
   const parcelText = `${parcelas}x de R$ ${fmt(price / parcelas)} sem juros`;
@@ -315,6 +401,26 @@ function CheckoutPage() {
                 </div>
               </div>
 
+              <div className="vc-sec-label">Seus dados</div>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 20 }}>
+                <div className="vc-field" style={{ gridColumn: "1 / -1" }}>
+                  <label>Nome completo *</label>
+                  <input value={custName} onChange={(e) => setCustName(e.target.value)} placeholder="Seu nome" />
+                </div>
+                <div className="vc-field">
+                  <label>Email *</label>
+                  <input type="email" value={custEmail} onChange={(e) => setCustEmail(e.target.value)} placeholder="voce@email.com" />
+                </div>
+                <div className="vc-field">
+                  <label>CPF ou CNPJ *</label>
+                  <input value={custTaxId} onChange={(e) => setCustTaxId(maskCpfCnpj(e.target.value))} placeholder="000.000.000-00" />
+                </div>
+                <div className="vc-field" style={{ gridColumn: "1 / -1" }}>
+                  <label>Celular (opcional)</label>
+                  <input value={custPhone} onChange={(e) => setCustPhone(maskPhone(e.target.value))} placeholder="(11) 99999-9999" />
+                </div>
+              </div>
+
               <div className="vc-sec-label">Forma de pagamento</div>
               <div className="vc-payment-methods">
                 {/* PIX */}
@@ -334,92 +440,55 @@ function CheckoutPage() {
                   </div>
                   {pm === "pix" && (
                     <div className="vc-pm-body">
-                      <div className="vc-pix-waiting">
-                        <div className="vc-pix-pulse" />
-                        <div className="vc-pix-wait-txt">Aguardando pagamento via PIX...</div>
-                        <div className="vc-pix-timer-right">{pixTimer}</div>
-                      </div>
-                      <div className="vc-qr-row">
-                        <div className="vc-qr-box">
-                          <svg viewBox="0 0 104 104" xmlns="http://www.w3.org/2000/svg">
-                            <rect width="104" height="104" fill="white" />
-                            <rect x="6" y="6" width="34" height="34" fill="none" stroke="#0D1117" strokeWidth="4" />
-                            <rect x="12" y="12" width="22" height="22" fill="#0D1117" />
-                            <rect x="64" y="6" width="34" height="34" fill="none" stroke="#0D1117" strokeWidth="4" />
-                            <rect x="70" y="12" width="22" height="22" fill="#0D1117" />
-                            <rect x="6" y="64" width="34" height="34" fill="none" stroke="#0D1117" strokeWidth="4" />
-                            <rect x="12" y="70" width="22" height="22" fill="#0D1117" />
-                            <rect x="46" y="6" width="6" height="6" fill="#0D1117" />
-                            <rect x="46" y="16" width="6" height="6" fill="#0D1117" />
-                            <rect x="46" y="26" width="6" height="6" fill="#0D1117" />
-                            <rect x="46" y="46" width="6" height="6" fill="#0D1117" />
-                            <rect x="56" y="46" width="6" height="6" fill="#0D1117" />
-                            <rect x="6" y="46" width="6" height="6" fill="#0D1117" />
-                            <rect x="16" y="46" width="6" height="6" fill="#0D1117" />
-                            <rect x="26" y="46" width="6" height="6" fill="#0D1117" />
-                            <rect x="36" y="46" width="6" height="6" fill="#0D1117" />
-                            <rect x="46" y="56" width="6" height="6" fill="#0D1117" />
-                            <rect x="46" y="66" width="6" height="6" fill="#0D1117" />
-                            <rect x="46" y="76" width="6" height="6" fill="#0D1117" />
-                            <rect x="56" y="6" width="6" height="6" fill="#0D1117" />
-                            <rect x="56" y="16" width="6" height="6" fill="#0D1117" />
-                            <rect x="56" y="56" width="6" height="6" fill="#0D1117" />
-                            <rect x="56" y="76" width="6" height="6" fill="#0D1117" />
-                            <rect x="56" y="86" width="6" height="6" fill="#0D1117" />
-                            <rect x="64" y="46" width="6" height="6" fill="#0D1117" />
-                            <rect x="64" y="56" width="6" height="6" fill="#0D1117" />
-                            <rect x="64" y="76" width="6" height="6" fill="#0D1117" />
-                            <rect x="64" y="86" width="6" height="6" fill="#0D1117" />
-                            <rect x="64" y="96" width="6" height="6" fill="#0D1117" />
-                            <rect x="74" y="46" width="6" height="6" fill="#0D1117" />
-                            <rect x="74" y="66" width="6" height="6" fill="#0D1117" />
-                            <rect x="74" y="86" width="6" height="6" fill="#0D1117" />
-                            <rect x="84" y="46" width="6" height="6" fill="#0D1117" />
-                            <rect x="84" y="56" width="6" height="6" fill="#0D1117" />
-                            <rect x="84" y="76" width="6" height="6" fill="#0D1117" />
-                            <rect x="84" y="96" width="6" height="6" fill="#0D1117" />
-                            <rect x="94" y="46" width="6" height="6" fill="#0D1117" />
-                            <rect x="94" y="66" width="6" height="6" fill="#0D1117" />
-                            <rect x="94" y="86" width="6" height="6" fill="#0D1117" />
-                          </svg>
-                          <div className="vc-qr-v-logo">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round">
-                              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-                              <polyline points="9 22 9 12 15 12 15 22" />
-                            </svg>
+                      {!pixData ? (
+                        <div style={{ padding: "20px 0", textAlign: "center" }}>
+                          <div style={{ fontSize: 13, color: "var(--vc-text2)", marginBottom: 8 }}>
+                            Preencha seus dados acima e clique em <strong>Gerar PIX</strong> para receber o QR Code.
+                          </div>
+                          <div style={{ fontSize: 11, color: "var(--vc-text3)" }}>
+                            O pagamento é confirmado automaticamente em segundos.
                           </div>
                         </div>
-                        <div className="vc-qr-instructions">
-                          <div className="vc-qi-title">Como pagar:</div>
-                          {["Abra o app do seu banco", "Escolha pagar via PIX", "Escaneie o QR Code ao lado", "Confirme o pagamento"].map((s, i) => (
-                            <div key={i} className="vc-qi-step">
-                              <div className="vc-qi-num">{i + 1}</div>
-                              {s}
+                      ) : (
+                        <>
+                          <div className="vc-pix-waiting">
+                            <div className="vc-pix-pulse" />
+                            <div className="vc-pix-wait-txt">Aguardando pagamento via PIX...</div>
+                            <div className="vc-pix-timer-right">{pixTimer}</div>
+                          </div>
+                          <div className="vc-qr-row">
+                            <div className="vc-qr-box">
+                              <img
+                                src={pixData.brCodeBase64.startsWith("data:") ? pixData.brCodeBase64 : `data:image/png;base64,${pixData.brCodeBase64}`}
+                                alt="QR Code PIX"
+                                style={{ width: "100%", height: "100%", objectFit: "contain" }}
+                              />
                             </div>
-                          ))}
-                        </div>
-                      </div>
-                      <div style={{ fontSize: 10, fontWeight: 700, color: "var(--vc-text3)", textTransform: "uppercase", letterSpacing: ".06em", marginBottom: 5 }}>
-                        Ou use o PIX Copia e Cola
-                      </div>
-                      <div className="vc-pix-copy-row">
-                        <div className="vc-pix-code-txt">{pixCode}</div>
-                        <button
-                          className="vc-pix-copy-btn"
-                          style={copyState ? { background: "var(--vc-green-lt)", color: "var(--vc-green)" } : undefined}
-                          onClick={(e) => { e.stopPropagation(); copy(); }}
-                        >
-                          {copyState ? "Copiado ✓" : "Copiar"}
-                        </button>
-                      </div>
-                      <div style={{ textAlign: "center", marginTop: 10 }}>
-                        <button
-                          onClick={(e) => { e.stopPropagation(); simPay(); }}
-                          style={{ padding: "6px 14px", border: "1px solid var(--vc-border)", borderRadius: 7, background: "none", fontSize: 10, color: "var(--vc-text3)", cursor: "pointer" }}
-                        >
-                          Simular pagamento confirmado (demo)
-                        </button>
-                      </div>
+                            <div className="vc-qr-instructions">
+                              <div className="vc-qi-title">Como pagar:</div>
+                              {["Abra o app do seu banco", "Escolha pagar via PIX", "Escaneie o QR Code ao lado", "Confirme o pagamento"].map((s, i) => (
+                                <div key={i} className="vc-qi-step">
+                                  <div className="vc-qi-num">{i + 1}</div>
+                                  {s}
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                          <div style={{ fontSize: 10, fontWeight: 700, color: "var(--vc-text3)", textTransform: "uppercase", letterSpacing: ".06em", marginBottom: 5 }}>
+                            Ou use o PIX Copia e Cola
+                          </div>
+                          <div className="vc-pix-copy-row">
+                            <div className="vc-pix-code-txt">{pixCode}</div>
+                            <button
+                              className="vc-pix-copy-btn"
+                              style={copyState ? { background: "var(--vc-green-lt)", color: "var(--vc-green)" } : undefined}
+                              onClick={(e) => { e.stopPropagation(); copy(); }}
+                            >
+                              {copyState ? "Copiado ✓" : "Copiar"}
+                            </button>
+                          </div>
+                        </>
+                      )}
                     </div>
                   )}
                 </div>
@@ -441,7 +510,7 @@ function CheckoutPage() {
                   </div>
                   {pm === "credito" && (
                     <div className="vc-pm-body">
-                      <CardForm parcelas={parcelas} setParcelas={setParcelas} parcelText={parcelText} maskCard={maskCard} maskExp={maskExp} />
+                      <RedirectNotice text="Você será redirecionado ao ambiente seguro do AbacatePay para preencher os dados do cartão." />
                     </div>
                   )}
                 </div>
@@ -463,7 +532,7 @@ function CheckoutPage() {
                   </div>
                   {pm === "debito" && (
                     <div className="vc-pm-body">
-                      <CardForm debit maskCard={maskCard} maskExp={maskExp} />
+                      <RedirectNotice text="Você será redirecionado ao ambiente seguro do AbacatePay para concluir o pagamento no débito." />
                     </div>
                   )}
                 </div>
@@ -525,63 +594,23 @@ function CheckoutPage() {
   );
 }
 
-function CardForm({
-  parcelas,
-  setParcelas,
-  parcelText,
-  debit,
-  maskCard,
-  maskExp,
-}: {
-  parcelas?: number;
-  setParcelas?: (n: number) => void;
-  parcelText?: string;
-  debit?: boolean;
-  maskCard: (v: string) => string;
-  maskExp: (v: string) => string;
-}) {
-  const [num, setNum] = useState("");
-  const [name, setName] = useState("");
-  const [exp, setExp] = useState("");
-  const [cvv, setCvv] = useState("");
+function RedirectNotice({ text }: { text: string }) {
   return (
-    <div className="vc-card-body" onClick={(e) => e.stopPropagation()}>
-      <div className="vc-field">
-        <label>Número do cartão *</label>
-        <input value={num} onChange={(e) => setNum(maskCard(e.target.value))} placeholder="0000 0000 0000 0000" />
+    <div className="vc-card-body" onClick={(e) => e.stopPropagation()} style={{ padding: "16px 0" }}>
+      <div style={{
+        background: "var(--vc-blue-lt)",
+        border: "1px solid var(--vc-blue-mid)",
+        borderRadius: 10,
+        padding: "14px 16px",
+        fontSize: 12.5,
+        color: "var(--vc-blue-dk)",
+        lineHeight: 1.5,
+      }}>
+        🔒 {text}
       </div>
-      <div className="vc-field">
-        <label>Nome no cartão *</label>
-        <input value={name} onChange={(e) => setName(e.target.value.toUpperCase())} placeholder="NOME SOBRENOME" />
+      <div style={{ fontSize: 11, color: "var(--vc-text3)", marginTop: 10, lineHeight: 1.5 }}>
+        Após o pagamento aprovado, sua assinatura será ativada automaticamente e você será redirecionado de volta.
       </div>
-      <div className="vc-field-row">
-        <div className="vc-field">
-          <label>Validade *</label>
-          <input value={exp} onChange={(e) => setExp(maskExp(e.target.value))} placeholder="MM/AA" maxLength={5} />
-        </div>
-        <div className="vc-field">
-          <label>CVV *</label>
-          <input value={cvv} onChange={(e) => setCvv(e.target.value.replace(/\D/g, "").slice(0, 4))} placeholder="123" />
-        </div>
-      </div>
-      {!debit && setParcelas && (
-        <>
-          <div className="vc-field">
-            <label>Parcelamento</label>
-            <select value={parcelas} onChange={(e) => setParcelas(Number(e.target.value))}>
-              {[1, 2, 3, 6, 12].map((n) => (
-                <option key={n} value={n}>{n}x sem juros</option>
-              ))}
-            </select>
-          </div>
-          <div className="vc-parcelas-info">{parcelText}</div>
-        </>
-      )}
-      {debit && (
-        <div className="vc-parcelas-info" style={{ background: "var(--vc-green-lt)", color: "#166534" }}>
-          Débito aprovado em segundos · Sem parcelamento
-        </div>
-      )}
     </div>
   );
 }

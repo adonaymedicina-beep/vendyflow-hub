@@ -1,77 +1,110 @@
-import { z } from 'zod';
-
 const ABACATEPAY_API_URL = 'https://api.abacatepay.com/v1';
 
-export interface AbacatePayCustomer {
+export interface PixQrCode {
   id: string;
-  name: string;
-  email: string;
-  taxId: string; // CPF or CNPJ
-  phone?: string;
+  amount: number;
+  status: 'PENDING' | 'PAID' | 'EXPIRED' | 'CANCELLED' | 'REFUNDED';
+  brCode: string;
+  brCodeBase64: string;
+  expiresAt: string;
+  devMode?: boolean;
 }
 
-export interface AbacatePaySubscription {
+export interface Billing {
   id: string;
-  status: 'pending' | 'active' | 'overdue' | 'canceled';
-  pixCode?: string;
-  pixQrCode?: string;
-  expiresAt?: string;
+  url: string;
+  status: string;
+  devMode?: boolean;
+}
+
+export interface AbacatePayCustomer {
+  name: string;
+  email: string;
+  taxId: string;
+  cellphone?: string;
 }
 
 export class AbacatePayService {
-  private apiKey: string;
-
-  constructor(apiKey: string) {
+  constructor(private apiKey: string) {
     if (!apiKey) throw new Error('ABACATEPAY_API_KEY is required');
-    this.apiKey = apiKey;
   }
 
-  private async request(path: string, options: RequestInit = {}) {
-    const response = await fetch(`${ABACATEPAY_API_URL}${path}`, {
+  private async request<T>(path: string, options: RequestInit = {}): Promise<T> {
+    const res = await fetch(`${ABACATEPAY_API_URL}${path}`, {
       ...options,
       headers: {
-        'Authorization': `Bearer ${this.apiKey}`,
+        Authorization: `Bearer ${this.apiKey}`,
         'Content-Type': 'application/json',
         ...options.headers,
       },
     });
-
-    if (!response.ok) {
-      const error = await response.json().catch(() => ({ message: 'Unknown error' }));
-      throw new Error(`AbacatePay Error: ${error.message || response.statusText}`);
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok || json.error) {
+      throw new Error(`AbacatePay: ${json.error || json.message || res.statusText}`);
     }
-
-    return response.json();
+    return json.data as T;
   }
 
-  async createCustomer(data: { name: string; email: string; taxId: string; phone?: string }): Promise<AbacatePayCustomer> {
-    return this.request('/customers', {
+  /** Cria um PIX QR Code (copia e cola + imagem) — usado embutido no nosso checkout */
+  createPixQrCode(input: {
+    amount: number; // em centavos
+    expiresIn?: number; // segundos (default 1800 = 30min)
+    description?: string;
+    customer: AbacatePayCustomer;
+  }): Promise<PixQrCode> {
+    return this.request<PixQrCode>('/pixQrCode/create', {
       method: 'POST',
-      body: JSON.stringify(data),
+      body: JSON.stringify({
+        amount: input.amount,
+        expiresIn: input.expiresIn ?? 1800,
+        description: input.description ?? 'Assinatura Vendy360',
+        customer: input.customer,
+      }),
     });
   }
 
-  async createSubscription(data: { customerId: string; planId: string; frequency: 'monthly' | 'yearly'; returnUrl: string }): Promise<AbacatePaySubscription> {
-    return this.request('/subscriptions', {
-      method: 'POST',
-      body: JSON.stringify(data),
-    });
+  /** Verifica status de um PIX QR Code (para polling) */
+  checkPixQrCode(id: string): Promise<{ status: PixQrCode['status']; expiresAt: string }> {
+    return this.request(`/pixQrCode/check?id=${encodeURIComponent(id)}`, { method: 'GET' });
   }
 
-  async cancelSubscription(subscriptionId: string): Promise<void> {
-    await this.request(`/subscriptions/${subscriptionId}/cancel`, {
+  /** Cria um billing hospedado (página do AbacatePay) — usado para cartão */
+  createBilling(input: {
+    amount: number; // em centavos
+    description: string;
+    methods?: Array<'PIX' | 'CREDIT_CARD'>;
+    returnUrl: string;
+    completionUrl: string;
+    customer: AbacatePayCustomer;
+    externalId?: string;
+  }): Promise<Billing> {
+    return this.request<Billing>('/billing/create', {
       method: 'POST',
+      body: JSON.stringify({
+        frequency: 'ONE_TIME',
+        methods: input.methods ?? ['CREDIT_CARD'],
+        products: [
+          {
+            externalId: input.externalId ?? 'plan',
+            name: input.description,
+            quantity: 1,
+            price: input.amount,
+          },
+        ],
+        returnUrl: input.returnUrl,
+        completionUrl: input.completionUrl,
+        customer: input.customer,
+      }),
     });
-  }
-
-  async getSubscription(subscriptionId: string): Promise<AbacatePaySubscription> {
-    return this.request(`/subscriptions/${subscriptionId}`);
   }
 
   async verifyWebhookSignature(payload: string, signature: string, secret: string): Promise<boolean> {
     const crypto = await import('node:crypto');
-    const hmac = crypto.createHmac('sha256', secret);
-    const digest = hmac.update(payload).digest('hex');
-    return digest === signature;
+    const digest = crypto.createHmac('sha256', secret).update(payload).digest('hex');
+    try {
+      return crypto.timingSafeEqual(Buffer.from(digest), Buffer.from(signature));
+    } catch {
+      return false;
+    }
   }
 }
