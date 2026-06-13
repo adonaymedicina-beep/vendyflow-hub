@@ -594,63 +594,23 @@ function CheckoutPage() {
   );
 }
 
-function CardForm({
-  parcelas,
-  setParcelas,
-  parcelText,
-  debit,
-  maskCard,
-  maskExp,
-}: {
-  parcelas?: number;
-  setParcelas?: (n: number) => void;
-  parcelText?: string;
-  debit?: boolean;
-  maskCard: (v: string) => string;
-  maskExp: (v: string) => string;
-}) {
-  const [num, setNum] = useState("");
-  const [name, setName] = useState("");
-  const [exp, setExp] = useState("");
-  const [cvv, setCvv] = useState("");
+function RedirectNotice({ text }: { text: string }) {
   return (
-    <div className="vc-card-body" onClick={(e) => e.stopPropagation()}>
-      <div className="vc-field">
-        <label>Número do cartão *</label>
-        <input value={num} onChange={(e) => setNum(maskCard(e.target.value))} placeholder="0000 0000 0000 0000" />
+    <div className="vc-card-body" onClick={(e) => e.stopPropagation()} style={{ padding: "16px 0" }}>
+      <div style={{
+        background: "var(--vc-blue-lt)",
+        border: "1px solid var(--vc-blue-mid)",
+        borderRadius: 10,
+        padding: "14px 16px",
+        fontSize: 12.5,
+        color: "var(--vc-blue-dk)",
+        lineHeight: 1.5,
+      }}>
+        🔒 {text}
       </div>
-      <div className="vc-field">
-        <label>Nome no cartão *</label>
-        <input value={name} onChange={(e) => setName(e.target.value.toUpperCase())} placeholder="NOME SOBRENOME" />
+      <div style={{ fontSize: 11, color: "var(--vc-text3)", marginTop: 10, lineHeight: 1.5 }}>
+        Após o pagamento aprovado, sua assinatura será ativada automaticamente e você será redirecionado de volta.
       </div>
-      <div className="vc-field-row">
-        <div className="vc-field">
-          <label>Validade *</label>
-          <input value={exp} onChange={(e) => setExp(maskExp(e.target.value))} placeholder="MM/AA" maxLength={5} />
-        </div>
-        <div className="vc-field">
-          <label>CVV *</label>
-          <input value={cvv} onChange={(e) => setCvv(e.target.value.replace(/\D/g, "").slice(0, 4))} placeholder="123" />
-        </div>
-      </div>
-      {!debit && setParcelas && (
-        <>
-          <div className="vc-field">
-            <label>Parcelamento</label>
-            <select value={parcelas} onChange={(e) => setParcelas(Number(e.target.value))}>
-              {[1, 2, 3, 6, 12].map((n) => (
-                <option key={n} value={n}>{n}x sem juros</option>
-              ))}
-            </select>
-          </div>
-          <div className="vc-parcelas-info">{parcelText}</div>
-        </>
-      )}
-      {debit && (
-        <div className="vc-parcelas-info" style={{ background: "var(--vc-green-lt)", color: "#166534" }}>
-          Débito aprovado em segundos · Sem parcelamento
-        </div>
-      )}
     </div>
   );
 }
