@@ -532,7 +532,7 @@ function CheckoutPage() {
                   </div>
                   {pm === "debito" && (
                     <div className="vc-pm-body">
-                      <CardForm debit maskCard={maskCard} maskExp={maskExp} />
+                      <RedirectNotice text="Você será redirecionado ao ambiente seguro do AbacatePay para concluir o pagamento no débito." />
                     </div>
                   )}
                 </div>
