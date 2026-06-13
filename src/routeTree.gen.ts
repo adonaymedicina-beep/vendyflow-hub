@@ -53,6 +53,7 @@ import { Route as LovableEmailSuppressionRouteImport } from './routes/lovable/em
 import { Route as AppRhPontoRouteImport } from './routes/app/rh/ponto'
 import { Route as AppRhFuncionariosRouteImport } from './routes/app/rh/funcionarios'
 import { Route as AppRhFolhaRouteImport } from './routes/app/rh/folha'
+import { Route as AppLubotNumerosRouteImport } from './routes/app/lubot.numeros'
 import { Route as AppFinanceiroTaxasRouteImport } from './routes/app/financeiro/taxas'
 import { Route as AppFinanceiroDreRouteImport } from './routes/app/financeiro/dre'
 import { Route as AppFinanceiroCrediarioRouteImport } from './routes/app/financeiro/crediario'
@@ -299,6 +300,11 @@ const AppRhFolhaRoute = AppRhFolhaRouteImport.update({
   path: '/rh/folha',
   getParentRoute: () => AppRoute,
 } as any)
+const AppLubotNumerosRoute = AppLubotNumerosRouteImport.update({
+  id: '/numeros',
+  path: '/numeros',
+  getParentRoute: () => AppLubotRoute,
+} as any)
 const AppFinanceiroTaxasRoute = AppFinanceiroTaxasRouteImport.update({
   id: '/taxas',
   path: '/taxas',
@@ -456,7 +462,7 @@ export interface FileRoutesByFullPath {
   '/app/financeiro': typeof AppFinanceiroRouteWithChildren
   '/app/importacao': typeof AppImportacaoRoute
   '/app/indicacoes': typeof AppIndicacoesRoute
-  '/app/lubot': typeof AppLubotRoute
+  '/app/lubot': typeof AppLubotRouteWithChildren
   '/app/malinhas': typeof AppMalinhasRoute
   '/app/nps': typeof AppNpsRoute
   '/app/pdv': typeof AppPdvRoute
@@ -473,6 +479,7 @@ export interface FileRoutesByFullPath {
   '/app/financeiro/crediario': typeof AppFinanceiroCrediarioRoute
   '/app/financeiro/dre': typeof AppFinanceiroDreRoute
   '/app/financeiro/taxas': typeof AppFinanceiroTaxasRoute
+  '/app/lubot/numeros': typeof AppLubotNumerosRoute
   '/app/rh/folha': typeof AppRhFolhaRoute
   '/app/rh/funcionarios': typeof AppRhFuncionariosRoute
   '/app/rh/ponto': typeof AppRhPontoRoute
@@ -523,7 +530,7 @@ export interface FileRoutesByTo {
   '/app/fidelidade': typeof AppFidelidadeRoute
   '/app/importacao': typeof AppImportacaoRoute
   '/app/indicacoes': typeof AppIndicacoesRoute
-  '/app/lubot': typeof AppLubotRoute
+  '/app/lubot': typeof AppLubotRouteWithChildren
   '/app/malinhas': typeof AppMalinhasRoute
   '/app/nps': typeof AppNpsRoute
   '/app/pdv': typeof AppPdvRoute
@@ -539,6 +546,7 @@ export interface FileRoutesByTo {
   '/app/financeiro/crediario': typeof AppFinanceiroCrediarioRoute
   '/app/financeiro/dre': typeof AppFinanceiroDreRoute
   '/app/financeiro/taxas': typeof AppFinanceiroTaxasRoute
+  '/app/lubot/numeros': typeof AppLubotNumerosRoute
   '/app/rh/folha': typeof AppRhFolhaRoute
   '/app/rh/funcionarios': typeof AppRhFuncionariosRoute
   '/app/rh/ponto': typeof AppRhPontoRoute
@@ -592,7 +600,7 @@ export interface FileRoutesById {
   '/app/financeiro': typeof AppFinanceiroRouteWithChildren
   '/app/importacao': typeof AppImportacaoRoute
   '/app/indicacoes': typeof AppIndicacoesRoute
-  '/app/lubot': typeof AppLubotRoute
+  '/app/lubot': typeof AppLubotRouteWithChildren
   '/app/malinhas': typeof AppMalinhasRoute
   '/app/nps': typeof AppNpsRoute
   '/app/pdv': typeof AppPdvRoute
@@ -609,6 +617,7 @@ export interface FileRoutesById {
   '/app/financeiro/crediario': typeof AppFinanceiroCrediarioRoute
   '/app/financeiro/dre': typeof AppFinanceiroDreRoute
   '/app/financeiro/taxas': typeof AppFinanceiroTaxasRoute
+  '/app/lubot/numeros': typeof AppLubotNumerosRoute
   '/app/rh/folha': typeof AppRhFolhaRoute
   '/app/rh/funcionarios': typeof AppRhFuncionariosRoute
   '/app/rh/ponto': typeof AppRhPontoRoute
@@ -680,6 +689,7 @@ export interface FileRouteTypes {
     | '/app/financeiro/crediario'
     | '/app/financeiro/dre'
     | '/app/financeiro/taxas'
+    | '/app/lubot/numeros'
     | '/app/rh/folha'
     | '/app/rh/funcionarios'
     | '/app/rh/ponto'
@@ -746,6 +756,7 @@ export interface FileRouteTypes {
     | '/app/financeiro/crediario'
     | '/app/financeiro/dre'
     | '/app/financeiro/taxas'
+    | '/app/lubot/numeros'
     | '/app/rh/folha'
     | '/app/rh/funcionarios'
     | '/app/rh/ponto'
@@ -815,6 +826,7 @@ export interface FileRouteTypes {
     | '/app/financeiro/crediario'
     | '/app/financeiro/dre'
     | '/app/financeiro/taxas'
+    | '/app/lubot/numeros'
     | '/app/rh/folha'
     | '/app/rh/funcionarios'
     | '/app/rh/ponto'
@@ -1181,6 +1193,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppRhFolhaRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/lubot/numeros': {
+      id: '/app/lubot/numeros'
+      path: '/numeros'
+      fullPath: '/app/lubot/numeros'
+      preLoaderRoute: typeof AppLubotNumerosRouteImport
+      parentRoute: typeof AppLubotRoute
+    }
     '/app/financeiro/taxas': {
       id: '/app/financeiro/taxas'
       path: '/taxas'
@@ -1378,6 +1397,18 @@ const AppFinanceiroRouteWithChildren = AppFinanceiroRoute._addFileChildren(
   AppFinanceiroRouteChildren,
 )
 
+interface AppLubotRouteChildren {
+  AppLubotNumerosRoute: typeof AppLubotNumerosRoute
+}
+
+const AppLubotRouteChildren: AppLubotRouteChildren = {
+  AppLubotNumerosRoute: AppLubotNumerosRoute,
+}
+
+const AppLubotRouteWithChildren = AppLubotRoute._addFileChildren(
+  AppLubotRouteChildren,
+)
+
 interface AppRouteChildren {
   AppAlertasRoute: typeof AppAlertasRoute
   AppAtendimentosRoute: typeof AppAtendimentosRoute
@@ -1396,7 +1427,7 @@ interface AppRouteChildren {
   AppFinanceiroRoute: typeof AppFinanceiroRouteWithChildren
   AppImportacaoRoute: typeof AppImportacaoRoute
   AppIndicacoesRoute: typeof AppIndicacoesRoute
-  AppLubotRoute: typeof AppLubotRoute
+  AppLubotRoute: typeof AppLubotRouteWithChildren
   AppMalinhasRoute: typeof AppMalinhasRoute
   AppNpsRoute: typeof AppNpsRoute
   AppPdvRoute: typeof AppPdvRoute
@@ -1432,7 +1463,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppFinanceiroRoute: AppFinanceiroRouteWithChildren,
   AppImportacaoRoute: AppImportacaoRoute,
   AppIndicacoesRoute: AppIndicacoesRoute,
-  AppLubotRoute: AppLubotRoute,
+  AppLubotRoute: AppLubotRouteWithChildren,
   AppMalinhasRoute: AppMalinhasRoute,
   AppNpsRoute: AppNpsRoute,
   AppPdvRoute: AppPdvRoute,
