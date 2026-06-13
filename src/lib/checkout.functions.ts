@@ -15,7 +15,7 @@ const customerSchema = z.object({
   name: z.string().trim().min(3).max(120),
   email: z.string().trim().email().max(160),
   taxId: z.string().trim().min(11).max(20), // CPF/CNPJ
-  cellphone: z.string().trim().min(10).max(20).optional(),
+  cellphone: z.string().trim().min(10).max(20),
 });
 
 const baseInput = z.object({
