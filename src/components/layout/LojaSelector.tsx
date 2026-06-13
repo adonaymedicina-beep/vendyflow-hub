@@ -25,9 +25,11 @@ import { Logo } from "@/components/Logo";
 
 export function LojaSelector() {
   const { tenantId, checkFeature } = useTenant();
-  const { selectedLojaId, setSelectedLojaId } = useMultiLojaStore();
+  const rawSelectedLojaId = useMultiLojaStore((s) => s.selectedLojaId);
+  const setSelectedLojaId = useMultiLojaStore((s) => s.setSelectedLojaId);
+  const selectedLojaId = typeof rawSelectedLojaId === "string" ? rawSelectedLojaId : null;
   const navigate = useNavigate();
-  const isMultiLoja = checkFeature("multi_loja");
+  const isMultiLoja = !!checkFeature("multi_loja");
 
 
   const { data: lojas = [] } = useQuery({
