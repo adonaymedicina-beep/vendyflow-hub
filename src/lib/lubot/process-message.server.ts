@@ -14,8 +14,28 @@ export interface ProcessMessageInput {
 
 const HISTORICO_LIMITE = 20;
 
+// Custo por 1M tokens (Gemini 3 Flash, aprox em BRL — 1 USD ≈ R$ 5,20)
+const PRICE_IN_BRL_PER_1M = 0.39;   // ~US$ 0,075/1M
+const PRICE_OUT_BRL_PER_1M = 1.56;  // ~US$ 0,30/1M
+
 export async function processarMensagemLuBot(input: ProcessMessageInput) {
   const { supabase, ctx, conversaId, mensagemUsuario, telefone } = input;
+
+  // 0. Verificar cota da loja ANTES de chamar IA
+  const { data: cota } = await supabase.rpc("get_or_create_cota_ia", { _loja_id: ctx.lojaId });
+  if (cota && (cota.status === "bloqueada" || cota.status === "pausada_manual")) {
+    await supabase.from("lubot_mensagens").insert({
+      tenant_id: ctx.tenantId,
+      conversa_id: conversaId,
+      role: "user",
+      content: mensagemUsuario,
+    });
+    return {
+      skipped: true,
+      reason: "cota_esgotada",
+      resposta: "Em instantes um de nossos atendentes responderá você. Aguarde um momento!",
+    };
+  }
 
   // 1. Salvar mensagem do usuário
   await supabase.from("lubot_mensagens").insert({
