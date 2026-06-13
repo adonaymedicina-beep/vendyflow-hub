@@ -30,7 +30,7 @@ export function LojaSelector() {
   const isMultiLoja = checkFeature("multi_loja");
 
 
-  const { data: lojas } = useQuery({
+  const { data: lojas = [] } = useQuery({
     queryKey: ["lojas", tenantId],
     queryFn: async () => {
       if (!tenantId) return [];
@@ -41,7 +41,7 @@ export function LojaSelector() {
         .eq("ativa", true);
       
       if (error) throw error;
-      return data;
+      return data ?? [];
     },
     enabled: !!tenantId,
   });
