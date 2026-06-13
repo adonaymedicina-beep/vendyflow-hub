@@ -1,7 +1,9 @@
 import { createFileRoute, useNavigate, useSearch } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
 import { Logo } from "@/components/Logo";
-
+import { createPixCheckout, checkPixCheckout, createCardCheckout } from "@/lib/checkout.functions";
+import { toast } from "sonner";
 
 type PlanKey = "starter" | "pro" | "emp";
 type Cycle = "mensal" | "anual";
