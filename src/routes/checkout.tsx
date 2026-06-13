@@ -510,7 +510,7 @@ function CheckoutPage() {
                   </div>
                   {pm === "credito" && (
                     <div className="vc-pm-body">
-                      <CardForm parcelas={parcelas} setParcelas={setParcelas} parcelText={parcelText} maskCard={maskCard} maskExp={maskExp} />
+                      <RedirectNotice text="Você será redirecionado ao ambiente seguro do AbacatePay para preencher os dados do cartão." />
                     </div>
                   )}
                 </div>
