@@ -453,8 +453,42 @@ function Cadastro() {
                 ))}
               </div>
 
-              <button className="btn-next" onClick={finalizar}>
-                {loading ? <Loader2 className="animate-spin" /> : "🚀 Ativar meus 7 dias grátis"}
+              <div className="space-y-3 mb-4">
+                <div className="text-xs font-black uppercase tracking-wider text-[#667085] mb-2">Como quer começar?</div>
+                <div
+                  className={`plan-opt ${modoContratacao === "trial" ? "selected" : ""}`}
+                  onClick={() => setModoContratacao("trial")}
+                >
+                  <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${modoContratacao === "trial" ? "border-blue-600 bg-blue-600" : "border-[#E4E7EC]"}`}>
+                    {modoContratacao === "trial" && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
+                  </div>
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-bold text-[#101828]">Testar 7 dias grátis</span>
+                      <span className="bg-green-600 text-white text-[8px] font-black px-2 py-0.5 rounded-full uppercase">Sem cartão</span>
+                    </div>
+                    <div className="text-xs text-[#667085]">Acesso completo sem cobrança agora</div>
+                  </div>
+                </div>
+                <div
+                  className={`plan-opt ${modoContratacao === "pagar" ? "selected" : ""}`}
+                  onClick={() => setModoContratacao("pagar")}
+                >
+                  <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${modoContratacao === "pagar" ? "border-blue-600 bg-blue-600" : "border-[#E4E7EC]"}`}>
+                    {modoContratacao === "pagar" && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
+                  </div>
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-bold text-[#101828]">Pagar plano agora</span>
+                      <span className="bg-blue-600 text-white text-[8px] font-black px-2 py-0.5 rounded-full uppercase">Via Pix</span>
+                    </div>
+                    <div className="text-xs text-[#667085]">Ativar acesso imediato após pagamento</div>
+                  </div>
+                </div>
+              </div>
+
+              <button className="btn-next" onClick={finalizar} disabled={loading}>
+                {loading ? <Loader2 className="animate-spin" /> : modoContratacao === "trial" ? "🚀 Ativar meus 7 dias grátis" : "💳 Continuar para pagamento"}
               </button>
               <button className="w-full p-3 text-sm font-bold text-[#667085]" onClick={() => goStep(2)}>← Voltar</button>
             </div>
