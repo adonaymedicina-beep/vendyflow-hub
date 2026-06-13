@@ -72,7 +72,7 @@ export class AbacatePayService {
   createBilling(input: {
     amount: number; // em centavos
     description: string;
-    methods?: Array<'PIX' | 'CREDIT_CARD'>;
+    methods?: Array<'PIX' | 'CARD' | 'BOLETO'>;
     returnUrl: string;
     completionUrl: string;
     customer: AbacatePayCustomer;
@@ -82,7 +82,7 @@ export class AbacatePayService {
       method: 'POST',
       body: JSON.stringify({
         frequency: 'ONE_TIME',
-        methods: input.methods ?? ['CREDIT_CARD'],
+        methods: input.methods ?? ['CARD'],
         products: [
           {
             externalId: input.externalId ?? 'plan',
