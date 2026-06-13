@@ -179,7 +179,7 @@ function Cadastro() {
     setLoading(true);
     try {
       // 1. Rate Limiting check
-      const canProceed = await checkRateLimit("signup", 3, 60);
+      const canProceed = await checkRateLimit("signup", 20, 60);
       if (!canProceed) {
         toast.error("Muitas tentativas de cadastro. Por favor, aguarde uma hora.");
         setLoading(false);
