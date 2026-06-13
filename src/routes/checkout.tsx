@@ -192,9 +192,11 @@ function CheckoutPage() {
 
   const validateCustomer = (): boolean => {
     const taxDigits = custTaxId.replace(/\D/g, "");
+    const phoneDigits = custPhone.replace(/\D/g, "");
     if (custName.trim().length < 3) { toast.error("Informe seu nome completo"); return false; }
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(custEmail)) { toast.error("Email inválido"); return false; }
     if (taxDigits.length !== 11 && taxDigits.length !== 14) { toast.error("CPF ou CNPJ inválido"); return false; }
+    if (phoneDigits.length < 10) { toast.error("Informe um celular válido com DDD"); return false; }
     return true;
   };
 
@@ -225,7 +227,7 @@ function CheckoutPage() {
       name: custName.trim(),
       email: custEmail.trim().toLowerCase(),
       taxId: taxDigits,
-      cellphone: phoneDigits || undefined,
+      cellphone: phoneDigits,
     };
 
     if (pm === "pix") {
