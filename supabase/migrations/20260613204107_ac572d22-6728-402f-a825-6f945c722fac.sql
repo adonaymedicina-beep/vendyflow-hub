@@ -1,0 +1,1 @@
+DELETE FROM public.public_rate_limits WHERE action = 'signup';
