@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { type StripeEnv, verifyWebhook } from '@/lib/stripe.server';
+import type { StripeEnv } from '@/lib/stripe.server';
 
 // Mapa de preços avulsos (one-time) → plano + ciclo + duração de acesso
 const ONCE_PRICES: Record<string, { plan: string; cycle: 'monthly' | 'annual'; days: number }> = {
@@ -144,6 +144,7 @@ async function handleSubscriptionDeleted(subscription: any, env: StripeEnv) {
 }
 
 async function handleWebhook(req: Request, env: StripeEnv) {
+  const { verifyWebhook } = await import('@/lib/stripe.server');
   const event = await verifyWebhook(req, env);
 
   switch (event.type) {
