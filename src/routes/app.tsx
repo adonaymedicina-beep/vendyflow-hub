@@ -33,6 +33,34 @@ export const Route = createFileRoute("/app")({
       }
     }
 
+    // Paywall: bloqueia o /app se o usuário não tiver assinatura ativa/trial.
+    // Admins da plataforma têm bypass.
+    const { data: isPlatformAdmin } = await supabase
+      .from("platform_admins")
+      .select("user_id")
+      .eq("user_id", session.user.id)
+      .maybeSingle();
+
+    if (!isPlatformAdmin) {
+      const { data: sub } = await supabase
+        .from("subscriptions")
+        .select("status, current_period_end")
+        .eq("user_id", session.user.id)
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      const now = Date.now();
+      const ativa = sub && (
+        ["active", "trialing"].includes(sub.status) ||
+        (sub.status === "canceling" && sub.current_period_end && new Date(sub.current_period_end).getTime() > now)
+      );
+
+      if (!ativa) {
+        throw redirect({ to: "/checkout" });
+      }
+    }
+
     // O app permanece acessível; o dashboard mostra um aviso se o onboarding ainda estiver incompleto.
   },
   component: AppLayout,
