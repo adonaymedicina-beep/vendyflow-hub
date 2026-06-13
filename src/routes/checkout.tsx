@@ -440,92 +440,55 @@ function CheckoutPage() {
                   </div>
                   {pm === "pix" && (
                     <div className="vc-pm-body">
-                      <div className="vc-pix-waiting">
-                        <div className="vc-pix-pulse" />
-                        <div className="vc-pix-wait-txt">Aguardando pagamento via PIX...</div>
-                        <div className="vc-pix-timer-right">{pixTimer}</div>
-                      </div>
-                      <div className="vc-qr-row">
-                        <div className="vc-qr-box">
-                          <svg viewBox="0 0 104 104" xmlns="http://www.w3.org/2000/svg">
-                            <rect width="104" height="104" fill="white" />
-                            <rect x="6" y="6" width="34" height="34" fill="none" stroke="#0D1117" strokeWidth="4" />
-                            <rect x="12" y="12" width="22" height="22" fill="#0D1117" />
-                            <rect x="64" y="6" width="34" height="34" fill="none" stroke="#0D1117" strokeWidth="4" />
-                            <rect x="70" y="12" width="22" height="22" fill="#0D1117" />
-                            <rect x="6" y="64" width="34" height="34" fill="none" stroke="#0D1117" strokeWidth="4" />
-                            <rect x="12" y="70" width="22" height="22" fill="#0D1117" />
-                            <rect x="46" y="6" width="6" height="6" fill="#0D1117" />
-                            <rect x="46" y="16" width="6" height="6" fill="#0D1117" />
-                            <rect x="46" y="26" width="6" height="6" fill="#0D1117" />
-                            <rect x="46" y="46" width="6" height="6" fill="#0D1117" />
-                            <rect x="56" y="46" width="6" height="6" fill="#0D1117" />
-                            <rect x="6" y="46" width="6" height="6" fill="#0D1117" />
-                            <rect x="16" y="46" width="6" height="6" fill="#0D1117" />
-                            <rect x="26" y="46" width="6" height="6" fill="#0D1117" />
-                            <rect x="36" y="46" width="6" height="6" fill="#0D1117" />
-                            <rect x="46" y="56" width="6" height="6" fill="#0D1117" />
-                            <rect x="46" y="66" width="6" height="6" fill="#0D1117" />
-                            <rect x="46" y="76" width="6" height="6" fill="#0D1117" />
-                            <rect x="56" y="6" width="6" height="6" fill="#0D1117" />
-                            <rect x="56" y="16" width="6" height="6" fill="#0D1117" />
-                            <rect x="56" y="56" width="6" height="6" fill="#0D1117" />
-                            <rect x="56" y="76" width="6" height="6" fill="#0D1117" />
-                            <rect x="56" y="86" width="6" height="6" fill="#0D1117" />
-                            <rect x="64" y="46" width="6" height="6" fill="#0D1117" />
-                            <rect x="64" y="56" width="6" height="6" fill="#0D1117" />
-                            <rect x="64" y="76" width="6" height="6" fill="#0D1117" />
-                            <rect x="64" y="86" width="6" height="6" fill="#0D1117" />
-                            <rect x="64" y="96" width="6" height="6" fill="#0D1117" />
-                            <rect x="74" y="46" width="6" height="6" fill="#0D1117" />
-                            <rect x="74" y="66" width="6" height="6" fill="#0D1117" />
-                            <rect x="74" y="86" width="6" height="6" fill="#0D1117" />
-                            <rect x="84" y="46" width="6" height="6" fill="#0D1117" />
-                            <rect x="84" y="56" width="6" height="6" fill="#0D1117" />
-                            <rect x="84" y="76" width="6" height="6" fill="#0D1117" />
-                            <rect x="84" y="96" width="6" height="6" fill="#0D1117" />
-                            <rect x="94" y="46" width="6" height="6" fill="#0D1117" />
-                            <rect x="94" y="66" width="6" height="6" fill="#0D1117" />
-                            <rect x="94" y="86" width="6" height="6" fill="#0D1117" />
-                          </svg>
-                          <div className="vc-qr-v-logo">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round">
-                              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-                              <polyline points="9 22 9 12 15 12 15 22" />
-                            </svg>
+                      {!pixData ? (
+                        <div style={{ padding: "20px 0", textAlign: "center" }}>
+                          <div style={{ fontSize: 13, color: "var(--vc-text2)", marginBottom: 8 }}>
+                            Preencha seus dados acima e clique em <strong>Gerar PIX</strong> para receber o QR Code.
+                          </div>
+                          <div style={{ fontSize: 11, color: "var(--vc-text3)" }}>
+                            O pagamento é confirmado automaticamente em segundos.
                           </div>
                         </div>
-                        <div className="vc-qr-instructions">
-                          <div className="vc-qi-title">Como pagar:</div>
-                          {["Abra o app do seu banco", "Escolha pagar via PIX", "Escaneie o QR Code ao lado", "Confirme o pagamento"].map((s, i) => (
-                            <div key={i} className="vc-qi-step">
-                              <div className="vc-qi-num">{i + 1}</div>
-                              {s}
+                      ) : (
+                        <>
+                          <div className="vc-pix-waiting">
+                            <div className="vc-pix-pulse" />
+                            <div className="vc-pix-wait-txt">Aguardando pagamento via PIX...</div>
+                            <div className="vc-pix-timer-right">{pixTimer}</div>
+                          </div>
+                          <div className="vc-qr-row">
+                            <div className="vc-qr-box">
+                              <img
+                                src={pixData.brCodeBase64.startsWith("data:") ? pixData.brCodeBase64 : `data:image/png;base64,${pixData.brCodeBase64}`}
+                                alt="QR Code PIX"
+                                style={{ width: "100%", height: "100%", objectFit: "contain" }}
+                              />
                             </div>
-                          ))}
-                        </div>
-                      </div>
-                      <div style={{ fontSize: 10, fontWeight: 700, color: "var(--vc-text3)", textTransform: "uppercase", letterSpacing: ".06em", marginBottom: 5 }}>
-                        Ou use o PIX Copia e Cola
-                      </div>
-                      <div className="vc-pix-copy-row">
-                        <div className="vc-pix-code-txt">{pixCode}</div>
-                        <button
-                          className="vc-pix-copy-btn"
-                          style={copyState ? { background: "var(--vc-green-lt)", color: "var(--vc-green)" } : undefined}
-                          onClick={(e) => { e.stopPropagation(); copy(); }}
-                        >
-                          {copyState ? "Copiado ✓" : "Copiar"}
-                        </button>
-                      </div>
-                      <div style={{ textAlign: "center", marginTop: 10 }}>
-                        <button
-                          onClick={(e) => { e.stopPropagation(); simPay(); }}
-                          style={{ padding: "6px 14px", border: "1px solid var(--vc-border)", borderRadius: 7, background: "none", fontSize: 10, color: "var(--vc-text3)", cursor: "pointer" }}
-                        >
-                          Simular pagamento confirmado (demo)
-                        </button>
-                      </div>
+                            <div className="vc-qr-instructions">
+                              <div className="vc-qi-title">Como pagar:</div>
+                              {["Abra o app do seu banco", "Escolha pagar via PIX", "Escaneie o QR Code ao lado", "Confirme o pagamento"].map((s, i) => (
+                                <div key={i} className="vc-qi-step">
+                                  <div className="vc-qi-num">{i + 1}</div>
+                                  {s}
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                          <div style={{ fontSize: 10, fontWeight: 700, color: "var(--vc-text3)", textTransform: "uppercase", letterSpacing: ".06em", marginBottom: 5 }}>
+                            Ou use o PIX Copia e Cola
+                          </div>
+                          <div className="vc-pix-copy-row">
+                            <div className="vc-pix-code-txt">{pixCode}</div>
+                            <button
+                              className="vc-pix-copy-btn"
+                              style={copyState ? { background: "var(--vc-green-lt)", color: "var(--vc-green)" } : undefined}
+                              onClick={(e) => { e.stopPropagation(); copy(); }}
+                            >
+                              {copyState ? "Copiado ✓" : "Copiar"}
+                            </button>
+                          </div>
+                        </>
+                      )}
                     </div>
                   )}
                 </div>
