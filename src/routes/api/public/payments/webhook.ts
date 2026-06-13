@@ -1,17 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { createClient } from '@supabase/supabase-js';
 import { type StripeEnv, verifyWebhook } from '@/lib/stripe.server';
-
-let _supabase: ReturnType<typeof createClient> | null = null;
-function getSupabase() {
-  if (!_supabase) {
-    _supabase = createClient(
-      process.env.SUPABASE_URL!,
-      process.env.SUPABASE_SERVICE_ROLE_KEY!,
-    );
-  }
-  return _supabase;
-}
 
 const PLAN_BY_PRICE: Record<string, { plan: string; cycle: 'monthly' | 'annual' }> = {
   starter_monthly: { plan: 'starter', cycle: 'monthly' },
@@ -22,19 +10,20 @@ const PLAN_BY_PRICE: Record<string, { plan: string; cycle: 'monthly' | 'annual' 
   emp_annual: { plan: 'emp', cycle: 'annual' },
 };
 
-async function resolveTenantId(userId: string | undefined): Promise<string | null> {
+async function resolveTenantId(supabaseAdmin: any, userId: string | undefined): Promise<string | null> {
   if (!userId) return null;
-  const { data } = await getSupabase()
+  const { data } = await supabaseAdmin
     .from('tenant_members')
     .select('tenant_id')
     .eq('user_id', userId)
     .eq('ativo', true)
     .limit(1)
     .maybeSingle();
-  return (data as any)?.tenant_id ?? null;
+  return data?.tenant_id ?? null;
 }
 
 async function handleSubscriptionUpsert(subscription: any, env: StripeEnv) {
+  const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
   const userId = subscription.metadata?.userId as string | undefined;
   const item = subscription.items?.data?.[0];
   const priceId =
@@ -45,9 +34,9 @@ async function handleSubscriptionUpsert(subscription: any, env: StripeEnv) {
   const periodStart = item?.current_period_start ?? subscription.current_period_start;
   const periodEnd = item?.current_period_end ?? subscription.current_period_end;
   const planMeta = priceId ? PLAN_BY_PRICE[priceId] : undefined;
-  const tenantId = await resolveTenantId(userId);
+  const tenantId = await resolveTenantId(supabaseAdmin, userId);
 
-  await getSupabase().from('subscriptions').upsert(
+  await supabaseAdmin.from('subscriptions').upsert(
     {
       user_id: userId ?? null,
       tenant_id: tenantId,
@@ -65,19 +54,20 @@ async function handleSubscriptionUpsert(subscription: any, env: StripeEnv) {
       cancel_at_period_end: subscription.cancel_at_period_end || false,
       environment: env,
       updated_at: new Date().toISOString(),
-    },
+    } as any,
     { onConflict: 'stripe_subscription_id' },
   );
 }
 
 async function handleSubscriptionDeleted(subscription: any, env: StripeEnv) {
-  await getSupabase()
+  const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+  await supabaseAdmin
     .from('subscriptions')
     .update({
       status: 'canceled',
       canceled_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
-    })
+    } as any)
     .eq('stripe_subscription_id', subscription.id)
     .eq('environment', env);
 }
