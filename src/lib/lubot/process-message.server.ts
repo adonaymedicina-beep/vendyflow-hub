@@ -15,8 +15,8 @@ export interface ProcessMessageInput {
 const HISTORICO_LIMITE = 20;
 
 // Custo por 1M tokens (Gemini 3 Flash, aprox em BRL — 1 USD ≈ R$ 5,20)
-const PRICE_IN_BRL_PER_1M = 0.39;   // ~US$ 0,075/1M
-const PRICE_OUT_BRL_PER_1M = 1.56;  // ~US$ 0,30/1M
+const PRICE_IN_BRL_PER_1M = 0.39; // ~US$ 0,075/1M
+const PRICE_OUT_BRL_PER_1M = 1.56; // ~US$ 0,30/1M
 
 export async function processarMensagemLuBot(input: ProcessMessageInput) {
   const { supabase, ctx, conversaId, mensagemUsuario, telefone } = input;
@@ -64,12 +64,10 @@ export async function processarMensagemLuBot(input: ProcessMessageInput) {
     .order("created_at", { ascending: false })
     .limit(HISTORICO_LIMITE);
 
-  const messages: ModelMessage[] = (historico || [])
-    .reverse()
-    .map((m) => ({
-      role: m.role === "user" ? "user" : m.role === "assistant" ? "assistant" : "system",
-      content: m.content,
-    })) as ModelMessage[];
+  const messages: ModelMessage[] = (historico || []).reverse().map((m) => ({
+    role: m.role === "user" ? "user" : m.role === "assistant" ? "assistant" : "system",
+    content: m.content,
+  })) as ModelMessage[];
 
   // 4. Montar prompt + tools
   const system = await buildSystemPrompt(supabase, ctx, conversa?.resumo || null);
@@ -101,7 +99,6 @@ export async function processarMensagemLuBot(input: ProcessMessageInput) {
     }
   }
 
-
   // 7. Calcular tokens e custo
   const tokensIn = result.usage?.inputTokens ?? 0;
   const tokensOut = result.usage?.outputTokens ?? 0;
@@ -120,7 +117,7 @@ export async function processarMensagemLuBot(input: ProcessMessageInput) {
     custo_brl: custoBrl,
     modelo: "google/gemini-3-flash-preview",
     tool_calls: steps.flatMap((s) =>
-      (s.toolCalls || []).map((tc) => ({ name: tc.toolName, input: tc.input }))
+      (s.toolCalls || []).map((tc) => ({ name: tc.toolName, input: tc.input })),
     ),
   });
 
