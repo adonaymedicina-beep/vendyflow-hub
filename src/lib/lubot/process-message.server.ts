@@ -102,7 +102,8 @@ export async function processarMensagemLuBot(input: ProcessMessageInput) {
   // 7. Calcular tokens e custo
   const tokensIn = result.usage?.inputTokens ?? 0;
   const tokensOut = result.usage?.outputTokens ?? 0;
-  const custoBrl = (tokensIn / 1_000_000) * PRICE_IN_BRL_PER_1M + (tokensOut / 1_000_000) * PRICE_OUT_BRL_PER_1M;
+  const custoBrl =
+    (tokensIn / 1_000_000) * PRICE_IN_BRL_PER_1M + (tokensOut / 1_000_000) * PRICE_OUT_BRL_PER_1M;
 
   // 8. Persistir resposta com tokens
   await supabase.from("lubot_mensagens").insert({
