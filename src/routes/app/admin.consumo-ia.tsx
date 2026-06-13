@@ -85,7 +85,7 @@ function ConsumoIaPage() {
 
   const updateMut = useMutation({
     mutationFn: async (p: { id: string; patch: Record<string, any> }) => {
-      const { error } = await supabase
+      const { error } = await (supabase as any)
         .from("loja_cotas_ia")
         .update(p.patch)
         .eq("id", p.id);
