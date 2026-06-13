@@ -62,27 +62,27 @@ export const createCheckoutSession = createServerFn({ method: "POST" })
       const isRecurring = stripePrice.type === "recurring";
       let productDescription: string | undefined;
       if (!isRecurring) {
-        const productId = typeof stripePrice.product === 'string'
-          ? stripePrice.product
-          : stripePrice.product.id;
+        const productId =
+          typeof stripePrice.product === "string" ? stripePrice.product : stripePrice.product.id;
         const product = await stripe.products.retrieve(productId);
         productDescription = product.name;
       }
 
-      const customerId = (data.customerEmail || data.userId)
-        ? await resolveOrCreateCustomer(stripe, {
-            email: data.customerEmail,
-            userId: data.userId,
-          })
-        : undefined;
+      const customerId =
+        data.customerEmail || data.userId
+          ? await resolveOrCreateCustomer(stripe, {
+              email: data.customerEmail,
+              userId: data.userId,
+            })
+          : undefined;
 
       // Pix só pode ser usado em pagamento avulso (não recorrente) e exige conta Stripe BR.
-      const paymentMethodTypes = isRecurring ? ['card'] : ['card', 'pix'];
+      const paymentMethodTypes = isRecurring ? ["card"] : ["card", "pix"];
 
       const session = await stripe.checkout.sessions.create({
         line_items: [{ price: stripePrice.id, quantity: 1 }],
-        mode: isRecurring ? 'subscription' : 'payment',
-        ui_mode: 'embedded_page',
+        mode: isRecurring ? "subscription" : "payment",
+        ui_mode: "embedded_page",
         return_url: data.returnUrl,
         payment_method_types: paymentMethodTypes,
         ...(!isRecurring && { payment_intent_data: { description: productDescription } }),
@@ -96,13 +96,11 @@ export const createCheckoutSession = createServerFn({ method: "POST" })
           metadata: { userId: data.userId, priceId: data.priceId },
           ...(isRecurring && { subscription_data: { metadata: { userId: data.userId } } }),
         }),
-      } as any);
+      });
 
-
-
-      return { clientSecret: session.client_secret ?? '' };
+      return { clientSecret: session.client_secret ?? "" };
     } catch (error) {
-      const { getStripeErrorMessage } = await import('./stripe.server');
+      const { getStripeErrorMessage } = await import("./stripe.server");
       return { error: getStripeErrorMessage(error) };
     }
   });
