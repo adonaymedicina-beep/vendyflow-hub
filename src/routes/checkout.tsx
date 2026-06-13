@@ -418,7 +418,7 @@ function CheckoutPage() {
                   <input value={custTaxId} onChange={(e) => setCustTaxId(maskCpfCnpj(e.target.value))} placeholder="000.000.000-00" />
                 </div>
                 <div className="vc-field" style={{ gridColumn: "1 / -1" }}>
-                  <label>Celular (opcional)</label>
+                  <label>Celular *</label>
                   <input value={custPhone} onChange={(e) => setCustPhone(maskPhone(e.target.value))} placeholder="(11) 99999-9999" />
                 </div>
               </div>

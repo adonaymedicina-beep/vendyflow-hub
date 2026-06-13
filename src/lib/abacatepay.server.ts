@@ -21,7 +21,7 @@ export interface AbacatePayCustomer {
   name: string;
   email: string;
   taxId: string;
-  cellphone?: string;
+  cellphone: string;
 }
 
 export class AbacatePayService {
