@@ -64,8 +64,8 @@ export const createPixCheckout = createServerFn({ method: 'POST' })
     const { error } = await supabaseAdmin.from('subscriptions').insert({
       tenant_id: tenantId,
       plan: data.plan,
-      billing_cycle: data.cycle,
-      status: 'pending',
+      billing_cycle: data.cycle === 'anual' ? 'annual' : 'monthly',
+      status: 'trialing',
       price_cents: amount,
       payment_provider: 'abacatepay',
       abacatepay_charge_id: pix.id,
@@ -121,8 +121,8 @@ export const createCardCheckout = createServerFn({ method: 'POST' })
     const { error } = await supabaseAdmin.from('subscriptions').insert({
       tenant_id: tenantId,
       plan: data.plan,
-      billing_cycle: data.cycle,
-      status: 'pending',
+      billing_cycle: data.cycle === 'anual' ? 'annual' : 'monthly',
+      status: 'trialing',
       price_cents: amount,
       payment_provider: 'abacatepay',
       abacatepay_charge_id: billing.id,
