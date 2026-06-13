@@ -2849,6 +2849,81 @@ export type Database = {
           },
         ]
       }
+      loja_cotas_ia: {
+        Row: {
+          alerta_80_enviado: boolean
+          alerta_95_enviado: boolean
+          bloqueada_em: string | null
+          consumido_custo_brl: number
+          consumido_mensagens: number
+          consumido_tokens_in: number
+          consumido_tokens_out: number
+          cota_custo_brl: number
+          cota_mensagens: number
+          created_at: string
+          id: string
+          loja_id: string
+          mes_ref: string
+          motivo_bloqueio: string | null
+          status: string
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          alerta_80_enviado?: boolean
+          alerta_95_enviado?: boolean
+          bloqueada_em?: string | null
+          consumido_custo_brl?: number
+          consumido_mensagens?: number
+          consumido_tokens_in?: number
+          consumido_tokens_out?: number
+          cota_custo_brl?: number
+          cota_mensagens?: number
+          created_at?: string
+          id?: string
+          loja_id: string
+          mes_ref?: string
+          motivo_bloqueio?: string | null
+          status?: string
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          alerta_80_enviado?: boolean
+          alerta_95_enviado?: boolean
+          bloqueada_em?: string | null
+          consumido_custo_brl?: number
+          consumido_mensagens?: number
+          consumido_tokens_in?: number
+          consumido_tokens_out?: number
+          cota_custo_brl?: number
+          cota_mensagens?: number
+          created_at?: string
+          id?: string
+          loja_id?: string
+          mes_ref?: string
+          motivo_bloqueio?: string | null
+          status?: string
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "loja_cotas_ia_loja_id_fkey"
+            columns: ["loja_id"]
+            isOneToOne: false
+            referencedRelation: "lojas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "loja_cotas_ia_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       lojas: {
         Row: {
           ativa: boolean
@@ -3041,9 +3116,13 @@ export type Database = {
           content: string
           conversa_id: string
           created_at: string
+          custo_brl: number
           id: string
+          modelo: string | null
           role: string
           tenant_id: string
+          tokens_in: number
+          tokens_out: number
           tool_calls: Json | null
           tool_name: string | null
         }
@@ -3051,9 +3130,13 @@ export type Database = {
           content: string
           conversa_id: string
           created_at?: string
+          custo_brl?: number
           id?: string
+          modelo?: string | null
           role: string
           tenant_id: string
+          tokens_in?: number
+          tokens_out?: number
           tool_calls?: Json | null
           tool_name?: string | null
         }
@@ -3061,9 +3144,13 @@ export type Database = {
           content?: string
           conversa_id?: string
           created_at?: string
+          custo_brl?: number
           id?: string
+          modelo?: string | null
           role?: string
           tenant_id?: string
+          tokens_in?: number
+          tokens_out?: number
           tool_calls?: Json | null
           tool_name?: string | null
         }
@@ -5140,6 +5227,34 @@ export type Database = {
         Args: { _feature: string; _tenant_id: string }
         Returns: number
       }
+      get_or_create_cota_ia: {
+        Args: { _loja_id: string }
+        Returns: {
+          alerta_80_enviado: boolean
+          alerta_95_enviado: boolean
+          bloqueada_em: string | null
+          consumido_custo_brl: number
+          consumido_mensagens: number
+          consumido_tokens_in: number
+          consumido_tokens_out: number
+          cota_custo_brl: number
+          cota_mensagens: number
+          created_at: string
+          id: string
+          loja_id: string
+          mes_ref: string
+          motivo_bloqueio: string | null
+          status: string
+          tenant_id: string
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "loja_cotas_ia"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       get_vendas_consolidadas: {
         Args: { _fim: string; _inicio: string; _tenant_id: string }
         Returns: {
@@ -5185,6 +5300,39 @@ export type Database = {
         }[]
       }
       recalculate_crm_rfv: { Args: never; Returns: undefined }
+      registrar_consumo_ia: {
+        Args: {
+          _custo_brl: number
+          _loja_id: string
+          _tokens_in: number
+          _tokens_out: number
+        }
+        Returns: {
+          alerta_80_enviado: boolean
+          alerta_95_enviado: boolean
+          bloqueada_em: string | null
+          consumido_custo_brl: number
+          consumido_mensagens: number
+          consumido_tokens_in: number
+          consumido_tokens_out: number
+          cota_custo_brl: number
+          cota_mensagens: number
+          created_at: string
+          id: string
+          loja_id: string
+          mes_ref: string
+          motivo_bloqueio: string | null
+          status: string
+          tenant_id: string
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "loja_cotas_ia"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       resgatar_beneficio: {
         Args: {
           _cliente_id: string
