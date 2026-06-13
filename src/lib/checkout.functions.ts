@@ -110,7 +110,7 @@ export const createCardCheckout = createServerFn({ method: 'POST' })
     const billing = await ap.createBilling({
       amount,
       description: `Vendy360 · Plano ${data.plan} · ${data.cycle}`,
-      methods: ['CREDIT_CARD'],
+      methods: ['CARD'],
       returnUrl: `${appUrl}/checkout?cancelled=1`,
       completionUrl: `${appUrl}/onboarding?paid=1`,
       customer: data.customer,
