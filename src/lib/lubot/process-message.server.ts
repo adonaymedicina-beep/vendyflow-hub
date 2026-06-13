@@ -111,7 +111,37 @@ export async function processarMensagemLuBot(input: ProcessMessageInput) {
     ),
   });
 
-  // 8. Atualizar conversa
+  // 7. Calcular tokens e custo
+  const tokensIn = result.usage?.inputTokens ?? 0;
+  const tokensOut = result.usage?.outputTokens ?? 0;
+  const custoBrl =
+    (tokensIn / 1_000_000) * PRICE_IN_BRL_PER_1M +
+    (tokensOut / 1_000_000) * PRICE_OUT_BRL_PER_1M;
+
+  // 8. Persistir resposta com tokens
+  await supabase.from("lubot_mensagens").insert({
+    tenant_id: ctx.tenantId,
+    conversa_id: conversaId,
+    role: "assistant",
+    content: respostaIA,
+    tokens_in: tokensIn,
+    tokens_out: tokensOut,
+    custo_brl: custoBrl,
+    modelo: "google/gemini-3-flash-preview",
+    tool_calls: result.steps.flatMap((s) =>
+      (s.toolCalls || []).map((tc) => ({ name: tc.toolName, input: tc.input }))
+    ),
+  });
+
+  // 9. Registrar consumo e checar bloqueio
+  await supabase.rpc("registrar_consumo_ia", {
+    _loja_id: ctx.lojaId,
+    _tokens_in: tokensIn,
+    _tokens_out: tokensOut,
+    _custo_brl: custoBrl,
+  });
+
+  // 10. Atualizar conversa
   await supabase
     .from("lubot_conversas")
     .update({
@@ -125,5 +155,6 @@ export async function processarMensagemLuBot(input: ProcessMessageInput) {
     resposta: respostaIA,
     escalou,
     telefone,
+    tokens: { in: tokensIn, out: tokensOut, custo_brl: custoBrl },
   };
 }
