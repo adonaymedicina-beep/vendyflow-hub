@@ -104,7 +104,7 @@ export function LojaSelector() {
             >
               <div className="flex items-center gap-2">
                 <Building2 className="w-4 h-4" />
-                <span>{loja.nome}</span>
+                <span>{String(loja.nome ?? "")}</span>
               </div>
               {selectedLojaId === loja.id && <Check className="w-4 h-4 text-blue-600" />}
             </DropdownMenuItem>
