@@ -65,11 +65,18 @@ export const createCheckoutSession = createServerFn({ method: 'POST' })
           })
         : undefined;
 
+      // Pix não suporta cobranças recorrentes no Stripe — apenas card (crédito/débito).
+      // Para pagamentos avulsos, habilita card + pix.
+      const paymentMethodTypes = isRecurring
+        ? (['card'] as const)
+        : (['card', 'pix'] as const);
+
       const session = await stripe.checkout.sessions.create({
         line_items: [{ price: stripePrice.id, quantity: 1 }],
         mode: isRecurring ? 'subscription' : 'payment',
         ui_mode: 'embedded_page',
         return_url: data.returnUrl,
+        payment_method_types: paymentMethodTypes as unknown as string[],
         ...(customerId && { customer: customerId }),
         ...(data.userId && {
           metadata: { userId: data.userId },
