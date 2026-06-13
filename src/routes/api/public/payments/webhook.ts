@@ -1,6 +1,17 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { type StripeEnv, verifyWebhook } from '@/lib/stripe.server';
 
+// Mapa de preços avulsos (one-time) → plano + ciclo + duração de acesso
+const ONCE_PRICES: Record<string, { plan: string; cycle: 'monthly' | 'annual'; days: number }> = {
+  starter_monthly_once: { plan: 'starter', cycle: 'monthly', days: 30 },
+  starter_annual_once: { plan: 'starter', cycle: 'annual', days: 365 },
+  pro_monthly_once: { plan: 'pro', cycle: 'monthly', days: 30 },
+  pro_annual_once: { plan: 'pro', cycle: 'annual', days: 365 },
+  emp_monthly_once: { plan: 'emp', cycle: 'monthly', days: 30 },
+  emp_annual_once: { plan: 'emp', cycle: 'annual', days: 365 },
+};
+
+// Compat: preços recorrentes antigos (caso ainda haja assinaturas Stripe ativas)
 const PLAN_BY_PRICE: Record<string, { plan: string; cycle: 'monthly' | 'annual' }> = {
   starter_monthly: { plan: 'starter', cycle: 'monthly' },
   starter_annual: { plan: 'starter', cycle: 'annual' },
@@ -20,6 +31,66 @@ async function resolveTenantId(supabaseAdmin: any, userId: string | undefined): 
     .limit(1)
     .maybeSingle();
   return data?.tenant_id ?? null;
+}
+
+// Pagamento avulso confirmado → libera acesso por N dias.
+// Pix é assíncrono; o evento `checkout.session.completed` só dispara quando o Pix é pago.
+async function handleCheckoutSessionCompleted(session: any, env: StripeEnv) {
+  // Apenas modo "payment" (avulso). Assinaturas recorrentes seguem o fluxo de subscription.*
+  if (session.mode !== 'payment') return;
+  if (session.payment_status !== 'paid') return;
+
+  const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+  const { createStripeClient } = await import('@/lib/stripe.server');
+  const stripe = createStripeClient(env);
+
+  const userId = session.metadata?.userId as string | undefined;
+  if (!userId) {
+    console.warn('checkout.session.completed sem userId no metadata');
+    return;
+  }
+
+  // Resolve o preço comprado via line_items
+  const lineItems = await stripe.checkout.sessions.listLineItems(session.id, {
+    limit: 1,
+    expand: ['data.price'],
+  });
+  const li = lineItems.data?.[0];
+  const price: any = li?.price;
+  const priceId: string | undefined =
+    price?.lookup_key || price?.metadata?.lovable_external_id || price?.id;
+
+  const meta = priceId ? ONCE_PRICES[priceId] : undefined;
+  if (!meta) {
+    console.warn('Preço avulso desconhecido:', priceId);
+    return;
+  }
+
+  const now = new Date();
+  const periodEnd = new Date(now.getTime() + meta.days * 24 * 60 * 60 * 1000);
+  const tenantId = await resolveTenantId(supabaseAdmin, userId);
+
+  await supabaseAdmin.from('subscriptions').upsert(
+    {
+      user_id: userId,
+      tenant_id: tenantId,
+      stripe_subscription_id: `once_${session.id}`,
+      stripe_customer_id: session.customer ?? null,
+      product_id: price?.product ?? null,
+      price_id: priceId,
+      plan: meta.plan,
+      billing_cycle: meta.cycle,
+      status: 'active',
+      price_cents: li?.amount_total ?? price?.unit_amount ?? 0,
+      payment_provider: 'stripe',
+      current_period_start: now.toISOString(),
+      current_period_end: periodEnd.toISOString(),
+      cancel_at_period_end: true, // não renova automaticamente
+      environment: env,
+      updated_at: now.toISOString(),
+    } as any,
+    { onConflict: 'stripe_subscription_id' },
+  );
 }
 
 async function handleSubscriptionUpsert(subscription: any, env: StripeEnv) {
@@ -76,6 +147,10 @@ async function handleWebhook(req: Request, env: StripeEnv) {
   const event = await verifyWebhook(req, env);
 
   switch (event.type) {
+    case 'checkout.session.completed':
+    case 'checkout.session.async_payment_succeeded':
+      await handleCheckoutSessionCompleted(event.data.object, env);
+      break;
     case 'customer.subscription.created':
     case 'customer.subscription.updated':
       await handleSubscriptionUpsert(event.data.object, env);

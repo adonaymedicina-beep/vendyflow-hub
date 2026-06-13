@@ -61,9 +61,9 @@ const planos: Record<PlanKey, { nome: string; sub: string; mensal: number; anual
 };
 
 const PRICE_IDS: Record<PlanKey, Record<Cycle, string>> = {
-  starter: { mensal: 'starter_monthly', anual: 'starter_annual' },
-  pro: { mensal: 'pro_monthly', anual: 'pro_annual' },
-  emp: { mensal: 'emp_monthly', anual: 'emp_annual' },
+  starter: { mensal: 'starter_monthly_once', anual: 'starter_annual_once' },
+  pro: { mensal: 'pro_monthly_once', anual: 'pro_annual_once' },
+  emp: { mensal: 'emp_monthly_once', anual: 'emp_annual_once' },
 };
 
 const fmt = (v: number) => v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -166,7 +166,7 @@ function CheckoutPage() {
               <span className="vc-lp-p">/mês</span>
             </div>
             <div className="vc-l-bill">
-              {cycle === 'anual' ? `cobrado anualmente · R$ ${fmt(p.anualTotal)}/ano` : 'cobrança mensal · sem fidelidade'}
+              {cycle === 'anual' ? `pagamento único · R$ ${fmt(p.anualTotal)} · acesso por 365 dias` : `pagamento único · acesso por 30 dias`}
             </div>
             {cycle === 'anual' && (
               <div className="vc-l-eco">
@@ -243,11 +243,11 @@ function CheckoutPage() {
               <div className="vc-cycle-toggle">
                 <div className={`vc-cycle-opt ${cycle === 'mensal' ? 'active' : ''}`} onClick={() => setCycle('mensal')}>
                   <div className="vc-co-lbl">Mensal</div>
-                  <div className="vc-co-sub">Renova todo mês</div>
+                  <div className="vc-co-sub">Acesso por 30 dias</div>
                 </div>
                 <div className={`vc-cycle-opt ${cycle === 'anual' ? 'active' : ''}`} onClick={() => setCycle('anual')}>
                   <div className="vc-co-lbl">Anual</div>
-                  <div className="vc-co-sub">Pague 12 meses</div>
+                  <div className="vc-co-sub">Acesso por 365 dias</div>
                   <div className="vc-co-save">Economize 20%</div>
                 </div>
               </div>
