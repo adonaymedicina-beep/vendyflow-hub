@@ -47,12 +47,48 @@ export const Route = createFileRoute("/app/")({
 });
 
 function Dashboard() {
+  const { user } = useAuth();
+  const { tenant } = useTenant();
   const [range, setRange] = useState<DateRange | undefined>({
     from: new Date(),
     to: new Date(),
   });
   const [vendedora, setVendedora] = useState("todas");
   const [loja, setLoja] = useState("todas");
+
+  const hora = new Date().getHours();
+  const saudacao = hora < 12 ? "Bom dia" : hora < 18 ? "Boa tarde" : "Boa noite";
+  const nomeUsuario =
+    (user?.user_metadata as any)?.full_name ||
+    (user?.user_metadata as any)?.name ||
+    user?.email?.split("@")[0] ||
+    "Lojista";
+  const dataAtual = new Date().toLocaleDateString("pt-BR", { day: "numeric", month: "long" });
+
+  const { data: membros } = useQuery({
+    queryKey: ["membros", tenant?.id],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("tenant_members")
+        .select("id, user_id, role")
+        .eq("tenant_id", tenant!.id);
+      return data ?? [];
+    },
+    enabled: !!tenant?.id,
+  });
+
+  const { data: lojas } = useQuery({
+    queryKey: ["lojas-select", tenant?.id],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("lojas")
+        .select("id, nome")
+        .eq("tenant_id", tenant!.id)
+        .eq("ativa", true);
+      return data ?? [];
+    },
+    enabled: !!tenant?.id,
+  });
 
   const rangeLabel =
     range?.from && range?.to
