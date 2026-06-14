@@ -147,9 +147,11 @@ function Dashboard() {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="todas">Todas as vendedoras</SelectItem>
-              <SelectItem value="ana">Ana</SelectItem>
-              <SelectItem value="bruna">Bruna</SelectItem>
-              <SelectItem value="carla">Carla</SelectItem>
+              {(membros ?? []).map((m: any) => (
+                <SelectItem key={m.id} value={m.id}>
+                  {m.role ?? m.user_id?.slice(0, 8)}
+                </SelectItem>
+              ))}
             </SelectContent>
           </Select>
 
