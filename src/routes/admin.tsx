@@ -22,7 +22,9 @@ import {
   Mail,
   MoreHorizontal,
   Flag,
-  MessageSquare
+  MessageSquare,
+  LifeBuoy
+
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -42,6 +44,8 @@ import { WaitlistView } from "@/components/admin/WaitlistView";
 import { CommunicationView } from "@/components/admin/CommunicationView";
 import { FeatureFlagsView } from "@/components/admin/FeatureFlagsView";
 import { SettingsView } from "@/components/admin/SettingsView";
+import { SupportView } from "@/components/admin/SupportView";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/admin")({
   component: AdminPlatform,
@@ -51,9 +55,9 @@ function AdminPlatform() {
   const [activeTab, setActiveTab] = useState("dashboard");
   const { user } = useAuth();
   const [isAuthorized, setIsAuthorized] = useState<boolean | null>(null);
+  const [supportUnread, setSupportUnread] = useState(0);
 
   useEffect(() => {
-    // Verificar se o usuário é superadmin
     const checkAdmin = async () => {
       try {
         const { data, error } = await callAdminApi('get-dashboard-metrics');
@@ -64,9 +68,26 @@ function AdminPlatform() {
         setIsAuthorized(false);
       }
     };
-    
     if (user) checkAdmin();
   }, [user]);
+
+  // Badge de chamados não-lidos no menu admin
+  useEffect(() => {
+    if (!isAuthorized) return;
+    const refresh = async () => {
+      const { data } = await supabase.from("support_tickets").select("unread_admin");
+      const total = (data ?? []).reduce((s, t: any) => s + (t.unread_admin || 0), 0);
+      setSupportUnread(total);
+    };
+    refresh();
+    const ch = supabase
+      .channel("admin-support-badge")
+      .on("postgres_changes", { event: "*", schema: "public", table: "support_tickets" }, () => refresh())
+      .subscribe();
+    return () => {
+      supabase.removeChannel(ch);
+    };
+  }, [isAuthorized]);
 
   if (isAuthorized === false) {
     return (
@@ -118,26 +139,32 @@ function AdminPlatform() {
 
         <nav className="flex-1 p-4 space-y-1">
           {[
-            { id: "dashboard", label: "Dashboard", icon: BarChart3 },
-            { id: "tenants", label: "Gestão de Tenants", icon: Building2 },
-            { id: "subscriptions", label: "Assinaturas", icon: DollarSign },
-            { id: "waitlist", label: "Waitlist", icon: Clock },
-            { id: "communication", label: "Comunicações", icon: MessageSquare },
-            { id: "features", label: "Feature Flags", icon: Flag },
-            { id: "settings", label: "Configurações", icon: Settings },
+            { id: "dashboard", label: "Dashboard", icon: BarChart3, badge: 0 },
+            { id: "tenants", label: "Gestão de Tenants", icon: Building2, badge: 0 },
+            { id: "subscriptions", label: "Assinaturas", icon: DollarSign, badge: 0 },
+            { id: "support", label: "Suporte / Chamados", icon: LifeBuoy, badge: supportUnread },
+            { id: "waitlist", label: "Waitlist", icon: Clock, badge: 0 },
+            { id: "communication", label: "Comunicações", icon: MessageSquare, badge: 0 },
+            { id: "features", label: "Feature Flags", icon: Flag, badge: 0 },
+            { id: "settings", label: "Configurações", icon: Settings, badge: 0 },
           ].map((item) => (
             <button
               key={item.id}
               onClick={() => setActiveTab(item.id)}
               className={cn(
                 "w-full flex items-center gap-3 px-4 py-3 rounded-xl font-black text-sm transition-all",
-                activeTab === item.id 
-                  ? "bg-slate-900 text-white shadow-lg shadow-slate-200" 
+                activeTab === item.id
+                  ? "bg-slate-900 text-white shadow-lg shadow-slate-200"
                   : "text-slate-400 hover:bg-slate-50 hover:text-slate-600"
               )}
             >
               <item.icon className="w-4 h-4" />
-              {item.label}
+              <span className="flex-1 text-left">{item.label}</span>
+              {item.badge > 0 && (
+                <span className="bg-red-500 text-white text-[10px] font-black rounded-full px-2 py-0.5">
+                  {item.badge}
+                </span>
+              )}
             </button>
           ))}
         </nav>
@@ -171,6 +198,9 @@ function AdminPlatform() {
           </TabsContent>
           <TabsContent value="subscriptions" className="m-0 focus-visible:outline-none">
             <SubscriptionsView />
+          </TabsContent>
+          <TabsContent value="support" className="m-0 focus-visible:outline-none">
+            <SupportView />
           </TabsContent>
           <TabsContent value="waitlist" className="m-0 focus-visible:outline-none">
             <WaitlistView />
