@@ -32,7 +32,7 @@ export function LojaSelector() {
   const isMultiLoja = !!checkFeature("multi_loja");
 
 
-  const { data: lojas = [] } = useQuery({
+  const lojasQuery = useQuery({
     queryKey: ["lojas", tenantId],
     queryFn: async () => {
       if (!tenantId) return [];
@@ -41,12 +41,13 @@ export function LojaSelector() {
         .select("*")
         .eq("tenant_id", tenantId)
         .eq("ativa", true);
-      
+
       if (error) throw error;
       return data ?? [];
     },
     enabled: !!tenantId,
   });
+  const lojas = Array.isArray(lojasQuery.data) ? lojasQuery.data : [];
 
   const selectedLoja = lojas?.find(l => l.id === selectedLojaId);
 
