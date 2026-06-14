@@ -55,9 +55,9 @@ function AdminPlatform() {
   const [activeTab, setActiveTab] = useState("dashboard");
   const { user } = useAuth();
   const [isAuthorized, setIsAuthorized] = useState<boolean | null>(null);
+  const [supportUnread, setSupportUnread] = useState(0);
 
   useEffect(() => {
-    // Verificar se o usuário é superadmin
     const checkAdmin = async () => {
       try {
         const { data, error } = await callAdminApi('get-dashboard-metrics');
@@ -68,9 +68,26 @@ function AdminPlatform() {
         setIsAuthorized(false);
       }
     };
-    
     if (user) checkAdmin();
   }, [user]);
+
+  // Badge de chamados não-lidos no menu admin
+  useEffect(() => {
+    if (!isAuthorized) return;
+    const refresh = async () => {
+      const { data } = await supabase.from("support_tickets").select("unread_admin");
+      const total = (data ?? []).reduce((s, t: any) => s + (t.unread_admin || 0), 0);
+      setSupportUnread(total);
+    };
+    refresh();
+    const ch = supabase
+      .channel("admin-support-badge")
+      .on("postgres_changes", { event: "*", schema: "public", table: "support_tickets" }, () => refresh())
+      .subscribe();
+    return () => {
+      supabase.removeChannel(ch);
+    };
+  }, [isAuthorized]);
 
   if (isAuthorized === false) {
     return (
