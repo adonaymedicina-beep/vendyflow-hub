@@ -1,5 +1,6 @@
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { AppSidebar } from "@/components/layout/AppSidebar";
+import { HelpFloatingButton } from "@/components/support/HelpFloatingButton";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/app")({
