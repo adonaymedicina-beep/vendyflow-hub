@@ -44,6 +44,8 @@ import { WaitlistView } from "@/components/admin/WaitlistView";
 import { CommunicationView } from "@/components/admin/CommunicationView";
 import { FeatureFlagsView } from "@/components/admin/FeatureFlagsView";
 import { SettingsView } from "@/components/admin/SettingsView";
+import { SupportView } from "@/components/admin/SupportView";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/admin")({
   component: AdminPlatform,
