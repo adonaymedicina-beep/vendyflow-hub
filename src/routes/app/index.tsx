@@ -106,10 +106,10 @@ function Dashboard() {
       <div className="bg-white border-b border-[#E5E7EB] flex items-center justify-between px-5 py-3 gap-4 flex-wrap">
         <div>
           <h1 className="text-[20px] font-extrabold text-[#0D1117] leading-tight">
-            Bom dia, Adonay 👋
+            {saudacao}, {nomeUsuario} 👋
           </h1>
           <p className="text-[12px] text-[#6B7280]">
-            Aqui está o resumo da sua loja hoje.
+            Hoje, {dataAtual}
           </p>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
