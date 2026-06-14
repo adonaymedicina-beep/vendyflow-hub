@@ -163,8 +163,11 @@ function Dashboard() {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="todas">Todas as lojas</SelectItem>
-              <SelectItem value="matriz">Matriz</SelectItem>
-              <SelectItem value="filial-1">Filial 1</SelectItem>
+              {(lojas ?? []).map((l: any) => (
+                <SelectItem key={l.id} value={l.id}>
+                  {l.nome}
+                </SelectItem>
+              ))}
             </SelectContent>
           </Select>
         </div>
