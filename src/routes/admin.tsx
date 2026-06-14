@@ -199,6 +199,9 @@ function AdminPlatform() {
           <TabsContent value="subscriptions" className="m-0 focus-visible:outline-none">
             <SubscriptionsView />
           </TabsContent>
+          <TabsContent value="support" className="m-0 focus-visible:outline-none">
+            <SupportView />
+          </TabsContent>
           <TabsContent value="waitlist" className="m-0 focus-visible:outline-none">
             <WaitlistView />
           </TabsContent>
