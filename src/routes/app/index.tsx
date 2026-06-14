@@ -1,5 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useAuth } from "@/contexts/AuthContext";
+import { useTenant } from "@/hooks/use-tenant";
+import { supabase } from "@/integrations/supabase/client";
 import {
   DollarSign,
   Tag,
@@ -43,12 +47,48 @@ export const Route = createFileRoute("/app/")({
 });
 
 function Dashboard() {
+  const { user } = useAuth();
+  const { tenant } = useTenant();
   const [range, setRange] = useState<DateRange | undefined>({
     from: new Date(),
     to: new Date(),
   });
   const [vendedora, setVendedora] = useState("todas");
   const [loja, setLoja] = useState("todas");
+
+  const hora = new Date().getHours();
+  const saudacao = hora < 12 ? "Bom dia" : hora < 18 ? "Boa tarde" : "Boa noite";
+  const nomeUsuario =
+    (user?.user_metadata as any)?.full_name ||
+    (user?.user_metadata as any)?.name ||
+    user?.email?.split("@")[0] ||
+    "Lojista";
+  const dataAtual = new Date().toLocaleDateString("pt-BR", { day: "numeric", month: "long" });
+
+  const { data: membros } = useQuery({
+    queryKey: ["membros", tenant?.id],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("tenant_members")
+        .select("id, user_id, role")
+        .eq("tenant_id", tenant!.id);
+      return data ?? [];
+    },
+    enabled: !!tenant?.id,
+  });
+
+  const { data: lojas } = useQuery({
+    queryKey: ["lojas-select", tenant?.id],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("lojas")
+        .select("id, nome")
+        .eq("tenant_id", tenant!.id)
+        .eq("ativa", true);
+      return data ?? [];
+    },
+    enabled: !!tenant?.id,
+  });
 
   const rangeLabel =
     range?.from && range?.to
@@ -66,10 +106,10 @@ function Dashboard() {
       <div className="bg-white border-b border-[#E5E7EB] flex items-center justify-between px-5 py-3 gap-4 flex-wrap">
         <div>
           <h1 className="text-[20px] font-extrabold text-[#0D1117] leading-tight">
-            Bom dia, Adonay 👋
+            {saudacao}, {nomeUsuario} 👋
           </h1>
           <p className="text-[12px] text-[#6B7280]">
-            Aqui está o resumo da sua loja hoje.
+            Hoje, {dataAtual}
           </p>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
@@ -107,9 +147,11 @@ function Dashboard() {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="todas">Todas as vendedoras</SelectItem>
-              <SelectItem value="ana">Ana</SelectItem>
-              <SelectItem value="bruna">Bruna</SelectItem>
-              <SelectItem value="carla">Carla</SelectItem>
+              {(membros ?? []).map((m: any) => (
+                <SelectItem key={m.id} value={m.id}>
+                  {m.role ?? m.user_id?.slice(0, 8)}
+                </SelectItem>
+              ))}
             </SelectContent>
           </Select>
 
@@ -121,8 +163,11 @@ function Dashboard() {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="todas">Todas as lojas</SelectItem>
-              <SelectItem value="matriz">Matriz</SelectItem>
-              <SelectItem value="filial-1">Filial 1</SelectItem>
+              {(lojas ?? []).map((l: any) => (
+                <SelectItem key={l.id} value={l.id}>
+                  {l.nome}
+                </SelectItem>
+              ))}
             </SelectContent>
           </Select>
         </div>
