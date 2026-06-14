@@ -76,6 +76,7 @@ function AppLayout() {
           <Outlet />
         </div>
       </main>
+      <HelpFloatingButton />
     </div>
   );
 }
