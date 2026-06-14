@@ -567,7 +567,7 @@ function Landing() {
           <div className="hero-grid">
             <div className="reveal">
               <div className="hero-badge"><span className="dot"></span>🚀 Novidade 2024 · Exclusivo para lojas de moda</div>
-              <h1>O Sistema Completo que sua Loja de Moda Precisa para <em>Vender Mais</em></h1>
+              <h1>O Sistema Completo que sua Loja Precisa para <em>Vender Mais</em></h1>
               <p className="hero-sub">Gestão inteligente de PDV, estoque, clientes, financeiro, equipe e fidelidade — tudo em um só lugar. Simples, rápido e feito para lojas de moda, calçados e cosméticos.</p>
               <ul className="hero-bullets">
                 <li><span className="check-circle">✓</span>Sem planilhas, sem retrabalho, sem dor de cabeça</li>
