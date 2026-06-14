@@ -30,7 +30,7 @@ export const ProdutosStage: React.FC<ProdutosStageProps> = ({ produtos, cart, se
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<string | null>(null);
 
-  const filteredProdutos = produtos.filter(p => {
+  const filteredProdutos = (produtos ?? []).filter(p => {
     const matchesSearch = p.nome?.toLowerCase().includes(search.toLowerCase()) || (p.sku && p.sku.toLowerCase().includes(search.toLowerCase()));
     const matchesCategory = categoryFilter ? p.categoria === categoryFilter : true;
     return matchesSearch && matchesCategory;
