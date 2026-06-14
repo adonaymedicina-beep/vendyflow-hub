@@ -148,7 +148,7 @@ export const ClienteStage: React.FC<ClienteStageProps> = ({
                 <KpiBox icon={ShoppingBag} label="Compras (últ. 12 meses)" value={`${c.total_compras_count || 12} compras`} />
               </div>
               <div className="grid grid-cols-3 gap-3 mb-6">
-                <KpiBox icon={Calendar} label="Última compra" value={c.ultima_compra || '03/06/2025'} sub="há 2 dias" subTone="muted" />
+                <KpiBox icon={Calendar} label="Última compra" value={typeof c.ultima_compra === 'string' ? new Date(c.ultima_compra).toLocaleDateString('pt-BR') : '03/06/2025'} sub="há 2 dias" subTone="muted" />
                 <KpiBox icon={Star} label="Pontos de fidelidade" value={`${(c.pontos_fidelidade || 2340).toLocaleString('pt-BR')} pts`} sub="Nível Ouro" subTone="amber" />
                 <KpiBox icon={Smile} label="NPS" value={String(c.nps || 85)} sub="Excelente" subTone="emerald" />
               </div>
