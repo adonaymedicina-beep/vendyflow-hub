@@ -139,26 +139,32 @@ function AdminPlatform() {
 
         <nav className="flex-1 p-4 space-y-1">
           {[
-            { id: "dashboard", label: "Dashboard", icon: BarChart3 },
-            { id: "tenants", label: "Gestão de Tenants", icon: Building2 },
-            { id: "subscriptions", label: "Assinaturas", icon: DollarSign },
-            { id: "waitlist", label: "Waitlist", icon: Clock },
-            { id: "communication", label: "Comunicações", icon: MessageSquare },
-            { id: "features", label: "Feature Flags", icon: Flag },
-            { id: "settings", label: "Configurações", icon: Settings },
+            { id: "dashboard", label: "Dashboard", icon: BarChart3, badge: 0 },
+            { id: "tenants", label: "Gestão de Tenants", icon: Building2, badge: 0 },
+            { id: "subscriptions", label: "Assinaturas", icon: DollarSign, badge: 0 },
+            { id: "support", label: "Suporte / Chamados", icon: LifeBuoy, badge: supportUnread },
+            { id: "waitlist", label: "Waitlist", icon: Clock, badge: 0 },
+            { id: "communication", label: "Comunicações", icon: MessageSquare, badge: 0 },
+            { id: "features", label: "Feature Flags", icon: Flag, badge: 0 },
+            { id: "settings", label: "Configurações", icon: Settings, badge: 0 },
           ].map((item) => (
             <button
               key={item.id}
               onClick={() => setActiveTab(item.id)}
               className={cn(
                 "w-full flex items-center gap-3 px-4 py-3 rounded-xl font-black text-sm transition-all",
-                activeTab === item.id 
-                  ? "bg-slate-900 text-white shadow-lg shadow-slate-200" 
+                activeTab === item.id
+                  ? "bg-slate-900 text-white shadow-lg shadow-slate-200"
                   : "text-slate-400 hover:bg-slate-50 hover:text-slate-600"
               )}
             >
               <item.icon className="w-4 h-4" />
-              {item.label}
+              <span className="flex-1 text-left">{item.label}</span>
+              {item.badge > 0 && (
+                <span className="bg-red-500 text-white text-[10px] font-black rounded-full px-2 py-0.5">
+                  {item.badge}
+                </span>
+              )}
             </button>
           ))}
         </nav>
