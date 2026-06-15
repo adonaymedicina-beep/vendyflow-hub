@@ -5271,6 +5271,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      _get_encryption_key: { Args: never; Returns: string }
       assert_tenant_member: { Args: { _tenant_id: string }; Returns: undefined }
       auto_cancel_tenants: { Args: never; Returns: undefined }
       calcular_rfv_cliente: {
