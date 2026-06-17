@@ -1,119 +1,86 @@
+# Redesign do Onboarding — 3 Fases (PR único)
 
-## Lu-Bot WhatsApp Multi-Loja — Plano de Implementação
+## Objetivo
+Migrar onboarding de "6 steps lineares com estado em localStorage" para "3 fases persistidas no banco", com gate de acesso ao `/app`, banner de retomada no dashboard e analytics de drop-off.
 
-Você já tem boa parte da base: tabelas `configuracoes_zapi`, `lubot_config`, `lubot_conversas`, `lubot_mensagens`, `zapi_logs`, feature flag `lubot_vendas_wpp` e `zapi_propria`. Vamos amarrar tudo num fluxo funcional.
+## Modelo das 3 fases
 
----
+- **Fase 1 — Essencial (bloqueia `/app`)**: dados da loja + 1º produto.
+- **Fase 2 — Operacional (não bloqueia)**: PDV tour + forma de pagamento.
+- **Fase 3 — Opcional (não bloqueia)**: equipe + WhatsApp/Lu-Bot.
 
-### 1. Camada WhatsApp por número/loja
+Só Fase 1 redireciona para `/onboarding`. Fases 2 e 3 aparecem como banner/nudge no dashboard.
 
-**Schema (migration):**
-- Estender `configuracoes_zapi` para 1-N por tenant (já tem `loja_id`, garantir índice único `(tenant_id, loja_id)`).
-- Adicionar colunas se faltarem: `instance_id`, `instance_token`, `client_token`, `numero_whatsapp`, `webhook_secret`, `ia_ativa boolean`, `modo` (`'vendas' | 'atendimento' | 'ambos'`).
-- Tabela `whatsapp_numeros` opcional caso o usuário queira múltiplos números por loja (por ora 1 número por loja já cobre).
+## Mudanças
 
-**Webhook único público:**
-- `src/routes/api/public/whatsapp/webhook.ts` — recebe POST da Z-API.
-- Identifica a instância pelo `instance_id` no payload → resolve `tenant_id` + `loja_id`.
-- Verifica `webhook_secret` (HMAC) antes de processar.
-- Salva mensagem em `lubot_mensagens`, dispara IA via server function.
-
-**Envio:**
-- `src/lib/zapi.server.ts` (já existe) — adicionar `sendMessage(instanceId, token, clientToken, phone, text)`.
-
----
-
-### 2. Isolamento multi-loja / multi-tenant
-
-- Todas as queries da IA recebem `tenant_id` + `loja_id` no contexto.
-- RLS já garante no DB. As tools recebem esses IDs server-side, **nunca** vindos do cliente.
-- Conversa é chaveada por `(tenant_id, loja_id, telefone_cliente)` em `lubot_conversas`.
-- System prompt é montado com dados específicos da loja: nome, horário, política de troca, formas de pagamento.
-
----
-
-### 3. Tools (function calling) que a IA chama
-
-Server function única `processarMensagemLuBot` usando AI SDK + Lovable AI Gateway (`google/gemini-3-flash-preview`) com as tools:
-
-| Tool | O que faz |
-|---|---|
-| `buscar_produtos` | Busca por nome/categoria/tag → retorna nome, preço, estoque |
-| `consultar_estoque` | Estoque de variante específica naquela loja |
-| `consultar_preco` | Preço + promoções ativas |
-| `buscar_cliente` | Por telefone → nome, histórico, saldo fidelidade |
-| `criar_pedido_rascunho` | Monta carrinho, retorna resumo |
-| `gerar_link_pagamento` | Cria link Pix/cartão (Asaas ou Abacate já configurados) |
-| `registrar_followup` | Agenda mensagem futura na `fila_mensagens` |
-| `escalar_humano` | Marca conversa para atendimento humano |
-
-Cada tool tem `inputValidator` Zod e roda com `supabaseAdmin` filtrando por `tenant_id`/`loja_id` injetados pelo servidor (não pelo modelo).
-
----
-
-### 4. Memória de conversa
-
-- `lubot_conversas`: 1 linha por `(loja_id, telefone)`, com `ultimo_contato`, `status` (`ativo`/`escalado`/`fechado`), `resumo` (atualizado a cada 20 msgs para economizar tokens).
-- `lubot_mensagens`: histórico completo (`role`, `content`, `tool_calls`, `created_at`).
-- Ao chamar IA: envia últimas 20 mensagens + `resumo` + system prompt da loja.
-- Job (`recalc-lubot-resumo`) compacta histórico antigo via IA.
-
----
-
-### 5. UI no painel
-
-Página `/app/lubot` (já existe) recebe:
-- Lista de números/lojas conectados, status (online/offline), QR code Z-API.
-- Toggle "IA ativa" por número.
-- Editor do system prompt da loja (tom, instruções extras).
-- Histórico de conversas em tempo real (realtime do `lubot_mensagens`).
-- Botão "Assumir conversa" → pausa IA naquele contato.
-
----
-
-### Arquivos a criar/editar
-
+### 1. Migration `onboarding_phases`
 ```text
-supabase/migrations/<ts>_lubot_whatsapp.sql   # ajustes schema + grants + RLS
-src/routes/api/public/whatsapp/webhook.ts     # webhook Z-API
-src/lib/lubot/process-message.functions.ts    # server fn principal com tools
-src/lib/lubot/tools.server.ts                 # implementação das tools
-src/lib/lubot/prompt.server.ts                # montagem system prompt
-src/lib/zapi.server.ts                        # adicionar sendMessage
-src/routes/app/lubot.tsx                      # painel de gestão
-src/components/lubot/NumeroCard.tsx           # card por número
-src/components/lubot/ConversaView.tsx         # chat em tempo real
-src/components/lubot/PromptEditor.tsx
+tenant_id uuid PK -> tenants.id
+phase1_complete bool default false
+phase2_complete bool default false
+phase3_complete bool default false
+phase1_completed_at, phase2_completed_at, phase3_completed_at timestamptz
+skipped_steps text[] default '{}'   -- substitui localStorage
+active_step text                     -- substitui localStorage
+updated_at timestamptz
 ```
++ GRANTs + RLS (membros do tenant podem ler/escrever) + trigger updated_at.
 
----
+Mantém `onboarding_steps` (tabela existente) para histórico granular.
 
-## Estimativa de custo
+### 2. Gate em `src/routes/app.tsx`
+No `beforeLoad`, após paywall, checar `onboarding_phases.phase1_complete`. Se falso → `redirect({ to: '/onboarding' })`. Bypass para platform_admins.
 
-**1. Desenvolvimento (créditos Lovable):**
-- Tudo acima em build mode: **estimativa ~80–150 créditos** dependendo de iterações (UI costuma puxar mais). Não dá pra cravar — depende de quantos ajustes você pedir.
+### 3. Refatorar `/onboarding`
+- `src/routes/onboarding.tsx`: agrupa os 6 steps existentes em 3 fases visuais (stepper com 3 bolinhas, sub-passos dentro).
+- Ao concluir cada fase: marca `phaseN_complete = true` via server fn.
+- "Pular" em Fase 2/3 grava em `skipped_steps[]` no banco (não mais localStorage).
+- Após Fase 1 concluída: CTA "Ir para o app" liberado; Fases 2/3 ficam acessíveis mas com botão "Concluir depois".
 
-**2. Custo operacional mensal por loja ativa (rodando):**
+### 4. Banner de retomada no dashboard
+- `src/components/dashboard/OnboardingResumeBanner.tsx`: novo componente.
+- Renderizado em `src/routes/app/index.tsx` quando `phase2_complete=false` OU `phase3_complete=false`.
+- Mostra: progresso (2/3), lista de passos pulados, CTA "Retomar" → `/onboarding?phase=2`.
+- Dismissible por sessão (localStorage para o dismiss, não para o estado).
 
-| Item | Custo aprox. |
-|---|---|
-| **Lovable AI** (Gemini 3 Flash) | ~US$ 0,001–0,003 por mensagem de IA. 1.000 msgs/mês ≈ **US$ 2–5** |
-| **Z-API** (1 número) | **R$ 99/mês** por instância |
-| **WhatsApp Cloud API** (alternativa oficial) | 1.000 conversas iniciadas pela empresa ≈ **US$ 25–80** dependendo do país/categoria |
-| **Asaas/Abacate** (pagamentos) | 0,99% Pix / ~3% cartão — só se usar |
+### 5. Analytics de drop-off
+- Server fn `track-onboarding-event.functions.ts`: grava em `onboarding_steps` com `step`, `event` (`viewed|completed|skipped|abandoned`), `field_errors jsonb`.
+- Migration adiciona colunas `event text`, `field_errors jsonb`, `created_at` em `onboarding_steps`.
+- Dispara eventos nos sub-passos (mount, submit success, skip click).
+- Atualiza `src/lib/onboarding-metrics.functions.ts` para agregar funil por fase (taxa de conclusão F1→F2→F3, top fields com erro).
+- Nova view admin em `src/routes/app/admin.consumo-ia.tsx` (ou rota nova `admin.onboarding.tsx`): funil visual.
 
-**Cenário típico (1 loja, 2.000 msgs/mês, Z-API):**
-- IA: ~US$ 5 (~R$ 28)
-- Z-API: R$ 99
-- **Total: ~R$ 130/mês por loja**
+### 6. Cleanup
+- Remover leitura/escrita de `active-step` e `skipped-steps` do `localStorage` em `useOnboardingDraft` e companhia. Manter apenas o draft de form (UX de digitação).
 
-**Cenário multi-loja (5 lojas, 10k msgs/mês total):**
-- IA: ~US$ 25 (~R$ 140)
-- Z-API: 5 × R$ 99 = R$ 495
-- **Total: ~R$ 635/mês**
+## Arquivos tocados (estimativa)
 
-Você cobra isso embutido no plano Profissional/Empresarial e a margem é sua. Se quiser quebra mais fina (custo por token, por tool call), posso detalhar depois.
+**Novos:**
+- `supabase/migrations/<ts>_onboarding_phases.sql`
+- `src/lib/onboarding-phases.functions.ts` (get/set fase, mark complete, skip)
+- `src/lib/track-onboarding-event.functions.ts`
+- `src/components/dashboard/OnboardingResumeBanner.tsx`
+- `src/components/onboarding/PhaseStepper.tsx`
 
----
+**Editados:**
+- `src/routes/app.tsx` (gate F1)
+- `src/routes/onboarding.tsx` (agrupar em 3 fases)
+- `src/routes/app/index.tsx` (montar banner)
+- `src/components/onboarding/*Step.tsx` (disparar eventos, ler/escrever skipped do banco)
+- `src/lib/onboarding-progress.ts` (consumir nova tabela)
+- `src/lib/onboarding-metrics.functions.ts` (funil por fase)
 
-Aprova esse plano? Posso começar pela migration + webhook + server function da IA, e depois subir a UI.
+## Riscos
+- Tenants existentes precisam de backfill: a migration insere `onboarding_phases` para todos os `tenants` com `phase1_complete = (existe ≥1 produto E loja com dados completos)` para não trancar quem já usa o app.
+- `is_demo = false` em todas as métricas (regra existente).
+- Sem nova dependência (confetti via CSS keyframes se necessário).
+
+## Validação pós-deploy
+1. Login novo → cai em `/onboarding`, Fase 1 visível.
+2. Completar Fase 1 → libera `/app`.
+3. Pular Fase 2 → banner aparece no dashboard com CTA.
+4. Admin vê funil em `/app/admin.onboarding`.
+5. Tenant existente com produto+loja → `phase1_complete=true` no backfill, sem redirect.
+
+## Próximo passo
+Começo pela **migration**. Após aprovação, sigo com server fns + refactor de UI.

@@ -3705,24 +3705,86 @@ export type Database = {
           },
         ]
       }
+      onboarding_phases: {
+        Row: {
+          active_step: string | null
+          created_at: string
+          phase1_complete: boolean
+          phase1_completed_at: string | null
+          phase2_complete: boolean
+          phase2_completed_at: string | null
+          phase3_complete: boolean
+          phase3_completed_at: string | null
+          skipped_steps: string[]
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          active_step?: string | null
+          created_at?: string
+          phase1_complete?: boolean
+          phase1_completed_at?: string | null
+          phase2_complete?: boolean
+          phase2_completed_at?: string | null
+          phase3_complete?: boolean
+          phase3_completed_at?: string | null
+          skipped_steps?: string[]
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          active_step?: string | null
+          created_at?: string
+          phase1_complete?: boolean
+          phase1_completed_at?: string | null
+          phase2_complete?: boolean
+          phase2_completed_at?: string | null
+          phase3_complete?: boolean
+          phase3_completed_at?: string | null
+          skipped_steps?: string[]
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "onboarding_phases_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: true
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       onboarding_steps: {
         Row: {
           completed_at: string
+          created_at: string
+          event: string | null
+          field_errors: Json | null
           id: string
           step: string
           tenant_id: string
+          user_id: string | null
         }
         Insert: {
           completed_at?: string
+          created_at?: string
+          event?: string | null
+          field_errors?: Json | null
           id?: string
           step: string
           tenant_id: string
+          user_id?: string | null
         }
         Update: {
           completed_at?: string
+          created_at?: string
+          event?: string | null
+          field_errors?: Json | null
           id?: string
           step?: string
           tenant_id?: string
+          user_id?: string | null
         }
         Relationships: [
           {
