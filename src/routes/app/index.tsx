@@ -30,6 +30,7 @@ import { VendyRobot } from "@/components/dashboard/VendyRobot";
 import { SalesChart } from "@/components/dashboard/SalesChart";
 import { ActionsList } from "@/components/dashboard/ActionsList";
 import { InactiveClients } from "@/components/dashboard/InactiveClients";
+import { OnboardingResumeBanner } from "@/components/dashboard/OnboardingResumeBanner";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
@@ -176,6 +177,7 @@ function Dashboard() {
 
       {/* Main content */}
       <div className="p-5 flex flex-col gap-3.5">
+        <OnboardingResumeBanner />
         {/* KPIs */}
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
           <KpiCard

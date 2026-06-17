@@ -62,7 +62,19 @@ export const Route = createFileRoute("/app")({
       }
     }
 
-    // O app permanece acessível; o dashboard mostra um aviso se o onboarding ainda estiver incompleto.
+    // Gate de onboarding — Fase 1 (essencial) bloqueia o /app.
+    // Admins da plataforma têm bypass.
+    if (!isPlatformAdmin && member?.tenant_id) {
+      const { data: phases } = await supabase
+        .from("onboarding_phases" as any)
+        .select("phase1_complete")
+        .eq("tenant_id", member.tenant_id)
+        .maybeSingle();
+
+      if (!phases || !(phases as any).phase1_complete) {
+        throw redirect({ to: "/onboarding" });
+      }
+    }
   },
   component: AppLayout,
 });
