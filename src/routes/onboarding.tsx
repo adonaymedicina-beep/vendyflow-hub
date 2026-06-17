@@ -26,6 +26,7 @@ import {
   hasOnboardingDraft,
   type OnboardingStepKey,
 } from "@/lib/onboarding-progress";
+import { getOnboardingPhases, syncOnboardingPhases } from "@/lib/onboarding-phases";
 
 export const Route = createFileRoute("/onboarding")({
   component: Onboarding,
@@ -87,9 +88,17 @@ function Onboarding() {
         const tenantId = currentTenant.id;
         setTenant(currentTenant);
         const done = await refresh(tenantId);
-        const storedSkipped = JSON.parse(window.localStorage.getItem(onboardingSkippedStepsKey(tenantId)) || "[]")
+
+        // Preferir estado persistido no banco (onboarding_phases); fallback para localStorage.
+        const phases = await getOnboardingPhases(tenantId);
+        const dbSkipped = (phases?.skipped_steps ?? [])
+          .filter((s): s is StepKey => ONBOARDING_STEP_KEYS.includes(s as StepKey));
+        const lsSkipped = JSON.parse(window.localStorage.getItem(onboardingSkippedStepsKey(tenantId)) || "[]")
           .filter((step: StepKey) => ONBOARDING_STEP_KEYS.includes(step));
-        const savedActive = Number(window.localStorage.getItem(onboardingActiveStepKey(tenantId)) || "0");
+        const storedSkipped: StepKey[] = dbSkipped.length ? dbSkipped : lsSkipped;
+
+        const dbActive = phases?.active_step ? STEPS.find((s) => s.key === phases.active_step)?.id ?? 0 : 0;
+        const savedActive = dbActive || Number(window.localStorage.getItem(onboardingActiveStepKey(tenantId)) || "0");
         const draftStep = STEPS.find((s) => hasOnboardingDraft(tenantId, s.key) && !done.includes(s.key));
         const resumedStep = STEPS.find((s) => s.id === savedActive && !done.includes(s.key) && !storedSkipped.includes(s.key));
         const nextStep = resumedStep ?? draftStep ?? STEPS.find((s) => !done.includes(s.key) && !storedSkipped.includes(s.key));
@@ -131,6 +140,8 @@ function Onboarding() {
     setSkipped(nextSkipped);
     if (tenant?.id) {
       window.localStorage.setItem(onboardingSkippedStepsKey(tenant.id), JSON.stringify(nextSkipped));
+      const next = STEPS.find((s) => !nextCompleted.includes(s.key) && !nextSkipped.includes(s.key));
+      syncOnboardingPhases(tenant.id, nextCompleted, nextSkipped, next?.key ?? null).catch(() => {});
     }
     toast.success("Etapa concluída!");
     track("step_completed", key);
@@ -148,6 +159,8 @@ function Onboarding() {
     setSkipped(nextSkipped);
     if (tenant?.id) {
       window.localStorage.setItem(onboardingSkippedStepsKey(tenant.id), JSON.stringify(nextSkipped));
+      const next = STEPS.find((s) => !completed.includes(s.key) && !nextSkipped.includes(s.key));
+      syncOnboardingPhases(tenant.id, completed, nextSkipped, next?.key ?? null).catch(() => {});
       if ([...completed, ...nextSkipped].length >= STEPS.length) {
         supabase.from("tenants").update({ onboarding_completed_at: new Date().toISOString() }).eq("id", tenant.id);
       }
