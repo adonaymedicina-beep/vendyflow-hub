@@ -163,16 +163,17 @@ function ContagemDetail({ contagem, onBack }: { contagem: Contagem; onBack: () =
     const cod = codigo.trim();
     setCodigo("");
 
-    // Procurar variante por código de barras ou SKU
-    const { data: variantes } = await supabase
-      .from("produto_variantes")
-      .select("id, sku, estoque, produto_id, codigo_barras, produtos(nome)")
+    // Buscar produto pelo código de barras / SKU / EAN
+    const { data: prods } = await supabase
+      .from("produtos")
+      .select("id, nome, sku, codigo_barras, produto_variantes(id, estoque)")
       .eq("tenant_id", tenantId)
-      .or(`codigo_barras.eq.${cod},sku.eq.${cod}`)
+      .or(`codigo_barras.eq.${cod},sku.eq.${cod},ean.eq.${cod}`)
       .limit(1);
 
-    const v = variantes?.[0];
-    if (!v) { toast.error("Código não encontrado: " + cod); return; }
+    const prod: any = prods?.[0];
+    const v: any = prod?.produto_variantes?.[0];
+    if (!prod || !v) { toast.error("Código não encontrado: " + cod); return; }
 
     // Verifica se item já existe na contagem
     const existente = itens.find(i => i.variante_id === v.id);
@@ -185,8 +186,8 @@ function ContagemDetail({ contagem, onBack }: { contagem: Contagem; onBack: () =
         tenant_id: tenantId,
         contagem_id: c.id,
         variante_id: v.id,
-        produto_id: v.produto_id,
-        codigo_barras: v.codigo_barras,
+        produto_id: prod.id,
+        codigo_barras: prod.codigo_barras,
         saldo_sistema: v.estoque || 0,
         bipagem_1: 1,
         bipagem_1_em: now,
@@ -194,7 +195,7 @@ function ContagemDetail({ contagem, onBack }: { contagem: Contagem; onBack: () =
         status: 'bipado_1',
       });
       if (error) return toast.error(error.message);
-      toast.success(`+1 ${(v.produtos as any)?.nome || v.sku} (1ª)`);
+      toast.success(`+1 ${prod.nome} (1ª)`);
     } else {
       const campo = fase === 1 ? 'bipagem_1' : 'bipagem_2';
       const atual = existente[campo] || 0;
