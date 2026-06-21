@@ -20,6 +20,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppIndexRouteImport } from './routes/app/index'
 import { Route as PortalContadorTenantSlugRouteImport } from './routes/portal-contador/$tenantSlug'
 import { Route as EmailUnsubscribeRouteImport } from './routes/email/unsubscribe'
+import { Route as AppUpsellRouteImport } from './routes/app/upsell'
 import { Route as AppTrocasRouteImport } from './routes/app/trocas'
 import { Route as AppProdutosRouteImport } from './routes/app/produtos'
 import { Route as AppPortalContadorRouteImport } from './routes/app/portal-contador'
@@ -53,6 +54,7 @@ import { Route as LovableEmailSuppressionRouteImport } from './routes/lovable/em
 import { Route as AppRhPontoRouteImport } from './routes/app/rh/ponto'
 import { Route as AppRhFuncionariosRouteImport } from './routes/app/rh/funcionarios'
 import { Route as AppRhFolhaRouteImport } from './routes/app/rh/folha'
+import { Route as AppNpsTemplatesRouteImport } from './routes/app/nps.templates'
 import { Route as AppLubotNumerosRouteImport } from './routes/app/lubot.numeros'
 import { Route as AppFinanceiroTaxasRouteImport } from './routes/app/financeiro/taxas'
 import { Route as AppFinanceiroDreRouteImport } from './routes/app/financeiro/dre'
@@ -60,7 +62,11 @@ import { Route as AppFinanceiroCrediarioRouteImport } from './routes/app/finance
 import { Route as AppFinanceiroContasReceberRouteImport } from './routes/app/financeiro/contas-receber'
 import { Route as AppFinanceiroComissoesRouteImport } from './routes/app/financeiro/comissoes'
 import { Route as AppEstoqueTransferenciasRouteImport } from './routes/app/estoque/transferencias'
+import { Route as AppEstoqueLotesRouteImport } from './routes/app/estoque.lotes'
+import { Route as AppCrmSegmentosRouteImport } from './routes/app/crm.segmentos'
 import { Route as AppConfiguracoesLojasRouteImport } from './routes/app/configuracoes.lojas'
+import { Route as AppConfiguracoesDescontosRouteImport } from './routes/app/configuracoes.descontos'
+import { Route as AppConfiguracoesCancelamentoRouteImport } from './routes/app/configuracoes.cancelamento'
 import { Route as AppChamadosNovoRouteImport } from './routes/app/chamados.novo'
 import { Route as AppAdminConsumoIaRouteImport } from './routes/app/admin.consumo-ia'
 import { Route as LovableEmailTransactionalSendRouteImport } from './routes/lovable/email/transactional/send'
@@ -137,6 +143,11 @@ const EmailUnsubscribeRoute = EmailUnsubscribeRouteImport.update({
   id: '/email/unsubscribe',
   path: '/email/unsubscribe',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AppUpsellRoute = AppUpsellRouteImport.update({
+  id: '/upsell',
+  path: '/upsell',
+  getParentRoute: () => AppRoute,
 } as any)
 const AppTrocasRoute = AppTrocasRouteImport.update({
   id: '/trocas',
@@ -304,6 +315,11 @@ const AppRhFolhaRoute = AppRhFolhaRouteImport.update({
   path: '/rh/folha',
   getParentRoute: () => AppRoute,
 } as any)
+const AppNpsTemplatesRoute = AppNpsTemplatesRouteImport.update({
+  id: '/templates',
+  path: '/templates',
+  getParentRoute: () => AppNpsRoute,
+} as any)
 const AppLubotNumerosRoute = AppLubotNumerosRouteImport.update({
   id: '/numeros',
   path: '/numeros',
@@ -341,11 +357,33 @@ const AppEstoqueTransferenciasRoute =
     path: '/estoque/transferencias',
     getParentRoute: () => AppRoute,
   } as any)
+const AppEstoqueLotesRoute = AppEstoqueLotesRouteImport.update({
+  id: '/estoque/lotes',
+  path: '/estoque/lotes',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppCrmSegmentosRoute = AppCrmSegmentosRouteImport.update({
+  id: '/segmentos',
+  path: '/segmentos',
+  getParentRoute: () => AppCrmRoute,
+} as any)
 const AppConfiguracoesLojasRoute = AppConfiguracoesLojasRouteImport.update({
   id: '/lojas',
   path: '/lojas',
   getParentRoute: () => AppConfiguracoesRoute,
 } as any)
+const AppConfiguracoesDescontosRoute =
+  AppConfiguracoesDescontosRouteImport.update({
+    id: '/descontos',
+    path: '/descontos',
+    getParentRoute: () => AppConfiguracoesRoute,
+  } as any)
+const AppConfiguracoesCancelamentoRoute =
+  AppConfiguracoesCancelamentoRouteImport.update({
+    id: '/cancelamento',
+    path: '/cancelamento',
+    getParentRoute: () => AppConfiguracoesRoute,
+  } as any)
 const AppChamadosNovoRoute = AppChamadosNovoRouteImport.update({
   id: '/chamados/novo',
   path: '/chamados/novo',
@@ -479,7 +517,7 @@ export interface FileRoutesByFullPath {
   '/app/central-ia': typeof AppCentralIaRoute
   '/app/conferencia': typeof AppConferenciaRoute
   '/app/configuracoes': typeof AppConfiguracoesRouteWithChildren
-  '/app/crm': typeof AppCrmRoute
+  '/app/crm': typeof AppCrmRouteWithChildren
   '/app/encomendas': typeof AppEncomendasRoute
   '/app/equipe': typeof AppEquipeRoute
   '/app/estoque-inteligente': typeof AppEstoqueInteligenteRoute
@@ -490,17 +528,22 @@ export interface FileRoutesByFullPath {
   '/app/indicacoes': typeof AppIndicacoesRoute
   '/app/lubot': typeof AppLubotRouteWithChildren
   '/app/malinhas': typeof AppMalinhasRoute
-  '/app/nps': typeof AppNpsRoute
+  '/app/nps': typeof AppNpsRouteWithChildren
   '/app/pdv': typeof AppPdvRoute
   '/app/portal-contador': typeof AppPortalContadorRoute
   '/app/produtos': typeof AppProdutosRoute
   '/app/trocas': typeof AppTrocasRoute
+  '/app/upsell': typeof AppUpsellRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/portal-contador/$tenantSlug': typeof PortalContadorTenantSlugRouteWithChildren
   '/app/': typeof AppIndexRoute
   '/app/admin/consumo-ia': typeof AppAdminConsumoIaRoute
   '/app/chamados/novo': typeof AppChamadosNovoRoute
+  '/app/configuracoes/cancelamento': typeof AppConfiguracoesCancelamentoRoute
+  '/app/configuracoes/descontos': typeof AppConfiguracoesDescontosRoute
   '/app/configuracoes/lojas': typeof AppConfiguracoesLojasRoute
+  '/app/crm/segmentos': typeof AppCrmSegmentosRoute
+  '/app/estoque/lotes': typeof AppEstoqueLotesRoute
   '/app/estoque/transferencias': typeof AppEstoqueTransferenciasRoute
   '/app/financeiro/comissoes': typeof AppFinanceiroComissoesRoute
   '/app/financeiro/contas-receber': typeof AppFinanceiroContasReceberRoute
@@ -508,6 +551,7 @@ export interface FileRoutesByFullPath {
   '/app/financeiro/dre': typeof AppFinanceiroDreRoute
   '/app/financeiro/taxas': typeof AppFinanceiroTaxasRoute
   '/app/lubot/numeros': typeof AppLubotNumerosRoute
+  '/app/nps/templates': typeof AppNpsTemplatesRoute
   '/app/rh/folha': typeof AppRhFolhaRoute
   '/app/rh/funcionarios': typeof AppRhFuncionariosRoute
   '/app/rh/ponto': typeof AppRhPontoRoute
@@ -552,7 +596,7 @@ export interface FileRoutesByTo {
   '/app/central-ia': typeof AppCentralIaRoute
   '/app/conferencia': typeof AppConferenciaRoute
   '/app/configuracoes': typeof AppConfiguracoesRouteWithChildren
-  '/app/crm': typeof AppCrmRoute
+  '/app/crm': typeof AppCrmRouteWithChildren
   '/app/encomendas': typeof AppEncomendasRoute
   '/app/equipe': typeof AppEquipeRoute
   '/app/estoque-inteligente': typeof AppEstoqueInteligenteRoute
@@ -562,16 +606,21 @@ export interface FileRoutesByTo {
   '/app/indicacoes': typeof AppIndicacoesRoute
   '/app/lubot': typeof AppLubotRouteWithChildren
   '/app/malinhas': typeof AppMalinhasRoute
-  '/app/nps': typeof AppNpsRoute
+  '/app/nps': typeof AppNpsRouteWithChildren
   '/app/pdv': typeof AppPdvRoute
   '/app/portal-contador': typeof AppPortalContadorRoute
   '/app/produtos': typeof AppProdutosRoute
   '/app/trocas': typeof AppTrocasRoute
+  '/app/upsell': typeof AppUpsellRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/app': typeof AppIndexRoute
   '/app/admin/consumo-ia': typeof AppAdminConsumoIaRoute
   '/app/chamados/novo': typeof AppChamadosNovoRoute
+  '/app/configuracoes/cancelamento': typeof AppConfiguracoesCancelamentoRoute
+  '/app/configuracoes/descontos': typeof AppConfiguracoesDescontosRoute
   '/app/configuracoes/lojas': typeof AppConfiguracoesLojasRoute
+  '/app/crm/segmentos': typeof AppCrmSegmentosRoute
+  '/app/estoque/lotes': typeof AppEstoqueLotesRoute
   '/app/estoque/transferencias': typeof AppEstoqueTransferenciasRoute
   '/app/financeiro/comissoes': typeof AppFinanceiroComissoesRoute
   '/app/financeiro/contas-receber': typeof AppFinanceiroContasReceberRoute
@@ -579,6 +628,7 @@ export interface FileRoutesByTo {
   '/app/financeiro/dre': typeof AppFinanceiroDreRoute
   '/app/financeiro/taxas': typeof AppFinanceiroTaxasRoute
   '/app/lubot/numeros': typeof AppLubotNumerosRoute
+  '/app/nps/templates': typeof AppNpsTemplatesRoute
   '/app/rh/folha': typeof AppRhFolhaRoute
   '/app/rh/funcionarios': typeof AppRhFuncionariosRoute
   '/app/rh/ponto': typeof AppRhPontoRoute
@@ -625,7 +675,7 @@ export interface FileRoutesById {
   '/app/central-ia': typeof AppCentralIaRoute
   '/app/conferencia': typeof AppConferenciaRoute
   '/app/configuracoes': typeof AppConfiguracoesRouteWithChildren
-  '/app/crm': typeof AppCrmRoute
+  '/app/crm': typeof AppCrmRouteWithChildren
   '/app/encomendas': typeof AppEncomendasRoute
   '/app/equipe': typeof AppEquipeRoute
   '/app/estoque-inteligente': typeof AppEstoqueInteligenteRoute
@@ -636,17 +686,22 @@ export interface FileRoutesById {
   '/app/indicacoes': typeof AppIndicacoesRoute
   '/app/lubot': typeof AppLubotRouteWithChildren
   '/app/malinhas': typeof AppMalinhasRoute
-  '/app/nps': typeof AppNpsRoute
+  '/app/nps': typeof AppNpsRouteWithChildren
   '/app/pdv': typeof AppPdvRoute
   '/app/portal-contador': typeof AppPortalContadorRoute
   '/app/produtos': typeof AppProdutosRoute
   '/app/trocas': typeof AppTrocasRoute
+  '/app/upsell': typeof AppUpsellRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/portal-contador/$tenantSlug': typeof PortalContadorTenantSlugRouteWithChildren
   '/app/': typeof AppIndexRoute
   '/app/admin/consumo-ia': typeof AppAdminConsumoIaRoute
   '/app/chamados/novo': typeof AppChamadosNovoRoute
+  '/app/configuracoes/cancelamento': typeof AppConfiguracoesCancelamentoRoute
+  '/app/configuracoes/descontos': typeof AppConfiguracoesDescontosRoute
   '/app/configuracoes/lojas': typeof AppConfiguracoesLojasRoute
+  '/app/crm/segmentos': typeof AppCrmSegmentosRoute
+  '/app/estoque/lotes': typeof AppEstoqueLotesRoute
   '/app/estoque/transferencias': typeof AppEstoqueTransferenciasRoute
   '/app/financeiro/comissoes': typeof AppFinanceiroComissoesRoute
   '/app/financeiro/contas-receber': typeof AppFinanceiroContasReceberRoute
@@ -654,6 +709,7 @@ export interface FileRoutesById {
   '/app/financeiro/dre': typeof AppFinanceiroDreRoute
   '/app/financeiro/taxas': typeof AppFinanceiroTaxasRoute
   '/app/lubot/numeros': typeof AppLubotNumerosRoute
+  '/app/nps/templates': typeof AppNpsTemplatesRoute
   '/app/rh/folha': typeof AppRhFolhaRoute
   '/app/rh/funcionarios': typeof AppRhFuncionariosRoute
   '/app/rh/ponto': typeof AppRhPontoRoute
@@ -717,12 +773,17 @@ export interface FileRouteTypes {
     | '/app/portal-contador'
     | '/app/produtos'
     | '/app/trocas'
+    | '/app/upsell'
     | '/email/unsubscribe'
     | '/portal-contador/$tenantSlug'
     | '/app/'
     | '/app/admin/consumo-ia'
     | '/app/chamados/novo'
+    | '/app/configuracoes/cancelamento'
+    | '/app/configuracoes/descontos'
     | '/app/configuracoes/lojas'
+    | '/app/crm/segmentos'
+    | '/app/estoque/lotes'
     | '/app/estoque/transferencias'
     | '/app/financeiro/comissoes'
     | '/app/financeiro/contas-receber'
@@ -730,6 +791,7 @@ export interface FileRouteTypes {
     | '/app/financeiro/dre'
     | '/app/financeiro/taxas'
     | '/app/lubot/numeros'
+    | '/app/nps/templates'
     | '/app/rh/folha'
     | '/app/rh/funcionarios'
     | '/app/rh/ponto'
@@ -789,11 +851,16 @@ export interface FileRouteTypes {
     | '/app/portal-contador'
     | '/app/produtos'
     | '/app/trocas'
+    | '/app/upsell'
     | '/email/unsubscribe'
     | '/app'
     | '/app/admin/consumo-ia'
     | '/app/chamados/novo'
+    | '/app/configuracoes/cancelamento'
+    | '/app/configuracoes/descontos'
     | '/app/configuracoes/lojas'
+    | '/app/crm/segmentos'
+    | '/app/estoque/lotes'
     | '/app/estoque/transferencias'
     | '/app/financeiro/comissoes'
     | '/app/financeiro/contas-receber'
@@ -801,6 +868,7 @@ export interface FileRouteTypes {
     | '/app/financeiro/dre'
     | '/app/financeiro/taxas'
     | '/app/lubot/numeros'
+    | '/app/nps/templates'
     | '/app/rh/folha'
     | '/app/rh/funcionarios'
     | '/app/rh/ponto'
@@ -862,12 +930,17 @@ export interface FileRouteTypes {
     | '/app/portal-contador'
     | '/app/produtos'
     | '/app/trocas'
+    | '/app/upsell'
     | '/email/unsubscribe'
     | '/portal-contador/$tenantSlug'
     | '/app/'
     | '/app/admin/consumo-ia'
     | '/app/chamados/novo'
+    | '/app/configuracoes/cancelamento'
+    | '/app/configuracoes/descontos'
     | '/app/configuracoes/lojas'
+    | '/app/crm/segmentos'
+    | '/app/estoque/lotes'
     | '/app/estoque/transferencias'
     | '/app/financeiro/comissoes'
     | '/app/financeiro/contas-receber'
@@ -875,6 +948,7 @@ export interface FileRouteTypes {
     | '/app/financeiro/dre'
     | '/app/financeiro/taxas'
     | '/app/lubot/numeros'
+    | '/app/nps/templates'
     | '/app/rh/folha'
     | '/app/rh/funcionarios'
     | '/app/rh/ponto'
@@ -1013,6 +1087,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/email/unsubscribe'
       preLoaderRoute: typeof EmailUnsubscribeRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/app/upsell': {
+      id: '/app/upsell'
+      path: '/upsell'
+      fullPath: '/app/upsell'
+      preLoaderRoute: typeof AppUpsellRouteImport
+      parentRoute: typeof AppRoute
     }
     '/app/trocas': {
       id: '/app/trocas'
@@ -1245,6 +1326,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppRhFolhaRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/nps/templates': {
+      id: '/app/nps/templates'
+      path: '/templates'
+      fullPath: '/app/nps/templates'
+      preLoaderRoute: typeof AppNpsTemplatesRouteImport
+      parentRoute: typeof AppNpsRoute
+    }
     '/app/lubot/numeros': {
       id: '/app/lubot/numeros'
       path: '/numeros'
@@ -1294,11 +1382,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppEstoqueTransferenciasRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/estoque/lotes': {
+      id: '/app/estoque/lotes'
+      path: '/estoque/lotes'
+      fullPath: '/app/estoque/lotes'
+      preLoaderRoute: typeof AppEstoqueLotesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/crm/segmentos': {
+      id: '/app/crm/segmentos'
+      path: '/segmentos'
+      fullPath: '/app/crm/segmentos'
+      preLoaderRoute: typeof AppCrmSegmentosRouteImport
+      parentRoute: typeof AppCrmRoute
+    }
     '/app/configuracoes/lojas': {
       id: '/app/configuracoes/lojas'
       path: '/lojas'
       fullPath: '/app/configuracoes/lojas'
       preLoaderRoute: typeof AppConfiguracoesLojasRouteImport
+      parentRoute: typeof AppConfiguracoesRoute
+    }
+    '/app/configuracoes/descontos': {
+      id: '/app/configuracoes/descontos'
+      path: '/descontos'
+      fullPath: '/app/configuracoes/descontos'
+      preLoaderRoute: typeof AppConfiguracoesDescontosRouteImport
+      parentRoute: typeof AppConfiguracoesRoute
+    }
+    '/app/configuracoes/cancelamento': {
+      id: '/app/configuracoes/cancelamento'
+      path: '/cancelamento'
+      fullPath: '/app/configuracoes/cancelamento'
+      preLoaderRoute: typeof AppConfiguracoesCancelamentoRouteImport
       parentRoute: typeof AppConfiguracoesRoute
     }
     '/app/chamados/novo': {
@@ -1445,15 +1561,30 @@ declare module '@tanstack/react-router' {
 }
 
 interface AppConfiguracoesRouteChildren {
+  AppConfiguracoesCancelamentoRoute: typeof AppConfiguracoesCancelamentoRoute
+  AppConfiguracoesDescontosRoute: typeof AppConfiguracoesDescontosRoute
   AppConfiguracoesLojasRoute: typeof AppConfiguracoesLojasRoute
 }
 
 const AppConfiguracoesRouteChildren: AppConfiguracoesRouteChildren = {
+  AppConfiguracoesCancelamentoRoute: AppConfiguracoesCancelamentoRoute,
+  AppConfiguracoesDescontosRoute: AppConfiguracoesDescontosRoute,
   AppConfiguracoesLojasRoute: AppConfiguracoesLojasRoute,
 }
 
 const AppConfiguracoesRouteWithChildren =
   AppConfiguracoesRoute._addFileChildren(AppConfiguracoesRouteChildren)
+
+interface AppCrmRouteChildren {
+  AppCrmSegmentosRoute: typeof AppCrmSegmentosRoute
+}
+
+const AppCrmRouteChildren: AppCrmRouteChildren = {
+  AppCrmSegmentosRoute: AppCrmSegmentosRoute,
+}
+
+const AppCrmRouteWithChildren =
+  AppCrmRoute._addFileChildren(AppCrmRouteChildren)
 
 interface AppFinanceiroRouteChildren {
   AppFinanceiroComissoesRoute: typeof AppFinanceiroComissoesRoute
@@ -1489,6 +1620,17 @@ const AppLubotRouteWithChildren = AppLubotRoute._addFileChildren(
   AppLubotRouteChildren,
 )
 
+interface AppNpsRouteChildren {
+  AppNpsTemplatesRoute: typeof AppNpsTemplatesRoute
+}
+
+const AppNpsRouteChildren: AppNpsRouteChildren = {
+  AppNpsTemplatesRoute: AppNpsTemplatesRoute,
+}
+
+const AppNpsRouteWithChildren =
+  AppNpsRoute._addFileChildren(AppNpsRouteChildren)
+
 interface AppRouteChildren {
   AppAlertasRoute: typeof AppAlertasRoute
   AppAtendimentosRoute: typeof AppAtendimentosRoute
@@ -1498,7 +1640,7 @@ interface AppRouteChildren {
   AppCentralIaRoute: typeof AppCentralIaRoute
   AppConferenciaRoute: typeof AppConferenciaRoute
   AppConfiguracoesRoute: typeof AppConfiguracoesRouteWithChildren
-  AppCrmRoute: typeof AppCrmRoute
+  AppCrmRoute: typeof AppCrmRouteWithChildren
   AppEncomendasRoute: typeof AppEncomendasRoute
   AppEquipeRoute: typeof AppEquipeRoute
   AppEstoqueInteligenteRoute: typeof AppEstoqueInteligenteRoute
@@ -1509,14 +1651,16 @@ interface AppRouteChildren {
   AppIndicacoesRoute: typeof AppIndicacoesRoute
   AppLubotRoute: typeof AppLubotRouteWithChildren
   AppMalinhasRoute: typeof AppMalinhasRoute
-  AppNpsRoute: typeof AppNpsRoute
+  AppNpsRoute: typeof AppNpsRouteWithChildren
   AppPdvRoute: typeof AppPdvRoute
   AppPortalContadorRoute: typeof AppPortalContadorRoute
   AppProdutosRoute: typeof AppProdutosRoute
   AppTrocasRoute: typeof AppTrocasRoute
+  AppUpsellRoute: typeof AppUpsellRoute
   AppIndexRoute: typeof AppIndexRoute
   AppAdminConsumoIaRoute: typeof AppAdminConsumoIaRoute
   AppChamadosNovoRoute: typeof AppChamadosNovoRoute
+  AppEstoqueLotesRoute: typeof AppEstoqueLotesRoute
   AppEstoqueTransferenciasRoute: typeof AppEstoqueTransferenciasRoute
   AppRhFolhaRoute: typeof AppRhFolhaRoute
   AppRhFuncionariosRoute: typeof AppRhFuncionariosRoute
@@ -1536,7 +1680,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppCentralIaRoute: AppCentralIaRoute,
   AppConferenciaRoute: AppConferenciaRoute,
   AppConfiguracoesRoute: AppConfiguracoesRouteWithChildren,
-  AppCrmRoute: AppCrmRoute,
+  AppCrmRoute: AppCrmRouteWithChildren,
   AppEncomendasRoute: AppEncomendasRoute,
   AppEquipeRoute: AppEquipeRoute,
   AppEstoqueInteligenteRoute: AppEstoqueInteligenteRoute,
@@ -1547,14 +1691,16 @@ const AppRouteChildren: AppRouteChildren = {
   AppIndicacoesRoute: AppIndicacoesRoute,
   AppLubotRoute: AppLubotRouteWithChildren,
   AppMalinhasRoute: AppMalinhasRoute,
-  AppNpsRoute: AppNpsRoute,
+  AppNpsRoute: AppNpsRouteWithChildren,
   AppPdvRoute: AppPdvRoute,
   AppPortalContadorRoute: AppPortalContadorRoute,
   AppProdutosRoute: AppProdutosRoute,
   AppTrocasRoute: AppTrocasRoute,
+  AppUpsellRoute: AppUpsellRoute,
   AppIndexRoute: AppIndexRoute,
   AppAdminConsumoIaRoute: AppAdminConsumoIaRoute,
   AppChamadosNovoRoute: AppChamadosNovoRoute,
+  AppEstoqueLotesRoute: AppEstoqueLotesRoute,
   AppEstoqueTransferenciasRoute: AppEstoqueTransferenciasRoute,
   AppRhFolhaRoute: AppRhFolhaRoute,
   AppRhFuncionariosRoute: AppRhFuncionariosRoute,
