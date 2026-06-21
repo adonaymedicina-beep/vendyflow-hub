@@ -6306,6 +6306,10 @@ export type Database = {
       _get_encryption_key: { Args: never; Returns: string }
       assert_tenant_member: { Args: { _tenant_id: string }; Returns: undefined }
       auto_cancel_tenants: { Args: never; Returns: undefined }
+      bater_ponto: {
+        Args: { _funcionario_id: string; _loja_id?: string; _tenant_id: string }
+        Returns: Json
+      }
       calcular_rfv_cliente: {
         Args: { p_cliente_id: string }
         Returns: undefined
@@ -6459,6 +6463,7 @@ export type Database = {
           read_ct: number
         }[]
       }
+      recalc_metas_tenant: { Args: { _tenant_id: string }; Returns: undefined }
       recalc_rfv_tenant: { Args: { _tenant_id: string }; Returns: number }
       recalculate_crm_rfv: { Args: never; Returns: undefined }
       registrar_consumo_ia: {
