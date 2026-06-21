@@ -1,0 +1,78 @@
+import { useEffect, useState } from "react";
+import { Link } from "@tanstack/react-router";
+import { supabase } from "@/integrations/supabase/client";
+import { AlertTriangle, X } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+export function TrialBanner() {
+  const [daysLeft, setDaysLeft] = useState<number | null>(null);
+  const [dismissed, setDismissed] = useState(false);
+
+  useEffect(() => {
+    let mounted = true;
+    (async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+      const { data: member } = await supabase
+        .from("tenant_members")
+        .select("tenant_id")
+        .eq("user_id", user.id)
+        .maybeSingle();
+      if (!member?.tenant_id) return;
+      const { data: tenant } = await supabase
+        .from("tenants")
+        .select("status, trial_ends_at")
+        .eq("id", member.tenant_id)
+        .maybeSingle();
+      if (!mounted || !tenant) return;
+      if (tenant.status !== "trial" || !tenant.trial_ends_at) return;
+      const ms = new Date(tenant.trial_ends_at).getTime() - Date.now();
+      const days = Math.ceil(ms / (1000 * 60 * 60 * 24));
+      if (days <= 7 && days >= 0) setDaysLeft(days);
+    })();
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  if (daysLeft === null || dismissed) return null;
+
+  const critical = daysLeft <= 3;
+
+  return (
+    <div
+      className={cn(
+        "flex items-center gap-3 px-4 py-3 rounded-2xl mb-6 border",
+        critical
+          ? "bg-red-50 border-red-200 text-red-900"
+          : "bg-amber-50 border-amber-200 text-amber-900"
+      )}
+    >
+      <AlertTriangle className={cn("w-5 h-5 shrink-0", critical ? "text-red-600" : "text-amber-600")} />
+      <div className="flex-1 text-sm font-bold">
+        {daysLeft === 0
+          ? "Seu teste grátis termina hoje."
+          : daysLeft === 1
+          ? "Seu teste grátis termina amanhã."
+          : `Seu teste grátis termina em ${daysLeft} dias.`}{" "}
+        <span className="font-normal opacity-90">Assine para não perder o acesso aos seus dados.</span>
+      </div>
+      <Link
+        to="/checkout"
+        className={cn(
+          "px-4 py-2 rounded-xl text-xs font-black text-white shadow-sm whitespace-nowrap",
+          critical ? "bg-red-600 hover:bg-red-700" : "bg-amber-600 hover:bg-amber-700"
+        )}
+      >
+        Assinar agora
+      </Link>
+      <button
+        onClick={() => setDismissed(true)}
+        className="p-1 rounded-lg hover:bg-black/5"
+        aria-label="Dispensar"
+      >
+        <X className="w-4 h-4" />
+      </button>
+    </div>
+  );
+}

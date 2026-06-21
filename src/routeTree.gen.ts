@@ -10,6 +10,8 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as UnsubscribeRouteImport } from './routes/unsubscribe'
+import { Route as TermosRouteImport } from './routes/termos'
+import { Route as PrivacidadeRouteImport } from './routes/privacidade'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as CheckoutRouteImport } from './routes/checkout'
@@ -77,6 +79,7 @@ import { Route as AppCrmSegmentosRouteImport } from './routes/app/crm.segmentos'
 import { Route as AppCrmRfvRouteImport } from './routes/app/crm.rfv'
 import { Route as AppCrmFunilRouteImport } from './routes/app/crm.funil'
 import { Route as AppConfiguracoesLojasRouteImport } from './routes/app/configuracoes.lojas'
+import { Route as AppConfiguracoesLgpdRouteImport } from './routes/app/configuracoes.lgpd'
 import { Route as AppConfiguracoesDescontosRouteImport } from './routes/app/configuracoes.descontos'
 import { Route as AppConfiguracoesCancelamentoRouteImport } from './routes/app/configuracoes.cancelamento'
 import { Route as AppChamadosNovoRouteImport } from './routes/app/chamados.novo'
@@ -105,6 +108,16 @@ import { Route as ApiPublicHooksAutoCancelRouteImport } from './routes/api/publi
 const UnsubscribeRoute = UnsubscribeRouteImport.update({
   id: '/unsubscribe',
   path: '/unsubscribe',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermosRoute = TermosRouteImport.update({
+  id: '/termos',
+  path: '/termos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacidadeRoute = PrivacidadeRouteImport.update({
+  id: '/privacidade',
+  path: '/privacidade',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OnboardingRoute = OnboardingRouteImport.update({
@@ -446,6 +459,11 @@ const AppConfiguracoesLojasRoute = AppConfiguracoesLojasRouteImport.update({
   path: '/lojas',
   getParentRoute: () => AppConfiguracoesRoute,
 } as any)
+const AppConfiguracoesLgpdRoute = AppConfiguracoesLgpdRouteImport.update({
+  id: '/lgpd',
+  path: '/lgpd',
+  getParentRoute: () => AppConfiguracoesRoute,
+} as any)
 const AppConfiguracoesDescontosRoute =
   AppConfiguracoesDescontosRouteImport.update({
     id: '/descontos',
@@ -593,6 +611,8 @@ export interface FileRoutesByFullPath {
   '/checkout': typeof CheckoutRoute
   '/login': typeof LoginRoute
   '/onboarding': typeof OnboardingRoute
+  '/privacidade': typeof PrivacidadeRoute
+  '/termos': typeof TermosRoute
   '/unsubscribe': typeof UnsubscribeRoute
   '/app/alertas': typeof AppAlertasRoute
   '/app/assistente': typeof AppAssistenteRoute
@@ -632,6 +652,7 @@ export interface FileRoutesByFullPath {
   '/app/chamados/novo': typeof AppChamadosNovoRoute
   '/app/configuracoes/cancelamento': typeof AppConfiguracoesCancelamentoRoute
   '/app/configuracoes/descontos': typeof AppConfiguracoesDescontosRoute
+  '/app/configuracoes/lgpd': typeof AppConfiguracoesLgpdRoute
   '/app/configuracoes/lojas': typeof AppConfiguracoesLojasRoute
   '/app/crm/funil': typeof AppCrmFunilRoute
   '/app/crm/rfv': typeof AppCrmRfvRoute
@@ -686,6 +707,8 @@ export interface FileRoutesByTo {
   '/checkout': typeof CheckoutRoute
   '/login': typeof LoginRoute
   '/onboarding': typeof OnboardingRoute
+  '/privacidade': typeof PrivacidadeRoute
+  '/termos': typeof TermosRoute
   '/unsubscribe': typeof UnsubscribeRoute
   '/app/alertas': typeof AppAlertasRoute
   '/app/assistente': typeof AppAssistenteRoute
@@ -723,6 +746,7 @@ export interface FileRoutesByTo {
   '/app/chamados/novo': typeof AppChamadosNovoRoute
   '/app/configuracoes/cancelamento': typeof AppConfiguracoesCancelamentoRoute
   '/app/configuracoes/descontos': typeof AppConfiguracoesDescontosRoute
+  '/app/configuracoes/lgpd': typeof AppConfiguracoesLgpdRoute
   '/app/configuracoes/lojas': typeof AppConfiguracoesLojasRoute
   '/app/crm/funil': typeof AppCrmFunilRoute
   '/app/crm/rfv': typeof AppCrmRfvRoute
@@ -779,6 +803,8 @@ export interface FileRoutesById {
   '/checkout': typeof CheckoutRoute
   '/login': typeof LoginRoute
   '/onboarding': typeof OnboardingRoute
+  '/privacidade': typeof PrivacidadeRoute
+  '/termos': typeof TermosRoute
   '/unsubscribe': typeof UnsubscribeRoute
   '/app/alertas': typeof AppAlertasRoute
   '/app/assistente': typeof AppAssistenteRoute
@@ -818,6 +844,7 @@ export interface FileRoutesById {
   '/app/chamados/novo': typeof AppChamadosNovoRoute
   '/app/configuracoes/cancelamento': typeof AppConfiguracoesCancelamentoRoute
   '/app/configuracoes/descontos': typeof AppConfiguracoesDescontosRoute
+  '/app/configuracoes/lgpd': typeof AppConfiguracoesLgpdRoute
   '/app/configuracoes/lojas': typeof AppConfiguracoesLojasRoute
   '/app/crm/funil': typeof AppCrmFunilRoute
   '/app/crm/rfv': typeof AppCrmRfvRoute
@@ -875,6 +902,8 @@ export interface FileRouteTypes {
     | '/checkout'
     | '/login'
     | '/onboarding'
+    | '/privacidade'
+    | '/termos'
     | '/unsubscribe'
     | '/app/alertas'
     | '/app/assistente'
@@ -914,6 +943,7 @@ export interface FileRouteTypes {
     | '/app/chamados/novo'
     | '/app/configuracoes/cancelamento'
     | '/app/configuracoes/descontos'
+    | '/app/configuracoes/lgpd'
     | '/app/configuracoes/lojas'
     | '/app/crm/funil'
     | '/app/crm/rfv'
@@ -968,6 +998,8 @@ export interface FileRouteTypes {
     | '/checkout'
     | '/login'
     | '/onboarding'
+    | '/privacidade'
+    | '/termos'
     | '/unsubscribe'
     | '/app/alertas'
     | '/app/assistente'
@@ -1005,6 +1037,7 @@ export interface FileRouteTypes {
     | '/app/chamados/novo'
     | '/app/configuracoes/cancelamento'
     | '/app/configuracoes/descontos'
+    | '/app/configuracoes/lgpd'
     | '/app/configuracoes/lojas'
     | '/app/crm/funil'
     | '/app/crm/rfv'
@@ -1060,6 +1093,8 @@ export interface FileRouteTypes {
     | '/checkout'
     | '/login'
     | '/onboarding'
+    | '/privacidade'
+    | '/termos'
     | '/unsubscribe'
     | '/app/alertas'
     | '/app/assistente'
@@ -1099,6 +1134,7 @@ export interface FileRouteTypes {
     | '/app/chamados/novo'
     | '/app/configuracoes/cancelamento'
     | '/app/configuracoes/descontos'
+    | '/app/configuracoes/lgpd'
     | '/app/configuracoes/lojas'
     | '/app/crm/funil'
     | '/app/crm/rfv'
@@ -1155,6 +1191,8 @@ export interface RootRouteChildren {
   CheckoutRoute: typeof CheckoutRoute
   LoginRoute: typeof LoginRoute
   OnboardingRoute: typeof OnboardingRoute
+  PrivacidadeRoute: typeof PrivacidadeRoute
+  TermosRoute: typeof TermosRoute
   UnsubscribeRoute: typeof UnsubscribeRoute
   CSlugRoute: typeof CSlugRoute
   CsatTokenRoute: typeof CsatTokenRoute
@@ -1188,6 +1226,20 @@ declare module '@tanstack/react-router' {
       path: '/unsubscribe'
       fullPath: '/unsubscribe'
       preLoaderRoute: typeof UnsubscribeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/termos': {
+      id: '/termos'
+      path: '/termos'
+      fullPath: '/termos'
+      preLoaderRoute: typeof TermosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacidade': {
+      id: '/privacidade'
+      path: '/privacidade'
+      fullPath: '/privacidade'
+      preLoaderRoute: typeof PrivacidadeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/onboarding': {
@@ -1659,6 +1711,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppConfiguracoesLojasRouteImport
       parentRoute: typeof AppConfiguracoesRoute
     }
+    '/app/configuracoes/lgpd': {
+      id: '/app/configuracoes/lgpd'
+      path: '/lgpd'
+      fullPath: '/app/configuracoes/lgpd'
+      preLoaderRoute: typeof AppConfiguracoesLgpdRouteImport
+      parentRoute: typeof AppConfiguracoesRoute
+    }
     '/app/configuracoes/descontos': {
       id: '/app/configuracoes/descontos'
       path: '/descontos'
@@ -1833,12 +1892,14 @@ declare module '@tanstack/react-router' {
 interface AppConfiguracoesRouteChildren {
   AppConfiguracoesCancelamentoRoute: typeof AppConfiguracoesCancelamentoRoute
   AppConfiguracoesDescontosRoute: typeof AppConfiguracoesDescontosRoute
+  AppConfiguracoesLgpdRoute: typeof AppConfiguracoesLgpdRoute
   AppConfiguracoesLojasRoute: typeof AppConfiguracoesLojasRoute
 }
 
 const AppConfiguracoesRouteChildren: AppConfiguracoesRouteChildren = {
   AppConfiguracoesCancelamentoRoute: AppConfiguracoesCancelamentoRoute,
   AppConfiguracoesDescontosRoute: AppConfiguracoesDescontosRoute,
+  AppConfiguracoesLgpdRoute: AppConfiguracoesLgpdRoute,
   AppConfiguracoesLojasRoute: AppConfiguracoesLojasRoute,
 }
 
@@ -2027,6 +2088,8 @@ const rootRouteChildren: RootRouteChildren = {
   CheckoutRoute: CheckoutRoute,
   LoginRoute: LoginRoute,
   OnboardingRoute: OnboardingRoute,
+  PrivacidadeRoute: PrivacidadeRoute,
+  TermosRoute: TermosRoute,
   UnsubscribeRoute: UnsubscribeRoute,
   CSlugRoute: CSlugRoute,
   CsatTokenRoute: CsatTokenRoute,

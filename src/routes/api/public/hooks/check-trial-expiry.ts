@@ -15,6 +15,39 @@ export const Route = createFileRoute('/api/public/hooks/check-trial-expiry')({
 
         const nowIso = new Date().toISOString();
 
+        // 0) Avisos PRÉ-expiração (D-3 e D-1) — exigência CDC boa-fé
+        for (const dayAhead of [3, 1]) {
+          const start = new Date();
+          start.setDate(start.getDate() + dayAhead);
+          start.setHours(0, 0, 0, 0);
+          const end = new Date(start);
+          end.setHours(23, 59, 59, 999);
+
+          const { data: avisos } = await supabaseAdmin
+            .from('tenants')
+            .select('id, whatsapp_phone, store_name')
+            .eq('status', 'trial')
+            .gte('trial_ends_at', start.toISOString())
+            .lte('trial_ends_at', end.toISOString())
+            .is('deleted_at', null);
+
+          const msg = dayAhead === 3
+            ? `Olá! Faltam 3 dias para terminar seu teste do Vendy360. Assine e mantenha tudo funcionando: `
+            : `Atenção! Seu teste termina AMANHÃ. Garanta sua loja: `;
+
+          for (const t of avisos ?? []) {
+            if (!t.whatsapp_phone) continue;
+            await supabaseAdmin.from('fila_mensagens').insert({
+              tenant_id: t.id,
+              telefone: t.whatsapp_phone,
+              mensagem: msg + `${appUrl}/checkout`,
+              prioridade: 2,
+              status: 'pendente',
+              agendado_para: nowIso,
+            });
+          }
+        }
+
         // 1) Expirar trials ativos
         const { data: expired } = await supabaseAdmin
           .from('tenants')
