@@ -340,7 +340,7 @@ function ItensTable({ itens, readOnly, showResolver, onResolver }: { itens: any[
           {itens.map(i => (
             <TableRow key={i.id} className={i.status === 'divergente' ? 'bg-amber-50/40 dark:bg-amber-950/10' : ''}>
               <TableCell className="font-medium">{i.produtos?.nome || '—'}</TableCell>
-              <TableCell className="text-xs text-muted-foreground">{i.produto_variantes?.sku} {i.produto_variantes?.tamanho ? `· ${i.produto_variantes.tamanho}` : ''}</TableCell>
+              <TableCell className="text-xs text-muted-foreground">{i.produtos?.sku} {i.produto_variantes?.tamanho ? `· ${i.produto_variantes.tamanho}` : ''} {i.produto_variantes?.cor ? `· ${i.produto_variantes.cor}` : ''}</TableCell>
               <TableCell className="text-right">{i.saldo_sistema}</TableCell>
               <TableCell className="text-right">{i.bipagem_1 ?? '—'}</TableCell>
               <TableCell className="text-right">{i.bipagem_2 ?? '—'}</TableCell>
