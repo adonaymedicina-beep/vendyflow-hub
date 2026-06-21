@@ -37,7 +37,7 @@ function AuditoriaPage() {
     if (!tenantId) return;
     const [{ data: c }, { data: l }] = await Promise.all([
       supabase.from("inventario_contagens").select("*, lojas(nome)").eq("tenant_id", tenantId).order("iniciado_em", { ascending: false }),
-      supabase.from("lojas").select("id,nome").eq("tenant_id", tenantId).eq("ativo", true),
+      supabase.from("lojas").select("id,nome").eq("tenant_id", tenantId).eq("ativa", true),
     ]);
     setContagens((c as any) || []);
     setLojas(l || []);
