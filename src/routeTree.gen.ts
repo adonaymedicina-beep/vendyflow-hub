@@ -92,6 +92,7 @@ import { Route as ApiPublicWhatsappWebhookRouteImport } from './routes/api/publi
 import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
 import { Route as ApiPublicHooksResetCotasIaRouteImport } from './routes/api/public/hooks/reset-cotas-ia'
 import { Route as ApiPublicHooksRecalculateStockRouteImport } from './routes/api/public/hooks/recalculate-stock'
+import { Route as ApiPublicHooksRecalculateRfvRouteImport } from './routes/api/public/hooks/recalculate-rfv'
 import { Route as ApiPublicHooksRecalculateCrmRouteImport } from './routes/api/public/hooks/recalculate-crm'
 import { Route as ApiPublicHooksPurgeCanceledDataRouteImport } from './routes/api/public/hooks/purge-canceled-data'
 import { Route as ApiPublicHooksDataRetentionWarningRouteImport } from './routes/api/public/hooks/data-retention-warning'
@@ -529,6 +530,12 @@ const ApiPublicHooksRecalculateStockRoute =
     path: '/api/public/hooks/recalculate-stock',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicHooksRecalculateRfvRoute =
+  ApiPublicHooksRecalculateRfvRouteImport.update({
+    id: '/api/public/hooks/recalculate-rfv',
+    path: '/api/public/hooks/recalculate-rfv',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHooksRecalculateCrmRoute =
   ApiPublicHooksRecalculateCrmRouteImport.update({
     id: '/api/public/hooks/recalculate-crm',
@@ -660,6 +667,7 @@ export interface FileRoutesByFullPath {
   '/api/public/hooks/data-retention-warning': typeof ApiPublicHooksDataRetentionWarningRoute
   '/api/public/hooks/purge-canceled-data': typeof ApiPublicHooksPurgeCanceledDataRoute
   '/api/public/hooks/recalculate-crm': typeof ApiPublicHooksRecalculateCrmRoute
+  '/api/public/hooks/recalculate-rfv': typeof ApiPublicHooksRecalculateRfvRoute
   '/api/public/hooks/recalculate-stock': typeof ApiPublicHooksRecalculateStockRoute
   '/api/public/hooks/reset-cotas-ia': typeof ApiPublicHooksResetCotasIaRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
@@ -750,6 +758,7 @@ export interface FileRoutesByTo {
   '/api/public/hooks/data-retention-warning': typeof ApiPublicHooksDataRetentionWarningRoute
   '/api/public/hooks/purge-canceled-data': typeof ApiPublicHooksPurgeCanceledDataRoute
   '/api/public/hooks/recalculate-crm': typeof ApiPublicHooksRecalculateCrmRoute
+  '/api/public/hooks/recalculate-rfv': typeof ApiPublicHooksRecalculateRfvRoute
   '/api/public/hooks/recalculate-stock': typeof ApiPublicHooksRecalculateStockRoute
   '/api/public/hooks/reset-cotas-ia': typeof ApiPublicHooksResetCotasIaRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
@@ -844,6 +853,7 @@ export interface FileRoutesById {
   '/api/public/hooks/data-retention-warning': typeof ApiPublicHooksDataRetentionWarningRoute
   '/api/public/hooks/purge-canceled-data': typeof ApiPublicHooksPurgeCanceledDataRoute
   '/api/public/hooks/recalculate-crm': typeof ApiPublicHooksRecalculateCrmRoute
+  '/api/public/hooks/recalculate-rfv': typeof ApiPublicHooksRecalculateRfvRoute
   '/api/public/hooks/recalculate-stock': typeof ApiPublicHooksRecalculateStockRoute
   '/api/public/hooks/reset-cotas-ia': typeof ApiPublicHooksResetCotasIaRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
@@ -939,6 +949,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/data-retention-warning'
     | '/api/public/hooks/purge-canceled-data'
     | '/api/public/hooks/recalculate-crm'
+    | '/api/public/hooks/recalculate-rfv'
     | '/api/public/hooks/recalculate-stock'
     | '/api/public/hooks/reset-cotas-ia'
     | '/api/public/payments/webhook'
@@ -1029,6 +1040,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/data-retention-warning'
     | '/api/public/hooks/purge-canceled-data'
     | '/api/public/hooks/recalculate-crm'
+    | '/api/public/hooks/recalculate-rfv'
     | '/api/public/hooks/recalculate-stock'
     | '/api/public/hooks/reset-cotas-ia'
     | '/api/public/payments/webhook'
@@ -1122,6 +1134,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/data-retention-warning'
     | '/api/public/hooks/purge-canceled-data'
     | '/api/public/hooks/recalculate-crm'
+    | '/api/public/hooks/recalculate-rfv'
     | '/api/public/hooks/recalculate-stock'
     | '/api/public/hooks/reset-cotas-ia'
     | '/api/public/payments/webhook'
@@ -1156,6 +1169,7 @@ export interface RootRouteChildren {
   ApiPublicHooksDataRetentionWarningRoute: typeof ApiPublicHooksDataRetentionWarningRoute
   ApiPublicHooksPurgeCanceledDataRoute: typeof ApiPublicHooksPurgeCanceledDataRoute
   ApiPublicHooksRecalculateCrmRoute: typeof ApiPublicHooksRecalculateCrmRoute
+  ApiPublicHooksRecalculateRfvRoute: typeof ApiPublicHooksRecalculateRfvRoute
   ApiPublicHooksRecalculateStockRoute: typeof ApiPublicHooksRecalculateStockRoute
   ApiPublicHooksResetCotasIaRoute: typeof ApiPublicHooksResetCotasIaRoute
   ApiPublicPaymentsWebhookRoute: typeof ApiPublicPaymentsWebhookRoute
@@ -1750,6 +1764,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksRecalculateStockRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/recalculate-rfv': {
+      id: '/api/public/hooks/recalculate-rfv'
+      path: '/api/public/hooks/recalculate-rfv'
+      fullPath: '/api/public/hooks/recalculate-rfv'
+      preLoaderRoute: typeof ApiPublicHooksRecalculateRfvRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/recalculate-crm': {
       id: '/api/public/hooks/recalculate-crm'
       path: '/api/public/hooks/recalculate-crm'
@@ -2021,6 +2042,7 @@ const rootRouteChildren: RootRouteChildren = {
     ApiPublicHooksDataRetentionWarningRoute,
   ApiPublicHooksPurgeCanceledDataRoute: ApiPublicHooksPurgeCanceledDataRoute,
   ApiPublicHooksRecalculateCrmRoute: ApiPublicHooksRecalculateCrmRoute,
+  ApiPublicHooksRecalculateRfvRoute: ApiPublicHooksRecalculateRfvRoute,
   ApiPublicHooksRecalculateStockRoute: ApiPublicHooksRecalculateStockRoute,
   ApiPublicHooksResetCotasIaRoute: ApiPublicHooksResetCotasIaRoute,
   ApiPublicPaymentsWebhookRoute: ApiPublicPaymentsWebhookRoute,
