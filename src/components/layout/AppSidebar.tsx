@@ -143,6 +143,7 @@ const groups: NavGroup[] = [
       { title: "Controle de Ponto", href: "/app/rh/ponto", icon: <Calendar className="w-4 h-4" /> },
       { title: "Férias", href: "/app/rh/ferias", icon: <Calendar className="w-4 h-4" /> },
       { title: "Advertências", href: "/app/rh/advertencias", icon: <ShieldCheck className="w-4 h-4" /> },
+      { title: "Folha de Pagamento", href: "/app/rh/folha", icon: <DollarSign className="w-4 h-4" /> },
     ]
   },
   {

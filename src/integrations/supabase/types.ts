@@ -6133,6 +6133,10 @@ export type Database = {
         Args: { _feature: string; _tenant_id: string }
         Returns: undefined
       }
+      gerar_folha_pagamento: {
+        Args: { _ano: number; _funcionario_id: string; _mes: number }
+        Returns: Json
+      }
       get_active_tenant_count: { Args: never; Returns: number }
       get_admin_dashboard_metrics: { Args: never; Returns: Json }
       get_dre_consolidado: {
