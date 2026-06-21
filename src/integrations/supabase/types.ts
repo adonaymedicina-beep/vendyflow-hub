@@ -716,6 +716,57 @@ export type Database = {
           },
         ]
       }
+      chamados: {
+        Row: {
+          anexos: Json
+          categoria: string
+          created_at: string
+          descricao: string
+          id: string
+          modulo: string | null
+          numero: number
+          passos: string | null
+          resolved_at: string | null
+          status: string
+          tenant_id: string | null
+          titulo: string
+          updated_at: string
+          usuario_id: string
+        }
+        Insert: {
+          anexos?: Json
+          categoria: string
+          created_at?: string
+          descricao: string
+          id?: string
+          modulo?: string | null
+          numero?: number
+          passos?: string | null
+          resolved_at?: string | null
+          status?: string
+          tenant_id?: string | null
+          titulo: string
+          updated_at?: string
+          usuario_id: string
+        }
+        Update: {
+          anexos?: Json
+          categoria?: string
+          created_at?: string
+          descricao?: string
+          id?: string
+          modulo?: string | null
+          numero?: number
+          passos?: string | null
+          resolved_at?: string | null
+          status?: string
+          tenant_id?: string | null
+          titulo?: string
+          updated_at?: string
+          usuario_id?: string
+        }
+        Relationships: []
+      }
       clientes: {
         Row: {
           created_at: string
