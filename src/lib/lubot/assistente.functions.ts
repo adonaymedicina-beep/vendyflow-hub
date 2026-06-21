@@ -1,0 +1,88 @@
+import { createServerFn } from "@tanstack/react-start";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { z } from "zod";
+import { generateText, type ModelMessage } from "ai";
+import { createLovableAiGatewayProvider } from "@/lib/ai-gateway.server";
+import { buildLuBotOperacionalTools } from "./tools-operacional.server";
+
+const MessageSchema = z.object({
+  role: z.enum(["user", "assistant"]),
+  content: z.string(),
+});
+
+const InputSchema = z.object({
+  messages: z.array(MessageSchema).min(1).max(40),
+  loja_id: z.string().uuid().nullable().optional(),
+});
+
+const SYSTEM = `Você é a Lu, assistente operacional da Vendy360 dentro do sistema (não é WhatsApp).
+Ajuda o lojista a executar tarefas administrativas via conversa:
+- Lançar despesas e receitas no financeiro
+- Consultar vendas do dia, saldo do caixa, contas pendentes, resumo financeiro do mês
+
+REGRAS:
+- Use SEMPRE as ferramentas (tools) para qualquer ação ou consulta. Nunca invente números.
+- Antes de lançar despesa/receita, repita o que entendeu (valor, descrição, categoria) e confirme com o usuário em UMA frase curta. Se ele já confirmou, execute imediatamente.
+- Categorias comuns de despesa: aluguel, energia, agua, internet, fornecedor, marketing, salario, manutencao, impostos, outros.
+- Se faltar dado essencial (valor ou descrição), pergunte de forma objetiva.
+- Respostas curtas, em português, tom amigável e direto. Use formatação Markdown leve (negrito, listas) quando ajudar.
+- Valores no banco estão em centavos — formate sempre como R$ X,XX nas respostas.`;
+
+export const assistenteChat = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => InputSchema.parse(d))
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context as any;
+
+    // Descobrir tenant do usuário
+    const { data: membro } = await supabase
+      .from("tenant_members")
+      .select("tenant_id")
+      .eq("user_id", userId)
+      .limit(1)
+      .maybeSingle();
+    if (!membro?.tenant_id) {
+      return { error: "Tenant não encontrado para o usuário." };
+    }
+
+    const apiKey = process.env.LOVABLE_API_KEY;
+    if (!apiKey) return { error: "IA não configurada (LOVABLE_API_KEY ausente)." };
+
+    const tools = buildLuBotOperacionalTools(supabase, {
+      tenantId: membro.tenant_id,
+      lojaId: data.loja_id ?? null,
+      userId,
+    });
+
+    const messages: ModelMessage[] = data.messages.map((m) => ({
+      role: m.role,
+      content: m.content,
+    })) as ModelMessage[];
+
+    const gateway = createLovableAiGatewayProvider(apiKey);
+    const model = gateway("google/gemini-3-flash-preview");
+
+    try {
+      const result = await generateText({
+        model,
+        system: SYSTEM,
+        messages,
+        tools,
+        stopWhen: ({ steps }) => (steps?.length ?? 0) >= 8,
+      });
+
+      const toolCalls = (result.steps ?? []).flatMap((s: any) =>
+        (s.toolCalls || []).map((tc: any) => ({ name: tc.toolName, input: tc.input })),
+      );
+
+      return {
+        text: result.text?.trim() || "Pronto.",
+        tool_calls: toolCalls,
+      };
+    } catch (e: any) {
+      const msg = String(e?.message || e);
+      if (msg.includes("429")) return { error: "Muitas requisições. Tente novamente em alguns segundos." };
+      if (msg.includes("402")) return { error: "Créditos de IA esgotados. Adicione créditos no workspace." };
+      return { error: msg };
+    }
+  });
