@@ -2751,6 +2751,170 @@ export type Database = {
           },
         ]
       }
+      inventario_contagem_itens: {
+        Row: {
+          bipagem_1: number | null
+          bipagem_1_em: string | null
+          bipagem_1_user: string | null
+          bipagem_2: number | null
+          bipagem_2_em: string | null
+          bipagem_2_user: string | null
+          codigo_barras: string | null
+          contagem_id: string
+          created_at: string
+          divergencia: number | null
+          id: string
+          observacao: string | null
+          produto_id: string | null
+          quantidade_final: number | null
+          saldo_sistema: number
+          status: string
+          tenant_id: string
+          updated_at: string
+          variante_id: string
+        }
+        Insert: {
+          bipagem_1?: number | null
+          bipagem_1_em?: string | null
+          bipagem_1_user?: string | null
+          bipagem_2?: number | null
+          bipagem_2_em?: string | null
+          bipagem_2_user?: string | null
+          codigo_barras?: string | null
+          contagem_id: string
+          created_at?: string
+          divergencia?: number | null
+          id?: string
+          observacao?: string | null
+          produto_id?: string | null
+          quantidade_final?: number | null
+          saldo_sistema?: number
+          status?: string
+          tenant_id: string
+          updated_at?: string
+          variante_id: string
+        }
+        Update: {
+          bipagem_1?: number | null
+          bipagem_1_em?: string | null
+          bipagem_1_user?: string | null
+          bipagem_2?: number | null
+          bipagem_2_em?: string | null
+          bipagem_2_user?: string | null
+          codigo_barras?: string | null
+          contagem_id?: string
+          created_at?: string
+          divergencia?: number | null
+          id?: string
+          observacao?: string | null
+          produto_id?: string | null
+          quantidade_final?: number | null
+          saldo_sistema?: number
+          status?: string
+          tenant_id?: string
+          updated_at?: string
+          variante_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inventario_contagem_itens_contagem_id_fkey"
+            columns: ["contagem_id"]
+            isOneToOne: false
+            referencedRelation: "inventario_contagens"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inventario_contagem_itens_produto_id_fkey"
+            columns: ["produto_id"]
+            isOneToOne: false
+            referencedRelation: "produtos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inventario_contagem_itens_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inventario_contagem_itens_variante_id_fkey"
+            columns: ["variante_id"]
+            isOneToOne: false
+            referencedRelation: "produto_variantes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      inventario_contagens: {
+        Row: {
+          created_at: string
+          descricao: string | null
+          finalizado_em: string | null
+          id: string
+          iniciado_em: string
+          loja_id: string
+          nome: string
+          observacoes: string | null
+          responsavel_id: string | null
+          status: string
+          tenant_id: string
+          total_divergencias: number | null
+          total_itens_contados: number | null
+          total_itens_esperados: number | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          descricao?: string | null
+          finalizado_em?: string | null
+          id?: string
+          iniciado_em?: string
+          loja_id: string
+          nome: string
+          observacoes?: string | null
+          responsavel_id?: string | null
+          status?: string
+          tenant_id: string
+          total_divergencias?: number | null
+          total_itens_contados?: number | null
+          total_itens_esperados?: number | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          descricao?: string | null
+          finalizado_em?: string | null
+          id?: string
+          iniciado_em?: string
+          loja_id?: string
+          nome?: string
+          observacoes?: string | null
+          responsavel_id?: string | null
+          status?: string
+          tenant_id?: string
+          total_divergencias?: number | null
+          total_itens_contados?: number | null
+          total_itens_esperados?: number | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inventario_contagens_loja_id_fkey"
+            columns: ["loja_id"]
+            isOneToOne: false
+            referencedRelation: "lojas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inventario_contagens_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       itens_encomenda: {
         Row: {
           encomenda_id: string | null
@@ -5962,6 +6126,7 @@ export type Database = {
         Args: { payload: Json; queue_name: string }
         Returns: number
       }
+      finalizar_inventario: { Args: { _contagem_id: string }; Returns: Json }
       finalizar_venda: { Args: { _payload: Json }; Returns: Json }
       fn_processar_aniversariantes_dia: { Args: never; Returns: undefined }
       fn_require_feature: {
