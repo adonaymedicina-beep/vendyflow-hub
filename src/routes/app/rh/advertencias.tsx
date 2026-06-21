@@ -28,7 +28,7 @@ function AdvertenciasPage() {
     if (!tenantId) return;
     const [f, fu] = await Promise.all([
       supabase.from("funcionario_advertencias").select("*, funcionarios(nome)").eq("tenant_id", tenantId).order("data_advertencia", { ascending: false }),
-      supabase.from("funcionarios").select("id, nome").eq("tenant_id", tenantId).eq("ativo", true).order("nome"),
+      supabase.from("funcionarios").select("id, nome").eq("tenant_id", tenantId).eq("status", "ativo").order("nome"),
     ]);
     setRows(f.data || []); setFuncs(fu.data || []);
   }
