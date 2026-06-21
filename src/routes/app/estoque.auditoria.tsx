@@ -214,7 +214,7 @@ function ContagemDetail({ contagem, onBack }: { contagem: Contagem; onBack: () =
 
       const { error } = await supabase.from("inventario_contagem_itens").update(update).eq("id", existente.id);
       if (error) return toast.error(error.message);
-      toast.success(`+1 ${(v.produtos as any)?.nome || v.sku} (${fase}ª = ${novoVal})`);
+      toast.success(`+1 ${prod.nome} (${fase}ª = ${novoVal})`);
     }
     loadItens();
   }
