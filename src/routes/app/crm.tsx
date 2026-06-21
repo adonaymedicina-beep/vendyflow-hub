@@ -203,6 +203,19 @@ function CRM() {
                             </div>
                           </div>
                           <div className="flex items-center gap-8">
+                            {typeof c.score_rfv === 'number' && c.score_rfv > 0 && (
+                              <div className="text-right">
+                                <span className="text-[10px] font-black uppercase tracking-widest text-slate-300 block mb-1">Score RFV</span>
+                                <span className={cn(
+                                  "text-sm font-black",
+                                  c.score_rfv >= 75 ? "text-emerald-600" :
+                                  c.score_rfv >= 50 ? "text-blue-600" :
+                                  c.score_rfv >= 25 ? "text-amber-600" : "text-red-500"
+                                )}>
+                                  {c.score_rfv} • {c.score_rfv >= 75 ? "Campeão" : c.score_rfv >= 50 ? "Leal" : c.score_rfv >= 25 ? "Potencial" : "Em risco"}
+                                </span>
+                              </div>
+                            )}
                             <div className="text-right">
                               <span className="text-[10px] font-black uppercase tracking-widest text-slate-300 block mb-1">Gasto Total</span>
                               <span className="text-sm font-black text-slate-900">R$ {((c.total_compras || 0) / 100).toLocaleString('pt-BR')}</span>
