@@ -155,7 +155,9 @@ const groups: NavGroup[] = [
     items: [
       { title: "Equipe", href: "/app/equipe", icon: <ShieldCheck className="w-4 h-4" /> },
       { title: "Importação", href: "/app/importacao", icon: <Database className="w-4 h-4" /> },
+      { title: "Limites de Desconto", href: "/app/configuracoes/descontos", icon: <Settings className="w-4 h-4" /> },
       { title: "Configurações", href: "/app/configuracoes", icon: <Settings className="w-4 h-4" /> },
+      { title: "Cancelar Assinatura", href: "/app/configuracoes/cancelamento", icon: <Settings className="w-4 h-4" /> },
     ]
   }
 ];
