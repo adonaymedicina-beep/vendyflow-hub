@@ -150,7 +150,7 @@ function ContagemDetail({ contagem, onBack }: { contagem: Contagem; onBack: () =
 
   async function loadItens() {
     const { data } = await supabase.from("inventario_contagem_itens")
-      .select("*, produto_variantes(sku, tamanho, cor), produtos(nome)")
+      .select("*, produto_variantes(tamanho, cor), produtos(nome, sku)")
       .eq("contagem_id", c.id)
       .order("created_at");
     setItens(data || []);
