@@ -1,0 +1,203 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { useEffect, useRef, useState } from "react";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Badge } from "@/components/ui/badge";
+import { Bot, Send, Sparkles, Wrench, User } from "lucide-react";
+import { assistenteChat } from "@/lib/lubot/assistente.functions";
+import { useMultiLojaStore } from "@/hooks/use-multi-loja";
+import { toast } from "sonner";
+
+export const Route = createFileRoute("/app/assistente")({ component: AssistentePage });
+
+type Msg = { role: "user" | "assistant"; content: string; tools?: { name: string; input: any }[] };
+
+const SUGESTOES = [
+  "Gastei 150 reais com energia hoje",
+  "Quanto vendi hoje?",
+  "Mostra o saldo do caixa",
+  "Lança uma despesa de 80 reais de internet, paga via pix",
+  "Quais contas estão pendentes?",
+  "Resumo financeiro do mês",
+];
+
+function AssistentePage() {
+  const chat = useServerFn(assistenteChat);
+  const { selectedLojaId } = useMultiLojaStore();
+  const [messages, setMessages] = useState<Msg[]>([
+    {
+      role: "assistant",
+      content:
+        "Olá! Sou a **Lu**, sua assistente operacional. Posso lançar despesas/receitas, consultar caixa, vendas do dia e contas pendentes. É só me dizer o que precisa. 💜",
+    },
+  ]);
+  const [input, setInput] = useState("");
+  const [loading, setLoading] = useState(false);
+  const scrollerRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    scrollerRef.current?.scrollTo({ top: scrollerRef.current.scrollHeight, behavior: "smooth" });
+  }, [messages, loading]);
+
+  useEffect(() => { inputRef.current?.focus(); }, []);
+
+  async function enviar(texto?: string) {
+    const userText = (texto ?? input).trim();
+    if (!userText || loading) return;
+    const novas: Msg[] = [...messages, { role: "user", content: userText }];
+    setMessages(novas);
+    setInput("");
+    setLoading(true);
+    try {
+      const res = await chat({
+        data: {
+          messages: novas.map((m) => ({ role: m.role, content: m.content })),
+          loja_id: selectedLojaId,
+        },
+      });
+      if ((res as any).error) {
+        toast.error((res as any).error);
+        setMessages((m) => [...m, { role: "assistant", content: `⚠️ ${(res as any).error}` }]);
+      } else {
+        setMessages((m) => [
+          ...m,
+          { role: "assistant", content: (res as any).text, tools: (res as any).tool_calls },
+        ]);
+      }
+    } catch (e: any) {
+      toast.error(e?.message || "Erro ao falar com a Lu");
+    } finally {
+      setLoading(false);
+      setTimeout(() => inputRef.current?.focus(), 50);
+    }
+  }
+
+  return (
+    <div className="p-6 max-w-4xl mx-auto h-[calc(100vh-4rem)] flex flex-col gap-4">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-black flex items-center gap-2">
+            <Sparkles className="w-6 h-6 text-violet-600" /> Lu — Assistente Operacional
+          </h1>
+          <p className="text-sm text-slate-500">
+            Lance despesas, consulte caixa e vendas conversando. Sem precisar abrir telas.
+          </p>
+        </div>
+        <Badge variant="secondary" className="bg-emerald-100 text-emerald-700 gap-1">
+          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" /> Online
+        </Badge>
+      </div>
+
+      <Card className="flex-1 flex flex-col overflow-hidden">
+        <ScrollArea className="flex-1" ref={scrollerRef as any}>
+          <div className="p-6 space-y-5">
+            {messages.map((m, i) => (
+              <MessageBubble key={i} msg={m} />
+            ))}
+            {loading && (
+              <div className="flex gap-3 items-start">
+                <Avatar role="assistant" />
+                <div className="bg-slate-100 dark:bg-slate-800 rounded-2xl rounded-tl-none px-4 py-3">
+                  <div className="flex gap-1">
+                    <span className="w-2 h-2 bg-slate-400 rounded-full animate-bounce [animation-delay:-0.3s]" />
+                    <span className="w-2 h-2 bg-slate-400 rounded-full animate-bounce [animation-delay:-0.15s]" />
+                    <span className="w-2 h-2 bg-slate-400 rounded-full animate-bounce" />
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </ScrollArea>
+
+        {messages.length <= 1 && (
+          <div className="px-6 pb-3 flex flex-wrap gap-2">
+            {SUGESTOES.map((s) => (
+              <button
+                key={s}
+                onClick={() => enviar(s)}
+                className="text-xs px-3 py-1.5 rounded-full bg-violet-50 hover:bg-violet-100 text-violet-700 border border-violet-200 transition"
+              >
+                {s}
+              </button>
+            ))}
+          </div>
+        )}
+
+        <div className="border-t p-3 flex gap-2 items-end bg-white dark:bg-slate-900">
+          <Textarea
+            ref={inputRef}
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); enviar(); }
+            }}
+            placeholder="Ex: gastei 200 com fornecedor hoje no pix"
+            rows={1}
+            className="resize-none min-h-[44px] max-h-32"
+            disabled={loading}
+          />
+          <Button onClick={() => enviar()} disabled={loading || !input.trim()} size="icon" className="h-11 w-11 shrink-0">
+            <Send className="w-4 h-4" />
+          </Button>
+        </div>
+      </Card>
+    </div>
+  );
+}
+
+function Avatar({ role }: { role: "user" | "assistant" }) {
+  if (role === "user") {
+    return (
+      <div className="w-9 h-9 rounded-full bg-slate-200 dark:bg-slate-700 flex items-center justify-center shrink-0">
+        <User className="w-4 h-4 text-slate-600 dark:text-slate-300" />
+      </div>
+    );
+  }
+  return (
+    <div className="w-9 h-9 rounded-full bg-gradient-to-br from-violet-500 to-fuchsia-500 flex items-center justify-center shrink-0 shadow">
+      <Bot className="w-4 h-4 text-white" />
+    </div>
+  );
+}
+
+function MessageBubble({ msg }: { msg: Msg }) {
+  const isUser = msg.role === "user";
+  return (
+    <div className={`flex gap-3 items-start ${isUser ? "flex-row-reverse" : ""}`}>
+      <Avatar role={msg.role} />
+      <div className={`max-w-[80%] space-y-2 ${isUser ? "items-end" : ""}`}>
+        <div
+          className={`rounded-2xl px-4 py-2.5 text-sm whitespace-pre-wrap leading-relaxed ${
+            isUser
+              ? "bg-violet-600 text-white rounded-tr-none"
+              : "bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 rounded-tl-none"
+          }`}
+          dangerouslySetInnerHTML={{ __html: renderMd(msg.content) }}
+        />
+        {msg.tools && msg.tools.length > 0 && (
+          <div className="flex flex-wrap gap-1">
+            {msg.tools.map((t, i) => (
+              <Badge key={i} variant="outline" className="text-[10px] gap-1 font-mono">
+                <Wrench className="w-3 h-3" /> {t.name}
+              </Badge>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// Markdown bem leve: **bold**, listas e quebras
+function renderMd(text: string) {
+  const escape = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  let html = escape(text);
+  html = html.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+  html = html.replace(/`([^`]+)`/g, '<code class="px-1 py-0.5 bg-black/10 rounded text-xs">$1</code>');
+  html = html.replace(/^- (.+)$/gm, "• $1");
+  return html;
+}

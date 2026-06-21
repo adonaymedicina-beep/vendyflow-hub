@@ -150,7 +150,8 @@ const groups: NavGroup[] = [
     title: "IA & ASSISTENTES",
     icon: <Sparkles className="w-4 h-4" />,
     items: [
-      { title: "Lu-Bot", href: "/app/lubot", icon: <MessageSquare className="w-4 h-4" />, feature: "lubot_vendas_wpp" },
+      { title: "Lu Assistente (interno)", href: "/app/assistente", icon: <Sparkles className="w-4 h-4" /> },
+      { title: "Lu-Bot WhatsApp", href: "/app/lubot", icon: <MessageSquare className="w-4 h-4" />, feature: "lubot_vendas_wpp" },
       { title: "Números WhatsApp", href: "/app/lubot/numeros", icon: <MessageSquare className="w-4 h-4" />, feature: "lubot_vendas_wpp" },
       { title: "Consumo de IA", href: "/app/admin/consumo-ia", icon: <Sparkles className="w-4 h-4" />, feature: "lubot_vendas_wpp" },
       { title: "Central IA", href: "/app/central-ia", icon: <Sparkles className="w-4 h-4" />, feature: "central_ia" },
