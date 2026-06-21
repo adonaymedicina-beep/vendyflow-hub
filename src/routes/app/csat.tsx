@@ -38,7 +38,7 @@ function CsatAdmin() {
   useEffect(() => { load(); }, [tenantId]);
 
   const gerar = async () => {
-    if (!novo.cliente_id) { toast.error("Selecione um cliente"); return; }
+    if (!novo.cliente_id || !tenantId) { toast.error("Selecione um cliente"); return; }
     const { data, error } = await supabase.from("csat_tokens").insert({
       tenant_id: tenantId, cliente_id: novo.cliente_id,
       atendente_id: novo.atendente_id || null, canal: novo.canal, contexto: novo.contexto,
