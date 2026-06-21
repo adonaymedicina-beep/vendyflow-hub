@@ -27,7 +27,7 @@ function FeriasPage() {
     if (!tenantId) return;
     const [f, fu] = await Promise.all([
       supabase.from("funcionario_ferias").select("*, funcionarios(nome)").eq("tenant_id", tenantId).order("periodo_aquisitivo_inicio", { ascending: false }),
-      supabase.from("funcionarios").select("id, nome").eq("tenant_id", tenantId).eq("ativo", true).order("nome"),
+      supabase.from("funcionarios").select("id, nome").eq("tenant_id", tenantId).eq("status", "ativo").order("nome"),
     ]);
     setRows(f.data || []); setFuncs(fu.data || []);
   }
