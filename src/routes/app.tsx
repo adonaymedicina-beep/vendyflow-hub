@@ -1,6 +1,7 @@
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { AppSidebar } from "@/components/layout/AppSidebar";
 import { HelpFloatingButton } from "@/components/support/HelpFloatingButton";
+import { LuFloatingButton } from "@/components/lubot/LuFloatingButton";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/app")({
@@ -89,6 +90,7 @@ function AppLayout() {
         </div>
       </main>
       <HelpFloatingButton />
+      <LuFloatingButton />
     </div>
   );
 }

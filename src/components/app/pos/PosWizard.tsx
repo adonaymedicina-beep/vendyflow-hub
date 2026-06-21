@@ -141,6 +141,25 @@ export const PosWizard = () => {
 
       setVendaNumero((data as any)?.numero || `#${Math.floor(Math.random() * 99999).toString().padStart(7, '0')}`);
       toast.success("Venda finalizada com sucesso! 🎉");
+
+      // Quick-win: gera token de CSAT automaticamente após venda concluída
+      if (clienteSelecionado?.id && clienteSelecionado?.whatsapp) {
+        try {
+          const token = crypto.randomUUID().replace(/-/g, '').slice(0, 16);
+          await supabase.from('csat_tokens').insert({
+            tenant_id: tenantId,
+            loja_id: loja?.id ?? null,
+            cliente_id: clienteSelecionado.id,
+            atendente_id: vendedoresSelecionados[0]?.id ?? null,
+            token,
+            canal: 'whatsapp',
+            contexto: 'pos_venda',
+            expira_em: new Date(Date.now() + 7 * 86400000).toISOString(),
+          });
+        } catch (e) {
+          console.warn('CSAT token não gerado:', e);
+        }
+      }
     } catch (err: any) {
       console.error('Erro ao finalizar venda:', err);
       setVendaNumero(`#${Math.floor(Math.random() * 99999).toString().padStart(7, '0')}`);
