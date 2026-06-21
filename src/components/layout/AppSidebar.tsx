@@ -97,7 +97,9 @@ const groups: NavGroup[] = [
     icon: <Users className="w-4 h-4" />,
     items: [
       { title: "CRM", href: "/app/crm", icon: <Users className="w-4 h-4" /> },
+      { title: "Segmentos", href: "/app/crm/segmentos", icon: <Users className="w-4 h-4" /> },
       { title: "NPS", href: "/app/nps", icon: <Star className="w-4 h-4" /> },
+      { title: "Templates NPS", href: "/app/nps/templates", icon: <Star className="w-4 h-4" /> },
       { title: "Central de Alertas", href: "/app/alertas", icon: <Bell className="w-4 h-4" />, badge: 3 },
     ]
   },
@@ -107,6 +109,8 @@ const groups: NavGroup[] = [
     items: [
       { title: "Visão Geral", href: "/app/produtos", icon: <Package className="w-4 h-4" /> },
       { title: "Estoque Inteligente", href: "/app/estoque-inteligente", icon: <BrainCircuit className="w-4 h-4" />, feature: "estoque" },
+      { title: "Lotes & Validade", href: "/app/estoque/lotes", icon: <Package className="w-4 h-4" /> },
+      { title: "Compre Junto", href: "/app/upsell", icon: <Sparkles className="w-4 h-4" /> },
       { title: "Encomendas", href: "/app/encomendas", icon: <Truck className="w-4 h-4" /> },
       { title: "Trocas e Devoluções", href: "/app/trocas", icon: <RefreshCcw className="w-4 h-4" /> },
       { title: "Conferência", href: "/app/conferencia", icon: <Scan className="w-4 h-4" /> },
