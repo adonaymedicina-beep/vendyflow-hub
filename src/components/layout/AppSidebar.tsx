@@ -99,7 +99,10 @@ const groups: NavGroup[] = [
       { title: "CRM", href: "/app/crm", icon: <Users className="w-4 h-4" /> },
       { title: "Funil (Kanban)", href: "/app/crm/funil", icon: <Users className="w-4 h-4" /> },
       { title: "Segmentos", href: "/app/crm/segmentos", icon: <Users className="w-4 h-4" /> },
+      { title: "Score RFV + Previsões", href: "/app/crm/rfv", icon: <Sparkles className="w-4 h-4" /> },
       { title: "NPS", href: "/app/nps", icon: <Star className="w-4 h-4" /> },
+      { title: "CSAT (pós-atendimento)", href: "/app/csat", icon: <Star className="w-4 h-4" /> },
+      { title: "Catálogo Público", href: "/app/catalogo", icon: <ShoppingBag className="w-4 h-4" /> },
       { title: "Templates NPS", href: "/app/nps/templates", icon: <Star className="w-4 h-4" /> },
       { title: "Central de Alertas", href: "/app/alertas", icon: <Bell className="w-4 h-4" />, badge: 3 },
     ]

@@ -729,6 +729,81 @@ export type Database = {
         }
         Relationships: []
       }
+      catalogo_config: {
+        Row: {
+          ativo: boolean
+          banner_url: string | null
+          cor_primaria: string | null
+          created_at: string
+          descricao: string | null
+          endereco: string | null
+          id: string
+          instagram: string | null
+          logo_url: string | null
+          loja_id: string
+          mostrar_estoque: boolean
+          mostrar_preco: boolean
+          slug: string
+          tenant_id: string
+          titulo: string | null
+          updated_at: string
+          whatsapp_pedido: string | null
+        }
+        Insert: {
+          ativo?: boolean
+          banner_url?: string | null
+          cor_primaria?: string | null
+          created_at?: string
+          descricao?: string | null
+          endereco?: string | null
+          id?: string
+          instagram?: string | null
+          logo_url?: string | null
+          loja_id: string
+          mostrar_estoque?: boolean
+          mostrar_preco?: boolean
+          slug: string
+          tenant_id: string
+          titulo?: string | null
+          updated_at?: string
+          whatsapp_pedido?: string | null
+        }
+        Update: {
+          ativo?: boolean
+          banner_url?: string | null
+          cor_primaria?: string | null
+          created_at?: string
+          descricao?: string | null
+          endereco?: string | null
+          id?: string
+          instagram?: string | null
+          logo_url?: string | null
+          loja_id?: string
+          mostrar_estoque?: boolean
+          mostrar_preco?: boolean
+          slug?: string
+          tenant_id?: string
+          titulo?: string | null
+          updated_at?: string
+          whatsapp_pedido?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "catalogo_config_loja_id_fkey"
+            columns: ["loja_id"]
+            isOneToOne: true
+            referencedRelation: "lojas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "catalogo_config_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       categorias: {
         Row: {
           ativa: boolean | null
@@ -861,12 +936,17 @@ export type Database = {
           documento: string | null
           email: string | null
           endereco: Json | null
+          frequencia_score: number | null
           id: string
           inadimplente: boolean | null
           metadata: Json | null
           nivel_fidelidade_id: string | null
           nome: string
           previsao_recompra: string | null
+          probabilidade_recompra: number | null
+          proxima_compra_prevista: string | null
+          recencia_score: number | null
+          rfv_atualizado_em: string | null
           saldo_fidelidade: number | null
           score_rfv: Json | null
           segmento: string | null
@@ -876,6 +956,7 @@ export type Database = {
           total_compras: number | null
           ultima_compra: string | null
           updated_at: string
+          valor_score: number | null
           vendas_count: number | null
           whatsapp: string | null
         }
@@ -885,12 +966,17 @@ export type Database = {
           documento?: string | null
           email?: string | null
           endereco?: Json | null
+          frequencia_score?: number | null
           id?: string
           inadimplente?: boolean | null
           metadata?: Json | null
           nivel_fidelidade_id?: string | null
           nome: string
           previsao_recompra?: string | null
+          probabilidade_recompra?: number | null
+          proxima_compra_prevista?: string | null
+          recencia_score?: number | null
+          rfv_atualizado_em?: string | null
           saldo_fidelidade?: number | null
           score_rfv?: Json | null
           segmento?: string | null
@@ -900,6 +986,7 @@ export type Database = {
           total_compras?: number | null
           ultima_compra?: string | null
           updated_at?: string
+          valor_score?: number | null
           vendas_count?: number | null
           whatsapp?: string | null
         }
@@ -909,12 +996,17 @@ export type Database = {
           documento?: string | null
           email?: string | null
           endereco?: Json | null
+          frequencia_score?: number | null
           id?: string
           inadimplente?: boolean | null
           metadata?: Json | null
           nivel_fidelidade_id?: string | null
           nome?: string
           previsao_recompra?: string | null
+          probabilidade_recompra?: number | null
+          proxima_compra_prevista?: string | null
+          recencia_score?: number | null
+          rfv_atualizado_em?: string | null
           saldo_fidelidade?: number | null
           score_rfv?: Json | null
           segmento?: string | null
@@ -924,6 +1016,7 @@ export type Database = {
           total_compras?: number | null
           ultima_compra?: string | null
           updated_at?: string
+          valor_score?: number | null
           vendas_count?: number | null
           whatsapp?: string | null
         }
@@ -1431,6 +1524,152 @@ export type Database = {
             columns: ["vendedor_id"]
             isOneToOne: false
             referencedRelation: "funcionarios"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      csat_respostas: {
+        Row: {
+          atendente_id: string | null
+          cliente_id: string | null
+          comentario: string | null
+          created_at: string
+          id: string
+          loja_id: string | null
+          nota: number
+          tenant_id: string
+          token_id: string
+        }
+        Insert: {
+          atendente_id?: string | null
+          cliente_id?: string | null
+          comentario?: string | null
+          created_at?: string
+          id?: string
+          loja_id?: string | null
+          nota: number
+          tenant_id: string
+          token_id: string
+        }
+        Update: {
+          atendente_id?: string | null
+          cliente_id?: string | null
+          comentario?: string | null
+          created_at?: string
+          id?: string
+          loja_id?: string | null
+          nota?: number
+          tenant_id?: string
+          token_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "csat_respostas_atendente_id_fkey"
+            columns: ["atendente_id"]
+            isOneToOne: false
+            referencedRelation: "funcionarios"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "csat_respostas_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "csat_respostas_loja_id_fkey"
+            columns: ["loja_id"]
+            isOneToOne: false
+            referencedRelation: "lojas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "csat_respostas_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "csat_respostas_token_id_fkey"
+            columns: ["token_id"]
+            isOneToOne: false
+            referencedRelation: "csat_tokens"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      csat_tokens: {
+        Row: {
+          atendente_id: string | null
+          canal: string | null
+          cliente_id: string | null
+          contexto: string | null
+          created_at: string
+          enviado_em: string | null
+          expira_em: string
+          id: string
+          loja_id: string | null
+          respondido: boolean
+          tenant_id: string
+          token: string
+        }
+        Insert: {
+          atendente_id?: string | null
+          canal?: string | null
+          cliente_id?: string | null
+          contexto?: string | null
+          created_at?: string
+          enviado_em?: string | null
+          expira_em?: string
+          id?: string
+          loja_id?: string | null
+          respondido?: boolean
+          tenant_id: string
+          token?: string
+        }
+        Update: {
+          atendente_id?: string | null
+          canal?: string | null
+          cliente_id?: string | null
+          contexto?: string | null
+          created_at?: string
+          enviado_em?: string | null
+          expira_em?: string
+          id?: string
+          loja_id?: string | null
+          respondido?: boolean
+          tenant_id?: string
+          token?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "csat_tokens_atendente_id_fkey"
+            columns: ["atendente_id"]
+            isOneToOne: false
+            referencedRelation: "funcionarios"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "csat_tokens_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "csat_tokens_loja_id_fkey"
+            columns: ["loja_id"]
+            isOneToOne: false
+            referencedRelation: "lojas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "csat_tokens_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
             referencedColumns: ["id"]
           },
         ]
@@ -6220,6 +6459,7 @@ export type Database = {
           read_ct: number
         }[]
       }
+      recalc_rfv_tenant: { Args: { _tenant_id: string }; Returns: number }
       recalculate_crm_rfv: { Args: never; Returns: undefined }
       registrar_consumo_ia: {
         Args: {
