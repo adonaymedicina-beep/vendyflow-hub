@@ -20,6 +20,8 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppIndexRouteImport } from './routes/app/index'
 import { Route as PortalContadorTenantSlugRouteImport } from './routes/portal-contador/$tenantSlug'
 import { Route as EmailUnsubscribeRouteImport } from './routes/email/unsubscribe'
+import { Route as CsatTokenRouteImport } from './routes/csat.$token'
+import { Route as CSlugRouteImport } from './routes/c.$slug'
 import { Route as AppUpsellRouteImport } from './routes/app/upsell'
 import { Route as AppTrocasRouteImport } from './routes/app/trocas'
 import { Route as AppProdutosRouteImport } from './routes/app/produtos'
@@ -36,10 +38,12 @@ import { Route as AppEtiquetasRouteImport } from './routes/app/etiquetas'
 import { Route as AppEstoqueInteligenteRouteImport } from './routes/app/estoque-inteligente'
 import { Route as AppEquipeRouteImport } from './routes/app/equipe'
 import { Route as AppEncomendasRouteImport } from './routes/app/encomendas'
+import { Route as AppCsatRouteImport } from './routes/app/csat'
 import { Route as AppCrmRouteImport } from './routes/app/crm'
 import { Route as AppConfiguracoesRouteImport } from './routes/app/configuracoes'
 import { Route as AppConferenciaRouteImport } from './routes/app/conferencia'
 import { Route as AppCentralIaRouteImport } from './routes/app/central-ia'
+import { Route as AppCatalogoRouteImport } from './routes/app/catalogo'
 import { Route as AppCampanhasRouteImport } from './routes/app/campanhas'
 import { Route as AppCaixaRouteImport } from './routes/app/caixa'
 import { Route as AppBackupsRouteImport } from './routes/app/backups'
@@ -70,6 +74,7 @@ import { Route as AppEstoqueTransferenciasRouteImport } from './routes/app/estoq
 import { Route as AppEstoqueLotesRouteImport } from './routes/app/estoque.lotes'
 import { Route as AppEstoqueAuditoriaRouteImport } from './routes/app/estoque.auditoria'
 import { Route as AppCrmSegmentosRouteImport } from './routes/app/crm.segmentos'
+import { Route as AppCrmRfvRouteImport } from './routes/app/crm.rfv'
 import { Route as AppCrmFunilRouteImport } from './routes/app/crm.funil'
 import { Route as AppConfiguracoesLojasRouteImport } from './routes/app/configuracoes.lojas'
 import { Route as AppConfiguracoesDescontosRouteImport } from './routes/app/configuracoes.descontos'
@@ -152,6 +157,16 @@ const EmailUnsubscribeRoute = EmailUnsubscribeRouteImport.update({
   path: '/email/unsubscribe',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CsatTokenRoute = CsatTokenRouteImport.update({
+  id: '/csat/$token',
+  path: '/csat/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CSlugRoute = CSlugRouteImport.update({
+  id: '/c/$slug',
+  path: '/c/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AppUpsellRoute = AppUpsellRouteImport.update({
   id: '/upsell',
   path: '/upsell',
@@ -232,6 +247,11 @@ const AppEncomendasRoute = AppEncomendasRouteImport.update({
   path: '/encomendas',
   getParentRoute: () => AppRoute,
 } as any)
+const AppCsatRoute = AppCsatRouteImport.update({
+  id: '/csat',
+  path: '/csat',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppCrmRoute = AppCrmRouteImport.update({
   id: '/crm',
   path: '/crm',
@@ -250,6 +270,11 @@ const AppConferenciaRoute = AppConferenciaRouteImport.update({
 const AppCentralIaRoute = AppCentralIaRouteImport.update({
   id: '/central-ia',
   path: '/central-ia',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppCatalogoRoute = AppCatalogoRouteImport.update({
+  id: '/catalogo',
+  path: '/catalogo',
   getParentRoute: () => AppRoute,
 } as any)
 const AppCampanhasRoute = AppCampanhasRouteImport.update({
@@ -403,6 +428,11 @@ const AppEstoqueAuditoriaRoute = AppEstoqueAuditoriaRouteImport.update({
 const AppCrmSegmentosRoute = AppCrmSegmentosRouteImport.update({
   id: '/segmentos',
   path: '/segmentos',
+  getParentRoute: () => AppCrmRoute,
+} as any)
+const AppCrmRfvRoute = AppCrmRfvRouteImport.update({
+  id: '/rfv',
+  path: '/rfv',
   getParentRoute: () => AppCrmRoute,
 } as any)
 const AppCrmFunilRoute = AppCrmFunilRouteImport.update({
@@ -563,10 +593,12 @@ export interface FileRoutesByFullPath {
   '/app/backups': typeof AppBackupsRoute
   '/app/caixa': typeof AppCaixaRoute
   '/app/campanhas': typeof AppCampanhasRoute
+  '/app/catalogo': typeof AppCatalogoRoute
   '/app/central-ia': typeof AppCentralIaRoute
   '/app/conferencia': typeof AppConferenciaRoute
   '/app/configuracoes': typeof AppConfiguracoesRouteWithChildren
   '/app/crm': typeof AppCrmRouteWithChildren
+  '/app/csat': typeof AppCsatRoute
   '/app/encomendas': typeof AppEncomendasRoute
   '/app/equipe': typeof AppEquipeRoute
   '/app/estoque-inteligente': typeof AppEstoqueInteligenteRoute
@@ -583,6 +615,8 @@ export interface FileRoutesByFullPath {
   '/app/produtos': typeof AppProdutosRoute
   '/app/trocas': typeof AppTrocasRoute
   '/app/upsell': typeof AppUpsellRoute
+  '/c/$slug': typeof CSlugRoute
+  '/csat/$token': typeof CsatTokenRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/portal-contador/$tenantSlug': typeof PortalContadorTenantSlugRouteWithChildren
   '/app/': typeof AppIndexRoute
@@ -593,6 +627,7 @@ export interface FileRoutesByFullPath {
   '/app/configuracoes/descontos': typeof AppConfiguracoesDescontosRoute
   '/app/configuracoes/lojas': typeof AppConfiguracoesLojasRoute
   '/app/crm/funil': typeof AppCrmFunilRoute
+  '/app/crm/rfv': typeof AppCrmRfvRoute
   '/app/crm/segmentos': typeof AppCrmSegmentosRoute
   '/app/estoque/auditoria': typeof AppEstoqueAuditoriaRoute
   '/app/estoque/lotes': typeof AppEstoqueLotesRoute
@@ -650,10 +685,12 @@ export interface FileRoutesByTo {
   '/app/backups': typeof AppBackupsRoute
   '/app/caixa': typeof AppCaixaRoute
   '/app/campanhas': typeof AppCampanhasRoute
+  '/app/catalogo': typeof AppCatalogoRoute
   '/app/central-ia': typeof AppCentralIaRoute
   '/app/conferencia': typeof AppConferenciaRoute
   '/app/configuracoes': typeof AppConfiguracoesRouteWithChildren
   '/app/crm': typeof AppCrmRouteWithChildren
+  '/app/csat': typeof AppCsatRoute
   '/app/encomendas': typeof AppEncomendasRoute
   '/app/equipe': typeof AppEquipeRoute
   '/app/estoque-inteligente': typeof AppEstoqueInteligenteRoute
@@ -669,6 +706,8 @@ export interface FileRoutesByTo {
   '/app/produtos': typeof AppProdutosRoute
   '/app/trocas': typeof AppTrocasRoute
   '/app/upsell': typeof AppUpsellRoute
+  '/c/$slug': typeof CSlugRoute
+  '/csat/$token': typeof CsatTokenRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/app': typeof AppIndexRoute
   '/app/admin/consumo-ia': typeof AppAdminConsumoIaRoute
@@ -678,6 +717,7 @@ export interface FileRoutesByTo {
   '/app/configuracoes/descontos': typeof AppConfiguracoesDescontosRoute
   '/app/configuracoes/lojas': typeof AppConfiguracoesLojasRoute
   '/app/crm/funil': typeof AppCrmFunilRoute
+  '/app/crm/rfv': typeof AppCrmRfvRoute
   '/app/crm/segmentos': typeof AppCrmSegmentosRoute
   '/app/estoque/auditoria': typeof AppEstoqueAuditoriaRoute
   '/app/estoque/lotes': typeof AppEstoqueLotesRoute
@@ -737,10 +777,12 @@ export interface FileRoutesById {
   '/app/backups': typeof AppBackupsRoute
   '/app/caixa': typeof AppCaixaRoute
   '/app/campanhas': typeof AppCampanhasRoute
+  '/app/catalogo': typeof AppCatalogoRoute
   '/app/central-ia': typeof AppCentralIaRoute
   '/app/conferencia': typeof AppConferenciaRoute
   '/app/configuracoes': typeof AppConfiguracoesRouteWithChildren
   '/app/crm': typeof AppCrmRouteWithChildren
+  '/app/csat': typeof AppCsatRoute
   '/app/encomendas': typeof AppEncomendasRoute
   '/app/equipe': typeof AppEquipeRoute
   '/app/estoque-inteligente': typeof AppEstoqueInteligenteRoute
@@ -757,6 +799,8 @@ export interface FileRoutesById {
   '/app/produtos': typeof AppProdutosRoute
   '/app/trocas': typeof AppTrocasRoute
   '/app/upsell': typeof AppUpsellRoute
+  '/c/$slug': typeof CSlugRoute
+  '/csat/$token': typeof CsatTokenRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/portal-contador/$tenantSlug': typeof PortalContadorTenantSlugRouteWithChildren
   '/app/': typeof AppIndexRoute
@@ -767,6 +811,7 @@ export interface FileRoutesById {
   '/app/configuracoes/descontos': typeof AppConfiguracoesDescontosRoute
   '/app/configuracoes/lojas': typeof AppConfiguracoesLojasRoute
   '/app/crm/funil': typeof AppCrmFunilRoute
+  '/app/crm/rfv': typeof AppCrmRfvRoute
   '/app/crm/segmentos': typeof AppCrmSegmentosRoute
   '/app/estoque/auditoria': typeof AppEstoqueAuditoriaRoute
   '/app/estoque/lotes': typeof AppEstoqueLotesRoute
@@ -827,10 +872,12 @@ export interface FileRouteTypes {
     | '/app/backups'
     | '/app/caixa'
     | '/app/campanhas'
+    | '/app/catalogo'
     | '/app/central-ia'
     | '/app/conferencia'
     | '/app/configuracoes'
     | '/app/crm'
+    | '/app/csat'
     | '/app/encomendas'
     | '/app/equipe'
     | '/app/estoque-inteligente'
@@ -847,6 +894,8 @@ export interface FileRouteTypes {
     | '/app/produtos'
     | '/app/trocas'
     | '/app/upsell'
+    | '/c/$slug'
+    | '/csat/$token'
     | '/email/unsubscribe'
     | '/portal-contador/$tenantSlug'
     | '/app/'
@@ -857,6 +906,7 @@ export interface FileRouteTypes {
     | '/app/configuracoes/descontos'
     | '/app/configuracoes/lojas'
     | '/app/crm/funil'
+    | '/app/crm/rfv'
     | '/app/crm/segmentos'
     | '/app/estoque/auditoria'
     | '/app/estoque/lotes'
@@ -914,10 +964,12 @@ export interface FileRouteTypes {
     | '/app/backups'
     | '/app/caixa'
     | '/app/campanhas'
+    | '/app/catalogo'
     | '/app/central-ia'
     | '/app/conferencia'
     | '/app/configuracoes'
     | '/app/crm'
+    | '/app/csat'
     | '/app/encomendas'
     | '/app/equipe'
     | '/app/estoque-inteligente'
@@ -933,6 +985,8 @@ export interface FileRouteTypes {
     | '/app/produtos'
     | '/app/trocas'
     | '/app/upsell'
+    | '/c/$slug'
+    | '/csat/$token'
     | '/email/unsubscribe'
     | '/app'
     | '/app/admin/consumo-ia'
@@ -942,6 +996,7 @@ export interface FileRouteTypes {
     | '/app/configuracoes/descontos'
     | '/app/configuracoes/lojas'
     | '/app/crm/funil'
+    | '/app/crm/rfv'
     | '/app/crm/segmentos'
     | '/app/estoque/auditoria'
     | '/app/estoque/lotes'
@@ -1000,10 +1055,12 @@ export interface FileRouteTypes {
     | '/app/backups'
     | '/app/caixa'
     | '/app/campanhas'
+    | '/app/catalogo'
     | '/app/central-ia'
     | '/app/conferencia'
     | '/app/configuracoes'
     | '/app/crm'
+    | '/app/csat'
     | '/app/encomendas'
     | '/app/equipe'
     | '/app/estoque-inteligente'
@@ -1020,6 +1077,8 @@ export interface FileRouteTypes {
     | '/app/produtos'
     | '/app/trocas'
     | '/app/upsell'
+    | '/c/$slug'
+    | '/csat/$token'
     | '/email/unsubscribe'
     | '/portal-contador/$tenantSlug'
     | '/app/'
@@ -1030,6 +1089,7 @@ export interface FileRouteTypes {
     | '/app/configuracoes/descontos'
     | '/app/configuracoes/lojas'
     | '/app/crm/funil'
+    | '/app/crm/rfv'
     | '/app/crm/segmentos'
     | '/app/estoque/auditoria'
     | '/app/estoque/lotes'
@@ -1083,6 +1143,8 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   OnboardingRoute: typeof OnboardingRoute
   UnsubscribeRoute: typeof UnsubscribeRoute
+  CSlugRoute: typeof CSlugRoute
+  CsatTokenRoute: typeof CsatTokenRoute
   EmailUnsubscribeRoute: typeof EmailUnsubscribeRoute
   PortalContadorTenantSlugRoute: typeof PortalContadorTenantSlugRouteWithChildren
   LovableEmailSuppressionRoute: typeof LovableEmailSuppressionRoute
@@ -1182,6 +1244,20 @@ declare module '@tanstack/react-router' {
       path: '/email/unsubscribe'
       fullPath: '/email/unsubscribe'
       preLoaderRoute: typeof EmailUnsubscribeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/csat/$token': {
+      id: '/csat/$token'
+      path: '/csat/$token'
+      fullPath: '/csat/$token'
+      preLoaderRoute: typeof CsatTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/c/$slug': {
+      id: '/c/$slug'
+      path: '/c/$slug'
+      fullPath: '/c/$slug'
+      preLoaderRoute: typeof CSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/app/upsell': {
@@ -1296,6 +1372,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppEncomendasRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/csat': {
+      id: '/app/csat'
+      path: '/csat'
+      fullPath: '/app/csat'
+      preLoaderRoute: typeof AppCsatRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/crm': {
       id: '/app/crm'
       path: '/crm'
@@ -1322,6 +1405,13 @@ declare module '@tanstack/react-router' {
       path: '/central-ia'
       fullPath: '/app/central-ia'
       preLoaderRoute: typeof AppCentralIaRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/catalogo': {
+      id: '/app/catalogo'
+      path: '/catalogo'
+      fullPath: '/app/catalogo'
+      preLoaderRoute: typeof AppCatalogoRouteImport
       parentRoute: typeof AppRoute
     }
     '/app/campanhas': {
@@ -1534,6 +1624,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppCrmSegmentosRouteImport
       parentRoute: typeof AppCrmRoute
     }
+    '/app/crm/rfv': {
+      id: '/app/crm/rfv'
+      path: '/rfv'
+      fullPath: '/app/crm/rfv'
+      preLoaderRoute: typeof AppCrmRfvRouteImport
+      parentRoute: typeof AppCrmRoute
+    }
     '/app/crm/funil': {
       id: '/app/crm/funil'
       path: '/funil'
@@ -1729,11 +1826,13 @@ const AppConfiguracoesRouteWithChildren =
 
 interface AppCrmRouteChildren {
   AppCrmFunilRoute: typeof AppCrmFunilRoute
+  AppCrmRfvRoute: typeof AppCrmRfvRoute
   AppCrmSegmentosRoute: typeof AppCrmSegmentosRoute
 }
 
 const AppCrmRouteChildren: AppCrmRouteChildren = {
   AppCrmFunilRoute: AppCrmFunilRoute,
+  AppCrmRfvRoute: AppCrmRfvRoute,
   AppCrmSegmentosRoute: AppCrmSegmentosRoute,
 }
 
@@ -1794,10 +1893,12 @@ interface AppRouteChildren {
   AppBackupsRoute: typeof AppBackupsRoute
   AppCaixaRoute: typeof AppCaixaRoute
   AppCampanhasRoute: typeof AppCampanhasRoute
+  AppCatalogoRoute: typeof AppCatalogoRoute
   AppCentralIaRoute: typeof AppCentralIaRoute
   AppConferenciaRoute: typeof AppConferenciaRoute
   AppConfiguracoesRoute: typeof AppConfiguracoesRouteWithChildren
   AppCrmRoute: typeof AppCrmRouteWithChildren
+  AppCsatRoute: typeof AppCsatRoute
   AppEncomendasRoute: typeof AppEncomendasRoute
   AppEquipeRoute: typeof AppEquipeRoute
   AppEstoqueInteligenteRoute: typeof AppEstoqueInteligenteRoute
@@ -1840,10 +1941,12 @@ const AppRouteChildren: AppRouteChildren = {
   AppBackupsRoute: AppBackupsRoute,
   AppCaixaRoute: AppCaixaRoute,
   AppCampanhasRoute: AppCampanhasRoute,
+  AppCatalogoRoute: AppCatalogoRoute,
   AppCentralIaRoute: AppCentralIaRoute,
   AppConferenciaRoute: AppConferenciaRoute,
   AppConfiguracoesRoute: AppConfiguracoesRouteWithChildren,
   AppCrmRoute: AppCrmRouteWithChildren,
+  AppCsatRoute: AppCsatRoute,
   AppEncomendasRoute: AppEncomendasRoute,
   AppEquipeRoute: AppEquipeRoute,
   AppEstoqueInteligenteRoute: AppEstoqueInteligenteRoute,
@@ -1904,6 +2007,8 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   OnboardingRoute: OnboardingRoute,
   UnsubscribeRoute: UnsubscribeRoute,
+  CSlugRoute: CSlugRoute,
+  CsatTokenRoute: CsatTokenRoute,
   EmailUnsubscribeRoute: EmailUnsubscribeRoute,
   PortalContadorTenantSlugRoute: PortalContadorTenantSlugRouteWithChildren,
   LovableEmailSuppressionRoute: LovableEmailSuppressionRoute,
