@@ -117,6 +117,7 @@ const groups: NavGroup[] = [
       { title: "Conferência", href: "/app/conferencia", icon: <Scan className="w-4 h-4" /> },
       { title: "Etiquetas", href: "/app/etiquetas", icon: <Tag className="w-4 h-4" /> },
       { title: "Transferências", href: "/app/estoque/transferencias", icon: <ArrowRightLeft className="w-4 h-4" />, feature: "multi_loja" },
+      { title: "Auditoria (Bipagem Dupla)", href: "/app/estoque/auditoria", icon: <ShieldCheck className="w-4 h-4" /> },
     ]
   },
 
