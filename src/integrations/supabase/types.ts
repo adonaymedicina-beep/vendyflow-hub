@@ -684,6 +684,51 @@ export type Database = {
         }
         Relationships: []
       }
+      cancellation_requests: {
+        Row: {
+          created_at: string
+          data_efetivacao: string | null
+          feedback: string | null
+          id: string
+          motivo: string
+          observacao_interna: string | null
+          processado_em: string | null
+          processado_por: string | null
+          solicitado_por: string
+          status: string
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          data_efetivacao?: string | null
+          feedback?: string | null
+          id?: string
+          motivo: string
+          observacao_interna?: string | null
+          processado_em?: string | null
+          processado_por?: string | null
+          solicitado_por: string
+          status?: string
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          data_efetivacao?: string | null
+          feedback?: string | null
+          id?: string
+          motivo?: string
+          observacao_interna?: string | null
+          processado_em?: string | null
+          processado_por?: string | null
+          solicitado_por?: string
+          status?: string
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       categorias: {
         Row: {
           ativa: boolean | null
@@ -766,6 +811,48 @@ export type Database = {
           usuario_id?: string
         }
         Relationships: []
+      }
+      cliente_segmento: {
+        Row: {
+          cliente_id: string
+          created_at: string
+          id: string
+          origem: string | null
+          segmento_id: string
+          tenant_id: string
+        }
+        Insert: {
+          cliente_id: string
+          created_at?: string
+          id?: string
+          origem?: string | null
+          segmento_id: string
+          tenant_id: string
+        }
+        Update: {
+          cliente_id?: string
+          created_at?: string
+          id?: string
+          origem?: string | null
+          segmento_id?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cliente_segmento_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cliente_segmento_segmento_id_fkey"
+            columns: ["segmento_id"]
+            isOneToOne: false
+            referencedRelation: "segmentos"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       clientes: {
         Row: {
@@ -1512,6 +1599,79 @@ export type Database = {
             columns: ["tenant_id"]
             isOneToOne: false
             referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      estoque_alertas: {
+        Row: {
+          created_at: string
+          dados: Json | null
+          id: string
+          loja_id: string | null
+          lote_id: string | null
+          mensagem: string | null
+          produto_id: string | null
+          resolvido: boolean | null
+          resolvido_em: string | null
+          resolvido_por: string | null
+          severidade: string
+          tenant_id: string
+          tipo: string
+          titulo: string
+        }
+        Insert: {
+          created_at?: string
+          dados?: Json | null
+          id?: string
+          loja_id?: string | null
+          lote_id?: string | null
+          mensagem?: string | null
+          produto_id?: string | null
+          resolvido?: boolean | null
+          resolvido_em?: string | null
+          resolvido_por?: string | null
+          severidade?: string
+          tenant_id: string
+          tipo: string
+          titulo: string
+        }
+        Update: {
+          created_at?: string
+          dados?: Json | null
+          id?: string
+          loja_id?: string | null
+          lote_id?: string | null
+          mensagem?: string | null
+          produto_id?: string | null
+          resolvido?: boolean | null
+          resolvido_em?: string | null
+          resolvido_por?: string | null
+          severidade?: string
+          tenant_id?: string
+          tipo?: string
+          titulo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "estoque_alertas_loja_id_fkey"
+            columns: ["loja_id"]
+            isOneToOne: false
+            referencedRelation: "lojas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "estoque_alertas_lote_id_fkey"
+            columns: ["lote_id"]
+            isOneToOne: false
+            referencedRelation: "produto_lotes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "estoque_alertas_produto_id_fkey"
+            columns: ["produto_id"]
+            isOneToOne: false
+            referencedRelation: "produtos"
             referencedColumns: ["id"]
           },
         ]
@@ -3756,6 +3916,48 @@ export type Database = {
           },
         ]
       }
+      nps_templates: {
+        Row: {
+          ativo: boolean | null
+          contexto: string
+          created_at: string
+          delay_horas: number | null
+          id: string
+          mensagem_agradecimento: string | null
+          nome: string
+          pergunta: string
+          pergunta_complementar: string | null
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          ativo?: boolean | null
+          contexto?: string
+          created_at?: string
+          delay_horas?: number | null
+          id?: string
+          mensagem_agradecimento?: string | null
+          nome: string
+          pergunta: string
+          pergunta_complementar?: string | null
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          ativo?: boolean | null
+          contexto?: string
+          created_at?: string
+          delay_horas?: number | null
+          id?: string
+          mensagem_agradecimento?: string | null
+          nome?: string
+          pergunta?: string
+          pergunta_complementar?: string | null
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       onboarding_phases: {
         Row: {
           active_step: string | null
@@ -4132,6 +4334,72 @@ export type Database = {
           },
         ]
       }
+      produto_lotes: {
+        Row: {
+          ativo: boolean | null
+          codigo_lote: string
+          created_at: string
+          custo_unitario: number | null
+          data_fabricacao: string | null
+          data_validade: string | null
+          fornecedor: string | null
+          id: string
+          loja_id: string | null
+          observacoes: string | null
+          produto_id: string
+          quantidade: number
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          ativo?: boolean | null
+          codigo_lote: string
+          created_at?: string
+          custo_unitario?: number | null
+          data_fabricacao?: string | null
+          data_validade?: string | null
+          fornecedor?: string | null
+          id?: string
+          loja_id?: string | null
+          observacoes?: string | null
+          produto_id: string
+          quantidade?: number
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          ativo?: boolean | null
+          codigo_lote?: string
+          created_at?: string
+          custo_unitario?: number | null
+          data_fabricacao?: string | null
+          data_validade?: string | null
+          fornecedor?: string | null
+          id?: string
+          loja_id?: string | null
+          observacoes?: string | null
+          produto_id?: string
+          quantidade?: number
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "produto_lotes_loja_id_fkey"
+            columns: ["loja_id"]
+            isOneToOne: false
+            referencedRelation: "lojas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "produto_lotes_produto_id_fkey"
+            columns: ["produto_id"]
+            isOneToOne: false
+            referencedRelation: "produtos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       produto_variantes: {
         Row: {
           cor: string | null
@@ -4451,6 +4719,36 @@ export type Database = {
           },
         ]
       }
+      role_discount_limits: {
+        Row: {
+          created_at: string
+          desconto_max_percentual: number
+          exige_aprovacao: boolean | null
+          id: string
+          role: string
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          desconto_max_percentual?: number
+          exige_aprovacao?: boolean | null
+          id?: string
+          role: string
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          desconto_max_percentual?: number
+          exige_aprovacao?: boolean | null
+          id?: string
+          role?: string
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       security_events: {
         Row: {
           created_at: string
@@ -4510,6 +4808,48 @@ export type Database = {
           reason?: string | null
           type?: string
           value?: string
+        }
+        Relationships: []
+      }
+      segmentos: {
+        Row: {
+          ativo: boolean | null
+          cor: string | null
+          created_at: string
+          descricao: string | null
+          id: string
+          nome: string
+          regras: Json | null
+          tenant_id: string
+          tipo: string
+          total_clientes: number | null
+          updated_at: string
+        }
+        Insert: {
+          ativo?: boolean | null
+          cor?: string | null
+          created_at?: string
+          descricao?: string | null
+          id?: string
+          nome: string
+          regras?: Json | null
+          tenant_id: string
+          tipo?: string
+          total_clientes?: number | null
+          updated_at?: string
+        }
+        Update: {
+          ativo?: boolean | null
+          cor?: string | null
+          created_at?: string
+          descricao?: string | null
+          id?: string
+          nome?: string
+          regras?: Json | null
+          tenant_id?: string
+          tipo?: string
+          total_clientes?: number | null
+          updated_at?: string
         }
         Relationships: []
       }
@@ -5075,6 +5415,131 @@ export type Database = {
           },
         ]
       }
+      upsell_config: {
+        Row: {
+          ativo: boolean | null
+          created_at: string
+          desconto_percentual: number | null
+          id: string
+          prioridade: number | null
+          produto_ancora_id: string
+          produto_sugerido_id: string
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          ativo?: boolean | null
+          created_at?: string
+          desconto_percentual?: number | null
+          id?: string
+          prioridade?: number | null
+          produto_ancora_id: string
+          produto_sugerido_id: string
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          ativo?: boolean | null
+          created_at?: string
+          desconto_percentual?: number | null
+          id?: string
+          prioridade?: number | null
+          produto_ancora_id?: string
+          produto_sugerido_id?: string
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "upsell_config_produto_ancora_id_fkey"
+            columns: ["produto_ancora_id"]
+            isOneToOne: false
+            referencedRelation: "produtos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "upsell_config_produto_sugerido_id_fkey"
+            columns: ["produto_sugerido_id"]
+            isOneToOne: false
+            referencedRelation: "produtos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      upsell_eventos: {
+        Row: {
+          aceito: boolean | null
+          created_at: string
+          id: string
+          produto_ancora_id: string | null
+          produto_sugerido_id: string | null
+          tenant_id: string
+          upsell_config_id: string | null
+          valor_ganho: number | null
+          venda_id: string | null
+        }
+        Insert: {
+          aceito?: boolean | null
+          created_at?: string
+          id?: string
+          produto_ancora_id?: string | null
+          produto_sugerido_id?: string | null
+          tenant_id: string
+          upsell_config_id?: string | null
+          valor_ganho?: number | null
+          venda_id?: string | null
+        }
+        Update: {
+          aceito?: boolean | null
+          created_at?: string
+          id?: string
+          produto_ancora_id?: string | null
+          produto_sugerido_id?: string | null
+          tenant_id?: string
+          upsell_config_id?: string | null
+          valor_ganho?: number | null
+          venda_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "upsell_eventos_upsell_config_id_fkey"
+            columns: ["upsell_config_id"]
+            isOneToOne: false
+            referencedRelation: "upsell_config"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_discount_limits: {
+        Row: {
+          created_at: string
+          desconto_max_percentual: number
+          exige_aprovacao: boolean | null
+          id: string
+          tenant_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          desconto_max_percentual?: number
+          exige_aprovacao?: boolean | null
+          id?: string
+          tenant_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          desconto_max_percentual?: number
+          exige_aprovacao?: boolean | null
+          id?: string
+          tenant_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       variantes_produto: {
         Row: {
           cor: string | null
@@ -5332,6 +5797,57 @@ export type Database = {
           notificado?: boolean | null
           segmento?: string | null
           whatsapp?: string | null
+        }
+        Relationships: []
+      }
+      whatsapp_envio_logs: {
+        Row: {
+          conteudo: string | null
+          contexto: string | null
+          contexto_id: string | null
+          created_at: string
+          custo_centavos: number | null
+          destinatario: string
+          enviado_em: string
+          erro: string | null
+          id: string
+          message_id: string | null
+          metadata: Json | null
+          status: string
+          template: string | null
+          tenant_id: string
+        }
+        Insert: {
+          conteudo?: string | null
+          contexto?: string | null
+          contexto_id?: string | null
+          created_at?: string
+          custo_centavos?: number | null
+          destinatario: string
+          enviado_em?: string
+          erro?: string | null
+          id?: string
+          message_id?: string | null
+          metadata?: Json | null
+          status?: string
+          template?: string | null
+          tenant_id: string
+        }
+        Update: {
+          conteudo?: string | null
+          contexto?: string | null
+          contexto_id?: string | null
+          created_at?: string
+          custo_centavos?: number | null
+          destinatario?: string
+          enviado_em?: string
+          erro?: string | null
+          id?: string
+          message_id?: string | null
+          metadata?: Json | null
+          status?: string
+          template?: string | null
+          tenant_id?: string
         }
         Relationships: []
       }
