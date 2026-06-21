@@ -97,6 +97,7 @@ const groups: NavGroup[] = [
     icon: <Users className="w-4 h-4" />,
     items: [
       { title: "CRM", href: "/app/crm", icon: <Users className="w-4 h-4" /> },
+      { title: "Funil (Kanban)", href: "/app/crm/funil", icon: <Users className="w-4 h-4" /> },
       { title: "Segmentos", href: "/app/crm/segmentos", icon: <Users className="w-4 h-4" /> },
       { title: "NPS", href: "/app/nps", icon: <Star className="w-4 h-4" /> },
       { title: "Templates NPS", href: "/app/nps/templates", icon: <Star className="w-4 h-4" /> },
@@ -125,8 +126,10 @@ const groups: NavGroup[] = [
     items: [
       { title: "Painel", href: "/app/financeiro", icon: <LayoutDashboard className="w-4 h-4" /> },
       { title: "Contas a Receber", href: "/app/financeiro/contas-receber", icon: <FileText className="w-4 h-4" /> },
+      { title: "Carteira do Cliente", href: "/app/financeiro/carteira", icon: <DollarSign className="w-4 h-4" /> },
       { title: "DRE & Fluxo", href: "/app/financeiro/dre", icon: <TrendingUp className="w-4 h-4" /> },
       { title: "Comissões", href: "/app/financeiro/comissoes", icon: <Award className="w-4 h-4" /> },
+      { title: "Calendário Fiscal", href: "/app/fiscal/calendario", icon: <Calendar className="w-4 h-4" /> },
       { title: "Metas", href: "/app/metas", icon: <Target className="w-4 h-4" /> },
       { title: "Taxas", href: "/app/financeiro/taxas", icon: <Settings className="w-4 h-4" /> },
     ]
@@ -137,6 +140,8 @@ const groups: NavGroup[] = [
     items: [
       { title: "Funcionários", href: "/app/rh/funcionarios", icon: <UsersRound className="w-4 h-4" /> },
       { title: "Controle de Ponto", href: "/app/rh/ponto", icon: <Calendar className="w-4 h-4" /> },
+      { title: "Férias", href: "/app/rh/ferias", icon: <Calendar className="w-4 h-4" /> },
+      { title: "Advertências", href: "/app/rh/advertencias", icon: <ShieldCheck className="w-4 h-4" /> },
     ]
   },
   {
@@ -156,6 +161,7 @@ const groups: NavGroup[] = [
       { title: "Equipe", href: "/app/equipe", icon: <ShieldCheck className="w-4 h-4" /> },
       { title: "Importação", href: "/app/importacao", icon: <Database className="w-4 h-4" /> },
       { title: "Limites de Desconto", href: "/app/configuracoes/descontos", icon: <Settings className="w-4 h-4" /> },
+      { title: "Onboarding Analytics", href: "/app/admin/onboarding", icon: <TrendingUp className="w-4 h-4" /> },
       { title: "Configurações", href: "/app/configuracoes", icon: <Settings className="w-4 h-4" /> },
       { title: "Cancelar Assinatura", href: "/app/configuracoes/cancelamento", icon: <Settings className="w-4 h-4" /> },
     ]
