@@ -34,7 +34,13 @@ import {
   Target,
   History as HistoryIcon,
   ArrowRightLeft,
-  LifeBuoy
+  LifeBuoy,
+  Gift,
+  Share2,
+  Store,
+  Lock,
+  CreditCard,
+  HardDrive
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
