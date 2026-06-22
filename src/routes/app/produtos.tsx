@@ -14,7 +14,8 @@ import {
   Layers,
   Box,
   Loader2,
-  Trash2
+  Trash2,
+  History as HistoryIcon
 } from "lucide-react";
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -24,6 +25,7 @@ import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { ProdutoForm } from "@/components/estoque/ProdutoForm";
 import { useMultiLojaStore } from "@/hooks/use-multi-loja";
@@ -222,6 +224,11 @@ function Produtos() {
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end" className="rounded-xl font-bold">
+                        <DropdownMenuItem className="gap-2 cursor-pointer" asChild>
+                          <Link to="/app/produtos/$id/historico" params={{ id: p.id }}>
+                            <HistoryIcon className="w-4 h-4" /> Ver histórico completo
+                          </Link>
+                        </DropdownMenuItem>
                         <DropdownMenuItem className="gap-2 cursor-pointer">
                           Editar Produto
                         </DropdownMenuItem>
