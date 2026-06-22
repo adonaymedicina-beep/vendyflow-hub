@@ -85,12 +85,15 @@ function HistoricoProduto() {
   });
 
   const { data: movs = [] } = useQuery({
-    queryKey: ["produto-movs", id],
+    queryKey: ["produto-movs", id, produto?.id],
+    enabled: !!produto,
     queryFn: async () => {
+      const varianteIds = (produto?.produto_variantes || []).map((v: any) => v.id);
+      if (varianteIds.length === 0) return [];
       const { data } = await supabase
         .from("estoque_movimentacoes")
         .select("*")
-        .eq("produto_id", id)
+        .in("variante_id", varianteIds)
         .order("created_at", { ascending: false })
         .limit(200);
       return data || [];
