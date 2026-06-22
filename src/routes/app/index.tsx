@@ -100,15 +100,16 @@ function Dashboard() {
 
   return (
     <div
-      className="-m-8 bg-[#F9FAFB] min-h-[calc(100vh-0px)]"
+      className="-mx-8 -mb-8 bg-[#F9FAFB] min-h-[calc(100vh-0px)]"
       style={{ fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif' }}
     >
       {/* Topbar */}
       <div className="bg-white border-b border-[#E5E7EB] flex items-center justify-between px-5 py-3 gap-4 flex-wrap">
         <div>
           <h1 className="text-[20px] font-extrabold text-[#0D1117] leading-tight">
-            {saudacao}, {nomeUsuario} 👋
+            {saudacao}, {nomeUsuario}
           </h1>
+
           <p className="text-[12px] text-[#6B7280]">
             Hoje, {dataAtual}
           </p>
