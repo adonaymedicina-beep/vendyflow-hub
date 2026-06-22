@@ -226,88 +226,97 @@ export function AppSidebar() {
   );
 
   return (
-    <div className="flex flex-col h-screen w-64 bg-white dark:bg-[#0F172A] border-r border-slate-200 dark:border-slate-800 transition-all">
+    <div className="flex flex-col h-screen w-64 bg-sidebar border-r border-sidebar-border transition-all">
       {/* Header & Loja Selector */}
       <LojaSelector />
 
-      <div className="px-3 pt-2">
+      <div className="px-3 pt-3">
         <CommandPalette items={paletteItems} />
       </div>
 
-      <Separator className="opacity-50 mt-3" />
-
-
       {/* Navigation */}
-      <ScrollArea className="flex-1 px-3 py-4">
-        <div className="space-y-2">
-          {groups.map((group) => (
-            <Collapsible
-              key={group.title}
-              open={openGroup === group.title}
-              onOpenChange={() => setOpenGroup(openGroup === group.title ? null : group.title)}
-            >
-              <CollapsibleTrigger asChild>
-                <Button 
-                  variant="ghost" 
-                  className={cn(
-                    "w-full justify-between hover:bg-slate-100 dark:hover:bg-slate-800 font-bold text-xs uppercase tracking-widest text-slate-500 transition-all",
-                    openGroup === group.title && "text-blue-600"
-                  )}
-                >
-                  <div className="flex items-center gap-3">
-                    {group.icon}
-                    {group.title}
-                  </div>
-                  <ChevronDown className={cn("w-4 h-4 transition-transform", openGroup === group.title && "rotate-180")} />
-                </Button>
-              </CollapsibleTrigger>
-              <CollapsibleContent className="space-y-1 pt-1 ml-4 border-l-2 border-slate-100 dark:border-slate-800">
-                {group.items.map((item) => (
-                  <Link
-                    key={item.href}
-                    to={item.href}
+      <ScrollArea className="flex-1 px-2 py-4">
+        <div className="space-y-1">
+          {groups.map((group) => {
+            const isOpen = openGroup === group.title;
+            return (
+              <Collapsible
+                key={group.title}
+                open={isOpen}
+                onOpenChange={() => setOpenGroup(isOpen ? null : group.title)}
+              >
+                <CollapsibleTrigger asChild>
+                  <button
                     className={cn(
-                      "flex items-center justify-between px-4 py-2 text-sm font-semibold rounded-md transition-all",
-                      location.pathname === item.href 
-                        ? "bg-blue-50/50 dark:bg-blue-900/10 text-blue-600 border-l-2 border-blue-600 -ml-[2px]" 
-                        : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+                      "w-full flex items-center justify-between px-3 py-2 rounded-md text-[11px] font-semibold uppercase tracking-wider text-muted-foreground hover:bg-sidebar-accent hover:text-foreground transition-colors",
+                      isOpen && "text-foreground"
                     )}
                   >
-                    <div className="flex items-center gap-3">
-                      {item.icon}
-                      {item.title}
-                    </div>
-                    {item.badge && (
-                      <Badge variant="secondary" className="h-5 px-1.5 text-[10px] bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400 border-none">
-                        {item.badge}
-                      </Badge>
-                    )}
-                  </Link>
-                ))}
-              </CollapsibleContent>
-            </Collapsible>
-          ))}
+                    <span className="flex items-center gap-2.5">
+                      <span className="opacity-60 [&_svg]:size-3.5">{group.icon}</span>
+                      {group.title}
+                    </span>
+                    <ChevronDown className={cn("w-3.5 h-3.5 transition-transform opacity-60", isOpen && "rotate-180")} />
+                  </button>
+                </CollapsibleTrigger>
+                <CollapsibleContent className="pt-1 pb-2">
+                  <div className="space-y-0.5">
+                    {group.items.map((item) => {
+                      const active = location.pathname === item.href;
+                      return (
+                        <Link
+                          key={item.href}
+                          to={item.href}
+                          className={cn(
+                            "relative flex items-center justify-between pl-9 pr-3 py-2 text-sm rounded-md transition-colors",
+                            active
+                              ? "bg-sidebar-accent text-foreground font-medium"
+                              : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-foreground"
+                          )}
+                        >
+                          {active && (
+                            <span className="absolute left-2 top-1/2 -translate-y-1/2 h-4 w-0.5 rounded-full bg-primary" />
+                          )}
+                          <span className="flex items-center gap-2.5 min-w-0">
+                            <span className={cn("[&_svg]:size-4", active ? "text-primary" : "text-muted-foreground")}>
+                              {item.icon}
+                            </span>
+                            <span className="truncate">{item.title}</span>
+                          </span>
+                          {item.badge && (
+                            <Badge variant="secondary" className="h-5 px-1.5 text-[10px] font-medium bg-muted text-muted-foreground border-none">
+                              {item.badge}
+                            </Badge>
+                          )}
+                        </Link>
+                      );
+                    })}
+                  </div>
+                </CollapsibleContent>
+              </Collapsible>
+            );
+          })}
         </div>
       </ScrollArea>
 
       {/* Footer */}
-      <div className="p-4 border-t border-slate-200 dark:border-slate-800">
-        <div className="flex items-center gap-3 mb-4">
-          <Avatar className="w-9 h-9 border-2 border-blue-100 dark:border-blue-900">
+      <div className="p-4 border-t border-sidebar-border">
+        <div className="flex items-center gap-3 mb-3">
+          <Avatar className="w-8 h-8">
             <AvatarImage src="" />
-            <AvatarFallback className="bg-blue-600 text-white font-bold">
+            <AvatarFallback className="bg-primary text-primary-foreground text-xs font-semibold">
               {user?.email?.charAt(0).toUpperCase() ?? "U"}
             </AvatarFallback>
           </Avatar>
           <div className="flex flex-col min-w-0">
-            <span className="text-sm font-bold dark:text-white truncate">
+            <span className="text-sm font-medium text-foreground truncate">
               {user?.email ?? "Usuário"}
             </span>
-            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Proprietário</span>
+            <span className="text-[11px] text-muted-foreground">Proprietário</span>
           </div>
         </div>
         <div className="flex items-center justify-between">
-          <Button variant="ghost" size="icon" className="text-slate-500 hover:text-blue-600">
+          <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground">
             <Moon className="w-4 h-4" />
           </Button>
           <AlertDialog>
@@ -315,7 +324,7 @@ export function AppSidebar() {
               <Button
                 variant="ghost"
                 size="sm"
-                className="text-slate-500 hover:text-red-500 gap-2"
+                className="h-8 text-muted-foreground hover:text-destructive gap-2"
               >
                 <LogOut className="w-4 h-4" />
                 Sair
@@ -330,7 +339,7 @@ export function AppSidebar() {
               </AlertDialogHeader>
               <AlertDialogFooter>
                 <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                <AlertDialogAction onClick={handleSignOut} className="bg-red-600 hover:bg-red-700">
+                <AlertDialogAction onClick={handleSignOut} className="bg-destructive hover:bg-destructive/90">
                   Sair
                 </AlertDialogAction>
               </AlertDialogFooter>
