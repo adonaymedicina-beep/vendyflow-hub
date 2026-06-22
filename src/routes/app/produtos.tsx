@@ -14,7 +14,8 @@ import {
   Layers,
   Box,
   Loader2,
-  Trash2
+  Trash2,
+  History as HistoryIcon
 } from "lucide-react";
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
