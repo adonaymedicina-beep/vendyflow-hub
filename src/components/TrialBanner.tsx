@@ -42,7 +42,7 @@ export function TrialBanner() {
   return (
     <div
       className={cn(
-        "flex items-center gap-3 px-4 py-3 rounded-2xl mb-6 border",
+        "flex items-center gap-3 px-4 py-3 rounded-2xl border",
         critical
           ? "bg-red-50 border-red-200 text-red-900"
           : "bg-amber-50 border-amber-200 text-amber-900"

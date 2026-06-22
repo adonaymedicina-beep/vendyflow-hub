@@ -86,14 +86,17 @@ function AppLayout() {
   return (
     <div className="flex h-screen bg-slate-50 dark:bg-[#020617] overflow-hidden">
       <AppSidebar />
-      <main className="flex-1 overflow-y-auto">
-        <div className="p-8 max-w-[1600px] mx-auto">
+      <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
+        <div className="shrink-0 px-8 pt-4 max-w-[1600px] w-full mx-auto">
           <TrialBanner />
-          <Outlet />
         </div>
-      </main>
+        <main className="flex-1 overflow-y-auto">
+          <div className="p-8 pt-4 max-w-[1600px] mx-auto">
+            <Outlet />
+          </div>
+        </main>
+      </div>
       <LuFloatingButton />
-
     </div>
   );
 }
