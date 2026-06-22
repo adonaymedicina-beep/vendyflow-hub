@@ -92,6 +92,7 @@ import { Route as LovableEmailQueueProcessRouteImport } from './routes/lovable/e
 import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
 import { Route as AppRhFuncionarioIdRouteImport } from './routes/app/rh/funcionario.$id'
+import { Route as AppProdutosIdHistoricoRouteImport } from './routes/app/produtos.$id.historico'
 import { Route as ApiPublicWhatsappWebhookRouteImport } from './routes/api/public/whatsapp/webhook'
 import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
 import { Route as ApiPublicHooksResetCotasIaRouteImport } from './routes/api/public/hooks/reset-cotas-ia'
@@ -530,6 +531,11 @@ const AppRhFuncionarioIdRoute = AppRhFuncionarioIdRouteImport.update({
   path: '/rh/funcionario/$id',
   getParentRoute: () => AppRoute,
 } as any)
+const AppProdutosIdHistoricoRoute = AppProdutosIdHistoricoRouteImport.update({
+  id: '/$id/historico',
+  path: '/$id/historico',
+  getParentRoute: () => AppProdutosRoute,
+} as any)
 const ApiPublicWhatsappWebhookRoute =
   ApiPublicWhatsappWebhookRouteImport.update({
     id: '/api/public/whatsapp/webhook',
@@ -646,7 +652,7 @@ export interface FileRoutesByFullPath {
   '/app/nps': typeof AppNpsRouteWithChildren
   '/app/pdv': typeof AppPdvRoute
   '/app/portal-contador': typeof AppPortalContadorRoute
-  '/app/produtos': typeof AppProdutosRoute
+  '/app/produtos': typeof AppProdutosRouteWithChildren
   '/app/trocas': typeof AppTrocasRoute
   '/app/upsell': typeof AppUpsellRoute
   '/c/$slug': typeof CSlugRoute
@@ -700,6 +706,7 @@ export interface FileRoutesByFullPath {
   '/api/public/hooks/reset-cotas-ia': typeof ApiPublicHooksResetCotasIaRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
+  '/app/produtos/$id/historico': typeof AppProdutosIdHistoricoRoute
   '/app/rh/funcionario/$id': typeof AppRhFuncionarioIdRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
@@ -742,7 +749,7 @@ export interface FileRoutesByTo {
   '/app/nps': typeof AppNpsRouteWithChildren
   '/app/pdv': typeof AppPdvRoute
   '/app/portal-contador': typeof AppPortalContadorRoute
-  '/app/produtos': typeof AppProdutosRoute
+  '/app/produtos': typeof AppProdutosRouteWithChildren
   '/app/trocas': typeof AppTrocasRoute
   '/app/upsell': typeof AppUpsellRoute
   '/c/$slug': typeof CSlugRoute
@@ -795,6 +802,7 @@ export interface FileRoutesByTo {
   '/api/public/hooks/reset-cotas-ia': typeof ApiPublicHooksResetCotasIaRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
+  '/app/produtos/$id/historico': typeof AppProdutosIdHistoricoRoute
   '/app/rh/funcionario/$id': typeof AppRhFuncionarioIdRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
@@ -840,7 +848,7 @@ export interface FileRoutesById {
   '/app/nps': typeof AppNpsRouteWithChildren
   '/app/pdv': typeof AppPdvRoute
   '/app/portal-contador': typeof AppPortalContadorRoute
-  '/app/produtos': typeof AppProdutosRoute
+  '/app/produtos': typeof AppProdutosRouteWithChildren
   '/app/trocas': typeof AppTrocasRoute
   '/app/upsell': typeof AppUpsellRoute
   '/c/$slug': typeof CSlugRoute
@@ -894,6 +902,7 @@ export interface FileRoutesById {
   '/api/public/hooks/reset-cotas-ia': typeof ApiPublicHooksResetCotasIaRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
+  '/app/produtos/$id/historico': typeof AppProdutosIdHistoricoRoute
   '/app/rh/funcionario/$id': typeof AppRhFuncionarioIdRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
@@ -994,6 +1003,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/reset-cotas-ia'
     | '/api/public/payments/webhook'
     | '/api/public/whatsapp/webhook'
+    | '/app/produtos/$id/historico'
     | '/app/rh/funcionario/$id'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
@@ -1089,6 +1099,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/reset-cotas-ia'
     | '/api/public/payments/webhook'
     | '/api/public/whatsapp/webhook'
+    | '/app/produtos/$id/historico'
     | '/app/rh/funcionario/$id'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
@@ -1187,6 +1198,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/reset-cotas-ia'
     | '/api/public/payments/webhook'
     | '/api/public/whatsapp/webhook'
+    | '/app/produtos/$id/historico'
     | '/app/rh/funcionario/$id'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
@@ -1814,6 +1826,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppRhFuncionarioIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/produtos/$id/historico': {
+      id: '/app/produtos/$id/historico'
+      path: '/$id/historico'
+      fullPath: '/app/produtos/$id/historico'
+      preLoaderRoute: typeof AppProdutosIdHistoricoRouteImport
+      parentRoute: typeof AppProdutosRoute
+    }
     '/api/public/whatsapp/webhook': {
       id: '/api/public/whatsapp/webhook'
       path: '/api/public/whatsapp/webhook'
@@ -1987,6 +2006,18 @@ const AppNpsRouteChildren: AppNpsRouteChildren = {
 const AppNpsRouteWithChildren =
   AppNpsRoute._addFileChildren(AppNpsRouteChildren)
 
+interface AppProdutosRouteChildren {
+  AppProdutosIdHistoricoRoute: typeof AppProdutosIdHistoricoRoute
+}
+
+const AppProdutosRouteChildren: AppProdutosRouteChildren = {
+  AppProdutosIdHistoricoRoute: AppProdutosIdHistoricoRoute,
+}
+
+const AppProdutosRouteWithChildren = AppProdutosRoute._addFileChildren(
+  AppProdutosRouteChildren,
+)
+
 interface AppRouteChildren {
   AppAlertasRoute: typeof AppAlertasRoute
   AppAssistenteRoute: typeof AppAssistenteRoute
@@ -2014,7 +2045,7 @@ interface AppRouteChildren {
   AppNpsRoute: typeof AppNpsRouteWithChildren
   AppPdvRoute: typeof AppPdvRoute
   AppPortalContadorRoute: typeof AppPortalContadorRoute
-  AppProdutosRoute: typeof AppProdutosRoute
+  AppProdutosRoute: typeof AppProdutosRouteWithChildren
   AppTrocasRoute: typeof AppTrocasRoute
   AppUpsellRoute: typeof AppUpsellRoute
   AppIndexRoute: typeof AppIndexRoute
@@ -2063,7 +2094,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppNpsRoute: AppNpsRouteWithChildren,
   AppPdvRoute: AppPdvRoute,
   AppPortalContadorRoute: AppPortalContadorRoute,
-  AppProdutosRoute: AppProdutosRoute,
+  AppProdutosRoute: AppProdutosRouteWithChildren,
   AppTrocasRoute: AppTrocasRoute,
   AppUpsellRoute: AppUpsellRoute,
   AppIndexRoute: AppIndexRoute,
