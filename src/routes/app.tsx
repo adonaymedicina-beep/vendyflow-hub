@@ -76,19 +76,8 @@ export const Route = createFileRoute("/app")({
       }
     }
 
-    // Gate de onboarding — Fase 1 (essencial) bloqueia o /app.
-    // Admins da plataforma têm bypass.
-    if (!isPlatformAdmin && member?.tenant_id) {
-      const { data: phases } = await supabase
-        .from("onboarding_phases" as any)
-        .select("phase1_complete")
-        .eq("tenant_id", member.tenant_id)
-        .maybeSingle();
-
-      if (!phases || !(phases as any).phase1_complete) {
-        throw redirect({ to: "/onboarding" });
-      }
-    }
+    // Onboarding é opcional — o usuário pode pular e usar o sistema normalmente.
+    // O banner OnboardingResumeBanner lembra de retomar quando quiser.
   },
   component: AppLayout,
 });
