@@ -33,8 +33,10 @@ import {
   Award,
   Target,
   History as HistoryIcon,
-  ArrowRightLeft
+  ArrowRightLeft,
+  LifeBuoy
 } from "lucide-react";
+
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -168,8 +170,10 @@ const groups: NavGroup[] = [
       { title: "Importação", href: "/app/importacao", icon: <Database className="w-4 h-4" /> },
       { title: "Limites de Desconto", href: "/app/configuracoes/descontos", icon: <Settings className="w-4 h-4" /> },
       { title: "Onboarding Analytics", href: "/app/admin/onboarding", icon: <TrendingUp className="w-4 h-4" /> },
+      { title: "Central de Ajuda", href: "/app/central-ajuda", icon: <LifeBuoy className="w-4 h-4" /> },
       { title: "Configurações", href: "/app/configuracoes", icon: <Settings className="w-4 h-4" /> },
       { title: "Cancelar Assinatura", href: "/app/configuracoes/cancelamento", icon: <Settings className="w-4 h-4" /> },
+
     ]
   }
 ];
