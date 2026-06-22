@@ -19,7 +19,7 @@ export const FinalizacaoStage: React.FC<FinalizacaoStageProps> = ({ venda, onNov
     <div className="h-full flex flex-col gap-4">
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-4 flex-1 min-h-0 overflow-auto">
         {/* LEFT - Sucesso */}
-        <div className="bg-white rounded-xl border border-slate-100 p-10 flex flex-col items-center justify-center">
+        <div className="bg-white rounded-3xl border border-slate-100 p-10 flex flex-col items-center justify-center">
           <div className="relative mb-6">
             <div className="absolute inset-0 -m-6 opacity-30">
               {[...Array(8)].map((_, i) => (
@@ -34,7 +34,7 @@ export const FinalizacaoStage: React.FC<FinalizacaoStageProps> = ({ venda, onNov
             </div>
           </div>
 
-          <h2 className="text-3xl font-semibold text-slate-900 mb-2">Venda realizada com sucesso!</h2>
+          <h2 className="text-3xl font-black text-slate-900 mb-2">Venda realizada com sucesso!</h2>
           <p className="text-sm font-bold text-slate-400 mb-8">Comprovante gerado e estoque atualizado.</p>
 
           <div className="grid grid-cols-2 gap-3 w-full max-w-md mb-3">
@@ -44,15 +44,15 @@ export const FinalizacaoStage: React.FC<FinalizacaoStageProps> = ({ venda, onNov
             <InfoCard icon={DollarSign} label="Total" value={brl(venda.total)} valueClass="text-emerald-500" />
           </div>
 
-          <div className="w-full max-w-md rounded-lg border border-slate-100 p-4 flex items-center gap-3">
+          <div className="w-full max-w-md rounded-2xl border border-slate-100 p-4 flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
               <CreditCard className="w-5 h-5" />
             </div>
             <div className="flex-1">
-              <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">Pagamento</p>
-              <p className="text-sm font-semibold text-slate-900 capitalize">{formaPagamento.replace('_', ' ')}</p>
+              <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Pagamento</p>
+              <p className="text-sm font-black text-slate-900 capitalize">{formaPagamento.replace('_', ' ')}</p>
             </div>
-            <p className="text-sm font-semibold text-slate-900">{brl(totalPago)}</p>
+            <p className="text-sm font-black text-slate-900">{brl(totalPago)}</p>
           </div>
 
           <div className="flex items-center gap-2 mt-6 text-xs font-bold text-slate-400">
@@ -61,8 +61,8 @@ export const FinalizacaoStage: React.FC<FinalizacaoStageProps> = ({ venda, onNov
         </div>
 
         {/* RIGHT - Próximas ações */}
-        <div className="bg-white rounded-xl border border-slate-100 p-6">
-          <h3 className="text-lg font-semibold text-slate-900 mb-5">Próximas ações</h3>
+        <div className="bg-white rounded-3xl border border-slate-100 p-6">
+          <h3 className="text-lg font-black text-slate-900 mb-5">Próximas ações</h3>
           <div className="space-y-3">
             <ActionButton variant="primary" icon={Printer} label="Imprimir comprovante" onClick={() => window.print()} />
             <ActionButton variant="success" icon={MessageCircle} label="Enviar por WhatsApp" onClick={() => {}} />
@@ -76,13 +76,13 @@ export const FinalizacaoStage: React.FC<FinalizacaoStageProps> = ({ venda, onNov
 };
 
 const InfoCard: React.FC<{ icon: any; label: string; value: string; valueClass?: string }> = ({ icon: Icon, label, value, valueClass = 'text-slate-900' }) => (
-  <div className="rounded-lg border border-slate-100 p-4 flex items-center gap-3">
+  <div className="rounded-2xl border border-slate-100 p-4 flex items-center gap-3">
     <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
       <Icon className="w-5 h-5" />
     </div>
     <div className="min-w-0">
-      <p className="text-[9px] font-semibold uppercase tracking-widest text-slate-400">{label}</p>
-      <p className={`text-sm font-semibold truncate ${valueClass}`}>{value}</p>
+      <p className="text-[9px] font-black uppercase tracking-widest text-slate-400">{label}</p>
+      <p className={`text-sm font-black truncate ${valueClass}`}>{value}</p>
     </div>
   </div>
 );
@@ -94,7 +94,7 @@ const ActionButton: React.FC<{ variant: 'primary' | 'success' | 'ghost'; icon: a
     ghost: 'bg-white hover:bg-slate-50 text-slate-900 border border-slate-100',
   } as const;
   return (
-    <button onClick={onClick} className={`w-full flex items-center gap-3 p-4 rounded-lg font-semibold text-sm transition-all ${styles[variant]}`}>
+    <button onClick={onClick} className={`w-full flex items-center gap-3 p-4 rounded-2xl font-black text-sm transition-all ${styles[variant]}`}>
       <Icon className="w-5 h-5" />
       <span className="flex-1 text-left">{label}</span>
       <ChevronRight className="w-4 h-4 opacity-70" />

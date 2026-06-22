@@ -148,17 +148,17 @@ function Atendimentos() {
     <div className="space-y-8 animate-in fade-in duration-500">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
-          <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center text-blue-600">
+          <div className="w-12 h-12 bg-blue-100 rounded-2xl flex items-center justify-center text-blue-600">
             <MessageSquare className="w-6 h-6" />
           </div>
           <div>
-            <h1 className="text-3xl font-semibold tracking-tight text-slate-900 dark:text-white">Atendimentos</h1>
+            <h1 className="text-3xl font-black tracking-tight text-slate-900 dark:text-white">Atendimentos</h1>
             <p className="text-slate-500 font-bold text-sm">Controle de fluxo e conversão</p>
           </div>
         </div>
         <Button
           onClick={() => setOpen(true)}
-          className="bg-blue-600 hover:bg-blue-700 text-white font-semibold gap-2 h-12 rounded-xl shadow-lg shadow-blue-100"
+          className="bg-blue-600 hover:bg-blue-700 text-white font-black gap-2 h-12 rounded-xl shadow-lg shadow-blue-100"
         >
           <UserPlus className="w-5 h-5" /> Novo Atendimento
         </Button>
@@ -174,16 +174,16 @@ function Atendimentos() {
           <Card key={i} className="border-none shadow-sm bg-white">
             <CardContent className="pt-6">
               <div className="flex items-center justify-between mb-1">
-                <span className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">{s.label}</span>
+                <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">{s.label}</span>
                 <div className="text-slate-300">{s.icon}</div>
               </div>
-              <div className="text-2xl font-semibold text-slate-900">{s.value}</div>
+              <div className="text-2xl font-black text-slate-900">{s.value}</div>
             </CardContent>
           </Card>
         ))}
       </div>
 
-      <Card className="border-none shadow-sm bg-white rounded-xl overflow-hidden">
+      <Card className="border-none shadow-sm bg-white rounded-3xl overflow-hidden">
         <CardHeader className="flex flex-row items-center justify-between border-b border-slate-50 p-6">
           <div className="relative w-64">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
@@ -211,11 +211,11 @@ function Atendimentos() {
                 {filtered.map((at: any) => (
                   <div key={at.id} className="p-6 flex items-center justify-between hover:bg-slate-50 transition-all">
                     <div className="flex items-center gap-4">
-                      <div className="w-12 h-12 bg-slate-100 rounded-lg flex items-center justify-center text-slate-400 font-semibold">
+                      <div className="w-12 h-12 bg-slate-100 rounded-2xl flex items-center justify-center text-slate-400 font-black">
                         {(at.clientes?.nome ?? "?")[0]?.toUpperCase()}
                       </div>
                       <div>
-                        <h4 className="font-semibold text-slate-900">{at.clientes?.nome ?? "Cliente"}</h4>
+                        <h4 className="font-black text-slate-900">{at.clientes?.nome ?? "Cliente"}</h4>
                         <p className="text-xs font-bold text-slate-400 mt-0.5">
                           {at.detalhes || "Sem detalhes"}
                         </p>
@@ -224,7 +224,7 @@ function Atendimentos() {
                         </p>
                       </div>
                     </div>
-                    <Badge className="bg-blue-50 text-blue-600 border-none font-semibold text-[10px] uppercase tracking-widest">
+                    <Badge className="bg-blue-50 text-blue-600 border-none font-black text-[10px] uppercase tracking-widest">
                       {tipoLabel(at.tipo)}
                     </Badge>
                   </div>

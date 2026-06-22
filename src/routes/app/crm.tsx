@@ -97,130 +97,139 @@ function CRM() {
   const totalRisco = filteredClientes?.filter(c => getStatus(c) === "em_risco").length || 0;
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-300">
+    <div className="space-y-8 animate-in fade-in duration-500">
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center text-primary">
-            <Users className="w-5 h-5" />
+        <div className="flex items-center gap-4">
+          <div className="w-12 h-12 bg-blue-100 rounded-2xl flex items-center justify-center text-blue-600">
+            <Users className="w-6 h-6" />
           </div>
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight text-foreground">Clientes</h1>
-            <p className="text-sm text-muted-foreground">Histórico, fidelidade e automações em um só lugar</p>
+            <h1 className="text-3xl font-black tracking-tight text-slate-900">Gestão de Clientes (CRM)</h1>
+            <p className="text-slate-500 font-bold text-sm">Centralize histórico, fidelidade e automações</p>
           </div>
         </div>
-        <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm">Exportar</Button>
-          <Button asChild variant="outline" size="sm">
-            <Link to="/app/nps">
-              <Heart className="w-4 h-4 text-destructive" /> NPS
-            </Link>
+        <div className="flex items-center gap-3">
+          <Button variant="outline" className="font-black h-12 rounded-xl border-slate-200">
+             Exportar
           </Button>
-          <Button onClick={() => setIsFormOpen(true)} size="sm">
-            <UserPlus className="w-4 h-4" /> Novo cliente
+          <Button 
+            onClick={() => setIsFormOpen(true)}
+            className="bg-blue-600 hover:bg-blue-700 text-white font-black gap-2 h-12 rounded-xl shadow-lg shadow-blue-100"
+          >
+            <UserPlus className="w-5 h-5" /> Novo Cliente
+          </Button>
+          <Button 
+            asChild
+            variant="outline"
+            className="font-black h-12 rounded-xl border-slate-200 gap-2"
+          >
+            <Link to="/app/nps">
+              <Heart className="w-5 h-5 text-red-500" /> NPS
+            </Link>
           </Button>
         </div>
       </div>
 
-      {/* Stats Row — hierarquia: 1 principal + 3 secundários */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+      {/* Stats Row */}
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
         {[
-          { label: "Base Total", value: filteredClientes?.length.toString() || "0", sub: "Clientes ativos", icon: <Users className="w-4 h-4 text-muted-foreground" />, primary: true },
-          { label: "Clientes VIP", value: totalVIP.toString(), sub: "Gasto > R$ 1.000", icon: <Star className="w-4 h-4 text-muted-foreground" /> },
-          { label: "Em Risco", value: totalRisco.toString(), sub: "Sem compra 60d+", icon: <AlertCircle className="w-4 h-4 text-muted-foreground" /> },
-          { label: "Recuperados", value: "0", sub: "Este mês", icon: <TrendingUp className="w-4 h-4 text-muted-foreground" /> },
+          { label: "Base Total", value: filteredClientes?.length.toString() || "0", sub: "Clientes ativos", icon: <Users className="w-4 h-4" /> },
+          { label: "Clientes VIP", value: totalVIP.toString(), sub: "Gasto > R$ 1.000", icon: <Star className="w-4 h-4 text-purple-500" /> },
+          { label: "Em Risco", value: totalRisco.toString(), sub: "Sem compra 60d+", icon: <AlertCircle className="w-4 h-4 text-amber-500" /> },
+          { label: "Recuperados", value: "0", sub: "Este mês", icon: <TrendingUp className="w-4 h-4 text-emerald-500" /> },
         ].map((s, i) => (
-          <Card key={i}>
-            <CardContent className={cn("p-4", s.primary && "p-5")}>
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-medium text-muted-foreground">{s.label}</span>
-                {s.icon}
+          <Card key={i} className="border-none shadow-sm bg-white">
+            <CardContent className="pt-6">
+              <div className="flex items-center justify-between mb-1">
+                <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">{s.label}</span>
+                <div className="text-slate-300">{s.icon}</div>
               </div>
-              <div className={cn("tracking-tight text-foreground leading-none", s.primary ? "text-2xl font-bold" : "text-xl font-semibold")}>{s.value}</div>
-              <p className="text-xs text-muted-foreground mt-2">{s.sub}</p>
+              <div className="text-2xl font-black text-slate-900">{s.value}</div>
+              <p className="text-[10px] font-bold text-slate-400 mt-1 uppercase tracking-widest">{s.sub}</p>
             </CardContent>
           </Card>
         ))}
       </div>
 
-
       {/* Main Content */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2">
-          <Card>
-            <CardHeader className="p-4 border-b border-border flex flex-row items-center justify-between">
-              <div className="relative w-full max-w-sm">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                <Input
-                  placeholder="Buscar por nome, WhatsApp, e-mail…"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  className="pl-9 h-9 text-sm"
-                />
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="lg:col-span-2 space-y-6">
+          <Card className="border-none shadow-sm bg-white rounded-[32px] overflow-hidden">
+            <CardHeader className="p-6 border-b border-slate-50 flex flex-row items-center justify-between">
+              <div className="flex items-center gap-4">
+                <div className="relative w-80">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                  <Input 
+                    placeholder="Buscar por nome, WhatsApp..." 
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    className="pl-9 h-11 bg-slate-50 border-none text-sm font-bold rounded-xl" 
+                  />
+                </div>
               </div>
             </CardHeader>
             <CardContent className="p-0">
               <ScrollArea className="h-[600px]">
-                <div className="divide-y divide-border">
+                <div className="divide-y divide-slate-50">
                   {isLoading ? (
-                    <div className="p-16 flex justify-center"><Loader2 className="w-6 h-6 animate-spin text-primary" /></div>
+                    <div className="p-20 flex justify-center"><Loader2 className="w-8 h-8 animate-spin text-blue-600" /></div>
                   ) : filteredClientes?.length === 0 ? (
-                    <div className="p-16 text-center text-sm text-muted-foreground">Nenhum cliente encontrado.</div>
+                    <div className="p-20 text-center text-slate-400 font-bold">Nenhum cliente encontrado.</div>
                   ) : (
                     filteredClientes?.map((c) => {
                       const status = getStatus(c);
-                      const st = statusMap[status as keyof typeof statusMap];
                       return (
-                        <div key={c.id} className="px-4 py-3 flex items-center justify-between hover:bg-muted/60 transition-colors cursor-pointer group">
-                          <div className="flex items-center gap-3 min-w-0">
-                            <div className="w-9 h-9 bg-muted rounded-full flex items-center justify-center text-sm font-semibold text-muted-foreground group-hover:bg-primary/10 group-hover:text-primary transition-colors shrink-0">
-                              {c.nome[0]?.toUpperCase()}
+                        <div key={c.id} className="p-6 flex items-center justify-between hover:bg-slate-50 transition-all cursor-pointer group">
+                          <div className="flex items-center gap-4">
+                            <div className="w-12 h-12 bg-slate-100 rounded-2xl flex items-center justify-center text-slate-400 font-black group-hover:bg-blue-50 group-hover:text-blue-600 transition-colors">
+                              {c.nome[0]}
                             </div>
-                            <div className="min-w-0">
-                              <div className="flex items-center gap-2">
-                                <h4 className="text-sm font-medium text-foreground truncate">{c.nome}</h4>
-                                <Badge className={cn("text-[10px] font-medium px-1.5 py-0 h-5 border", st.color, st.border)}>
-                                  {st.label}
+                            <div>
+                              <h4 className="font-black text-slate-900 flex items-center gap-2">
+                                {c.nome}
+                                <Badge className={cn("font-black text-[9px] uppercase tracking-widest px-2 py-0.5 border", statusMap[status as keyof typeof statusMap].color, statusMap[status as keyof typeof statusMap].border)}>
+                                  {statusMap[status as keyof typeof statusMap].label}
                                 </Badge>
-                              </div>
-                              <div className="flex items-center gap-3 mt-0.5 text-xs text-muted-foreground">
-                                <span className="flex items-center gap-1">
-                                  <Smartphone className="w-3 h-3" /> {c.whatsapp || "—"}
-                                </span>
-                                <span className="flex items-center gap-1">
-                                  <History className="w-3 h-3" /> {c.ultima_compra ? new Date(c.ultima_compra).toLocaleDateString('pt-BR') : "Sem compras"}
-                                </span>
+                              </h4>
+                              <div className="flex items-center gap-3 mt-1">
+                                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest flex items-center gap-1">
+                                  <Smartphone className="w-3 h-3" /> {c.whatsapp || "Sem whats"}
+                                </p>
+                                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest flex items-center gap-1">
+                                  <History className="w-3 h-3" /> Última: {c.ultima_compra ? new Date(c.ultima_compra).toLocaleDateString() : "Nunca"}
+                                </p>
                               </div>
                             </div>
                           </div>
-                          <div className="flex items-center gap-6 shrink-0">
+                          <div className="flex items-center gap-8">
                             {typeof c.score_rfv === 'number' && c.score_rfv > 0 && (
-                              <div className="text-right hidden md:block">
-                                <span className="text-[11px] text-muted-foreground block">RFV</span>
+                              <div className="text-right">
+                                <span className="text-[10px] font-black uppercase tracking-widest text-slate-300 block mb-1">Score RFV</span>
                                 <span className={cn(
-                                  "text-sm font-semibold",
+                                  "text-sm font-black",
                                   c.score_rfv >= 75 ? "text-emerald-600" :
-                                  c.score_rfv >= 50 ? "text-primary" :
-                                  c.score_rfv >= 25 ? "text-amber-600" : "text-destructive"
+                                  c.score_rfv >= 50 ? "text-blue-600" :
+                                  c.score_rfv >= 25 ? "text-amber-600" : "text-red-500"
                                 )}>
-                                  {c.score_rfv}
+                                  {c.score_rfv} • {c.score_rfv >= 75 ? "Campeão" : c.score_rfv >= 50 ? "Leal" : c.score_rfv >= 25 ? "Potencial" : "Em risco"}
                                 </span>
                               </div>
                             )}
                             <div className="text-right">
-                              <span className="text-[11px] text-muted-foreground block">Total</span>
-                              <span className="text-sm font-semibold text-foreground">R$ {((c.total_compras || 0) / 100).toLocaleString('pt-BR')}</span>
+                              <span className="text-[10px] font-black uppercase tracking-widest text-slate-300 block mb-1">Gasto Total</span>
+                              <span className="text-sm font-black text-slate-900">R$ {((c.total_compras || 0) / 100).toLocaleString('pt-BR')}</span>
                             </div>
                             <DropdownMenu>
                               <DropdownMenuTrigger asChild>
-                                <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground">
+                                <Button variant="ghost" size="icon" className="h-10 w-10 text-slate-300 hover:text-slate-900">
                                   <MoreVertical className="w-4 h-4" />
                                 </Button>
                               </DropdownMenuTrigger>
-                              <DropdownMenuContent align="end">
-                                <DropdownMenuItem className="cursor-pointer">Ver perfil</DropdownMenuItem>
-                                <DropdownMenuItem
-                                  className="text-destructive cursor-pointer"
+                              <DropdownMenuContent align="end" className="rounded-xl font-bold">
+                                <DropdownMenuItem className="cursor-pointer">Ver Perfil</DropdownMenuItem>
+                                <DropdownMenuItem 
+                                  className="text-red-600 cursor-pointer"
                                   onClick={() => deleteMutation.mutate(c.id)}
                                 >
                                   <Trash2 className="w-4 h-4 mr-2" /> Excluir
@@ -238,42 +247,41 @@ function CRM() {
           </Card>
         </div>
 
-
         {/* Sidebar CRM */}
         <div className="space-y-8">
-          <Card className="border-none shadow-sm bg-[#0D1B3E] text-white rounded-xl p-6 overflow-hidden relative">
+          <Card className="border-none shadow-sm bg-[#0D1B3E] text-white rounded-[32px] p-6 overflow-hidden relative">
              <div className="absolute top-0 right-0 p-4 opacity-10">
                <MessageCircle className="w-24 h-24" />
              </div>
-             <h3 className="text-lg font-semibold mb-6 flex items-center gap-2 relative z-10">
+             <h3 className="text-lg font-black mb-6 flex items-center gap-2 relative z-10">
                <Gift className="w-5 h-5 text-blue-400" /> Fidelidade & Cashback
              </h3>
              <div className="space-y-4 relative z-10">
-               <div className="p-4 bg-white/5 rounded-lg border border-white/10">
+               <div className="p-4 bg-white/5 rounded-2xl border border-white/10">
                  <div className="flex justify-between items-center mb-2">
-                   <span className="text-[10px] font-semibold uppercase tracking-widest text-white/50">Regra Ativa</span>
-                   <Badge className="bg-emerald-500 text-[9px] font-semibold border-none">EM DIA</Badge>
+                   <span className="text-[10px] font-black uppercase tracking-widest text-white/50">Regra Ativa</span>
+                   <Badge className="bg-emerald-500 text-[9px] font-black border-none">EM DIA</Badge>
                  </div>
-                 <div className="text-xl font-semibold">1 Ponto = R$ 1,00</div>
+                 <div className="text-xl font-black">1 Ponto = R$ 1,00</div>
                  <p className="text-[10px] font-bold text-white/40 mt-1 uppercase tracking-widest">Resgate mín: 500 pontos</p>
                </div>
-               <Button className="w-full bg-blue-600 hover:bg-blue-700 h-11 rounded-xl font-semibold text-xs uppercase tracking-widest shadow-lg shadow-blue-900">
+               <Button className="w-full bg-blue-600 hover:bg-blue-700 h-11 rounded-xl font-black text-xs uppercase tracking-widest shadow-lg shadow-blue-900">
                  Configurar Regras
                </Button>
              </div>
           </Card>
 
-          <Card className="border-none shadow-sm bg-white rounded-xl p-6">
-            <h3 className="text-lg font-semibold mb-6">Automações Sugeridas</h3>
+          <Card className="border-none shadow-sm bg-white rounded-[32px] p-6">
+            <h3 className="text-lg font-black mb-6">Automações Sugeridas</h3>
             <div className="space-y-4">
                {[
                  { t: "Pós-Venda Automático", d: "Envia mensagem 2h após a compra", active: true },
                  { t: "Lembrete de Inatividade", d: "Ativa clientes sem compra há 60 dias", active: true },
                  { t: "Aniversariantes", d: "Cupom especial no dia do niver", active: false },
                ].map((aut, i) => (
-                 <div key={i} className="p-4 rounded-lg bg-slate-50 border border-slate-100 flex items-center justify-between">
+                 <div key={i} className="p-4 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between">
                    <div>
-                     <p className="text-sm font-semibold text-slate-900">{aut.t}</p>
+                     <p className="text-sm font-black text-slate-900">{aut.t}</p>
                      <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">{aut.d}</p>
                    </div>
                    <div className={cn("w-10 h-6 rounded-full p-1 transition-all cursor-pointer", aut.active ? "bg-blue-600" : "bg-slate-200")}>
@@ -284,15 +292,15 @@ function CRM() {
             </div>
           </Card>
 
-          <Card className="border-none shadow-sm bg-amber-50 rounded-xl p-6 border border-amber-100">
+          <Card className="border-none shadow-sm bg-amber-50 rounded-[32px] p-6 border border-amber-100">
              <div className="flex items-center gap-3 text-amber-600 mb-4">
                 <AlertCircle className="w-6 h-6" />
-                <h3 className="font-semibold text-sm uppercase tracking-widest">Atenção Gerente</h3>
+                <h3 className="font-black text-sm uppercase tracking-widest">Atenção Gerente</h3>
              </div>
              <p className="text-xs font-bold text-amber-700 leading-relaxed">
-               Sua base de clientes <span className="font-semibold">Em Risco</span> aumentou nos últimos 7 dias. Recomendamos disparar uma campanha de reativação.
+               Sua base de clientes <span className="font-black">Em Risco</span> aumentou nos últimos 7 dias. Recomendamos disparar uma campanha de reativação.
              </p>
-             <Button variant="link" className="text-amber-600 font-semibold text-xs uppercase tracking-widest p-0 mt-4 h-auto">
+             <Button variant="link" className="text-amber-600 font-black text-xs uppercase tracking-widest p-0 mt-4 h-auto">
                Ver Clientes em Risco <ChevronRight className="w-4 h-4 inline" />
              </Button>
           </Card>

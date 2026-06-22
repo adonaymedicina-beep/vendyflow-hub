@@ -55,7 +55,7 @@ function NumerosPage() {
   return (
     <div className="p-6 space-y-6">
       <header>
-        <h1 className="text-3xl font-semibold tracking-tight flex items-center gap-3">
+        <h1 className="text-3xl font-black tracking-tight flex items-center gap-3">
           <Bot className="w-8 h-8 text-blue-600" /> Números WhatsApp · IA
         </h1>
         <p className="text-slate-500 text-sm font-bold mt-1">
@@ -88,13 +88,13 @@ function NumerosPage() {
             <CardContent className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-1">
-                  <label className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">
+                  <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
                     <Phone className="w-3 h-3 inline mr-1" /> Número
                   </label>
                   <p className="text-sm font-bold">{inst.numero_whatsapp || "—"}</p>
                 </div>
                 <div className="space-y-1">
-                  <label className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">
+                  <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
                     Instance ID
                   </label>
                   <p className="text-xs font-mono text-slate-600">{inst.instance_id}</p>
@@ -103,7 +103,7 @@ function NumerosPage() {
 
               <div className="flex items-center justify-between p-4 rounded-xl bg-slate-50">
                 <div>
-                  <p className="text-sm font-semibold">IA Lu-Bot ativa</p>
+                  <p className="text-sm font-black">IA Lu-Bot ativa</p>
                   <p className="text-xs text-slate-500">Responde automaticamente neste número</p>
                 </div>
                 <Switch
@@ -113,7 +113,7 @@ function NumerosPage() {
               </div>
 
               <div className="space-y-2">
-                <label className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">
+                <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
                   Modo de operação
                 </label>
                 <Select
@@ -132,7 +132,7 @@ function NumerosPage() {
               </div>
 
               <div className="space-y-2">
-                <label className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">
+                <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
                   <Webhook className="w-3 h-3 inline mr-1" /> Webhook (cole na Z-API)
                 </label>
                 <div className="flex gap-2">

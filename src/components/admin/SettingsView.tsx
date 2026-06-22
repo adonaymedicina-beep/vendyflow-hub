@@ -42,17 +42,17 @@ export function SettingsView() {
     else toast.success("Configurações salvas com sucesso");
   };
 
-  if (loading) return <div className="p-8 animate-pulse text-slate-400 font-semibold uppercase text-xs">Carregando configurações...</div>;
+  if (loading) return <div className="p-8 animate-pulse text-slate-400 font-black uppercase text-xs">Carregando configurações...</div>;
 
   return (
     <div className="max-w-4xl space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
-      <Card className="border-none shadow-sm bg-white rounded-xl p-8">
+      <Card className="border-none shadow-sm bg-white rounded-[32px] p-8">
         <CardHeader className="px-0 pt-0 mb-8">
           <div className="flex items-center gap-3 mb-2">
             <div className="w-10 h-10 bg-slate-900 rounded-xl flex items-center justify-center text-white">
               <SettingsIcon className="w-5 h-5" />
             </div>
-            <CardTitle className="text-xl font-semibold text-slate-900">Configurações da Plataforma</CardTitle>
+            <CardTitle className="text-xl font-black text-slate-900">Configurações da Plataforma</CardTitle>
           </div>
           <CardDescription className="font-bold">Parâmetros globais do sistema Vendy360</CardDescription>
         </CardHeader>
@@ -60,7 +60,7 @@ export function SettingsView() {
         <div className="space-y-8">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             <div className="space-y-2">
-              <label className="text-[10px] font-semibold uppercase text-slate-400 tracking-widest px-1">Limite de Tenants (Slots)</label>
+              <label className="text-[10px] font-black uppercase text-slate-400 tracking-widest px-1">Limite de Tenants (Slots)</label>
               <div className="relative">
                 <Database className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                 <Input 
@@ -73,7 +73,7 @@ export function SettingsView() {
             </div>
 
             <div className="space-y-2">
-              <label className="text-[10px] font-semibold uppercase text-slate-400 tracking-widest px-1">WhatsApp de Suporte</label>
+              <label className="text-[10px] font-black uppercase text-slate-400 tracking-widest px-1">WhatsApp de Suporte</label>
               <div className="relative">
                 <Smartphone className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                 <Input 
@@ -86,9 +86,9 @@ export function SettingsView() {
             </div>
           </div>
 
-          <div className="p-6 bg-slate-50 rounded-lg border border-slate-100 flex items-center justify-between">
+          <div className="p-6 bg-slate-50 rounded-2xl border border-slate-100 flex items-center justify-between">
             <div>
-              <p className="font-semibold text-slate-900">Modo de Manutenção</p>
+              <p className="font-black text-slate-900">Modo de Manutenção</p>
               <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Bloqueia o acesso de todos os lojistas</p>
             </div>
             <Switch 
@@ -98,9 +98,9 @@ export function SettingsView() {
             />
           </div>
 
-          <div className="p-6 bg-slate-50 rounded-lg border border-slate-100 flex items-center justify-between">
+          <div className="p-6 bg-slate-50 rounded-2xl border border-slate-100 flex items-center justify-between">
             <div>
-              <p className="font-semibold text-slate-900">Novos Cadastros</p>
+              <p className="font-black text-slate-900">Novos Cadastros</p>
               <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Habilita/Desabilita a página de signup pública</p>
             </div>
             <Switch 
@@ -111,7 +111,7 @@ export function SettingsView() {
           </div>
 
           <Button 
-            className="w-full h-14 bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm uppercase tracking-widest gap-2 rounded-lg shadow-xl shadow-slate-200 transition-all active:scale-[0.98]"
+            className="w-full h-14 bg-slate-900 hover:bg-slate-800 text-white font-black text-sm uppercase tracking-widest gap-2 rounded-2xl shadow-xl shadow-slate-200 transition-all active:scale-[0.98]"
             onClick={handleSave}
           >
             <Save className="w-4 h-4" />

@@ -125,17 +125,17 @@ function LuBot() {
   return (
     <div className="h-[calc(100vh-120px)] flex flex-col gap-6 animate-in fade-in duration-500">
       <div className="flex items-center gap-4">
-        <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center text-blue-600">
+        <div className="w-12 h-12 bg-blue-100 rounded-2xl flex items-center justify-center text-blue-600">
           <Bot className="w-6 h-6" />
         </div>
         <div>
-          <h1 className="text-3xl font-semibold tracking-tight text-slate-900">Lu-Bot WhatsApp</h1>
+          <h1 className="text-3xl font-black tracking-tight text-slate-900">Lu-Bot WhatsApp</h1>
           <p className="text-slate-500 font-bold text-sm">Conversas em tempo real · IA de atendimento</p>
         </div>
       </div>
 
       <div className="flex-1 flex gap-6 overflow-hidden">
-        <Card className="w-[380px] border-none shadow-sm bg-white rounded-xl overflow-hidden flex flex-col">
+        <Card className="w-[380px] border-none shadow-sm bg-white rounded-[32px] overflow-hidden flex flex-col">
           <CardHeader className="p-6 border-b border-slate-50">
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
@@ -163,7 +163,7 @@ function LuBot() {
                       )}
                     >
                       <div className="relative">
-                        <div className="w-12 h-12 bg-slate-100 rounded-lg flex items-center justify-center text-slate-400 font-semibold">
+                        <div className="w-12 h-12 bg-slate-100 rounded-2xl flex items-center justify-center text-slate-400 font-black">
                           {(c.nome_contato || c.telefone)[0]}
                         </div>
                         <div
@@ -176,7 +176,7 @@ function LuBot() {
                         </div>
                       </div>
                       <div className="flex-1 min-w-0">
-                        <h4 className="font-semibold text-slate-900 truncate">{c.nome_contato || c.telefone}</h4>
+                        <h4 className="font-black text-slate-900 truncate">{c.nome_contato || c.telefone}</h4>
                         <p className="text-xs font-bold text-slate-400 truncate">{c.telefone}</p>
                       </div>
                     </div>
@@ -187,18 +187,18 @@ function LuBot() {
           </CardContent>
         </Card>
 
-        <Card className="flex-1 border-none shadow-sm bg-white rounded-xl overflow-hidden flex flex-col">
+        <Card className="flex-1 border-none shadow-sm bg-white rounded-[32px] overflow-hidden flex flex-col">
           {selected ? (
             <>
               <CardHeader className="p-6 border-b border-slate-50 flex flex-row items-center justify-between">
                 <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 bg-slate-100 rounded-lg flex items-center justify-center text-slate-400 font-semibold">
+                  <div className="w-12 h-12 bg-slate-100 rounded-2xl flex items-center justify-center text-slate-400 font-black">
                     {(selected.nome_contato || selected.telefone)[0]}
                   </div>
                   <div>
-                    <h3 className="font-semibold text-slate-900">{selected.nome_contato || selected.telefone}</h3>
+                    <h3 className="font-black text-slate-900">{selected.nome_contato || selected.telefone}</h3>
                     <div className="flex items-center gap-2">
-                      <Badge className={cn("font-semibold text-[9px] uppercase tracking-widest border-none px-2",
+                      <Badge className={cn("font-black text-[9px] uppercase tracking-widest border-none px-2",
                         selected.status === "humano" ? "bg-purple-100 text-purple-600" : "bg-blue-100 text-blue-600")}>
                         {selected.status === "humano" ? "👤 Humano" : selected.status === "encerrada" ? "Encerrada" : "🤖 IA"}
                       </Badge>
@@ -224,7 +224,7 @@ function LuBot() {
                           <div key={m.id} className={cn("flex", mine ? "justify-end" : "justify-start")}>
                             <div
                               className={cn(
-                                "max-w-[70%] p-4 rounded-lg",
+                                "max-w-[70%] p-4 rounded-2xl",
                                 mine
                                   ? "bg-blue-600 text-white rounded-tr-none shadow-lg shadow-blue-100"
                                   : "bg-slate-100 text-slate-700 rounded-tl-none",
@@ -232,7 +232,7 @@ function LuBot() {
                             >
                               <p className="text-sm font-bold whitespace-pre-wrap">{m.content}</p>
                               <div className={cn("flex items-center justify-end gap-1 mt-1", mine ? "text-blue-200" : "text-slate-400")}>
-                                <p className="text-[10px] font-semibold uppercase">
+                                <p className="text-[10px] font-black uppercase">
                                   {format(new Date(m.created_at), "HH:mm")}
                                 </p>
                                 {mine && <CheckCheck className="w-3 h-3" />}
@@ -252,9 +252,9 @@ function LuBot() {
                     value={draft}
                     onChange={(e) => setDraft(e.target.value)}
                     onKeyDown={(e) => e.key === "Enter" && enviar()}
-                    className="h-14 bg-slate-50 border-none font-bold rounded-lg flex-1"
+                    className="h-14 bg-slate-50 border-none font-bold rounded-2xl flex-1"
                   />
-                  <Button onClick={enviar} disabled={!draft.trim()} className="h-14 w-14 bg-blue-600 rounded-lg shadow-lg shadow-blue-100">
+                  <Button onClick={enviar} disabled={!draft.trim()} className="h-14 w-14 bg-blue-600 rounded-2xl shadow-lg shadow-blue-100">
                     <Send className="w-6 h-6" />
                   </Button>
                 </div>
@@ -263,7 +263,7 @@ function LuBot() {
           ) : (
             <div className="flex-1 flex flex-col items-center justify-center text-slate-300 gap-4">
               <Bot className="w-16 h-16 opacity-20" />
-              <p className="font-semibold text-sm uppercase tracking-widest italic">Selecione uma conversa</p>
+              <p className="font-black text-sm uppercase tracking-widest italic">Selecione uma conversa</p>
             </div>
           )}
         </Card>

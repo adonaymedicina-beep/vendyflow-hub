@@ -61,15 +61,15 @@ function IndicacoesPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-semibold tracking-tight flex items-center gap-2"><Gift className="w-7 h-7 text-fuchsia-600" /> Programa de Indicações</h1>
+        <h1 className="text-3xl font-black tracking-tight flex items-center gap-2"><Gift className="w-7 h-7 text-fuchsia-600" /> Programa de Indicações</h1>
         <p className="text-slate-500 font-bold text-sm mt-1">Indique o Vendy360 e ganhe meses grátis</p>
       </div>
 
       <Card className="bg-gradient-to-br from-fuchsia-600 via-purple-600 to-blue-600 text-white border-none overflow-hidden relative">
         <CardContent className="p-8">
           <div className="absolute top-0 right-0 opacity-10"><Gift className="w-40 h-40" /></div>
-          <p className="text-[10px] font-semibold uppercase tracking-widest opacity-80">Seu código de indicação</p>
-          <p className="text-5xl font-semibold mt-2 tracking-tight">{config?.code || "..."}</p>
+          <p className="text-[10px] font-black uppercase tracking-widest opacity-80">Seu código de indicação</p>
+          <p className="text-5xl font-black mt-2 tracking-tight">{config?.code || "..."}</p>
           <div className="flex flex-col md:flex-row gap-2 mt-6">
             <Input value={link} readOnly className="bg-white/10 border-white/20 text-white placeholder:text-white/50 font-mono text-xs" />
             <Button variant="secondary" onClick={() => copiar(link, "Link copiado!")}><Copy className="w-4 h-4 mr-2" />Copiar link</Button>
@@ -81,25 +81,25 @@ function IndicacoesPage() {
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <Card><CardContent className="p-5">
-          <div className="flex items-center gap-2 mb-2"><Users className="w-4 h-4 text-blue-500" /><span className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">Indicados</span></div>
-          <p className="text-3xl font-semibold">{referrals.length}</p>
+          <div className="flex items-center gap-2 mb-2"><Users className="w-4 h-4 text-blue-500" /><span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Indicados</span></div>
+          <p className="text-3xl font-black">{referrals.length}</p>
         </CardContent></Card>
         <Card><CardContent className="p-5">
-          <div className="flex items-center gap-2 mb-2"><CheckCircle2 className="w-4 h-4 text-emerald-500" /><span className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">Convertidos</span></div>
-          <p className="text-3xl font-semibold text-emerald-600">{convertidos}</p>
+          <div className="flex items-center gap-2 mb-2"><CheckCircle2 className="w-4 h-4 text-emerald-500" /><span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Convertidos</span></div>
+          <p className="text-3xl font-black text-emerald-600">{convertidos}</p>
         </CardContent></Card>
         <Card><CardContent className="p-5">
-          <div className="flex items-center gap-2 mb-2"><Gift className="w-4 h-4 text-fuchsia-500" /><span className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">Recompensados</span></div>
-          <p className="text-3xl font-semibold text-fuchsia-600">{recompensados}</p>
+          <div className="flex items-center gap-2 mb-2"><Gift className="w-4 h-4 text-fuchsia-500" /><span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Recompensados</span></div>
+          <p className="text-3xl font-black text-fuchsia-600">{recompensados}</p>
         </CardContent></Card>
         <Card><CardContent className="p-5">
-          <div className="flex items-center gap-2 mb-2"><TrendingUp className="w-4 h-4 text-amber-500" /><span className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">Meses ganhos</span></div>
-          <p className="text-3xl font-semibold text-amber-600">{mesesGanhos}</p>
+          <div className="flex items-center gap-2 mb-2"><TrendingUp className="w-4 h-4 text-amber-500" /><span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Meses ganhos</span></div>
+          <p className="text-3xl font-black text-amber-600">{mesesGanhos}</p>
         </CardContent></Card>
       </div>
 
       <Card>
-        <CardHeader><CardTitle className="text-lg font-semibold">Histórico de indicações</CardTitle></CardHeader>
+        <CardHeader><CardTitle className="text-lg font-black">Histórico de indicações</CardTitle></CardHeader>
         <CardContent>
           <Table>
             <TableHeader><TableRow>

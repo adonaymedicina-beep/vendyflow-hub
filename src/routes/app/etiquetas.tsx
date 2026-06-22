@@ -102,17 +102,17 @@ function Etiquetas() {
     <div className="space-y-8 animate-in fade-in duration-500">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 print:hidden">
         <div className="flex items-center gap-4">
-          <div className="w-12 h-12 bg-amber-100 rounded-lg flex items-center justify-center text-amber-600">
+          <div className="w-12 h-12 bg-amber-100 rounded-2xl flex items-center justify-center text-amber-600">
             <Tag className="w-6 h-6" />
           </div>
           <div>
-            <h1 className="text-3xl font-semibold tracking-tight text-slate-900">Etiquetas</h1>
+            <h1 className="text-3xl font-black tracking-tight text-slate-900">Etiquetas</h1>
             <p className="text-slate-500 font-bold text-sm">Geração e impressão de códigos de barras</p>
           </div>
         </div>
         <Button
           onClick={handlePrint}
-          className="bg-amber-600 hover:bg-amber-700 text-white font-semibold gap-2 h-12 rounded-xl shadow-lg shadow-amber-100"
+          className="bg-amber-600 hover:bg-amber-700 text-white font-black gap-2 h-12 rounded-xl shadow-lg shadow-amber-100"
         >
           <Printer className="w-5 h-5" /> Imprimir Etiquetas ({selectedItems.length})
         </Button>
@@ -126,15 +126,15 @@ function Etiquetas() {
               placeholder="Buscar produto, SKU ou EAN..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="pl-9 h-12 bg-white border-none text-sm font-bold rounded-lg shadow-sm"
+              className="pl-9 h-12 bg-white border-none text-sm font-bold rounded-2xl shadow-sm"
             />
           </div>
 
-          <Card className="border-none shadow-sm bg-white rounded-xl overflow-hidden">
+          <Card className="border-none shadow-sm bg-white rounded-[32px] overflow-hidden">
             <CardHeader className="p-6 border-b border-slate-50 flex flex-row items-center justify-between">
-              <CardTitle className="text-lg font-semibold">Produtos</CardTitle>
+              <CardTitle className="text-lg font-black">Produtos</CardTitle>
               {Object.keys(selected).length > 0 && (
-                <Button variant="ghost" size="sm" onClick={() => setSelected({})} className="text-red-500 font-semibold text-xs">
+                <Button variant="ghost" size="sm" onClick={() => setSelected({})} className="text-red-500 font-black text-xs">
                   <X className="w-4 h-4 mr-1" /> Limpar
                 </Button>
               )}
@@ -169,14 +169,14 @@ function Etiquetas() {
                               <Package className="w-5 h-5" />
                             </div>
                             <div>
-                              <h4 className="font-semibold text-slate-900">{p.nome}</h4>
+                              <h4 className="font-black text-slate-900">{p.nome}</h4>
                               <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
                                 {p.sku || "—"} · EAN {p.ean || "sem código"}
                               </p>
                             </div>
                           </div>
                           <div className="flex items-center gap-6">
-                            <span className="text-sm font-semibold text-slate-900">
+                            <span className="text-sm font-black text-slate-900">
                               {new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" })
                                 .format((p.preco_venda || 0) / 100)}
                             </span>
@@ -187,7 +187,7 @@ function Etiquetas() {
                                 value={selected[p.id]}
                                 onClick={(e) => e.stopPropagation()}
                                 onChange={(e) => updateQty(p.id, parseInt(e.target.value))}
-                                className="w-16 h-9 bg-white border-slate-200 font-semibold text-center"
+                                className="w-16 h-9 bg-white border-slate-200 font-black text-center"
                               />
                             )}
                           </div>
@@ -202,8 +202,8 @@ function Etiquetas() {
         </div>
 
         <div>
-          <Card className="border-none shadow-sm bg-white rounded-xl p-6 sticky top-4">
-            <h3 className="text-lg font-semibold mb-6">Preview</h3>
+          <Card className="border-none shadow-sm bg-white rounded-[32px] p-6 sticky top-4">
+            <h3 className="text-lg font-black mb-6">Preview</h3>
             {selectedItems[0] ? (
               <EtiquetaCard p={selectedItems[0].p} />
             ) : (
@@ -236,11 +236,11 @@ function EtiquetaCard({ p, compact }: { p: Produto; compact?: boolean }) {
       "bg-white border border-slate-200 rounded-xl p-3 flex flex-col items-center gap-1",
       compact ? "page-break-inside-avoid" : "aspect-[3/2] p-4",
     )}>
-      <div className="text-[8px] font-semibold uppercase tracking-widest text-slate-400 self-start">Vendy360</div>
-      <h4 className="font-semibold text-xs text-slate-900 text-center leading-tight line-clamp-2">{p.nome}</h4>
+      <div className="text-[8px] font-black uppercase tracking-widest text-slate-400 self-start">Vendy360</div>
+      <h4 className="font-black text-xs text-slate-900 text-center leading-tight line-clamp-2">{p.nome}</h4>
       <p className="text-[9px] font-bold text-slate-500 uppercase tracking-widest">{p.sku || ""}</p>
       {p.ean && <Barcode value={p.ean} className="w-full" />}
-      <div className="text-base font-semibold text-slate-900">
+      <div className="text-base font-black text-slate-900">
         {new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" })
           .format((p.preco_venda || 0) / 100)}
       </div>

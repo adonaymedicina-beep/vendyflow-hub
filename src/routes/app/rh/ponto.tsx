@@ -75,7 +75,7 @@ function PontoPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-semibold tracking-tight flex items-center gap-2"><Clock className="w-7 h-7 text-blue-600" /> Controle de Ponto</h1>
+          <h1 className="text-3xl font-black tracking-tight flex items-center gap-2"><Clock className="w-7 h-7 text-blue-600" /> Controle de Ponto</h1>
           <p className="text-slate-500 font-bold text-sm mt-1">Bipagem manual de entrada e saída</p>
         </div>
         <div className="flex items-center gap-2">
@@ -85,14 +85,14 @@ function PontoPage() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card><CardContent className="p-5"><p className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">Funcionários ativos</p><p className="text-3xl font-semibold mt-1">{funcs.length}</p></CardContent></Card>
-        <Card><CardContent className="p-5"><p className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">Presentes agora</p><p className="text-3xl font-semibold mt-1 text-emerald-600">{presentes}</p></CardContent></Card>
-        <Card><CardContent className="p-5"><p className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">Jornada concluída</p><p className="text-3xl font-semibold mt-1 text-blue-600">{finalizados}</p></CardContent></Card>
+        <Card><CardContent className="p-5"><p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Funcionários ativos</p><p className="text-3xl font-black mt-1">{funcs.length}</p></CardContent></Card>
+        <Card><CardContent className="p-5"><p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Presentes agora</p><p className="text-3xl font-black mt-1 text-emerald-600">{presentes}</p></CardContent></Card>
+        <Card><CardContent className="p-5"><p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Jornada concluída</p><p className="text-3xl font-black mt-1 text-blue-600">{finalizados}</p></CardContent></Card>
       </div>
 
       <Card>
         <CardHeader className="flex flex-row items-center justify-between">
-          <CardTitle className="text-lg font-semibold">Registros do dia</CardTitle>
+          <CardTitle className="text-lg font-black">Registros do dia</CardTitle>
           <div className="relative w-72">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
             <Input placeholder="Buscar funcionário..." className="pl-9" value={search} onChange={e => setSearch(e.target.value)} />
@@ -116,8 +116,8 @@ function PontoPage() {
                   <TableRow key={f.id}>
                     <TableCell>
                       <div className="flex items-center gap-2">
-                        <div className="w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-semibold text-xs">{f.nome[0]}</div>
-                        <span className="font-semibold">{f.nome}</span>
+                        <div className="w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-black text-xs">{f.nome[0]}</div>
+                        <span className="font-black">{f.nome}</span>
                         {ativo && <Badge className="bg-emerald-100 text-emerald-700 text-[9px]">Em jornada</Badge>}
                       </div>
                     </TableCell>
@@ -126,7 +126,7 @@ function PontoPage() {
                     <TableCell className="font-mono">{fmtTime(r.saida1)}</TableCell>
                     <TableCell className="font-mono">{fmtTime(r.entrada2)}</TableCell>
                     <TableCell className="font-mono">{fmtTime(r.saida2)}</TableCell>
-                    <TableCell className="font-semibold">{totalHoras(r)}</TableCell>
+                    <TableCell className="font-black">{totalHoras(r)}</TableCell>
                     <TableCell>
                       <Button size="sm" disabled={loading === f.id || data !== new Date().toISOString().slice(0,10)} onClick={() => bater(f.id)}>
                         <Fingerprint className="w-3 h-3 mr-1" /> Bater ponto

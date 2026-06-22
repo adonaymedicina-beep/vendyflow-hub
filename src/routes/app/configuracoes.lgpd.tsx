@@ -90,11 +90,11 @@ function LgpdCenter() {
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
       <div className="flex items-center gap-4">
-        <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center text-blue-600">
+        <div className="w-12 h-12 bg-blue-100 rounded-2xl flex items-center justify-center text-blue-600">
           <Shield className="w-6 h-6" />
         </div>
         <div>
-          <h1 className="text-3xl font-semibold tracking-tight text-slate-900">Central LGPD</h1>
+          <h1 className="text-3xl font-black tracking-tight text-slate-900">Central LGPD</h1>
           <p className="text-slate-500 font-bold text-sm">Seus direitos sobre dados pessoais (Lei 13.709/2018)</p>
         </div>
       </div>
@@ -104,13 +104,13 @@ function LgpdCenter() {
           <CardHeader>
             <div className="flex items-center gap-3 mb-2">
               <Download className="w-5 h-5 text-blue-600" />
-              <CardTitle className="text-lg font-semibold">Exportar meus dados</CardTitle>
+              <CardTitle className="text-lg font-black">Exportar meus dados</CardTitle>
             </div>
             <CardDescription className="font-bold text-xs">Art. 18, V — Portabilidade</CardDescription>
           </CardHeader>
           <CardContent>
             <p className="text-sm text-slate-600 mb-4">Baixe um arquivo JSON com todos os seus dados: clientes, produtos, vendas, financeiro e funcionários.</p>
-            <Button onClick={exportData} disabled={exporting} className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold">
+            <Button onClick={exportData} disabled={exporting} className="w-full bg-blue-600 hover:bg-blue-700 text-white font-black">
               {exporting ? "Exportando..." : "Exportar agora"}
             </Button>
           </CardContent>
@@ -120,13 +120,13 @@ function LgpdCenter() {
           <CardHeader>
             <div className="flex items-center gap-3 mb-2">
               <Trash2 className="w-5 h-5 text-red-600" />
-              <CardTitle className="text-lg font-semibold">Excluir minha conta</CardTitle>
+              <CardTitle className="text-lg font-black">Excluir minha conta</CardTitle>
             </div>
             <CardDescription className="font-bold text-xs">Art. 18, VI — Eliminação</CardDescription>
           </CardHeader>
           <CardContent>
             <p className="text-sm text-slate-600 mb-4">Solicite a exclusão definitiva da sua conta e dados. Processamos em até 15 dias úteis (exceto dados fiscais retidos por lei).</p>
-            <Button onClick={() => setShowDelete(true)} variant="outline" className="w-full font-semibold border-red-200 text-red-600 hover:bg-red-50">
+            <Button onClick={() => setShowDelete(true)} variant="outline" className="w-full font-black border-red-200 text-red-600 hover:bg-red-50">
               Solicitar exclusão
             </Button>
           </CardContent>
@@ -137,7 +137,7 @@ function LgpdCenter() {
         <CardHeader>
           <div className="flex items-center gap-3">
             <Users className="w-5 h-5 text-slate-600" />
-            <CardTitle className="text-lg font-semibold">Operadores e subprocessadores</CardTitle>
+            <CardTitle className="text-lg font-black">Operadores e subprocessadores</CardTitle>
           </div>
           <CardDescription className="font-bold text-xs">Terceiros que processam dados para prestação do serviço</CardDescription>
         </CardHeader>
@@ -146,10 +146,10 @@ function LgpdCenter() {
             {SUBPROCESSADORES.map((s) => (
               <div key={s.nome} className="py-3 flex items-center justify-between gap-4">
                 <div>
-                  <p className="font-semibold text-sm text-slate-900">{s.nome}</p>
+                  <p className="font-black text-sm text-slate-900">{s.nome}</p>
                   <p className="text-xs text-slate-500 font-bold">{s.finalidade}</p>
                 </div>
-                <span className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">{s.pais}</span>
+                <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">{s.pais}</span>
               </div>
             ))}
           </div>
@@ -161,19 +161,19 @@ function LgpdCenter() {
           <div className="flex items-start gap-4">
             <Mail className="w-5 h-5 text-blue-600 mt-1" />
             <div className="flex-1">
-              <h3 className="font-semibold text-slate-900">Encarregado de Dados (DPO)</h3>
+              <h3 className="font-black text-slate-900">Encarregado de Dados (DPO)</h3>
               <p className="text-sm text-slate-600 mt-1">Para qualquer dúvida sobre tratamento de dados pessoais:</p>
-              <a href="mailto:dpo@vendy360.com.br" className="text-blue-600 font-semibold text-sm mt-2 inline-block">dpo@vendy360.com.br</a>
+              <a href="mailto:dpo@vendy360.com.br" className="text-blue-600 font-black text-sm mt-2 inline-block">dpo@vendy360.com.br</a>
             </div>
           </div>
         </CardContent>
       </Card>
 
       <div className="flex gap-4">
-        <a href="/privacidade" target="_blank" className="flex items-center gap-2 text-sm font-semibold text-blue-600 hover:underline">
+        <a href="/privacidade" target="_blank" className="flex items-center gap-2 text-sm font-black text-blue-600 hover:underline">
           <FileText className="w-4 h-4" /> Política de Privacidade <ExternalLink className="w-3 h-3" />
         </a>
-        <a href="/termos" target="_blank" className="flex items-center gap-2 text-sm font-semibold text-blue-600 hover:underline">
+        <a href="/termos" target="_blank" className="flex items-center gap-2 text-sm font-black text-blue-600 hover:underline">
           <FileText className="w-4 h-4" /> Termos de Uso <ExternalLink className="w-3 h-3" />
         </a>
       </div>

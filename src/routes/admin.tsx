@@ -97,13 +97,13 @@ function AdminPlatform() {
             <Lock className="w-10 h-10 text-red-600" />
           </div>
           <div>
-            <h2 className="text-2xl font-semibold text-slate-900">Acesso Negado</h2>
+            <h2 className="text-2xl font-black text-slate-900">Acesso Negado</h2>
             <p className="text-slate-500 font-bold mt-2">
               Esta área é restrita a superadministradores com MFA AAL2 habilitado.
             </p>
           </div>
           <Button 
-            className="w-full h-12 bg-slate-900 font-semibold rounded-xl"
+            className="w-full h-12 bg-slate-900 font-black rounded-xl"
             onClick={() => window.location.href = "/"}
           >
             Voltar para o Sistema
@@ -118,7 +118,7 @@ function AdminPlatform() {
       <div className="min-h-screen flex items-center justify-center bg-slate-50">
         <div className="flex flex-col items-center gap-4">
           <div className="w-12 h-12 border-4 border-slate-900 border-t-transparent rounded-full animate-spin"></div>
-          <p className="text-slate-500 font-semibold animate-pulse uppercase tracking-widest text-xs">Validando Credenciais Admin...</p>
+          <p className="text-slate-500 font-black animate-pulse uppercase tracking-widest text-xs">Validando Credenciais Admin...</p>
         </div>
       </div>
     );
@@ -132,7 +132,7 @@ function AdminPlatform() {
           <div className="flex flex-col gap-2">
             <Logo height={96} />
             <div>
-              <p className="text-[10px] font-semibold text-blue-600 uppercase tracking-widest">Platform Admin</p>
+              <p className="text-[10px] font-black text-blue-600 uppercase tracking-widest">Platform Admin</p>
             </div>
           </div>
         </div>
@@ -152,7 +152,7 @@ function AdminPlatform() {
               key={item.id}
               onClick={() => setActiveTab(item.id)}
               className={cn(
-                "w-full flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-sm transition-all",
+                "w-full flex items-center gap-3 px-4 py-3 rounded-xl font-black text-sm transition-all",
                 activeTab === item.id
                   ? "bg-slate-900 text-white shadow-lg shadow-slate-200"
                   : "text-slate-400 hover:bg-slate-50 hover:text-slate-600"
@@ -161,7 +161,7 @@ function AdminPlatform() {
               <item.icon className="w-4 h-4" />
               <span className="flex-1 text-left">{item.label}</span>
               {item.badge > 0 && (
-                <span className="bg-red-500 text-white text-[10px] font-semibold rounded-full px-2 py-0.5">
+                <span className="bg-red-500 text-white text-[10px] font-black rounded-full px-2 py-0.5">
                   {item.badge}
                 </span>
               )}
@@ -170,17 +170,17 @@ function AdminPlatform() {
         </nav>
 
         <div className="p-6 border-t border-slate-50">
-          <div className="bg-slate-50 rounded-lg p-4 border border-slate-100">
+          <div className="bg-slate-50 rounded-2xl p-4 border border-slate-100">
             <div className="flex items-center gap-3 mb-3">
               <div className="w-8 h-8 bg-emerald-100 rounded-lg flex items-center justify-center">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600" />
               </div>
               <div>
-                <p className="text-[10px] font-semibold text-slate-900 uppercase">MFA Ativo</p>
+                <p className="text-[10px] font-black text-slate-900 uppercase">MFA Ativo</p>
                 <p className="text-[8px] font-bold text-slate-400 uppercase">AAL2 Protegido</p>
               </div>
             </div>
-            <Button variant="ghost" className="w-full h-8 text-[10px] font-semibold uppercase text-slate-400 hover:text-red-500">
+            <Button variant="ghost" className="w-full h-8 text-[10px] font-black uppercase text-slate-400 hover:text-red-500">
               Sair do Painel
             </Button>
           </div>

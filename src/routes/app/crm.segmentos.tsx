@@ -38,7 +38,7 @@ function SegmentosPage() {
     <div className="p-8 space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-semibold flex items-center gap-3"><Users className="w-8 h-8 text-emerald-600" /> Segmentos de Clientes</h1>
+          <h1 className="text-3xl font-black flex items-center gap-3"><Users className="w-8 h-8 text-emerald-600" /> Segmentos de Clientes</h1>
           <p className="text-slate-500 text-sm">Organize sua base em grupos para campanhas direcionadas</p>
         </div>
         <Dialog open={open} onOpenChange={setOpen}>
@@ -64,7 +64,7 @@ function SegmentosPage() {
             </CardHeader>
             <CardContent>
               <p className="text-sm text-slate-600">{s.descricao || "—"}</p>
-              <p className="text-3xl font-semibold mt-4">{s.total_clientes || 0} <span className="text-xs font-normal text-slate-500">clientes</span></p>
+              <p className="text-3xl font-black mt-4">{s.total_clientes || 0} <span className="text-xs font-normal text-slate-500">clientes</span></p>
             </CardContent>
           </Card>
         ))}

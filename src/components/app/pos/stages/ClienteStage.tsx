@@ -50,10 +50,10 @@ export const ClienteStage: React.FC<ClienteStageProps> = ({
     <div className="h-full flex flex-col gap-4">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 flex-1 min-h-0">
         {/* LEFT - Lista de clientes */}
-        <div className="bg-white rounded-xl border border-slate-100 p-6 flex flex-col min-h-0">
+        <div className="bg-white rounded-3xl border border-slate-100 p-6 flex flex-col min-h-0">
           <div className="flex items-center gap-3 mb-1">
-            <div className="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-semibold text-sm">1</div>
-            <h2 className="text-xl font-semibold text-slate-900">Cliente</h2>
+            <div className="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-black text-sm">1</div>
+            <h2 className="text-xl font-black text-slate-900">Cliente</h2>
           </div>
           <p className="text-sm font-semibold text-slate-400 ml-11 mb-5">Busque ou selecione um cliente existente</p>
 
@@ -70,7 +70,7 @@ export const ClienteStage: React.FC<ClienteStageProps> = ({
             </Button>
           </div>
 
-          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-blue-600 mb-3">Clientes recentes</p>
+          <p className="text-[10px] font-black uppercase tracking-[0.2em] text-blue-600 mb-3">Clientes recentes</p>
 
           <ScrollArea className="flex-1 -mr-2 pr-2">
             <div className="space-y-2">
@@ -81,20 +81,20 @@ export const ClienteStage: React.FC<ClienteStageProps> = ({
                     key={cli.id}
                     onClick={() => onSelect(cli)}
                     className={cn(
-                      "w-full flex items-center gap-3 p-3 rounded-lg border text-left transition-all",
+                      "w-full flex items-center gap-3 p-3 rounded-2xl border text-left transition-all",
                       isSelected
                         ? "bg-blue-50 border-blue-200"
                         : "bg-white border-slate-100 hover:border-slate-200 hover:bg-slate-50/50"
                     )}
                   >
                     <div className={cn(
-                      "w-10 h-10 rounded-xl flex items-center justify-center font-semibold text-xs shrink-0",
+                      "w-10 h-10 rounded-xl flex items-center justify-center font-black text-xs shrink-0",
                       isSelected ? "bg-blue-600 text-white" : "bg-blue-50 text-blue-600"
                     )}>
                       {initials(cli.nome || '?')}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="font-semibold text-sm text-slate-900 truncate">{cli.nome}</p>
+                      <p className="font-black text-sm text-slate-900 truncate">{cli.nome}</p>
                       <p className="text-xs font-semibold text-slate-400">{cli.whatsapp || 'Sem telefone'}</p>
                     </div>
                     <ChevronRight className="w-4 h-4 text-slate-300" />
@@ -112,7 +112,7 @@ export const ClienteStage: React.FC<ClienteStageProps> = ({
 
           <Button
             variant="outline"
-            className="mt-4 h-14 rounded-lg border-2 border-dashed border-blue-200 bg-blue-50/30 hover:bg-blue-50 text-blue-600 font-semibold text-sm gap-2"
+            className="mt-4 h-14 rounded-2xl border-2 border-dashed border-blue-200 bg-blue-50/30 hover:bg-blue-50 text-blue-600 font-black text-sm gap-2"
             onClick={() => { onSelect(null); onContinue(); }}
           >
             <UserPlus className="w-4 h-4" /> Novo cliente
@@ -120,24 +120,24 @@ export const ClienteStage: React.FC<ClienteStageProps> = ({
         </div>
 
         {/* RIGHT - Perfil do cliente */}
-        <div className="bg-white rounded-xl border border-slate-100 p-6 flex flex-col min-h-0">
+        <div className="bg-white rounded-3xl border border-slate-100 p-6 flex flex-col min-h-0">
           {c ? (
             <ScrollArea className="flex-1 -mr-2 pr-2">
               <div className="flex items-start gap-4 mb-6">
-                <div className="w-14 h-14 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center font-semibold">
+                <div className="w-14 h-14 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center font-black">
                   {initials(typeof c.nome === 'string' ? c.nome : '?')}
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <h3 className="font-semibold text-lg text-slate-900">{typeof c.nome === 'string' ? c.nome : '—'}</h3>
-                    <Badge className="bg-emerald-50 text-emerald-600 border-none font-semibold text-[10px] rounded-md">Cliente ativo</Badge>
+                    <h3 className="font-black text-lg text-slate-900">{typeof c.nome === 'string' ? c.nome : '—'}</h3>
+                    <Badge className="bg-emerald-50 text-emerald-600 border-none font-black text-[10px] rounded-md">Cliente ativo</Badge>
                   </div>
                   <p className="text-xs font-semibold text-slate-400 mt-0.5">
                     {(typeof c.whatsapp === 'string' && c.whatsapp) || '—'}
                     {typeof c.documento === 'string' && c.documento ? <> • CPF {c.documento}</> : null}
                   </p>
                 </div>
-                <Button variant="outline" className="rounded-xl font-semibold text-xs text-blue-600 border-blue-200 gap-2">
+                <Button variant="outline" className="rounded-xl font-black text-xs text-blue-600 border-blue-200 gap-2">
                   Ver perfil completo <ExternalLink className="w-3 h-3" />
                 </Button>
               </div>
@@ -153,29 +153,29 @@ export const ClienteStage: React.FC<ClienteStageProps> = ({
                 <KpiBox icon={Smile} label="NPS" value={String(c.nps || 85)} sub="Excelente" subTone="emerald" />
               </div>
 
-              <div className="rounded-lg border border-slate-100 p-5">
+              <div className="rounded-2xl border border-slate-100 p-5">
                 <div className="flex items-center gap-2 mb-3">
                   <Heart className="w-4 h-4 text-blue-600" />
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-400">CSAT (satisfação)</p>
+                  <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">CSAT (satisfação)</p>
                 </div>
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <span className="text-2xl font-semibold text-slate-900">4,6 / 5</span>
+                    <span className="text-2xl font-black text-slate-900">4,6 / 5</span>
                     <div className="flex gap-0.5 text-amber-400">
                       {[1,2,3,4,5].map(s => <Star key={s} className="w-4 h-4 fill-current" />)}
                     </div>
                   </div>
-                  <Badge className="bg-emerald-50 text-emerald-600 border-none font-semibold text-[10px] rounded-md">Muito satisfeito</Badge>
+                  <Badge className="bg-emerald-50 text-emerald-600 border-none font-black text-[10px] rounded-md">Muito satisfeito</Badge>
                 </div>
                 <p className="text-xs font-semibold text-slate-400 mt-3">Baseado nas últimas 20 avaliações</p>
               </div>
             </ScrollArea>
           ) : (
             <div className="flex-1 flex flex-col items-center justify-center text-center text-slate-300">
-              <div className="w-20 h-20 rounded-xl bg-slate-50 flex items-center justify-center mb-4">
+              <div className="w-20 h-20 rounded-3xl bg-slate-50 flex items-center justify-center mb-4">
                 <UserPlus className="w-10 h-10" />
               </div>
-              <p className="text-sm font-semibold uppercase tracking-widest text-slate-400">Selecione um cliente</p>
+              <p className="text-sm font-black uppercase tracking-widest text-slate-400">Selecione um cliente</p>
               <p className="text-xs font-semibold text-slate-300 mt-1">Ou avance como consumidor final</p>
             </div>
           )}
@@ -183,11 +183,11 @@ export const ClienteStage: React.FC<ClienteStageProps> = ({
       </div>
 
       {/* Footer */}
-      <div className="flex items-center justify-between bg-white rounded-xl border border-slate-100 p-4">
-        <Button variant="outline" onClick={onBack} className="h-12 rounded-xl font-semibold text-xs gap-2">
+      <div className="flex items-center justify-between bg-white rounded-3xl border border-slate-100 p-4">
+        <Button variant="outline" onClick={onBack} className="h-12 rounded-xl font-black text-xs gap-2">
           <ChevronLeft className="w-4 h-4" /> Voltar
         </Button>
-        <Button onClick={onContinue} className="h-12 px-8 rounded-xl bg-blue-600 hover:bg-blue-700 font-semibold text-xs uppercase tracking-widest gap-2 shadow-lg shadow-blue-600/20">
+        <Button onClick={onContinue} className="h-12 px-8 rounded-xl bg-blue-600 hover:bg-blue-700 font-black text-xs uppercase tracking-widest gap-2 shadow-lg shadow-blue-600/20">
           Continuar <ChevronRight className="w-4 h-4" />
         </Button>
       </div>
@@ -196,10 +196,10 @@ export const ClienteStage: React.FC<ClienteStageProps> = ({
 };
 
 const KpiBox: React.FC<{ icon: any; label: string; value: string; sub?: string; subTone?: 'muted' | 'amber' | 'emerald' }> = ({ icon: Icon, label, value, sub, subTone = 'muted' }) => (
-  <div className="rounded-lg border border-slate-100 p-4">
+  <div className="rounded-2xl border border-slate-100 p-4">
     <Icon className="w-5 h-5 text-blue-600 mb-3" />
-    <p className="text-[9px] font-semibold uppercase tracking-[0.18em] text-slate-400 mb-2">{label}</p>
-    <p className="text-xl font-semibold text-blue-600">{value}</p>
+    <p className="text-[9px] font-black uppercase tracking-[0.18em] text-slate-400 mb-2">{label}</p>
+    <p className="text-xl font-black text-blue-600">{value}</p>
     {sub && (
       <p className={cn(
         "text-xs font-bold mt-1",

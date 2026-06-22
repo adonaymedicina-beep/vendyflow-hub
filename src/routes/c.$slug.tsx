@@ -75,9 +75,9 @@ function CatalogoPublico() {
     <div className="min-h-screen bg-slate-50">
       <header className="text-white shadow-md" style={{ background: cor }}>
         <div className="max-w-6xl mx-auto px-4 py-8 flex flex-col md:flex-row items-center gap-4">
-          {cfg!.logo_url && <img src={cfg!.logo_url} alt={cfg!.titulo || ""} className="w-20 h-20 rounded-lg object-cover bg-white" />}
+          {cfg!.logo_url && <img src={cfg!.logo_url} alt={cfg!.titulo || ""} className="w-20 h-20 rounded-2xl object-cover bg-white" />}
           <div className="flex-1 text-center md:text-left">
-            <h1 className="text-3xl font-semibold">{cfg!.titulo || "Catálogo"}</h1>
+            <h1 className="text-3xl font-black">{cfg!.titulo || "Catálogo"}</h1>
             {cfg!.descricao && <p className="text-sm opacity-90 mt-1">{cfg!.descricao}</p>}
             <div className="flex flex-wrap gap-3 mt-3 text-xs justify-center md:justify-start">
               {cfg!.instagram && <a href={`https://instagram.com/${cfg!.instagram}`} target="_blank" rel="noreferrer" className="flex items-center gap-1 opacity-90 hover:opacity-100"><Instagram className="w-3.5 h-3.5" />@{cfg!.instagram}</a>}
@@ -109,7 +109,7 @@ function CatalogoPublico() {
                 </div>
                 <CardContent className="p-3 space-y-2">
                   <h3 className="font-bold text-sm line-clamp-2 min-h-[2.5rem]">{p.nome}</h3>
-                  {cfg!.mostrar_preco && <p className="text-lg font-semibold" style={{ color: cor }}>{fmt(p.preco || 0)}</p>}
+                  {cfg!.mostrar_preco && <p className="text-lg font-black" style={{ color: cor }}>{fmt(p.preco || 0)}</p>}
                   {cfg!.mostrar_estoque && <p className="text-[10px] text-slate-400 uppercase font-bold">{estoque > 0 ? `${estoque} em estoque` : "Esgotado"}</p>}
                   <Button size="sm" className="w-full font-bold" disabled={cfg!.mostrar_estoque && estoque <= 0} onClick={() => add(p)} style={{ background: cor }}>
                     <Plus className="w-3.5 h-3.5 mr-1" /> Adicionar
@@ -126,7 +126,7 @@ function CatalogoPublico() {
         <div className="fixed inset-0 bg-black/50 z-50 flex justify-end" onClick={() => setShowCart(false)}>
           <div className="bg-white w-full max-w-md h-full flex flex-col" onClick={e => e.stopPropagation()}>
             <div className="p-4 border-b flex justify-between items-center">
-              <h2 className="font-semibold text-lg">Seu pedido</h2>
+              <h2 className="font-black text-lg">Seu pedido</h2>
               <Button size="icon" variant="ghost" onClick={() => setShowCart(false)}><X className="w-4 h-4" /></Button>
             </div>
             <div className="flex-1 overflow-y-auto p-4 space-y-3">
@@ -146,8 +146,8 @@ function CatalogoPublico() {
               ))}
             </div>
             <div className="p-4 border-t space-y-3">
-              <div className="flex justify-between font-semibold text-lg"><span>Total</span><span>{fmt(total)}</span></div>
-              <Button className="w-full font-semibold gap-2" size="lg" disabled={carrinho.length === 0 || !cfg!.whatsapp_pedido} onClick={enviarWpp} style={{ background: cor }}>
+              <div className="flex justify-between font-black text-lg"><span>Total</span><span>{fmt(total)}</span></div>
+              <Button className="w-full font-black gap-2" size="lg" disabled={carrinho.length === 0 || !cfg!.whatsapp_pedido} onClick={enviarWpp} style={{ background: cor }}>
                 <MessageCircle className="w-4 h-4" /> Pedir no WhatsApp
               </Button>
               {!cfg!.whatsapp_pedido && <p className="text-xs text-amber-600 text-center">Loja sem WhatsApp configurado.</p>}

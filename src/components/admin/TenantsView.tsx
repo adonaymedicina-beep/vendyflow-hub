@@ -61,10 +61,10 @@ export function TenantsView() {
   );
 
   return (
-    <Card className="border-none shadow-sm bg-white rounded-xl overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-700">
+    <Card className="border-none shadow-sm bg-white rounded-[32px] overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-700">
       <CardHeader className="p-8 border-b border-slate-50 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <CardTitle className="text-lg font-semibold text-slate-900">Gestão de Tenants</CardTitle>
+          <CardTitle className="text-lg font-black text-slate-900">Gestão de Tenants</CardTitle>
           <CardDescription className="font-bold">Controle total de lojistas da plataforma</CardDescription>
         </div>
         <div className="flex gap-4">
@@ -85,7 +85,7 @@ export function TenantsView() {
       <CardContent className="p-0">
         <ScrollArea className="h-[650px]">
           {loading ? (
-            <div className="p-12 text-center text-slate-400 font-semibold uppercase text-xs tracking-widest animate-pulse">
+            <div className="p-12 text-center text-slate-400 font-black uppercase text-xs tracking-widest animate-pulse">
               Carregando base de tenants...
             </div>
           ) : (
@@ -93,13 +93,13 @@ export function TenantsView() {
               {filteredTenants.map((t) => (
                 <div key={t.id} className="p-6 flex items-center justify-between hover:bg-slate-50 transition-all group">
                   <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 bg-slate-900 rounded-lg flex items-center justify-center text-white font-semibold text-lg">
+                    <div className="w-12 h-12 bg-slate-900 rounded-2xl flex items-center justify-center text-white font-black text-lg">
                       {t.store_name[0].toUpperCase()}
                     </div>
                     <div>
                       <div className="flex items-center gap-2">
-                        <h4 className="font-semibold text-slate-900">{t.store_name}</h4>
-                        <Badge variant="outline" className="font-semibold text-[8px] uppercase border-slate-200">
+                        <h4 className="font-black text-slate-900">{t.store_name}</h4>
+                        <Badge variant="outline" className="font-black text-[8px] uppercase border-slate-200">
                           {t.plan}
                         </Badge>
                       </div>
@@ -111,9 +111,9 @@ export function TenantsView() {
 
                   <div className="flex items-center gap-8">
                     <div className="hidden lg:block text-right">
-                      <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-300 mb-1">Status</p>
+                      <p className="text-[10px] font-black uppercase tracking-widest text-slate-300 mb-1">Status</p>
                       <Badge className={cn(
-                        "font-semibold text-[9px] uppercase tracking-widest px-3 py-1 border-none",
+                        "font-black text-[9px] uppercase tracking-widest px-3 py-1 border-none",
                         t.status === 'active' ? 'bg-emerald-100 text-emerald-600' :
                         t.status === 'trial' ? 'bg-blue-100 text-blue-600' : 
                         t.status === 'suspended' ? 'bg-amber-100 text-amber-600' : 'bg-red-100 text-red-600'

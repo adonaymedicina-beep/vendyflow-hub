@@ -32,7 +32,7 @@ const CustomTooltip = ({ active, payload, label }: any) => {
       <div className="text-[10px] font-bold uppercase tracking-wider text-[#6B7280]">
         {label}
       </div>
-      <div className="text-[16px] font-bold text-[#0D1117]">
+      <div className="text-[16px] font-extrabold text-[#0D1117]">
         R$ {v.toLocaleString("pt-BR")}
       </div>
       <div

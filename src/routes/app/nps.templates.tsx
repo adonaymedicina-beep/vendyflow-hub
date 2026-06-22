@@ -42,7 +42,7 @@ function NpsTemplatesPage() {
     <div className="p-8 space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-semibold flex items-center gap-3"><Star className="w-8 h-8 text-amber-500" /> Templates de NPS</h1>
+          <h1 className="text-3xl font-black flex items-center gap-3"><Star className="w-8 h-8 text-amber-500" /> Templates de NPS</h1>
           <p className="text-slate-500 text-sm">Personalize as pesquisas de satisfação enviadas aos clientes</p>
         </div>
         <Dialog open={open} onOpenChange={setOpen}>

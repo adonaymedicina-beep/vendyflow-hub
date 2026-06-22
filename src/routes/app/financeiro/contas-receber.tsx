@@ -91,7 +91,7 @@ function ContasReceber() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-3xl font-semibold tracking-tight text-slate-900">Contas a Receber</h1>
+        <h1 className="text-3xl font-black tracking-tight text-slate-900">Contas a Receber</h1>
         <p className="text-slate-500 font-bold text-sm">Recebíveis de vendas e crediário</p>
       </div>
 
@@ -104,16 +104,16 @@ function ContasReceber() {
           <Card key={i} className="border-none shadow-sm">
             <CardContent className="pt-6">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">{s.label}</span>
+                <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">{s.label}</span>
                 <div className={s.color}>{s.icon}</div>
               </div>
-              <div className={cn("text-2xl font-semibold", s.color)}>{fmt(s.value)}</div>
+              <div className={cn("text-2xl font-black", s.color)}>{fmt(s.value)}</div>
             </CardContent>
           </Card>
         ))}
       </div>
 
-      <Card className="border-none shadow-sm bg-white rounded-xl overflow-hidden">
+      <Card className="border-none shadow-sm bg-white rounded-[32px] overflow-hidden">
         <div className="p-6 border-b border-slate-50">
           <div className="relative w-full max-w-sm">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
@@ -139,23 +139,23 @@ function ContasReceber() {
                       <DollarSign className="w-4 h-4 text-slate-400" />
                     </div>
                     <div className="min-w-0">
-                      <h4 className="font-semibold text-slate-900 truncate">{p.descricao || "Recebível"}</h4>
+                      <h4 className="font-black text-slate-900 truncate">{p.descricao || "Recebível"}</h4>
                       <p className="text-[10px] font-bold text-slate-400 uppercase">
                         {p.categoria || "—"} · Vence {p.data_vencimento ? format(new Date(p.data_vencimento), "dd/MM/yyyy") : "—"}
                       </p>
                     </div>
                   </div>
                   <div className="text-right">
-                    <span className="block text-sm font-semibold">{fmt(p.valor)}</span>
+                    <span className="block text-sm font-black">{fmt(p.valor)}</span>
                   </div>
-                  <Badge className={cn("font-semibold uppercase tracking-widest text-[9px]", statusColor[p.statusComputed])}>
+                  <Badge className={cn("font-black uppercase tracking-widest text-[9px]", statusColor[p.statusComputed])}>
                     {p.statusComputed}
                   </Badge>
                   {p.statusComputed !== "pago" && (
                     <Button
                       size="sm"
                       variant="outline"
-                      className="font-semibold text-[10px] uppercase rounded-xl"
+                      className="font-black text-[10px] uppercase rounded-xl"
                       disabled={marcarPago.isPending}
                       onClick={() => marcarPago.mutate(p.id)}
                     >

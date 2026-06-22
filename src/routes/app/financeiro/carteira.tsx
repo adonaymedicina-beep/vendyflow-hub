@@ -66,7 +66,7 @@ function CarteiraPage() {
     <div className="p-8 space-y-6">
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
-          <h1 className="text-3xl font-semibold flex items-center gap-3"><Wallet className="w-8 h-8 text-emerald-600" /> Carteira de Crédito</h1>
+          <h1 className="text-3xl font-black flex items-center gap-3"><Wallet className="w-8 h-8 text-emerald-600" /> Carteira de Crédito</h1>
           <p className="text-slate-500 text-sm">Saldo a favor dos clientes — gerado por trocas, devoluções e ajustes manuais</p>
         </div>
         <Dialog open={open} onOpenChange={setOpen}>
@@ -102,9 +102,9 @@ function CarteiraPage() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card><CardContent className="pt-6"><div className="text-sm text-slate-500">Total em carteira</div><div className="text-3xl font-semibold text-emerald-600">R$ {totalCarteira.toFixed(2)}</div></CardContent></Card>
-        <Card><CardContent className="pt-6"><div className="text-sm text-slate-500">Clientes com saldo</div><div className="text-3xl font-semibold">{ativos.length}</div></CardContent></Card>
-        <Card><CardContent className="pt-6"><div className="text-sm text-slate-500">Movimentos (últimos 50)</div><div className="text-3xl font-semibold">{movs.length}</div></CardContent></Card>
+        <Card><CardContent className="pt-6"><div className="text-sm text-slate-500">Total em carteira</div><div className="text-3xl font-black text-emerald-600">R$ {totalCarteira.toFixed(2)}</div></CardContent></Card>
+        <Card><CardContent className="pt-6"><div className="text-sm text-slate-500">Clientes com saldo</div><div className="text-3xl font-black">{ativos.length}</div></CardContent></Card>
+        <Card><CardContent className="pt-6"><div className="text-sm text-slate-500">Movimentos (últimos 50)</div><div className="text-3xl font-black">{movs.length}</div></CardContent></Card>
       </div>
 
       <Card>

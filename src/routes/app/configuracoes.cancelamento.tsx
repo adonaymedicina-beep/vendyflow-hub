@@ -44,7 +44,7 @@ function CancelamentoPage() {
   return (
     <div className="p-8 space-y-6 max-w-3xl">
       <div>
-        <h1 className="text-3xl font-semibold flex items-center gap-3"><XCircle className="w-8 h-8 text-red-500" /> Cancelar Assinatura</h1>
+        <h1 className="text-3xl font-black flex items-center gap-3"><XCircle className="w-8 h-8 text-red-500" /> Cancelar Assinatura</h1>
         <p className="text-slate-500 text-sm">Sentimos muito que esteja pensando em sair. Conte o motivo para podermos melhorar.</p>
       </div>
 

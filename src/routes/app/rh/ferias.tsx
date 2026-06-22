@@ -71,7 +71,7 @@ function FeriasPage() {
     <div className="p-8 space-y-6">
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
-          <h1 className="text-3xl font-semibold flex items-center gap-3"><Palmtree className="w-8 h-8 text-emerald-600" /> Férias</h1>
+          <h1 className="text-3xl font-black flex items-center gap-3"><Palmtree className="w-8 h-8 text-emerald-600" /> Férias</h1>
           <p className="text-slate-500 text-sm">Controle de período aquisitivo, programação e gozo</p>
         </div>
         <Dialog open={open} onOpenChange={setOpen}>

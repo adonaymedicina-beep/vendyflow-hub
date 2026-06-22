@@ -89,7 +89,7 @@ function Login() {
         <div className="absolute top-0 right-0 w-[60%] h-[50%] bg-[radial-gradient(ellipse_at_top_right,rgba(26,86,219,0.06),transparent_55%)]" />
       </div>
 
-      <div className="max-w-[1020px] w-full bg-white rounded-xl overflow-hidden shadow-[0_0_0_1px_rgba(26,86,219,0.08),0_24px_64px_rgba(0,0,0,0.10),0_4px_16px_rgba(0,0,0,0.05)] grid grid-cols-1 md:grid-cols-2 relative z-10">
+      <div className="max-w-[1020px] w-full bg-white rounded-[28px] overflow-hidden shadow-[0_0_0_1px_rgba(26,86,219,0.08),0_24px_64px_rgba(0,0,0,0.10),0_4px_16px_rgba(0,0,0,0.05)] grid grid-cols-1 md:grid-cols-2 relative z-10">
         
         {/* LEFT PANEL */}
         <div className="hidden md:flex bg-[linear-gradient(150deg,#0D2563_0%,#1A3FA8_50%,#1746C0_100%)] p-12 flex-col relative overflow-hidden">
@@ -107,7 +107,7 @@ function Login() {
           </div>
 
           <div className="mb-4.5 relative z-10">
-            <h1 className="text-[36px] font-semibold text-white leading-[1.15] tracking-[-0.8px] mb-3.5">
+            <h1 className="text-[36px] font-black text-white leading-[1.15] tracking-[-0.8px] mb-3.5">
               Gestão completa<br />
               para o seu <span className="bg-clip-text text-transparent bg-gradient-to-r from-[#93C5FD] to-[#60A5FA]">negócio</span>
             </h1>
@@ -149,7 +149,7 @@ function Login() {
             <div className="w-11 h-11 bg-[#EBF5FF] rounded-xl flex items-center justify-center mb-4">
               <LayoutDashboard className="w-5.5 h-5.5 text-[#1A56DB]" />
             </div>
-            <h2 className="text-[24px] font-bold text-[#0D1117] tracking-[-0.4px] mb-1.5">Bem-vindo de volta!</h2>
+            <h2 className="text-[24px] font-extrabold text-[#0D1117] tracking-[-0.4px] mb-1.5">Bem-vindo de volta!</h2>
             <p className="text-[14px] text-[#94A3B8]">Faça login para acessar sua conta</p>
           </div>
 
@@ -277,7 +277,7 @@ function FeatureItem({ icon, title, desc }: { icon: React.ReactNode; title: stri
 function StatItem({ value, label }: { value: string; label: string }) {
   return (
     <div className="flex-1 p-3.5 text-center border-r border-white/8 last:border-r-0">
-      <div className="text-[20px] font-semibold text-white tracking-[-0.5px] mb-0.5">{value}</div>
+      <div className="text-[20px] font-black text-white tracking-[-0.5px] mb-0.5">{value}</div>
       <div className="text-[10px] text-white/45 font-medium uppercase tracking-wider">{label}</div>
     </div>
   );

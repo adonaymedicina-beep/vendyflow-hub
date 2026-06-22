@@ -102,7 +102,7 @@ const groups: NavGroup[] = [
     ]
   },
   {
-    title: "RELACIONAMENTO",
+    title: "CLIENTES & RELACIONAMENTO",
     icon: <Users className="w-4 h-4" />,
     items: [
       { title: "CRM", href: "/app/crm", icon: <Users className="w-4 h-4" /> },

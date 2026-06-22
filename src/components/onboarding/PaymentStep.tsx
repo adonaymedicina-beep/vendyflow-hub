@@ -104,7 +104,7 @@ export function PaymentStep({ tenantId, onComplete }: Props) {
   }
 
   const Card = ({ icon: Icon, title, desc, value, onChange, children }: any) => (
-    <div className="border rounded-lg p-4 flex flex-col gap-3">
+    <div className="border rounded-2xl p-4 flex flex-col gap-3">
       <div className="flex items-start justify-between gap-3">
         <div className="flex gap-3">
           <Icon className="w-5 h-5 text-blue-600 mt-0.5" />
@@ -144,7 +144,7 @@ export function PaymentStep({ tenantId, onComplete }: Props) {
       <Card icon={Gift} title="Vale-presente" desc="Gerado pelo sistema" value={t.vale_presente} onChange={(v: boolean) => set("vale_presente", v)} />
 
       {(t.debito || t.credito) && (
-        <div className="border rounded-lg p-4 space-y-3">
+        <div className="border rounded-2xl p-4 space-y-3">
           <div className="flex items-center gap-2 font-bold text-sm">
             <Wallet className="w-4 h-4" /> Suas maquininhas
           </div>

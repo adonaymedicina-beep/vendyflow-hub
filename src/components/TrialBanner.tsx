@@ -42,7 +42,7 @@ export function TrialBanner() {
   return (
     <div
       className={cn(
-        "flex items-center gap-3 px-4 py-3 rounded-lg mb-6 border",
+        "flex items-center gap-3 px-4 py-3 rounded-2xl mb-6 border",
         critical
           ? "bg-red-50 border-red-200 text-red-900"
           : "bg-amber-50 border-amber-200 text-amber-900"
@@ -60,7 +60,7 @@ export function TrialBanner() {
       <Link
         to="/checkout"
         className={cn(
-          "px-4 py-2 rounded-xl text-xs font-semibold text-white shadow-sm whitespace-nowrap",
+          "px-4 py-2 rounded-xl text-xs font-black text-white shadow-sm whitespace-nowrap",
           critical ? "bg-red-600 hover:bg-red-700" : "bg-amber-600 hover:bg-amber-700"
         )}
       >

@@ -105,7 +105,7 @@ function ConsumoIaPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Consumo de IA</h1>
+        <h1 className="text-2xl font-black tracking-tight">Consumo de IA</h1>
         <p className="text-sm text-muted-foreground font-medium">
           Monitore o gasto da Lu-Bot por loja e configure limites para não ter prejuízo.
         </p>
@@ -119,7 +119,7 @@ function ConsumoIaPage() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-semibold">{totalMsgs.toLocaleString("pt-BR")}</div>
+            <div className="text-3xl font-black">{totalMsgs.toLocaleString("pt-BR")}</div>
           </CardContent>
         </Card>
         <Card>
@@ -129,7 +129,7 @@ function ConsumoIaPage() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-semibold">
+            <div className="text-3xl font-black">
               R$ {totalCusto.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </div>
           </CardContent>
@@ -141,7 +141,7 @@ function ConsumoIaPage() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-semibold">{totalLojasBloqueadas}</div>
+            <div className="text-3xl font-black">{totalLojasBloqueadas}</div>
           </CardContent>
         </Card>
       </div>

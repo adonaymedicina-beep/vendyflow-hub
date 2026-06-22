@@ -106,7 +106,7 @@ function Dashboard() {
       {/* Topbar */}
       <div className="bg-white border-b border-[#E5E7EB] flex items-center justify-between px-5 py-3 gap-4 flex-wrap">
         <div>
-          <h1 className="text-[20px] font-bold text-[#0D1117] leading-tight">
+          <h1 className="text-[20px] font-extrabold text-[#0D1117] leading-tight">
             {saudacao}, {nomeUsuario} 👋
           </h1>
           <p className="text-[12px] text-[#6B7280]">
@@ -179,9 +179,8 @@ function Dashboard() {
       <div className="p-5 flex flex-col gap-3.5">
         <OnboardingResumeBanner />
         {/* KPIs */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
           <KpiCard
-            variant="primary"
             icon={<DollarSign className="h-4 w-4" stroke="#1D4ED8" />}
             iconBg="#DBEAFE"
             label="Faturamento hoje"
@@ -192,7 +191,6 @@ function Dashboard() {
             sparkColor="#16A34A"
           />
           <KpiCard
-            variant="primary"
             icon={<Tag className="h-4 w-4" stroke="#7C3AED" />}
             iconBg="#EDE9FE"
             label="Ticket médio"
@@ -203,7 +201,6 @@ function Dashboard() {
             sparkColor="#1A56DB"
           />
           <KpiCard
-            variant="primary"
             icon={<Users className="h-4 w-4" stroke="#0D9488" />}
             iconBg="#CCFBF1"
             label="Clientes atendidos"
@@ -213,20 +210,17 @@ function Dashboard() {
             spark={[2, 4, 5, 4, 6, 8, 10]}
             sparkColor="#16A34A"
           />
-        </div>
-
-        {/* KPIs secundários — peso visual menor */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           <KpiCard
-            variant="secondary"
             icon={<Star className="h-4 w-4" stroke="#D97706" />}
             iconBg="#FEF3C7"
             label="NPS (Mensal)"
             value="100"
             meta="19 respostas"
+            badge={{ text: "Excelente", tone: "blue" }}
+            spark={[60, 70, 75, 82, 88, 94, 100]}
+            sparkColor="#1A56DB"
           />
         </div>
-
 
         {/* Metas + IA */}
         <div className="grid grid-cols-1 xl:grid-cols-[1.3fr_1fr] gap-3">

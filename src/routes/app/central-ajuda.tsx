@@ -24,7 +24,7 @@ function CentralAjudaPage() {
             <LifeBuoy className="w-5 h-5 text-blue-600" />
           </div>
           <div>
-            <h1 className="text-3xl font-semibold text-slate-900 dark:text-white">Central de Ajuda</h1>
+            <h1 className="text-3xl font-black text-slate-900 dark:text-white">Central de Ajuda</h1>
             <p className="text-sm font-bold text-slate-400 mt-0.5">
               Suporte rápido e acompanhamento dos seus chamados em um só lugar.
             </p>

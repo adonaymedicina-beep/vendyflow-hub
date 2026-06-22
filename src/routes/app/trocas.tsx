@@ -125,14 +125,14 @@ function TrocasPage() {
     <div className="p-6 max-w-5xl mx-auto space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-semibold text-slate-900">Trocas & Devoluções</h1>
+          <h1 className="text-3xl font-black text-slate-900">Trocas & Devoluções</h1>
           <p className="text-slate-500 font-bold text-sm mt-1">
             Aprove ou rejeite solicitações de troca
           </p>
         </div>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
-            <Button className="rounded-full font-semibold">
+            <Button className="rounded-full font-black">
               <Plus className="w-4 h-4 mr-1" /> Nova solicitação
             </Button>
           </DialogTrigger>
@@ -150,7 +150,7 @@ function TrocasPage() {
       <Tabs value={filtro} onValueChange={(v) => setFiltro(v as Status)}>
         <TabsList className="bg-white border rounded-full">
           {STATUS_OPTIONS.map((s) => (
-            <TabsTrigger key={s} value={s} className="rounded-full font-semibold">
+            <TabsTrigger key={s} value={s} className="rounded-full font-black">
               {STATUS_LABEL[s]}
             </TabsTrigger>
           ))}
@@ -160,17 +160,17 @@ function TrocasPage() {
       {trocas.isLoading ? (
         <p className="text-slate-400 font-bold">Carregando...</p>
       ) : filtradas.length === 0 ? (
-        <div className="bg-white p-12 rounded-lg border border-dashed text-center">
+        <div className="bg-white p-12 rounded-2xl border border-dashed text-center">
           <RefreshCw className="w-12 h-12 mx-auto text-slate-300 mb-2" />
-          <p className="font-semibold text-slate-500">Nenhuma troca {STATUS_LABEL[filtro].toLowerCase()}</p>
+          <p className="font-black text-slate-500">Nenhuma troca {STATUS_LABEL[filtro].toLowerCase()}</p>
         </div>
       ) : (
         <div className="space-y-3">
           {filtradas.map((t) => (
-            <div key={t.id} className="bg-white p-4 rounded-lg border flex items-center justify-between gap-4">
+            <div key={t.id} className="bg-white p-4 rounded-2xl border flex items-center justify-between gap-4">
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
-                  <span className="font-semibold truncate">{t.clientes?.nome ?? "Cliente"}</span>
+                  <span className="font-black truncate">{t.clientes?.nome ?? "Cliente"}</span>
                   <Badge variant="outline" className="font-bold text-xs">
                     {t.tipo === "troca" ? "Troca" : "Devolução"}
                   </Badge>
@@ -181,7 +181,7 @@ function TrocasPage() {
                 </div>
               </div>
               <div className="flex items-center gap-2 shrink-0">
-                <Badge className={`${STATUS_CLASS[t.status]} font-semibold`}>{STATUS_LABEL[t.status]}</Badge>
+                <Badge className={`${STATUS_CLASS[t.status]} font-black`}>{STATUS_LABEL[t.status]}</Badge>
                 {t.status === "pendente" && (
                   <>
                     <Button size="sm" variant="outline" onClick={() => rejeitar.mutate(t.id)}>
@@ -267,7 +267,7 @@ function NovaTrocaDialog({
   return (
     <DialogContent className="max-w-lg">
       <DialogHeader>
-        <DialogTitle className="font-semibold text-2xl">Nova troca / devolução</DialogTitle>
+        <DialogTitle className="font-black text-2xl">Nova troca / devolução</DialogTitle>
       </DialogHeader>
       <div className="space-y-3 pt-2">
         <div>
@@ -323,7 +323,7 @@ function NovaTrocaDialog({
             maxLength={1000}
           />
         </div>
-        <Button onClick={salvar} disabled={saving} className="w-full font-semibold rounded-full">
+        <Button onClick={salvar} disabled={saving} className="w-full font-black rounded-full">
           {saving ? "Salvando..." : "Registrar solicitação"}
         </Button>
       </div>

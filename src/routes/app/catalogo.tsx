@@ -58,9 +58,9 @@ function CatalogoAdmin() {
   return (
     <div className="space-y-6 max-w-4xl">
       <div className="flex items-center gap-4">
-        <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center text-blue-600"><Globe className="w-6 h-6" /></div>
+        <div className="w-12 h-12 bg-blue-100 rounded-2xl flex items-center justify-center text-blue-600"><Globe className="w-6 h-6" /></div>
         <div>
-          <h1 className="text-3xl font-semibold">Catálogo Público</h1>
+          <h1 className="text-3xl font-black">Catálogo Público</h1>
           <p className="text-slate-500 font-bold text-sm">Mini e-commerce com pedido via WhatsApp</p>
         </div>
       </div>

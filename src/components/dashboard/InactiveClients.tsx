@@ -20,7 +20,7 @@ export function InactiveClients() {
           <Users className="h-4 w-4 text-[#1A56DB]" />
         </div>
         <div>
-          <div className="text-[24px] font-bold text-[#0D1117] leading-none">18</div>
+          <div className="text-[24px] font-extrabold text-[#0D1117] leading-none">18</div>
           <div className="text-[10.5px] text-[#6B7280] mt-0.5">há mais de 45 dias</div>
         </div>
       </div>

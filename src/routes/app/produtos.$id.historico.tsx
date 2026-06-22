@@ -191,11 +191,11 @@ function HistoricoProduto() {
       </div>
 
       {/* Header do produto */}
-      <Card className="overflow-hidden border-none shadow-lg rounded-xl">
+      <Card className="overflow-hidden border-none shadow-lg rounded-3xl">
         <div className="bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-600 p-1">
           <div className="bg-white dark:bg-slate-900 rounded-[22px] p-6 lg:p-8">
             <div className="flex flex-col lg:flex-row gap-6">
-              <div className="w-32 h-32 lg:w-40 lg:h-40 rounded-lg bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-800 dark:to-slate-700 flex items-center justify-center shrink-0 overflow-hidden">
+              <div className="w-32 h-32 lg:w-40 lg:h-40 rounded-2xl bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-800 dark:to-slate-700 flex items-center justify-center shrink-0 overflow-hidden">
                 {fotoUrl ? <img src={fotoUrl} alt={produto.nome} className="w-full h-full object-cover" />
                   : <ImageIcon className="w-16 h-16 text-slate-300" />}
               </div>
@@ -204,7 +204,7 @@ function HistoricoProduto() {
                   {statusBadge}
                   <Badge variant="outline" className="font-bold">Dossiê completo</Badge>
                 </div>
-                <h1 className="text-3xl lg:text-4xl font-semibold tracking-tight text-slate-900 dark:text-white mb-2">{produto.nome}</h1>
+                <h1 className="text-3xl lg:text-4xl font-black tracking-tight text-slate-900 dark:text-white mb-2">{produto.nome}</h1>
                 {produto.descricao && <p className="text-slate-500 mb-4 line-clamp-2">{produto.descricao}</p>}
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-4">
                   <Info icon={Tag} label="SKU" value={produto.sku || "—"} />
@@ -236,7 +236,7 @@ function HistoricoProduto() {
 
       {/* Tabs */}
       <Tabs value={tab} onValueChange={setTab} className="space-y-6">
-        <TabsList className="bg-white dark:bg-slate-900 p-1 h-12 rounded-lg shadow-sm flex-wrap justify-start">
+        <TabsList className="bg-white dark:bg-slate-900 p-1 h-12 rounded-2xl shadow-sm flex-wrap justify-start">
           <TabsTrigger value="timeline" className="rounded-xl font-bold gap-2"><History className="w-4 h-4" />Timeline</TabsTrigger>
           <TabsTrigger value="vendas" className="rounded-xl font-bold gap-2"><ShoppingCart className="w-4 h-4" />Vendas</TabsTrigger>
           <TabsTrigger value="devolucoes" className="rounded-xl font-bold gap-2"><RotateCcw className="w-4 h-4" />Devoluções</TabsTrigger>
@@ -248,10 +248,10 @@ function HistoricoProduto() {
 
         {/* Timeline */}
         <TabsContent value="timeline" className="space-y-4">
-          <Card className="border-none shadow-sm rounded-lg">
+          <Card className="border-none shadow-sm rounded-2xl">
             <CardHeader className="flex flex-row items-center justify-between gap-4 flex-wrap">
               <div>
-                <CardTitle className="text-xl font-semibold">Linha do tempo</CardTitle>
+                <CardTitle className="text-xl font-black">Linha do tempo</CardTitle>
                 <p className="text-sm text-slate-500 font-bold">{timelineFiltrada.length} eventos encontrados</p>
               </div>
               <div className="flex gap-2 flex-wrap">
@@ -284,11 +284,11 @@ function HistoricoProduto() {
                         <div className={`absolute -left-8 top-2 w-7 h-7 rounded-full ${meta.bg} border-2 flex items-center justify-center shadow-sm`}>
                           <Icon className={`w-3.5 h-3.5 ${meta.color}`} />
                         </div>
-                        <div className={`p-4 rounded-lg border ${meta.bg} hover:shadow-md transition-all dark:bg-slate-800/50 dark:border-slate-700`}>
+                        <div className={`p-4 rounded-2xl border ${meta.bg} hover:shadow-md transition-all dark:bg-slate-800/50 dark:border-slate-700`}>
                           <div className="flex items-start justify-between gap-4 flex-wrap">
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center gap-2 flex-wrap">
-                                <span className={`font-semibold text-sm ${meta.color}`}>{meta.label}</span>
+                                <span className={`font-black text-sm ${meta.color}`}>{meta.label}</span>
                                 {e.qtd != null && <Badge variant="outline" className="font-bold">{e.qtd > 0 ? `+${e.qtd}` : e.qtd} un</Badge>}
                                 {e.saldo != null && <Badge variant="secondary" className="font-bold">Saldo: {e.saldo}</Badge>}
                               </div>
@@ -309,8 +309,8 @@ function HistoricoProduto() {
 
         {/* Vendas */}
         <TabsContent value="vendas">
-          <Card className="border-none shadow-sm rounded-lg">
-            <CardHeader><CardTitle className="text-xl font-semibold">Histórico de vendas</CardTitle></CardHeader>
+          <Card className="border-none shadow-sm rounded-2xl">
+            <CardHeader><CardTitle className="text-xl font-black">Histórico de vendas</CardTitle></CardHeader>
             <CardContent>
               <Table>
                 <TableHeader><TableRow>
@@ -338,8 +338,8 @@ function HistoricoProduto() {
 
         {/* Devoluções */}
         <TabsContent value="devolucoes">
-          <Card className="border-none shadow-sm rounded-lg">
-            <CardHeader><CardTitle className="text-xl font-semibold">Devoluções e cancelamentos</CardTitle></CardHeader>
+          <Card className="border-none shadow-sm rounded-2xl">
+            <CardHeader><CardTitle className="text-xl font-black">Devoluções e cancelamentos</CardTitle></CardHeader>
             <CardContent>
               <Table>
                 <TableHeader><TableRow>
@@ -366,8 +366,8 @@ function HistoricoProduto() {
 
         {/* Estoque */}
         <TabsContent value="estoque">
-          <Card className="border-none shadow-sm rounded-lg">
-            <CardHeader><CardTitle className="text-xl font-semibold">Movimentações de estoque</CardTitle></CardHeader>
+          <Card className="border-none shadow-sm rounded-2xl">
+            <CardHeader><CardTitle className="text-xl font-black">Movimentações de estoque</CardTitle></CardHeader>
             <CardContent>
               <Table>
                 <TableHeader><TableRow>
@@ -394,8 +394,8 @@ function HistoricoProduto() {
 
         {/* Preços */}
         <TabsContent value="precos">
-          <Card className="border-none shadow-sm rounded-lg">
-            <CardHeader><CardTitle className="text-xl font-semibold">Histórico de preços</CardTitle></CardHeader>
+          <Card className="border-none shadow-sm rounded-2xl">
+            <CardHeader><CardTitle className="text-xl font-black">Histórico de preços</CardTitle></CardHeader>
             <CardContent>
               <Table>
                 <TableHeader><TableRow>
@@ -420,8 +420,8 @@ function HistoricoProduto() {
 
         {/* Auditoria */}
         <TabsContent value="auditoria">
-          <Card className="border-none shadow-sm rounded-lg">
-            <CardHeader><CardTitle className="text-xl font-semibold">Auditoria completa</CardTitle></CardHeader>
+          <Card className="border-none shadow-sm rounded-2xl">
+            <CardHeader><CardTitle className="text-xl font-black">Auditoria completa</CardTitle></CardHeader>
             <CardContent>
               <Table>
                 <TableHeader><TableRow>
@@ -529,7 +529,7 @@ function Info({ icon: Icon, label, value, highlight }: any) {
     <div className={`flex items-start gap-2.5 ${highlight ? "p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800" : ""}`}>
       <Icon className="w-4 h-4 text-slate-400 mt-0.5 shrink-0" />
       <div className="min-w-0">
-        <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">{label}</p>
+        <p className="text-[10px] font-black uppercase tracking-wider text-slate-400">{label}</p>
         <p className="text-sm font-bold text-slate-900 dark:text-white truncate">{value}</p>
       </div>
     </div>
@@ -548,13 +548,13 @@ function Kpi({ icon: Icon, label, value, tone }: any) {
     slate: "from-slate-500 to-slate-600",
   };
   return (
-    <Card className="border-none shadow-sm rounded-lg overflow-hidden hover:shadow-md transition-all">
+    <Card className="border-none shadow-sm rounded-2xl overflow-hidden hover:shadow-md transition-all">
       <CardContent className="p-5">
         <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${tones[tone]} flex items-center justify-center mb-3 shadow-sm`}>
           <Icon className="w-5 h-5 text-white" />
         </div>
-        <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">{label}</p>
-        <p className="text-xl font-semibold text-slate-900 dark:text-white mt-1 truncate">{value}</p>
+        <p className="text-[10px] font-black uppercase tracking-wider text-slate-400">{label}</p>
+        <p className="text-xl font-black text-slate-900 dark:text-white mt-1 truncate">{value}</p>
       </CardContent>
     </Card>
   );
@@ -562,9 +562,9 @@ function Kpi({ icon: Icon, label, value, tone }: any) {
 
 function ChartCard({ title, subtitle, children }: any) {
   return (
-    <Card className="border-none shadow-sm rounded-lg">
+    <Card className="border-none shadow-sm rounded-2xl">
       <CardHeader>
-        <CardTitle className="text-base font-semibold">{title}</CardTitle>
+        <CardTitle className="text-base font-black">{title}</CardTitle>
         <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">{subtitle}</p>
       </CardHeader>
       <CardContent>{children}</CardContent>
