@@ -212,13 +212,30 @@ export function AppSidebar() {
   };
 
 
+  const paletteItems: PaletteItem[] = React.useMemo(
+    () =>
+      groups.flatMap((g) =>
+        g.items.map((it) => ({
+          title: it.title,
+          href: it.href,
+          group: g.title,
+          icon: it.icon,
+        }))
+      ),
+    []
+  );
+
   return (
     <div className="flex flex-col h-screen w-64 bg-white dark:bg-[#0F172A] border-r border-slate-200 dark:border-slate-800 transition-all">
       {/* Header & Loja Selector */}
       <LojaSelector />
 
+      <div className="px-3 pt-2">
+        <CommandPalette items={paletteItems} />
+      </div>
 
-      <Separator className="opacity-50" />
+      <Separator className="opacity-50 mt-3" />
+
 
       {/* Navigation */}
       <ScrollArea className="flex-1 px-3 py-4">
