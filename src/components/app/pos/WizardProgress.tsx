@@ -1,5 +1,5 @@
 import React from 'react';
-import { User, Package, ShoppingCart, CreditCard, CheckCircle2, Check, ChevronRight } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface WizardProgressProps {
@@ -7,68 +7,52 @@ interface WizardProgressProps {
   steps: string[];
 }
 
-const stepIcons = [User, Package, ShoppingCart, CreditCard, CheckCircle2];
-
 export const WizardProgress: React.FC<WizardProgressProps> = ({ currentStep, steps }) => {
   return (
-    <div className="flex items-stretch gap-2 w-full">
-      {steps.map((step, index) => {
-        const stepNumber = index + 1;
-        const isCurrent = stepNumber === currentStep;
-        const isCompleted = stepNumber < currentStep;
-        const Icon = stepIcons[index] || User;
+    <div className="w-full rounded-lg border border-border bg-card px-4 py-3 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+      <ol className="flex items-center w-full gap-2">
+        {steps.map((step, index) => {
+          const stepNumber = index + 1;
+          const isCurrent = stepNumber === currentStep;
+          const isCompleted = stepNumber < currentStep;
 
-        return (
-          <React.Fragment key={step}>
-            <div
-              className={cn(
-                "flex-1 flex items-center gap-3 px-5 py-4 rounded-2xl border transition-all duration-300",
-                isCurrent
-                  ? "bg-blue-600 border-blue-600 shadow-lg shadow-blue-600/30"
-                  : isCompleted
-                  ? "bg-white border-slate-100"
-                  : "bg-white border-slate-100"
-              )}
-            >
-              <div
-                className={cn(
-                  "w-10 h-10 rounded-xl flex items-center justify-center font-black text-sm shrink-0 transition-all",
-                  isCurrent
-                    ? "bg-white/20 text-white"
-                    : isCompleted
-                    ? "bg-emerald-500 text-white"
-                    : "bg-slate-100 text-slate-400"
-                )}
-              >
-                {isCompleted ? <Check className="w-5 h-5" /> : stepNumber}
-              </div>
-              <div className="min-w-0 flex-1">
-                <div
+          return (
+            <React.Fragment key={step}>
+              <li className="flex items-center gap-2.5 min-w-0">
+                <span
                   className={cn(
-                    "flex items-center gap-1.5 text-[9px] font-black uppercase tracking-[0.2em]",
-                    isCurrent ? "text-white/70" : "text-slate-400"
+                    "flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold transition-colors",
+                    isCurrent && "bg-primary text-primary-foreground",
+                    isCompleted && "bg-primary/10 text-primary",
+                    !isCurrent && !isCompleted && "bg-muted text-muted-foreground border border-border",
                   )}
                 >
-                  <Icon className="w-3 h-3" /> Etapa {stepNumber}
-                </div>
-                <p
+                  {isCompleted ? <Check className="h-3.5 w-3.5" /> : stepNumber}
+                </span>
+                <span
                   className={cn(
-                    "font-black text-base truncate mt-0.5",
-                    isCurrent ? "text-white" : isCompleted ? "text-slate-900" : "text-slate-900"
+                    "text-sm truncate",
+                    isCurrent && "font-semibold text-foreground",
+                    isCompleted && "font-medium text-foreground",
+                    !isCurrent && !isCompleted && "text-muted-foreground",
                   )}
                 >
                   {step}
-                </p>
-              </div>
-            </div>
-            {index < steps.length - 1 && (
-              <div className="flex items-center text-slate-300 shrink-0">
-                <ChevronRight className="w-5 h-5" />
-              </div>
-            )}
-          </React.Fragment>
-        );
-      })}
+                </span>
+              </li>
+              {index < steps.length - 1 && (
+                <li
+                  aria-hidden
+                  className={cn(
+                    "flex-1 h-px",
+                    stepNumber < currentStep ? "bg-primary/40" : "bg-border",
+                  )}
+                />
+              )}
+            </React.Fragment>
+          );
+        })}
+      </ol>
     </div>
   );
 };
