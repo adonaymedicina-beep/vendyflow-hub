@@ -56,7 +56,7 @@ import {
 } from "@/components/ui/collapsible";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { LojaSelector } from "./LojaSelector";
-import { CommandPalette, type PaletteItem } from "./CommandPalette";
+
 import { useAuth } from "@/contexts/AuthContext";
 import {
   AlertDialog,
