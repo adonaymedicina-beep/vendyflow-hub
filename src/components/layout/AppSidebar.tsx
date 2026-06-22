@@ -34,7 +34,13 @@ import {
   Target,
   History as HistoryIcon,
   ArrowRightLeft,
-  LifeBuoy
+  LifeBuoy,
+  Gift,
+  Share2,
+  Store,
+  Lock,
+  CreditCard,
+  HardDrive
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -106,7 +112,10 @@ const groups: NavGroup[] = [
       { title: "CSAT (pós-atendimento)", href: "/app/csat", icon: <Star className="w-4 h-4" /> },
       { title: "Catálogo Público", href: "/app/catalogo", icon: <ShoppingBag className="w-4 h-4" /> },
       { title: "Templates NPS", href: "/app/nps/templates", icon: <Star className="w-4 h-4" /> },
-      { title: "Central de Alertas", href: "/app/alertas", icon: <Bell className="w-4 h-4" />, badge: 3 },
+      { title: "Fidelidade", href: "/app/fidelidade", icon: <Gift className="w-4 h-4" /> },
+      { title: "Campanhas", href: "/app/campanhas", icon: <Megaphone className="w-4 h-4" /> },
+      { title: "Indicações", href: "/app/indicacoes", icon: <Share2 className="w-4 h-4" /> },
+      { title: "Central de Alertas", href: "/app/alertas", icon: <Bell className="w-4 h-4" /> },
     ]
   },
   {
@@ -132,12 +141,14 @@ const groups: NavGroup[] = [
     items: [
       { title: "Painel", href: "/app/financeiro", icon: <LayoutDashboard className="w-4 h-4" /> },
       { title: "Contas a Receber", href: "/app/financeiro/contas-receber", icon: <FileText className="w-4 h-4" /> },
+      { title: "Crediário", href: "/app/financeiro/crediario", icon: <CreditCard className="w-4 h-4" /> },
       { title: "Carteira do Cliente", href: "/app/financeiro/carteira", icon: <DollarSign className="w-4 h-4" /> },
       { title: "DRE & Fluxo", href: "/app/financeiro/dre", icon: <TrendingUp className="w-4 h-4" /> },
       { title: "Comissões", href: "/app/financeiro/comissoes", icon: <Award className="w-4 h-4" /> },
       { title: "Calendário Fiscal", href: "/app/fiscal/calendario", icon: <Calendar className="w-4 h-4" /> },
       { title: "Metas", href: "/app/metas", icon: <Target className="w-4 h-4" /> },
       { title: "Taxas", href: "/app/financeiro/taxas", icon: <Settings className="w-4 h-4" /> },
+      { title: "Portal do Contador", href: "/app/portal-contador", icon: <Briefcase className="w-4 h-4" /> },
     ]
   },
   {
@@ -176,12 +187,14 @@ const groups: NavGroup[] = [
     icon: <Settings className="w-4 h-4" />,
     items: [
       { title: "Equipe", href: "/app/equipe", icon: <ShieldCheck className="w-4 h-4" /> },
+      { title: "Lojas", href: "/app/configuracoes/lojas", icon: <Store className="w-4 h-4" />, feature: "multi_loja" },
       { title: "Importação", href: "/app/importacao", icon: <Database className="w-4 h-4" /> },
       { title: "Limites de Desconto", href: "/app/configuracoes/descontos", icon: <Settings className="w-4 h-4" /> },
       { title: "Onboarding Analytics", href: "/app/admin/onboarding", icon: <TrendingUp className="w-4 h-4" /> },
+      { title: "Backups", href: "/app/backups", icon: <HardDrive className="w-4 h-4" /> },
+      { title: "LGPD & Privacidade", href: "/app/configuracoes/lgpd", icon: <Lock className="w-4 h-4" /> },
       { title: "Configurações", href: "/app/configuracoes", icon: <Settings className="w-4 h-4" /> },
       { title: "Cancelar Assinatura", href: "/app/configuracoes/cancelamento", icon: <Settings className="w-4 h-4" /> },
-
     ]
   }
 ];

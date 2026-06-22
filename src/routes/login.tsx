@@ -21,6 +21,15 @@ import { Logo } from "@/components/Logo";
 
 export const Route = createFileRoute("/login")({
   component: Login,
+  head: () => ({
+    meta: [
+      { title: "Entrar — Vendy360" },
+      { name: "description", content: "Acesse sua conta Vendy360 para gerenciar PDV, estoque, CRM e financeiro da sua loja de moda." },
+      { name: "robots", content: "noindex, nofollow" },
+      { property: "og:title", content: "Entrar — Vendy360" },
+      { property: "og:description", content: "Acesse sua conta Vendy360." },
+    ],
+  }),
 });
 
 function Login() {
