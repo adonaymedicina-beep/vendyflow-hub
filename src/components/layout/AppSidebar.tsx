@@ -163,6 +163,15 @@ const groups: NavGroup[] = [
     ]
   },
   {
+    title: "SUPORTE",
+    icon: <LifeBuoy className="w-4 h-4" />,
+    defaultOpen: true,
+    items: [
+      { title: "Central de Ajuda", href: "/app/central-ajuda", icon: <LifeBuoy className="w-4 h-4" /> },
+      { title: "Abrir Chamado", href: "/app/chamados/novo", icon: <MessageSquare className="w-4 h-4" /> },
+    ]
+  },
+  {
     title: "ADMINISTRAÇÃO",
     icon: <Settings className="w-4 h-4" />,
     items: [
@@ -170,7 +179,6 @@ const groups: NavGroup[] = [
       { title: "Importação", href: "/app/importacao", icon: <Database className="w-4 h-4" /> },
       { title: "Limites de Desconto", href: "/app/configuracoes/descontos", icon: <Settings className="w-4 h-4" /> },
       { title: "Onboarding Analytics", href: "/app/admin/onboarding", icon: <TrendingUp className="w-4 h-4" /> },
-      { title: "Central de Ajuda", href: "/app/central-ajuda", icon: <LifeBuoy className="w-4 h-4" /> },
       { title: "Configurações", href: "/app/configuracoes", icon: <Settings className="w-4 h-4" /> },
       { title: "Cancelar Assinatura", href: "/app/configuracoes/cancelamento", icon: <Settings className="w-4 h-4" /> },
 
