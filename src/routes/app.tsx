@@ -45,6 +45,8 @@ export const Route = createFileRoute("/app")({
       .maybeSingle();
 
     if (!isPlatformAdmin) {
+      const now = Date.now();
+
       const { data: sub } = await supabase
         .from("subscriptions")
         .select("status, current_period_end")
@@ -53,13 +55,23 @@ export const Route = createFileRoute("/app")({
         .limit(1)
         .maybeSingle();
 
-      const now = Date.now();
-      const ativa = sub && (
+      const subAtiva = sub && (
         ["active", "trialing"].includes(sub.status) ||
         (sub.status === "canceling" && sub.current_period_end && new Date(sub.current_period_end).getTime() > now)
       );
 
-      if (!ativa) {
+      // Trial do tenant (usuário recém-cadastrado ainda não tem subscription).
+      let trialAtivo = false;
+      if (!subAtiva && member?.tenant_id) {
+        const { data: t } = await supabase
+          .from("tenants")
+          .select("trial_ends_at")
+          .eq("id", member.tenant_id)
+          .maybeSingle();
+        trialAtivo = !!(t?.trial_ends_at && new Date(t.trial_ends_at).getTime() > now);
+      }
+
+      if (!subAtiva && !trialAtivo) {
         throw redirect({ to: "/checkout" });
       }
     }
