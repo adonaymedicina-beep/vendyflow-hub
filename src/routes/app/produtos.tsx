@@ -226,7 +226,7 @@ function Produtos() {
                       <DropdownMenuContent align="end" className="rounded-xl font-bold">
                         <DropdownMenuItem className="gap-2 cursor-pointer" asChild>
                           <Link to="/app/produtos/$id/historico" params={{ id: p.id }}>
-                            <History className="w-4 h-4" /> Ver histórico completo
+                            <HistoryIcon className="w-4 h-4" /> Ver histórico completo
                           </Link>
                         </DropdownMenuItem>
                         <DropdownMenuItem className="gap-2 cursor-pointer">
