@@ -230,11 +230,8 @@ export function AppSidebar() {
       {/* Header & Loja Selector */}
       <LojaSelector />
 
-      <div className="px-3 pt-2">
-        <CommandPalette items={paletteItems} />
-      </div>
+      <Separator className="opacity-50 mt-2" />
 
-      <Separator className="opacity-50 mt-3" />
 
 
       {/* Navigation */}
