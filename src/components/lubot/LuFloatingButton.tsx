@@ -18,7 +18,7 @@ export const LuFloatingButton: React.FC = () => {
       {open && (
         <div
           className={cn(
-            "fixed bottom-24 right-6 z-50 w-[340px] rounded-3xl overflow-hidden",
+            "fixed bottom-24 right-6 sm:right-24 z-50 w-[min(340px,calc(100vw-2rem))] rounded-3xl overflow-hidden",
             "bg-white dark:bg-slate-950 border border-slate-200/70 dark:border-slate-800",
             "shadow-[0_20px_70px_-10px_rgba(37,99,235,0.35)] dark:shadow-[0_20px_70px_-10px_rgba(37,99,235,0.5)]",
             "animate-in slide-in-from-bottom-4 fade-in duration-300",
