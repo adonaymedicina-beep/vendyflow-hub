@@ -63,7 +63,7 @@ function HistoricoProduto() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("produtos")
-        .select("*, categorias(nome), produto_variantes(*), fotos_produto(url)")
+        .select("*, categorias(nome), produto_variantes(*), fotos_produto(url_imagem)")
         .eq("id", id)
         .maybeSingle();
       if (error) throw error;
@@ -166,7 +166,7 @@ function HistoricoProduto() {
     </div>
   );
 
-  const fotoUrl = produto.fotos_produto?.[0]?.url;
+  const fotoUrl = produto.fotos_produto?.[0]?.url_imagem;
   const statusBadge = produto.ativo
     ? <Badge className="bg-emerald-500 hover:bg-emerald-600">Ativo</Badge>
     : <Badge variant="secondary">Inativo</Badge>;
