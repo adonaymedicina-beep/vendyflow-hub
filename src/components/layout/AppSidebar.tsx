@@ -224,8 +224,8 @@ export function AppSidebar() {
 
 
       {/* Navigation */}
-      <ScrollArea className="flex-1 px-3 py-4">
-        <div className="space-y-2">
+      <ScrollArea className="flex-1 px-3 py-3">
+        <div className="space-y-1">
           {groups.map((group) => (
             <Collapsible
               key={group.title}
@@ -233,38 +233,39 @@ export function AppSidebar() {
               onOpenChange={() => setOpenGroup(openGroup === group.title ? null : group.title)}
             >
               <CollapsibleTrigger asChild>
-                <Button 
-                  variant="ghost" 
+                <Button
+                  variant="ghost"
+                  size="sm"
                   className={cn(
-                    "w-full justify-between hover:bg-slate-100 dark:hover:bg-slate-800 font-bold text-xs uppercase tracking-widest text-slate-500 transition-all",
+                    "w-full h-8 px-2 justify-between hover:bg-slate-100 dark:hover:bg-slate-800 font-bold text-[10px] uppercase tracking-[0.12em] text-slate-500 transition-all",
                     openGroup === group.title && "text-blue-600"
                   )}
                 >
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-2.5">
                     {group.icon}
                     {group.title}
                   </div>
-                  <ChevronDown className={cn("w-4 h-4 transition-transform", openGroup === group.title && "rotate-180")} />
+                  <ChevronDown className={cn("w-3.5 h-3.5 transition-transform", openGroup === group.title && "rotate-180")} />
                 </Button>
               </CollapsibleTrigger>
-              <CollapsibleContent className="space-y-1 pt-1 ml-4 border-l-2 border-slate-100 dark:border-slate-800">
+              <CollapsibleContent className="space-y-0.5 pt-1 ml-3.5 border-l border-slate-100 dark:border-slate-800">
                 {group.items.map((item) => (
                   <Link
                     key={item.href}
                     to={item.href}
                     className={cn(
-                      "flex items-center justify-between px-4 py-2 text-sm font-semibold rounded-md transition-all",
-                      location.pathname === item.href 
-                        ? "bg-blue-50/50 dark:bg-blue-900/10 text-blue-600 border-l-2 border-blue-600 -ml-[2px]" 
-                        : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+                      "flex items-center justify-between pl-3 pr-2 py-1.5 text-[13px] font-medium rounded-md transition-all",
+                      location.pathname === item.href
+                        ? "bg-blue-50 dark:bg-blue-900/15 text-blue-600 font-semibold"
+                        : "text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-white"
                     )}
                   >
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-2.5">
                       {item.icon}
                       {item.title}
                     </div>
                     {item.badge && (
-                      <Badge variant="secondary" className="h-5 px-1.5 text-[10px] bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400 border-none">
+                      <Badge variant="secondary" className="h-4 px-1.5 text-[10px] bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400 border-none">
                         {item.badge}
                       </Badge>
                     )}
@@ -275,6 +276,7 @@ export function AppSidebar() {
           ))}
         </div>
       </ScrollArea>
+
 
       {/* Footer */}
       <div className="p-4 border-t border-slate-200 dark:border-slate-800">
