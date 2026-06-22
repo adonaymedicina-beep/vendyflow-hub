@@ -212,18 +212,7 @@ export function AppSidebar() {
   };
 
 
-  const paletteItems: PaletteItem[] = React.useMemo(
-    () =>
-      groups.flatMap((g) =>
-        g.items.map((it) => ({
-          title: it.title,
-          href: it.href,
-          group: g.title,
-          icon: it.icon,
-        }))
-      ),
-    []
-  );
+
 
   return (
     <div className="flex flex-col h-screen w-64 bg-white dark:bg-[#0F172A] border-r border-slate-200 dark:border-slate-800 transition-all">
