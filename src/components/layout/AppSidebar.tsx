@@ -112,7 +112,10 @@ const groups: NavGroup[] = [
       { title: "CSAT (pós-atendimento)", href: "/app/csat", icon: <Star className="w-4 h-4" /> },
       { title: "Catálogo Público", href: "/app/catalogo", icon: <ShoppingBag className="w-4 h-4" /> },
       { title: "Templates NPS", href: "/app/nps/templates", icon: <Star className="w-4 h-4" /> },
-      { title: "Central de Alertas", href: "/app/alertas", icon: <Bell className="w-4 h-4" />, badge: 3 },
+      { title: "Fidelidade", href: "/app/fidelidade", icon: <Gift className="w-4 h-4" /> },
+      { title: "Campanhas", href: "/app/campanhas", icon: <Megaphone className="w-4 h-4" /> },
+      { title: "Indicações", href: "/app/indicacoes", icon: <Share2 className="w-4 h-4" /> },
+      { title: "Central de Alertas", href: "/app/alertas", icon: <Bell className="w-4 h-4" /> },
     ]
   },
   {
