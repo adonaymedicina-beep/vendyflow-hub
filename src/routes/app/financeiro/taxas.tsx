@@ -18,10 +18,10 @@ function TaxasMaquininhas() {
     <div className="space-y-8 animate-in fade-in duration-500">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-black tracking-tight text-slate-900">Taxas & Maquininhas</h1>
+          <h1 className="text-3xl font-semibold tracking-tight text-slate-900">Taxas & Maquininhas</h1>
           <p className="text-slate-500 font-bold text-sm">Configure as taxas para cálculo automático de margem</p>
         </div>
-        <Button className="bg-blue-600 hover:bg-blue-700 text-white font-black rounded-xl h-11">
+        <Button className="bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl h-11">
           <Plus className="w-5 h-5 mr-2" /> Nova Maquininha
         </Button>
       </div>
@@ -34,27 +34,27 @@ function TaxasMaquininhas() {
                 <div className="w-10 h-10 bg-slate-100 rounded-xl flex items-center justify-center text-slate-600">
                   <CreditCard className="w-5 h-5" />
                 </div>
-                <CardTitle className="text-lg font-black">{t.nome}</CardTitle>
+                <CardTitle className="text-lg font-semibold">{t.nome}</CardTitle>
               </div>
-              <Badge className="bg-emerald-100 text-emerald-600 border-none font-black text-[10px] uppercase">{t.status}</Badge>
+              <Badge className="bg-emerald-100 text-emerald-600 border-none font-semibold text-[10px] uppercase">{t.status}</Badge>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid grid-cols-3 gap-4">
                 <div className="text-center">
-                  <span className="block text-[10px] font-black uppercase text-slate-400">Débito</span>
-                  <span className="font-black text-slate-900">{t.debito}</span>
+                  <span className="block text-[10px] font-semibold uppercase text-slate-400">Débito</span>
+                  <span className="font-semibold text-slate-900">{t.debito}</span>
                 </div>
                 <div className="text-center">
-                  <span className="block text-[10px] font-black uppercase text-slate-400">Crédito (Vista)</span>
-                  <span className="font-black text-slate-900">{t.credito}</span>
+                  <span className="block text-[10px] font-semibold uppercase text-slate-400">Crédito (Vista)</span>
+                  <span className="font-semibold text-slate-900">{t.credito}</span>
                 </div>
                 <div className="text-center">
-                  <span className="block text-[10px] font-black uppercase text-slate-400">PIX</span>
-                  <span className="font-black text-slate-900">{t.pix}</span>
+                  <span className="block text-[10px] font-semibold uppercase text-slate-400">PIX</span>
+                  <span className="font-semibold text-slate-900">{t.pix}</span>
                 </div>
               </div>
               <div className="flex gap-2 pt-4 opacity-0 group-hover:opacity-100 transition-opacity">
-                <Button variant="outline" className="flex-1 font-black text-xs uppercase h-10 rounded-xl">Editar</Button>
+                <Button variant="outline" className="flex-1 font-semibold text-xs uppercase h-10 rounded-xl">Editar</Button>
                 <Button variant="ghost" className="text-red-500 hover:bg-red-50 h-10 w-10 p-0 rounded-xl">
                   <Trash2 className="w-4 h-4" />
                 </Button>

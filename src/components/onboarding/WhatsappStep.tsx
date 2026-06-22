@@ -78,7 +78,7 @@ export function WhatsappStep({ tenantId, tenant, onComplete }: Props) {
           <Lock className="w-8 h-8 text-slate-400" />
         </div>
         <div>
-          <h3 className="font-black text-lg">WhatsApp automático disponível no Profissional</h3>
+          <h3 className="font-semibold text-lg">WhatsApp automático disponível no Profissional</h3>
           <p className="text-sm text-slate-500 mt-1">
             Atualize para conectar o WhatsApp da loja e ativar o Lu-Bot de atendimento automático.
           </p>
@@ -116,7 +116,7 @@ export function WhatsappStep({ tenantId, tenant, onComplete }: Props) {
   if (fase === "qrcode") {
     return (
       <div className="space-y-5 text-center">
-        <div className="w-[180px] h-[180px] mx-auto rounded-2xl border-2 border-dashed border-slate-300 flex items-center justify-center p-4 text-xs text-slate-400 font-bold">
+        <div className="w-[180px] h-[180px] mx-auto rounded-lg border-2 border-dashed border-slate-300 flex items-center justify-center p-4 text-xs text-slate-400 font-bold">
           QR Code será gerado após integração Z-API configurada
         </div>
         <ol className="text-left text-sm text-slate-600 space-y-1 max-w-xs mx-auto">
@@ -135,12 +135,12 @@ export function WhatsappStep({ tenantId, tenant, onComplete }: Props) {
   // conectado
   return (
     <div className="space-y-5">
-      <div className="rounded-2xl bg-green-50 border border-green-200 p-4 flex items-center gap-3">
+      <div className="rounded-lg bg-green-50 border border-green-200 p-4 flex items-center gap-3">
         <div className="w-10 h-10 rounded-full bg-green-500 flex items-center justify-center">
           <Check className="w-5 h-5 text-white" />
         </div>
         <div>
-          <div className="font-black text-green-900">WhatsApp conectado!</div>
+          <div className="font-semibold text-green-900">WhatsApp conectado!</div>
           <div className="text-xs text-green-700 flex items-center gap-1"><MessageCircle className="w-3 h-3" /> Pronto para automações</div>
         </div>
       </div>

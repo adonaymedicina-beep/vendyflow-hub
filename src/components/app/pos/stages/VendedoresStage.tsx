@@ -72,12 +72,12 @@ export const VendedoresStage: React.FC<VendedoresStageProps> = ({
       <div className="lg:col-span-8 flex flex-col gap-6 h-full">
         <div className="flex items-center justify-between">
            <div>
-              <h2 className="text-2xl font-black text-slate-900 flex items-center gap-3">
+              <h2 className="text-2xl font-semibold text-slate-900 flex items-center gap-3">
                  <Users className="w-8 h-8 text-blue-600" /> Vendedores
               </h2>
               <p className="text-slate-500 font-bold text-sm">Defina quem participará desta venda e suas comissões</p>
            </div>
-           <Badge variant={totalParticipacao === 100 ? 'default' : 'destructive'} className="h-10 px-6 rounded-xl font-black text-xs uppercase tracking-widest">
+           <Badge variant={totalParticipacao === 100 ? 'default' : 'destructive'} className="h-10 px-6 rounded-xl font-semibold text-xs uppercase tracking-widest">
               Total: {totalParticipacao}%
            </Badge>
         </div>
@@ -87,7 +87,7 @@ export const VendedoresStage: React.FC<VendedoresStageProps> = ({
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Buscar vendedora por nome..."
-            className="h-14 bg-white border-none shadow-sm rounded-2xl text-lg font-semibold"
+            className="h-14 bg-white border-none shadow-sm rounded-lg text-lg font-semibold"
           />
         </div>
 
@@ -105,11 +105,11 @@ export const VendedoresStage: React.FC<VendedoresStageProps> = ({
                       onClick={() => toggleVendedor(v)}
                     >
                        <CardContent className="p-4 flex items-center gap-4">
-                          <div className="w-12 h-12 rounded-2xl bg-white shadow-sm flex items-center justify-center text-slate-400 font-black">
+                          <div className="w-12 h-12 rounded-lg bg-white shadow-sm flex items-center justify-center text-slate-400 font-semibold">
                              {v.nome.charAt(0)}
                           </div>
                           <div className="flex-1">
-                             <h4 className="font-black text-slate-900">{v.nome}</h4>
+                             <h4 className="font-semibold text-slate-900">{v.nome}</h4>
                              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{v.cargo || 'Vendedor'}</p>
                           </div>
                           {isSelected && (
@@ -129,20 +129,20 @@ export const VendedoresStage: React.FC<VendedoresStageProps> = ({
       <div className="lg:col-span-4 flex flex-col gap-6 h-full">
          <Card className="flex-1 flex flex-col border-none shadow-sm bg-white rounded-[2.5rem] overflow-hidden">
             <div className="p-8 border-b border-slate-50">
-               <h3 className="text-sm font-black uppercase tracking-[0.2em] text-slate-900 mb-6">Participação na Venda</h3>
+               <h3 className="text-sm font-semibold uppercase tracking-[0.2em] text-slate-900 mb-6">Participação na Venda</h3>
                <div className="space-y-6">
                   {vendedoresSelecionados.map(v => (
                      <div key={v.id} className="space-y-3">
                         <div className="flex justify-between items-center">
-                           <span className="font-black text-sm text-slate-900">{v.nome}</span>
+                           <span className="font-semibold text-sm text-slate-900">{v.nome}</span>
                            <div className="flex items-center gap-2 bg-slate-50 rounded-lg p-1 border border-slate-100">
                               <Input 
                                 type="number" 
                                 value={v.participacao}
                                 onChange={(e) => updateParticipacao(v.id, parseInt(e.target.value) || 0)}
-                                className="w-16 h-8 text-center font-black text-xs border-none bg-transparent"
+                                className="w-16 h-8 text-center font-semibold text-xs border-none bg-transparent"
                               />
-                              <span className="text-xs font-black text-slate-400 pr-2">%</span>
+                              <span className="text-xs font-semibold text-slate-400 pr-2">%</span>
                            </div>
                         </div>
                         <Progress value={v.participacao} className="h-2 bg-slate-100" />
@@ -156,7 +156,7 @@ export const VendedoresStage: React.FC<VendedoresStageProps> = ({
                   {vendedoresSelecionados.length === 0 && (
                      <div className="h-48 flex flex-col items-center justify-center text-center opacity-30">
                         <Users className="w-12 h-12 mb-4" />
-                        <p className="text-xs font-black uppercase tracking-widest">Nenhum vendedor selecionado</p>
+                        <p className="text-xs font-semibold uppercase tracking-widest">Nenhum vendedor selecionado</p>
                      </div>
                   )}
                </div>
@@ -165,22 +165,22 @@ export const VendedoresStage: React.FC<VendedoresStageProps> = ({
             <div className="mt-auto p-8 bg-slate-950 text-white space-y-6">
                <div className="space-y-4">
                   <div className="flex justify-between items-center px-1">
-                     <span className="text-[10px] font-black uppercase tracking-widest text-white/30">Total em Comissões</span>
-                     <span className="text-sm font-black text-emerald-400">{brl(totalVenda * 0.03)}</span>
+                     <span className="text-[10px] font-semibold uppercase tracking-widest text-white/30">Total em Comissões</span>
+                     <span className="text-sm font-semibold text-emerald-400">{brl(totalVenda * 0.03)}</span>
                   </div>
-                  <div className="p-6 bg-white/5 rounded-2xl border border-white/10">
-                     <p className="text-white/40 text-[9px] font-black uppercase tracking-widest mb-1">Total da Venda</p>
-                     <p className="text-2xl font-black">{brl(totalVenda)}</p>
+                  <div className="p-6 bg-white/5 rounded-lg border border-white/10">
+                     <p className="text-white/40 text-[9px] font-semibold uppercase tracking-widest mb-1">Total da Venda</p>
+                     <p className="text-2xl font-semibold">{brl(totalVenda)}</p>
                   </div>
                </div>
 
                <div className="grid grid-cols-2 gap-3">
-                  <Button variant="ghost" onClick={onBack} className="text-white hover:bg-white/10 font-black text-[10px] uppercase tracking-widest gap-2">
+                  <Button variant="ghost" onClick={onBack} className="text-white hover:bg-white/10 font-semibold text-[10px] uppercase tracking-widest gap-2">
                      <ChevronLeft className="w-4 h-4" /> Voltar
                   </Button>
                   <Button 
                     onClick={handleContinue}
-                    className="bg-blue-600 hover:bg-blue-700 text-white font-black text-[10px] uppercase tracking-widest gap-2 shadow-xl shadow-blue-600/20"
+                    className="bg-blue-600 hover:bg-blue-700 text-white font-semibold text-[10px] uppercase tracking-widest gap-2 shadow-xl shadow-blue-600/20"
                   >
                      Continuar <ChevronRight className="w-4 h-4" />
                   </Button>

@@ -25,17 +25,17 @@ export function SubscriptionsView() {
   }, []);
 
   return (
-    <section className="border-none shadow-sm bg-white rounded-[32px] overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-700">
+    <section className="border-none shadow-sm bg-white rounded-xl overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-700">
       <header className="p-8 border-b border-slate-50">
         <div>
-          <h2 className="text-lg font-black text-slate-900">Histórico de Faturamento</h2>
+          <h2 className="text-lg font-semibold text-slate-900">Histórico de Faturamento</h2>
           <p className="text-sm text-slate-500 font-bold">Últimas transações processadas via Abacatepay</p>
         </div>
       </header>
       <div className="p-0">
         <div className="h-[600px] overflow-y-auto">
           {loading ? (
-            <div className="p-12 text-center text-slate-400 font-black uppercase text-xs animate-pulse">Consultando extrato...</div>
+            <div className="p-12 text-center text-slate-400 font-semibold uppercase text-xs animate-pulse">Consultando extrato...</div>
           ) : (
             <div className="divide-y divide-slate-50">
               {payments.map((p) => (
@@ -48,7 +48,7 @@ export function SubscriptionsView() {
                       </svg>
                     </div>
                     <div>
-                      <h4 className="font-black text-slate-900">{p.tenants?.store_name || "Tenant Desconhecido"}</h4>
+                      <h4 className="font-semibold text-slate-900">{p.tenants?.store_name || "Tenant Desconhecido"}</h4>
                       <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">
                         {p.event_type} • {new Date(p.created_at).toLocaleString()}
                       </p>
@@ -57,12 +57,12 @@ export function SubscriptionsView() {
 
                   <div className="flex items-center gap-12">
                     <div className="text-right">
-                      <p className="text-[10px] font-black uppercase tracking-widest text-slate-300 mb-1">Valor</p>
-                      <p className="text-sm font-black text-slate-900">R$ {(p.amount / 100).toFixed(2)}</p>
+                      <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-300 mb-1">Valor</p>
+                      <p className="text-sm font-semibold text-slate-900">R$ {(p.amount / 100).toFixed(2)}</p>
                     </div>
 
                     <span className={cn(
-                      "font-black text-[9px] uppercase tracking-widest px-3 py-1 border-none",
+                      "font-semibold text-[9px] uppercase tracking-widest px-3 py-1 border-none",
                       p.status === 'paid' || p.status === 'active' ? 'bg-emerald-100 text-emerald-600' : 'bg-red-100 text-red-600'
                     )}>
                       {p.status}
@@ -78,7 +78,7 @@ export function SubscriptionsView() {
                 </div>
               ))}
               {payments.length === 0 && (
-                <div className="p-12 text-center text-slate-400 font-black uppercase text-xs">Nenhum pagamento registrado</div>
+                <div className="p-12 text-center text-slate-400 font-semibold uppercase text-xs">Nenhum pagamento registrado</div>
               )}
             </div>
           )}

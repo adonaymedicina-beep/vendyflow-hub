@@ -62,7 +62,7 @@ function CalendarioFiscal() {
     <div className="p-8 space-y-6">
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
-          <h1 className="text-3xl font-black flex items-center gap-3"><CalendarClock className="w-8 h-8 text-sky-600" /> Calendário Fiscal</h1>
+          <h1 className="text-3xl font-semibold flex items-center gap-3"><CalendarClock className="w-8 h-8 text-sky-600" /> Calendário Fiscal</h1>
           <p className="text-slate-500 text-sm">DAS, DARF, SIMPLES e demais vencimentos com alertas automáticos</p>
         </div>
         <Dialog open={open} onOpenChange={setOpen}>
@@ -100,7 +100,7 @@ function KPI({ label, value, cor }: { label: string; value: number | string; cor
     <Card>
       <CardContent className="pt-6">
         <div className="text-sm text-slate-500">{label}</div>
-        <div className={`text-3xl font-black ${cor}`}>{value}</div>
+        <div className={`text-3xl font-semibold ${cor}`}>{value}</div>
       </CardContent>
     </Card>
   );

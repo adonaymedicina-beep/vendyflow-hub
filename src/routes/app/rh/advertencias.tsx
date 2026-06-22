@@ -78,7 +78,7 @@ function AdvertenciasPage() {
     <div className="p-8 space-y-6">
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
-          <h1 className="text-3xl font-black flex items-center gap-3"><AlertTriangle className="w-8 h-8 text-rose-600" /> Advertências</h1>
+          <h1 className="text-3xl font-semibold flex items-center gap-3"><AlertTriangle className="w-8 h-8 text-rose-600" /> Advertências</h1>
           <p className="text-slate-500 text-sm">Registro formal de ocorrências disciplinares — anexe o documento assinado</p>
         </div>
         <Dialog open={open} onOpenChange={setOpen}>

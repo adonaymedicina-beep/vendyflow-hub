@@ -72,12 +72,12 @@ function TransferenciasEstoque() {
     <div className="space-y-8 animate-in fade-in duration-500">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-black tracking-tight text-slate-900">Transferências</h1>
+          <h1 className="text-3xl font-semibold tracking-tight text-slate-900">Transferências</h1>
           <p className="text-slate-500 font-bold text-sm">Movimentação de estoque entre unidades</p>
         </div>
         <Button 
           onClick={() => setIsTransferModalOpen(true)}
-          className="bg-blue-600 hover:bg-blue-700 text-white font-black gap-2 h-12 rounded-xl shadow-lg shadow-blue-100"
+          className="bg-blue-600 hover:bg-blue-700 text-white font-semibold gap-2 h-12 rounded-xl shadow-lg shadow-blue-100"
         >
           <Plus className="w-5 h-5" /> Nova Transferência
         </Button>
@@ -87,10 +87,10 @@ function TransferenciasEstoque() {
         <Card className="border-none shadow-sm bg-white">
           <CardContent className="pt-6">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Em Trânsito</span>
+              <span className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">Em Trânsito</span>
               <Clock className="w-4 h-4 text-blue-500" />
             </div>
-            <div className="text-2xl font-black text-slate-900">
+            <div className="text-2xl font-semibold text-slate-900">
               {transferencias?.filter(t => t.status === 'enviado').length || 0}
             </div>
           </CardContent>
@@ -98,10 +98,10 @@ function TransferenciasEstoque() {
         <Card className="border-none shadow-sm bg-white">
           <CardContent className="pt-6">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Concluídas (Mês)</span>
+              <span className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">Concluídas (Mês)</span>
               <CheckCircle2 className="w-4 h-4 text-emerald-500" />
             </div>
-            <div className="text-2xl font-black text-slate-900">
+            <div className="text-2xl font-semibold text-slate-900">
               {transferencias?.filter(t => t.status === 'concluido').length || 0}
             </div>
           </CardContent>
@@ -109,20 +109,20 @@ function TransferenciasEstoque() {
         <Card className="border-none shadow-sm bg-white">
           <CardContent className="pt-6">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Total Transferido</span>
+              <span className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">Total Transferido</span>
               <ArrowRightLeft className="w-4 h-4 text-slate-400" />
             </div>
-            <div className="text-2xl font-black text-slate-900">
+            <div className="text-2xl font-semibold text-slate-900">
               {transferencias?.reduce((acc, t) => acc + (t.quantidade || 0), 0) || 0} un
             </div>
           </CardContent>
         </Card>
       </div>
 
-      <Card className="border-none shadow-sm bg-white rounded-[32px] overflow-hidden">
+      <Card className="border-none shadow-sm bg-white rounded-xl overflow-hidden">
         <CardHeader className="p-8 pb-4">
           <div className="flex items-center justify-between">
-            <CardTitle className="text-sm font-black uppercase tracking-widest text-slate-400">Histórico de Movimentações</CardTitle>
+            <CardTitle className="text-sm font-semibold uppercase tracking-widest text-slate-400">Histórico de Movimentações</CardTitle>
             <div className="relative w-64">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
               <Input placeholder="Buscar produto..." className="pl-9 h-10 bg-slate-50 border-none rounded-xl text-xs font-bold" />
@@ -134,12 +134,12 @@ function TransferenciasEstoque() {
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="bg-slate-50/50">
-                  <th className="px-8 py-4 font-black text-[10px] uppercase text-slate-400">Data</th>
-                  <th className="px-8 py-4 font-black text-[10px] uppercase text-slate-400">Produto</th>
-                  <th className="px-8 py-4 font-black text-[10px] uppercase text-slate-400">Origem → Destino</th>
-                  <th className="px-8 py-4 font-black text-[10px] uppercase text-slate-400">Qtd</th>
-                  <th className="px-8 py-4 font-black text-[10px] uppercase text-slate-400">Status</th>
-                  <th className="px-8 py-4 font-black text-[10px] uppercase text-slate-400">Ações</th>
+                  <th className="px-8 py-4 font-semibold text-[10px] uppercase text-slate-400">Data</th>
+                  <th className="px-8 py-4 font-semibold text-[10px] uppercase text-slate-400">Produto</th>
+                  <th className="px-8 py-4 font-semibold text-[10px] uppercase text-slate-400">Origem → Destino</th>
+                  <th className="px-8 py-4 font-semibold text-[10px] uppercase text-slate-400">Qtd</th>
+                  <th className="px-8 py-4 font-semibold text-[10px] uppercase text-slate-400">Status</th>
+                  <th className="px-8 py-4 font-semibold text-[10px] uppercase text-slate-400">Ações</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-50">
@@ -150,23 +150,23 @@ function TransferenciasEstoque() {
                     </td>
                     <td className="px-8 py-4">
                       <div className="flex flex-col">
-                        <span className="text-sm font-black text-slate-900">{(t.produto as any)?.nome}</span>
+                        <span className="text-sm font-semibold text-slate-900">{(t.produto as any)?.nome}</span>
                         <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">ID: {t.id.slice(0, 8)}</span>
                       </div>
                     </td>
                     <td className="px-8 py-4">
-                      <div className="flex items-center gap-2 text-xs font-black text-slate-600">
+                      <div className="flex items-center gap-2 text-xs font-semibold text-slate-600">
                         <span className="bg-slate-100 px-2 py-1 rounded-lg">{(t.loja_origem as any)?.nome}</span>
                         <ArrowRight className="w-3 h-3 text-slate-300" />
                         <span className="bg-blue-50 text-blue-600 px-2 py-1 rounded-lg">{(t.loja_destino as any)?.nome}</span>
                       </div>
                     </td>
                     <td className="px-8 py-4">
-                      <span className="text-sm font-black text-slate-900">{t.quantidade} un</span>
+                      <span className="text-sm font-semibold text-slate-900">{t.quantidade} un</span>
                     </td>
                     <td className="px-8 py-4">
                       <Badge className={cn(
-                        "font-black text-[9px] uppercase tracking-widest px-2 py-0.5 border-none",
+                        "font-semibold text-[9px] uppercase tracking-widest px-2 py-0.5 border-none",
                         t.status === 'concluido' ? "bg-emerald-100 text-emerald-600" :
                         t.status === 'enviado' ? "bg-blue-100 text-blue-600" :
                         "bg-slate-100 text-slate-500"
@@ -175,7 +175,7 @@ function TransferenciasEstoque() {
                       </Badge>
                     </td>
                     <td className="px-8 py-4">
-                       <Button variant="ghost" size="sm" className="font-black text-blue-600">Ver Detalhes</Button>
+                       <Button variant="ghost" size="sm" className="font-semibold text-blue-600">Ver Detalhes</Button>
                     </td>
                   </tr>
                 ))}
@@ -254,15 +254,15 @@ function TransferModal({ open, onOpenChange, onSuccess }: { open: boolean, onOpe
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="rounded-[32px] border-none">
+      <DialogContent className="rounded-xl border-none">
         <DialogHeader>
-          <DialogTitle className="text-2xl font-black">Nova Transferência</DialogTitle>
+          <DialogTitle className="text-2xl font-semibold">Nova Transferência</DialogTitle>
           <DialogDescription className="font-bold text-slate-500">Mova estoque entre suas unidades cadastradas.</DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-6 pt-4">
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Origem</Label>
+              <Label className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">Origem</Label>
               <Select onValueChange={setLojaOrigem} required value={lojaOrigem}>
                 <SelectTrigger className="h-12 bg-slate-50 border-none font-bold rounded-xl">
                   <SelectValue placeholder="Selecione" />
@@ -273,7 +273,7 @@ function TransferModal({ open, onOpenChange, onSuccess }: { open: boolean, onOpe
               </Select>
             </div>
             <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Destino</Label>
+              <Label className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">Destino</Label>
               <Select onValueChange={setLojaDestino} required value={lojaDestino}>
                 <SelectTrigger className="h-12 bg-slate-50 border-none font-bold rounded-xl">
                   <SelectValue placeholder="Selecione" />
@@ -286,7 +286,7 @@ function TransferModal({ open, onOpenChange, onSuccess }: { open: boolean, onOpe
 
           </div>
           <div className="space-y-2">
-            <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Produto</Label>
+            <Label className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">Produto</Label>
             <Select onValueChange={setProdutoId} required value={produtoId}>
               <SelectTrigger className="h-12 bg-slate-50 border-none font-bold rounded-xl">
                 <SelectValue placeholder="Selecione o produto" />
@@ -298,17 +298,17 @@ function TransferModal({ open, onOpenChange, onSuccess }: { open: boolean, onOpe
           </div>
 
           <div className="space-y-2">
-            <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Quantidade</Label>
+            <Label className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">Quantidade</Label>
             <Input 
               type="number" 
               value={quantidade} 
               onChange={(e) => setQuantidade(e.target.value)} 
               required 
-              className="h-12 bg-slate-50 border-none font-black text-lg rounded-xl" 
+              className="h-12 bg-slate-50 border-none font-semibold text-lg rounded-xl" 
             />
           </div>
           <DialogFooter className="pt-4">
-            <Button type="submit" disabled={loading} className="w-full bg-blue-600 hover:bg-blue-700 font-black h-12 rounded-xl">
+            <Button type="submit" disabled={loading} className="w-full bg-blue-600 hover:bg-blue-700 font-semibold h-12 rounded-xl">
               Confirmar Transferência
             </Button>
           </DialogFooter>

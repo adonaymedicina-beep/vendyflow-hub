@@ -97,14 +97,14 @@ function EncomendasPage() {
     <div className="p-6 max-w-5xl mx-auto space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-black text-slate-900">Encomendas</h1>
+          <h1 className="text-3xl font-semibold text-slate-900">Encomendas</h1>
           <p className="text-slate-500 font-bold text-sm mt-1">
             Gerencie pedidos especiais dos seus clientes
           </p>
         </div>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
-            <Button className="rounded-full font-black">
+            <Button className="rounded-full font-semibold">
               <Plus className="w-4 h-4 mr-1" /> Nova encomenda
             </Button>
           </DialogTrigger>
@@ -122,7 +122,7 @@ function EncomendasPage() {
       <Tabs value={filtro} onValueChange={(v) => setFiltro(v as Status)}>
         <TabsList className="bg-white border rounded-full">
           {STATUS_OPTIONS.map((s) => (
-            <TabsTrigger key={s} value={s} className="rounded-full font-black">
+            <TabsTrigger key={s} value={s} className="rounded-full font-semibold">
               {STATUS_LABEL[s]}
             </TabsTrigger>
           ))}
@@ -132,16 +132,16 @@ function EncomendasPage() {
       {encomendas.isLoading ? (
         <p className="text-slate-400 font-bold">Carregando...</p>
       ) : filtradas.length === 0 ? (
-        <div className="bg-white p-12 rounded-2xl border border-dashed text-center">
+        <div className="bg-white p-12 rounded-lg border border-dashed text-center">
           <Package className="w-12 h-12 mx-auto text-slate-300 mb-2" />
-          <p className="font-black text-slate-500">Nenhuma encomenda {STATUS_LABEL[filtro].toLowerCase()}</p>
+          <p className="font-semibold text-slate-500">Nenhuma encomenda {STATUS_LABEL[filtro].toLowerCase()}</p>
         </div>
       ) : (
         <div className="space-y-3">
           {filtradas.map((e) => (
-            <div key={e.id} className="bg-white p-4 rounded-2xl border flex items-center justify-between gap-4">
+            <div key={e.id} className="bg-white p-4 rounded-lg border flex items-center justify-between gap-4">
               <div className="min-w-0">
-                <div className="font-black truncate">{e.clientes?.nome ?? "Cliente"}</div>
+                <div className="font-semibold truncate">{e.clientes?.nome ?? "Cliente"}</div>
                 <div className="text-xs font-bold text-slate-500">
                   {e.detalhes?.observacoes ? String(e.detalhes.observacoes).slice(0, 80) : "Sem observações"}
                 </div>
@@ -151,7 +151,7 @@ function EncomendasPage() {
                 </div>
               </div>
               <div className="flex items-center gap-2 shrink-0">
-                <Badge className={`${STATUS_CLASS[e.status as Status] ?? "bg-slate-100"} font-black`}>
+                <Badge className={`${STATUS_CLASS[e.status as Status] ?? "bg-slate-100"} font-semibold`}>
                   {STATUS_LABEL[e.status as Status] ?? e.status}
                 </Badge>
                 <Select
@@ -228,7 +228,7 @@ function NovaEncomendaDialog({
   return (
     <DialogContent className="max-w-lg">
       <DialogHeader>
-        <DialogTitle className="font-black text-2xl">Nova encomenda</DialogTitle>
+        <DialogTitle className="font-semibold text-2xl">Nova encomenda</DialogTitle>
       </DialogHeader>
       <div className="space-y-3 pt-2">
         <div>
@@ -269,7 +269,7 @@ function NovaEncomendaDialog({
           <Label className="font-bold">Prazo de entrega</Label>
           <Input type="date" value={prazo} onChange={(e) => setPrazo(e.target.value)} />
         </div>
-        <Button onClick={salvar} disabled={saving} className="w-full font-black rounded-full">
+        <Button onClick={salvar} disabled={saving} className="w-full font-semibold rounded-full">
           {saving ? "Salvando..." : "Criar encomenda"}
         </Button>
       </div>

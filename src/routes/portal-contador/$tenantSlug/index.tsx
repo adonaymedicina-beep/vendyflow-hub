@@ -37,20 +37,20 @@ function DashboardContador() {
   return (
     <div className="space-y-8 animate-in fade-in duration-700">
       <div>
-        <h1 className="text-3xl font-black tracking-tight text-slate-900">Dashboard Fiscal</h1>
+        <h1 className="text-3xl font-semibold tracking-tight text-slate-900">Dashboard Fiscal</h1>
         <p className="text-slate-500 font-bold">Resumo consolidado para fins contábeis</p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <Card className="border-none shadow-sm bg-white rounded-3xl p-2">
+        <Card className="border-none shadow-sm bg-white rounded-xl p-2">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-xs font-black uppercase tracking-widest text-slate-400">Faturamento Mensal</CardTitle>
+            <CardTitle className="text-xs font-semibold uppercase tracking-widest text-slate-400">Faturamento Mensal</CardTitle>
             <TrendingUp className="w-4 h-4 text-emerald-500" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-black text-slate-900">R$ 67.430,00</div>
+            <div className="text-2xl font-semibold text-slate-900">R$ 67.430,00</div>
             <div className="flex items-center gap-1 mt-1">
-              <span className="text-[10px] font-black text-emerald-500 flex items-center">
+              <span className="text-[10px] font-semibold text-emerald-500 flex items-center">
                 <ArrowUpRight className="w-3 h-3" /> +12.5%
               </span>
               <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">vs mês anterior</span>
@@ -58,26 +58,26 @@ function DashboardContador() {
           </CardContent>
         </Card>
 
-        <Card className="border-none shadow-sm bg-white rounded-3xl p-2">
+        <Card className="border-none shadow-sm bg-white rounded-xl p-2">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-xs font-black uppercase tracking-widest text-slate-400">Impostos Estimados</CardTitle>
+            <CardTitle className="text-xs font-semibold uppercase tracking-widest text-slate-400">Impostos Estimados</CardTitle>
             <BarChart3 className="w-4 h-4 text-blue-500" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-black text-slate-900">R$ 4.120,50</div>
+            <div className="text-2xl font-semibold text-slate-900">R$ 4.120,50</div>
             <div className="flex items-center gap-1 mt-1">
               <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Alíquota média 6.1%</span>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="border-none shadow-sm bg-white rounded-3xl p-2">
+        <Card className="border-none shadow-sm bg-white rounded-xl p-2">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-xs font-black uppercase tracking-widest text-slate-400">Colaboradores Ativos</CardTitle>
+            <CardTitle className="text-xs font-semibold uppercase tracking-widest text-slate-400">Colaboradores Ativos</CardTitle>
             <Users className="w-4 h-4 text-slate-900" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-black text-slate-900">12</div>
+            <div className="text-2xl font-semibold text-slate-900">12</div>
             <div className="flex items-center gap-1 mt-1">
               <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest text-emerald-500">Sem pendências de ponto</span>
             </div>
@@ -86,9 +86,9 @@ function DashboardContador() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <Card className="lg:col-span-2 border-none shadow-sm bg-white rounded-[32px] overflow-hidden">
+        <Card className="lg:col-span-2 border-none shadow-sm bg-white rounded-xl overflow-hidden">
           <CardHeader className="p-8 border-b border-slate-50">
-            <CardTitle className="text-lg font-black">Histórico de Faturamento</CardTitle>
+            <CardTitle className="text-lg font-semibold">Histórico de Faturamento</CardTitle>
           </CardHeader>
           <CardContent className="p-8 h-[350px]">
             <ResponsiveContainer width="100%" height="100%">
@@ -104,9 +104,9 @@ function DashboardContador() {
           </CardContent>
         </Card>
 
-        <Card className="border-none shadow-sm bg-white rounded-[32px] overflow-hidden">
+        <Card className="border-none shadow-sm bg-white rounded-xl overflow-hidden">
           <CardHeader className="p-8 border-b border-slate-50">
-            <CardTitle className="text-lg font-black">Faturamento por Categoria</CardTitle>
+            <CardTitle className="text-lg font-semibold">Faturamento por Categoria</CardTitle>
           </CardHeader>
           <CardContent className="p-8 h-[350px]">
             <ResponsiveContainer width="100%" height="100%">
@@ -132,7 +132,7 @@ function DashboardContador() {
                     <div className="w-2 h-2 rounded-full" style={{ backgroundColor: item.color }} />
                     <span className="text-xs font-bold text-slate-600">{item.name}</span>
                   </div>
-                  <span className="text-xs font-black text-slate-900">{item.value}%</span>
+                  <span className="text-xs font-semibold text-slate-900">{item.value}%</span>
                 </div>
               ))}
             </div>

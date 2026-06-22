@@ -32,7 +32,7 @@ export function KpiCard({ icon, iconBg, label, value, meta, badge, spark, sparkC
           {label}
         </span>
       </div>
-      <div className="text-[26px] font-extrabold tracking-[-0.5px] text-[#0D1117] leading-none">
+      <div className="text-[26px] font-bold tracking-[-0.5px] text-[#0D1117] leading-none">
         {value}
       </div>
       <div className="mt-1.5 text-[11.5px] text-[#6B7280]">{meta}</div>

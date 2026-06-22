@@ -101,28 +101,28 @@ function CRM() {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
-          <div className="w-12 h-12 bg-blue-100 rounded-2xl flex items-center justify-center text-blue-600">
+          <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center text-blue-600">
             <Users className="w-6 h-6" />
           </div>
           <div>
-            <h1 className="text-3xl font-black tracking-tight text-slate-900">Gestão de Clientes (CRM)</h1>
+            <h1 className="text-3xl font-semibold tracking-tight text-slate-900">Gestão de Clientes (CRM)</h1>
             <p className="text-slate-500 font-bold text-sm">Centralize histórico, fidelidade e automações</p>
           </div>
         </div>
         <div className="flex items-center gap-3">
-          <Button variant="outline" className="font-black h-12 rounded-xl border-slate-200">
+          <Button variant="outline" className="font-semibold h-12 rounded-xl border-slate-200">
              Exportar
           </Button>
           <Button 
             onClick={() => setIsFormOpen(true)}
-            className="bg-blue-600 hover:bg-blue-700 text-white font-black gap-2 h-12 rounded-xl shadow-lg shadow-blue-100"
+            className="bg-blue-600 hover:bg-blue-700 text-white font-semibold gap-2 h-12 rounded-xl shadow-lg shadow-blue-100"
           >
             <UserPlus className="w-5 h-5" /> Novo Cliente
           </Button>
           <Button 
             asChild
             variant="outline"
-            className="font-black h-12 rounded-xl border-slate-200 gap-2"
+            className="font-semibold h-12 rounded-xl border-slate-200 gap-2"
           >
             <Link to="/app/nps">
               <Heart className="w-5 h-5 text-red-500" /> NPS
@@ -142,10 +142,10 @@ function CRM() {
           <Card key={i} className="border-none shadow-sm bg-white">
             <CardContent className="pt-6">
               <div className="flex items-center justify-between mb-1">
-                <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">{s.label}</span>
+                <span className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">{s.label}</span>
                 <div className="text-slate-300">{s.icon}</div>
               </div>
-              <div className="text-2xl font-black text-slate-900">{s.value}</div>
+              <div className="text-2xl font-semibold text-slate-900">{s.value}</div>
               <p className="text-[10px] font-bold text-slate-400 mt-1 uppercase tracking-widest">{s.sub}</p>
             </CardContent>
           </Card>
@@ -155,7 +155,7 @@ function CRM() {
       {/* Main Content */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2 space-y-6">
-          <Card className="border-none shadow-sm bg-white rounded-[32px] overflow-hidden">
+          <Card className="border-none shadow-sm bg-white rounded-xl overflow-hidden">
             <CardHeader className="p-6 border-b border-slate-50 flex flex-row items-center justify-between">
               <div className="flex items-center gap-4">
                 <div className="relative w-80">
@@ -182,13 +182,13 @@ function CRM() {
                       return (
                         <div key={c.id} className="p-6 flex items-center justify-between hover:bg-slate-50 transition-all cursor-pointer group">
                           <div className="flex items-center gap-4">
-                            <div className="w-12 h-12 bg-slate-100 rounded-2xl flex items-center justify-center text-slate-400 font-black group-hover:bg-blue-50 group-hover:text-blue-600 transition-colors">
+                            <div className="w-12 h-12 bg-slate-100 rounded-lg flex items-center justify-center text-slate-400 font-semibold group-hover:bg-blue-50 group-hover:text-blue-600 transition-colors">
                               {c.nome[0]}
                             </div>
                             <div>
-                              <h4 className="font-black text-slate-900 flex items-center gap-2">
+                              <h4 className="font-semibold text-slate-900 flex items-center gap-2">
                                 {c.nome}
-                                <Badge className={cn("font-black text-[9px] uppercase tracking-widest px-2 py-0.5 border", statusMap[status as keyof typeof statusMap].color, statusMap[status as keyof typeof statusMap].border)}>
+                                <Badge className={cn("font-semibold text-[9px] uppercase tracking-widest px-2 py-0.5 border", statusMap[status as keyof typeof statusMap].color, statusMap[status as keyof typeof statusMap].border)}>
                                   {statusMap[status as keyof typeof statusMap].label}
                                 </Badge>
                               </h4>
@@ -205,9 +205,9 @@ function CRM() {
                           <div className="flex items-center gap-8">
                             {typeof c.score_rfv === 'number' && c.score_rfv > 0 && (
                               <div className="text-right">
-                                <span className="text-[10px] font-black uppercase tracking-widest text-slate-300 block mb-1">Score RFV</span>
+                                <span className="text-[10px] font-semibold uppercase tracking-widest text-slate-300 block mb-1">Score RFV</span>
                                 <span className={cn(
-                                  "text-sm font-black",
+                                  "text-sm font-semibold",
                                   c.score_rfv >= 75 ? "text-emerald-600" :
                                   c.score_rfv >= 50 ? "text-blue-600" :
                                   c.score_rfv >= 25 ? "text-amber-600" : "text-red-500"
@@ -217,8 +217,8 @@ function CRM() {
                               </div>
                             )}
                             <div className="text-right">
-                              <span className="text-[10px] font-black uppercase tracking-widest text-slate-300 block mb-1">Gasto Total</span>
-                              <span className="text-sm font-black text-slate-900">R$ {((c.total_compras || 0) / 100).toLocaleString('pt-BR')}</span>
+                              <span className="text-[10px] font-semibold uppercase tracking-widest text-slate-300 block mb-1">Gasto Total</span>
+                              <span className="text-sm font-semibold text-slate-900">R$ {((c.total_compras || 0) / 100).toLocaleString('pt-BR')}</span>
                             </div>
                             <DropdownMenu>
                               <DropdownMenuTrigger asChild>
@@ -249,39 +249,39 @@ function CRM() {
 
         {/* Sidebar CRM */}
         <div className="space-y-8">
-          <Card className="border-none shadow-sm bg-[#0D1B3E] text-white rounded-[32px] p-6 overflow-hidden relative">
+          <Card className="border-none shadow-sm bg-[#0D1B3E] text-white rounded-xl p-6 overflow-hidden relative">
              <div className="absolute top-0 right-0 p-4 opacity-10">
                <MessageCircle className="w-24 h-24" />
              </div>
-             <h3 className="text-lg font-black mb-6 flex items-center gap-2 relative z-10">
+             <h3 className="text-lg font-semibold mb-6 flex items-center gap-2 relative z-10">
                <Gift className="w-5 h-5 text-blue-400" /> Fidelidade & Cashback
              </h3>
              <div className="space-y-4 relative z-10">
-               <div className="p-4 bg-white/5 rounded-2xl border border-white/10">
+               <div className="p-4 bg-white/5 rounded-lg border border-white/10">
                  <div className="flex justify-between items-center mb-2">
-                   <span className="text-[10px] font-black uppercase tracking-widest text-white/50">Regra Ativa</span>
-                   <Badge className="bg-emerald-500 text-[9px] font-black border-none">EM DIA</Badge>
+                   <span className="text-[10px] font-semibold uppercase tracking-widest text-white/50">Regra Ativa</span>
+                   <Badge className="bg-emerald-500 text-[9px] font-semibold border-none">EM DIA</Badge>
                  </div>
-                 <div className="text-xl font-black">1 Ponto = R$ 1,00</div>
+                 <div className="text-xl font-semibold">1 Ponto = R$ 1,00</div>
                  <p className="text-[10px] font-bold text-white/40 mt-1 uppercase tracking-widest">Resgate mín: 500 pontos</p>
                </div>
-               <Button className="w-full bg-blue-600 hover:bg-blue-700 h-11 rounded-xl font-black text-xs uppercase tracking-widest shadow-lg shadow-blue-900">
+               <Button className="w-full bg-blue-600 hover:bg-blue-700 h-11 rounded-xl font-semibold text-xs uppercase tracking-widest shadow-lg shadow-blue-900">
                  Configurar Regras
                </Button>
              </div>
           </Card>
 
-          <Card className="border-none shadow-sm bg-white rounded-[32px] p-6">
-            <h3 className="text-lg font-black mb-6">Automações Sugeridas</h3>
+          <Card className="border-none shadow-sm bg-white rounded-xl p-6">
+            <h3 className="text-lg font-semibold mb-6">Automações Sugeridas</h3>
             <div className="space-y-4">
                {[
                  { t: "Pós-Venda Automático", d: "Envia mensagem 2h após a compra", active: true },
                  { t: "Lembrete de Inatividade", d: "Ativa clientes sem compra há 60 dias", active: true },
                  { t: "Aniversariantes", d: "Cupom especial no dia do niver", active: false },
                ].map((aut, i) => (
-                 <div key={i} className="p-4 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between">
+                 <div key={i} className="p-4 rounded-lg bg-slate-50 border border-slate-100 flex items-center justify-between">
                    <div>
-                     <p className="text-sm font-black text-slate-900">{aut.t}</p>
+                     <p className="text-sm font-semibold text-slate-900">{aut.t}</p>
                      <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">{aut.d}</p>
                    </div>
                    <div className={cn("w-10 h-6 rounded-full p-1 transition-all cursor-pointer", aut.active ? "bg-blue-600" : "bg-slate-200")}>
@@ -292,15 +292,15 @@ function CRM() {
             </div>
           </Card>
 
-          <Card className="border-none shadow-sm bg-amber-50 rounded-[32px] p-6 border border-amber-100">
+          <Card className="border-none shadow-sm bg-amber-50 rounded-xl p-6 border border-amber-100">
              <div className="flex items-center gap-3 text-amber-600 mb-4">
                 <AlertCircle className="w-6 h-6" />
-                <h3 className="font-black text-sm uppercase tracking-widest">Atenção Gerente</h3>
+                <h3 className="font-semibold text-sm uppercase tracking-widest">Atenção Gerente</h3>
              </div>
              <p className="text-xs font-bold text-amber-700 leading-relaxed">
-               Sua base de clientes <span className="font-black">Em Risco</span> aumentou nos últimos 7 dias. Recomendamos disparar uma campanha de reativação.
+               Sua base de clientes <span className="font-semibold">Em Risco</span> aumentou nos últimos 7 dias. Recomendamos disparar uma campanha de reativação.
              </p>
-             <Button variant="link" className="text-amber-600 font-black text-xs uppercase tracking-widest p-0 mt-4 h-auto">
+             <Button variant="link" className="text-amber-600 font-semibold text-xs uppercase tracking-widest p-0 mt-4 h-auto">
                Ver Clientes em Risco <ChevronRight className="w-4 h-4 inline" />
              </Button>
           </Card>

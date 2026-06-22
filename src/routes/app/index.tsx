@@ -106,7 +106,7 @@ function Dashboard() {
       {/* Topbar */}
       <div className="bg-white border-b border-[#E5E7EB] flex items-center justify-between px-5 py-3 gap-4 flex-wrap">
         <div>
-          <h1 className="text-[20px] font-extrabold text-[#0D1117] leading-tight">
+          <h1 className="text-[20px] font-bold text-[#0D1117] leading-tight">
             {saudacao}, {nomeUsuario} 👋
           </h1>
           <p className="text-[12px] text-[#6B7280]">

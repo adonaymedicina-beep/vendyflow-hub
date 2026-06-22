@@ -48,19 +48,19 @@ function PortalContador() {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
-          <div className="w-12 h-12 bg-slate-900 rounded-2xl flex items-center justify-center text-white">
+          <div className="w-12 h-12 bg-slate-900 rounded-lg flex items-center justify-center text-white">
             <Building2 className="w-6 h-6" />
           </div>
           <div>
-            <h1 className="text-3xl font-black tracking-tight text-slate-900">Portal do Contador</h1>
+            <h1 className="text-3xl font-semibold tracking-tight text-slate-900">Portal do Contador</h1>
             <p className="text-slate-500 font-bold text-sm">Acesso restrito para auditoria, impostos e fiscal</p>
           </div>
         </div>
         <div className="flex items-center gap-3">
-          <Button variant="outline" className="font-black h-12 rounded-xl border-slate-200">
+          <Button variant="outline" className="font-semibold h-12 rounded-xl border-slate-200">
              <Archive className="w-4 h-4 mr-2" /> Exportar XML (NFe)
           </Button>
-          <Button className="bg-slate-900 hover:bg-slate-800 text-white font-black gap-2 h-12 rounded-xl shadow-lg">
+          <Button className="bg-slate-900 hover:bg-slate-800 text-white font-semibold gap-2 h-12 rounded-xl shadow-lg">
             Download Relatório Anual
           </Button>
         </div>
@@ -69,9 +69,9 @@ function PortalContador() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2 space-y-8">
            {/* Fiscal Dashboard */}
-           <Card className="border-none shadow-sm bg-white rounded-[32px] overflow-hidden">
+           <Card className="border-none shadow-sm bg-white rounded-xl overflow-hidden">
               <CardHeader className="p-8 border-b border-slate-50">
-                 <CardTitle className="text-lg font-black flex items-center gap-2">
+                 <CardTitle className="text-lg font-semibold flex items-center gap-2">
                    <BarChart3 className="w-5 h-5 text-blue-600" /> Desempenho Fiscal (2026)
                  </CardTitle>
                  <CardDescription className="font-bold">Faturamento bruto vs Impostos calculados</CardDescription>
@@ -91,8 +91,8 @@ function PortalContador() {
            </Card>
 
            {/* Documents Section */}
-           <Card className="border-none shadow-sm bg-white rounded-[32px] p-8">
-              <h3 className="text-lg font-black mb-8 flex items-center gap-2">
+           <Card className="border-none shadow-sm bg-white rounded-xl p-8">
+              <h3 className="text-lg font-semibold mb-8 flex items-center gap-2">
                  <FileText className="w-5 h-5 text-blue-600" /> Documentos do Mês
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -102,13 +102,13 @@ function PortalContador() {
                    { t: "Gia / Sped Parcial", d: "Arquivo gerado hoje", icon: <Archive className="w-5 h-5" /> },
                    { t: "Comprovantes Despesa", d: "85 digitalizações", icon: <Briefcase className="w-5 h-5" /> },
                  ].map((doc, i) => (
-                   <div key={i} className="p-5 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between hover:border-blue-200 transition-all cursor-pointer group">
+                   <div key={i} className="p-5 rounded-lg bg-slate-50 border border-slate-100 flex items-center justify-between hover:border-blue-200 transition-all cursor-pointer group">
                       <div className="flex items-center gap-4">
                          <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center text-slate-400 group-hover:text-blue-600 shadow-sm transition-colors">
                             {doc.icon}
                          </div>
                          <div>
-                            <p className="text-sm font-black text-slate-900">{doc.t}</p>
+                            <p className="text-sm font-semibold text-slate-900">{doc.t}</p>
                             <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{doc.d}</p>
                          </div>
                       </div>
@@ -121,11 +121,11 @@ function PortalContador() {
 
         <div className="space-y-8">
            {/* Fiscal Alerts */}
-           <Card className="border-none shadow-sm bg-[#0D1B3E] text-white rounded-[32px] p-6 overflow-hidden relative">
+           <Card className="border-none shadow-sm bg-[#0D1B3E] text-white rounded-xl p-6 overflow-hidden relative">
               <div className="absolute top-0 right-0 p-4 opacity-10">
                  <AlertCircle className="w-24 h-24" />
               </div>
-              <h3 className="text-lg font-black mb-6 relative z-10 flex items-center gap-2">
+              <h3 className="text-lg font-semibold mb-6 relative z-10 flex items-center gap-2">
                 <AlertCircle className="w-5 h-5 text-amber-400" /> Vencimentos Fiscais
               </h3>
               <div className="space-y-4 relative z-10">
@@ -134,36 +134,36 @@ function PortalContador() {
                    { t: "FGTS Mensal", d: "Vence em 07/07", v: "R$ 3.240", status: "em dia" },
                    { t: "Alvará Sanitário", d: "Expira em 15 dias", v: "--", status: "crítico" },
                  ].map((tax, i) => (
-                   <div key={i} className="p-4 bg-white/5 rounded-2xl border border-white/10">
+                   <div key={i} className="p-4 bg-white/5 rounded-lg border border-white/10">
                       <div className="flex justify-between items-start mb-1">
-                         <p className="text-sm font-black">{tax.t}</p>
+                         <p className="text-sm font-semibold">{tax.t}</p>
                          <Badge className={cn(
-                           "text-[8px] font-black border-none uppercase",
+                           "text-[8px] font-semibold border-none uppercase",
                            tax.status === 'pendente' ? "bg-amber-500" :
                            tax.status === 'crítico' ? "bg-red-500" : "bg-emerald-500"
                          )}>{tax.status}</Badge>
                       </div>
                       <div className="flex justify-between items-end mt-2">
                          <p className="text-[10px] font-bold text-white/40 uppercase tracking-widest">{tax.d}</p>
-                         <p className="text-xs font-black text-blue-400">{tax.v}</p>
+                         <p className="text-xs font-semibold text-blue-400">{tax.v}</p>
                       </div>
                    </div>
                  ))}
-                 <Button className="w-full bg-blue-600 hover:bg-blue-700 h-12 rounded-xl font-black text-xs uppercase tracking-widest shadow-lg">
+                 <Button className="w-full bg-blue-600 hover:bg-blue-700 h-12 rounded-xl font-semibold text-xs uppercase tracking-widest shadow-lg">
                     Agendar Pagamentos
                  </Button>
               </div>
            </Card>
 
-           <Card className="border-none shadow-sm bg-white rounded-[32px] p-6 border border-slate-50">
-              <h3 className="text-lg font-black mb-6">Informações do Contador</h3>
+           <Card className="border-none shadow-sm bg-white rounded-xl p-6 border border-slate-50">
+              <h3 className="text-lg font-semibold mb-6">Informações do Contador</h3>
               <div className="space-y-6">
                  <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 bg-slate-100 rounded-2xl flex items-center justify-center text-slate-400 font-black">
+                    <div className="w-12 h-12 bg-slate-100 rounded-lg flex items-center justify-center text-slate-400 font-semibold">
                        RC
                     </div>
                     <div>
-                       <p className="text-sm font-black text-slate-900">Roberto Contabilidade</p>
+                       <p className="text-sm font-semibold text-slate-900">Roberto Contabilidade</p>
                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">CRC: SP-123456/O</p>
                     </div>
                  </div>
@@ -175,10 +175,10 @@ function PortalContador() {
                     </div>
                     <div className="flex justify-between text-xs font-bold">
                        <span className="text-slate-400 uppercase tracking-widest">Status de Acesso</span>
-                       <Badge className="bg-emerald-100 text-emerald-600 font-black text-[9px] border-none uppercase">Ativo</Badge>
+                       <Badge className="bg-emerald-100 text-emerald-600 font-semibold text-[9px] border-none uppercase">Ativo</Badge>
                     </div>
                  </div>
-                 <Button variant="outline" className="w-full h-11 rounded-xl font-black text-xs uppercase tracking-widest border-slate-100 text-red-500 hover:bg-red-50 hover:border-red-100">
+                 <Button variant="outline" className="w-full h-11 rounded-xl font-semibold text-xs uppercase tracking-widest border-slate-100 text-red-500 hover:bg-red-50 hover:border-red-100">
                     Revogar Acesso
                  </Button>
               </div>

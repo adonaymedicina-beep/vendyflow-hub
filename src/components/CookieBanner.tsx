@@ -22,13 +22,13 @@ export function CookieBanner() {
   if (!show) return null;
 
   return (
-    <div className="fixed bottom-4 left-4 right-4 md:left-auto md:right-6 md:bottom-6 md:max-w-md z-[100] bg-white border border-slate-200 rounded-2xl shadow-2xl p-5 animate-in slide-in-from-bottom-4">
+    <div className="fixed bottom-4 left-4 right-4 md:left-auto md:right-6 md:bottom-6 md:max-w-md z-[100] bg-white border border-slate-200 rounded-lg shadow-2xl p-5 animate-in slide-in-from-bottom-4">
       <div className="flex items-start gap-3 mb-3">
         <div className="w-9 h-9 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600 shrink-0">
           <Cookie className="w-5 h-5" />
         </div>
         <div>
-          <h3 className="font-black text-slate-900 text-sm">Usamos cookies</h3>
+          <h3 className="font-semibold text-slate-900 text-sm">Usamos cookies</h3>
           <p className="text-xs text-slate-600 mt-1 leading-relaxed">
             Usamos cookies essenciais para o funcionamento do site. Saiba mais na nossa{" "}
             <Link to="/privacidade" className="text-blue-600 font-bold underline">Política de Privacidade</Link>.

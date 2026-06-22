@@ -71,9 +71,9 @@ export function ClienteForm({ open, onOpenChange, onSuccess }: ClienteFormProps)
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-xl p-0 overflow-hidden rounded-[32px] border-none shadow-2xl">
+      <DialogContent className="max-w-xl p-0 overflow-hidden rounded-xl border-none shadow-2xl">
         <DialogHeader className="p-8 pb-0">
-          <DialogTitle className="text-2xl font-black text-slate-900">Novo Cliente</DialogTitle>
+          <DialogTitle className="text-2xl font-semibold text-slate-900">Novo Cliente</DialogTitle>
           <DialogDescription className="font-bold text-slate-500">
             Cadastre um novo cliente para acompanhar seu histórico e fidelidade.
           </DialogDescription>
@@ -83,7 +83,7 @@ export function ClienteForm({ open, onOpenChange, onSuccess }: ClienteFormProps)
           <ScrollArea className="max-h-[70vh] p-8 pt-6">
             <div className="space-y-6">
               <div className="space-y-2">
-                <Label className="text-xs font-black uppercase tracking-widest text-slate-400">Nome Completo</Label>
+                <Label className="text-xs font-semibold uppercase tracking-widest text-slate-400">Nome Completo</Label>
                 <Input 
                   required
                   value={nome}
@@ -95,7 +95,7 @@ export function ClienteForm({ open, onOpenChange, onSuccess }: ClienteFormProps)
               
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label className="text-xs font-black uppercase tracking-widest text-slate-400">WhatsApp</Label>
+                  <Label className="text-xs font-semibold uppercase tracking-widest text-slate-400">WhatsApp</Label>
                   <Input 
                     value={whatsapp}
                     onChange={(e) => setWhatsapp(e.target.value)}
@@ -104,7 +104,7 @@ export function ClienteForm({ open, onOpenChange, onSuccess }: ClienteFormProps)
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-xs font-black uppercase tracking-widest text-slate-400">CPF / CNPJ</Label>
+                  <Label className="text-xs font-semibold uppercase tracking-widest text-slate-400">CPF / CNPJ</Label>
                   <Input 
                     value={documento}
                     onChange={(e) => setDocumento(e.target.value)}
@@ -115,7 +115,7 @@ export function ClienteForm({ open, onOpenChange, onSuccess }: ClienteFormProps)
               </div>
 
               <div className="space-y-2">
-                <Label className="text-xs font-black uppercase tracking-widest text-slate-400">E-mail</Label>
+                <Label className="text-xs font-semibold uppercase tracking-widest text-slate-400">E-mail</Label>
                 <Input 
                   type="email"
                   value={email}
@@ -126,7 +126,7 @@ export function ClienteForm({ open, onOpenChange, onSuccess }: ClienteFormProps)
               </div>
 
               <div className="space-y-2">
-                <Label className="text-xs font-black uppercase tracking-widest text-slate-400">Data de Nascimento</Label>
+                <Label className="text-xs font-semibold uppercase tracking-widest text-slate-400">Data de Nascimento</Label>
                 <Input 
                   type="date"
                   value={dataNascimento}
@@ -138,11 +138,11 @@ export function ClienteForm({ open, onOpenChange, onSuccess }: ClienteFormProps)
           </ScrollArea>
 
           <DialogFooter className="p-8 bg-slate-50/50 border-t border-slate-50">
-            <Button type="button" variant="ghost" onClick={() => onOpenChange(false)} className="font-black text-slate-500">Cancelar</Button>
+            <Button type="button" variant="ghost" onClick={() => onOpenChange(false)} className="font-semibold text-slate-500">Cancelar</Button>
             <Button 
               type="submit" 
               disabled={loading}
-              className="bg-blue-600 hover:bg-blue-700 text-white font-black h-12 px-8 rounded-xl shadow-lg shadow-blue-100"
+              className="bg-blue-600 hover:bg-blue-700 text-white font-semibold h-12 px-8 rounded-xl shadow-lg shadow-blue-100"
             >
               {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : "Salvar Cliente"}
             </Button>

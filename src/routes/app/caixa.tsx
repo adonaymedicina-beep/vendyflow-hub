@@ -172,23 +172,23 @@ function Caixa() {
     return (
       <div className="h-[calc(100vh-160px)] flex items-center justify-center animate-in fade-in zoom-in duration-500">
         <Card className="w-full max-w-md border-none shadow-2xl bg-white rounded-[40px] p-10 text-center">
-          <div className="w-24 h-24 bg-slate-50 rounded-[32px] flex items-center justify-center mx-auto mb-8 text-slate-300">
+          <div className="w-24 h-24 bg-slate-50 rounded-xl flex items-center justify-center mx-auto mb-8 text-slate-300">
             <Lock className="w-12 h-12" />
           </div>
-          <h2 className="text-3xl font-black text-slate-900 mb-3 tracking-tight">Caixa Fechado</h2>
+          <h2 className="text-3xl font-semibold text-slate-900 mb-3 tracking-tight">Caixa Fechado</h2>
           <p className="text-slate-500 font-bold mb-10 text-lg">Inicie uma nova sessão para realizar vendas e movimentações.</p>
           <div className="space-y-6 text-left mb-10">
             <div className="space-y-3">
-              <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 ml-1">Fundo de Caixa Inicial</label>
+              <label className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-400 ml-1">Fundo de Caixa Inicial</label>
               <div className="relative">
-                <div className="absolute left-5 top-1/2 -translate-y-1/2 font-black text-slate-300">R$</div>
+                <div className="absolute left-5 top-1/2 -translate-y-1/2 font-semibold text-slate-300">R$</div>
                 <Input value={saldoInicial} onChange={(e) => setSaldoInicial(e.target.value)}
-                  className="h-16 pl-12 bg-slate-50 border-none font-black text-2xl rounded-2xl shadow-inner" />
+                  className="h-16 pl-12 bg-slate-50 border-none font-semibold text-2xl rounded-lg shadow-inner" />
               </div>
             </div>
           </div>
           <Button disabled={openMutation.isPending} onClick={handleOpenCaixa}
-            className="w-full h-16 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl font-black text-xl shadow-xl shadow-blue-100 transition-all hover:scale-[1.02] active:scale-[0.98]">
+            className="w-full h-16 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold text-xl shadow-xl shadow-blue-100 transition-all hover:scale-[1.02] active:scale-[0.98]">
             {openMutation.isPending ? <Loader2 className="w-6 h-6 animate-spin" /> : "Abrir Caixa Agora"}
           </Button>
         </Card>
@@ -214,10 +214,10 @@ function Caixa() {
       {/* Header */}
       <div className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-4">
-          <div className="w-12 h-12 bg-emerald-100 rounded-2xl flex items-center justify-center text-emerald-600">
+          <div className="w-12 h-12 bg-emerald-100 rounded-lg flex items-center justify-center text-emerald-600">
             <Unlock className="w-6 h-6" />
           </div>
-          <h1 className="text-3xl font-black tracking-tight text-slate-900">Caixa Aberto</h1>
+          <h1 className="text-3xl font-semibold tracking-tight text-slate-900">Caixa Aberto</h1>
         </div>
         <div className="flex items-center gap-3">
           <Button variant="outline" className="font-bold gap-2 h-11 px-5 rounded-xl border-slate-200 bg-white">
@@ -233,13 +233,13 @@ function Caixa() {
       {/* Top row: Saldo + Ações Rápidas */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         {/* Saldo card */}
-        <div className="lg:col-span-2 relative overflow-hidden rounded-[28px] bg-[#0D1B3E] text-white p-7">
+        <div className="lg:col-span-2 relative overflow-hidden rounded-xl bg-[#0D1B3E] text-white p-7">
           <div className="absolute -right-4 top-4 opacity-10">
             <DollarSign className="w-48 h-48" strokeWidth={1.5} />
           </div>
           <div className="relative z-10">
             <span className="text-[11px] font-bold uppercase tracking-[0.15em] text-white/60">Saldo Atual em Caixa</span>
-            <div className="text-5xl font-black mt-2">R$ {formatBRL(saldoAtual)}</div>
+            <div className="text-5xl font-semibold mt-2">R$ {formatBRL(saldoAtual)}</div>
             <p className="text-sm text-white/50 font-medium mt-2">Este é o valor disponível no momento em dinheiro no caixa.</p>
 
             <div className="border-t border-white/10 mt-6 pt-5 grid grid-cols-2 gap-6">
@@ -249,7 +249,7 @@ function Caixa() {
                 </div>
                 <div>
                   <div className="text-[10px] font-bold uppercase tracking-widest text-white/50">Total de entradas</div>
-                  <div className="text-xl font-black text-emerald-400 mt-0.5">R$ {formatBRL(totalEntradas)}</div>
+                  <div className="text-xl font-semibold text-emerald-400 mt-0.5">R$ {formatBRL(totalEntradas)}</div>
                 </div>
               </div>
               <div className="flex items-center gap-3">
@@ -258,7 +258,7 @@ function Caixa() {
                 </div>
                 <div>
                   <div className="text-[10px] font-bold uppercase tracking-widest text-white/50">Total de sangrias</div>
-                  <div className="text-xl font-black text-red-400 mt-0.5">R$ {formatBRL(totalSaidas)}</div>
+                  <div className="text-xl font-semibold text-red-400 mt-0.5">R$ {formatBRL(totalSaidas)}</div>
                 </div>
               </div>
             </div>
@@ -266,7 +266,7 @@ function Caixa() {
         </div>
 
         {/* Ações Rápidas */}
-        <Card className="border-none shadow-sm bg-white rounded-[28px] p-5">
+        <Card className="border-none shadow-sm bg-white rounded-xl p-5">
           <div className="text-[11px] font-bold uppercase tracking-[0.15em] text-slate-400 mb-3 px-1">Ações Rápidas</div>
           <div className="space-y-2.5">
             <ActionRow color="emerald" icon={<Plus className="w-5 h-5" />}
@@ -283,7 +283,7 @@ function Caixa() {
       </div>
 
       {/* Resumo do turno */}
-      <Card className="border-none shadow-sm bg-white rounded-[28px] p-5">
+      <Card className="border-none shadow-sm bg-white rounded-xl p-5">
         <div className="flex items-center gap-2 mb-4 px-1">
           <TrendingUp className="w-4 h-4 text-slate-400" />
           <span className="text-[11px] font-bold uppercase tracking-[0.15em] text-slate-400">Resumo do Turno</span>
@@ -300,7 +300,7 @@ function Caixa() {
 
       {/* Bottom row: Movimentações + Atalhos */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        <Card className="lg:col-span-2 border-none shadow-sm bg-white rounded-[28px] p-5">
+        <Card className="lg:col-span-2 border-none shadow-sm bg-white rounded-xl p-5">
           <div className="flex items-center justify-between mb-4 px-1">
             <div className="flex items-center gap-2">
               <ListChecks className="w-4 h-4 text-slate-400" />
@@ -336,10 +336,10 @@ function Caixa() {
                         {cfg.icon}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm font-black text-slate-900 truncate">{title}</p>
+                        <p className="text-sm font-semibold text-slate-900 truncate">{title}</p>
                         <p className="text-xs text-slate-400 font-medium truncate">{move.descricao || (isVenda ? "Crédito" : "—")}</p>
                       </div>
-                      <p className={cn("text-sm font-black tabular-nums shrink-0", move.valor < 0 ? "text-red-500" : "text-emerald-600")}>
+                      <p className={cn("text-sm font-semibold tabular-nums shrink-0", move.valor < 0 ? "text-red-500" : "text-emerald-600")}>
                         {move.valor < 0 ? "- " : "+ "}R$ {formatBRL(Math.abs(move.valor))}
                       </p>
                     </div>
@@ -357,10 +357,10 @@ function Caixa() {
                   <Lock className="w-4 h-4" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-black text-slate-900">Abertura de Caixa</p>
+                  <p className="text-sm font-semibold text-slate-900">Abertura de Caixa</p>
                   <p className="text-xs text-slate-400 font-medium">Fundo inicial</p>
                 </div>
-                <p className="text-sm font-black tabular-nums text-emerald-600 shrink-0">
+                <p className="text-sm font-semibold tabular-nums text-emerald-600 shrink-0">
                   + R$ {formatBRL(sessao.saldo_inicial || 0)}
                 </p>
               </div>
@@ -378,7 +378,7 @@ function Caixa() {
         </Card>
 
         {/* Atalhos */}
-        <Card className="border-none shadow-sm bg-white rounded-[28px] p-5">
+        <Card className="border-none shadow-sm bg-white rounded-xl p-5">
           <div className="text-[11px] font-bold uppercase tracking-[0.15em] text-slate-400 mb-3 px-1">Atalhos</div>
           <div className="space-y-2.5">
             <ShortcutRow icon={<Calendar className="w-5 h-5" />} title="Histórico de Caixas" desc="Ver todos os caixas abertos e fechados" />
@@ -389,10 +389,10 @@ function Caixa() {
       </div>
 
       <Dialog open={isMovimentacaoOpen} onOpenChange={setIsMovimentacaoOpen}>
-        <DialogContent className="max-w-md rounded-[32px] border-none shadow-2xl p-0 overflow-hidden">
+        <DialogContent className="max-w-md rounded-xl border-none shadow-2xl p-0 overflow-hidden">
           <form onSubmit={handleMovimentacao}>
             <DialogHeader className="p-8 pb-0">
-              <DialogTitle className="text-2xl font-black text-slate-900">
+              <DialogTitle className="text-2xl font-semibold text-slate-900">
                 Registrar {movType === "sangria" ? "Sangria" : "Suprimento"}
               </DialogTitle>
               <DialogDescription className="font-bold text-slate-500">
@@ -403,24 +403,24 @@ function Caixa() {
             </DialogHeader>
             <div className="p-8 space-y-6">
               <div className="space-y-2">
-                <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Valor (R$)</label>
+                <label className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">Valor (R$)</label>
                 <div className="relative">
-                  <div className="absolute left-4 top-1/2 -translate-y-1/2 font-black text-slate-300">R$</div>
+                  <div className="absolute left-4 top-1/2 -translate-y-1/2 font-semibold text-slate-300">R$</div>
                   <Input required value={movValor} onChange={(e) => setMovValor(e.target.value)} placeholder="0,00"
-                    className="h-14 pl-12 bg-slate-50 border-none font-black text-xl rounded-2xl" />
+                    className="h-14 pl-12 bg-slate-50 border-none font-semibold text-xl rounded-lg" />
                 </div>
               </div>
               <div className="space-y-2">
-                <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Motivo / Descrição</label>
+                <label className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">Motivo / Descrição</label>
                 <Input required value={movDesc} onChange={(e) => setMovDesc(e.target.value)}
                   placeholder="Ex: Retirada para depósito"
-                  className="h-14 bg-slate-50 border-none font-bold rounded-2xl" />
+                  className="h-14 bg-slate-50 border-none font-bold rounded-lg" />
               </div>
             </div>
             <DialogFooter className="p-8 bg-slate-50/50 border-t border-slate-100">
-              <Button type="button" variant="ghost" onClick={() => setIsMovimentacaoOpen(false)} className="font-black text-slate-500">Cancelar</Button>
+              <Button type="button" variant="ghost" onClick={() => setIsMovimentacaoOpen(false)} className="font-semibold text-slate-500">Cancelar</Button>
               <Button type="submit" disabled={movMutation.isPending}
-                className={cn("font-black px-8 h-12 rounded-xl shadow-lg",
+                className={cn("font-semibold px-8 h-12 rounded-xl shadow-lg",
                   movType === "sangria" ? "bg-red-500 hover:bg-red-600 shadow-red-100" : "bg-emerald-500 hover:bg-emerald-600 shadow-emerald-100")}>
                 {movMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : `Confirmar ${movType}`}
               </Button>
@@ -441,10 +441,10 @@ function ActionRow({ color, icon, title, desc, onClick }: {
     blue: { bg: "bg-blue-50/60", icon: "bg-blue-50 text-blue-600", title: "text-blue-600" },
   }[color];
   return (
-    <button onClick={onClick} className={cn("w-full flex items-center gap-3 p-3 rounded-2xl transition-all hover:scale-[1.01] text-left", map.bg)}>
+    <button onClick={onClick} className={cn("w-full flex items-center gap-3 p-3 rounded-lg transition-all hover:scale-[1.01] text-left", map.bg)}>
       <div className={cn("w-10 h-10 rounded-full flex items-center justify-center shrink-0", map.icon)}>{icon}</div>
       <div className="flex-1 min-w-0">
-        <div className={cn("text-sm font-black", map.title)}>{title}</div>
+        <div className={cn("text-sm font-semibold", map.title)}>{title}</div>
         <div className="text-xs text-slate-500 font-medium truncate">{desc}</div>
       </div>
       <ChevronRight className="w-4 h-4 text-slate-300 shrink-0" />
@@ -454,10 +454,10 @@ function ActionRow({ color, icon, title, desc, onClick }: {
 
 function ShortcutRow({ icon, title, desc }: { icon: React.ReactNode; title: string; desc: string }) {
   return (
-    <button className="w-full flex items-center gap-3 p-3 rounded-2xl hover:bg-slate-50 transition-all text-left">
+    <button className="w-full flex items-center gap-3 p-3 rounded-lg hover:bg-slate-50 transition-all text-left">
       <div className="w-10 h-10 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">{icon}</div>
       <div className="flex-1 min-w-0">
-        <div className="text-sm font-black text-slate-900">{title}</div>
+        <div className="text-sm font-semibold text-slate-900">{title}</div>
         <div className="text-xs text-slate-400 font-medium truncate">{desc}</div>
       </div>
       <ChevronRight className="w-4 h-4 text-slate-300 shrink-0" />
@@ -478,10 +478,10 @@ function ResumoItem({ color, icon, label, value }: {
   }[color];
   return (
     <div className="flex items-center gap-3">
-      <div className={cn("w-11 h-11 rounded-2xl flex items-center justify-center shrink-0", map)}>{icon}</div>
+      <div className={cn("w-11 h-11 rounded-lg flex items-center justify-center shrink-0", map)}>{icon}</div>
       <div className="min-w-0">
         <div className="text-xs text-slate-500 font-medium">{label}</div>
-        <div className="text-base font-black text-slate-900 truncate">{value}</div>
+        <div className="text-base font-semibold text-slate-900 truncate">{value}</div>
       </div>
     </div>
   );

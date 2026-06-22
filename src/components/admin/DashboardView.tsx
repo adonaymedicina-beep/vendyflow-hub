@@ -32,7 +32,7 @@ export function DashboardView() {
     fetchMetrics();
   }, []);
 
-  if (loading) return <div className="p-8 animate-pulse text-slate-400 font-black uppercase text-xs tracking-widest">Carregando métricas da plataforma...</div>;
+  if (loading) return <div className="p-8 animate-pulse text-slate-400 font-semibold uppercase text-xs tracking-widest">Carregando métricas da plataforma...</div>;
 
   const stats = [
     { label: "MRR Total", value: `R$ ${metrics?.mrr_total?.toLocaleString() || 0}`, sub: "+12% vs mês ant.", color: "text-blue-600", icon: <DollarSign className="w-4 h-4" /> },
@@ -45,13 +45,13 @@ export function DashboardView() {
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
         {stats.map((s, i) => (
-          <Card key={i} className="border-none shadow-sm bg-white rounded-[24px]">
+          <Card key={i} className="border-none shadow-sm bg-white rounded-xl">
             <CardContent className="pt-6">
               <div className="flex items-center justify-between mb-1">
-                <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">{s.label}</span>
+                <span className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">{s.label}</span>
                 <div className="text-slate-300">{s.icon}</div>
               </div>
-              <div className={cn("text-2xl font-black", s.color)}>{s.value}</div>
+              <div className={cn("text-2xl font-semibold", s.color)}>{s.value}</div>
               <p className="text-[10px] font-bold text-slate-400 mt-1 uppercase tracking-widest">{s.sub}</p>
             </CardContent>
           </Card>
@@ -59,10 +59,10 @@ export function DashboardView() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <Card className="lg:col-span-2 border-none shadow-sm bg-white rounded-[32px] p-8">
+        <Card className="lg:col-span-2 border-none shadow-sm bg-white rounded-xl p-8">
           <CardHeader className="px-0 pt-0 flex flex-row items-center justify-between mb-8">
             <div>
-              <CardTitle className="text-lg font-black">Receita por Plano</CardTitle>
+              <CardTitle className="text-lg font-semibold">Receita por Plano</CardTitle>
               <CardDescription className="font-bold">Distribuição do MRR atual</CardDescription>
             </div>
           </CardHeader>
@@ -80,11 +80,11 @@ export function DashboardView() {
         </Card>
 
         <div className="space-y-6">
-          <Card className="border-none shadow-sm bg-blue-600 text-white rounded-[32px] p-8 relative overflow-hidden">
+          <Card className="border-none shadow-sm bg-blue-600 text-white rounded-xl p-8 relative overflow-hidden">
              <div className="absolute top-0 right-0 p-4 opacity-10">
                 <AlertCircle className="w-24 h-24" />
              </div>
-             <h3 className="text-lg font-black mb-6 relative z-10">Status dos Serviços</h3>
+             <h3 className="text-lg font-semibold mb-6 relative z-10">Status dos Serviços</h3>
              <div className="space-y-4 relative z-10">
                 {[
                   { t: "Database Latency", v: "42ms", status: "ok" },
@@ -95,7 +95,7 @@ export function DashboardView() {
                   <div key={i} className="flex justify-between items-center p-3 bg-white/10 rounded-xl border border-white/10">
                      <span className="text-xs font-bold">{h.t}</span>
                      <Badge className={cn(
-                       "text-[8px] font-black border-none uppercase",
+                       "text-[8px] font-semibold border-none uppercase",
                        h.status === 'degraded' ? "bg-amber-500" : "bg-emerald-500"
                      )}>{h.v}</Badge>
                   </div>

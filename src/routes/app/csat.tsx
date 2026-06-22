@@ -64,9 +64,9 @@ function CsatAdmin() {
     <div className="space-y-6">
       <div className="flex items-center justify-between flex-wrap gap-4">
         <div className="flex items-center gap-4">
-          <div className="w-12 h-12 bg-amber-100 rounded-2xl flex items-center justify-center text-amber-600"><Star className="w-6 h-6" /></div>
+          <div className="w-12 h-12 bg-amber-100 rounded-lg flex items-center justify-center text-amber-600"><Star className="w-6 h-6" /></div>
           <div>
-            <h1 className="text-3xl font-black">CSAT — Satisfação</h1>
+            <h1 className="text-3xl font-semibold">CSAT — Satisfação</h1>
             <p className="text-slate-500 font-bold text-sm">Tokens únicos enviados após cada atendimento</p>
           </div>
         </div>
@@ -106,9 +106,9 @@ function CsatAdmin() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card><CardContent className="p-6"><p className="text-xs text-slate-400 font-black uppercase">Respostas</p><p className="text-3xl font-black">{respostas.length}</p></CardContent></Card>
-        <Card><CardContent className="p-6"><p className="text-xs text-slate-400 font-black uppercase">Nota média</p><p className="text-3xl font-black flex items-center gap-2">{media}<Star className="w-6 h-6 fill-amber-400 text-amber-400" /></p></CardContent></Card>
-        <Card><CardContent className="p-6"><p className="text-xs text-slate-400 font-black uppercase">CSAT (4-5★)</p><p className="text-3xl font-black text-emerald-600">{csat}%</p></CardContent></Card>
+        <Card><CardContent className="p-6"><p className="text-xs text-slate-400 font-semibold uppercase">Respostas</p><p className="text-3xl font-semibold">{respostas.length}</p></CardContent></Card>
+        <Card><CardContent className="p-6"><p className="text-xs text-slate-400 font-semibold uppercase">Nota média</p><p className="text-3xl font-semibold flex items-center gap-2">{media}<Star className="w-6 h-6 fill-amber-400 text-amber-400" /></p></CardContent></Card>
+        <Card><CardContent className="p-6"><p className="text-xs text-slate-400 font-semibold uppercase">CSAT (4-5★)</p><p className="text-3xl font-semibold text-emerald-600">{csat}%</p></CardContent></Card>
       </div>
 
       <Card>
