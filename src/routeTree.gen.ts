@@ -45,6 +45,7 @@ import { Route as AppCrmRouteImport } from './routes/app/crm'
 import { Route as AppConfiguracoesRouteImport } from './routes/app/configuracoes'
 import { Route as AppConferenciaRouteImport } from './routes/app/conferencia'
 import { Route as AppCentralIaRouteImport } from './routes/app/central-ia'
+import { Route as AppCentralAjudaRouteImport } from './routes/app/central-ajuda'
 import { Route as AppCatalogoRouteImport } from './routes/app/catalogo'
 import { Route as AppCampanhasRouteImport } from './routes/app/campanhas'
 import { Route as AppCaixaRouteImport } from './routes/app/caixa'
@@ -284,6 +285,11 @@ const AppConferenciaRoute = AppConferenciaRouteImport.update({
 const AppCentralIaRoute = AppCentralIaRouteImport.update({
   id: '/central-ia',
   path: '/central-ia',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppCentralAjudaRoute = AppCentralAjudaRouteImport.update({
+  id: '/central-ajuda',
+  path: '/central-ajuda',
   getParentRoute: () => AppRoute,
 } as any)
 const AppCatalogoRoute = AppCatalogoRouteImport.update({
@@ -621,6 +627,7 @@ export interface FileRoutesByFullPath {
   '/app/caixa': typeof AppCaixaRoute
   '/app/campanhas': typeof AppCampanhasRoute
   '/app/catalogo': typeof AppCatalogoRoute
+  '/app/central-ajuda': typeof AppCentralAjudaRoute
   '/app/central-ia': typeof AppCentralIaRoute
   '/app/conferencia': typeof AppConferenciaRoute
   '/app/configuracoes': typeof AppConfiguracoesRouteWithChildren
@@ -717,6 +724,7 @@ export interface FileRoutesByTo {
   '/app/caixa': typeof AppCaixaRoute
   '/app/campanhas': typeof AppCampanhasRoute
   '/app/catalogo': typeof AppCatalogoRoute
+  '/app/central-ajuda': typeof AppCentralAjudaRoute
   '/app/central-ia': typeof AppCentralIaRoute
   '/app/conferencia': typeof AppConferenciaRoute
   '/app/configuracoes': typeof AppConfiguracoesRouteWithChildren
@@ -813,6 +821,7 @@ export interface FileRoutesById {
   '/app/caixa': typeof AppCaixaRoute
   '/app/campanhas': typeof AppCampanhasRoute
   '/app/catalogo': typeof AppCatalogoRoute
+  '/app/central-ajuda': typeof AppCentralAjudaRoute
   '/app/central-ia': typeof AppCentralIaRoute
   '/app/conferencia': typeof AppConferenciaRoute
   '/app/configuracoes': typeof AppConfiguracoesRouteWithChildren
@@ -912,6 +921,7 @@ export interface FileRouteTypes {
     | '/app/caixa'
     | '/app/campanhas'
     | '/app/catalogo'
+    | '/app/central-ajuda'
     | '/app/central-ia'
     | '/app/conferencia'
     | '/app/configuracoes'
@@ -1008,6 +1018,7 @@ export interface FileRouteTypes {
     | '/app/caixa'
     | '/app/campanhas'
     | '/app/catalogo'
+    | '/app/central-ajuda'
     | '/app/central-ia'
     | '/app/conferencia'
     | '/app/configuracoes'
@@ -1103,6 +1114,7 @@ export interface FileRouteTypes {
     | '/app/caixa'
     | '/app/campanhas'
     | '/app/catalogo'
+    | '/app/central-ajuda'
     | '/app/central-ia'
     | '/app/conferencia'
     | '/app/configuracoes'
@@ -1471,6 +1483,13 @@ declare module '@tanstack/react-router' {
       path: '/central-ia'
       fullPath: '/app/central-ia'
       preLoaderRoute: typeof AppCentralIaRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/central-ajuda': {
+      id: '/app/central-ajuda'
+      path: '/central-ajuda'
+      fullPath: '/app/central-ajuda'
+      preLoaderRoute: typeof AppCentralAjudaRouteImport
       parentRoute: typeof AppRoute
     }
     '/app/catalogo': {
@@ -1976,6 +1995,7 @@ interface AppRouteChildren {
   AppCaixaRoute: typeof AppCaixaRoute
   AppCampanhasRoute: typeof AppCampanhasRoute
   AppCatalogoRoute: typeof AppCatalogoRoute
+  AppCentralAjudaRoute: typeof AppCentralAjudaRoute
   AppCentralIaRoute: typeof AppCentralIaRoute
   AppConferenciaRoute: typeof AppConferenciaRoute
   AppConfiguracoesRoute: typeof AppConfiguracoesRouteWithChildren
@@ -2024,6 +2044,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppCaixaRoute: AppCaixaRoute,
   AppCampanhasRoute: AppCampanhasRoute,
   AppCatalogoRoute: AppCatalogoRoute,
+  AppCentralAjudaRoute: AppCentralAjudaRoute,
   AppCentralIaRoute: AppCentralIaRoute,
   AppConferenciaRoute: AppConferenciaRoute,
   AppConfiguracoesRoute: AppConfiguracoesRouteWithChildren,
@@ -2119,13 +2140,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
