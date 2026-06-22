@@ -133,11 +133,11 @@ function Backups() {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
-          <div className="w-12 h-12 bg-indigo-100 rounded-2xl flex items-center justify-center text-indigo-600">
+          <div className="w-12 h-12 bg-indigo-100 rounded-lg flex items-center justify-center text-indigo-600">
             <Database className="w-6 h-6" />
           </div>
           <div>
-            <h1 className="text-3xl font-black tracking-tight text-slate-900">Backup & Recuperação</h1>
+            <h1 className="text-3xl font-semibold tracking-tight text-slate-900">Backup & Recuperação</h1>
             <p className="text-slate-500 font-bold text-sm">Segurança total para os dados da sua loja</p>
           </div>
         </div>
@@ -145,7 +145,7 @@ function Backups() {
           <Button 
             disabled={loading}
             onClick={handleManualBackup}
-            className="bg-indigo-600 hover:bg-indigo-700 text-white font-black gap-2 h-12 rounded-xl shadow-lg shadow-indigo-100"
+            className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold gap-2 h-12 rounded-xl shadow-lg shadow-indigo-100"
           >
             {loading ? <RefreshCw className="w-5 h-5 animate-spin" /> : <HardDrive className="w-5 h-5" />}
             Fazer Backup Agora
@@ -155,9 +155,9 @@ function Backups() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2 space-y-6">
-           <Card className="border-none shadow-sm bg-white rounded-[32px] overflow-hidden">
+           <Card className="border-none shadow-sm bg-white rounded-xl overflow-hidden">
               <CardHeader className="p-8 border-b border-slate-50">
-                 <CardTitle className="text-lg font-black">Histórico de Backups</CardTitle>
+                 <CardTitle className="text-lg font-semibold">Histórico de Backups</CardTitle>
                  <CardDescription className="font-bold">Mantemos seus dados dos últimos 30 dias</CardDescription>
               </CardHeader>
               <CardContent className="p-0">
@@ -181,7 +181,7 @@ function Backups() {
                                   <HardDrive className="w-5 h-5" />}
                                </div>
                                <div>
-                                  <h4 className="font-black text-slate-900 capitalize">{b.tipo}</h4>
+                                  <h4 className="font-semibold text-slate-900 capitalize">{b.tipo}</h4>
                                   <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
                                     {format(new Date(b.created_at), "dd/MM/yyyy 'às' HH:mm", { locale: ptBR })} · {formatSize(b.tamanho_bytes || 0)}
                                   </p>
@@ -189,7 +189,7 @@ function Backups() {
                             </div>
                             <div className="flex items-center gap-4">
                                <Badge className={cn(
-                                 "font-black text-[9px] uppercase tracking-widest px-3 py-1 border-none",
+                                 "font-semibold text-[9px] uppercase tracking-widest px-3 py-1 border-none",
                                  b.status === 'sucesso' ? 'bg-emerald-100 text-emerald-600' : 
                                  b.status === 'processando' ? 'bg-amber-100 text-amber-600' :
                                  'bg-red-100 text-red-600'
@@ -219,24 +219,24 @@ function Backups() {
                                           <RefreshCw className="w-4 h-4" />
                                         </Button>
                                       </DialogTrigger>
-                                      <DialogContent className="rounded-[32px] p-8 border-none shadow-2xl">
+                                      <DialogContent className="rounded-xl p-8 border-none shadow-2xl">
                                         <DialogHeader>
-                                          <DialogTitle className="text-xl font-black flex items-center gap-2 text-red-600">
+                                          <DialogTitle className="text-xl font-semibold flex items-center gap-2 text-red-600">
                                             <AlertCircle className="w-6 h-6" />
                                             Confirmar Restauração
                                           </DialogTitle>
                                           <DialogDescription className="font-bold pt-4">
-                                            Isso substituirá <span className="text-red-600 font-black">TODOS</span> os dados atuais pelos dados deste backup ({format(new Date(b.created_at), "dd/MM/yyyy HH:mm")}).
+                                            Isso substituirá <span className="text-red-600 font-semibold">TODOS</span> os dados atuais pelos dados deste backup ({format(new Date(b.created_at), "dd/MM/yyyy HH:mm")}).
                                             Esta ação não pode ser desfeita após iniciada.
                                           </DialogDescription>
                                         </DialogHeader>
                                         <div className="py-6 space-y-4">
-                                          <p className="text-sm font-bold text-slate-500 uppercase tracking-wider">Para confirmar, digite <span className="text-slate-900 font-black italic select-none">RESTAURAR</span> abaixo:</p>
+                                          <p className="text-sm font-bold text-slate-500 uppercase tracking-wider">Para confirmar, digite <span className="text-slate-900 font-semibold italic select-none">RESTAURAR</span> abaixo:</p>
                                           <Input 
                                             placeholder="Digite aqui..." 
                                             value={confirmText}
                                             onChange={(e) => setConfirmText(e.target.value.toUpperCase())}
-                                            className="h-12 rounded-xl font-black border-slate-200 focus:border-red-500 focus:ring-red-500"
+                                            className="h-12 rounded-xl font-semibold border-slate-200 focus:border-red-500 focus:ring-red-500"
                                           />
                                         </div>
                                         <DialogFooter className="gap-2">
@@ -244,7 +244,7 @@ function Backups() {
                                           <Button 
                                             onClick={handleRestore}
                                             disabled={confirmText !== "RESTAURAR" || loading}
-                                            className="bg-red-600 hover:bg-red-700 text-white font-black h-12 rounded-xl px-8"
+                                            className="bg-red-600 hover:bg-red-700 text-white font-semibold h-12 rounded-xl px-8"
                                           >
                                             {loading ? <RefreshCw className="w-5 h-5 animate-spin mr-2" /> : <Lock className="w-5 h-5 mr-2" />}
                                             Sim, Restaurar Dados
@@ -265,15 +265,15 @@ function Backups() {
 
         <div className="space-y-8">
            {/* Auto Backup Info */}
-           <Card className="border-none shadow-sm bg-[#0D1B3E] text-white rounded-[32px] p-8 overflow-hidden relative">
+           <Card className="border-none shadow-sm bg-[#0D1B3E] text-white rounded-xl p-8 overflow-hidden relative">
               <div className="absolute top-0 right-0 p-4 opacity-10">
                  <ShieldCheck className="w-24 h-24" />
               </div>
-              <h3 className="text-lg font-black mb-6 relative z-10">Backup Automático</h3>
+              <h3 className="text-lg font-semibold mb-6 relative z-10">Backup Automático</h3>
               <div className="space-y-6 relative z-10">
-                 <div className="p-4 bg-white/5 rounded-2xl border border-white/10">
+                 <div className="p-4 bg-white/5 rounded-lg border border-white/10">
                     <p className="text-xs font-bold text-blue-200 leading-relaxed">
-                      "Seus dados são protegidos por criptografia de ponta a ponta e salvos diariamente às <span className="text-white font-black">03:30 AM</span>."
+                      "Seus dados são protegidos por criptografia de ponta a ponta e salvos diariamente às <span className="text-white font-semibold">03:30 AM</span>."
                     </p>
                  </div>
                  <div className="flex items-center justify-between text-xs font-bold">
@@ -289,13 +289,13 @@ function Backups() {
            </Card>
 
            {/* Disaster Recovery */}
-           <Card className="border-none shadow-sm bg-red-50 rounded-[32px] p-8 border border-red-100">
+           <Card className="border-none shadow-sm bg-red-50 rounded-xl p-8 border border-red-100">
               <div className="flex items-center gap-3 text-red-600 mb-4">
                  <AlertCircle className="w-6 h-6" />
-                 <h3 className="font-black text-sm uppercase tracking-widest">Recuperação Crítica</h3>
+                 <h3 className="font-semibold text-sm uppercase tracking-widest">Recuperação Crítica</h3>
               </div>
               <p className="text-xs font-bold text-red-700 leading-relaxed mb-6">
-                Um backup de segurança é criado <span className="font-black italic underline">automaticamente</span> antes de qualquer restauração para garantir que você possa voltar atrás se necessário.
+                Um backup de segurança é criado <span className="font-semibold italic underline">automaticamente</span> antes de qualquer restauração para garantir que você possa voltar atrás se necessário.
               </p>
               <div className="flex flex-col gap-2">
                  <div className="flex items-center gap-2 text-[10px] font-bold text-red-400 uppercase">

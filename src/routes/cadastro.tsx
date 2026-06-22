@@ -268,7 +268,7 @@ function Cadastro() {
           <Logo height={108} variant="white" />
         </Link>
         <div className="relative z-10">
-          <h2 className="text-4xl font-black text-white leading-tight mb-5">Sua loja merece uma<br/><em className="text-[#1A56DB] not-italic">gestão inteligente.</em></h2>
+          <h2 className="text-4xl font-semibold text-white leading-tight mb-5">Sua loja merece uma<br/><em className="text-[#1A56DB] not-italic">gestão inteligente.</em></h2>
           <p className="text-white/65 text-lg mb-12">Cadastre-se agora e tenha acesso completo ao sistema por 7 dias, sem precisar de cartão de crédito.</p>
           <div className="space-y-4">
             {[
@@ -312,8 +312,8 @@ function Cadastro() {
           {currentStep === 1 && (
             <div className="animate-in fade-in slide-in-from-right-4 duration-300">
               <div className="mb-8">
-                <span className="inline-block bg-blue-50 border border-blue-600/20 text-blue-600 text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full mb-3">Etapa 1 de 3</span>
-                <h1 className="text-2xl font-black text-[#101828]">Dados da sua loja</h1>
+                <span className="inline-block bg-blue-50 border border-blue-600/20 text-blue-600 text-[10px] font-semibold uppercase tracking-wider px-3 py-1 rounded-full mb-3">Etapa 1 de 3</span>
+                <h1 className="text-2xl font-semibold text-[#101828]">Dados da sua loja</h1>
                 <p className="text-[#667085] text-sm mt-1">Precisamos de algumas informações básicas.</p>
               </div>
 
@@ -370,8 +370,8 @@ function Cadastro() {
           {currentStep === 2 && (
             <div className="animate-in fade-in slide-in-from-right-4 duration-300">
               <div className="mb-8">
-                <span className="inline-block bg-blue-50 border border-blue-600/20 text-blue-600 text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full mb-3">Etapa 2 de 3</span>
-                <h1 className="text-2xl font-black text-[#101828]">Qual é o segmento?</h1>
+                <span className="inline-block bg-blue-50 border border-blue-600/20 text-blue-600 text-[10px] font-semibold uppercase tracking-wider px-3 py-1 rounded-full mb-3">Etapa 2 de 3</span>
+                <h1 className="text-2xl font-semibold text-[#101828]">Qual é o segmento?</h1>
                 <p className="text-[#667085] text-sm mt-1">Vamos personalizar o sistema para você.</p>
               </div>
 
@@ -410,13 +410,13 @@ function Cadastro() {
           {currentStep === 3 && (
             <div className="animate-in fade-in slide-in-from-right-4 duration-300">
               <div className="mb-8">
-                <span className="inline-block bg-blue-50 border border-blue-600/20 text-blue-600 text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full mb-3">Etapa 3 de 3</span>
-                <h1 className="text-2xl font-black text-[#101828]">Escolha seu plano</h1>
+                <span className="inline-block bg-blue-50 border border-blue-600/20 text-blue-600 text-[10px] font-semibold uppercase tracking-wider px-3 py-1 rounded-full mb-3">Etapa 3 de 3</span>
+                <h1 className="text-2xl font-semibold text-[#101828]">Escolha seu plano</h1>
                 <p className="text-[#667085] text-sm mt-1">Todos incluem 7 dias grátis.</p>
               </div>
 
               <div className="space-y-4 mb-6 p-4 border border-[#E4E7EC] rounded-xl bg-[#F9FAFB]">
-                <div className="text-xs font-black uppercase tracking-wider text-[#667085]">🔐 Crie sua senha de acesso</div>
+                <div className="text-xs font-semibold uppercase tracking-wider text-[#667085]">🔐 Crie sua senha de acesso</div>
                 <div className="space-y-1.5">
                   <label className="text-xs font-bold text-[#101828]">Senha <span className="text-blue-600">*</span></label>
                   <input type="password" autoComplete="new-password" className="w-full p-3.5 border border-[#E4E7EC] rounded-lg text-sm focus:border-blue-600 outline-none bg-white" placeholder="Mínimo 6 caracteres" value={formData.senha} onChange={e => updateFormData("senha", e.target.value)} />
@@ -441,12 +441,12 @@ function Cadastro() {
                     <div className="flex-1">
                       <div className="flex items-center gap-2">
                         <span className="text-sm font-bold text-[#101828]">{p.name}</span>
-                        {p.feat && <span className="bg-blue-600 text-white text-[8px] font-black px-2 py-0.5 rounded-full uppercase">Mais popular</span>}
+                        {p.feat && <span className="bg-blue-600 text-white text-[8px] font-semibold px-2 py-0.5 rounded-full uppercase">Mais popular</span>}
                       </div>
                       <div className="text-xs text-[#667085]">{p.desc}</div>
                     </div>
                     <div className="text-right">
-                      <div className={`text-base font-black ${selectedPlan === p.id ? "text-blue-600" : "text-[#101828]"}`}>{p.price}</div>
+                      <div className={`text-base font-semibold ${selectedPlan === p.id ? "text-blue-600" : "text-[#101828]"}`}>{p.price}</div>
                       <div className="text-[10px] text-[#667085]">/mês</div>
                     </div>
                   </div>
@@ -454,7 +454,7 @@ function Cadastro() {
               </div>
 
               <div className="space-y-3 mb-4">
-                <div className="text-xs font-black uppercase tracking-wider text-[#667085] mb-2">Como quer começar?</div>
+                <div className="text-xs font-semibold uppercase tracking-wider text-[#667085] mb-2">Como quer começar?</div>
                 <div
                   className={`plan-opt ${modoContratacao === "trial" ? "selected" : ""}`}
                   onClick={() => setModoContratacao("trial")}
@@ -465,7 +465,7 @@ function Cadastro() {
                   <div className="flex-1">
                     <div className="flex items-center gap-2">
                       <span className="text-sm font-bold text-[#101828]">Testar 7 dias grátis</span>
-                      <span className="bg-green-600 text-white text-[8px] font-black px-2 py-0.5 rounded-full uppercase">Sem cartão</span>
+                      <span className="bg-green-600 text-white text-[8px] font-semibold px-2 py-0.5 rounded-full uppercase">Sem cartão</span>
                     </div>
                     <div className="text-xs text-[#667085]">Acesso completo sem cobrança agora</div>
                   </div>
@@ -480,7 +480,7 @@ function Cadastro() {
                   <div className="flex-1">
                     <div className="flex items-center gap-2">
                       <span className="text-sm font-bold text-[#101828]">Pagar plano agora</span>
-                      <span className="bg-blue-600 text-white text-[8px] font-black px-2 py-0.5 rounded-full uppercase">Via Pix</span>
+                      <span className="bg-blue-600 text-white text-[8px] font-semibold px-2 py-0.5 rounded-full uppercase">Via Pix</span>
                     </div>
                     <div className="text-xs text-[#667085]">Ativar acesso imediato após pagamento</div>
                   </div>
@@ -497,7 +497,7 @@ function Cadastro() {
           {currentStep === 4 && (
             <div className="text-center animate-in zoom-in duration-500">
               <div className="w-20 h-20 bg-[#F0FFF4] border-4 border-[#BBF7D0] rounded-full flex items-center justify-center mx-auto mb-6 text-4xl">🎉</div>
-              <h1 className="text-2xl font-black text-[#101828]">Conta criada com sucesso!</h1>
+              <h1 className="text-2xl font-semibold text-[#101828]">Conta criada com sucesso!</h1>
               <p className="text-[#667085] mt-2 mb-8">Seu período de teste de 7 dias foi ativado. Você já pode acessar o painel.</p>
 
               <div className="bg-[#F9FAFB] border border-[#E4E7EC] rounded-xl p-6 text-left space-y-3 mb-8">

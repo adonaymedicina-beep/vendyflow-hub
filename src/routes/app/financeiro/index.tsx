@@ -20,7 +20,7 @@ function FinanceiroDashboard() {
     <div className="space-y-8 animate-in fade-in duration-500">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-black tracking-tight text-slate-900">Financeiro</h1>
+          <h1 className="text-3xl font-semibold tracking-tight text-slate-900">Financeiro</h1>
           <p className="text-slate-500 font-bold text-sm">Resumo mensal de resultados</p>
         </div>
       </div>
@@ -35,10 +35,10 @@ function FinanceiroDashboard() {
           <Card key={i} className="border-none shadow-sm bg-white">
             <CardContent className="pt-6">
               <div className="flex items-center justify-between mb-4">
-                <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">{m.label}</span>
+                <span className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">{m.label}</span>
                 <div className={m.color}>{m.icon}</div>
               </div>
-              <div className="text-2xl font-black text-slate-900">{m.value}</div>
+              <div className="text-2xl font-semibold text-slate-900">{m.value}</div>
             </CardContent>
           </Card>
         ))}
@@ -46,7 +46,7 @@ function FinanceiroDashboard() {
 
       <Card className="border-none shadow-sm bg-white">
         <CardHeader>
-          <CardTitle className="text-sm font-black uppercase tracking-widest">Fluxo de Caixa (6 meses)</CardTitle>
+          <CardTitle className="text-sm font-semibold uppercase tracking-widest">Fluxo de Caixa (6 meses)</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="h-[300px]">

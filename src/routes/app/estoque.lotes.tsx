@@ -51,7 +51,7 @@ function LotesPage() {
     <div className="p-8 space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-black flex items-center gap-3"><Package className="w-8 h-8 text-blue-600" /> Lotes & Validade</h1>
+          <h1 className="text-3xl font-semibold flex items-center gap-3"><Package className="w-8 h-8 text-blue-600" /> Lotes & Validade</h1>
           <p className="text-slate-500 text-sm">Controle de lotes com data de validade</p>
         </div>
         <Dialog open={open} onOpenChange={setOpen}>
@@ -81,9 +81,9 @@ function LotesPage() {
       </div>
 
       <div className="grid grid-cols-3 gap-4">
-        <Card><CardContent className="p-6"><p className="text-xs text-slate-500 uppercase font-bold">Total de lotes</p><p className="text-3xl font-black mt-2">{lotes.length}</p></CardContent></Card>
-        <Card><CardContent className="p-6"><p className="text-xs text-slate-500 uppercase font-bold flex items-center gap-2"><AlertTriangle className="w-3 h-3 text-amber-500" /> Vencendo em 30 dias</p><p className="text-3xl font-black mt-2 text-amber-600">{vencendo}</p></CardContent></Card>
-        <Card><CardContent className="p-6"><p className="text-xs text-slate-500 uppercase font-bold">Unidades totais</p><p className="text-3xl font-black mt-2">{lotes.reduce((s, l) => s + (l.quantidade || 0), 0)}</p></CardContent></Card>
+        <Card><CardContent className="p-6"><p className="text-xs text-slate-500 uppercase font-bold">Total de lotes</p><p className="text-3xl font-semibold mt-2">{lotes.length}</p></CardContent></Card>
+        <Card><CardContent className="p-6"><p className="text-xs text-slate-500 uppercase font-bold flex items-center gap-2"><AlertTriangle className="w-3 h-3 text-amber-500" /> Vencendo em 30 dias</p><p className="text-3xl font-semibold mt-2 text-amber-600">{vencendo}</p></CardContent></Card>
+        <Card><CardContent className="p-6"><p className="text-xs text-slate-500 uppercase font-bold">Unidades totais</p><p className="text-3xl font-semibold mt-2">{lotes.reduce((s, l) => s + (l.quantidade || 0), 0)}</p></CardContent></Card>
       </div>
 
       <Card>

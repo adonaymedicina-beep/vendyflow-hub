@@ -141,7 +141,7 @@ export function TeamStep({ tenantId, onComplete }: Props) {
         {membros.map((m: any) => (
           <div key={m.id} className="flex items-center justify-between bg-slate-50 rounded-xl px-4 py-3">
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center font-black text-xs">
+              <div className="w-8 h-8 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center font-semibold text-xs">
                 <Users className="w-4 h-4" />
               </div>
               <div>
@@ -163,7 +163,7 @@ export function TeamStep({ tenantId, onComplete }: Props) {
         ))}
       </div>
 
-      <div className="border rounded-2xl p-4 space-y-3">
+      <div className="border rounded-lg p-4 space-y-3">
         <div className="grid grid-cols-2 gap-3">
           <div className="col-span-2">
             <Label>Nome completo *</Label>

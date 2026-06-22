@@ -41,7 +41,7 @@ export function PdvTourStep({ tenantId, onComplete }: Props) {
       </div>
       <div className="text-center text-xs font-bold text-slate-500">Passo {sub} de 4</div>
 
-      <div className="bg-slate-50 rounded-2xl p-6 min-h-[260px] pointer-events-none select-none">
+      <div className="bg-slate-50 rounded-lg p-6 min-h-[260px] pointer-events-none select-none">
         {sub === 1 && (
           <div className="space-y-3">
             <div className="bg-white rounded-xl px-4 h-11 flex items-center gap-2 border">
@@ -73,7 +73,7 @@ export function PdvTourStep({ tenantId, onComplete }: Props) {
             <div className="bg-white rounded-xl p-3 border space-y-1 text-sm">
               <div className="flex justify-between text-slate-500"><span>Subtotal</span><span>R$ 269,80</span></div>
               <div className="flex justify-between text-green-600"><span>Desconto</span><span>-R$ 20,00</span></div>
-              <div className="flex justify-between font-black text-blue-600 text-base"><span>Total</span><span>R$ 249,80</span></div>
+              <div className="flex justify-between font-semibold text-blue-600 text-base"><span>Total</span><span>R$ 249,80</span></div>
             </div>
           </div>
         )}
@@ -94,7 +94,7 @@ export function PdvTourStep({ tenantId, onComplete }: Props) {
             </div>
             <div className="bg-white rounded-xl p-3 border">
               <div className="text-xs text-slate-500">Valor</div>
-              <div className="text-lg font-black text-blue-600">R$ 249,80</div>
+              <div className="text-lg font-semibold text-blue-600">R$ 249,80</div>
             </div>
           </div>
         )}
@@ -102,7 +102,7 @@ export function PdvTourStep({ tenantId, onComplete }: Props) {
           <div className="space-y-3">
             <div className="bg-green-500 text-white rounded-xl p-6 text-center animate-pulse">
               <Check className="w-10 h-10 mx-auto mb-2" />
-              <div className="font-black">Venda finalizada!</div>
+              <div className="font-semibold">Venda finalizada!</div>
               <div className="text-sm opacity-80">Venda #00123</div>
             </div>
             <div className="grid grid-cols-2 gap-2">
@@ -118,7 +118,7 @@ export function PdvTourStep({ tenantId, onComplete }: Props) {
       </div>
 
       <div className="text-center">
-        <div className="font-black text-lg">{STEPS[sub - 1].title}</div>
+        <div className="font-semibold text-lg">{STEPS[sub - 1].title}</div>
         <div className="text-sm text-slate-500 mt-1">{STEPS[sub - 1].desc}</div>
       </div>
 

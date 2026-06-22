@@ -143,23 +143,23 @@ function Equipe() {
     <div className="space-y-8 animate-in fade-in duration-500">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
-          <div className="w-12 h-12 bg-slate-100 rounded-2xl flex items-center justify-center text-slate-600">
+          <div className="w-12 h-12 bg-slate-100 rounded-lg flex items-center justify-center text-slate-600">
             <ShieldCheck className="w-6 h-6" />
           </div>
           <div>
-            <h1 className="text-3xl font-black tracking-tight text-slate-900">Equipe & Acessos</h1>
+            <h1 className="text-3xl font-semibold tracking-tight text-slate-900">Equipe & Acessos</h1>
             <p className="text-slate-500 font-bold text-sm">Gerencie usuários, cargos e permissões</p>
           </div>
         </div>
         <Button
           onClick={() => setOpen(true)}
-          className="bg-slate-900 hover:bg-slate-800 text-white font-black gap-2 h-12 rounded-xl shadow-lg shadow-slate-200"
+          className="bg-slate-900 hover:bg-slate-800 text-white font-semibold gap-2 h-12 rounded-xl shadow-lg shadow-slate-200"
         >
           <UserPlus className="w-5 h-5" /> Convidar Membro
         </Button>
       </div>
 
-      <Card className="border-none shadow-sm bg-white rounded-[32px] overflow-hidden">
+      <Card className="border-none shadow-sm bg-white rounded-xl overflow-hidden">
         <CardHeader className="p-6 border-b border-slate-50 flex flex-row items-center justify-between">
           <div className="relative w-80">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
@@ -192,13 +192,13 @@ function Equipe() {
                   return (
                     <div key={m.id} className="p-6 flex items-center justify-between hover:bg-slate-50 transition-all">
                       <div className="flex items-center gap-4">
-                        <div className="w-12 h-12 bg-slate-100 rounded-2xl flex items-center justify-center text-slate-400 font-black">
+                        <div className="w-12 h-12 bg-slate-100 rounded-lg flex items-center justify-center text-slate-400 font-semibold">
                           {(m.nome ?? "?")[0]?.toUpperCase()}
                         </div>
                         <div>
-                          <h4 className="font-black text-slate-900 flex items-center gap-2">
+                          <h4 className="font-semibold text-slate-900 flex items-center gap-2">
                             {m.nome ?? "Sem nome"}
-                            <Badge className={cn("font-black text-[9px] uppercase tracking-widest px-2 py-0.5 border-none flex items-center gap-1", r.color)}>
+                            <Badge className={cn("font-semibold text-[9px] uppercase tracking-widest px-2 py-0.5 border-none flex items-center gap-1", r.color)}>
                               <Icon className="w-3 h-3" /> {r.label}
                             </Badge>
                           </h4>
@@ -209,7 +209,7 @@ function Equipe() {
                       </div>
                       <div className="flex items-center gap-4">
                         <Badge className={cn(
-                          "font-black text-[10px] uppercase tracking-widest px-3 py-1 border-none",
+                          "font-semibold text-[10px] uppercase tracking-widest px-3 py-1 border-none",
                           m.ativo ? "bg-emerald-100 text-emerald-600" : "bg-slate-100 text-slate-400"
                         )}>
                           {m.ativo ? "ativo" : "inativo"}

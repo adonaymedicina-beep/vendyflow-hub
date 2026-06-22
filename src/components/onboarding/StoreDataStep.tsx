@@ -205,7 +205,7 @@ export function StoreDataStep({ tenantId, initial, onComplete }: Props) {
         <button
           type="button"
           onClick={() => fileRef.current?.click()}
-          className="w-[120px] h-[120px] rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50 hover:bg-slate-100 flex flex-col items-center justify-center transition-colors overflow-hidden relative"
+          className="w-[120px] h-[120px] rounded-lg border-2 border-dashed border-slate-200 bg-slate-50 hover:bg-slate-100 flex flex-col items-center justify-center transition-colors overflow-hidden relative"
         >
           {uploading ? (
             <Loader2 className="w-6 h-6 animate-spin text-slate-400" />

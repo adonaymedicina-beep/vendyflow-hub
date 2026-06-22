@@ -52,7 +52,7 @@ function NpsPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-black tracking-tight flex items-center gap-2"><MessageSquare className="w-7 h-7 text-blue-600" /> NPS</h1>
+          <h1 className="text-3xl font-semibold tracking-tight flex items-center gap-2"><MessageSquare className="w-7 h-7 text-blue-600" /> NPS</h1>
           <p className="text-slate-500 font-bold text-sm mt-1">Satisfação dos clientes nos últimos {periodo} dias</p>
         </div>
         <div className="flex gap-2">
@@ -67,27 +67,27 @@ function NpsPage() {
         <Card className="md:col-span-2"><CardContent className="p-6">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Score NPS</p>
-              <p className={`text-6xl font-black mt-2 ${cor}`}>{stats.nps}</p>
+              <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">Score NPS</p>
+              <p className={`text-6xl font-semibold mt-2 ${cor}`}>{stats.nps}</p>
               <p className="text-sm font-bold text-slate-500 mt-1">{classificacao} • {stats.total} respostas</p>
             </div>
             <TrendingUp className={`w-16 h-16 ${cor} opacity-20`} />
           </div>
         </CardContent></Card>
         <Card><CardContent className="p-5">
-          <div className="flex items-center gap-2 mb-2"><Smile className="w-4 h-4 text-emerald-500" /><span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Promotores</span></div>
-          <p className="text-3xl font-black text-emerald-600">{stats.promoters}</p>
+          <div className="flex items-center gap-2 mb-2"><Smile className="w-4 h-4 text-emerald-500" /><span className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">Promotores</span></div>
+          <p className="text-3xl font-semibold text-emerald-600">{stats.promoters}</p>
           <p className="text-xs text-slate-500 font-bold mt-1">{stats.total > 0 ? Math.round(stats.promoters / stats.total * 100) : 0}%</p>
         </CardContent></Card>
         <Card><CardContent className="p-5">
-          <div className="flex items-center gap-2 mb-2"><Frown className="w-4 h-4 text-red-500" /><span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Detratores</span></div>
-          <p className="text-3xl font-black text-red-500">{stats.detractors}</p>
+          <div className="flex items-center gap-2 mb-2"><Frown className="w-4 h-4 text-red-500" /><span className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">Detratores</span></div>
+          <p className="text-3xl font-semibold text-red-500">{stats.detractors}</p>
           <p className="text-xs text-slate-500 font-bold mt-1">{stats.total > 0 ? Math.round(stats.detractors / stats.total * 100) : 0}%</p>
         </CardContent></Card>
       </div>
 
       <Card>
-        <CardHeader><CardTitle className="text-lg font-black">Distribuição</CardTitle></CardHeader>
+        <CardHeader><CardTitle className="text-lg font-semibold">Distribuição</CardTitle></CardHeader>
         <CardContent className="space-y-4">
           {[
             { label: "Promotores (9-10)", v: stats.promoters, icon: Smile, color: "bg-emerald-500", text: "text-emerald-600" },
@@ -99,8 +99,8 @@ function NpsPage() {
             return (
               <div key={r.label}>
                 <div className="flex items-center justify-between mb-1.5">
-                  <span className="text-sm font-black flex items-center gap-2"><Icon className={`w-4 h-4 ${r.text}`} /> {r.label}</span>
-                  <span className="text-sm font-black">{r.v} ({pct.toFixed(0)}%)</span>
+                  <span className="text-sm font-semibold flex items-center gap-2"><Icon className={`w-4 h-4 ${r.text}`} /> {r.label}</span>
+                  <span className="text-sm font-semibold">{r.v} ({pct.toFixed(0)}%)</span>
                 </div>
                 <Progress value={pct} className="h-2" />
               </div>
@@ -110,7 +110,7 @@ function NpsPage() {
       </Card>
 
       <Card>
-        <CardHeader><CardTitle className="text-lg font-black">Últimas respostas</CardTitle></CardHeader>
+        <CardHeader><CardTitle className="text-lg font-semibold">Últimas respostas</CardTitle></CardHeader>
         <CardContent>
           <Table>
             <TableHeader><TableRow>
@@ -126,7 +126,7 @@ function NpsPage() {
                 return (
                   <TableRow key={r.id}>
                     <TableCell className="text-xs">{new Date(r.created_at).toLocaleDateString("pt-BR")}</TableCell>
-                    <TableCell className="font-black">{r.clientes?.nome || "—"}</TableCell>
+                    <TableCell className="font-semibold">{r.clientes?.nome || "—"}</TableCell>
                     <TableCell className="text-xs">{r.clientes?.score_rfv ?? "—"}</TableCell>
                     <TableCell>
                       <Badge className={isPromo ? "bg-emerald-100 text-emerald-700" : isDetr ? "bg-red-100 text-red-700" : "bg-amber-100 text-amber-700"}>

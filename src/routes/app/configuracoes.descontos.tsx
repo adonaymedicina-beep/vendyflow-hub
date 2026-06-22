@@ -40,7 +40,7 @@ function DescontosPage() {
   return (
     <div className="p-8 space-y-6">
       <div>
-        <h1 className="text-3xl font-black flex items-center gap-3"><Percent className="w-8 h-8 text-blue-600" /> Limites de Desconto</h1>
+        <h1 className="text-3xl font-semibold flex items-center gap-3"><Percent className="w-8 h-8 text-blue-600" /> Limites de Desconto</h1>
         <p className="text-slate-500 text-sm">Defina o desconto máximo que cada cargo pode aplicar no PDV</p>
       </div>
 

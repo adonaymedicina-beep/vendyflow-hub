@@ -64,7 +64,7 @@ function MetasPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-black tracking-tight flex items-center gap-2"><Target className="w-7 h-7 text-blue-600" /> Metas</h1>
+          <h1 className="text-3xl font-semibold tracking-tight flex items-center gap-2"><Target className="w-7 h-7 text-blue-600" /> Metas</h1>
           <p className="text-slate-500 font-bold text-sm mt-1">Acompanhe o desempenho de lojas e vendedores</p>
         </div>
         <div className="flex gap-2">
@@ -111,11 +111,11 @@ function MetasPage() {
         <CardContent className="p-6">
           <div className="flex items-center justify-between mb-3">
             <div>
-              <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Atingimento geral</p>
-              <p className="text-3xl font-black mt-1">{fmt(totalReal)} <span className="text-base text-slate-400">/ {fmt(totalMeta)}</span></p>
+              <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">Atingimento geral</p>
+              <p className="text-3xl font-semibold mt-1">{fmt(totalReal)} <span className="text-base text-slate-400">/ {fmt(totalMeta)}</span></p>
             </div>
             <div className="text-right">
-              <p className="text-4xl font-black text-blue-600">{progressoGeral.toFixed(0)}%</p>
+              <p className="text-4xl font-semibold text-blue-600">{progressoGeral.toFixed(0)}%</p>
               {progressoGeral >= 100 && <Trophy className="w-6 h-6 text-amber-500 inline" />}
             </div>
           </div>
@@ -138,10 +138,10 @@ function MetasPage() {
                     <CardContent className="p-5">
                       <div className="flex items-center justify-between mb-3">
                         <div>
-                          <p className="font-black text-base">{nome || "—"}</p>
+                          <p className="font-semibold text-base">{nome || "—"}</p>
                           <p className="text-xs font-bold text-slate-400">{meses[m.mes - 1]}/{m.ano}</p>
                         </div>
-                        <p className={`text-2xl font-black ${pct >= 100 ? "text-emerald-600" : pct >= 70 ? "text-blue-600" : "text-amber-600"}`}>{pct.toFixed(0)}%</p>
+                        <p className={`text-2xl font-semibold ${pct >= 100 ? "text-emerald-600" : pct >= 70 ? "text-blue-600" : "text-amber-600"}`}>{pct.toFixed(0)}%</p>
                       </div>
                       <Progress value={pct} className="h-2 mb-2" />
                       <p className="text-xs text-slate-500 font-bold">{fmt(m.valor_realizado || 0)} de {fmt(m.valor_meta)}</p>

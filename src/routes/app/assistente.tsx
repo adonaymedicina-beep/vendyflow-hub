@@ -80,7 +80,7 @@ function AssistentePage() {
     <div className="p-6 max-w-4xl mx-auto h-[calc(100vh-4rem)] flex flex-col gap-4">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-black flex items-center gap-2">
+          <h1 className="text-2xl font-semibold flex items-center gap-2">
             <Sparkles className="w-6 h-6 text-violet-600" /> Lu — Assistente Operacional
           </h1>
           <p className="text-sm text-slate-500">
@@ -101,7 +101,7 @@ function AssistentePage() {
             {loading && (
               <div className="flex gap-3 items-start">
                 <Avatar role="assistant" />
-                <div className="bg-slate-100 dark:bg-slate-800 rounded-2xl rounded-tl-none px-4 py-3">
+                <div className="bg-slate-100 dark:bg-slate-800 rounded-lg rounded-tl-none px-4 py-3">
                   <div className="flex gap-1">
                     <span className="w-2 h-2 bg-slate-400 rounded-full animate-bounce [animation-delay:-0.3s]" />
                     <span className="w-2 h-2 bg-slate-400 rounded-full animate-bounce [animation-delay:-0.15s]" />
@@ -171,7 +171,7 @@ function MessageBubble({ msg }: { msg: Msg }) {
       <Avatar role={msg.role} />
       <div className={`max-w-[80%] space-y-2 ${isUser ? "items-end" : ""}`}>
         <div
-          className={`rounded-2xl px-4 py-2.5 text-sm whitespace-pre-wrap leading-relaxed ${
+          className={`rounded-lg px-4 py-2.5 text-sm whitespace-pre-wrap leading-relaxed ${
             isUser
               ? "bg-violet-600 text-white rounded-tr-none"
               : "bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 rounded-tl-none"

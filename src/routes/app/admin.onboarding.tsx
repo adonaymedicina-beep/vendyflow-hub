@@ -51,7 +51,7 @@ function OnboardingAnalytics() {
   return (
     <div className="p-8 space-y-6 max-w-7xl">
       <div>
-        <h1 className="text-3xl font-black flex items-center gap-3">
+        <h1 className="text-3xl font-semibold flex items-center gap-3">
           <Rocket className="w-8 h-8 text-indigo-600" /> Analytics de Onboarding
         </h1>
         <p className="text-slate-500 text-sm">Funil de ativação dos novos lojistas — meta: 80% concluindo Fase 1 em &lt;30 min</p>
@@ -103,7 +103,7 @@ function KPI({ icon, label, value, sub }: { icon: React.ReactNode; label: string
     <Card>
       <CardContent className="pt-6">
         <div className="flex items-center gap-2 text-sm text-slate-500 mb-1">{icon}{label}</div>
-        <div className="text-3xl font-black">{value}</div>
+        <div className="text-3xl font-semibold">{value}</div>
         {sub && <div className="text-xs text-slate-400 mt-1">{sub}</div>}
       </CardContent>
     </Card>

@@ -45,7 +45,7 @@ export const LuBotAssistant = () => {
   return (
     <Card className="w-full h-[450px] flex flex-col border-none shadow-xl bg-white dark:bg-slate-900 rounded-[2rem] overflow-hidden">
       <CardHeader className="py-5 px-6 border-b border-slate-50 dark:border-slate-800 bg-slate-900 text-white">
-        <CardTitle className="text-sm font-black flex items-center justify-between">
+        <CardTitle className="text-sm font-semibold flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="p-2 bg-blue-600 rounded-xl">
               <Bot className="w-4 h-4" />

@@ -209,7 +209,7 @@ export function FirstProductStep({ tenantId, onComplete }: Props) {
         </div>
       )}
 
-      <div className="border rounded-2xl p-4 space-y-3">
+      <div className="border rounded-lg p-4 space-y-3">
         <div className="grid grid-cols-2 gap-3">
           <div className="col-span-2">
             <Label>Nome do produto *</Label>

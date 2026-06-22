@@ -172,7 +172,7 @@ function Onboarding() {
   }
 
   if (loading) {
-    return <div className="min-h-screen bg-[#F7F8FA] flex items-center justify-center font-black text-slate-400">Carregando onboarding...</div>;
+    return <div className="min-h-screen bg-[#F7F8FA] flex items-center justify-center font-semibold text-slate-400">Carregando onboarding...</div>;
   }
 
   return (
@@ -191,17 +191,17 @@ function Onboarding() {
 
       <div className="flex flex-1 overflow-hidden">
         <main className="flex-1 p-8 overflow-y-auto">
-          <h1 className="text-3xl font-black text-slate-900 mb-2">
+          <h1 className="text-3xl font-semibold text-slate-900 mb-2">
             Bem-vinda, {tenant?.store_name || "Loja"}! 👋
           </h1>
           <p className="text-slate-500 font-bold mb-8">
             Complete o onboarding ao lado para liberar todas as funcionalidades.
           </p>
 
-          <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm mb-8">
+          <div className="bg-white p-6 rounded-lg border border-slate-200 shadow-sm mb-8">
             <div className="flex justify-between items-center mb-4">
-              <h3 className="font-black text-lg">🚀 Configure sua loja em poucos minutos</h3>
-              <span className="font-black text-2xl text-blue-600">{progress}%</span>
+              <h3 className="font-semibold text-lg">🚀 Configure sua loja em poucos minutos</h3>
+              <span className="font-semibold text-2xl text-blue-600">{progress}%</span>
             </div>
             <Progress value={progress} className="h-2" />
             <p className="text-slate-400 text-sm font-bold mt-2">
@@ -209,11 +209,11 @@ function Onboarding() {
             </p>
           </div>
 
-          <div className="mt-8 bg-white rounded-3xl border border-slate-200 p-12 flex flex-col items-center text-center">
+          <div className="mt-8 bg-white rounded-xl border border-slate-200 p-12 flex flex-col items-center text-center">
             <div className="w-20 h-20 bg-slate-100 rounded-full flex items-center justify-center text-slate-400 mb-6">
               <Store className="w-10 h-10" />
             </div>
-            <h2 className="text-2xl font-black">Sua loja está quase pronta!</h2>
+            <h2 className="text-2xl font-semibold">Sua loja está quase pronta!</h2>
             <p className="text-slate-500 font-bold mt-2 mb-8">
               Clique em uma das etapas ao lado para começar.
             </p>
@@ -223,7 +223,7 @@ function Onboarding() {
                 if (next) setActiveStep(next.id);
                 else navigate({ to: "/app" });
               }}
-              className="bg-blue-600 text-white px-8 py-6 rounded-xl font-black"
+              className="bg-blue-600 text-white px-8 py-6 rounded-xl font-semibold"
             >
               {effectiveDone.size === 6 ? "Ir para o app →" : "Continuar próxima etapa →"}
             </Button>
@@ -231,8 +231,8 @@ function Onboarding() {
         </main>
 
         <aside className="w-[320px] bg-white border-l border-slate-200 p-6 overflow-y-auto">
-          <h2 className="font-black text-lg mb-1">🎯 Configuração inicial</h2>
-          <div className="text-blue-600 font-black text-sm mb-4">{completed.length}/6</div>
+          <h2 className="font-semibold text-lg mb-1">🎯 Configuração inicial</h2>
+          <div className="text-blue-600 font-semibold text-sm mb-4">{completed.length}/6</div>
           <Progress value={progress} className="h-1 mb-8" />
 
           <div className="space-y-3">
@@ -268,7 +268,7 @@ function Onboarding() {
                   >
                     <div
                       className={cn(
-                        "w-8 h-8 rounded-full flex items-center justify-center font-black shrink-0",
+                        "w-8 h-8 rounded-full flex items-center justify-center font-semibold shrink-0",
                         isDone
                           ? "bg-green-500 text-white"
                           : isSkipped
@@ -281,7 +281,7 @@ function Onboarding() {
                       {isDone ? <Check className="w-4 h-4" /> : isSkipped ? "↷" : s.id}
                     </div>
                     <div className="min-w-0">
-                      <div className="font-black text-sm flex items-center gap-2">
+                      <div className="font-semibold text-sm flex items-center gap-2">
                         {s.title}
                         {hasDraft && !isDone && <span className="text-[9px] text-blue-600">rascunho</span>}
                       </div>
@@ -306,10 +306,10 @@ function Onboarding() {
             }
           }}
         >
-          <DialogContent className="max-w-2xl rounded-3xl p-0 max-h-[90vh] overflow-hidden flex flex-col">
+          <DialogContent className="max-w-2xl rounded-xl p-0 max-h-[90vh] overflow-hidden flex flex-col">
             <DialogHeader className="px-8 pt-8 pb-2">
               <div className="flex items-center justify-between gap-3">
-                <Badge className="bg-blue-50 text-blue-700 font-black uppercase tracking-widest w-fit">
+                <Badge className="bg-blue-50 text-blue-700 font-semibold uppercase tracking-widest w-fit">
                   {`Passo ${activeStepConfig.id} de 6`}
                 </Badge>
                 {!completed.includes(activeStepConfig.key) && (
@@ -318,7 +318,7 @@ function Onboarding() {
                   </Button>
                 )}
               </div>
-              <DialogTitle className="font-black text-2xl mt-2">{activeStepConfig.title}</DialogTitle>
+              <DialogTitle className="font-semibold text-2xl mt-2">{activeStepConfig.title}</DialogTitle>
               <DialogDescription className="text-slate-500 font-medium">
                 {activeStepConfig.desc}
               </DialogDescription>

@@ -57,7 +57,7 @@ function UpsellPage() {
     <div className="p-8 space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-black flex items-center gap-3"><Sparkles className="w-8 h-8 text-blue-600" /> Compre Junto / Upsell</h1>
+          <h1 className="text-3xl font-semibold flex items-center gap-3"><Sparkles className="w-8 h-8 text-blue-600" /> Compre Junto / Upsell</h1>
           <p className="text-slate-500 text-sm">Configure sugestões de produtos para aumentar o ticket médio</p>
         </div>
         <Dialog open={open} onOpenChange={setOpen}>
@@ -88,9 +88,9 @@ function UpsellPage() {
       </div>
 
       <div className="grid grid-cols-3 gap-4">
-        <Card><CardContent className="p-6"><p className="text-xs text-slate-500 uppercase font-bold">Regras ativas</p><p className="text-3xl font-black mt-2">{regras.filter(r => r.ativo).length}</p></CardContent></Card>
-        <Card><CardContent className="p-6"><p className="text-xs text-slate-500 uppercase font-bold">Sugestões aceitas</p><p className="text-3xl font-black mt-2">{aceitos}</p></CardContent></Card>
-        <Card><CardContent className="p-6"><p className="text-xs text-slate-500 uppercase font-bold flex items-center gap-2"><TrendingUp className="w-3 h-3" /> Ganho gerado</p><p className="text-3xl font-black mt-2 text-emerald-600">R$ {(ganho / 100).toFixed(2)}</p></CardContent></Card>
+        <Card><CardContent className="p-6"><p className="text-xs text-slate-500 uppercase font-bold">Regras ativas</p><p className="text-3xl font-semibold mt-2">{regras.filter(r => r.ativo).length}</p></CardContent></Card>
+        <Card><CardContent className="p-6"><p className="text-xs text-slate-500 uppercase font-bold">Sugestões aceitas</p><p className="text-3xl font-semibold mt-2">{aceitos}</p></CardContent></Card>
+        <Card><CardContent className="p-6"><p className="text-xs text-slate-500 uppercase font-bold flex items-center gap-2"><TrendingUp className="w-3 h-3" /> Ganho gerado</p><p className="text-3xl font-semibold mt-2 text-emerald-600">R$ {(ganho / 100).toFixed(2)}</p></CardContent></Card>
       </div>
 
       <Card>

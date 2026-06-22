@@ -58,8 +58,8 @@ function UnsubscribePage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 to-blue-50 px-4">
-      <div className="w-full max-w-md bg-white rounded-2xl shadow-xl p-8 text-center">
-        <div className="text-2xl font-extrabold text-slate-900 mb-1">
+      <div className="w-full max-w-md bg-white rounded-lg shadow-xl p-8 text-center">
+        <div className="text-2xl font-bold text-slate-900 mb-1">
           Vendy<span className="text-blue-600">360</span>
         </div>
         <div className="h-1 w-12 bg-blue-600 mx-auto rounded-full mb-6" />

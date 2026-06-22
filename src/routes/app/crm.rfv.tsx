@@ -68,9 +68,9 @@ function RfvPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between flex-wrap gap-4">
         <div className="flex items-center gap-4">
-          <div className="w-12 h-12 bg-purple-100 rounded-2xl flex items-center justify-center text-purple-600"><Sparkles className="w-6 h-6" /></div>
+          <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center text-purple-600"><Sparkles className="w-6 h-6" /></div>
           <div>
-            <h1 className="text-3xl font-black">Score RFV + Previsões</h1>
+            <h1 className="text-3xl font-semibold">Score RFV + Previsões</h1>
             <p className="text-slate-500 font-bold text-sm">Recência, Frequência, Valor (0-100) e previsão de recompra</p>
           </div>
         </div>
@@ -88,8 +88,8 @@ function RfvPage() {
         ].map(s => (
           <Card key={s.k} className={`cursor-pointer transition ${filtro === s.k ? "ring-2 ring-purple-500" : ""}`} onClick={() => setFiltro(filtro === s.k ? "all" : s.k)}>
             <CardContent className="p-6">
-              <p className={`text-xs font-black uppercase text-${s.c}-600`}>{s.l}</p>
-              <p className="text-3xl font-black mt-1">{s.v}</p>
+              <p className={`text-xs font-semibold uppercase text-${s.c}-600`}>{s.l}</p>
+              <p className="text-3xl font-semibold mt-1">{s.v}</p>
             </CardContent>
           </Card>
         ))}
@@ -117,7 +117,7 @@ function RfvPage() {
                 const dias = c.proxima_compra_prevista ? Math.floor((new Date(c.proxima_compra_prevista).getTime() - Date.now()) / 86400000) : null;
                 return <TableRow key={c.id}>
                   <TableCell><div className="font-bold">{c.nome}</div><div className="text-xs text-slate-400">{c.vendas_count || 0} compras · {fmt(c.total_compras)}</div></TableCell>
-                  <TableCell><span className={`text-2xl font-black ${corScore(c.score_rfv)}`}>{c.score_rfv || 0}</span></TableCell>
+                  <TableCell><span className={`text-2xl font-semibold ${corScore(c.score_rfv)}`}>{c.score_rfv || 0}</span></TableCell>
                   <TableCell className="w-20"><Progress value={c.recencia_score || 0} className="h-1.5" /></TableCell>
                   <TableCell className="w-20"><Progress value={c.frequencia_score || 0} className="h-1.5" /></TableCell>
                   <TableCell className="w-20"><Progress value={c.valor_score || 0} className="h-1.5" /></TableCell>

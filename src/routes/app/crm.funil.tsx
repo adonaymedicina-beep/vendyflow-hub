@@ -72,7 +72,7 @@ function FunilKanban() {
     <div className="p-8 space-y-6">
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
-          <h1 className="text-3xl font-black flex items-center gap-3"><GitBranch className="w-8 h-8 text-indigo-600" /> Funil de Oportunidades</h1>
+          <h1 className="text-3xl font-semibold flex items-center gap-3"><GitBranch className="w-8 h-8 text-indigo-600" /> Funil de Oportunidades</h1>
           <p className="text-slate-500 text-sm">Arraste os cards entre as etapas para movimentar o pipeline</p>
         </div>
         <div className="flex gap-2">

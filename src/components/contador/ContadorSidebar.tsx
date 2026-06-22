@@ -26,7 +26,7 @@ const SidebarItem = ({ icon: Icon, label, href, active }: SidebarItemProps) => (
   <Link
     to={href}
     className={cn(
-      "flex items-center gap-3 px-4 py-3 rounded-2xl transition-all duration-300 group",
+      "flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-300 group",
       active 
         ? "bg-blue-600 text-white shadow-lg shadow-blue-200" 
         : "text-slate-500 hover:bg-slate-100 hover:text-slate-900"
@@ -58,7 +58,7 @@ export function ContadorSidebar({ tenantSlug }: { tenantSlug: string }) {
             <Building2 className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-lg font-black tracking-tight text-slate-900 leading-none">Portal Fiscal</h2>
+            <h2 className="text-lg font-semibold tracking-tight text-slate-900 leading-none">Portal Fiscal</h2>
             <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">Contabilidade</p>
           </div>
         </div>
@@ -75,15 +75,15 @@ export function ContadorSidebar({ tenantSlug }: { tenantSlug: string }) {
       </div>
 
       <div className="mt-auto p-8 space-y-4">
-        <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100">
-          <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Modo Auditoria</p>
+        <div className="p-4 rounded-lg bg-slate-50 border border-slate-100">
+          <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-widest mb-1">Modo Auditoria</p>
           <p className="text-xs font-bold text-slate-900">Acesso Somente Leitura</p>
         </div>
         
         <Button 
           variant="ghost" 
           onClick={() => signOut()}
-          className="w-full justify-start gap-3 px-4 py-3 rounded-2xl text-red-500 hover:bg-red-50 hover:text-red-600 transition-all font-bold text-sm"
+          className="w-full justify-start gap-3 px-4 py-3 rounded-lg text-red-500 hover:bg-red-50 hover:text-red-600 transition-all font-bold text-sm"
         >
           <LogOut className="w-5 h-5" />
           Sair do Portal

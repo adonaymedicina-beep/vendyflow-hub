@@ -18,7 +18,7 @@ export const LuFloatingButton: React.FC = () => {
       {open && (
         <div
           className={cn(
-            "fixed bottom-24 right-6 z-50 w-[340px] rounded-3xl overflow-hidden",
+            "fixed bottom-24 right-6 z-50 w-[340px] rounded-xl overflow-hidden",
             "bg-white dark:bg-slate-950 border border-slate-200/70 dark:border-slate-800",
             "shadow-[0_20px_70px_-10px_rgba(37,99,235,0.35)] dark:shadow-[0_20px_70px_-10px_rgba(37,99,235,0.5)]",
             "animate-in slide-in-from-bottom-4 fade-in duration-300",
@@ -37,13 +37,13 @@ export const LuFloatingButton: React.FC = () => {
 
             <div className="relative flex items-center gap-3">
               <div className="relative">
-                <div className="w-12 h-12 rounded-2xl bg-white shadow-lg flex items-center justify-center p-1.5">
+                <div className="w-12 h-12 rounded-lg bg-white shadow-lg flex items-center justify-center p-1.5">
                   <Logo height={28} />
                 </div>
                 <span className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-emerald-400 border-2 border-white" />
               </div>
               <div>
-                <p className="font-black text-white text-base leading-tight">Oi, sou a Lu! 👋</p>
+                <p className="font-semibold text-white text-base leading-tight">Oi, sou a Lu! 👋</p>
                 <p className="text-[10px] font-bold text-white/80 uppercase tracking-[0.15em] mt-0.5">
                   Assistente IA · Vendy360
                 </p>
@@ -79,7 +79,7 @@ export const LuFloatingButton: React.FC = () => {
             <Link
               to="/app/assistente"
               onClick={() => setOpen(false)}
-              className="group flex items-center justify-center gap-2 w-full py-3 rounded-2xl bg-gradient-to-r from-primary to-[oklch(0.55_0.22_263)] text-primary-foreground font-black text-xs uppercase tracking-widest shadow-lg shadow-primary/30 hover:shadow-xl hover:shadow-primary/40 transition-all hover:-translate-y-0.5"
+              className="group flex items-center justify-center gap-2 w-full py-3 rounded-lg bg-gradient-to-r from-primary to-[oklch(0.55_0.22_263)] text-primary-foreground font-semibold text-xs uppercase tracking-widest shadow-lg shadow-primary/30 hover:shadow-xl hover:shadow-primary/40 transition-all hover:-translate-y-0.5"
             >
               <Sparkles className="w-3.5 h-3.5" />
               Conversar com a Lu
@@ -93,7 +93,7 @@ export const LuFloatingButton: React.FC = () => {
         onClick={() => { setOpen((v) => !v); setPulse(false); }}
         className={cn(
           "fixed bottom-6 right-24 z-50 group",
-          "w-14 h-14 rounded-2xl flex items-center justify-center",
+          "w-14 h-14 rounded-lg flex items-center justify-center",
           "bg-gradient-to-br from-primary via-[oklch(0.52_0.22_263)] to-[oklch(0.40_0.20_270)]",
           "text-primary-foreground shadow-[0_10px_30px_-5px_rgba(37,99,235,0.5)]",
           "hover:scale-110 hover:rotate-3 transition-all duration-300",
@@ -102,9 +102,9 @@ export const LuFloatingButton: React.FC = () => {
         aria-label="Abrir Lu Assistente"
       >
         {pulse && (
-          <span className="absolute inset-0 rounded-2xl bg-primary animate-ping opacity-40" />
+          <span className="absolute inset-0 rounded-lg bg-primary animate-ping opacity-40" />
         )}
-        <span className="absolute inset-0 rounded-2xl bg-gradient-to-tr from-white/0 via-white/20 to-white/0 opacity-0 group-hover:opacity-100 transition" />
+        <span className="absolute inset-0 rounded-lg bg-gradient-to-tr from-white/0 via-white/20 to-white/0 opacity-0 group-hover:opacity-100 transition" />
         {open ? (
           <X className="w-6 h-6 relative" />
         ) : (

@@ -125,9 +125,9 @@ export function ProdutoForm({ open, onOpenChange, onSuccess }: ProdutoFormProps)
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-3xl max-h-[90vh] overflow-hidden flex flex-col p-0 rounded-[32px] border-none shadow-2xl">
+      <DialogContent className="max-w-3xl max-h-[90vh] overflow-hidden flex flex-col p-0 rounded-xl border-none shadow-2xl">
         <DialogHeader className="p-8 pb-0">
-          <DialogTitle className="text-2xl font-black text-slate-900">Novo Produto</DialogTitle>
+          <DialogTitle className="text-2xl font-semibold text-slate-900">Novo Produto</DialogTitle>
           <DialogDescription className="font-bold text-slate-500">
             Cadastre um novo item com suas respectivas variações de cor e tamanho.
           </DialogDescription>
@@ -139,7 +139,7 @@ export function ProdutoForm({ open, onOpenChange, onSuccess }: ProdutoFormProps)
               {/* Informações Básicas */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-2">
-                  <Label className="text-xs font-black uppercase tracking-widest text-slate-400">Nome do Produto</Label>
+                  <Label className="text-xs font-semibold uppercase tracking-widest text-slate-400">Nome do Produto</Label>
                   <Input 
                     required
                     value={nome}
@@ -149,7 +149,7 @@ export function ProdutoForm({ open, onOpenChange, onSuccess }: ProdutoFormProps)
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-xs font-black uppercase tracking-widest text-slate-400">SKU Base</Label>
+                  <Label className="text-xs font-semibold uppercase tracking-widest text-slate-400">SKU Base</Label>
                   <Input 
                     value={sku}
                     onChange={(e) => setSku(e.target.value)}
@@ -158,22 +158,22 @@ export function ProdutoForm({ open, onOpenChange, onSuccess }: ProdutoFormProps)
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-xs font-black uppercase tracking-widest text-slate-400">Preço de Venda (R$)</Label>
+                  <Label className="text-xs font-semibold uppercase tracking-widest text-slate-400">Preço de Venda (R$)</Label>
                   <Input 
                     required
                     value={precoVenda}
                     onChange={(e) => setPrecoVenda(e.target.value)}
                     placeholder="0,00" 
-                    className="h-12 bg-slate-50 border-none font-black text-lg rounded-xl" 
+                    className="h-12 bg-slate-50 border-none font-semibold text-lg rounded-xl" 
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-xs font-black uppercase tracking-widest text-slate-400">Preço de Custo (R$)</Label>
+                  <Label className="text-xs font-semibold uppercase tracking-widest text-slate-400">Preço de Custo (R$)</Label>
                   <Input 
                     value={precoCusto}
                     onChange={(e) => setPrecoCusto(e.target.value)}
                     placeholder="0,00" 
-                    className="h-12 bg-slate-50 border-none font-black text-lg rounded-xl" 
+                    className="h-12 bg-slate-50 border-none font-semibold text-lg rounded-xl" 
                   />
                 </div>
               </div>
@@ -183,7 +183,7 @@ export function ProdutoForm({ open, onOpenChange, onSuccess }: ProdutoFormProps)
               {/* Variantes */}
               <div className="space-y-6">
                 <div className="flex items-center justify-between">
-                  <h3 className="font-black text-slate-900 flex items-center gap-2">
+                  <h3 className="font-semibold text-slate-900 flex items-center gap-2">
                     Grade de Variantes
                     <span className="text-xs font-bold text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full">
                       {variantes.length}
@@ -194,7 +194,7 @@ export function ProdutoForm({ open, onOpenChange, onSuccess }: ProdutoFormProps)
                     variant="outline" 
                     size="sm" 
                     onClick={addVariante}
-                    className="font-black gap-2 rounded-xl border-slate-200"
+                    className="font-semibold gap-2 rounded-xl border-slate-200"
                   >
                     <Plus className="w-4 h-4" /> Adicionar Variante
                   </Button>
@@ -202,10 +202,10 @@ export function ProdutoForm({ open, onOpenChange, onSuccess }: ProdutoFormProps)
 
                 <div className="space-y-4">
                   {variantes.map((v, index) => (
-                    <div key={index} className="group p-4 bg-slate-50 rounded-2xl relative border border-transparent hover:border-slate-200 transition-all">
+                    <div key={index} className="group p-4 bg-slate-50 rounded-lg relative border border-transparent hover:border-slate-200 transition-all">
                       <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
                         <div className="md:col-span-2 space-y-1">
-                          <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Nome/Identificador</Label>
+                          <Label className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">Nome/Identificador</Label>
                           <Input 
                             value={v.nome}
                             onChange={(e) => updateVariante(index, "nome", e.target.value)}
@@ -214,7 +214,7 @@ export function ProdutoForm({ open, onOpenChange, onSuccess }: ProdutoFormProps)
                           />
                         </div>
                         <div className="space-y-1">
-                          <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Cor</Label>
+                          <Label className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">Cor</Label>
                           <Input 
                             value={v.cor}
                             onChange={(e) => updateVariante(index, "cor", e.target.value)}
@@ -223,7 +223,7 @@ export function ProdutoForm({ open, onOpenChange, onSuccess }: ProdutoFormProps)
                           />
                         </div>
                         <div className="space-y-1">
-                          <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Tamanho</Label>
+                          <Label className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">Tamanho</Label>
                           <Input 
                             value={v.tamanho}
                             onChange={(e) => updateVariante(index, "tamanho", e.target.value)}
@@ -232,12 +232,12 @@ export function ProdutoForm({ open, onOpenChange, onSuccess }: ProdutoFormProps)
                           />
                         </div>
                         <div className="space-y-1">
-                          <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Qtd. Inicial</Label>
+                          <Label className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">Qtd. Inicial</Label>
                           <Input 
                             type="number"
                             value={v.estoque}
                             onChange={(e) => updateVariante(index, "estoque", parseInt(e.target.value) || 0)}
-                            className="h-10 bg-white border-none font-black text-sm rounded-lg" 
+                            className="h-10 bg-white border-none font-semibold text-sm rounded-lg" 
                           />
                         </div>
                       </div>
@@ -263,14 +263,14 @@ export function ProdutoForm({ open, onOpenChange, onSuccess }: ProdutoFormProps)
               type="button" 
               variant="ghost" 
               onClick={() => onOpenChange(false)}
-              className="font-black text-slate-500"
+              className="font-semibold text-slate-500"
             >
               Cancelar
             </Button>
             <Button 
               type="submit" 
               disabled={loading}
-              className="bg-indigo-600 hover:bg-indigo-700 text-white font-black h-12 px-8 rounded-xl shadow-lg shadow-indigo-100"
+              className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold h-12 px-8 rounded-xl shadow-lg shadow-indigo-100"
             >
               {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : "Salvar Produto"}
             </Button>
