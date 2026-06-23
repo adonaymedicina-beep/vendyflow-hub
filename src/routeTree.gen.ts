@@ -21,6 +21,7 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppIndexRouteImport } from './routes/app/index'
 import { Route as PortalContadorTenantSlugRouteImport } from './routes/portal-contador/$tenantSlug'
+import { Route as NpsTokenRouteImport } from './routes/nps.$token'
 import { Route as EmailUnsubscribeRouteImport } from './routes/email/unsubscribe'
 import { Route as CsatTokenRouteImport } from './routes/csat.$token'
 import { Route as CSlugRouteImport } from './routes/c.$slug'
@@ -168,6 +169,11 @@ const PortalContadorTenantSlugRoute =
     path: '/portal-contador/$tenantSlug',
     getParentRoute: () => rootRouteImport,
   } as any)
+const NpsTokenRoute = NpsTokenRouteImport.update({
+  id: '/nps/$token',
+  path: '/nps/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const EmailUnsubscribeRoute = EmailUnsubscribeRouteImport.update({
   id: '/email/unsubscribe',
   path: '/email/unsubscribe',
@@ -658,6 +664,7 @@ export interface FileRoutesByFullPath {
   '/c/$slug': typeof CSlugRoute
   '/csat/$token': typeof CsatTokenRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
+  '/nps/$token': typeof NpsTokenRoute
   '/portal-contador/$tenantSlug': typeof PortalContadorTenantSlugRouteWithChildren
   '/app/': typeof AppIndexRoute
   '/app/admin/consumo-ia': typeof AppAdminConsumoIaRoute
@@ -755,6 +762,7 @@ export interface FileRoutesByTo {
   '/c/$slug': typeof CSlugRoute
   '/csat/$token': typeof CsatTokenRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
+  '/nps/$token': typeof NpsTokenRoute
   '/app': typeof AppIndexRoute
   '/app/admin/consumo-ia': typeof AppAdminConsumoIaRoute
   '/app/admin/onboarding': typeof AppAdminOnboardingRoute
@@ -854,6 +862,7 @@ export interface FileRoutesById {
   '/c/$slug': typeof CSlugRoute
   '/csat/$token': typeof CsatTokenRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
+  '/nps/$token': typeof NpsTokenRoute
   '/portal-contador/$tenantSlug': typeof PortalContadorTenantSlugRouteWithChildren
   '/app/': typeof AppIndexRoute
   '/app/admin/consumo-ia': typeof AppAdminConsumoIaRoute
@@ -955,6 +964,7 @@ export interface FileRouteTypes {
     | '/c/$slug'
     | '/csat/$token'
     | '/email/unsubscribe'
+    | '/nps/$token'
     | '/portal-contador/$tenantSlug'
     | '/app/'
     | '/app/admin/consumo-ia'
@@ -1052,6 +1062,7 @@ export interface FileRouteTypes {
     | '/c/$slug'
     | '/csat/$token'
     | '/email/unsubscribe'
+    | '/nps/$token'
     | '/app'
     | '/app/admin/consumo-ia'
     | '/app/admin/onboarding'
@@ -1150,6 +1161,7 @@ export interface FileRouteTypes {
     | '/c/$slug'
     | '/csat/$token'
     | '/email/unsubscribe'
+    | '/nps/$token'
     | '/portal-contador/$tenantSlug'
     | '/app/'
     | '/app/admin/consumo-ia'
@@ -1221,6 +1233,7 @@ export interface RootRouteChildren {
   CSlugRoute: typeof CSlugRoute
   CsatTokenRoute: typeof CsatTokenRoute
   EmailUnsubscribeRoute: typeof EmailUnsubscribeRoute
+  NpsTokenRoute: typeof NpsTokenRoute
   PortalContadorTenantSlugRoute: typeof PortalContadorTenantSlugRouteWithChildren
   LovableEmailSuppressionRoute: typeof LovableEmailSuppressionRoute
   ApiPublicHooksAutoCancelRoute: typeof ApiPublicHooksAutoCancelRoute
@@ -1327,6 +1340,13 @@ declare module '@tanstack/react-router' {
       path: '/portal-contador/$tenantSlug'
       fullPath: '/portal-contador/$tenantSlug'
       preLoaderRoute: typeof PortalContadorTenantSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/nps/$token': {
+      id: '/nps/$token'
+      path: '/nps/$token'
+      fullPath: '/nps/$token'
+      preLoaderRoute: typeof NpsTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/email/unsubscribe': {
@@ -2146,6 +2166,7 @@ const rootRouteChildren: RootRouteChildren = {
   CSlugRoute: CSlugRoute,
   CsatTokenRoute: CsatTokenRoute,
   EmailUnsubscribeRoute: EmailUnsubscribeRoute,
+  NpsTokenRoute: NpsTokenRoute,
   PortalContadorTenantSlugRoute: PortalContadorTenantSlugRouteWithChildren,
   LovableEmailSuppressionRoute: LovableEmailSuppressionRoute,
   ApiPublicHooksAutoCancelRoute: ApiPublicHooksAutoCancelRoute,
