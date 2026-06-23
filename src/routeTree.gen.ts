@@ -21,6 +21,7 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppIndexRouteImport } from './routes/app/index'
 import { Route as PortalContadorTenantSlugRouteImport } from './routes/portal-contador/$tenantSlug'
+import { Route as NpsTokenRouteImport } from './routes/nps.$token'
 import { Route as EmailUnsubscribeRouteImport } from './routes/email/unsubscribe'
 import { Route as CsatTokenRouteImport } from './routes/csat.$token'
 import { Route as CSlugRouteImport } from './routes/c.$slug'
@@ -50,6 +51,7 @@ import { Route as AppCatalogoRouteImport } from './routes/app/catalogo'
 import { Route as AppCampanhasRouteImport } from './routes/app/campanhas'
 import { Route as AppCaixaRouteImport } from './routes/app/caixa'
 import { Route as AppBackupsRouteImport } from './routes/app/backups'
+import { Route as AppAutomacoesRouteImport } from './routes/app/automacoes'
 import { Route as AppAtendimentosRouteImport } from './routes/app/atendimentos'
 import { Route as AppAssistenteRouteImport } from './routes/app/assistente'
 import { Route as AppAlertasRouteImport } from './routes/app/alertas'
@@ -168,6 +170,11 @@ const PortalContadorTenantSlugRoute =
     path: '/portal-contador/$tenantSlug',
     getParentRoute: () => rootRouteImport,
   } as any)
+const NpsTokenRoute = NpsTokenRouteImport.update({
+  id: '/nps/$token',
+  path: '/nps/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const EmailUnsubscribeRoute = EmailUnsubscribeRouteImport.update({
   id: '/email/unsubscribe',
   path: '/email/unsubscribe',
@@ -311,6 +318,11 @@ const AppCaixaRoute = AppCaixaRouteImport.update({
 const AppBackupsRoute = AppBackupsRouteImport.update({
   id: '/backups',
   path: '/backups',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAutomacoesRoute = AppAutomacoesRouteImport.update({
+  id: '/automacoes',
+  path: '/automacoes',
   getParentRoute: () => AppRoute,
 } as any)
 const AppAtendimentosRoute = AppAtendimentosRouteImport.update({
@@ -629,6 +641,7 @@ export interface FileRoutesByFullPath {
   '/app/alertas': typeof AppAlertasRoute
   '/app/assistente': typeof AppAssistenteRoute
   '/app/atendimentos': typeof AppAtendimentosRoute
+  '/app/automacoes': typeof AppAutomacoesRoute
   '/app/backups': typeof AppBackupsRoute
   '/app/caixa': typeof AppCaixaRoute
   '/app/campanhas': typeof AppCampanhasRoute
@@ -658,6 +671,7 @@ export interface FileRoutesByFullPath {
   '/c/$slug': typeof CSlugRoute
   '/csat/$token': typeof CsatTokenRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
+  '/nps/$token': typeof NpsTokenRoute
   '/portal-contador/$tenantSlug': typeof PortalContadorTenantSlugRouteWithChildren
   '/app/': typeof AppIndexRoute
   '/app/admin/consumo-ia': typeof AppAdminConsumoIaRoute
@@ -727,6 +741,7 @@ export interface FileRoutesByTo {
   '/app/alertas': typeof AppAlertasRoute
   '/app/assistente': typeof AppAssistenteRoute
   '/app/atendimentos': typeof AppAtendimentosRoute
+  '/app/automacoes': typeof AppAutomacoesRoute
   '/app/backups': typeof AppBackupsRoute
   '/app/caixa': typeof AppCaixaRoute
   '/app/campanhas': typeof AppCampanhasRoute
@@ -755,6 +770,7 @@ export interface FileRoutesByTo {
   '/c/$slug': typeof CSlugRoute
   '/csat/$token': typeof CsatTokenRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
+  '/nps/$token': typeof NpsTokenRoute
   '/app': typeof AppIndexRoute
   '/app/admin/consumo-ia': typeof AppAdminConsumoIaRoute
   '/app/admin/onboarding': typeof AppAdminOnboardingRoute
@@ -825,6 +841,7 @@ export interface FileRoutesById {
   '/app/alertas': typeof AppAlertasRoute
   '/app/assistente': typeof AppAssistenteRoute
   '/app/atendimentos': typeof AppAtendimentosRoute
+  '/app/automacoes': typeof AppAutomacoesRoute
   '/app/backups': typeof AppBackupsRoute
   '/app/caixa': typeof AppCaixaRoute
   '/app/campanhas': typeof AppCampanhasRoute
@@ -854,6 +871,7 @@ export interface FileRoutesById {
   '/c/$slug': typeof CSlugRoute
   '/csat/$token': typeof CsatTokenRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
+  '/nps/$token': typeof NpsTokenRoute
   '/portal-contador/$tenantSlug': typeof PortalContadorTenantSlugRouteWithChildren
   '/app/': typeof AppIndexRoute
   '/app/admin/consumo-ia': typeof AppAdminConsumoIaRoute
@@ -926,6 +944,7 @@ export interface FileRouteTypes {
     | '/app/alertas'
     | '/app/assistente'
     | '/app/atendimentos'
+    | '/app/automacoes'
     | '/app/backups'
     | '/app/caixa'
     | '/app/campanhas'
@@ -955,6 +974,7 @@ export interface FileRouteTypes {
     | '/c/$slug'
     | '/csat/$token'
     | '/email/unsubscribe'
+    | '/nps/$token'
     | '/portal-contador/$tenantSlug'
     | '/app/'
     | '/app/admin/consumo-ia'
@@ -1024,6 +1044,7 @@ export interface FileRouteTypes {
     | '/app/alertas'
     | '/app/assistente'
     | '/app/atendimentos'
+    | '/app/automacoes'
     | '/app/backups'
     | '/app/caixa'
     | '/app/campanhas'
@@ -1052,6 +1073,7 @@ export interface FileRouteTypes {
     | '/c/$slug'
     | '/csat/$token'
     | '/email/unsubscribe'
+    | '/nps/$token'
     | '/app'
     | '/app/admin/consumo-ia'
     | '/app/admin/onboarding'
@@ -1121,6 +1143,7 @@ export interface FileRouteTypes {
     | '/app/alertas'
     | '/app/assistente'
     | '/app/atendimentos'
+    | '/app/automacoes'
     | '/app/backups'
     | '/app/caixa'
     | '/app/campanhas'
@@ -1150,6 +1173,7 @@ export interface FileRouteTypes {
     | '/c/$slug'
     | '/csat/$token'
     | '/email/unsubscribe'
+    | '/nps/$token'
     | '/portal-contador/$tenantSlug'
     | '/app/'
     | '/app/admin/consumo-ia'
@@ -1221,6 +1245,7 @@ export interface RootRouteChildren {
   CSlugRoute: typeof CSlugRoute
   CsatTokenRoute: typeof CsatTokenRoute
   EmailUnsubscribeRoute: typeof EmailUnsubscribeRoute
+  NpsTokenRoute: typeof NpsTokenRoute
   PortalContadorTenantSlugRoute: typeof PortalContadorTenantSlugRouteWithChildren
   LovableEmailSuppressionRoute: typeof LovableEmailSuppressionRoute
   ApiPublicHooksAutoCancelRoute: typeof ApiPublicHooksAutoCancelRoute
@@ -1327,6 +1352,13 @@ declare module '@tanstack/react-router' {
       path: '/portal-contador/$tenantSlug'
       fullPath: '/portal-contador/$tenantSlug'
       preLoaderRoute: typeof PortalContadorTenantSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/nps/$token': {
+      id: '/nps/$token'
+      path: '/nps/$token'
+      fullPath: '/nps/$token'
+      preLoaderRoute: typeof NpsTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/email/unsubscribe': {
@@ -1530,6 +1562,13 @@ declare module '@tanstack/react-router' {
       path: '/backups'
       fullPath: '/app/backups'
       preLoaderRoute: typeof AppBackupsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/automacoes': {
+      id: '/app/automacoes'
+      path: '/automacoes'
+      fullPath: '/app/automacoes'
+      preLoaderRoute: typeof AppAutomacoesRouteImport
       parentRoute: typeof AppRoute
     }
     '/app/atendimentos': {
@@ -2022,6 +2061,7 @@ interface AppRouteChildren {
   AppAlertasRoute: typeof AppAlertasRoute
   AppAssistenteRoute: typeof AppAssistenteRoute
   AppAtendimentosRoute: typeof AppAtendimentosRoute
+  AppAutomacoesRoute: typeof AppAutomacoesRoute
   AppBackupsRoute: typeof AppBackupsRoute
   AppCaixaRoute: typeof AppCaixaRoute
   AppCampanhasRoute: typeof AppCampanhasRoute
@@ -2071,6 +2111,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppAlertasRoute: AppAlertasRoute,
   AppAssistenteRoute: AppAssistenteRoute,
   AppAtendimentosRoute: AppAtendimentosRoute,
+  AppAutomacoesRoute: AppAutomacoesRoute,
   AppBackupsRoute: AppBackupsRoute,
   AppCaixaRoute: AppCaixaRoute,
   AppCampanhasRoute: AppCampanhasRoute,
@@ -2146,6 +2187,7 @@ const rootRouteChildren: RootRouteChildren = {
   CSlugRoute: CSlugRoute,
   CsatTokenRoute: CsatTokenRoute,
   EmailUnsubscribeRoute: EmailUnsubscribeRoute,
+  NpsTokenRoute: NpsTokenRoute,
   PortalContadorTenantSlugRoute: PortalContadorTenantSlugRouteWithChildren,
   LovableEmailSuppressionRoute: LovableEmailSuppressionRoute,
   ApiPublicHooksAutoCancelRoute: ApiPublicHooksAutoCancelRoute,
