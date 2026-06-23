@@ -40,7 +40,8 @@ import {
   Store,
   Lock,
   CreditCard,
-  HardDrive
+  HardDrive,
+  Zap
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
