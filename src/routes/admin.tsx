@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { 
   BarChart3, 
   Users, 
@@ -34,7 +34,6 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
-import { callAdminApi } from "@/lib/admin-api";
 import { useAuth } from "@/contexts/AuthContext";
 import { DashboardView } from "@/components/admin/DashboardView";
 import { Logo } from "@/components/Logo";
@@ -53,23 +52,36 @@ export const Route = createFileRoute("/admin")({
 
 function AdminPlatform() {
   const [activeTab, setActiveTab] = useState("dashboard");
-  const { user } = useAuth();
+  const navigate = useNavigate();
+  const { user, loading } = useAuth();
   const [isAuthorized, setIsAuthorized] = useState<boolean | null>(null);
   const [supportUnread, setSupportUnread] = useState(0);
 
   useEffect(() => {
     const checkAdmin = async () => {
       try {
-        const { data, error } = await callAdminApi('get-dashboard-metrics');
+        const { data, error } = await supabase
+          .from("platform_admins")
+          .select("user_id")
+          .eq("user_id", user!.id)
+          .maybeSingle();
+
         if (error) throw error;
-        setIsAuthorized(true);
+        setIsAuthorized(Boolean(data));
       } catch (err) {
         console.error("Não autorizado:", err);
         setIsAuthorized(false);
       }
     };
-    if (user) checkAdmin();
-  }, [user]);
+
+    if (loading) return;
+    if (!user) {
+      navigate({ to: "/auth", search: { redirect: "/admin" } });
+      return;
+    }
+
+    checkAdmin();
+  }, [loading, navigate, user]);
 
   // Badge de chamados não-lidos no menu admin
   useEffect(() => {
@@ -99,7 +111,7 @@ function AdminPlatform() {
           <div>
             <h2 className="text-2xl font-black text-slate-900">Acesso Negado</h2>
             <p className="text-slate-500 font-bold mt-2">
-              Esta área é restrita a superadministradores com MFA AAL2 habilitado.
+              Esta área é restrita ao login administrador autorizado.
             </p>
           </div>
           <Button 
