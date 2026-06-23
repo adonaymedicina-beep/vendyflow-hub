@@ -51,6 +51,7 @@ import { Route as AppCatalogoRouteImport } from './routes/app/catalogo'
 import { Route as AppCampanhasRouteImport } from './routes/app/campanhas'
 import { Route as AppCaixaRouteImport } from './routes/app/caixa'
 import { Route as AppBackupsRouteImport } from './routes/app/backups'
+import { Route as AppAutomacoesRouteImport } from './routes/app/automacoes'
 import { Route as AppAtendimentosRouteImport } from './routes/app/atendimentos'
 import { Route as AppAssistenteRouteImport } from './routes/app/assistente'
 import { Route as AppAlertasRouteImport } from './routes/app/alertas'
@@ -317,6 +318,11 @@ const AppCaixaRoute = AppCaixaRouteImport.update({
 const AppBackupsRoute = AppBackupsRouteImport.update({
   id: '/backups',
   path: '/backups',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAutomacoesRoute = AppAutomacoesRouteImport.update({
+  id: '/automacoes',
+  path: '/automacoes',
   getParentRoute: () => AppRoute,
 } as any)
 const AppAtendimentosRoute = AppAtendimentosRouteImport.update({
@@ -635,6 +641,7 @@ export interface FileRoutesByFullPath {
   '/app/alertas': typeof AppAlertasRoute
   '/app/assistente': typeof AppAssistenteRoute
   '/app/atendimentos': typeof AppAtendimentosRoute
+  '/app/automacoes': typeof AppAutomacoesRoute
   '/app/backups': typeof AppBackupsRoute
   '/app/caixa': typeof AppCaixaRoute
   '/app/campanhas': typeof AppCampanhasRoute
@@ -734,6 +741,7 @@ export interface FileRoutesByTo {
   '/app/alertas': typeof AppAlertasRoute
   '/app/assistente': typeof AppAssistenteRoute
   '/app/atendimentos': typeof AppAtendimentosRoute
+  '/app/automacoes': typeof AppAutomacoesRoute
   '/app/backups': typeof AppBackupsRoute
   '/app/caixa': typeof AppCaixaRoute
   '/app/campanhas': typeof AppCampanhasRoute
@@ -833,6 +841,7 @@ export interface FileRoutesById {
   '/app/alertas': typeof AppAlertasRoute
   '/app/assistente': typeof AppAssistenteRoute
   '/app/atendimentos': typeof AppAtendimentosRoute
+  '/app/automacoes': typeof AppAutomacoesRoute
   '/app/backups': typeof AppBackupsRoute
   '/app/caixa': typeof AppCaixaRoute
   '/app/campanhas': typeof AppCampanhasRoute
@@ -935,6 +944,7 @@ export interface FileRouteTypes {
     | '/app/alertas'
     | '/app/assistente'
     | '/app/atendimentos'
+    | '/app/automacoes'
     | '/app/backups'
     | '/app/caixa'
     | '/app/campanhas'
@@ -1034,6 +1044,7 @@ export interface FileRouteTypes {
     | '/app/alertas'
     | '/app/assistente'
     | '/app/atendimentos'
+    | '/app/automacoes'
     | '/app/backups'
     | '/app/caixa'
     | '/app/campanhas'
@@ -1132,6 +1143,7 @@ export interface FileRouteTypes {
     | '/app/alertas'
     | '/app/assistente'
     | '/app/atendimentos'
+    | '/app/automacoes'
     | '/app/backups'
     | '/app/caixa'
     | '/app/campanhas'
@@ -1550,6 +1562,13 @@ declare module '@tanstack/react-router' {
       path: '/backups'
       fullPath: '/app/backups'
       preLoaderRoute: typeof AppBackupsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/automacoes': {
+      id: '/app/automacoes'
+      path: '/automacoes'
+      fullPath: '/app/automacoes'
+      preLoaderRoute: typeof AppAutomacoesRouteImport
       parentRoute: typeof AppRoute
     }
     '/app/atendimentos': {
@@ -2042,6 +2061,7 @@ interface AppRouteChildren {
   AppAlertasRoute: typeof AppAlertasRoute
   AppAssistenteRoute: typeof AppAssistenteRoute
   AppAtendimentosRoute: typeof AppAtendimentosRoute
+  AppAutomacoesRoute: typeof AppAutomacoesRoute
   AppBackupsRoute: typeof AppBackupsRoute
   AppCaixaRoute: typeof AppCaixaRoute
   AppCampanhasRoute: typeof AppCampanhasRoute
@@ -2091,6 +2111,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppAlertasRoute: AppAlertasRoute,
   AppAssistenteRoute: AppAssistenteRoute,
   AppAtendimentosRoute: AppAtendimentosRoute,
+  AppAutomacoesRoute: AppAutomacoesRoute,
   AppBackupsRoute: AppBackupsRoute,
   AppCaixaRoute: AppCaixaRoute,
   AppCampanhasRoute: AppCampanhasRoute,
