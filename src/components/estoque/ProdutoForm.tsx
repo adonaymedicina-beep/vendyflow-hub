@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTenant } from "@/hooks/use-tenant";
 import { useMultiLojaStore } from "@/hooks/use-multi-loja";
 import { supabase } from "@/integrations/supabase/client";
@@ -31,14 +31,15 @@ interface ProdutoFormProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSuccess: () => void;
+  produto?: any | null;
 }
 
-export function ProdutoForm({ open, onOpenChange, onSuccess }: ProdutoFormProps) {
+export function ProdutoForm({ open, onOpenChange, onSuccess, produto }: ProdutoFormProps) {
   const { tenantId } = useTenant();
   const { selectedLojaId } = useMultiLojaStore();
   const [loading, setLoading] = useState(false);
+  const isEdit = !!produto?.id;
 
-  
   const [nome, setNome] = useState("");
   const [sku, setSku] = useState("");
   const [precoVenda, setPrecoVenda] = useState("");
@@ -46,6 +47,27 @@ export function ProdutoForm({ open, onOpenChange, onSuccess }: ProdutoFormProps)
   const [variantes, setVariantes] = useState<Variante[]>([
     { nome: "Padrão", cor: "", tamanho: "", estoque: 0, estoque_minimo: 0 }
   ]);
+
+  useEffect(() => {
+    if (!open) return;
+    if (produto) {
+      setNome(produto.nome || "");
+      setSku(produto.sku || "");
+      setPrecoVenda(produto.preco_venda ? (produto.preco_venda / 100).toFixed(2).replace(".", ",") : "");
+      setPrecoCusto(produto.preco_custo ? (produto.preco_custo / 100).toFixed(2).replace(".", ",") : "");
+      const vs = produto.produto_variantes || produto.variantes || [];
+      setVariantes(vs.length ? vs.map((v: any) => ({
+        nome: v.nome || "",
+        cor: v.cor || "",
+        tamanho: v.tamanho || "",
+        estoque: v.estoque || 0,
+        estoque_minimo: v.estoque_minimo || 0,
+      })) : [{ nome: "Padrão", cor: "", tamanho: "", estoque: 0, estoque_minimo: 0 }]);
+    } else {
+      setNome(""); setSku(""); setPrecoVenda(""); setPrecoCusto("");
+      setVariantes([{ nome: "Padrão", cor: "", tamanho: "", estoque: 0, estoque_minimo: 0 }]);
+    }
+  }, [open, produto]);
 
   const addVariante = () => {
     setVariantes([...variantes, { nome: "", cor: "", tamanho: "", estoque: 0, estoque_minimo: 0 }]);
@@ -68,56 +90,61 @@ export function ProdutoForm({ open, onOpenChange, onSuccess }: ProdutoFormProps)
 
     setLoading(true);
     try {
-      // 1. Create Product
-      const { data: produto, error: produtoError } = await supabase
-        .from("produtos")
-        .insert({
-          tenant_id: tenantId,
-          nome,
-          sku,
-          preco_venda: Math.round(parseFloat(precoVenda.replace(",", ".")) * 100) || 0,
-          preco_custo: Math.round(parseFloat(precoCusto.replace(",", ".")) * 100) || 0,
-          ativo: true,
-          loja_id: selectedLojaId as any
-        })
-        .select()
-        .single();
+      const payload = {
+        nome,
+        sku,
+        preco_venda: Math.round(parseFloat(precoVenda.replace(",", ".")) * 100) || 0,
+        preco_custo: Math.round(parseFloat(precoCusto.replace(",", ".")) * 100) || 0,
+      };
 
+      let produtoId: string;
 
+      if (isEdit) {
+        const { error: updErr } = await supabase
+          .from("produtos")
+          .update(payload)
+          .eq("id", produto.id);
+        if (updErr) throw updErr;
+        produtoId = produto.id;
 
-      if (produtoError) throw produtoError;
+        // Replace variantes
+        await supabase.from("produto_variantes").delete().eq("produto_id", produtoId);
+      } else {
+        const { data: novo, error: produtoError } = await supabase
+          .from("produtos")
+          .insert({
+            ...payload,
+            tenant_id: tenantId,
+            ativo: true,
+            loja_id: selectedLojaId as any,
+          })
+          .select()
+          .single();
+        if (produtoError) throw produtoError;
+        produtoId = novo.id;
+      }
 
-      // 2. Create Variants
       const variantesToInsert = variantes.map(v => ({
         tenant_id: tenantId,
-        produto_id: produto.id,
+        produto_id: produtoId,
         nome: v.nome || `${nome} - ${v.cor} ${v.tamanho}`,
         cor: v.cor,
         tamanho: v.tamanho,
         estoque: v.estoque,
-        estoque_minimo: v.estoque_minimo
+        estoque_minimo: v.estoque_minimo,
       }));
 
       const { error: variantesError } = await supabase
         .from("produto_variantes")
         .insert(variantesToInsert);
-
       if (variantesError) throw variantesError;
 
-      toast.success("Produto cadastrado com sucesso!");
+      toast.success(isEdit ? "Produto atualizado!" : "Produto cadastrado com sucesso!");
       onOpenChange(false);
       onSuccess();
-      
-      // Reset form
-      setNome("");
-      setSku("");
-      setPrecoVenda("");
-      setPrecoCusto("");
-      setVariantes([{ nome: "Padrão", cor: "", tamanho: "", estoque: 0, estoque_minimo: 0 }]);
-      
     } catch (error: any) {
       console.error(error);
-      toast.error(error.message || "Erro ao cadastrar produto");
+      toast.error(error.message || "Erro ao salvar produto");
     } finally {
       setLoading(false);
     }
@@ -127,9 +154,9 @@ export function ProdutoForm({ open, onOpenChange, onSuccess }: ProdutoFormProps)
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-3xl max-h-[90vh] overflow-hidden flex flex-col p-0 rounded-[32px] border-none shadow-2xl">
         <DialogHeader className="p-8 pb-0">
-          <DialogTitle className="text-2xl font-black text-slate-900">Novo Produto</DialogTitle>
+          <DialogTitle className="text-2xl font-black text-slate-900">{isEdit ? "Editar Produto" : "Novo Produto"}</DialogTitle>
           <DialogDescription className="font-bold text-slate-500">
-            Cadastre um novo item com suas respectivas variações de cor e tamanho.
+            {isEdit ? "Atualize as informações do produto e suas variações." : "Cadastre um novo item com suas respectivas variações de cor e tamanho."}
           </DialogDescription>
         </DialogHeader>
 
@@ -272,7 +299,7 @@ export function ProdutoForm({ open, onOpenChange, onSuccess }: ProdutoFormProps)
               disabled={loading}
               className="bg-indigo-600 hover:bg-indigo-700 text-white font-black h-12 px-8 rounded-xl shadow-lg shadow-indigo-100"
             >
-              {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : "Salvar Produto"}
+              {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : (isEdit ? "Salvar Alterações" : "Salvar Produto")}
             </Button>
           </DialogFooter>
         </form>

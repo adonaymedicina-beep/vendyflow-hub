@@ -45,6 +45,7 @@ function Produtos() {
   const [view, setView] = useState<"grid" | "list">("grid");
   const [search, setSearch] = useState("");
   const [isFormOpen, setIsFormOpen] = useState(false);
+  const [editProduto, setEditProduto] = useState<any | null>(null);
   const queryClient = useQueryClient();
   const { selectedLojaId } = useMultiLojaStore();
 
@@ -122,7 +123,7 @@ function Produtos() {
             <Upload className="w-5 h-5" /> Importar
           </Button>
           <Button 
-            onClick={() => setIsFormOpen(true)}
+            onClick={() => { setEditProduto(null); setIsFormOpen(true); }}
             className="bg-indigo-600 hover:bg-indigo-700 text-white font-black gap-2 h-12 rounded-xl shadow-lg shadow-indigo-100"
           >
             <Plus className="w-5 h-5" /> Novo Produto
@@ -200,7 +201,7 @@ function Produtos() {
           <h3 className="text-xl font-black text-slate-900 mb-2">Nenhum produto encontrado</h3>
           <p className="text-slate-500 font-bold mb-8">Comece cadastrando seu primeiro item ou ajuste sua busca.</p>
           <Button 
-            onClick={() => setIsFormOpen(true)}
+            onClick={() => { setEditProduto(null); setIsFormOpen(true); }}
             className="bg-indigo-600 hover:bg-indigo-700 text-white font-black h-12 px-8 rounded-xl"
           >
             Cadastrar Produto
@@ -229,7 +230,7 @@ function Produtos() {
                             <HistoryIcon className="w-4 h-4" /> Ver histórico completo
                           </Link>
                         </DropdownMenuItem>
-                        <DropdownMenuItem className="gap-2 cursor-pointer">
+                        <DropdownMenuItem className="gap-2 cursor-pointer" onClick={() => { setEditProduto(p); setIsFormOpen(true); }}>
                           Editar Produto
                         </DropdownMenuItem>
                         <DropdownMenuItem 
@@ -279,7 +280,8 @@ function Produtos() {
 
       <ProdutoForm 
         open={isFormOpen} 
-        onOpenChange={setIsFormOpen}
+        onOpenChange={(o) => { setIsFormOpen(o); if (!o) setEditProduto(null); }}
+        produto={editProduto}
         onSuccess={() => queryClient.invalidateQueries({ queryKey: ["produtos"] })}
       />
     </div>
