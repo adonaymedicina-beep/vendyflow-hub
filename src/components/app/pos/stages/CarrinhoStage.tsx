@@ -269,7 +269,7 @@ export const CarrinhoStage: React.FC<CarrinhoStageProps> = ({
 
             <div className="border-t border-slate-100 pt-3 flex items-center justify-between">
               <span className="text-sm font-black text-slate-900">Total final</span>
-              <span className="text-xl font-black text-blue-600">{brl(totalVenda)}</span>
+              <span className="text-xl font-black text-blue-600">{brl(totalLocal)}</span>
             </div>
           </div>
 
@@ -284,7 +284,7 @@ export const CarrinhoStage: React.FC<CarrinhoStageProps> = ({
           </Button>
           <div>
             <p className="text-[9px] font-black uppercase tracking-widest text-slate-400">{cart.length} {cart.length === 1 ? 'item' : 'itens'}</p>
-            <p className="text-base font-black text-blue-600">{brl(totalVenda)}</p>
+            <p className="text-base font-black text-blue-600">{brl(totalLocal)}</p>
           </div>
         </div>
         <Button
