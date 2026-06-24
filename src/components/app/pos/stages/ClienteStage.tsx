@@ -145,7 +145,7 @@ export const ClienteStage: React.FC<ClienteStageProps> = ({
           <Button
             variant="outline"
             className="mt-4 h-14 rounded-2xl border-2 border-dashed border-blue-200 bg-blue-50/30 hover:bg-blue-50 text-blue-600 font-black text-sm gap-2"
-            onClick={() => { onSelect(null); onContinue(); }}
+            onClick={() => setNovoOpen(true)}
           >
             <UserPlus className="w-4 h-4" /> Novo cliente
           </Button>
