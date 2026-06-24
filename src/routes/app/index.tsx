@@ -59,6 +59,9 @@ function Dashboard() {
   });
   const [vendedora, setVendedora] = useState("todas");
   const [loja, setLoja] = useState("todas");
+  const [customizeOpen, setCustomizeOpen] = useState(false);
+  const lojaIdParam = loja === "todas" ? null : loja;
+  const { data: selectedCards = [] } = useDashboardPreferences(lojaIdParam);
 
   const hora = new Date().getHours();
   const saudacao = hora < 12 ? "Bom dia" : hora < 18 ? "Boa tarde" : "Boa noite";
