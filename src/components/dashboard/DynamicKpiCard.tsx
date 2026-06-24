@@ -1,0 +1,244 @@
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { KpiCard } from "./KpiCard";
+import { CARDS_MAP, type CardKey } from "./cards-registry";
+
+const fmtBRL = (cents: number) =>
+  (cents / 100).toLocaleString("pt-BR", {
+    style: "currency",
+    currency: "BRL",
+    minimumFractionDigits: 2,
+  });
+
+interface Props {
+  cardKey: CardKey;
+  tenantId?: string;
+  lojaId?: string | null;
+}
+
+export function DynamicKpiCard({ cardKey, tenantId, lojaId }: Props) {
+  const def = CARDS_MAP[cardKey];
+
+  const { data, isLoading } = useQuery({
+    queryKey: ["kpi-card", cardKey, tenantId, lojaId],
+    enabled: !!tenantId,
+    queryFn: async () => {
+      if (!tenantId) return null;
+      const todayStart = new Date();
+      todayStart.setHours(0, 0, 0, 0);
+      const isoToday = todayStart.toISOString();
+
+      switch (cardKey) {
+        case "faturamento_hoje": {
+          let q = supabase
+            .from("vendas")
+            .select("total")
+            .eq("tenant_id", tenantId)
+            .eq("status", "finalizada")
+            .gte("created_at", isoToday);
+          if (lojaId) q = q.eq("loja_id", lojaId);
+          const { data } = await q;
+          const total = (data ?? []).reduce((s, v: any) => s + (v.total ?? 0), 0);
+          return { value: fmtBRL(total), meta: "Hoje" };
+        }
+        case "ticket_medio": {
+          let q = supabase
+            .from("vendas")
+            .select("total")
+            .eq("tenant_id", tenantId)
+            .eq("status", "finalizada")
+            .gte("created_at", isoToday);
+          if (lojaId) q = q.eq("loja_id", lojaId);
+          const { data } = await q;
+          const arr = data ?? [];
+          const total = arr.reduce((s, v: any) => s + (v.total ?? 0), 0);
+          const avg = arr.length ? total / arr.length : 0;
+          return { value: fmtBRL(avg), meta: `${arr.length} vendas` };
+        }
+        case "clientes_atendidos": {
+          let q = supabase
+            .from("vendas")
+            .select("cliente_id")
+            .eq("tenant_id", tenantId)
+            .eq("status", "finalizada")
+            .gte("created_at", isoToday);
+          if (lojaId) q = q.eq("loja_id", lojaId);
+          const { data } = await q;
+          const unique = new Set((data ?? []).map((v: any) => v.cliente_id).filter(Boolean));
+          return { value: String(unique.size), meta: "Hoje" };
+        }
+        case "nps_mensal": {
+          const monthStart = new Date();
+          monthStart.setDate(1);
+          monthStart.setHours(0, 0, 0, 0);
+          const { data } = await supabase
+            .from("nps_respostas")
+            .select("nota")
+            .eq("tenant_id", tenantId)
+            .gte("respondido_em", monthStart.toISOString())
+            .not("nota", "is", null);
+          const arr = (data ?? []).filter((r: any) => r.nota > 0);
+          if (!arr.length) return { value: "—", meta: "0 respostas" };
+          const prom = arr.filter((r: any) => r.nota >= 9).length;
+          const det = arr.filter((r: any) => r.nota <= 6).length;
+          const score = Math.round(((prom - det) / arr.length) * 100);
+          return { value: String(score), meta: `${arr.length} respostas` };
+        }
+        case "numero_vendas": {
+          let q = supabase
+            .from("vendas")
+            .select("id", { count: "exact", head: true })
+            .eq("tenant_id", tenantId)
+            .eq("status", "finalizada")
+            .gte("created_at", isoToday);
+          if (lojaId) q = q.eq("loja_id", lojaId);
+          const { count } = await q;
+          return { value: String(count ?? 0), meta: "Hoje" };
+        }
+        case "novos_clientes": {
+          const weekAgo = new Date();
+          weekAgo.setDate(weekAgo.getDate() - 7);
+          const { count } = await supabase
+            .from("clientes")
+            .select("id", { count: "exact", head: true })
+            .eq("tenant_id", tenantId)
+            .gte("created_at", weekAgo.toISOString());
+          return { value: String(count ?? 0), meta: "Últimos 7 dias" };
+        }
+        case "taxa_retorno": {
+          const { data } = await supabase
+            .from("clientes")
+            .select("vendas_count")
+            .eq("tenant_id", tenantId);
+          const arr = data ?? [];
+          if (!arr.length) return { value: "—", meta: "Sem dados" };
+          const recorrentes = arr.filter((c: any) => (c.vendas_count ?? 0) > 1).length;
+          const pct = Math.round((recorrentes / arr.length) * 100);
+          return { value: `${pct}%`, meta: `${recorrentes}/${arr.length}` };
+        }
+        case "csat": {
+          const monthStart = new Date();
+          monthStart.setDate(1);
+          const { data } = await supabase
+            .from("csat_respostas")
+            .select("nota")
+            .eq("tenant_id", tenantId)
+            .gte("created_at", monthStart.toISOString());
+          const arr = data ?? [];
+          if (!arr.length) return { value: "—", meta: "0 respostas" };
+          const avg = arr.reduce((s, r: any) => s + (r.nota ?? 0), 0) / arr.length;
+          return { value: avg.toFixed(1), meta: `${arr.length} respostas` };
+        }
+        case "clientes_aniversario": {
+          const { data } = await supabase
+            .from("clientes")
+            .select("data_nascimento")
+            .eq("tenant_id", tenantId)
+            .not("data_nascimento", "is", null);
+          const now = new Date();
+          const in7 = new Date();
+          in7.setDate(in7.getDate() + 7);
+          const count = (data ?? []).filter((c: any) => {
+            if (!c.data_nascimento) return false;
+            const d = new Date(c.data_nascimento);
+            const thisYear = new Date(now.getFullYear(), d.getMonth(), d.getDate());
+            return thisYear >= now && thisYear <= in7;
+          }).length;
+          return { value: String(count), meta: "Próximos 7 dias" };
+        }
+        case "estoque_critico": {
+          const { count } = await supabase
+            .from("produto_variantes")
+            .select("id", { count: "exact", head: true })
+            .eq("tenant_id", tenantId)
+            .lte("estoque", 3);
+          return { value: String(count ?? 0), meta: "≤ 3 unidades" };
+        }
+        case "sem_movimento": {
+          return { value: "—", meta: "Calculando…" };
+        }
+        case "saldo_caixa": {
+          let q = supabase
+            .from("caixa_sessoes")
+            .select("saldo_atual,valor_final,valor_inicial")
+            .eq("tenant_id", tenantId)
+            .eq("status", "aberto");
+          if (lojaId) q = q.eq("loja_id", lojaId);
+          const { data } = await q;
+          const total = (data ?? []).reduce(
+            (s, c: any) => s + (c.saldo_atual ?? c.valor_inicial ?? 0),
+            0,
+          );
+          return { value: fmtBRL(total), meta: `${(data ?? []).length} caixas abertos` };
+        }
+        case "contas_receber": {
+          const in7 = new Date();
+          in7.setDate(in7.getDate() + 7);
+          const { data } = await supabase
+            .from("lancamentos_financeiros")
+            .select("valor")
+            .eq("tenant_id", tenantId)
+            .eq("tipo", "receita")
+            .is("data_pagamento", null)
+            .lte("data_vencimento", in7.toISOString().slice(0, 10));
+          const total = (data ?? []).reduce((s, r: any) => s + (r.valor ?? 0), 0);
+          return { value: fmtBRL(total), meta: "Próximos 7 dias" };
+        }
+        case "contas_pagar": {
+          const in7 = new Date();
+          in7.setDate(in7.getDate() + 7);
+          const { data } = await supabase
+            .from("lancamentos_financeiros")
+            .select("valor")
+            .eq("tenant_id", tenantId)
+            .eq("tipo", "despesa")
+            .is("data_pagamento", null)
+            .lte("data_vencimento", in7.toISOString().slice(0, 10));
+          const total = (data ?? []).reduce((s, r: any) => s + (r.valor ?? 0), 0);
+          return { value: fmtBRL(total), meta: "Próximos 7 dias" };
+        }
+        case "inadimplencia": {
+          const today = new Date().toISOString().slice(0, 10);
+          const { data } = await supabase
+            .from("parcelas_crediario")
+            .select("valor")
+            .eq("tenant_id", tenantId)
+            .eq("status", "pendente")
+            .lt("data_vencimento", today);
+          const total = (data ?? []).reduce((s, r: any) => s + (r.valor ?? 0), 0);
+          return { value: fmtBRL(total), meta: "Em atraso" };
+        }
+        case "despesas": {
+          const monthStart = new Date();
+          monthStart.setDate(1);
+          const { data } = await supabase
+            .from("lancamentos_financeiros")
+            .select("valor")
+            .eq("tenant_id", tenantId)
+            .eq("tipo", "despesa")
+            .gte("data_vencimento", monthStart.toISOString().slice(0, 10));
+          const total = (data ?? []).reduce((s, r: any) => s + (r.valor ?? 0), 0);
+          return { value: fmtBRL(total), meta: "Mês atual" };
+        }
+        default:
+          return { value: "—", meta: "" };
+      }
+    },
+  });
+
+  const value = isLoading ? "…" : data?.value ?? "—";
+  const meta = data?.meta ?? "";
+
+  return (
+    <KpiCard
+      icon={<span style={{ color: def.iconStroke }}>{def.icon}</span>}
+      iconBg={def.iconBg}
+      label={def.label}
+      value={value}
+      meta={meta}
+      badge={{ text: "Atualizado", tone: "blue" }}
+      spark={[10, 14, 12, 18, 22, 26, 30]}
+      sparkColor={def.iconStroke}
+    />
+  );
+}
