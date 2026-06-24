@@ -31,14 +31,15 @@ interface ProdutoFormProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSuccess: () => void;
+  produto?: any | null;
 }
 
-export function ProdutoForm({ open, onOpenChange, onSuccess }: ProdutoFormProps) {
+export function ProdutoForm({ open, onOpenChange, onSuccess, produto }: ProdutoFormProps) {
   const { tenantId } = useTenant();
   const { selectedLojaId } = useMultiLojaStore();
   const [loading, setLoading] = useState(false);
+  const isEdit = !!produto?.id;
 
-  
   const [nome, setNome] = useState("");
   const [sku, setSku] = useState("");
   const [precoVenda, setPrecoVenda] = useState("");
@@ -46,6 +47,27 @@ export function ProdutoForm({ open, onOpenChange, onSuccess }: ProdutoFormProps)
   const [variantes, setVariantes] = useState<Variante[]>([
     { nome: "Padrão", cor: "", tamanho: "", estoque: 0, estoque_minimo: 0 }
   ]);
+
+  useEffect(() => {
+    if (!open) return;
+    if (produto) {
+      setNome(produto.nome || "");
+      setSku(produto.sku || "");
+      setPrecoVenda(produto.preco_venda ? (produto.preco_venda / 100).toFixed(2).replace(".", ",") : "");
+      setPrecoCusto(produto.preco_custo ? (produto.preco_custo / 100).toFixed(2).replace(".", ",") : "");
+      const vs = produto.produto_variantes || produto.variantes || [];
+      setVariantes(vs.length ? vs.map((v: any) => ({
+        nome: v.nome || "",
+        cor: v.cor || "",
+        tamanho: v.tamanho || "",
+        estoque: v.estoque || 0,
+        estoque_minimo: v.estoque_minimo || 0,
+      })) : [{ nome: "Padrão", cor: "", tamanho: "", estoque: 0, estoque_minimo: 0 }]);
+    } else {
+      setNome(""); setSku(""); setPrecoVenda(""); setPrecoCusto("");
+      setVariantes([{ nome: "Padrão", cor: "", tamanho: "", estoque: 0, estoque_minimo: 0 }]);
+    }
+  }, [open, produto]);
 
   const addVariante = () => {
     setVariantes([...variantes, { nome: "", cor: "", tamanho: "", estoque: 0, estoque_minimo: 0 }]);
