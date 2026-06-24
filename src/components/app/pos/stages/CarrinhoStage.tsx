@@ -224,7 +224,7 @@ export const CarrinhoStage: React.FC<CarrinhoStageProps> = ({
 
             <div className="flex items-center justify-between mb-3">
               <span className="text-xs font-bold text-slate-500">Subtotal</span>
-              <span className="text-xs font-black text-slate-900">{brl(subtotal)}</span>
+              <span className="text-xs font-black text-slate-900">{brl(subtotalLocal)}</span>
             </div>
 
             <div className="rounded-2xl border border-slate-100 p-3 mb-2">
