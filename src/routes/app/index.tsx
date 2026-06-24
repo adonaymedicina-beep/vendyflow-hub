@@ -5,10 +5,6 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useTenant } from "@/hooks/use-tenant";
 import { supabase } from "@/integrations/supabase/client";
 import {
-  DollarSign,
-  Tag,
-  Users,
-  Star,
   Calendar as CalendarIcon,
   ChevronDown,
   ArrowRight,
@@ -20,6 +16,7 @@ import {
   Store,
   UserCircle2,
   Gift,
+  LayoutDashboard,
 } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
