@@ -110,7 +110,7 @@ function Dashboard() {
       style={{ fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif' }}
     >
       {/* Topbar */}
-      <div className="bg-white border-b border-[#E5E7EB] flex items-center justify-between px-5 py-3 gap-4 flex-wrap">
+      <div className="bg-white border-b border-[#E5E7EB] flex items-center justify-between px-5 py-3 gap-4 flex-wrap rounded-[14px]">
         <div>
           <h1 className="text-[20px] font-extrabold text-[#0D1117] leading-tight">
             {saudacao}, {nomeUsuario}
