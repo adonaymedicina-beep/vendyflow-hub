@@ -75,10 +75,11 @@ export const PosWizard = () => {
   const handleBack = () => setCurrentStep(prev => Math.max(prev - 1, 1));
 
   const subtotal = cart.reduce((acc, i) => {
+    const bruto = i.preco_unitario * i.quantidade;
     const desc = i.desconto_tipo === 'percent'
-      ? (i.preco_unitario * i.quantidade) * (i.desconto_valor || 0) / 100
-      : (i.desconto_valor || 0);
-    return acc + (i.preco_unitario * i.quantidade) - desc;
+      ? bruto * (i.desconto_valor || 0) / 100
+      : (i.desconto_valor || 0) * 100;
+    return acc + Math.max(0, bruto - desc);
   }, 0);
 
   const descontoVendaCents = descontoVenda.tipo === 'percent'

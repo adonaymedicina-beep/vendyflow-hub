@@ -33,6 +33,19 @@ export const CarrinhoStage: React.FC<CarrinhoStageProps> = ({
   const [cupom, setCupom] = useState('');
   const [showVendedorPicker, setShowVendedorPicker] = useState(false);
 
+  // Cálculo local para refletir desconto em tempo real
+  const subtotalLocal = cart.reduce((acc, i) => {
+    const bruto = i.preco_unitario * i.quantidade;
+    const desc = i.desconto_tipo === 'percent'
+      ? bruto * (i.desconto_valor || 0) / 100
+      : (i.desconto_valor || 0) * 100;
+    return acc + Math.max(0, bruto - desc);
+  }, 0);
+  const descontoVendaLocal = descontoVenda.tipo === 'percent'
+    ? subtotalLocal * (descontoVenda.valor || 0) / 100
+    : (descontoVenda.valor || 0) * 100;
+  const totalLocal = Math.max(0, subtotalLocal - descontoVendaLocal);
+
   const ajustarQtd = (variante_id: string, delta: number) => {
     setCart(cart.map(item => {
       if (item.variante_id === variante_id) {
@@ -211,7 +224,7 @@ export const CarrinhoStage: React.FC<CarrinhoStageProps> = ({
 
             <div className="flex items-center justify-between mb-3">
               <span className="text-xs font-bold text-slate-500">Subtotal</span>
-              <span className="text-xs font-black text-slate-900">{brl(subtotal)}</span>
+              <span className="text-xs font-black text-slate-900">{brl(subtotalLocal)}</span>
             </div>
 
             <div className="rounded-2xl border border-slate-100 p-3 mb-2">
@@ -256,7 +269,7 @@ export const CarrinhoStage: React.FC<CarrinhoStageProps> = ({
 
             <div className="border-t border-slate-100 pt-3 flex items-center justify-between">
               <span className="text-sm font-black text-slate-900">Total final</span>
-              <span className="text-xl font-black text-blue-600">{brl(totalVenda)}</span>
+              <span className="text-xl font-black text-blue-600">{brl(totalLocal)}</span>
             </div>
           </div>
 
@@ -271,7 +284,7 @@ export const CarrinhoStage: React.FC<CarrinhoStageProps> = ({
           </Button>
           <div>
             <p className="text-[9px] font-black uppercase tracking-widest text-slate-400">{cart.length} {cart.length === 1 ? 'item' : 'itens'}</p>
-            <p className="text-base font-black text-blue-600">{brl(totalVenda)}</p>
+            <p className="text-base font-black text-blue-600">{brl(totalLocal)}</p>
           </div>
         </div>
         <Button
