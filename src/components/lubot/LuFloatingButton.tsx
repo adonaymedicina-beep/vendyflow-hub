@@ -1,30 +1,24 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Sparkles, X, Send, MessageCircle } from "lucide-react";
+import { Sparkles, X, Send, ChevronLeft } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Logo } from "@/components/Logo";
 
 export const LuFloatingButton: React.FC = () => {
   const [open, setOpen] = useState(false);
-  const [pulse, setPulse] = useState(true);
-
-  useEffect(() => {
-    const t = setTimeout(() => setPulse(false), 6000);
-    return () => clearTimeout(t);
-  }, []);
 
   return (
     <>
+      {/* Painel expandido */}
       {open && (
         <div
           className={cn(
-            "fixed bottom-20 right-6 sm:right-24 z-50 w-[min(238px,calc(100vw-2rem))] rounded-2xl overflow-hidden",
+            "fixed bottom-20 right-4 z-50 w-[min(260px,calc(100vw-2rem))] rounded-2xl overflow-hidden",
             "bg-white dark:bg-slate-950 border border-slate-200/70 dark:border-slate-800",
             "shadow-[0_14px_50px_-10px_rgba(37,99,235,0.35)] dark:shadow-[0_14px_50px_-10px_rgba(37,99,235,0.5)]",
-            "animate-in slide-in-from-bottom-4 fade-in duration-300",
+            "animate-in slide-in-from-right-4 fade-in duration-300",
           )}
         >
-          {/* Header com gradient da marca */}
           <div className="relative bg-gradient-to-br from-primary via-[oklch(0.55_0.22_263)] to-[oklch(0.42_0.20_270)] px-3.5 pt-3.5 pb-4">
             <div className="absolute inset-0 opacity-20 [background:radial-gradient(circle_at_30%_20%,white,transparent_60%)]" />
             <button
@@ -51,7 +45,6 @@ export const LuFloatingButton: React.FC = () => {
             </div>
           </div>
 
-          {/* Conteúdo */}
           <div className="p-3.5 space-y-2.5">
             <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-snug">
               Posso lançar despesas, gerar relatórios e consultar o caixa.
@@ -59,12 +52,7 @@ export const LuFloatingButton: React.FC = () => {
             </p>
 
             <div className="grid grid-cols-2 gap-1.5">
-              {[
-                "Vendas de hoje",
-                "Saldo do caixa",
-                "Lançar despesa",
-                "Contas pendentes",
-              ].map((s) => (
+              {["Vendas de hoje", "Saldo do caixa", "Lançar despesa", "Contas pendentes"].map((s) => (
                 <Link
                   key={s}
                   to="/app/assistente"
@@ -87,32 +75,30 @@ export const LuFloatingButton: React.FC = () => {
             </Link>
           </div>
         </div>
-
       )}
 
-      <button
-        onClick={() => { setOpen((v) => !v); setPulse(false); }}
-        className={cn(
-          "fixed bottom-6 right-24 z-50 group",
-          "w-14 h-14 rounded-2xl flex items-center justify-center",
-          "bg-gradient-to-br from-primary via-[oklch(0.52_0.22_263)] to-[oklch(0.40_0.20_270)]",
-          "text-primary-foreground shadow-[0_10px_30px_-5px_rgba(37,99,235,0.5)]",
-          "hover:scale-110 hover:rotate-3 transition-all duration-300",
-          "ring-2 ring-white/60 dark:ring-slate-900",
-        )}
-        aria-label="Abrir Lu Assistente"
-      >
-        {pulse && (
-          <span className="absolute inset-0 rounded-2xl bg-primary animate-ping opacity-40" />
-        )}
-        <span className="absolute inset-0 rounded-2xl bg-gradient-to-tr from-white/0 via-white/20 to-white/0 opacity-0 group-hover:opacity-100 transition" />
-        {open ? (
-          <X className="w-6 h-6 relative" />
-        ) : (
-          <MessageCircle className="w-6 h-6 relative" fill="currentColor" fillOpacity={0.15} />
-        )}
-        <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-emerald-400 border-2 border-white animate-pulse" />
-      </button>
+      {/* Aba minimizada lateral — sempre visível, discreta */}
+      {!open && (
+        <button
+          onClick={() => setOpen(true)}
+          className={cn(
+            "fixed right-0 top-1/2 -translate-y-1/2 z-50 group",
+            "flex items-center gap-1.5 pl-2 pr-1.5 py-3",
+            "rounded-l-xl rounded-r-none",
+            "bg-gradient-to-b from-primary to-[oklch(0.45_0.22_270)]",
+            "text-primary-foreground shadow-lg shadow-primary/30",
+            "hover:pl-3 hover:pr-2 transition-all duration-200",
+            "ring-1 ring-white/30",
+          )}
+          aria-label="Abrir Lu Assistente"
+        >
+          <ChevronLeft className="w-3 h-3 opacity-80 group-hover:-translate-x-0.5 transition" />
+          <span className="[writing-mode:vertical-rl] rotate-180 font-black text-[10px] uppercase tracking-[0.18em]">
+            Lu · IA
+          </span>
+          <span className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+        </button>
+      )}
     </>
   );
 };
