@@ -32,11 +32,41 @@ export const ClienteStage: React.FC<ClienteStageProps> = ({
   clientes,
 }) => {
   const [searchTerm, setSearchTerm] = useState('');
+  const [novoOpen, setNovoOpen] = useState(false);
+  const [novoNome, setNovoNome] = useState('');
+  const [novoTelefone, setNovoTelefone] = useState('');
+  const [novoNascimento, setNovoNascimento] = useState('');
+  const [salvando, setSalvando] = useState(false);
+  const { tenantId } = useTenant();
 
-  const mockClientes = [
-    { id: 'm1', nome: 'Joao Mateus de Sousa', whatsapp: '(98) 99130-1070', documento: '123.456.789-00', saldo_credito: 125000, ticket_medio: 24870, total_compras_count: 12, ultima_compra: '03/06/2025', pontos_fidelidade: 2340, nps: 85 },
-    { id: 'm2', nome: 'Safirah Correia Machado', whatsapp: '(12) 99776-7653' },
-    { id: 'm3', nome: 'Diomas', whatsapp: '(98) 98481-7277' },
+  const handleSalvarNovo = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!novoNome.trim()) { toast.error('Informe o nome'); return; }
+    if (!tenantId) { toast.error('Tenant não identificado'); return; }
+    setSalvando(true);
+    try {
+      const { data, error } = await supabase
+        .from('clientes')
+        .insert({
+          tenant_id: tenantId,
+          nome: novoNome.trim(),
+          whatsapp: novoTelefone || null,
+          data_nascimento: novoNascimento || null,
+        })
+        .select()
+        .single();
+      if (error) throw error;
+      toast.success('Cliente cadastrado!');
+      onSelect(data);
+      setNovoOpen(false);
+      setNovoNome(''); setNovoTelefone(''); setNovoNascimento('');
+      onContinue();
+    } catch (err: any) {
+      toast.error(err.message || 'Erro ao cadastrar cliente');
+    } finally {
+      setSalvando(false);
+    }
+  };
     { id: 'm4', nome: 'Leticia Ferreira da Silva', whatsapp: '(98) 99168-8621' },
     { id: 'm5', nome: 'Raynara Torres', whatsapp: '(98) 9152-7052' },
     { id: 'm6', nome: 'Tacyane', whatsapp: '(98) 99193-1698' },
