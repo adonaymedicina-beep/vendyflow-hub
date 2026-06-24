@@ -15,7 +15,6 @@ import {
   CalendarRange,
   Store,
   UserCircle2,
-  Gift,
   LayoutDashboard,
 } from "lucide-react";
 import { format } from "date-fns";
@@ -34,6 +33,7 @@ import { SalesChart } from "@/components/dashboard/SalesChart";
 import { ActionsList } from "@/components/dashboard/ActionsList";
 import { InactiveClients } from "@/components/dashboard/InactiveClients";
 import { OnboardingResumeBanner } from "@/components/dashboard/OnboardingResumeBanner";
+import { ReferralModal } from "@/components/dashboard/ReferralModal";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
@@ -338,24 +338,7 @@ function Dashboard() {
           <InactiveClients />
         </div>
 
-        {/* Banner indicação */}
-        <div className="rounded-[14px] border border-[#E5E7EB] bg-white px-5 py-4 flex items-center gap-3.5">
-          <div className="h-10 w-10 rounded-[10px] bg-[#EFF6FF] flex items-center justify-center">
-            <Gift className="h-5 w-5 text-[#1A56DB]" />
-          </div>
-          <div className="flex-1 min-w-0">
-            <div className="text-[13.5px] font-bold text-[#1A56DB]">
-              Indique o Vendy360 e ganhe 1 mês grátis
-            </div>
-            <div className="text-[12px] text-[#6B7280]">
-              Para cada amigo que assinar, você ganha 1 mês de Premium.
-            </div>
-          </div>
-          <button className="flex items-center gap-2 bg-[#1A56DB] hover:bg-[#0C3BAA] text-white text-[13px] font-bold rounded-[9px] px-5 py-2.5 transition-colors">
-            Indicar agora
-            <ArrowRight className="h-4 w-4" />
-          </button>
-        </div>
+        <ReferralModal />
       </div>
     </div>
   );
