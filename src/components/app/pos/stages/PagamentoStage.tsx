@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { QrCode, Banknote, CreditCard, FileText, Store, Repeat, Layers, ChevronRight, ChevronLeft, Check, ShieldCheck, Receipt, MessageSquare, ChevronDown } from 'lucide-react';
+import { QrCode, Banknote, CreditCard, Store, Repeat, Layers, ChevronRight, ChevronLeft, Check, ShieldCheck, Receipt, MessageSquare, Plus, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
@@ -27,24 +27,55 @@ const formas = [
   { key: 'multiplas', label: 'Múltiplas Formas', icon: Layers },
 ];
 
+const formasSimples = formas.filter(f => f.key !== 'multiplas');
+
 export const PagamentoStage: React.FC<PagamentoStageProps> = ({
   totalVenda, pagamentos, setPagamentos, onContinue, onBack, loading,
 }) => {
   const [forma, setForma] = useState<string>('dinheiro');
-  const [valorInput, setValorInput] = useState((totalVenda / 100).toFixed(2));
+  const [multi, setMulti] = useState<any[]>([{ forma_pagamento: 'dinheiro', valor: totalVenda, parcelas: 1 }]);
   const [obsOpen, setObsOpen] = useState(false);
   const [obs, setObs] = useState('');
 
   useEffect(() => {
-    setValorInput((totalVenda / 100).toFixed(2));
-    setPagamentos([{ forma_pagamento: 'dinheiro', valor: totalVenda, parcelas: 1 }]);
+    if (forma !== 'multiplas') {
+      setPagamentos([{ forma_pagamento: forma, valor: totalVenda, parcelas: 1 }]);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [totalVenda]);
 
   const setarFormaUnica = (key: string) => {
     setForma(key);
-    setPagamentos([{ forma_pagamento: key, valor: totalVenda, parcelas: 1 }]);
+    if (key === 'multiplas') {
+      const init = multi.length ? multi : [{ forma_pagamento: 'dinheiro', valor: totalVenda, parcelas: 1 }];
+      setMulti(init);
+      setPagamentos(init);
+    } else {
+      setPagamentos([{ forma_pagamento: key, valor: totalVenda, parcelas: 1 }]);
+    }
   };
+
+  const updateMulti = (next: any[]) => {
+    setMulti(next);
+    setPagamentos(next);
+  };
+
+  const addLinha = () => {
+    const totalAtual = multi.reduce((s, p) => s + (Number(p.valor) || 0), 0);
+    const restante = Math.max(0, totalVenda - totalAtual);
+    updateMulti([...multi, { forma_pagamento: 'pix', valor: restante, parcelas: 1 }]);
+  };
+
+  const removerLinha = (idx: number) => {
+    updateMulti(multi.filter((_, i) => i !== idx));
+  };
+
+  const alterarLinha = (idx: number, patch: any) => {
+    updateMulti(multi.map((p, i) => i === idx ? { ...p, ...patch } : p));
+  };
+
+  const totalPago = forma === 'multiplas' ? multi.reduce((s, p) => s + (Number(p.valor) || 0), 0) : totalVenda;
+  const diferenca = totalVenda - totalPago;
 
   const formaSelecionada = formas.find(f => f.key === forma) || formas[1];
 
@@ -70,6 +101,60 @@ export const PagamentoStage: React.FC<PagamentoStageProps> = ({
               <FormaCard key={o.key} active={forma === o.key} onClick={() => setarFormaUnica(o.key)} icon={o.icon} label={o.label} />
             ))}
           </div>
+
+          {forma === 'multiplas' && (
+            <div className="border border-slate-100 rounded-2xl p-4 bg-slate-50/50">
+              <div className="flex items-center justify-between mb-3">
+                <p className="text-sm font-black text-slate-700">Dividir pagamento</p>
+                <Button size="sm" onClick={addLinha} className="h-8 rounded-lg bg-blue-600 hover:bg-blue-700 text-xs font-black gap-1">
+                  <Plus className="w-3.5 h-3.5" /> Adicionar
+                </Button>
+              </div>
+
+              <div className="space-y-2">
+                {multi.map((p, idx) => (
+                  <div key={idx} className="grid grid-cols-[1fr_140px_auto] gap-2 items-center bg-white rounded-xl p-2 border border-slate-100">
+                    <select
+                      value={p.forma_pagamento}
+                      onChange={(e) => alterarLinha(idx, { forma_pagamento: e.target.value })}
+                      className="h-10 rounded-lg border border-slate-100 bg-white text-xs font-bold text-slate-700 px-2"
+                    >
+                      {formasSimples.map(f => (
+                        <option key={f.key} value={f.key}>{f.label}</option>
+                      ))}
+                    </select>
+                    <Input
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      value={(Number(p.valor) || 0) / 100}
+                      onChange={(e) => alterarLinha(idx, { valor: Math.round(parseFloat(e.target.value || '0') * 100) })}
+                      className="h-10 rounded-lg text-xs font-bold text-right"
+                    />
+                    <button
+                      onClick={() => removerLinha(idx)}
+                      disabled={multi.length === 1}
+                      className="w-10 h-10 rounded-lg flex items-center justify-center text-slate-400 hover:text-red-600 hover:bg-red-50 disabled:opacity-30"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+
+              <div className="mt-3 flex items-center justify-between text-xs font-black">
+                <span className="text-slate-500">Total informado</span>
+                <span className="text-slate-900">{brl(totalPago)}</span>
+              </div>
+              <div className={cn(
+                "flex items-center justify-between text-xs font-black mt-1",
+                diferenca === 0 ? "text-emerald-600" : "text-amber-600"
+              )}>
+                <span>{diferenca === 0 ? "Pagamento completo" : diferenca > 0 ? "Falta" : "Excedente"}</span>
+                <span>{brl(Math.abs(diferenca))}</span>
+              </div>
+            </div>
+          )}
 
           <button
             onClick={() => setObsOpen(!obsOpen)}
@@ -109,14 +194,23 @@ export const PagamentoStage: React.FC<PagamentoStageProps> = ({
                   <span className="text-sm font-black text-slate-900">{formaSelecionada.label}</span>
                 </div>
               </div>
-              <div className="flex items-center justify-between pt-2">
-                <span className="text-xs font-bold text-slate-500">Valor</span>
-                <span className="text-sm font-black text-slate-900">{brl(totalVenda)}</span>
-              </div>
+              {forma === 'multiplas' && (
+                <div className="space-y-1 pt-2">
+                  {multi.map((p, i) => {
+                    const f = formasSimples.find(x => x.key === p.forma_pagamento);
+                    return (
+                      <div key={i} className="flex items-center justify-between text-xs">
+                        <span className="text-slate-500 font-bold">{f?.label}</span>
+                        <span className="text-slate-900 font-black">{brl(Number(p.valor) || 0)}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
             </div>
 
             <Button
-              disabled={loading}
+              disabled={loading || (forma === 'multiplas' && diferenca !== 0)}
               onClick={onContinue}
               className="w-full h-14 rounded-xl bg-blue-600 hover:bg-blue-700 font-black text-sm shadow-lg shadow-blue-600/20 gap-2"
             >
@@ -143,7 +237,7 @@ export const PagamentoStage: React.FC<PagamentoStageProps> = ({
         </div>
         <Button
           onClick={onContinue}
-          disabled={loading}
+          disabled={loading || (forma === 'multiplas' && diferenca !== 0)}
           className="h-12 px-8 rounded-xl bg-blue-600 hover:bg-blue-700 font-black text-xs uppercase tracking-widest gap-2 shadow-lg shadow-blue-600/20"
         >
           <Check className="w-4 h-4" /> Finalizar venda · {brl(totalVenda)} <ChevronRight className="w-4 h-4" />
