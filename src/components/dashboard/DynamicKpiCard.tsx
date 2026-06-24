@@ -231,14 +231,10 @@ export function DynamicKpiCard({ cardKey, tenantId, lojaId }: Props) {
 
   return (
     <KpiCard
-      icon={<span style={{ color: def.iconStroke }}>{def.icon}</span>}
-      iconBg={def.iconBg}
+      icon={def.icon}
       label={def.label}
       value={value}
       meta={meta}
-      badge={{ text: "Atualizado", tone: "blue" }}
-      spark={[10, 14, 12, 18, 22, 26, 30]}
-      sparkColor={def.iconStroke}
     />
   );
 }
