@@ -154,9 +154,9 @@ export function ProdutoForm({ open, onOpenChange, onSuccess, produto }: ProdutoF
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-3xl max-h-[90vh] overflow-hidden flex flex-col p-0 rounded-[32px] border-none shadow-2xl">
         <DialogHeader className="p-8 pb-0">
-          <DialogTitle className="text-2xl font-black text-slate-900">Novo Produto</DialogTitle>
+          <DialogTitle className="text-2xl font-black text-slate-900">{isEdit ? "Editar Produto" : "Novo Produto"}</DialogTitle>
           <DialogDescription className="font-bold text-slate-500">
-            Cadastre um novo item com suas respectivas variações de cor e tamanho.
+            {isEdit ? "Atualize as informações do produto e suas variações." : "Cadastre um novo item com suas respectivas variações de cor e tamanho."}
           </DialogDescription>
         </DialogHeader>
 
