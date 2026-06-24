@@ -299,7 +299,7 @@ export function ProdutoForm({ open, onOpenChange, onSuccess, produto }: ProdutoF
               disabled={loading}
               className="bg-indigo-600 hover:bg-indigo-700 text-white font-black h-12 px-8 rounded-xl shadow-lg shadow-indigo-100"
             >
-              {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : "Salvar Produto"}
+              {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : (isEdit ? "Salvar Alterações" : "Salvar Produto")}
             </Button>
           </DialogFooter>
         </form>
