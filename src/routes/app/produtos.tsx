@@ -45,6 +45,7 @@ function Produtos() {
   const [view, setView] = useState<"grid" | "list">("grid");
   const [search, setSearch] = useState("");
   const [isFormOpen, setIsFormOpen] = useState(false);
+  const [editProduto, setEditProduto] = useState<any | null>(null);
   const queryClient = useQueryClient();
   const { selectedLojaId } = useMultiLojaStore();
 
