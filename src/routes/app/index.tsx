@@ -22,6 +22,12 @@ import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import type { DateRange } from "react-day-picker";
 import { KpiCard } from "@/components/dashboard/KpiCard";
+import { DynamicKpiCard } from "@/components/dashboard/DynamicKpiCard";
+import {
+  CustomizeDashboardSheet,
+  useDashboardPreferences,
+} from "@/components/dashboard/CustomizeDashboardSheet";
+import { Button } from "@/components/ui/button";
 import { PerfCard } from "@/components/dashboard/PerfCard";
 import { VendyRobot } from "@/components/dashboard/VendyRobot";
 import { SalesChart } from "@/components/dashboard/SalesChart";
