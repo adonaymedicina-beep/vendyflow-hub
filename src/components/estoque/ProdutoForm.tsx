@@ -90,56 +90,61 @@ export function ProdutoForm({ open, onOpenChange, onSuccess, produto }: ProdutoF
 
     setLoading(true);
     try {
-      // 1. Create Product
-      const { data: produto, error: produtoError } = await supabase
-        .from("produtos")
-        .insert({
-          tenant_id: tenantId,
-          nome,
-          sku,
-          preco_venda: Math.round(parseFloat(precoVenda.replace(",", ".")) * 100) || 0,
-          preco_custo: Math.round(parseFloat(precoCusto.replace(",", ".")) * 100) || 0,
-          ativo: true,
-          loja_id: selectedLojaId as any
-        })
-        .select()
-        .single();
+      const payload = {
+        nome,
+        sku,
+        preco_venda: Math.round(parseFloat(precoVenda.replace(",", ".")) * 100) || 0,
+        preco_custo: Math.round(parseFloat(precoCusto.replace(",", ".")) * 100) || 0,
+      };
 
+      let produtoId: string;
 
+      if (isEdit) {
+        const { error: updErr } = await supabase
+          .from("produtos")
+          .update(payload)
+          .eq("id", produto.id);
+        if (updErr) throw updErr;
+        produtoId = produto.id;
 
-      if (produtoError) throw produtoError;
+        // Replace variantes
+        await supabase.from("produto_variantes").delete().eq("produto_id", produtoId);
+      } else {
+        const { data: novo, error: produtoError } = await supabase
+          .from("produtos")
+          .insert({
+            ...payload,
+            tenant_id: tenantId,
+            ativo: true,
+            loja_id: selectedLojaId as any,
+          })
+          .select()
+          .single();
+        if (produtoError) throw produtoError;
+        produtoId = novo.id;
+      }
 
-      // 2. Create Variants
       const variantesToInsert = variantes.map(v => ({
         tenant_id: tenantId,
-        produto_id: produto.id,
+        produto_id: produtoId,
         nome: v.nome || `${nome} - ${v.cor} ${v.tamanho}`,
         cor: v.cor,
         tamanho: v.tamanho,
         estoque: v.estoque,
-        estoque_minimo: v.estoque_minimo
+        estoque_minimo: v.estoque_minimo,
       }));
 
       const { error: variantesError } = await supabase
         .from("produto_variantes")
         .insert(variantesToInsert);
-
       if (variantesError) throw variantesError;
 
-      toast.success("Produto cadastrado com sucesso!");
+      toast.success(isEdit ? "Produto atualizado!" : "Produto cadastrado com sucesso!");
       onOpenChange(false);
       onSuccess();
-      
-      // Reset form
-      setNome("");
-      setSku("");
-      setPrecoVenda("");
-      setPrecoCusto("");
-      setVariantes([{ nome: "Padrão", cor: "", tamanho: "", estoque: 0, estoque_minimo: 0 }]);
-      
     } catch (error: any) {
       console.error(error);
-      toast.error(error.message || "Erro ao cadastrar produto");
+      toast.error(error.message || "Erro ao salvar produto");
     } finally {
       setLoading(false);
     }
