@@ -195,17 +195,6 @@ function Dashboard() {
       <div className="p-5 flex flex-col gap-3.5">
         <OnboardingResumeBanner />
         {/* KPIs */}
-        <div className="flex items-center justify-end">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setCustomizeOpen(true)}
-            className="gap-2 rounded-full border-[#4F3EF5] text-[#4F3EF5] hover:bg-[#EEF2FF] hover:text-[#4F3EF5]"
-          >
-            <LayoutDashboard className="h-4 w-4" />
-            Personalizar
-          </Button>
-        </div>
         <div className="grid grid-cols-2 xl:grid-cols-4 gap-3">
           {selectedCards.map((key) => (
             <DynamicKpiCard
