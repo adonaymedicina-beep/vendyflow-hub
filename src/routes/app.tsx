@@ -1,7 +1,6 @@
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { AppSidebar } from "@/components/layout/AppSidebar";
 
-import { LuFloatingButton } from "@/components/lubot/LuFloatingButton";
 import { TrialBanner } from "@/components/TrialBanner";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -96,7 +95,6 @@ function AppLayout() {
           </div>
         </main>
       </div>
-      <LuFloatingButton />
     </div>
   );
 }
