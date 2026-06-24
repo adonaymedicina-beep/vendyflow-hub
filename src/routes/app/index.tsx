@@ -33,6 +33,7 @@ import { SalesChart } from "@/components/dashboard/SalesChart";
 import { ActionsList } from "@/components/dashboard/ActionsList";
 import { InactiveClients } from "@/components/dashboard/InactiveClients";
 import { OnboardingResumeBanner } from "@/components/dashboard/OnboardingResumeBanner";
+import { ReferralModal } from "@/components/dashboard/ReferralModal";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
