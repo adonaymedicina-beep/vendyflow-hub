@@ -67,11 +67,8 @@ export const ClienteStage: React.FC<ClienteStageProps> = ({
       setSalvando(false);
     }
   };
-    { id: 'm4', nome: 'Leticia Ferreira da Silva', whatsapp: '(98) 99168-8621' },
-    { id: 'm5', nome: 'Raynara Torres', whatsapp: '(98) 9152-7052' },
-    { id: 'm6', nome: 'Tacyane', whatsapp: '(98) 99193-1698' },
-  ];
-  const source = clientes && clientes.length > 0 ? clientes : mockClientes;
+
+  const source = clientes && clientes.length > 0 ? clientes : [];
 
   const filtered = source.filter(c =>
     c.nome?.toLowerCase().includes(searchTerm.toLowerCase()) ||
