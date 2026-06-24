@@ -33,6 +33,19 @@ export const CarrinhoStage: React.FC<CarrinhoStageProps> = ({
   const [cupom, setCupom] = useState('');
   const [showVendedorPicker, setShowVendedorPicker] = useState(false);
 
+  // Cálculo local para refletir desconto em tempo real
+  const subtotalLocal = cart.reduce((acc, i) => {
+    const bruto = i.preco_unitario * i.quantidade;
+    const desc = i.desconto_tipo === 'percent'
+      ? bruto * (i.desconto_valor || 0) / 100
+      : (i.desconto_valor || 0) * 100;
+    return acc + Math.max(0, bruto - desc);
+  }, 0);
+  const descontoVendaLocal = descontoVenda.tipo === 'percent'
+    ? subtotalLocal * (descontoVenda.valor || 0) / 100
+    : (descontoVenda.valor || 0) * 100;
+  const totalLocal = Math.max(0, subtotalLocal - descontoVendaLocal);
+
   const ajustarQtd = (variante_id: string, delta: number) => {
     setCart(cart.map(item => {
       if (item.variante_id === variante_id) {
