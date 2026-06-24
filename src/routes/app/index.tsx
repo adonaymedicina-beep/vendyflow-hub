@@ -5,10 +5,6 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useTenant } from "@/hooks/use-tenant";
 import { supabase } from "@/integrations/supabase/client";
 import {
-  DollarSign,
-  Tag,
-  Users,
-  Star,
   Calendar as CalendarIcon,
   ChevronDown,
   ArrowRight,
@@ -20,11 +16,18 @@ import {
   Store,
   UserCircle2,
   Gift,
+  LayoutDashboard,
 } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import type { DateRange } from "react-day-picker";
 import { KpiCard } from "@/components/dashboard/KpiCard";
+import { DynamicKpiCard } from "@/components/dashboard/DynamicKpiCard";
+import {
+  CustomizeDashboardSheet,
+  useDashboardPreferences,
+} from "@/components/dashboard/CustomizeDashboardSheet";
+import { Button } from "@/components/ui/button";
 import { PerfCard } from "@/components/dashboard/PerfCard";
 import { VendyRobot } from "@/components/dashboard/VendyRobot";
 import { SalesChart } from "@/components/dashboard/SalesChart";
@@ -56,6 +59,9 @@ function Dashboard() {
   });
   const [vendedora, setVendedora] = useState("todas");
   const [loja, setLoja] = useState("todas");
+  const [customizeOpen, setCustomizeOpen] = useState(false);
+  const lojaIdParam = loja === "todas" ? null : loja;
+  const { data: selectedCards = [] } = useDashboardPreferences(lojaIdParam);
 
   const hora = new Date().getHours();
   const saudacao = hora < 12 ? "Bom dia" : hora < 18 ? "Boa tarde" : "Boa noite";
@@ -180,48 +186,35 @@ function Dashboard() {
       <div className="p-5 flex flex-col gap-3.5">
         <OnboardingResumeBanner />
         {/* KPIs */}
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
-          <KpiCard
-            icon={<DollarSign className="h-4 w-4" stroke="#1D4ED8" />}
-            iconBg="#DBEAFE"
-            label="Faturamento hoje"
-            value="R$ 882,14"
-            meta="Meta: R$ 415,25"
-            badge={{ text: "↑ 212% da meta", tone: "green" }}
-            spark={[20, 28, 24, 36, 42, 50, 64]}
-            sparkColor="#16A34A"
-          />
-          <KpiCard
-            icon={<Tag className="h-4 w-4" stroke="#7C3AED" />}
-            iconBg="#EDE9FE"
-            label="Ticket médio"
-            value="R$ 88,21"
-            meta="Meta: R$ 75,00"
-            badge={{ text: "↑ +17% vs meta", tone: "green" }}
-            spark={[30, 34, 32, 40, 44, 52, 58]}
-            sparkColor="#1A56DB"
-          />
-          <KpiCard
-            icon={<Users className="h-4 w-4" stroke="#0D9488" />}
-            iconBg="#CCFBF1"
-            label="Clientes atendidos"
-            value="10"
-            meta="Meta: 8"
-            badge={{ text: "↑ +25% vs meta", tone: "green" }}
-            spark={[2, 4, 5, 4, 6, 8, 10]}
-            sparkColor="#16A34A"
-          />
-          <KpiCard
-            icon={<Star className="h-4 w-4" stroke="#D97706" />}
-            iconBg="#FEF3C7"
-            label="NPS (Mensal)"
-            value="100"
-            meta="19 respostas"
-            badge={{ text: "Excelente", tone: "blue" }}
-            spark={[60, 70, 75, 82, 88, 94, 100]}
-            sparkColor="#1A56DB"
-          />
+        <div className="flex items-center justify-end">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setCustomizeOpen(true)}
+            className="gap-2 rounded-full border-[#4F3EF5] text-[#4F3EF5] hover:bg-[#EEF2FF] hover:text-[#4F3EF5]"
+          >
+            <LayoutDashboard className="h-4 w-4" />
+            Personalizar
+          </Button>
         </div>
+        <div className="grid grid-cols-2 xl:grid-cols-4 gap-3">
+          {selectedCards.map((key) => (
+            <DynamicKpiCard
+              key={key}
+              cardKey={key}
+              tenantId={tenant?.id}
+              lojaId={lojaIdParam}
+            />
+          ))}
+        </div>
+
+        <CustomizeDashboardSheet
+          open={customizeOpen}
+          onOpenChange={setCustomizeOpen}
+          selected={selectedCards}
+          lojaId={lojaIdParam}
+        />
+
 
         {/* Metas + IA */}
         <div className="grid grid-cols-1 xl:grid-cols-[1.3fr_1fr] gap-3">
