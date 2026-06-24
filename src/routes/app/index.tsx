@@ -121,6 +121,15 @@ function Dashboard() {
           </p>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setCustomizeOpen(true)}
+            className="gap-2 h-9 rounded-full border-[#4F3EF5] text-[#4F3EF5] hover:bg-[#EEF2FF] hover:text-[#4F3EF5]"
+          >
+            <LayoutDashboard className="h-4 w-4" />
+            Personalizar
+          </Button>
           {/* Filtro de Data */}
           <Popover>
             <PopoverTrigger asChild>
