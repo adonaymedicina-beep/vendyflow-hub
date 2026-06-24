@@ -123,7 +123,7 @@ function Produtos() {
             <Upload className="w-5 h-5" /> Importar
           </Button>
           <Button 
-            onClick={() => setIsFormOpen(true)}
+            onClick={() => { setEditProduto(null); setIsFormOpen(true); }}
             className="bg-indigo-600 hover:bg-indigo-700 text-white font-black gap-2 h-12 rounded-xl shadow-lg shadow-indigo-100"
           >
             <Plus className="w-5 h-5" /> Novo Produto
@@ -201,7 +201,7 @@ function Produtos() {
           <h3 className="text-xl font-black text-slate-900 mb-2">Nenhum produto encontrado</h3>
           <p className="text-slate-500 font-bold mb-8">Comece cadastrando seu primeiro item ou ajuste sua busca.</p>
           <Button 
-            onClick={() => setIsFormOpen(true)}
+            onClick={() => { setEditProduto(null); setIsFormOpen(true); }}
             className="bg-indigo-600 hover:bg-indigo-700 text-white font-black h-12 px-8 rounded-xl"
           >
             Cadastrar Produto
