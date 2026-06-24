@@ -280,7 +280,8 @@ function Produtos() {
 
       <ProdutoForm 
         open={isFormOpen} 
-        onOpenChange={setIsFormOpen}
+        onOpenChange={(o) => { setIsFormOpen(o); if (!o) setEditProduto(null); }}
+        produto={editProduto}
         onSuccess={() => queryClient.invalidateQueries({ queryKey: ["produtos"] })}
       />
     </div>
