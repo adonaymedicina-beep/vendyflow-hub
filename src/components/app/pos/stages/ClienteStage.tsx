@@ -223,6 +223,37 @@ export const ClienteStage: React.FC<ClienteStageProps> = ({
           Continuar <ChevronRight className="w-4 h-4" />
         </Button>
       </div>
+
+      <Dialog open={novoOpen} onOpenChange={setNovoOpen}>
+        <DialogContent className="max-w-md rounded-3xl">
+          <DialogHeader>
+            <DialogTitle className="text-xl font-black text-slate-900">Novo cliente</DialogTitle>
+            <DialogDescription className="font-semibold text-slate-500">
+              Cadastre rapidamente para continuar a venda.
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handleSalvarNovo} className="space-y-4 pt-2">
+            <div className="space-y-2">
+              <Label className="text-xs font-black uppercase tracking-widest text-slate-400">Nome</Label>
+              <Input required value={novoNome} onChange={(e) => setNovoNome(e.target.value)} placeholder="Nome completo" className="h-12 bg-slate-50 border-none font-bold rounded-xl" />
+            </div>
+            <div className="space-y-2">
+              <Label className="text-xs font-black uppercase tracking-widest text-slate-400">Telefone</Label>
+              <Input value={novoTelefone} onChange={(e) => setNovoTelefone(e.target.value)} placeholder="(00) 00000-0000" className="h-12 bg-slate-50 border-none font-bold rounded-xl" />
+            </div>
+            <div className="space-y-2">
+              <Label className="text-xs font-black uppercase tracking-widest text-slate-400">Data de nascimento</Label>
+              <Input type="date" value={novoNascimento} onChange={(e) => setNovoNascimento(e.target.value)} className="h-12 bg-slate-50 border-none font-bold rounded-xl" />
+            </div>
+            <DialogFooter className="pt-2">
+              <Button type="button" variant="ghost" onClick={() => setNovoOpen(false)} className="font-black text-slate-500">Cancelar</Button>
+              <Button type="submit" disabled={salvando} className="bg-blue-600 hover:bg-blue-700 text-white font-black h-12 px-6 rounded-xl">
+                {salvando ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Salvar e continuar'}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
