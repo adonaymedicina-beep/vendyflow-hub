@@ -15,7 +15,6 @@ import {
   CalendarRange,
   Store,
   UserCircle2,
-  Gift,
   LayoutDashboard,
 } from "lucide-react";
 import { format } from "date-fns";
