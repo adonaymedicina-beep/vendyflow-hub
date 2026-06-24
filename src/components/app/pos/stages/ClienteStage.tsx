@@ -1,10 +1,15 @@
 import React, { useState } from 'react';
-import { Search, UserPlus, ChevronRight, ChevronLeft, SlidersHorizontal, ExternalLink, Wallet, BarChart3, ShoppingBag, Calendar, Star, Smile, Heart } from 'lucide-react';
+import { Search, UserPlus, ChevronRight, ChevronLeft, SlidersHorizontal, ExternalLink, Wallet, BarChart3, ShoppingBag, Calendar, Star, Smile, Heart, Loader2 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { Label } from '@/components/ui/label';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
+import { useTenant } from '@/hooks/use-tenant';
+import { supabase } from '@/integrations/supabase/client';
+import { toast } from 'sonner';
 
 interface ClienteStageProps {
   onSelect: (cliente: any) => void;
@@ -27,16 +32,43 @@ export const ClienteStage: React.FC<ClienteStageProps> = ({
   clientes,
 }) => {
   const [searchTerm, setSearchTerm] = useState('');
+  const [novoOpen, setNovoOpen] = useState(false);
+  const [novoNome, setNovoNome] = useState('');
+  const [novoTelefone, setNovoTelefone] = useState('');
+  const [novoNascimento, setNovoNascimento] = useState('');
+  const [salvando, setSalvando] = useState(false);
+  const { tenantId } = useTenant();
 
-  const mockClientes = [
-    { id: 'm1', nome: 'Joao Mateus de Sousa', whatsapp: '(98) 99130-1070', documento: '123.456.789-00', saldo_credito: 125000, ticket_medio: 24870, total_compras_count: 12, ultima_compra: '03/06/2025', pontos_fidelidade: 2340, nps: 85 },
-    { id: 'm2', nome: 'Safirah Correia Machado', whatsapp: '(12) 99776-7653' },
-    { id: 'm3', nome: 'Diomas', whatsapp: '(98) 98481-7277' },
-    { id: 'm4', nome: 'Leticia Ferreira da Silva', whatsapp: '(98) 99168-8621' },
-    { id: 'm5', nome: 'Raynara Torres', whatsapp: '(98) 9152-7052' },
-    { id: 'm6', nome: 'Tacyane', whatsapp: '(98) 99193-1698' },
-  ];
-  const source = clientes && clientes.length > 0 ? clientes : mockClientes;
+  const handleSalvarNovo = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!novoNome.trim()) { toast.error('Informe o nome'); return; }
+    if (!tenantId) { toast.error('Tenant não identificado'); return; }
+    setSalvando(true);
+    try {
+      const { data, error } = await supabase
+        .from('clientes')
+        .insert({
+          tenant_id: tenantId,
+          nome: novoNome.trim(),
+          whatsapp: novoTelefone || null,
+          data_nascimento: novoNascimento || null,
+        })
+        .select()
+        .single();
+      if (error) throw error;
+      toast.success('Cliente cadastrado!');
+      onSelect(data);
+      setNovoOpen(false);
+      setNovoNome(''); setNovoTelefone(''); setNovoNascimento('');
+      onContinue();
+    } catch (err: any) {
+      toast.error(err.message || 'Erro ao cadastrar cliente');
+    } finally {
+      setSalvando(false);
+    }
+  };
+
+  const source = clientes && clientes.length > 0 ? clientes : [];
 
   const filtered = source.filter(c =>
     c.nome?.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -113,7 +145,7 @@ export const ClienteStage: React.FC<ClienteStageProps> = ({
           <Button
             variant="outline"
             className="mt-4 h-14 rounded-2xl border-2 border-dashed border-blue-200 bg-blue-50/30 hover:bg-blue-50 text-blue-600 font-black text-sm gap-2"
-            onClick={() => { onSelect(null); onContinue(); }}
+            onClick={() => setNovoOpen(true)}
           >
             <UserPlus className="w-4 h-4" /> Novo cliente
           </Button>
@@ -191,6 +223,37 @@ export const ClienteStage: React.FC<ClienteStageProps> = ({
           Continuar <ChevronRight className="w-4 h-4" />
         </Button>
       </div>
+
+      <Dialog open={novoOpen} onOpenChange={setNovoOpen}>
+        <DialogContent className="max-w-md rounded-3xl">
+          <DialogHeader>
+            <DialogTitle className="text-xl font-black text-slate-900">Novo cliente</DialogTitle>
+            <DialogDescription className="font-semibold text-slate-500">
+              Cadastre rapidamente para continuar a venda.
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handleSalvarNovo} className="space-y-4 pt-2">
+            <div className="space-y-2">
+              <Label className="text-xs font-black uppercase tracking-widest text-slate-400">Nome</Label>
+              <Input required value={novoNome} onChange={(e) => setNovoNome(e.target.value)} placeholder="Nome completo" className="h-12 bg-slate-50 border-none font-bold rounded-xl" />
+            </div>
+            <div className="space-y-2">
+              <Label className="text-xs font-black uppercase tracking-widest text-slate-400">Telefone</Label>
+              <Input value={novoTelefone} onChange={(e) => setNovoTelefone(e.target.value)} placeholder="(00) 00000-0000" className="h-12 bg-slate-50 border-none font-bold rounded-xl" />
+            </div>
+            <div className="space-y-2">
+              <Label className="text-xs font-black uppercase tracking-widest text-slate-400">Data de nascimento</Label>
+              <Input type="date" value={novoNascimento} onChange={(e) => setNovoNascimento(e.target.value)} className="h-12 bg-slate-50 border-none font-bold rounded-xl" />
+            </div>
+            <DialogFooter className="pt-2">
+              <Button type="button" variant="ghost" onClick={() => setNovoOpen(false)} className="font-black text-slate-500">Cancelar</Button>
+              <Button type="submit" disabled={salvando} className="bg-blue-600 hover:bg-blue-700 text-white font-black h-12 px-6 rounded-xl">
+                {salvando ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Salvar e continuar'}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
