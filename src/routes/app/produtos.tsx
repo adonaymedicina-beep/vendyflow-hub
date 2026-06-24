@@ -230,7 +230,7 @@ function Produtos() {
                             <HistoryIcon className="w-4 h-4" /> Ver histórico completo
                           </Link>
                         </DropdownMenuItem>
-                        <DropdownMenuItem className="gap-2 cursor-pointer">
+                        <DropdownMenuItem className="gap-2 cursor-pointer" onClick={() => { setEditProduto(p); setIsFormOpen(true); }}>
                           Editar Produto
                         </DropdownMenuItem>
                         <DropdownMenuItem 
