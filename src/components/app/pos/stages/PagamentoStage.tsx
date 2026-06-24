@@ -71,27 +71,6 @@ export const PagamentoStage: React.FC<PagamentoStageProps> = ({
             ))}
           </div>
 
-          <p className="text-sm font-black text-slate-700 mb-3">Pagamento selecionado</p>
-          <div className="rounded-2xl border border-slate-100 p-4 flex items-center gap-4">
-            <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
-              <formaSelecionada.icon className="w-5 h-5" />
-            </div>
-            <div className="flex-1">
-              <p className="font-black text-sm text-slate-900">{formaSelecionada.label}</p>
-            </div>
-            <div className="flex items-center gap-2 text-sm">
-              <span className="text-slate-400 font-bold text-xs">Total a pagar:</span>
-              <span className="font-black text-blue-600">{brl(totalVenda)}</span>
-              <ChevronDown className="w-4 h-4 text-slate-300" />
-            </div>
-            <Input
-              type="number"
-              value={valorInput}
-              onChange={(e) => setValorInput(e.target.value)}
-              className="w-28 h-10 text-center font-black text-sm bg-slate-50 border-slate-100 rounded-lg"
-            />
-          </div>
-
           <button
             onClick={() => setObsOpen(!obsOpen)}
             className="mt-4 inline-flex items-center gap-2 text-xs font-black text-blue-600 hover:text-blue-700 w-fit"
