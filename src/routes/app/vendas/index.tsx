@@ -1,141 +1,756 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Search, History, RefreshCcw, DollarSign, User, Calendar, Trash2 } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useMemo, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import {
+  IconDownload,
+  IconSearch,
+  IconX,
+  IconReceipt,
+  IconBan,
+  IconQrcode,
+  IconCreditCard,
+  IconCash,
+  IconHanger,
+  IconPrinter,
+  IconBrandWhatsapp,
+} from "@tabler/icons-react";
+
+import { supabase } from "@/integrations/supabase/client";
+import { useTenant } from "@/hooks/use-tenant";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { useState } from "react";
-import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Sheet, SheetContent } from "@/components/ui/sheet";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/app/vendas/")({
-  component: VendasHistory,
+  component: HistoricoVendas,
 });
 
-function VendasHistory() {
-  const [searchTerm, setSearchTerm] = useState("");
-  
-  // Mock data for display
-  const mockVendas = [
-    { id: "1024", cliente: "Mariana Costa", total: 12500, data: "2026-06-07T14:30:00Z", status: "concluida", pagamento: "Cartão Débito" },
-    { id: "1023", cliente: "Fernanda Lima", total: 45000, data: "2026-06-07T12:15:00Z", status: "concluida", pagamento: "PIX" },
-    { id: "1022", cliente: "Cliente Final", total: 8500, data: "2026-06-07T10:00:00Z", status: "cancelada", pagamento: "Dinheiro" },
-  ];
+const PAGE_SIZE = 10;
+const BRAND = "#4F3EF5";
+const LIGHT = "#EEEDFE";
+const DARK = "#3C3489";
 
-  const handleCancelVenda = async (id: string) => {
-    // In a real app, this would call the RPC function 'cancelar_venda_completo'
-    const confirm = window.confirm("Tem certeza que deseja cancelar esta venda? Esta ação reverterá estoque, caixa, metas e fidelidade.");
-    if (confirm) {
-      toast.promise(
-        new Promise((resolve) => setTimeout(resolve, 1500)), // Simulate API call
-        {
-          loading: "Processando estorno completo...",
-          success: "Venda cancelada e valores estornados com sucesso!",
-          error: "Erro ao cancelar venda."
-        }
-      );
+type VendaRow = {
+  id: string;
+  created_at: string;
+  status: string;
+  subtotal: number;
+  desconto: number;
+  total: number;
+  cliente_id: string | null;
+  vendedor_id: string;
+  clientes: { nome: string | null } | null;
+  funcionarios: { nome: string | null } | null;
+  pagamentos_venda: { forma_pagamento: string; valor: number }[];
+  itens_venda: {
+    quantidade: number;
+    preco_unitario: number;
+    total: number;
+    produtos: { nome: string | null } | null;
+    produto_variantes: { cor: string | null; tamanho: string | null } | null;
+  }[];
+};
+
+function fmtBRL(cents: number) {
+  return (cents / 100).toLocaleString("pt-BR", {
+    style: "currency",
+    currency: "BRL",
+  });
+}
+
+function initials(name?: string | null) {
+  if (!name) return "??";
+  const parts = name.trim().split(/\s+/);
+  return ((parts[0]?.[0] ?? "") + (parts[1]?.[0] ?? "")).toUpperCase() || "??";
+}
+
+function pagamentoLabel(p?: string) {
+  if (!p) return "—";
+  if (p.toLowerCase().startsWith("cred")) return "Crédito";
+  if (p.toLowerCase().startsWith("deb")) return "Débito";
+  if (p.toLowerCase() === "pix") return "PIX";
+  if (p.toLowerCase().startsWith("dinhe")) return "Dinheiro";
+  return p;
+}
+
+function PagIcon({ forma }: { forma: string }) {
+  const f = forma.toLowerCase();
+  if (f === "pix") return <IconQrcode size={12} />;
+  if (f.startsWith("cred") || f.startsWith("deb"))
+    return <IconCreditCard size={12} />;
+  if (f.startsWith("dinhe")) return <IconCash size={12} />;
+  return <IconCash size={12} />;
+}
+
+function statusBadgeClass(s: string) {
+  if (s === "cancelada") return "bg-red-50 text-red-600";
+  if (s === "pendente") return "bg-yellow-50 text-yellow-700";
+  return "bg-green-50 text-green-700";
+}
+
+function statusLabel(s: string) {
+  if (s === "cancelada") return "Cancelada";
+  if (s === "pendente") return "Parcial";
+  return "Concluída";
+}
+
+function HistoricoVendas() {
+  const { tenantId } = useTenant();
+  const qc = useQueryClient();
+
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState<string>("todos");
+  const [pagFilter, setPagFilter] = useState<string>("todas");
+  const [vendFilter, setVendFilter] = useState<string>("todas");
+  const [page, setPage] = useState(0);
+
+  const [selected, setSelected] = useState<VendaRow | null>(null);
+  const [cancelTarget, setCancelTarget] = useState<VendaRow | null>(null);
+
+  const vendasQuery = useQuery({
+    queryKey: ["historico-vendas", tenantId, statusFilter, pagFilter, vendFilter, page],
+    enabled: !!tenantId,
+    queryFn: async () => {
+      let q = supabase
+        .from("vendas")
+        .select(
+          `id, created_at, status, subtotal, desconto, total, cliente_id, vendedor_id,
+           clientes(nome),
+           funcionarios:vendedor_id(nome),
+           pagamentos_venda(forma_pagamento, valor),
+           itens_venda(quantidade, preco_unitario, total,
+             produtos(nome),
+             produto_variantes(cor, tamanho)
+           )`,
+          { count: "exact" },
+        )
+        .eq("tenant_id", tenantId!)
+        .order("created_at", { ascending: false });
+
+      if (statusFilter !== "todos") {
+        const map: Record<string, string> = {
+          concluido: "finalizada",
+          cancelado: "cancelada",
+          parcial: "pendente",
+        };
+        q = q.eq("status", map[statusFilter]);
+      }
+      if (vendFilter !== "todas") q = q.eq("vendedor_id", vendFilter);
+
+      const from = page * PAGE_SIZE;
+      const to = from + PAGE_SIZE - 1;
+      const { data, error, count } = await q.range(from, to);
+      if (error) throw error;
+
+      let rows = (data ?? []) as unknown as VendaRow[];
+      if (pagFilter !== "todas") {
+        rows = rows.filter((r) =>
+          r.pagamentos_venda?.some((p) => {
+            const f = p.forma_pagamento.toLowerCase();
+            if (pagFilter === "pix") return f === "pix";
+            if (pagFilter === "credito") return f.startsWith("cred");
+            if (pagFilter === "debito") return f.startsWith("deb");
+            if (pagFilter === "dinheiro") return f.startsWith("dinhe");
+            return true;
+          }),
+        );
+      }
+      return { rows, count: count ?? 0 };
+    },
+  });
+
+  const vendedorasQuery = useQuery({
+    queryKey: ["historico-vendedoras", tenantId],
+    enabled: !!tenantId,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("funcionarios")
+        .select("id, nome")
+        .eq("tenant_id", tenantId!)
+        .order("nome");
+      return data ?? [];
+    },
+  });
+
+  const rowsRaw = vendasQuery.data?.rows ?? [];
+  const total = vendasQuery.data?.count ?? 0;
+
+  const filtered = useMemo(() => {
+    if (!search.trim()) return rowsRaw;
+    const s = search.toLowerCase();
+    return rowsRaw.filter((r) => {
+      const cliente = r.clientes?.nome?.toLowerCase() ?? "";
+      const vend = r.funcionarios?.nome?.toLowerCase() ?? "";
+      const pecas = r.itens_venda
+        ?.map((i) => i.produtos?.nome?.toLowerCase() ?? "")
+        .join(" ");
+      return cliente.includes(s) || vend.includes(s) || pecas.includes(s);
+    });
+  }, [rowsRaw, search]);
+
+  const resumo = useMemo(() => {
+    const totalCents = filtered.reduce((a, r) => a + (r.total || 0), 0);
+    const count = filtered.length;
+    const ticket = count ? Math.round(totalCents / count) : 0;
+    const cancel = filtered.filter((r) => r.status === "cancelada").length;
+    return { totalCents, count, ticket, cancel };
+  }, [filtered]);
+
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const hoje = new Date().toLocaleDateString("pt-BR", {
+    day: "2-digit",
+    month: "long",
+  });
+
+  function limpar() {
+    setSearch("");
+    setStatusFilter("todos");
+    setPagFilter("todas");
+    setVendFilter("todas");
+    setPage(0);
+  }
+
+  async function exportarCSV() {
+    const header = ["ID", "Data", "Cliente", "Vendedora", "Total", "Status"];
+    const lines = filtered.map((r) =>
+      [
+        r.id.slice(0, 8),
+        new Date(r.created_at).toLocaleString("pt-BR"),
+        r.clientes?.nome ?? "",
+        r.funcionarios?.nome ?? "",
+        (r.total / 100).toFixed(2),
+        r.status,
+      ].join(";"),
+    );
+    const csv = [header.join(";"), ...lines].join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `vendas-${Date.now()}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  async function confirmarCancelamento() {
+    if (!cancelTarget) return;
+    const { error } = await supabase.rpc("cancelar_venda_completo", {
+      p_venda_id: cancelTarget.id,
+    });
+    if (error) {
+      toast.error(error.message);
+      return;
     }
-  };
+    toast.success("Venda cancelada e valores estornados");
+    setCancelTarget(null);
+    setSelected((s) => (s?.id === cancelTarget.id ? { ...s, status: "cancelada" } : s));
+    qc.invalidateQueries({ queryKey: ["historico-vendas"] });
+  }
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-500">
-      <div className="flex items-center justify-between">
+    <div className="p-6 space-y-4" style={{ color: DARK }}>
+      {/* HEADER */}
+      <div className="flex items-end justify-between gap-4 flex-wrap">
         <div>
-          <h1 className="text-3xl font-black tracking-tight text-slate-900">Histórico de Vendas</h1>
-          <p className="text-slate-500 font-bold text-sm">Gestão e cancelamento de transações</p>
+          <h1 className="text-2xl font-semibold" style={{ color: DARK }}>
+            Histórico de vendas
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            {hoje} · {total} vendas
+          </p>
+        </div>
+        <Button
+          variant="outline"
+          onClick={exportarCSV}
+          className="rounded-md gap-2"
+          style={{ borderWidth: "0.5px" }}
+        >
+          <IconDownload size={16} /> Exportar
+        </Button>
+      </div>
+
+      {/* FILTROS */}
+      <div className="flex gap-3 flex-wrap items-end">
+        <FilterField label="Status">
+          <Select value={statusFilter} onValueChange={(v) => { setStatusFilter(v); setPage(0); }}>
+            <SelectTrigger className="min-w-[160px] rounded-md" style={{ borderWidth: "0.5px" }}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="todos">Todos os status</SelectItem>
+              <SelectItem value="concluido">Concluída</SelectItem>
+              <SelectItem value="cancelado">Cancelada</SelectItem>
+              <SelectItem value="parcial">Parcial</SelectItem>
+            </SelectContent>
+          </Select>
+        </FilterField>
+
+        <FilterField label="Forma de pagamento">
+          <Select value={pagFilter} onValueChange={(v) => { setPagFilter(v); setPage(0); }}>
+            <SelectTrigger className="min-w-[160px] rounded-md" style={{ borderWidth: "0.5px" }}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="todas">Todas as formas</SelectItem>
+              <SelectItem value="pix">PIX</SelectItem>
+              <SelectItem value="credito">Crédito</SelectItem>
+              <SelectItem value="debito">Débito</SelectItem>
+              <SelectItem value="dinheiro">Dinheiro</SelectItem>
+            </SelectContent>
+          </Select>
+        </FilterField>
+
+        <FilterField label="Vendedora">
+          <Select value={vendFilter} onValueChange={(v) => { setVendFilter(v); setPage(0); }}>
+            <SelectTrigger className="min-w-[160px] rounded-md" style={{ borderWidth: "0.5px" }}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="todas">Todas as vendedoras</SelectItem>
+              {(vendedorasQuery.data ?? []).map((v) => (
+                <SelectItem key={v.id} value={v.id}>
+                  {v.nome}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </FilterField>
+
+        <FilterField label="Buscar" className="flex-1 min-w-[200px]">
+          <div className="relative">
+            <IconSearch
+              size={14}
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+            />
+            <Input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Cliente, vendedora ou peça"
+              className="pl-9 rounded-md"
+              style={{ borderWidth: "0.5px" }}
+            />
+          </div>
+        </FilterField>
+
+        <Button
+          variant="outline"
+          onClick={limpar}
+          className="rounded-md gap-2"
+          style={{ borderWidth: "0.5px" }}
+        >
+          <IconX size={14} /> Limpar
+        </Button>
+      </div>
+
+      {/* RESUMO */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <ResumoCard label="Total filtrado" value={fmtBRL(resumo.totalCents)} color="text-green-600" />
+        <ResumoCard label="Vendas" value={String(resumo.count)} color="text-foreground" />
+        <ResumoCard label="Ticket médio" value={fmtBRL(resumo.ticket)} color="text-blue-600" />
+        <ResumoCard label="Cancelamentos" value={String(resumo.cancel)} color="text-red-500" />
+      </div>
+
+      {/* TABELA */}
+      <div
+        className="bg-card rounded-xl overflow-hidden"
+        style={{ borderWidth: "0.5px", borderStyle: "solid", borderColor: "hsl(var(--border))" }}
+      >
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm" style={{ tableLayout: "fixed" }}>
+            <colgroup>
+              <col style={{ width: 175 }} />
+              <col style={{ width: 160 }} />
+              <col style={{ width: 90 }} />
+              <col style={{ width: 115 }} />
+              <col style={{ width: 90 }} />
+              <col style={{ width: 75 }} />
+              <col style={{ width: 85 }} />
+              <col style={{ width: 70 }} />
+            </colgroup>
+            <thead className="bg-muted text-[11px] uppercase tracking-wide text-muted-foreground">
+              <tr>
+                {["Cliente", "Peças", "Valor", "Pagamento", "Vendedora", "Horário", "Status", "Ações"].map((h) => (
+                  <th key={h} className="text-left px-3 py-2 font-medium" style={{ borderBottomWidth: "0.5px" }}>
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {vendasQuery.isLoading && (
+                <tr>
+                  <td colSpan={8} className="text-center py-10 text-muted-foreground text-sm">
+                    Carregando...
+                  </td>
+                </tr>
+              )}
+              {!vendasQuery.isLoading && filtered.length === 0 && (
+                <tr>
+                  <td colSpan={8} className="text-center py-10 text-muted-foreground text-sm">
+                    Nenhuma venda encontrada
+                  </td>
+                </tr>
+              )}
+              {filtered.map((r) => {
+                const pag = r.pagamentos_venda?.[0];
+                const itens = r.itens_venda ?? [];
+                const desc = r.subtotal > 0 ? Math.round((r.desconto / r.subtotal) * 100) : 0;
+                return (
+                  <tr
+                    key={r.id}
+                    className="hover:bg-muted cursor-pointer"
+                    style={{ borderBottomWidth: "0.5px", borderColor: "hsl(var(--border))" }}
+                    onClick={() => setSelected(r)}
+                  >
+                    <td className="px-3 py-2.5">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <div
+                          className="w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-medium shrink-0"
+                          style={{ background: LIGHT, color: DARK }}
+                        >
+                          {initials(r.clientes?.nome)}
+                        </div>
+                        <div className="min-w-0">
+                          <div className="text-sm font-medium truncate">
+                            {r.clientes?.nome ?? "Cliente final"}
+                          </div>
+                          <div className="text-[11px] text-muted-foreground truncate">
+                            #{r.id.slice(0, 8)}
+                          </div>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-3 py-2.5">
+                      <div className="space-y-1">
+                        {itens.slice(0, 2).map((i, idx) => (
+                          <div key={idx} className="flex items-center gap-1.5 min-w-0">
+                            <span
+                              className="bg-background rounded text-[10px] px-1 shrink-0"
+                              style={{ borderWidth: "0.5px", borderStyle: "solid", borderColor: "hsl(var(--border))" }}
+                            >
+                              {i.quantidade}x
+                            </span>
+                            <span className="text-xs text-muted-foreground truncate">
+                              {i.produtos?.nome ?? "Item"}
+                            </span>
+                          </div>
+                        ))}
+                        {itens.length > 2 && (
+                          <div className="text-[11px] text-muted-foreground">+{itens.length - 2}</div>
+                        )}
+                      </div>
+                    </td>
+                    <td className="px-3 py-2.5">
+                      <div className="font-medium">{fmtBRL(r.total)}</div>
+                      {r.desconto > 0 && (
+                        <div className="text-[11px] text-red-500">-{desc}%</div>
+                      )}
+                    </td>
+                    <td className="px-3 py-2.5">
+                      {pag ? (
+                        <span
+                          className="inline-flex items-center gap-1 bg-background rounded-full text-[11px] px-2 py-0.5"
+                          style={{ borderWidth: "0.5px", borderStyle: "solid", borderColor: "hsl(var(--border))" }}
+                        >
+                          <PagIcon forma={pag.forma_pagamento} />
+                          {pagamentoLabel(pag.forma_pagamento)}
+                        </span>
+                      ) : (
+                        <span className="text-muted-foreground text-xs">—</span>
+                      )}
+                    </td>
+                    <td className="px-3 py-2.5 text-xs truncate">
+                      {r.funcionarios?.nome ?? "—"}
+                    </td>
+                    <td className="px-3 py-2.5 text-xs text-muted-foreground">
+                      {new Date(r.created_at).toLocaleTimeString("pt-BR", {
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}
+                    </td>
+                    <td className="px-3 py-2.5">
+                      <span className={cn("inline-flex items-center rounded-full text-[11px] font-medium px-2 py-1", statusBadgeClass(r.status))}>
+                        {statusLabel(r.status)}
+                      </span>
+                    </td>
+                    <td className="px-3 py-2.5">
+                      <div className="flex gap-1" onClick={(e) => e.stopPropagation()}>
+                        <button
+                          className="w-7 h-7 rounded flex items-center justify-center hover:bg-muted"
+                          style={{ borderWidth: "0.5px", borderStyle: "solid", borderColor: "hsl(var(--border))" }}
+                          onClick={() => setSelected(r)}
+                          aria-label="Ver detalhes"
+                        >
+                          <IconReceipt size={14} />
+                        </button>
+                        <button
+                          className="w-7 h-7 rounded flex items-center justify-center text-red-500 hover:bg-red-50 disabled:opacity-30"
+                          style={{ borderWidth: "0.5px", borderStyle: "solid", borderColor: "rgb(254 202 202)" }}
+                          onClick={() => setCancelTarget(r)}
+                          disabled={r.status === "cancelada"}
+                          aria-label="Cancelar venda"
+                        >
+                          <IconBan size={14} />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+
+        {/* PAGINAÇÃO */}
+        <div className="flex items-center justify-between px-4 py-3" style={{ borderTopWidth: "0.5px", borderTopStyle: "solid", borderColor: "hsl(var(--border))" }}>
+          <span className="text-xs text-muted-foreground">
+            Exibindo {filtered.length} de {total} vendas
+          </span>
+          <div className="flex gap-1">
+            {Array.from({ length: totalPages }).slice(0, 7).map((_, i) => (
+              <button
+                key={i}
+                onClick={() => setPage(i)}
+                className={cn(
+                  "w-8 h-8 rounded text-xs font-medium",
+                  i === page ? "text-white" : "bg-background hover:bg-muted",
+                )}
+                style={
+                  i === page
+                    ? { background: BRAND, borderColor: BRAND, borderWidth: "0.5px", borderStyle: "solid" }
+                    : { borderWidth: "0.5px", borderStyle: "solid", borderColor: "hsl(var(--border))" }
+                }
+              >
+                {i + 1}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
-      <Card className="border-none shadow-sm bg-white rounded-[32px] overflow-hidden">
-        <div className="p-8 border-b border-slate-50 flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="relative w-full max-w-md">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-            <Input 
-              placeholder="Buscar por cliente ou código da venda..." 
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="h-14 pl-12 bg-slate-50 border-none font-bold text-sm rounded-2xl focus:ring-2 focus:ring-blue-100" 
+      {/* DRAWER */}
+      <Sheet open={!!selected} onOpenChange={(o) => !o && setSelected(null)}>
+        <SheetContent side="right" className="w-[380px] sm:max-w-[380px] p-0 overflow-y-auto">
+          {selected && (
+            <DetailDrawer
+              venda={selected}
+              onCancelClick={() => setCancelTarget(selected)}
             />
-          </div>
-          <div className="flex gap-2">
-            <Button variant="outline" className="h-12 rounded-xl font-black text-xs uppercase tracking-widest border-slate-100">
-              <Calendar className="w-4 h-4 mr-2" /> Filtrar Data
-            </Button>
-          </div>
-        </div>
-        
-        <ScrollArea className="h-[600px]">
-          <div className="divide-y divide-slate-50">
-            {mockVendas.map((v) => (
-              <div key={v.id} className="p-8 flex items-center justify-between hover:bg-slate-50/50 transition-all group">
-                <div className="flex items-center gap-6">
-                  <div className="w-14 h-14 bg-slate-50 rounded-2xl flex items-center justify-center text-slate-300 font-black text-lg">
-                    #{v.id}
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-2 mb-1">
-                      <h4 className="font-black text-slate-900">{v.cliente}</h4>
-                      <Badge className={cn(
-                        "font-black text-[9px] uppercase tracking-widest px-2 py-0.5 border-none",
-                        v.status === 'concluida' ? "bg-emerald-100 text-emerald-600" : "bg-red-100 text-red-600"
-                      )}>
-                        {v.status}
-                      </Badge>
-                    </div>
-                    <div className="flex items-center gap-4 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                      <span className="flex items-center gap-1"><Clock className="w-3 h-3" /> {new Date(v.data).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
-                      <span className="flex items-center gap-1"><DollarSign className="w-3 h-3" /> {v.pagamento}</span>
-                    </div>
-                  </div>
-                </div>
+          )}
+        </SheetContent>
+      </Sheet>
 
-                <div className="flex items-center gap-10">
-                  <div className="text-right">
-                    <span className="text-[10px] font-black uppercase tracking-widest text-slate-300 block mb-1">Total da Venda</span>
-                    <span className="text-xl font-black text-slate-900">R$ {(v.total / 100).toFixed(2)}</span>
-                  </div>
-                  
-                  {v.status !== 'cancelada' && (
-                    <Button 
-                      onClick={() => handleCancelVenda(v.id)}
-                      variant="ghost" 
-                      className="text-red-400 hover:text-red-600 hover:bg-red-50 font-black text-[10px] uppercase tracking-widest h-12 px-4 rounded-xl opacity-0 group-hover:opacity-100 transition-all"
-                    >
-                      <RefreshCcw className="w-4 h-4 mr-2" /> Cancelar
-                    </Button>
-                  )}
-                  
-                  <Button variant="outline" size="icon" className="h-12 w-12 rounded-xl border-slate-100 text-slate-400">
-                    <History className="w-5 h-5" />
-                  </Button>
-                </div>
-              </div>
-            ))}
-          </div>
-        </ScrollArea>
-      </Card>
+      {/* MODAL CANCEL */}
+      <Dialog open={!!cancelTarget} onOpenChange={(o) => !o && setCancelTarget(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Cancelar venda #{cancelTarget?.id.slice(0, 8)}</DialogTitle>
+            <DialogDescription>
+              Esta ação não pode ser desfeita. O estoque das peças será restaurado automaticamente.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="gap-2">
+            <Button variant="outline" onClick={() => setCancelTarget(null)}>
+              Voltar
+            </Button>
+            <Button
+              onClick={confirmarCancelamento}
+              className="bg-red-500 hover:bg-red-600 text-white"
+            >
+              Confirmar cancelamento
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
 
-function Clock(props: any) {
+function FilterField({
+  label,
+  children,
+  className,
+}: {
+  label: string;
+  children: React.ReactNode;
+  className?: string;
+}) {
   return (
-    <svg
-      {...props}
-      xmlns="http://www.w3.org/2000/svg"
-      width="24"
-      height="24"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
+    <div className={cn("flex flex-col gap-1", className)}>
+      <span className="text-[11px] uppercase tracking-wide text-muted-foreground">
+        {label}
+      </span>
+      {children}
+    </div>
+  );
+}
+
+function ResumoCard({
+  label,
+  value,
+  color,
+}: {
+  label: string;
+  value: string;
+  color: string;
+}) {
+  return (
+    <div
+      className="bg-muted rounded-md p-4"
+      style={{ borderWidth: "0.5px", borderStyle: "solid", borderColor: "hsl(var(--border))" }}
     >
-      <circle cx="12" cy="12" r="10" />
-      <polyline points="12 6 12 12 16 14" />
-    </svg>
+      <div className="text-xs text-muted-foreground">{label}</div>
+      <div className={cn("text-xl font-medium mt-1", color)}>{value}</div>
+    </div>
+  );
+}
+
+function DetailDrawer({
+  venda,
+  onCancelClick,
+}: {
+  venda: VendaRow;
+  onCancelClick: () => void;
+}) {
+  const pag = venda.pagamentos_venda?.[0];
+  const dt = new Date(venda.created_at);
+  const cancelada = venda.status === "cancelada";
+
+  return (
+    <div className="flex flex-col h-full">
+      <div className="p-5 border-b" style={{ borderBottomWidth: "0.5px" }}>
+        <div className="text-xs text-muted-foreground">Venda</div>
+        <div className="text-lg font-semibold" style={{ color: DARK }}>
+          #{venda.id.slice(0, 8)}
+        </div>
+      </div>
+
+      <div className="flex-1 overflow-y-auto p-5 space-y-5">
+        <section>
+          <SectionTitle>Informações gerais</SectionTitle>
+          <KV label="Cliente" value={venda.clientes?.nome ?? "Cliente final"} />
+          <KV label="Vendedora" value={venda.funcionarios?.nome ?? "—"} />
+          <KV
+            label="Horário"
+            value={`${dt.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })} · ${dt.toLocaleDateString("pt-BR")}`}
+          />
+          <KV label="Forma de pagamento" value={pagamentoLabel(pag?.forma_pagamento)} />
+          <div className="flex items-center justify-between py-2 text-sm" style={{ borderBottomWidth: "0.5px", borderBottomStyle: "solid", borderColor: "hsl(var(--border))" }}>
+            <span className="text-muted-foreground">Status</span>
+            <span className={cn("inline-flex items-center rounded-full text-[11px] font-medium px-2 py-1", statusBadgeClass(venda.status))}>
+              {statusLabel(venda.status)}
+            </span>
+          </div>
+        </section>
+
+        <section>
+          <SectionTitle>Peças vendidas</SectionTitle>
+          <div className="space-y-2">
+            {venda.itens_venda?.map((i, idx) => (
+              <div
+                key={idx}
+                className="bg-muted rounded-md p-3 flex gap-3 items-center"
+                style={{ borderWidth: "0.5px", borderStyle: "solid", borderColor: "hsl(var(--border))" }}
+              >
+                <div
+                  className="w-9 h-9 rounded-md flex items-center justify-center shrink-0"
+                  style={{ background: LIGHT, color: BRAND }}
+                >
+                  <IconHanger size={18} />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="text-sm font-medium truncate">
+                    {i.produtos?.nome ?? "Item"}
+                  </div>
+                  <div className="text-[11px] text-muted-foreground truncate">
+                    {[i.produto_variantes?.cor, i.produto_variantes?.tamanho, `Qtd ${i.quantidade}`]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </div>
+                </div>
+                <div className="text-sm font-medium shrink-0">{fmtBRL(i.total)}</div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section>
+          <SectionTitle>Resumo financeiro</SectionTitle>
+          <div className="flex justify-between py-2 text-sm">
+            <span className="text-muted-foreground">Subtotal</span>
+            <span>{fmtBRL(venda.subtotal)}</span>
+          </div>
+          {venda.desconto > 0 && (
+            <div className="flex justify-between py-2 text-sm text-red-500">
+              <span>Desconto</span>
+              <span>-{fmtBRL(venda.desconto)}</span>
+            </div>
+          )}
+          <div className="flex justify-between py-2 text-base font-medium" style={{ borderTopWidth: "0.5px", borderTopStyle: "solid", borderColor: "hsl(var(--border))" }}>
+            <span>Total pago</span>
+            <span>{fmtBRL(venda.total)}</span>
+          </div>
+        </section>
+      </div>
+
+      <div className="p-5 space-y-2 border-t" style={{ borderTopWidth: "0.5px" }}>
+        <Button className="w-full gap-2 bg-green-500 hover:bg-green-600 text-white">
+          <IconBrandWhatsapp size={16} /> Enviar comprovante
+        </Button>
+        <Button variant="outline" className="w-full gap-2" style={{ borderWidth: "0.5px" }}>
+          <IconPrinter size={16} /> Imprimir comprovante
+        </Button>
+        {cancelada ? (
+          <p className="text-xs text-muted-foreground text-center">
+            Esta venda foi cancelada
+          </p>
+        ) : (
+          <Button
+            onClick={onCancelClick}
+            className="w-full gap-2 bg-red-50 text-red-600 hover:bg-red-100"
+            style={{ borderWidth: "0.5px", borderStyle: "solid", borderColor: "rgb(254 202 202)" }}
+          >
+            <IconBan size={16} /> Cancelar esta venda
+          </Button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function SectionTitle({ children }: { children: React.ReactNode }) {
+  return (
+    <h3 className="text-[11px] uppercase tracking-wide text-muted-foreground mb-2">
+      {children}
+    </h3>
+  );
+}
+
+function KV({ label, value }: { label: string; value: string }) {
+  return (
+    <div
+      className="flex items-center justify-between py-2 text-sm"
+      style={{ borderBottomWidth: "0.5px", borderBottomStyle: "solid", borderColor: "hsl(var(--border))" }}
+    >
+      <span className="text-muted-foreground">{label}</span>
+      <span className="text-right truncate ml-3">{value}</span>
+    </div>
   );
 }
