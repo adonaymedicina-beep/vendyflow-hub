@@ -15,6 +15,16 @@ export const FinalizacaoStage: React.FC<FinalizacaoStageProps> = ({ venda, onNov
   const dataFmt = new Date().toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
   const formaPagamento = venda.pagamentos?.[0]?.forma_pagamento || 'dinheiro';
   const totalPago = venda.pagamentos?.reduce((a: number, p: any) => a + p.valor, 0) || venda.total;
+  const [receiptOpen, setReceiptOpen] = useState(false);
+
+  useEffect(() => {
+    if (!loading) {
+      const t = setTimeout(() => setReceiptOpen(true), 400);
+      return () => clearTimeout(t);
+    }
+  }, [loading]);
+
+
 
   return (
     <div className="h-full flex flex-col gap-4">
