@@ -231,7 +231,7 @@ export const PosWizard = () => {
 
         {currentStep === 5 && (
           <FinalizacaoStage
-            venda={{ cart, pagamentos, vendedores: vendedoresSelecionados, total: totalVenda, cliente: clienteSelecionado, numero: vendaNumero }}
+            venda={{ cart, pagamentos, vendedores: vendedoresSelecionados, total: totalVenda, subtotal, desconto: descontoVendaCents, cliente: clienteSelecionado, numero: vendaNumero }}
             onNovaVenda={resetVenda}
             loading={loading}
           />

@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { CheckCircle2, Printer, MessageCircle, Plus, Eye, ChevronRight, Receipt, Calendar, User, DollarSign, CreditCard, ShieldCheck } from 'lucide-react';
+import { Receipt as ReceiptDialog } from '../Receipt';
 import { Button } from '@/components/ui/button';
 
 interface FinalizacaoStageProps {
@@ -14,6 +15,16 @@ export const FinalizacaoStage: React.FC<FinalizacaoStageProps> = ({ venda, onNov
   const dataFmt = new Date().toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
   const formaPagamento = venda.pagamentos?.[0]?.forma_pagamento || 'dinheiro';
   const totalPago = venda.pagamentos?.reduce((a: number, p: any) => a + p.valor, 0) || venda.total;
+  const [receiptOpen, setReceiptOpen] = useState(false);
+
+  useEffect(() => {
+    if (!loading) {
+      const t = setTimeout(() => setReceiptOpen(true), 400);
+      return () => clearTimeout(t);
+    }
+  }, [loading]);
+
+
 
   return (
     <div className="h-full flex flex-col gap-4">
@@ -64,14 +75,17 @@ export const FinalizacaoStage: React.FC<FinalizacaoStageProps> = ({ venda, onNov
         <div className="bg-white rounded-3xl border border-slate-100 p-6">
           <h3 className="text-lg font-black text-slate-900 mb-5">Próximas ações</h3>
           <div className="space-y-3">
-            <ActionButton variant="primary" icon={Printer} label="Imprimir comprovante" onClick={() => window.print()} />
-            <ActionButton variant="success" icon={MessageCircle} label="Enviar por WhatsApp" onClick={() => {}} />
+            <ActionButton variant="primary" icon={Receipt} label="Ver comprovante" onClick={() => setReceiptOpen(true)} />
+            <ActionButton variant="success" icon={MessageCircle} label="Enviar por WhatsApp" onClick={() => setReceiptOpen(true)} />
             <ActionButton variant="ghost" icon={Plus} label="Nova venda" onClick={onNovaVenda} />
-            <ActionButton variant="ghost" icon={Eye} label="Ver detalhes da venda" onClick={() => {}} />
+            <ActionButton variant="ghost" icon={Eye} label="Ver detalhes da venda" onClick={() => setReceiptOpen(true)} />
           </div>
         </div>
       </div>
+
+      <ReceiptDialog open={receiptOpen} onOpenChange={setReceiptOpen} venda={venda} />
     </div>
+
   );
 };
 
