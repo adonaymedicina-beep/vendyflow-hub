@@ -116,14 +116,25 @@ export const ProdutosStage: React.FC<ProdutosStageProps> = ({ produtos, cart, se
               {filteredProdutos.map(p => {
                 const estoqueTotal = p.variantes?.reduce((a: any, v: any) => a + v.estoque, 0) || 0;
                 return (
-                  <div key={p.id} className="rounded-2xl border border-slate-100 bg-white overflow-hidden group hover:shadow-md transition-all">
+                  <div
+                    key={p.id}
+                    onClick={() => estoqueTotal > 0 && adicionarItem(p)}
+                    className={cn(
+                      "rounded-2xl border border-slate-100 bg-white overflow-hidden group hover:shadow-md hover:border-blue-200 transition-all",
+                      estoqueTotal > 0 ? "cursor-pointer" : "cursor-not-allowed opacity-60"
+                    )}
+                  >
                     <div className="aspect-square bg-gradient-to-br from-slate-50 to-slate-100 flex items-center justify-center text-slate-300 relative">
                       <Package className="w-12 h-12" />
-                      <button className="absolute top-2 right-2 w-8 h-8 rounded-full bg-white shadow-sm flex items-center justify-center text-blue-600 hover:bg-blue-50">
+                      <button
+                        onClick={(e) => e.stopPropagation()}
+                        className="absolute top-2 right-2 w-8 h-8 rounded-full bg-white shadow-sm flex items-center justify-center text-blue-600 hover:bg-blue-50"
+                      >
                         <Heart className="w-4 h-4" />
                       </button>
                     </div>
                     <div className="p-3">
+
                       <div className="flex gap-1 flex-wrap mb-1.5">
                         <Badge className="bg-blue-50 text-blue-600 border-none font-black text-[9px] rounded-md">{p.categoria || 'Geral'}</Badge>
                         {estoqueTotal > 5 && <Badge className="bg-emerald-50 text-emerald-600 border-none font-black text-[9px] rounded-md">Mais vendidos</Badge>}
@@ -139,7 +150,7 @@ export const ProdutosStage: React.FC<ProdutosStageProps> = ({ produtos, cart, se
                         <Button
                           size="icon"
                           disabled={estoqueTotal === 0}
-                          onClick={() => adicionarItem(p)}
+                          onClick={(e) => { e.stopPropagation(); adicionarItem(p); }}
                           className="h-9 w-9 rounded-lg bg-blue-600 hover:bg-blue-700 shadow-md shadow-blue-600/20"
                         >
                           <ShoppingBag className="w-4 h-4" />
