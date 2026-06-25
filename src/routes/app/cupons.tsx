@@ -101,7 +101,7 @@ function CuponsPage() {
         .eq("tenant_id", tenantId!)
         .order("created_at", { ascending: false });
       if (error) throw error;
-      return (data || []) as Cupom[];
+      return ((data as unknown) || []) as Cupom[];
     },
   });
 
