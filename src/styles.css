@@ -175,3 +175,68 @@
     -webkit-font-smoothing: antialiased;
   }
 }
+
+/*
+ * Vendy360 — Tipografia padronizada do App (não afeta a homepage pública).
+ * Aplicada via wrapper `.app-typography` em torno do <Outlet/> de /app.
+ *
+ * Escala:
+ *  - Título de página            → text-xl  font-medium  (h1)
+ *  - Subtítulo / descrição       → text-sm  text-muted-foreground font-normal
+ *  - Título de seção / card      → text-base font-medium (h2, h3, CardTitle)
+ *  - Label de campo / coluna     → text-[11px] uppercase tracking-wide font-medium
+ *  - Corpo padrão                → text-sm font-normal
+ *  - KPI / métrica               → text-xl font-medium
+ *  - Badge / pill                → text-[11px] font-medium
+ *  - ID / metadado pequeno       → text-[11px] text-muted-foreground font-normal
+ *  - Botão                       → text-sm font-medium
+ */
+.app-typography {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 400;
+}
+.app-typography h1 {
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.app-typography h2,
+.app-typography h3 {
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 500;
+}
+.app-typography h4,
+.app-typography h5,
+.app-typography h6 {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 500;
+}
+.app-typography p {
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+.app-typography label,
+.app-typography th {
+  font-size: 11px;
+  line-height: 1rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.app-typography button {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.app-typography small {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--color-muted-foreground);
+}
+
+#lovable-badge {
+  display: none !important;
+}
