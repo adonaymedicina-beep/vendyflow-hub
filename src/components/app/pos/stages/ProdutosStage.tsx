@@ -133,9 +133,8 @@ export const ProdutosStage: React.FC<ProdutosStageProps> = ({ produtos, cart, se
                         <Heart className="w-4 h-4" />
                       </button>
                     </div>
-
-                    </div>
                     <div className="p-3">
+
                       <div className="flex gap-1 flex-wrap mb-1.5">
                         <Badge className="bg-blue-50 text-blue-600 border-none font-black text-[9px] rounded-md">{p.categoria || 'Geral'}</Badge>
                         {estoqueTotal > 5 && <Badge className="bg-emerald-50 text-emerald-600 border-none font-black text-[9px] rounded-md">Mais vendidos</Badge>}
