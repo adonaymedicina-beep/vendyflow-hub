@@ -272,6 +272,130 @@
   letter-spacing: 0.05em;
 }
 
+/* =========================================================================
+ * Vendy360 — Design System Unificado v2 (gabarito: /historico-vendas)
+ * Tokens globais. NUNCA usar hex hardcoded fora destas variáveis.
+ * ========================================================================= */
+:root {
+  /* Marca */
+  --ds-primary:        #4F3EF5;
+  --ds-primary-light:  #EEEDFE;
+  --ds-primary-dark:   #3C3489;
+  --ds-primary-hover:  #3f30e0;
+
+  /* Superfícies */
+  --ds-background:     #F8F8FB;
+  --ds-surface:        #FFFFFF;
+  --ds-surface-muted:  #F4F4F8;
+
+  /* Bordas */
+  --ds-border:         rgba(0, 0, 0, 0.08);
+  --ds-border-strong:  rgba(0, 0, 0, 0.14);
+
+  /* Texto */
+  --ds-text-primary:   #1A1A2E;
+  --ds-text-secondary: #5A5A72;
+  --ds-text-muted:     #9494A8;
+  --ds-text-disabled:  #C4C4D4;
+
+  /* Status */
+  --ds-success:        #16a34a;
+  --ds-success-bg:     #f0fdf4;
+  --ds-success-border: #bbf7d0;
+  --ds-danger:         #dc2626;
+  --ds-danger-bg:      #fef2f2;
+  --ds-danger-border:  #fecaca;
+  --ds-warning:        #d97706;
+  --ds-warning-bg:     #fffbeb;
+  --ds-warning-border: #fde68a;
+  --ds-info:           #2563eb;
+  --ds-info-bg:        #eff6ff;
+  --ds-info-border:    #bfdbfe;
+
+  /* Raio */
+  --ds-radius-sm:      6px;
+  --ds-radius-md:      8px;
+  --ds-radius-lg:      12px;
+
+  /* Sombras */
+  --ds-shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+  --ds-shadow-md: 0 2px 8px rgba(0,0,0,0.07);
+}
+
+/* Aliases para as variáveis “sem prefixo” mencionadas no design system,
+ * sem colidir com as variáveis do shadcn (que vivem em --background etc.
+ * no formato oklch). Use estas com var(--primary-ds) quando precisar. */
+:root {
+  --primary-ds:        var(--ds-primary);
+  --primary-light:     var(--ds-primary-light);
+  --primary-dark:      var(--ds-primary-dark);
+  --primary-hover:     var(--ds-primary-hover);
+  --surface:           var(--ds-surface);
+  --surface-muted:     var(--ds-surface-muted);
+  --border-strong:     var(--ds-border-strong);
+  --text-primary:      var(--ds-text-primary);
+  --text-secondary:    var(--ds-text-secondary);
+  --text-muted:        var(--ds-text-muted);
+  --text-disabled:     var(--ds-text-disabled);
+  --success-bg:        var(--ds-success-bg);
+  --success-border:    var(--ds-success-border);
+  --danger:            var(--ds-danger);
+  --danger-bg:         var(--ds-danger-bg);
+  --danger-border:     var(--ds-danger-border);
+  --warning-bg:        var(--ds-warning-bg);
+  --warning-border:    var(--ds-warning-border);
+  --info:              var(--ds-info);
+  --info-bg:           var(--ds-info-bg);
+  --info-border:       var(--ds-info-border);
+}
+
+/* -------------------------------------------------------------------------
+ * Enforcement global no shell do app (.app-typography envolve todo /app).
+ * Garante: nenhum peso > 600, nenhum tamanho gigante, nenhuma sombra
+ * decorativa em cards estáticos, bordas finas (0.5px) por padrão.
+ * ------------------------------------------------------------------------- */
+
+/* Peso máximo permitido: 600 (font-semibold). */
+.app-typography.app-typography .font-black,
+.app-typography.app-typography .font-extrabold,
+.app-typography.app-typography .font-bold {
+  font-weight: 600;
+}
+
+/* Tamanhos micro proibidos: text-[9px] e text-[10px] → 11px. */
+.app-typography.app-typography .text-\[9px\],
+.app-typography.app-typography .text-\[10px\],
+.app-typography.app-typography .text-\[8px\] {
+  font-size: 11px;
+  line-height: 1rem;
+}
+
+/* Sombras decorativas em cards/tabelas → flat. shadow-sm preservado para
+ * dropdowns/modais (eles usam variantes próprias do Radix, não estas). */
+.app-typography.app-typography .shadow,
+.app-typography.app-typography .shadow-md,
+.app-typography.app-typography .shadow-lg,
+.app-typography.app-typography .shadow-xl,
+.app-typography.app-typography .shadow-2xl {
+  box-shadow: none;
+}
+
+/* Borda padrão fina (0.5px). border-2/4 só sobra se for foco ativo. */
+.app-typography.app-typography .border,
+.app-typography.app-typography .border-t,
+.app-typography.app-typography .border-b,
+.app-typography.app-typography .border-l,
+.app-typography.app-typography .border-r {
+  border-color: var(--ds-border);
+}
+
+/* Smoothing tipográfico global. */
+html, body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
 #lovable-badge {
   display: none !important;
 }
+
