@@ -1674,6 +1674,143 @@ export type Database = {
           },
         ]
       }
+      cupom_usos: {
+        Row: {
+          cliente_id: string | null
+          cupom_id: string
+          discount_amount: number
+          id: string
+          tenant_id: string
+          used_at: string
+          venda_id: string | null
+        }
+        Insert: {
+          cliente_id?: string | null
+          cupom_id: string
+          discount_amount: number
+          id?: string
+          tenant_id: string
+          used_at?: string
+          venda_id?: string | null
+        }
+        Update: {
+          cliente_id?: string | null
+          cupom_id?: string
+          discount_amount?: number
+          id?: string
+          tenant_id?: string
+          used_at?: string
+          venda_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cupom_usos_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cupom_usos_cupom_id_fkey"
+            columns: ["cupom_id"]
+            isOneToOne: false
+            referencedRelation: "cupons"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cupom_usos_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cupom_usos_venda_id_fkey"
+            columns: ["venda_id"]
+            isOneToOne: false
+            referencedRelation: "vendas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      cupons: {
+        Row: {
+          channel: string | null
+          codigo: string
+          created_at: string
+          discount_type: string
+          discount_value: number
+          id: string
+          loja_id: string | null
+          message: string | null
+          min_purchase: number | null
+          nome: string
+          status: string | null
+          tenant_id: string
+          trigger_type: string
+          updated_at: string
+          usage_count: number | null
+          usage_limit: number | null
+          validity_date: string | null
+          validity_days: number | null
+        }
+        Insert: {
+          channel?: string | null
+          codigo: string
+          created_at?: string
+          discount_type: string
+          discount_value: number
+          id?: string
+          loja_id?: string | null
+          message?: string | null
+          min_purchase?: number | null
+          nome: string
+          status?: string | null
+          tenant_id: string
+          trigger_type: string
+          updated_at?: string
+          usage_count?: number | null
+          usage_limit?: number | null
+          validity_date?: string | null
+          validity_days?: number | null
+        }
+        Update: {
+          channel?: string | null
+          codigo?: string
+          created_at?: string
+          discount_type?: string
+          discount_value?: number
+          id?: string
+          loja_id?: string | null
+          message?: string | null
+          min_purchase?: number | null
+          nome?: string
+          status?: string | null
+          tenant_id?: string
+          trigger_type?: string
+          updated_at?: string
+          usage_count?: number | null
+          usage_limit?: number | null
+          validity_date?: string | null
+          validity_days?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cupons_loja_id_fkey"
+            columns: ["loja_id"]
+            isOneToOne: false
+            referencedRelation: "lojas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cupons_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       dashboard_preferences: {
         Row: {
           created_at: string

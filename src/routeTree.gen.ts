@@ -41,6 +41,7 @@ import { Route as AppEtiquetasRouteImport } from './routes/app/etiquetas'
 import { Route as AppEstoqueInteligenteRouteImport } from './routes/app/estoque-inteligente'
 import { Route as AppEquipeRouteImport } from './routes/app/equipe'
 import { Route as AppEncomendasRouteImport } from './routes/app/encomendas'
+import { Route as AppCuponsRouteImport } from './routes/app/cupons'
 import { Route as AppCsatRouteImport } from './routes/app/csat'
 import { Route as AppCrmRouteImport } from './routes/app/crm'
 import { Route as AppConfiguracoesRouteImport } from './routes/app/configuracoes'
@@ -268,6 +269,11 @@ const AppEquipeRoute = AppEquipeRouteImport.update({
 const AppEncomendasRoute = AppEncomendasRouteImport.update({
   id: '/encomendas',
   path: '/encomendas',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppCuponsRoute = AppCuponsRouteImport.update({
+  id: '/cupons',
+  path: '/cupons',
   getParentRoute: () => AppRoute,
 } as any)
 const AppCsatRoute = AppCsatRouteImport.update({
@@ -652,6 +658,7 @@ export interface FileRoutesByFullPath {
   '/app/configuracoes': typeof AppConfiguracoesRouteWithChildren
   '/app/crm': typeof AppCrmRouteWithChildren
   '/app/csat': typeof AppCsatRoute
+  '/app/cupons': typeof AppCuponsRoute
   '/app/encomendas': typeof AppEncomendasRoute
   '/app/equipe': typeof AppEquipeRoute
   '/app/estoque-inteligente': typeof AppEstoqueInteligenteRoute
@@ -752,6 +759,7 @@ export interface FileRoutesByTo {
   '/app/configuracoes': typeof AppConfiguracoesRouteWithChildren
   '/app/crm': typeof AppCrmRouteWithChildren
   '/app/csat': typeof AppCsatRoute
+  '/app/cupons': typeof AppCuponsRoute
   '/app/encomendas': typeof AppEncomendasRoute
   '/app/equipe': typeof AppEquipeRoute
   '/app/estoque-inteligente': typeof AppEstoqueInteligenteRoute
@@ -852,6 +860,7 @@ export interface FileRoutesById {
   '/app/configuracoes': typeof AppConfiguracoesRouteWithChildren
   '/app/crm': typeof AppCrmRouteWithChildren
   '/app/csat': typeof AppCsatRoute
+  '/app/cupons': typeof AppCuponsRoute
   '/app/encomendas': typeof AppEncomendasRoute
   '/app/equipe': typeof AppEquipeRoute
   '/app/estoque-inteligente': typeof AppEstoqueInteligenteRoute
@@ -955,6 +964,7 @@ export interface FileRouteTypes {
     | '/app/configuracoes'
     | '/app/crm'
     | '/app/csat'
+    | '/app/cupons'
     | '/app/encomendas'
     | '/app/equipe'
     | '/app/estoque-inteligente'
@@ -1055,6 +1065,7 @@ export interface FileRouteTypes {
     | '/app/configuracoes'
     | '/app/crm'
     | '/app/csat'
+    | '/app/cupons'
     | '/app/encomendas'
     | '/app/equipe'
     | '/app/estoque-inteligente'
@@ -1154,6 +1165,7 @@ export interface FileRouteTypes {
     | '/app/configuracoes'
     | '/app/crm'
     | '/app/csat'
+    | '/app/cupons'
     | '/app/encomendas'
     | '/app/equipe'
     | '/app/estoque-inteligente'
@@ -1492,6 +1504,13 @@ declare module '@tanstack/react-router' {
       path: '/encomendas'
       fullPath: '/app/encomendas'
       preLoaderRoute: typeof AppEncomendasRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/cupons': {
+      id: '/app/cupons'
+      path: '/cupons'
+      fullPath: '/app/cupons'
+      preLoaderRoute: typeof AppCuponsRouteImport
       parentRoute: typeof AppRoute
     }
     '/app/csat': {
@@ -2072,6 +2091,7 @@ interface AppRouteChildren {
   AppConfiguracoesRoute: typeof AppConfiguracoesRouteWithChildren
   AppCrmRoute: typeof AppCrmRouteWithChildren
   AppCsatRoute: typeof AppCsatRoute
+  AppCuponsRoute: typeof AppCuponsRoute
   AppEncomendasRoute: typeof AppEncomendasRoute
   AppEquipeRoute: typeof AppEquipeRoute
   AppEstoqueInteligenteRoute: typeof AppEstoqueInteligenteRoute
@@ -2122,6 +2142,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppConfiguracoesRoute: AppConfiguracoesRouteWithChildren,
   AppCrmRoute: AppCrmRouteWithChildren,
   AppCsatRoute: AppCsatRoute,
+  AppCuponsRoute: AppCuponsRoute,
   AppEncomendasRoute: AppEncomendasRoute,
   AppEquipeRoute: AppEquipeRoute,
   AppEstoqueInteligenteRoute: AppEstoqueInteligenteRoute,
