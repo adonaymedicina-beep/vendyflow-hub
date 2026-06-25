@@ -237,6 +237,41 @@
   color: var(--color-muted-foreground);
 }
 
+/*
+ * Overrides para forçar o padrão tipográfico mesmo em páginas que
+ * ainda usam utilitários Tailwind antigos (text-3xl, font-black, etc).
+ * Especificidade dupla (.app-typography.app-typography) vence utilitários
+ * Tailwind sem precisar de !important.
+ */
+.app-typography.app-typography h1,
+.app-typography.app-typography .text-5xl,
+.app-typography.app-typography .text-4xl,
+.app-typography.app-typography .text-3xl,
+.app-typography.app-typography .text-2xl {
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.app-typography.app-typography h2,
+.app-typography.app-typography h3,
+.app-typography.app-typography .text-xl,
+.app-typography.app-typography .text-lg {
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 500;
+}
+.app-typography.app-typography .font-black,
+.app-typography.app-typography .font-extrabold,
+.app-typography.app-typography .font-bold,
+.app-typography.app-typography .font-semibold {
+  font-weight: 500;
+}
+.app-typography.app-typography .uppercase.tracking-widest,
+.app-typography.app-typography .uppercase.tracking-wider {
+  letter-spacing: 0.05em;
+}
+
 #lovable-badge {
   display: none !important;
 }
