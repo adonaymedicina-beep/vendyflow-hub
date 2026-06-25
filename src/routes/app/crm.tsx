@@ -1,317 +1,462 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { 
-  Users, 
-  UserPlus, 
-  Search, 
-  Filter, 
-  Star, 
-  MessageCircle, 
-  History, 
-  MoreVertical,
-  Smartphone,
-  Gift,
-  AlertCircle,
-  ChevronRight,
-  TrendingUp,
-  Loader2,
-  Trash2,
-  Heart
-} from "lucide-react";
-import { useState } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { cn } from "@/lib/utils";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useState, useMemo } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { ClienteForm } from "@/components/crm/ClienteForm";
-import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+  Users, UserPlus, Download, Crown, Repeat, Clock, BellRing,
+  AlertTriangle, Sparkles, Send, Ticket, TrendingUp, Cake,
+  ArrowRight, PieChart, Trophy, CalendarRange, CalendarOff,
+  MessageCircle,
+} from "lucide-react";
 
-export const Route = createFileRoute("/app/crm")({
-  component: CRM,
-});
+export const Route = createFileRoute("/app/crm")({ component: CRM });
+
+const BRAND = "#4F3EF5";
+
+function getInitials(nome: string) {
+  const parts = (nome || "").trim().split(/\s+/);
+  if (parts.length === 0) return "?";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
+
+function brl(cents: number) {
+  return (cents / 100).toLocaleString("pt-BR", {
+    style: "currency", currency: "BRL",
+  });
+}
+
+function diasEntre(date: string | null) {
+  if (!date) return Infinity;
+  return Math.floor((Date.now() - new Date(date).getTime()) / 86_400_000);
+}
 
 function CRM() {
-  const [search, setSearch] = useState("");
-  const [isFormOpen, setIsFormOpen] = useState(false);
-  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+  const qc = useQueryClient();
+  const [formOpen, setFormOpen] = useState(false);
+  const [preCliente, setPreCliente] = useState<any>(null);
 
   const { data: clientes, isLoading } = useQuery({
-    queryKey: ["clientes"],
+    queryKey: ["crm-clientes"],
     queryFn: async () => {
       const { data, error } = await supabase
         .from("clientes")
-        .select("*")
-        .order("nome");
+        .select("id,nome,whatsapp,total_compras,vendas_count,ultima_compra,data_nascimento,created_at,ticket_medio");
       if (error) throw error;
-      return data;
+      return data || [];
     },
   });
 
-  const deleteMutation = useMutation({
-    mutationFn: async (id: string) => {
-      const { error } = await supabase.from("clientes").delete().eq("id", id);
-      if (error) throw error;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["clientes"] });
-      toast.success("Cliente excluído!");
-    }
-  });
-
-  const getStatus = (cliente: any) => {
-    if (!cliente.ultima_compra) return "inativo";
-    const last = new Date(cliente.ultima_compra);
+  const stats = useMemo(() => {
+    const list = clientes || [];
     const now = new Date();
-    const diff = (now.getTime() - last.getTime()) / (1000 * 60 * 60 * 24);
-    
-    if (cliente.total_compras > 100000) return "vip";
-    if (diff > 60) return "em_risco";
-    if (diff > 120) return "inativo";
-    return "ativo";
+    const mesAtual = now.getMonth();
+    const anoAtual = now.getFullYear();
+    const inicioMes = new Date(anoAtual, mesAtual, 1);
+    const inicioMesAnt = new Date(anoAtual, mesAtual - 1, 1);
+    const fimMesAnt = new Date(anoAtual, mesAtual, 0, 23, 59, 59);
+
+    const total = list.length;
+    const vips = list.filter(c => (c.total_compras || 0) >= 150000).length;
+    const ativasMes = list.filter(c => c.ultima_compra && new Date(c.ultima_compra) >= inicioMes).length;
+    const novasMes = list.filter(c => new Date(c.created_at) >= inicioMes).length;
+    const novasMesAnt = list.filter(c => {
+      const d = new Date(c.created_at);
+      return d >= inicioMesAnt && d <= fimMesAnt;
+    }).length;
+    const deltaNovas = novasMesAnt > 0 ? Math.round(((novasMes - novasMesAnt) / novasMesAnt) * 100) : (novasMes > 0 ? 100 : 0);
+
+    const recompra = list.filter(c => (c.vendas_count || 0) >= 2).length;
+    const taxaRecompra = total > 0 ? Math.round((recompra / total) * 100) : 0;
+
+    const inativas = list.filter(c => diasEntre(c.ultima_compra) > 45).length;
+    const emRisco = list.filter(c => {
+      const d = diasEntre(c.ultima_compra);
+      return d >= 15 && d <= 44;
+    }).length;
+    const ativas = list.filter(c => diasEntre(c.ultima_compra) < 15).length;
+    const semCompras = list.filter(c => !c.ultima_compra).length;
+
+    const vipsInativos = list.filter(c => (c.total_compras || 0) >= 150000 && diasEntre(c.ultima_compra) > 30).length;
+
+    // aniversariantes
+    const hojeM = now.getMonth();
+    const hojeD = now.getDate();
+    const anivHoje = list.filter(c => {
+      if (!c.data_nascimento) return false;
+      const d = new Date(c.data_nascimento + "T00:00:00");
+      return d.getMonth() === hojeM && d.getDate() === hojeD;
+    });
+    const anivMes = list
+      .filter(c => {
+        if (!c.data_nascimento) return false;
+        const d = new Date(c.data_nascimento + "T00:00:00");
+        return d.getMonth() === hojeM;
+      })
+      .sort((a, b) => {
+        const da = new Date(a.data_nascimento!).getDate();
+        const db = new Date(b.data_nascimento!).getDate();
+        return da - db;
+      });
+
+    // top mês
+    const topMes = [...list]
+      .filter(c => c.ultima_compra && new Date(c.ultima_compra) >= inicioMes)
+      .sort((a, b) => (b.total_compras || 0) - (a.total_compras || 0))
+      .slice(0, 5);
+
+    return {
+      total, vips, ativasMes, novasMes, deltaNovas, taxaRecompra,
+      inativas, emRisco, ativas, semCompras, vipsInativos,
+      anivHoje, anivMes, topMes,
+    };
+  }, [clientes]);
+
+  const segPct = (n: number) => stats.total > 0 ? Math.round((n / stats.total) * 100) : 0;
+
+  const segmentos = [
+    { label: "VIPs", count: stats.vips, color: "#4F3EF5" },
+    { label: "Ativas", count: stats.ativas, color: "#0F6E56" },
+    { label: "Em risco", count: stats.emRisco, color: "#BA7517" },
+    { label: "Inativas", count: stats.inativas, color: "#E24B4A" },
+    { label: "Sem compras", count: stats.semCompras, color: "#B4B2A9" },
+  ];
+
+  const dataHoje = new Date().toLocaleDateString("pt-BR", { day: "2-digit", month: "long" });
+
+  const sendWhatsApp = (cliente: any, tipo: "aniversario" | "generico" = "generico") => {
+    if (!cliente.whatsapp) return;
+    const phone = cliente.whatsapp.replace(/\D/g, "");
+    const msg = tipo === "aniversario"
+      ? `Olá ${cliente.nome.split(" ")[0]}! 🎉 Feliz aniversário! Preparamos um presente especial para você.`
+      : `Olá ${cliente.nome.split(" ")[0]}! Tudo bem?`;
+    window.open(`https://wa.me/55${phone}?text=${encodeURIComponent(msg)}`, "_blank");
   };
-
-  const statusMap = {
-    vip: { label: "VIP", color: "bg-purple-100 text-purple-600", border: "border-purple-200" },
-    ativo: { label: "Ativo", color: "bg-emerald-100 text-emerald-600", border: "border-emerald-200" },
-    em_risco: { label: "Em Risco", color: "bg-amber-100 text-amber-600", border: "border-amber-200" },
-    inativo: { label: "Inativo", color: "bg-red-100 text-red-600", border: "border-red-200" },
-  };
-
-  const filteredClientes = clientes?.filter(c => 
-    c.nome.toLowerCase().includes(search.toLowerCase()) || 
-    c.whatsapp?.includes(search) ||
-    c.email?.toLowerCase().includes(search.toLowerCase())
-  );
-
-  const totalVIP = filteredClientes?.filter(c => getStatus(c) === "vip").length || 0;
-  const totalRisco = filteredClientes?.filter(c => getStatus(c) === "em_risco").length || 0;
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-500">
-      {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="flex items-center gap-4">
-          <div className="w-12 h-12 bg-blue-100 rounded-2xl flex items-center justify-center text-blue-600">
-            <Users className="w-6 h-6" />
-          </div>
-          <div>
-            <h1 className="text-3xl font-black tracking-tight text-slate-900">Gestão de Clientes (CRM)</h1>
-            <p className="text-slate-500 font-bold text-sm">Centralize histórico, fidelidade e automações</p>
-          </div>
-        </div>
+    <div className="min-h-full" style={{ background: "var(--color-background-secondary, #F6F6FA)" }}>
+      {/* TOPBAR */}
+      <div
+        className="flex items-center justify-between px-5"
+        style={{ background: BRAND, padding: "14px 20px" }}
+      >
         <div className="flex items-center gap-3">
-          <Button variant="outline" className="font-black h-12 rounded-xl border-slate-200">
-             Exportar
-          </Button>
-          <Button 
-            onClick={() => setIsFormOpen(true)}
-            className="bg-blue-600 hover:bg-blue-700 text-white font-black gap-2 h-12 rounded-xl shadow-lg shadow-blue-100"
-          >
-            <UserPlus className="w-5 h-5" /> Novo Cliente
-          </Button>
-          <Button 
-            asChild
-            variant="outline"
-            className="font-black h-12 rounded-xl border-slate-200 gap-2"
-          >
-            <Link to="/app/nps">
-              <Heart className="w-5 h-5 text-red-500" /> NPS
-            </Link>
-          </Button>
-        </div>
-      </div>
-
-      {/* Stats Row */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-        {[
-          { label: "Base Total", value: filteredClientes?.length.toString() || "0", sub: "Clientes ativos", icon: <Users className="w-4 h-4" /> },
-          { label: "Clientes VIP", value: totalVIP.toString(), sub: "Gasto > R$ 1.000", icon: <Star className="w-4 h-4 text-purple-500" /> },
-          { label: "Em Risco", value: totalRisco.toString(), sub: "Sem compra 60d+", icon: <AlertCircle className="w-4 h-4 text-amber-500" /> },
-          { label: "Recuperados", value: "0", sub: "Este mês", icon: <TrendingUp className="w-4 h-4 text-emerald-500" /> },
-        ].map((s, i) => (
-          <Card key={i} className="border-none shadow-sm bg-white">
-            <CardContent className="pt-6">
-              <div className="flex items-center justify-between mb-1">
-                <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">{s.label}</span>
-                <div className="text-slate-300">{s.icon}</div>
-              </div>
-              <div className="text-2xl font-black text-slate-900">{s.value}</div>
-              <p className="text-[10px] font-bold text-slate-400 mt-1 uppercase tracking-widest">{s.sub}</p>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-
-      {/* Main Content */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <div className="lg:col-span-2 space-y-6">
-          <Card className="border-none shadow-sm bg-white rounded-[32px] overflow-hidden">
-            <CardHeader className="p-6 border-b border-slate-50 flex flex-row items-center justify-between">
-              <div className="flex items-center gap-4">
-                <div className="relative w-80">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                  <Input 
-                    placeholder="Buscar por nome, WhatsApp..." 
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    className="pl-9 h-11 bg-slate-50 border-none text-sm font-bold rounded-xl" 
-                  />
-                </div>
-              </div>
-            </CardHeader>
-            <CardContent className="p-0">
-              <ScrollArea className="h-[600px]">
-                <div className="divide-y divide-slate-50">
-                  {isLoading ? (
-                    <div className="p-20 flex justify-center"><Loader2 className="w-8 h-8 animate-spin text-blue-600" /></div>
-                  ) : filteredClientes?.length === 0 ? (
-                    <div className="p-20 text-center text-slate-400 font-bold">Nenhum cliente encontrado.</div>
-                  ) : (
-                    filteredClientes?.map((c) => {
-                      const status = getStatus(c);
-                      return (
-                        <div key={c.id} className="p-6 flex items-center justify-between hover:bg-slate-50 transition-all cursor-pointer group">
-                          <div className="flex items-center gap-4">
-                            <div className="w-12 h-12 bg-slate-100 rounded-2xl flex items-center justify-center text-slate-400 font-black group-hover:bg-blue-50 group-hover:text-blue-600 transition-colors">
-                              {c.nome[0]}
-                            </div>
-                            <div>
-                              <h4 className="font-black text-slate-900 flex items-center gap-2">
-                                {c.nome}
-                                <Badge className={cn("font-black text-[9px] uppercase tracking-widest px-2 py-0.5 border", statusMap[status as keyof typeof statusMap].color, statusMap[status as keyof typeof statusMap].border)}>
-                                  {statusMap[status as keyof typeof statusMap].label}
-                                </Badge>
-                              </h4>
-                              <div className="flex items-center gap-3 mt-1">
-                                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest flex items-center gap-1">
-                                  <Smartphone className="w-3 h-3" /> {c.whatsapp || "Sem whats"}
-                                </p>
-                                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest flex items-center gap-1">
-                                  <History className="w-3 h-3" /> Última: {c.ultima_compra ? new Date(c.ultima_compra).toLocaleDateString() : "Nunca"}
-                                </p>
-                              </div>
-                            </div>
-                          </div>
-                          <div className="flex items-center gap-8">
-                            {typeof c.score_rfv === 'number' && c.score_rfv > 0 && (
-                              <div className="text-right">
-                                <span className="text-[10px] font-black uppercase tracking-widest text-slate-300 block mb-1">Score RFV</span>
-                                <span className={cn(
-                                  "text-sm font-black",
-                                  c.score_rfv >= 75 ? "text-emerald-600" :
-                                  c.score_rfv >= 50 ? "text-blue-600" :
-                                  c.score_rfv >= 25 ? "text-amber-600" : "text-red-500"
-                                )}>
-                                  {c.score_rfv} • {c.score_rfv >= 75 ? "Campeão" : c.score_rfv >= 50 ? "Leal" : c.score_rfv >= 25 ? "Potencial" : "Em risco"}
-                                </span>
-                              </div>
-                            )}
-                            <div className="text-right">
-                              <span className="text-[10px] font-black uppercase tracking-widest text-slate-300 block mb-1">Gasto Total</span>
-                              <span className="text-sm font-black text-slate-900">R$ {((c.total_compras || 0) / 100).toLocaleString('pt-BR')}</span>
-                            </div>
-                            <DropdownMenu>
-                              <DropdownMenuTrigger asChild>
-                                <Button variant="ghost" size="icon" className="h-10 w-10 text-slate-300 hover:text-slate-900">
-                                  <MoreVertical className="w-4 h-4" />
-                                </Button>
-                              </DropdownMenuTrigger>
-                              <DropdownMenuContent align="end" className="rounded-xl font-bold">
-                                <DropdownMenuItem className="cursor-pointer">Ver Perfil</DropdownMenuItem>
-                                <DropdownMenuItem 
-                                  className="text-red-600 cursor-pointer"
-                                  onClick={() => deleteMutation.mutate(c.id)}
-                                >
-                                  <Trash2 className="w-4 h-4 mr-2" /> Excluir
-                                </DropdownMenuItem>
-                              </DropdownMenuContent>
-                            </DropdownMenu>
-                          </div>
-                        </div>
-                      );
-                    })
-                  )}
-                </div>
-              </ScrollArea>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Sidebar CRM */}
-        <div className="space-y-8">
-          <Card className="border-none shadow-sm bg-[#0D1B3E] text-white rounded-[32px] p-6 overflow-hidden relative">
-             <div className="absolute top-0 right-0 p-4 opacity-10">
-               <MessageCircle className="w-24 h-24" />
-             </div>
-             <h3 className="text-lg font-black mb-6 flex items-center gap-2 relative z-10">
-               <Gift className="w-5 h-5 text-blue-400" /> Fidelidade & Cashback
-             </h3>
-             <div className="space-y-4 relative z-10">
-               <div className="p-4 bg-white/5 rounded-2xl border border-white/10">
-                 <div className="flex justify-between items-center mb-2">
-                   <span className="text-[10px] font-black uppercase tracking-widest text-white/50">Regra Ativa</span>
-                   <Badge className="bg-emerald-500 text-[9px] font-black border-none">EM DIA</Badge>
-                 </div>
-                 <div className="text-xl font-black">1 Ponto = R$ 1,00</div>
-                 <p className="text-[10px] font-bold text-white/40 mt-1 uppercase tracking-widest">Resgate mín: 500 pontos</p>
-               </div>
-               <Button className="w-full bg-blue-600 hover:bg-blue-700 h-11 rounded-xl font-black text-xs uppercase tracking-widest shadow-lg shadow-blue-900">
-                 Configurar Regras
-               </Button>
-             </div>
-          </Card>
-
-          <Card className="border-none shadow-sm bg-white rounded-[32px] p-6">
-            <h3 className="text-lg font-black mb-6">Automações Sugeridas</h3>
-            <div className="space-y-4">
-               {[
-                 { t: "Pós-Venda Automático", d: "Envia mensagem 2h após a compra", active: true },
-                 { t: "Lembrete de Inatividade", d: "Ativa clientes sem compra há 60 dias", active: true },
-                 { t: "Aniversariantes", d: "Cupom especial no dia do niver", active: false },
-               ].map((aut, i) => (
-                 <div key={i} className="p-4 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between">
-                   <div>
-                     <p className="text-sm font-black text-slate-900">{aut.t}</p>
-                     <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">{aut.d}</p>
-                   </div>
-                   <div className={cn("w-10 h-6 rounded-full p-1 transition-all cursor-pointer", aut.active ? "bg-blue-600" : "bg-slate-200")}>
-                     <div className={cn("w-4 h-4 bg-white rounded-full transition-transform", aut.active ? "translate-x-4" : "translate-x-0")}></div>
-                   </div>
-                 </div>
-               ))}
+          <Users className="text-white" size={20} />
+          <div>
+            <div className="text-white font-medium" style={{ fontSize: 15 }}>CRM — Clientes</div>
+            <div style={{ fontSize: 12, color: "rgba(255,255,255,0.65)" }}>
+              Visão geral da base de clientes · Hoje, {dataHoje}
             </div>
-          </Card>
-
-          <Card className="border-none shadow-sm bg-amber-50 rounded-[32px] p-6 border border-amber-100">
-             <div className="flex items-center gap-3 text-amber-600 mb-4">
-                <AlertCircle className="w-6 h-6" />
-                <h3 className="font-black text-sm uppercase tracking-widest">Atenção Gerente</h3>
-             </div>
-             <p className="text-xs font-bold text-amber-700 leading-relaxed">
-               Sua base de clientes <span className="font-black">Em Risco</span> aumentou nos últimos 7 dias. Recomendamos disparar uma campanha de reativação.
-             </p>
-             <Button variant="link" className="text-amber-600 font-black text-xs uppercase tracking-widest p-0 mt-4 h-auto">
-               Ver Clientes em Risco <ChevronRight className="w-4 h-4 inline" />
-             </Button>
-          </Card>
+          </div>
+        </div>
+        <div className="flex items-center gap-2">
+          <button
+            className="flex items-center gap-2 rounded-md text-white"
+            style={{
+              background: "rgba(255,255,255,0.12)",
+              border: "0.5px solid rgba(255,255,255,0.3)",
+              padding: "7px 12px", fontSize: 12,
+            }}
+          >
+            <Download size={14} /> Exportar
+          </button>
+          <button
+            onClick={() => { setPreCliente(null); setFormOpen(true); }}
+            className="flex items-center gap-2 rounded-md font-medium"
+            style={{ background: "#fff", color: BRAND, padding: "7px 12px", fontSize: 12 }}
+          >
+            <UserPlus size={14} /> Nova cliente
+          </button>
         </div>
       </div>
 
-      <ClienteForm 
-        open={isFormOpen} 
-        onOpenChange={setIsFormOpen} 
-        onSuccess={() => queryClient.invalidateQueries({ queryKey: ["clientes"] })} 
-      />
+      {/* KPIs */}
+      <div
+        className="grid grid-cols-5"
+        style={{ background: "var(--color-background-primary, #fff)", borderBottom: "0.5px solid #E6E6EC" }}
+      >
+        {[
+          { icon: Users, label: "Total de clientes", value: stats.total, valColor: BRAND, sub: `${stats.ativasMes} ativas este mês` },
+          { icon: Crown, label: "VIPs", value: stats.vips, sub: "Acima de R$ 1.500 no ano" },
+          { icon: UserPlus, label: "Novas no mês", value: stats.novasMes, valColor: "#0F6E56", sub: `${stats.deltaNovas >= 0 ? "+" : ""}${stats.deltaNovas}% vs mês anterior`, badge: stats.deltaNovas !== 0 ? { text: `${stats.deltaNovas >= 0 ? "+" : ""}${stats.deltaNovas}%`, bg: stats.deltaNovas >= 0 ? "#E1F5EE" : "#FCEBEB", fg: stats.deltaNovas >= 0 ? "#085041" : "#791F1F" } : null },
+          { icon: Repeat, label: "Taxa de recompra", value: `${stats.taxaRecompra}%`, sub: "Meta: 35%", badge: { text: `${stats.taxaRecompra - 35 >= 0 ? "+" : ""}${stats.taxaRecompra - 35}pp`, bg: stats.taxaRecompra - 35 >= 0 ? "#E1F5EE" : "#FCEBEB", fg: stats.taxaRecompra - 35 >= 0 ? "#085041" : "#791F1F" } },
+          { icon: Clock, label: "Inativas", value: stats.inativas, valColor: "#A32D2D", sub: "Sem compra há +45 dias" },
+        ].map((k, i) => {
+          const Icon = k.icon;
+          return (
+            <div
+              key={i}
+              className="relative"
+              style={{ padding: "14px 18px", borderRight: i < 4 ? "0.5px solid #E6E6EC" : "none" }}
+            >
+              {k.badge && (
+                <span
+                  className="absolute"
+                  style={{
+                    top: 10, right: 10, padding: "2px 7px", borderRadius: 999,
+                    background: k.badge.bg, color: k.badge.fg, fontSize: 11, fontWeight: 500,
+                  }}
+                >
+                  {k.badge.text}
+                </span>
+              )}
+              <div className="flex items-center gap-1.5 mb-1">
+                <Icon size={13} style={{ color: BRAND }} />
+                <span style={{ fontSize: 10, textTransform: "uppercase", letterSpacing: 0.5 }} className="text-muted-foreground">
+                  {k.label}
+                </span>
+              </div>
+              {isLoading ? (
+                <Skeleton className="h-7 w-20 my-1" />
+              ) : (
+                <div style={{ fontSize: 22, fontWeight: 500, color: k.valColor || "var(--color-foreground)" }}>
+                  {k.value}
+                </div>
+              )}
+              <div style={{ fontSize: 11 }} className="text-muted-foreground">{k.sub}</div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* LINHA PRINCIPAL */}
+      <div className="grid grid-cols-2 gap-3 p-3">
+        {/* Alertas */}
+        <div className="bg-white rounded-lg p-4 border border-border">
+          <div className="flex items-center gap-2 mb-3">
+            <BellRing size={16} style={{ color: BRAND }} />
+            <h3 className="font-medium text-sm">Alertas inteligentes</h3>
+          </div>
+          <div className="space-y-2">
+            <AlertCard
+              bg="#FAEEDA" border="#EF9F27"
+              icon={<Crown size={16} style={{ color: "#854F0B" }} />}
+              title={`${stats.vipsInativos} VIPs sem comprar há +30 dias`} titleColor="#633806"
+              desc="Risco de perda de clientes de alto valor" descColor="#854F0B"
+              actionBg="#EF9F27" actionLabel="Enviar mensagem" actionIcon={<MessageCircle size={12} />}
+              onClick={() => {}}
+            />
+            <AlertCard
+              bg="#FCEBEB" border="#F09595"
+              icon={<AlertTriangle size={16} style={{ color: "#A32D2D" }} />}
+              title={`${stats.inativas} clientes inativas há +45 dias`} titleColor="#791F1F"
+              desc="Envie cupom de reativação automático" descColor="#A32D2D"
+              actionBg="#E24B4A" actionLabel="Criar cupom" actionIcon={<Ticket size={12} />}
+              onClick={() => navigate({ to: "/app/cupons" })}
+            />
+            <AlertCard
+              bg="#EEEDFE" border="#AFA9EC"
+              icon={<Sparkles size={16} style={{ color: "#534AB7" }} />}
+              title={`${stats.novasMes} novas clientes este mês`} titleColor="#3C3489"
+              desc="Envie boas-vindas e cupom de primeira recompra" descColor="#534AB7"
+              actionBg={BRAND} actionLabel="Disparar campanha" actionIcon={<Send size={12} />}
+              onClick={() => navigate({ to: "/app/campanhas" })}
+            />
+            <AlertCard
+              bg="#E1F5EE" border="#5DCAA5"
+              icon={<TrendingUp size={16} style={{ color: "#0F6E56" }} />}
+              title="Ticket médio saudável" titleColor="#085041"
+              desc="Acima da média dos últimos 30 dias" descColor="#0F6E56"
+            />
+          </div>
+        </div>
+
+        {/* Aniversariantes do dia */}
+        <div className="bg-white rounded-lg p-4 border border-border">
+          <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center gap-2">
+              <Cake size={16} style={{ color: BRAND }} />
+              <h3 className="font-medium text-sm">Aniversariantes do dia</h3>
+            </div>
+            <button className="flex items-center gap-1 text-xs font-medium" style={{ color: BRAND, fontSize: 12 }}>
+              Ver mês <ArrowRight size={12} />
+            </button>
+          </div>
+          {isLoading ? (
+            <Skeleton className="h-20 w-full" />
+          ) : stats.anivHoje.length === 0 ? (
+            <div className="flex flex-col items-center justify-center py-8 text-muted-foreground">
+              <CalendarOff size={28} className="mb-2" />
+              <p className="text-xs">Nenhuma cliente fazendo aniversário hoje.</p>
+            </div>
+          ) : (
+            <div className="space-y-2">
+              {stats.anivHoje.map((c: any) => (
+                <ClienteRow key={c.id} cliente={c} mostrarCupom onCupom={() => { setPreCliente(c); navigate({ to: "/app/cupons" }); }} onWpp={() => sendWhatsApp(c, "aniversario")} />
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* LINHA INFERIOR */}
+      <div className="grid grid-cols-3 gap-3 px-3 pb-3">
+        {/* Segmentação */}
+        <div className="bg-white rounded-lg p-4 border border-border">
+          <div className="flex items-center gap-2 mb-3">
+            <PieChart size={16} style={{ color: BRAND }} />
+            <h3 className="font-medium text-sm">Segmentação</h3>
+          </div>
+          <div className="space-y-2.5">
+            {segmentos.map(s => {
+              const pct = segPct(s.count);
+              return (
+                <div key={s.label} className="flex items-center gap-2">
+                  <span className="rounded-full" style={{ width: 8, height: 8, background: s.color, flexShrink: 0 }} />
+                  <span className="text-xs flex-1 truncate">{s.label}</span>
+                  <span className="text-[11px] text-muted-foreground">{s.count}</span>
+                  <div className="rounded-full overflow-hidden" style={{ width: 80, height: 5, background: "#EEF0F3" }}>
+                    <div style={{ width: `${pct}%`, height: "100%", background: s.color }} />
+                  </div>
+                  <span style={{ fontSize: 12, fontWeight: 500, minWidth: 32, textAlign: "right" }}>{pct}%</span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Top clientes do mês */}
+        <div className="bg-white rounded-lg p-4 border border-border">
+          <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center gap-2">
+              <Trophy size={16} style={{ color: BRAND }} />
+              <h3 className="font-medium text-sm">Top clientes do mês</h3>
+            </div>
+            <button className="flex items-center gap-1 text-xs" style={{ color: BRAND }}>
+              Ver todas <ArrowRight size={12} />
+            </button>
+          </div>
+          {stats.topMes.length === 0 ? (
+            <p className="text-xs text-muted-foreground text-center py-6">Nenhuma venda este mês ainda.</p>
+          ) : (
+            <div className="space-y-2.5">
+              {stats.topMes.map((c: any, i: number) => (
+                <div key={c.id} className="flex items-center gap-2.5">
+                  <span className="text-xs text-muted-foreground" style={{ minWidth: 16 }}>{i + 1}</span>
+                  <Avatar nome={c.nome} size={28} fontSize={10} />
+                  <div className="flex-1 flex items-center gap-1.5 min-w-0">
+                    <span className="text-[13px] truncate">{c.nome}</span>
+                    {(c.total_compras || 0) >= 150000 && (
+                      <span className="rounded-full px-1.5 py-0.5" style={{ background: "#EEEDFE", color: "#3C3489", fontSize: 10 }}>VIP</span>
+                    )}
+                  </div>
+                  <span style={{ color: BRAND, fontSize: 13, fontWeight: 500 }}>{brl(c.total_compras || 0)}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Aniversariantes do mês */}
+        <div className="bg-white rounded-lg p-4 border border-border">
+          <div className="flex items-center gap-2 mb-3">
+            <CalendarRange size={16} style={{ color: BRAND }} />
+            <h3 className="font-medium text-sm">Aniversariantes do mês</h3>
+          </div>
+          {stats.anivMes.length === 0 ? (
+            <p className="text-xs text-muted-foreground text-center py-6">Nenhuma aniversariante este mês.</p>
+          ) : (
+            <div className="space-y-2 max-h-[260px] overflow-y-auto">
+              {stats.anivMes.map((c: any) => {
+                const d = new Date(c.data_nascimento + "T00:00:00");
+                const hoje = new Date();
+                const isHoje = d.getDate() === hoje.getDate();
+                const dataFmt = isHoje ? "Hoje" : d.toLocaleDateString("pt-BR", { day: "2-digit", month: "short" });
+                return (
+                  <div key={c.id} className="flex items-center gap-2.5">
+                    <Avatar nome={c.nome} size={34} fontSize={12} />
+                    <div className="flex-1 min-w-0">
+                      <div className="text-[13px] font-medium truncate">{c.nome}</div>
+                      <div className="text-[11px] text-muted-foreground flex items-center gap-1.5">
+                        {dataFmt}
+                        {(c.total_compras || 0) >= 150000 && (
+                          <span className="rounded-full px-1.5" style={{ background: "#EEEDFE", color: "#3C3489", fontSize: 10 }}>VIP</span>
+                        )}
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => sendWhatsApp(c, "aniversario")}
+                      className="rounded-md p-1.5 text-white"
+                      style={{ background: BRAND }}
+                      title="Enviar WhatsApp"
+                    >
+                      <MessageCircle size={14} />
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </div>
+
+      <ClienteForm open={formOpen} onOpenChange={setFormOpen} onSuccess={() => qc.invalidateQueries({ queryKey: ["crm-clientes"] })} />
+    </div>
+  );
+}
+
+function Avatar({ nome, size = 34, fontSize = 12 }: { nome: string; size?: number; fontSize?: number }) {
+  return (
+    <div
+      className="rounded-full flex items-center justify-center flex-shrink-0"
+      style={{ width: size, height: size, background: "#EEEDFE", color: "#3C3489", fontSize, fontWeight: 500 }}
+    >
+      {getInitials(nome)}
+    </div>
+  );
+}
+
+function ClienteRow({ cliente, mostrarCupom, onCupom, onWpp }: any) {
+  return (
+    <div className="flex items-center gap-2.5">
+      <Avatar nome={cliente.nome} size={34} fontSize={12} />
+      <div className="flex-1 min-w-0">
+        <div className="text-[13px] font-medium truncate">{cliente.nome}</div>
+        <div className="text-[11px] text-muted-foreground truncate">
+          {(cliente.total_compras || 0) >= 150000 ? "Cliente VIP · " : ""}
+          {brl(cliente.total_compras || 0)} no ano · {cliente.vendas_count || 0} compras
+        </div>
+      </div>
+      {mostrarCupom && (
+        <Button variant="outline" size="sm" className="h-7 text-[11px] px-2" onClick={onCupom}>
+          Cupom
+        </Button>
+      )}
+      <button
+        onClick={onWpp}
+        className="rounded-md text-white flex items-center gap-1"
+        style={{ background: "#4F3EF5", padding: "5px 10px", fontSize: 11 }}
+      >
+        <MessageCircle size={12} /> Enviar
+      </button>
+    </div>
+  );
+}
+
+function AlertCard({ bg, border, icon, title, titleColor, desc, descColor, actionBg, actionLabel, actionIcon, onClick }: any) {
+  return (
+    <div
+      className="flex items-center gap-3 rounded-md"
+      style={{ background: bg, border: `0.5px solid ${border}`, padding: "10px 14px" }}
+    >
+      <div className="flex-shrink-0">{icon}</div>
+      <div className="flex-1 min-w-0">
+        <div style={{ fontSize: 13, fontWeight: 500, color: titleColor }}>{title}</div>
+        <div style={{ fontSize: 11, color: descColor }}>{desc}</div>
+      </div>
+      {actionLabel && (
+        <button
+          onClick={onClick}
+          className="flex items-center gap-1 rounded-full text-white flex-shrink-0"
+          style={{ background: actionBg, padding: "5px 12px", fontSize: 11, fontWeight: 500 }}
+        >
+          {actionIcon} {actionLabel}
+        </button>
+      )}
     </div>
   );
 }
