@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Email Auth — Webhook
+ * Arquivo: src/routes/lovable/email/auth/webhook.ts
+ *
+ * Webhook que envia emails de autenticação (signup, recovery, magic link).
+ *
+ * Convenções deste arquivo:
+ *  - Cada função handler/hook abaixo possui comentário explicando seu papel.
+ *  - Chamadas a supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Botões/ícones sem ação implementada são marcados com "SEM FUNÇÃO".
+ */
+
 import * as React from 'react'
 import { render } from '@react-email/components'
 import { parseEmailWebhookPayload } from '@lovable.dev/email-js'

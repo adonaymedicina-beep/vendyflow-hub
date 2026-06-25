@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Cron: Recalcular RFV
+ * Arquivo: src/routes/api/public/hooks/recalculate-rfv.ts
+ *
+ * Recalcula segmentação RFV de clientes.
+ *
+ * Convenções deste arquivo:
+ *  - Cada função handler/hook abaixo possui comentário explicando seu papel.
+ *  - Chamadas a supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Botões/ícones sem ação implementada são marcados com "SEM FUNÇÃO".
+ */
+
 import { createFileRoute } from '@tanstack/react-router';
 
 export const Route = createFileRoute('/api/public/hooks/recalculate-rfv')({

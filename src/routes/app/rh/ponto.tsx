@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Controle de Ponto
+ * Arquivo: src/routes/app/rh/ponto.tsx
+ *
+ * Bipagem manual de entrada/saída por funcionário e cálculo de horas do dia.
+ *
+ * Convenções deste arquivo:
+ *  - Cada função handler/hook abaixo possui comentário explicando seu papel.
+ *  - Chamadas a supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Botões/ícones sem ação implementada são marcados com "SEM FUNÇÃO".
+ */
+
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";

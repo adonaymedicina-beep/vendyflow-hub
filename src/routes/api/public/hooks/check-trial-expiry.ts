@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Cron: Expiração de trial
+ * Arquivo: src/routes/api/public/hooks/check-trial-expiry.ts
+ *
+ * Avisos D-3/D-1 via WhatsApp/Email para tenants em trial.
+ *
+ * Convenções deste arquivo:
+ *  - Cada função handler/hook abaixo possui comentário explicando seu papel.
+ *  - Chamadas a supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Botões/ícones sem ação implementada são marcados com "SEM FUNÇÃO".
+ */
+
 import { createFileRoute } from '@tanstack/react-router';
 
 export const Route = createFileRoute('/api/public/hooks/check-trial-expiry')({

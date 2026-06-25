@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Histórico de Vendas
+ * Arquivo: src/routes/app/vendas/index.tsx
+ *
+ * Listagem de vendas com filtros (status, pagamento, vendedor), KPIs, drawer de detalhes e cancelamento via RPC.
+ *
+ * Convenções deste arquivo:
+ *  - Cada função handler/hook abaixo possui comentário explicando seu papel.
+ *  - Chamadas a supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Botões/ícones sem ação implementada são marcados com "SEM FUNÇÃO".
+ */
+
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";

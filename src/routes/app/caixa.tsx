@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Gestão de Caixa
+ * Arquivo: src/routes/app/caixa.tsx
+ *
+ * Abertura, sangria, suprimento e fechamento de caixa por loja.
+ *
+ * Convenções deste arquivo:
+ *  - Cada função handler/hook abaixo possui comentário explicando seu papel.
+ *  - Chamadas a supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Botões/ícones sem ação implementada são marcados com "SEM FUNÇÃO".
+ */
+
 import { createFileRoute } from "@tanstack/react-router";
 import {
   ArrowUpRight,

@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Onboarding
+ * Arquivo: src/routes/onboarding.tsx
+ *
+ * Wizard inicial pós-cadastro: dados da loja, primeiro produto, equipe, WhatsApp, tour do PDV e pagamento.
+ *
+ * Convenções deste arquivo:
+ *  - Cada função handler/hook abaixo possui comentário explicando seu papel.
+ *  - Chamadas a supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Botões/ícones sem ação implementada são marcados com "SEM FUNÇÃO".
+ */
+
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState, type ReactNode } from "react";

@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Histórico do Produto
+ * Arquivo: src/routes/app/produtos.$id.historico.tsx
+ *
+ * Linha do tempo completa do produto: KPIs, vendas, devoluções, movimentações de estoque, histórico de preço e auditoria.
+ *
+ * Convenções deste arquivo:
+ *  - Cada função handler/hook abaixo possui comentário explicando seu papel.
+ *  - Chamadas a supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Botões/ícones sem ação implementada são marcados com "SEM FUNÇÃO".
+ */
+
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";

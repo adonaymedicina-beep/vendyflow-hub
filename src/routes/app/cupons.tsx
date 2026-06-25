@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Cupons de Desconto
+ * Arquivo: src/routes/app/cupons.tsx
+ *
+ * CRUD de cupons (manuais e automáticos por gatilho: aniversário, primeira compra, VIP).
+ *
+ * Convenções deste arquivo:
+ *  - Cada função handler/hook abaixo possui comentário explicando seu papel.
+ *  - Chamadas a supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Botões/ícones sem ação implementada são marcados com "SEM FUNÇÃO".
+ */
+
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";

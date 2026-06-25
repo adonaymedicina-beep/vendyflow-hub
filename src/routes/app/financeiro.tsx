@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Layout do módulo Financeiro
+ * Arquivo: src/routes/app/financeiro.tsx
+ *
+ * Layout pai (Outlet) das subrotas financeiras.
+ *
+ * Convenções deste arquivo:
+ *  - Cada função handler/hook abaixo possui comentário explicando seu papel.
+ *  - Chamadas a supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Botões/ícones sem ação implementada são marcados com "SEM FUNÇÃO".
+ */
+
 import { createFileRoute, Outlet, useMatches } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";

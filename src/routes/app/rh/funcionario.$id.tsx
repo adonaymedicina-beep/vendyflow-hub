@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Ficha do Funcionário
+ * Arquivo: src/routes/app/rh/funcionario.$id.tsx
+ *
+ * Detalhe individual: dados, histórico, advertências, férias.
+ *
+ * Convenções deste arquivo:
+ *  - Cada função handler/hook abaixo possui comentário explicando seu papel.
+ *  - Chamadas a supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Botões/ícones sem ação implementada são marcados com "SEM FUNÇÃO".
+ */
+
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { 
   User, 

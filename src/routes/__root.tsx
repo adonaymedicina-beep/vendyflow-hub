@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Layout raiz
+ * Arquivo: src/routes/__root.tsx
+ *
+ * Provider global do app: monta <html>, providers (Auth, QueryClient, Tooltip), banner de cookies, toaster e <Outlet/> para todas as rotas.
+ *
+ * Convenções deste arquivo:
+ *  - Cada função handler/hook abaixo possui comentário explicando seu papel.
+ *  - Chamadas a supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Botões/ícones sem ação implementada são marcados com "SEM FUNÇÃO".
+ */
+
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,

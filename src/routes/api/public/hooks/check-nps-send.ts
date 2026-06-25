@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Cron: Envio de NPS
+ * Arquivo: src/routes/api/public/hooks/check-nps-send.ts
+ *
+ * Dispara envio de pesquisas NPS pendentes.
+ *
+ * Convenções deste arquivo:
+ *  - Cada função handler/hook abaixo possui comentário explicando seu papel.
+ *  - Chamadas a supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Botões/ícones sem ação implementada são marcados com "SEM FUNÇÃO".
+ */
+
 import { createFileRoute } from '@tanstack/react-router';
 
 export const Route = createFileRoute('/api/public/hooks/check-nps-send')({

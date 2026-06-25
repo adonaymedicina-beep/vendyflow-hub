@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Metas
+ * Arquivo: src/routes/app/metas/index.tsx
+ *
+ * Definição e acompanhamento de metas por vendedor/loja.
+ *
+ * Convenções deste arquivo:
+ *  - Cada função handler/hook abaixo possui comentário explicando seu papel.
+ *  - Chamadas a supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Botões/ícones sem ação implementada são marcados com "SEM FUNÇÃO".
+ */
+
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";

@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Impressão de Etiquetas
+ * Arquivo: src/routes/app/etiquetas.tsx
+ *
+ * Geração de etiquetas de produtos com código de barras.
+ *
+ * Convenções deste arquivo:
+ *  - Cada função handler/hook abaixo possui comentário explicando seu papel.
+ *  - Chamadas a supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Botões/ícones sem ação implementada são marcados com "SEM FUNÇÃO".
+ */
+
 import { createFileRoute } from "@tanstack/react-router";
 import { Tag, Search, Printer, Package, CheckCircle2, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";

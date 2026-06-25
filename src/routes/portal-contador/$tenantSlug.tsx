@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Portal Contador — Layout
+ * Arquivo: src/routes/portal-contador/$tenantSlug.tsx
+ *
+ * Layout do portal externo do contador (token por slug do tenant).
+ *
+ * Convenções deste arquivo:
+ *  - Cada função handler/hook abaixo possui comentário explicando seu papel.
+ *  - Chamadas a supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Botões/ícones sem ação implementada são marcados com "SEM FUNÇÃO".
+ */
+
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { ContadorLayout } from "@/components/contador/ContadorLayout";
 import { supabase } from "@/integrations/supabase/client";

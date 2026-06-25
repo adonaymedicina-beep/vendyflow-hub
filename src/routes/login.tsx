@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Login
+ * Arquivo: src/routes/login.tsx
+ *
+ * Tela de autenticação via Supabase (email/senha + Google OAuth). Redireciona para /app após sucesso.
+ *
+ * Convenções deste arquivo:
+ *  - Cada função handler/hook abaixo possui comentário explicando seu papel.
+ *  - Chamadas a supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Botões/ícones sem ação implementada são marcados com "SEM FUNÇÃO".
+ */
+
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
 import { 

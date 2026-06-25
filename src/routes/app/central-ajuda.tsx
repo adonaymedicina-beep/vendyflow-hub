@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Central de Ajuda
+ * Arquivo: src/routes/app/central-ajuda.tsx
+ *
+ * FAQ, tutoriais e atalho para abrir chamado.
+ *
+ * Convenções deste arquivo:
+ *  - Cada função handler/hook abaixo possui comentário explicando seu papel.
+ *  - Chamadas a supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Botões/ícones sem ação implementada são marcados com "SEM FUNÇÃO".
+ */
+
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { SupportChat } from "@/components/support/SupportChat";
 import { LifeBuoy, MessageSquare, Clock, CheckCircle2, ArrowRight } from "lucide-react";

@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Lu Bot WhatsApp
+ * Arquivo: src/routes/app/lubot.tsx
+ *
+ * Configuração do bot WhatsApp (prompt, comportamento).
+ *
+ * Convenções deste arquivo:
+ *  - Cada função handler/hook abaixo possui comentário explicando seu papel.
+ *  - Chamadas a supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Botões/ícones sem ação implementada são marcados com "SEM FUNÇÃO".
+ */
+
 import { createFileRoute } from "@tanstack/react-router";
 import {
   Bot,
