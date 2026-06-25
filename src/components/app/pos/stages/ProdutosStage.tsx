@@ -150,7 +150,7 @@ export const ProdutosStage: React.FC<ProdutosStageProps> = ({ produtos, cart, se
                         <Button
                           size="icon"
                           disabled={estoqueTotal === 0}
-                          onClick={() => adicionarItem(p)}
+                          onClick={(e) => { e.stopPropagation(); adicionarItem(p); }}
                           className="h-9 w-9 rounded-lg bg-blue-600 hover:bg-blue-700 shadow-md shadow-blue-600/20"
                         >
                           <ShoppingBag className="w-4 h-4" />
