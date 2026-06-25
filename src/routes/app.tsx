@@ -90,7 +90,7 @@ function AppLayout() {
           <TrialBanner />
         </div>
         <main className="flex-1 overflow-y-auto">
-          <div className="p-8 pt-4 max-w-[1600px] mx-auto">
+          <div className="app-typography p-8 pt-4 max-w-[1600px] mx-auto">
             <Outlet />
           </div>
         </main>
