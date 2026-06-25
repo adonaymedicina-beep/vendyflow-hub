@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { CheckCircle2, Printer, MessageCircle, Plus, Eye, ChevronRight, Receipt, Calendar, User, DollarSign, CreditCard, ShieldCheck } from 'lucide-react';
+import { Receipt as ReceiptDialog } from '../Receipt';
 import { Button } from '@/components/ui/button';
 
 interface FinalizacaoStageProps {
