@@ -298,16 +298,23 @@ function Dashboard() {
               <span className="text-[12px] font-bold uppercase tracking-wider text-[#6B7280]">
                 Evolução de vendas
               </span>
-              <button className="flex items-center gap-1 bg-[#F9FAFB] border border-[#E5E7EB] rounded-[7px] px-2.5 py-1 text-[11px] font-semibold text-[#374151]">
-                Últimos 7 dias
-                <ChevronDown className="h-3 w-3" />
-              </button>
+              <Select value={chartPeriod} onValueChange={(v) => setChartPeriod(v as "7d" | "14d" | "30d")}>
+                <SelectTrigger className="bg-[#F9FAFB] border border-[#E5E7EB] rounded-[7px] px-2.5 py-1 text-[11px] font-semibold text-[#374151] h-auto w-auto">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="7d">Últimos 7 dias</SelectItem>
+                  <SelectItem value="14d">Últimos 14 dias</SelectItem>
+                  <SelectItem value="30d">Últimos 30 dias</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
             <SalesChart
               tenantId={tenant?.id}
               lojaId={lojaIdParam}
               dateFrom={range?.from}
               dateTo={range?.to}
+              period={chartPeriod}
             />
             <div className="flex items-center justify-center gap-4 mt-2 text-[11px] text-[#6B7280]">
               <span className="flex items-center gap-1.5">
