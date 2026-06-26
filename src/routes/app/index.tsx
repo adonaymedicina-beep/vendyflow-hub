@@ -275,7 +275,11 @@ function Dashboard() {
                   </div>
                 </div>
 
-                <button className="flex items-center justify-center gap-2 bg-[#1A56DB] hover:bg-[#0C3BAA] text-white font-bold text-[13px] rounded-[10px] px-4 py-3 transition-colors">
+                <button
+                  type="button"
+                  onClick={() => navigate({ to: "/app/assistente" })}
+                  className="flex items-center justify-center gap-2 bg-[#1A56DB] hover:bg-[#0C3BAA] text-white font-bold text-[13px] rounded-[10px] px-4 py-3 transition-colors"
+                >
                   Ver sugestões da IA
                   <ArrowRight className="h-4 w-4" />
                 </button>
