@@ -90,13 +90,13 @@ export function FeatureFlagsView() {
             <tbody className="divide-y divide-slate-50">
               {loading ? (
                 <tr>
-                  <td colSpan={plans.length + 1} className="p-12 text-center text-slate-400 font-black uppercase text-[10px] animate-pulse">Consultando configuração de features...</td>
+                  <td colSpan={plans.length + 1} className="p-12 text-center text-slate-400 text-xs font-medium animate-pulse">Consultando configuração de features...</td>
                 </tr>
               ) : uniqueFeatures.map((featureName) => (
                 <tr key={featureName} className="hover:bg-slate-50/50 transition-colors">
                   <td className="px-6 py-6">
                     <div>
-                      <p className="font-black text-slate-900">{featureName}</p>
+                      <p className="font-semibold text-slate-900">{featureName}</p>
                     </div>
                   </td>
                   {plans.map(p => {
