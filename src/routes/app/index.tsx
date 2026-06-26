@@ -233,10 +233,9 @@ function Dashboard() {
               </span>
               <HelpCircle className="h-3.5 w-3.5 text-white/70" />
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
             <GoalProgressCards tenantId={tenant?.id} lojaId={lojaIdParam} />
-
           </div>
+
 
           {/* Assistente IA */}
           <div className="rounded-[14px] border border-[#E5E7EB] bg-white p-5">
