@@ -118,7 +118,7 @@ export function CommunicationView() {
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
               />
-              <p className="text-[10px] font-bold text-slate-400 italic">Use {"{{nome_loja}}"} para personalizar a mensagem.</p>
+              <p className="text-xs font-medium text-slate-400 italic">Use {"{{nome_loja}}"} para personalizar a mensagem.</p>
             </div>
 
             <Button 
