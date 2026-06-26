@@ -24,6 +24,7 @@ interface SalesChartProps {
   lojaId?: string | null;
   dateFrom?: Date;
   dateTo?: Date;
+  period?: "7d" | "14d" | "30d";
 }
 
 const CustomTooltip = ({ active, payload, label, media }: any) => {
@@ -44,7 +45,18 @@ const CustomTooltip = ({ active, payload, label, media }: any) => {
   );
 };
 
-export function SalesChart({ tenantId, lojaId, dateFrom, dateTo }: SalesChartProps) {
+export function SalesChart({ tenantId, lojaId, dateFrom, dateTo, period }: SalesChartProps) {
+  // Se `period` for definido, ele tem precedência sobre dateFrom/dateTo.
+  const effectiveFrom = period
+    ? (() => {
+        const days = period === "7d" ? 7 : period === "14d" ? 14 : 30;
+        const d = new Date();
+        d.setDate(d.getDate() - days);
+        d.setHours(0, 0, 0, 0);
+        return d;
+      })()
+    : dateFrom;
+  const effectiveTo = period ? new Date() : dateTo;
   const { data: rawData = [] } = useQuery({
     queryKey: [
       "sales-chart",
