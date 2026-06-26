@@ -85,9 +85,9 @@ function Financeiro() {
            <Card className="border-none shadow-sm rounded-[32px] p-8">
              <h2 className="font-semibold text-xl mb-6">Demonstrativo de Resultado (DRE)</h2>
              <div className="space-y-4">
-                <div className="flex justify-between p-4 bg-slate-50 rounded-xl font-black"><span>Receita Bruta</span><span>R$ 48.200</span></div>
-                <div className="flex justify-between p-4 bg-slate-50 rounded-xl font-black text-red-600"><span>Despesas</span><span>- R$ 18.450</span></div>
-                <div className="flex justify-between p-6 bg-emerald-600 text-white rounded-xl font-black text-lg"><span>Lucro Líquido</span><span>R$ 29.750</span></div>
+                 <div className="flex justify-between p-4 bg-slate-50 rounded-xl font-bold"><span>Receita Bruta</span><span>R$ 48.200</span></div>
+                 <div className="flex justify-between p-4 bg-slate-50 rounded-xl font-bold text-red-600"><span>Despesas</span><span>- R$ 18.450</span></div>
+                 <div className="flex justify-between p-6 bg-emerald-600 text-white rounded-xl font-bold text-lg"><span>Lucro Líquido</span><span>R$ 29.750</span></div>
              </div>
            </Card>
         </TabsContent>
