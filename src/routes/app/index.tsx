@@ -208,7 +208,10 @@ function Dashboard() {
               cardKey={key}
               tenantId={tenant?.id}
               lojaId={lojaIdParam}
+              dateFrom={range?.from}
+              dateTo={range?.to}
             />
+
           ))}
         </div>
 
