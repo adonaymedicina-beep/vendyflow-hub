@@ -95,7 +95,7 @@ export function CommunicationView() {
                 </Select>
               </div>
               <div className="space-y-2">
-                <label className="text-[10px] font-black uppercase text-slate-400 tracking-widest px-1">Template</label>
+                <label className="text-xs font-medium uppercase text-slate-400 tracking-widest px-1">Template</label>
                 <Select defaultValue="manual">
                   <SelectTrigger className="h-12 bg-slate-50 border-none font-bold rounded-xl">
                     <SelectValue placeholder="Template de mensagem" />
