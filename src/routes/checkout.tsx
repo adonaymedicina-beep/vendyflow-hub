@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Checkout de assinatura
+ * Arquivo: src/routes/checkout.tsx
+ *
+ * Exibe planos e inicia sessão de pagamento Stripe/Asaas para conversão pós-trial.
+ *
+ * Convenções deste arquivo:
+ *  - Cada função handler/hook abaixo possui comentário explicando seu papel.
+ *  - Chamadas a supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Botões/ícones sem ação implementada são marcados com "SEM FUNÇÃO".
+ */
+
 import { createFileRoute, useNavigate, useSearch } from '@tanstack/react-router';
 import { useEffect, useMemo, useState } from 'react';
 import { EmbeddedCheckoutProvider, EmbeddedCheckout } from '@stripe/react-stripe-js';

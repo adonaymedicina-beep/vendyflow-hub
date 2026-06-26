@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Transferências entre Lojas
+ * Arquivo: src/routes/app/estoque/transferencias.tsx
+ *
+ * Movimentação de produtos entre filiais do tenant.
+ *
+ * Convenções deste arquivo:
+ *  - Cada função handler/hook abaixo possui comentário explicando seu papel.
+ *  - Chamadas a supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Botões/ícones sem ação implementada são marcados com "SEM FUNÇÃO".
+ */
+
 import { createFileRoute } from "@tanstack/react-router";
 import { 
   ArrowRightLeft, 

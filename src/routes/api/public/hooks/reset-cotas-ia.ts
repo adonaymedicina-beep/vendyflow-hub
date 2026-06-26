@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Cron: Resetar cotas IA
+ * Arquivo: src/routes/api/public/hooks/reset-cotas-ia.ts
+ *
+ * Reinicia cotas mensais de uso de IA por tenant.
+ *
+ * Convenções deste arquivo:
+ *  - Cada função handler/hook abaixo possui comentário explicando seu papel.
+ *  - Chamadas a supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Botões/ícones sem ação implementada são marcados com "SEM FUNÇÃO".
+ */
+
 import { createFileRoute } from "@tanstack/react-router";
 
 // Cron: reseta consumo no início de cada mês criando nova linha de cota

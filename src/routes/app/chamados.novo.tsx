@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Abrir Chamado
+ * Arquivo: src/routes/app/chamados.novo.tsx
+ *
+ * Formulário para abrir ticket de suporte.
+ *
+ * Convenções deste arquivo:
+ *  - Cada função handler/hook abaixo possui comentário explicando seu papel.
+ *  - Chamadas a supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Botões/ícones sem ação implementada são marcados com "SEM FUNÇÃO".
+ */
+
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";

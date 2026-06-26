@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Encomendas / Pré-vendas
+ * Arquivo: src/routes/app/encomendas.tsx
+ *
+ * Gestão de pedidos sob encomenda e separação.
+ *
+ * Convenções deste arquivo:
+ *  - Cada função handler/hook abaixo possui comentário explicando seu papel.
+ *  - Chamadas a supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Botões/ícones sem ação implementada são marcados com "SEM FUNÇÃO".
+ */
+
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";

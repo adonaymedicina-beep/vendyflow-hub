@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Lu Bot — Números
+ * Arquivo: src/routes/app/lubot.numeros.tsx
+ *
+ * Gerenciamento de instâncias/números WhatsApp conectados.
+ *
+ * Convenções deste arquivo:
+ *  - Cada função handler/hook abaixo possui comentário explicando seu papel.
+ *  - Chamadas a supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Botões/ícones sem ação implementada são marcados com "SEM FUNÇÃO".
+ */
+
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";

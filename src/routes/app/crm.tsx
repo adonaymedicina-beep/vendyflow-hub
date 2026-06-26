@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — CRM — Visão Geral
+ * Arquivo: src/routes/app/crm.tsx
+ *
+ * Dashboard CRM: KPIs (VIPs, novos, recompra), alertas inteligentes, aniversariantes e segmentação.
+ *
+ * Convenções deste arquivo:
+ *  - Cada função handler/hook abaixo possui comentário explicando seu papel.
+ *  - Chamadas a supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Botões/ícones sem ação implementada são marcados com "SEM FUNÇÃO".
+ */
+
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState, useMemo } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";

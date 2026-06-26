@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Central de Alertas
+ * Arquivo: src/routes/app/alertas.tsx
+ *
+ * Notificações operacionais (estoque baixo, vencimentos, metas).
+ *
+ * Convenções deste arquivo:
+ *  - Cada função handler/hook abaixo possui comentário explicando seu papel.
+ *  - Chamadas a supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Botões/ícones sem ação implementada são marcados com "SEM FUNÇÃO".
+ */
+
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, Package, Clock, CheckCircle2, MessageCircle } from "lucide-react";

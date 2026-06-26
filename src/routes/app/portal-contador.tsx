@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Portal do Contador
+ * Arquivo: src/routes/app/portal-contador.tsx
+ *
+ * Painel de acesso e relatórios entregues ao contador externo.
+ *
+ * Convenções deste arquivo:
+ *  - Cada função handler/hook abaixo possui comentário explicando seu papel.
+ *  - Chamadas a supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Botões/ícones sem ação implementada são marcados com "SEM FUNÇÃO".
+ */
+
 import { createFileRoute } from "@tanstack/react-router";
 import { 
   Building2, 

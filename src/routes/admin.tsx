@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Painel Super Admin
+ * Arquivo: src/routes/admin.tsx
+ *
+ * Acesso restrito (tabela platform_admins) à dashboard administrativa: tenants, assinaturas, suporte, comunicação, feature flags, waitlist e settings da plataforma.
+ *
+ * Convenções deste arquivo:
+ *  - Cada função handler/hook abaixo possui comentário explicando seu papel.
+ *  - Chamadas a supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Botões/ícones sem ação implementada são marcados com "SEM FUNÇÃO".
+ */
+
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { 
   BarChart3, 

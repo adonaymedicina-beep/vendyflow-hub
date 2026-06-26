@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Cadastro de nova conta
+ * Arquivo: src/routes/cadastro.tsx
+ *
+ * Cria usuário no Supabase Auth, dispara RPC create_tenant_for_signup (provisiona tenant + 7 dias de trial) e redireciona para onboarding.
+ *
+ * Convenções deste arquivo:
+ *  - Cada função handler/hook abaixo possui comentário explicando seu papel.
+ *  - Chamadas a supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Botões/ícones sem ação implementada são marcados com "SEM FUNÇÃO".
+ */
+
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 // navigate is used after signup to send the user to /checkout
 import { useState, useEffect } from "react";

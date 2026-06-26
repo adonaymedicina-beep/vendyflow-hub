@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Webhook WhatsApp
+ * Arquivo: src/routes/api/public/whatsapp/webhook.ts
+ *
+ * Recebe mensagens do WhatsApp (Z-API) e encaminha para o Lu Bot.
+ *
+ * Convenções deste arquivo:
+ *  - Cada função handler/hook abaixo possui comentário explicando seu papel.
+ *  - Chamadas a supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Botões/ícones sem ação implementada são marcados com "SEM FUNÇÃO".
+ */
+
 import { createFileRoute } from "@tanstack/react-router";
 import { processarMensagemLuBot } from "@/lib/lubot/process-message.server";
 import { sendTenantText } from "@/lib/zapi.server";

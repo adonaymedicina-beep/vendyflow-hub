@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Calendário Fiscal
+ * Arquivo: src/routes/app/fiscal.calendario.tsx
+ *
+ * Datas de obrigações fiscais com alertas.
+ *
+ * Convenções deste arquivo:
+ *  - Cada função handler/hook abaixo possui comentário explicando seu papel.
+ *  - Chamadas a supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Botões/ícones sem ação implementada são marcados com "SEM FUNÇÃO".
+ */
+
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";

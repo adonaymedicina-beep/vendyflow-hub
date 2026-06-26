@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Financeiro — Visão Geral
+ * Arquivo: src/routes/app/financeiro/index.tsx
+ *
+ * Dashboard financeiro: receitas, despesas, saldo e fluxo de caixa.
+ *
+ * Convenções deste arquivo:
+ *  - Cada função handler/hook abaixo possui comentário explicando seu papel.
+ *  - Chamadas a supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Botões/ícones sem ação implementada são marcados com "SEM FUNÇÃO".
+ */
+
 import { createFileRoute } from "@tanstack/react-router";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DollarSign, TrendingUp, TrendingDown, Package, Users } from "lucide-react";

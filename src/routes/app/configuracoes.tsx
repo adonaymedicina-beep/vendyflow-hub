@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Configurações — Geral
+ * Arquivo: src/routes/app/configuracoes.tsx
+ *
+ * Layout pai e configurações gerais do tenant.
+ *
+ * Convenções deste arquivo:
+ *  - Cada função handler/hook abaixo possui comentário explicando seu papel.
+ *  - Chamadas a supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Botões/ícones sem ação implementada são marcados com "SEM FUNÇÃO".
+ */
+
 import { createFileRoute } from "@tanstack/react-router";
 import { 
   Settings, 

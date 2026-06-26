@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Dashboard principal
+ * Arquivo: src/routes/app/index.tsx
+ *
+ * Tela inicial após login: KPIs dinâmicos personalizáveis, filtro de data, ações inteligentes, gráficos e modal de indicação semanal.
+ *
+ * Convenções deste arquivo:
+ *  - Cada função handler/hook abaixo possui comentário explicando seu papel.
+ *  - Chamadas a supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Botões/ícones sem ação implementada são marcados com "SEM FUNÇÃO".
+ */
+
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";

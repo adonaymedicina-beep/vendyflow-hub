@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Admin — Consumo de IA
+ * Arquivo: src/routes/app/admin.consumo-ia.tsx
+ *
+ * Visão administrativa do consumo de tokens IA por tenant.
+ *
+ * Convenções deste arquivo:
+ *  - Cada função handler/hook abaixo possui comentário explicando seu papel.
+ *  - Chamadas a supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Botões/ícones sem ação implementada são marcados com "SEM FUNÇÃO".
+ */
+
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";

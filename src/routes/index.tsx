@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Landing page pública
+ * Arquivo: src/routes/index.tsx
+ *
+ * Página inicial do site Vendy360 (marketing): hero, features, preços e CTAs de cadastro/login.
+ *
+ * Convenções deste arquivo:
+ *  - Cada função handler/hook abaixo possui comentário explicando seu papel.
+ *  - Chamadas a supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Botões/ícones sem ação implementada são marcados com "SEM FUNÇÃO".
+ */
+
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Logo } from "@/components/Logo";

@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Programa de Fidelidade
+ * Arquivo: src/routes/app/fidelidade.tsx
+ *
+ * Configuração de pontos, regras de acúmulo e resgate.
+ *
+ * Convenções deste arquivo:
+ *  - Cada função handler/hook abaixo possui comentário explicando seu papel.
+ *  - Chamadas a supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Botões/ícones sem ação implementada são marcados com "SEM FUNÇÃO".
+ */
+
 import { createFileRoute } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";

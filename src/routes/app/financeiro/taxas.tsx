@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Taxas de Adquirentes
+ * Arquivo: src/routes/app/financeiro/taxas.tsx
+ *
+ * Cadastro de taxas por bandeira/parcelamento para cálculo de líquido.
+ *
+ * Convenções deste arquivo:
+ *  - Cada função handler/hook abaixo possui comentário explicando seu papel.
+ *  - Chamadas a supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Botões/ícones sem ação implementada são marcados com "SEM FUNÇÃO".
+ */
+
 import { createFileRoute } from "@tanstack/react-router";
 import { CreditCard, Plus, Trash2 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";

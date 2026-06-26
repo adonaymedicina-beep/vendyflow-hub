@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Layout autenticado /app
+ * Arquivo: src/routes/app.tsx
+ *
+ * Shell do app: sidebar, topbar com TrialBanner fixo, paywall por trial/assinatura, CommandPalette (Ctrl+K) e <Outlet/> para subrotas.
+ *
+ * Convenções deste arquivo:
+ *  - Cada função handler/hook abaixo possui comentário explicando seu papel.
+ *  - Chamadas a supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Botões/ícones sem ação implementada são marcados com "SEM FUNÇÃO".
+ */
+
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { AppSidebar } from "@/components/layout/AppSidebar";
 

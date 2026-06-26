@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Conferência de Estoque
+ * Arquivo: src/routes/app/conferencia.tsx
+ *
+ * Contagem cíclica e ajuste de estoque por divergência.
+ *
+ * Convenções deste arquivo:
+ *  - Cada função handler/hook abaixo possui comentário explicando seu papel.
+ *  - Chamadas a supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Botões/ícones sem ação implementada são marcados com "SEM FUNÇÃO".
+ */
+
 import { createFileRoute } from "@tanstack/react-router";
 import { Scan, CheckCircle2, AlertTriangle, Camera, RotateCcw, X, Plus } from "lucide-react";
 import { useEffect, useRef, useState } from "react";

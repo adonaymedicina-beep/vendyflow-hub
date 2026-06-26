@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Lu — Assistente IA
+ * Arquivo: src/routes/app/assistente.tsx
+ *
+ * Chat com a IA Lu para perguntas operacionais sobre o negócio.
+ *
+ * Convenções deste arquivo:
+ *  - Cada função handler/hook abaixo possui comentário explicando seu papel.
+ *  - Chamadas a supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Botões/ícones sem ação implementada são marcados com "SEM FUNÇÃO".
+ */
+
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState } from "react";

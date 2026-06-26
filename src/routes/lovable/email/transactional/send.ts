@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Email Transacional — Enviar
+ * Arquivo: src/routes/lovable/email/transactional/send.ts
+ *
+ * Endpoint interno para envio de emails transacionais.
+ *
+ * Convenções deste arquivo:
+ *  - Cada função handler/hook abaixo possui comentário explicando seu papel.
+ *  - Chamadas a supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Botões/ícones sem ação implementada são marcados com "SEM FUNÇÃO".
+ */
+
 import * as React from 'react'
 import { render } from '@react-email/components'
 import { createClient } from '@supabase/supabase-js'

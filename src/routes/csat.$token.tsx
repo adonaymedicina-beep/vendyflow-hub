@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Pesquisa CSAT pública
+ * Arquivo: src/routes/csat.$token.tsx
+ *
+ * Página que o cliente recebe por link para avaliar atendimento (1-5 estrelas) usando token único.
+ *
+ * Convenções deste arquivo:
+ *  - Cada função handler/hook abaixo possui comentário explicando seu papel.
+ *  - Chamadas a supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Botões/ícones sem ação implementada são marcados com "SEM FUNÇÃO".
+ */
+
 import { createFileRoute, useParams } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";

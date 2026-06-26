@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Política de Privacidade (LGPD)
+ * Arquivo: src/routes/privacidade.tsx
+ *
+ * Página pública com política de privacidade conforme LGPD.
+ *
+ * Convenções deste arquivo:
+ *  - Cada função handler/hook abaixo possui comentário explicando seu papel.
+ *  - Chamadas a supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Botões/ícones sem ação implementada são marcados com "SEM FUNÇÃO".
+ */
+
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Logo } from "@/components/Logo";
 

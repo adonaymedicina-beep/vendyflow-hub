@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Email Transacional — Preview
+ * Arquivo: src/routes/lovable/email/transactional/preview.ts
+ *
+ * Preview de templates transacionais (boas-vindas, fatura, etc.).
+ *
+ * Convenções deste arquivo:
+ *  - Cada função handler/hook abaixo possui comentário explicando seu papel.
+ *  - Chamadas a supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Botões/ícones sem ação implementada são marcados com "SEM FUNÇÃO".
+ */
+
 import * as React from 'react'
 import { render } from '@react-email/components'
 import { createFileRoute } from '@tanstack/react-router'

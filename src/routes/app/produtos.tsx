@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Catálogo de Produtos
+ * Arquivo: src/routes/app/produtos.tsx
+ *
+ * CRUD de produtos: listagem, busca, criação/edição via ProdutoForm e ações (histórico, etiquetas, excluir).
+ *
+ * Convenções deste arquivo:
+ *  - Cada função handler/hook abaixo possui comentário explicando seu papel.
+ *  - Chamadas a supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Botões/ícones sem ação implementada são marcados com "SEM FUNÇÃO".
+ */
+
 import { createFileRoute } from "@tanstack/react-router";
 import { 
   Package, 

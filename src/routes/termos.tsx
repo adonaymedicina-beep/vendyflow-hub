@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Termos de Uso
+ * Arquivo: src/routes/termos.tsx
+ *
+ * Página pública com termos de uso do Vendy360.
+ *
+ * Convenções deste arquivo:
+ *  - Cada função handler/hook abaixo possui comentário explicando seu papel.
+ *  - Chamadas a supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Botões/ícones sem ação implementada são marcados com "SEM FUNÇÃO".
+ */
+
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Logo } from "@/components/Logo";
 
