@@ -85,7 +85,7 @@ function Dashboard() {
     queryFn: async () => {
       const { data } = await supabase
         .from("tenant_members")
-        .select("id, user_id, role")
+        .select("id, user_id, role, nome")
         .eq("tenant_id", tenant!.id);
       return data ?? [];
     },
