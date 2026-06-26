@@ -62,8 +62,8 @@ export function SalesChart({ tenantId, lojaId, dateFrom, dateTo, period }: Sales
       "sales-chart",
       tenantId,
       lojaId,
-      dateFrom?.toISOString(),
-      dateTo?.toISOString(),
+      effectiveFrom?.toISOString(),
+      effectiveTo?.toISOString(),
     ],
     enabled: !!tenantId,
     staleTime: 2 * 60 * 1000,
@@ -75,9 +75,9 @@ export function SalesChart({ tenantId, lojaId, dateFrom, dateTo, period }: Sales
         .eq("tenant_id", tenantId)
         .eq("status", "finalizada");
       if (lojaId) q = q.eq("loja_id", lojaId);
-      if (dateFrom) q = q.gte("created_at", dateFrom.toISOString());
-      if (dateTo) {
-        const end = new Date(dateTo);
+      if (effectiveFrom) q = q.gte("created_at", effectiveFrom.toISOString());
+      if (effectiveTo) {
+        const end = new Date(effectiveTo);
         end.setHours(23, 59, 59, 999);
         q = q.lte("created_at", end.toISOString());
       }
