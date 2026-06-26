@@ -46,17 +46,17 @@ function Financeiro() {
     <div className="space-y-8 animate-in fade-in duration-500">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-black text-slate-900">Financeiro</h1>
+          <h1 className="text-3xl font-bold text-slate-900">Financeiro</h1>
           <p className="text-slate-500 font-bold">Gestão completa e DRE Gerencial</p>
         </div>
       </div>
 
       <Tabs defaultValue="dashboard" className="space-y-6">
         <TabsList className="bg-white p-1 rounded-2xl shadow-sm">
-          <TabsTrigger value="dashboard" className="font-black">Dashboard</TabsTrigger>
-          <TabsTrigger value="crediario" className="font-black">Crediário & Boletos</TabsTrigger>
-          <TabsTrigger value="dre" className="font-black">DRE & Fluxo</TabsTrigger>
-          <TabsTrigger value="metas" className="font-black">Metas</TabsTrigger>
+          <TabsTrigger value="dashboard" className="font-semibold">Dashboard</TabsTrigger>
+          <TabsTrigger value="crediario" className="font-semibold">Crediário & Boletos</TabsTrigger>
+          <TabsTrigger value="dre" className="font-semibold">DRE & Fluxo</TabsTrigger>
+          <TabsTrigger value="metas" className="font-semibold">Metas</TabsTrigger>
         </TabsList>
 
         <TabsContent value="dashboard" className="space-y-6">
