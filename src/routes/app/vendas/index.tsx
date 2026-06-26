@@ -278,22 +278,21 @@ function HistoricoVendas() {
   }
 
   return (
-    <div className="p-6 space-y-4" style={{ color: DARK }}>
+    <div className="space-y-8 animate-in fade-in duration-500">
       {/* HEADER */}
       <div className="flex items-end justify-between gap-4 flex-wrap">
         <div>
-          <h1 className="text-2xl font-semibold" style={{ color: DARK }}>
-            Histórico de vendas
+          <h1 className="text-3xl font-bold tracking-tight text-slate-900">
+            Histórico de Vendas
           </h1>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-slate-500 font-bold text-sm">
             {hoje} · {total} vendas
           </p>
         </div>
         <Button
           variant="outline"
           onClick={exportarCSV}
-          className="rounded-md gap-2"
-          style={{ borderWidth: "0.5px" }}
+          className="rounded-xl gap-2 h-11 font-semibold"
         >
           <IconDownload size={16} /> Exportar
         </Button>
@@ -303,7 +302,7 @@ function HistoricoVendas() {
       <div className="flex gap-3 flex-wrap items-end">
         <FilterField label="Status">
           <Select value={statusFilter} onValueChange={(v) => { setStatusFilter(v); setPage(0); }}>
-            <SelectTrigger className="min-w-[160px] rounded-md" style={{ borderWidth: "0.5px" }}>
+            <SelectTrigger className="min-w-[160px] rounded-xl h-11 bg-white">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -317,7 +316,7 @@ function HistoricoVendas() {
 
         <FilterField label="Forma de pagamento">
           <Select value={pagFilter} onValueChange={(v) => { setPagFilter(v); setPage(0); }}>
-            <SelectTrigger className="min-w-[160px] rounded-md" style={{ borderWidth: "0.5px" }}>
+            <SelectTrigger className="min-w-[160px] rounded-xl h-11 bg-white">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -332,7 +331,7 @@ function HistoricoVendas() {
 
         <FilterField label="Vendedora">
           <Select value={vendFilter} onValueChange={(v) => { setVendFilter(v); setPage(0); }}>
-            <SelectTrigger className="min-w-[160px] rounded-md" style={{ borderWidth: "0.5px" }}>
+            <SelectTrigger className="min-w-[160px] rounded-xl h-11 bg-white">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -350,14 +349,13 @@ function HistoricoVendas() {
           <div className="relative">
             <IconSearch
               size={14}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
             />
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Cliente, vendedora ou peça"
-              className="pl-9 rounded-md"
-              style={{ borderWidth: "0.5px" }}
+              className="pl-9 rounded-xl h-11 bg-white"
             />
           </div>
         </FilterField>
@@ -365,26 +363,22 @@ function HistoricoVendas() {
         <Button
           variant="outline"
           onClick={limpar}
-          className="rounded-md gap-2"
-          style={{ borderWidth: "0.5px" }}
+          className="rounded-xl gap-2 h-11 font-semibold"
         >
           <IconX size={14} /> Limpar
         </Button>
       </div>
 
       {/* RESUMO */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <ResumoCard label="Total filtrado" value={fmtBRL(resumo.totalCents)} color="text-green-600" />
-        <ResumoCard label="Vendas" value={String(resumo.count)} color="text-foreground" />
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+        <ResumoCard label="Total filtrado" value={fmtBRL(resumo.totalCents)} color="text-emerald-600" />
+        <ResumoCard label="Vendas" value={String(resumo.count)} color="text-slate-900" />
         <ResumoCard label="Ticket médio" value={fmtBRL(resumo.ticket)} color="text-blue-600" />
         <ResumoCard label="Cancelamentos" value={String(resumo.cancel)} color="text-red-500" />
       </div>
 
       {/* TABELA */}
-      <div
-        className="bg-card rounded-xl overflow-hidden"
-        style={{ borderWidth: "0.5px", borderStyle: "solid", borderColor: "hsl(var(--border))" }}
-      >
+      <div className="bg-white rounded-[32px] border-none shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm" style={{ tableLayout: "fixed" }}>
             <colgroup>
@@ -539,24 +533,23 @@ function HistoricoVendas() {
         </div>
 
         {/* PAGINAÇÃO */}
-        <div className="flex items-center justify-between px-4 py-3" style={{ borderTopWidth: "0.5px", borderTopStyle: "solid", borderColor: "hsl(var(--border))" }}>
-          <span className="text-xs text-muted-foreground">
+        <div className="flex items-center justify-between px-6 py-4 border-t border-slate-100">
+          <span className="text-xs text-slate-500">
             Exibindo {filtered.length} de {total} vendas
           </span>
           <div className="flex gap-1">
             {Array.from({ length: totalPages }).slice(0, 7).map((_, i) => (
               <button
                 key={i}
+                type="button"
                 onClick={() => setPage(i)}
                 className={cn(
-                  "w-8 h-8 rounded text-xs font-medium",
-                  i === page ? "text-white" : "bg-background hover:bg-muted",
-                )}
-                style={
+                  "w-8 h-8 rounded-lg text-xs font-semibold transition-colors",
                   i === page
-                    ? { background: BRAND, borderColor: BRAND, borderWidth: "0.5px", borderStyle: "solid" }
-                    : { borderWidth: "0.5px", borderStyle: "solid", borderColor: "hsl(var(--border))" }
-                }
+                    ? "text-white"
+                    : "bg-white border border-slate-200 hover:bg-slate-50",
+                )}
+                style={i === page ? { background: BRAND } : undefined}
               >
                 {i + 1}
               </button>
@@ -632,12 +625,11 @@ function ResumoCard({
   color: string;
 }) {
   return (
-    <div
-      className="bg-muted rounded-md p-4"
-      style={{ borderWidth: "0.5px", borderStyle: "solid", borderColor: "hsl(var(--border))" }}
-    >
-      <div className="text-xs text-muted-foreground">{label}</div>
-      <div className={cn("text-xl font-medium mt-1", color)}>{value}</div>
+    <div className="bg-white rounded-2xl p-6 border-none shadow-sm">
+      <div className="text-[11px] font-semibold uppercase tracking-widest text-slate-400">
+        {label}
+      </div>
+      <div className={cn("text-2xl font-bold mt-2", color)}>{value}</div>
     </div>
   );
 }
