@@ -6603,6 +6603,17 @@ export type Database = {
       is_superadmin: { Args: never; Returns: boolean }
       job_limpeza_lgpd: { Args: never; Returns: undefined }
       job_limpeza_sistema: { Args: never; Returns: undefined }
+      listar_clientes_segmento: {
+        Args: { _segmento_id: string; _tenant_id: string }
+        Returns: {
+          id: string
+          nome: string
+          segmento: string
+          total_compras: number
+          ultima_compra: string
+          whatsapp: string
+        }[]
+      }
       log_audit_action: {
         Args: {
           p_action: string
@@ -6624,6 +6635,10 @@ export type Database = {
       }
       my_role: { Args: never; Returns: string }
       my_tenant_id: { Args: never; Returns: string }
+      preview_segmento: {
+        Args: { _regras: Json; _tenant_id: string }
+        Returns: Json
+      }
       process_estoque_inteligente: { Args: never; Returns: undefined }
       process_tenant_lifecycle: { Args: never; Returns: undefined }
       purge_canceled_data: { Args: never; Returns: undefined }
