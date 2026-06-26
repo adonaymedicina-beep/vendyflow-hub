@@ -26,19 +26,26 @@ interface Props {
   cardKey: CardKey;
   tenantId?: string;
   lojaId?: string | null;
+  dateFrom?: Date;
+  dateTo?: Date;
 }
 
-export function DynamicKpiCard({ cardKey, tenantId, lojaId }: Props) {
+export function DynamicKpiCard({ cardKey, tenantId, lojaId, dateFrom, dateTo }: Props) {
   const def = CARDS_MAP[cardKey];
 
   const { data, isLoading } = useQuery({
-    queryKey: ["kpi-card", cardKey, tenantId, lojaId],
+    queryKey: ["kpi-card", cardKey, tenantId, lojaId, dateFrom?.toISOString(), dateTo?.toISOString()],
     enabled: !!tenantId,
     queryFn: async () => {
       if (!tenantId) return null;
       const todayStart = new Date();
       todayStart.setHours(0, 0, 0, 0);
-      const isoToday = todayStart.toISOString();
+      const isoFrom = dateFrom ? dateFrom.toISOString() : todayStart.toISOString();
+      const endDate = dateTo ? new Date(dateTo) : null;
+      if (endDate) endDate.setHours(23, 59, 59, 999);
+      const isoTo = endDate ? endDate.toISOString() : null;
+      const metaLabel = dateFrom || dateTo ? "No período" : "Hoje";
+
 
       switch (cardKey) {
         case "faturamento_hoje": {
@@ -47,11 +54,12 @@ export function DynamicKpiCard({ cardKey, tenantId, lojaId }: Props) {
             .select("total")
             .eq("tenant_id", tenantId)
             .eq("status", "finalizada")
-            .gte("created_at", isoToday);
+            .gte("created_at", isoFrom);
+          if (isoTo) q = q.lte("created_at", isoTo);
           if (lojaId) q = q.eq("loja_id", lojaId);
           const { data } = await q;
           const total = (data ?? []).reduce((s, v: any) => s + (v.total ?? 0), 0);
-          return { value: fmtBRL(total), meta: "Hoje" };
+          return { value: fmtBRL(total), meta: metaLabel };
         }
         case "ticket_medio": {
           let q = supabase
@@ -59,7 +67,8 @@ export function DynamicKpiCard({ cardKey, tenantId, lojaId }: Props) {
             .select("total")
             .eq("tenant_id", tenantId)
             .eq("status", "finalizada")
-            .gte("created_at", isoToday);
+            .gte("created_at", isoFrom);
+          if (isoTo) q = q.lte("created_at", isoTo);
           if (lojaId) q = q.eq("loja_id", lojaId);
           const { data } = await q;
           const arr = data ?? [];
@@ -73,11 +82,12 @@ export function DynamicKpiCard({ cardKey, tenantId, lojaId }: Props) {
             .select("cliente_id")
             .eq("tenant_id", tenantId)
             .eq("status", "finalizada")
-            .gte("created_at", isoToday);
+            .gte("created_at", isoFrom);
+          if (isoTo) q = q.lte("created_at", isoTo);
           if (lojaId) q = q.eq("loja_id", lojaId);
           const { data } = await q;
           const unique = new Set((data ?? []).map((v: any) => v.cliente_id).filter(Boolean));
-          return { value: String(unique.size), meta: "Hoje" };
+          return { value: String(unique.size), meta: metaLabel };
         }
         case "nps_mensal": {
           const monthStart = new Date();
@@ -102,10 +112,12 @@ export function DynamicKpiCard({ cardKey, tenantId, lojaId }: Props) {
             .select("id", { count: "exact", head: true })
             .eq("tenant_id", tenantId)
             .eq("status", "finalizada")
-            .gte("created_at", isoToday);
+            .gte("created_at", isoFrom);
+          if (isoTo) q = q.lte("created_at", isoTo);
           if (lojaId) q = q.eq("loja_id", lojaId);
           const { count } = await q;
-          return { value: String(count ?? 0), meta: "Hoje" };
+          return { value: String(count ?? 0), meta: metaLabel };
+
         }
         case "novos_clientes": {
           const weekAgo = new Date();

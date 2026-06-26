@@ -2,14 +2,11 @@
  * VENDY360-DOC — Gráfico de Vendas
  * Arquivo: src/components/dashboard/SalesChart.tsx
  *
- * Gráfico Recharts de vendas no tempo.
- *
- * Convenções:
- *  - Funções/handlers principais têm comentário acima descrevendo seu papel.
- *  - Chamadas supabase.* representam acesso ao backend (Lovable Cloud).
- *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
+ * Gráfico Recharts de vendas no tempo, alimentado por dados reais do Supabase.
  */
 
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 import {
   Line,
   XAxis,
@@ -22,82 +19,119 @@ import {
   ReferenceLine,
 } from "recharts";
 
-const data = [
-  { d: "30/05", v: 180 },
-  { d: "31/05", v: 245 },
-  { d: "01/06", v: 415 },
-  { d: "02/06", v: 610 },
-  { d: "03/06", v: 890 },
-  { d: "04/06", v: 320 },
-  { d: "05/06", v: 882 },
-];
-const media = 534;
-const maxIdx = data.reduce((m, p, i) => (p.v > data[m].v ? i : m), 0);
+interface SalesChartProps {
+  tenantId?: string;
+  lojaId?: string | null;
+  dateFrom?: Date;
+  dateTo?: Date;
+}
 
-const CustomTooltip = ({ active, payload, label }: any) => {
+const CustomTooltip = ({ active, payload, label, media }: any) => {
   if (!active || !payload?.length) return null;
   const v = payload[0].value as number;
-  const diff = (((v - media) / media) * 100).toFixed(0);
+  const diff = media > 0 ? (((v - media) / media) * 100).toFixed(0) : "0";
   const up = v >= media;
   return (
     <div className="rounded-xl border border-[#1A56DB]/20 bg-white shadow-xl px-3 py-2 min-w-[140px]">
-      <div className="text-[10px] font-bold uppercase tracking-wider text-[#6B7280]">
-        {label}
-      </div>
+      <div className="text-[10px] font-bold uppercase tracking-wider text-[#6B7280]">{label}</div>
       <div className="text-[16px] font-extrabold text-[#0D1117]">
-        R$ {v.toLocaleString("pt-BR")}
+        R$ {v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
       </div>
-      <div
-        className={`text-[10px] font-bold ${
-          up ? "text-emerald-600" : "text-red-500"
-        }`}
-      >
+      <div className={`text-[10px] font-bold ${up ? "text-emerald-600" : "text-red-500"}`}>
         {up ? "▲" : "▼"} {diff}% vs média
       </div>
     </div>
   );
 };
 
-const CustomDot = (props: any) => {
-  const { cx, cy, index } = props;
-  const isMax = index === maxIdx;
-  if (isMax) {
+export function SalesChart({ tenantId, lojaId, dateFrom, dateTo }: SalesChartProps) {
+  const { data: rawData = [] } = useQuery({
+    queryKey: [
+      "sales-chart",
+      tenantId,
+      lojaId,
+      dateFrom?.toISOString(),
+      dateTo?.toISOString(),
+    ],
+    enabled: !!tenantId,
+    staleTime: 2 * 60 * 1000,
+    queryFn: async () => {
+      if (!tenantId) return [] as { d: string; v: number }[];
+      let q = supabase
+        .from("vendas")
+        .select("created_at, total")
+        .eq("tenant_id", tenantId)
+        .eq("status", "finalizada");
+      if (lojaId) q = q.eq("loja_id", lojaId);
+      if (dateFrom) q = q.gte("created_at", dateFrom.toISOString());
+      if (dateTo) {
+        const end = new Date(dateTo);
+        end.setHours(23, 59, 59, 999);
+        q = q.lte("created_at", end.toISOString());
+      }
+      const { data, error } = await q.order("created_at", { ascending: true });
+      if (error) return [];
+      // `total` é armazenado em centavos.
+      const byDay: Record<string, number> = {};
+      for (const v of data ?? []) {
+        const d = new Date((v as any).created_at).toLocaleDateString("pt-BR", {
+          day: "2-digit",
+          month: "2-digit",
+        });
+        byDay[d] = (byDay[d] ?? 0) + ((v as any).total ?? 0) / 100;
+      }
+      return Object.entries(byDay).map(([d, v]) => ({ d, v: Math.round(v * 100) / 100 }));
+    },
+  });
+
+  const media = rawData.length
+    ? rawData.reduce((s, p) => s + p.v, 0) / rawData.length
+    : 0;
+  const maxIdx = rawData.length
+    ? rawData.reduce((m, p, i) => (p.v > rawData[m].v ? i : m), 0)
+    : 0;
+
+  const CustomDot = (props: any) => {
+    const { cx, cy, index } = props;
+    if (index === maxIdx && rawData.length > 0) {
+      return (
+        <g>
+          <circle cx={cx} cy={cy} r={10} fill="#1A56DB" fillOpacity={0.15} />
+          <circle cx={cx} cy={cy} r={6} fill="#1A56DB" stroke="white" strokeWidth={2.5} />
+        </g>
+      );
+    }
+    return <circle cx={cx} cy={cy} r={4} fill="white" stroke="#1A56DB" strokeWidth={2.5} />;
+  };
+
+  const TopLabel = (props: any) => {
+    const { x, y, value, index } = props;
+    if (index !== maxIdx) return null;
     return (
-      <g>
-        <circle cx={cx} cy={cy} r={10} fill="#1A56DB" fillOpacity={0.15} />
-        <circle cx={cx} cy={cy} r={6} fill="#1A56DB" stroke="white" strokeWidth={2.5} />
+      <g transform={`translate(${x}, ${y - 18})`}>
+        <rect x={-32} y={-12} width={64} height={20} rx={10} fill="#0D1117" />
+        <text x={0} y={2} textAnchor="middle" fill="white" fontSize={10} fontWeight={800}>
+          R$ {Number(value).toLocaleString("pt-BR")}
+        </text>
       </g>
     );
+  };
+
+  if (!rawData.length) {
+    return (
+      <div className="h-[220px] w-full flex items-center justify-center text-[12px] text-[#9CA3AF]">
+        Sem vendas no período selecionado
+      </div>
+    );
   }
-  return <circle cx={cx} cy={cy} r={4} fill="white" stroke="#1A56DB" strokeWidth={2.5} />;
-};
 
-const TopLabel = (props: any) => {
-  const { x, y, value, index } = props;
-  const isMax = index === maxIdx;
-  if (!isMax) return null;
-  return (
-    <g transform={`translate(${x}, ${y - 18})`}>
-      <rect x={-28} y={-12} width={56} height={20} rx={10} fill="#0D1117" />
-      <text
-        x={0}
-        y={2}
-        textAnchor="middle"
-        fill="white"
-        fontSize={10}
-        fontWeight={800}
-      >
-        R$ {value}
-      </text>
-    </g>
-  );
-};
+  const maxV = Math.max(...rawData.map((p) => p.v));
+  const domainMax = Math.ceil(maxV * 1.2) || 100;
 
-export function SalesChart() {
   return (
     <div className="h-[220px] w-full">
       <ResponsiveContainer width="100%" height="100%">
-        <ComposedChart data={data} margin={{ top: 28, right: 16, bottom: 0, left: -6 }}>
+        <ComposedChart data={rawData} margin={{ top: 28, right: 16, bottom: 0, left: -6 }}>
           <defs>
             <linearGradient id="vGrad" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor="#1A56DB" stopOpacity={0.32} />
@@ -122,11 +156,13 @@ export function SalesChart() {
             tickLine={false}
             tick={{ fontSize: 11, fill: "#9CA3AF", fontWeight: 600 }}
             tickFormatter={(v) => `R$${v}`}
-            domain={[0, 1000]}
-            ticks={[0, 250, 500, 750, 1000]}
-            width={48}
+            domain={[0, domainMax]}
+            width={56}
           />
-          <Tooltip content={<CustomTooltip />} cursor={{ stroke: "#1A56DB", strokeWidth: 1, strokeDasharray: "3 3" }} />
+          <Tooltip
+            content={<CustomTooltip media={media} />}
+            cursor={{ stroke: "#1A56DB", strokeWidth: 1, strokeDasharray: "3 3" }}
+          />
           <ReferenceLine
             y={media}
             stroke="#1A56DB"
@@ -134,7 +170,7 @@ export function SalesChart() {
             strokeDasharray="6 4"
             strokeWidth={1.5}
             label={{
-              value: `Média R$${media}`,
+              value: `Média R$${media.toFixed(0)}`,
               position: "insideTopRight",
               fill: "#1A56DB",
               fontSize: 10,

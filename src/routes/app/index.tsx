@@ -22,9 +22,6 @@ import {
   ArrowRight,
   Sparkles,
   HelpCircle,
-  Sun,
-  CalendarDays,
-  CalendarRange,
   Store,
   UserCircle2,
   LayoutDashboard,
@@ -32,20 +29,19 @@ import {
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import type { DateRange } from "react-day-picker";
-import { KpiCard } from "@/components/dashboard/KpiCard";
 import { DynamicKpiCard } from "@/components/dashboard/DynamicKpiCard";
 import {
   CustomizeDashboardSheet,
   useDashboardPreferences,
 } from "@/components/dashboard/CustomizeDashboardSheet";
-import { Button } from "@/components/ui/button";
-import { PerfCard } from "@/components/dashboard/PerfCard";
+import { GoalProgressCards } from "@/components/dashboard/GoalProgressCards";
 import { VendyRobot } from "@/components/dashboard/VendyRobot";
 import { SalesChart } from "@/components/dashboard/SalesChart";
 import { ActionsList } from "@/components/dashboard/ActionsList";
 import { InactiveClients } from "@/components/dashboard/InactiveClients";
 import { OnboardingResumeBanner } from "@/components/dashboard/OnboardingResumeBanner";
 import { ReferralModal } from "@/components/dashboard/ReferralModal";
+
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
@@ -89,7 +85,7 @@ function Dashboard() {
     queryFn: async () => {
       const { data } = await supabase
         .from("tenant_members")
-        .select("id, user_id, role")
+        .select("id, user_id, role, nome")
         .eq("tenant_id", tenant!.id);
       return data ?? [];
     },
@@ -176,7 +172,7 @@ function Dashboard() {
               <SelectItem value="todas">Todas as vendedoras</SelectItem>
               {(membros ?? []).map((m: any) => (
                 <SelectItem key={m.id} value={m.id}>
-                  {m.role ?? m.user_id?.slice(0, 8)}
+                  {m.nome ?? m.role ?? m.user_id?.slice(0, 8) ?? "Usuário"}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -212,7 +208,10 @@ function Dashboard() {
               cardKey={key}
               tenantId={tenant?.id}
               lojaId={lojaIdParam}
+              dateFrom={range?.from}
+              dateTo={range?.to}
             />
+
           ))}
         </div>
 
@@ -234,33 +233,9 @@ function Dashboard() {
               </span>
               <HelpCircle className="h-3.5 w-3.5 text-white/70" />
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
-              <PerfCard
-                icon={<Sun className="h-3.5 w-3.5 text-white" />}
-                title="Meta do dia"
-                meta="R$ 15.000,00"
-                realizado="R$ 9.850,45"
-                percent={65.7}
-                falta="R$ 5.149,55"
-              />
-              <PerfCard
-                icon={<CalendarDays className="h-3.5 w-3.5 text-white" />}
-                title="Meta da semana"
-                meta="R$ 80.000,00"
-                realizado="R$ 48.750,20"
-                percent={60.9}
-                falta="R$ 31.249,80"
-              />
-              <PerfCard
-                icon={<CalendarRange className="h-3.5 w-3.5 text-white" />}
-                title="Meta do mês"
-                meta="R$ 300.000,00"
-                realizado="R$ 178.900,00"
-                percent={59.6}
-                falta="R$ 121.100,00"
-              />
-            </div>
+            <GoalProgressCards tenantId={tenant?.id} lojaId={lojaIdParam} />
           </div>
+
 
           {/* Assistente IA */}
           <div className="rounded-[14px] border border-[#E5E7EB] bg-white p-5">
@@ -322,7 +297,12 @@ function Dashboard() {
                 <ChevronDown className="h-3 w-3" />
               </button>
             </div>
-            <SalesChart />
+            <SalesChart
+              tenantId={tenant?.id}
+              lojaId={lojaIdParam}
+              dateFrom={range?.from}
+              dateTo={range?.to}
+            />
             <div className="flex items-center justify-center gap-4 mt-2 text-[11px] text-[#6B7280]">
               <span className="flex items-center gap-1.5">
                 <span className="inline-block w-4 h-[2px] bg-[#1A56DB] rounded-full" />
