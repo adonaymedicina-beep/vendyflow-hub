@@ -8,7 +8,9 @@
  *  - Funções/handlers principais têm comentário acima descrevendo seu papel.
  *  - Chamadas supabase.* representam acesso ao backend (Lovable Cloud).
  *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
- import { Link } from "@tanstack/react-router";
+ */
+import { Link } from "@tanstack/react-router";
+
 
 interface Item {
   emoji: string;
