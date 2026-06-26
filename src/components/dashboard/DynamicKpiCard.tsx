@@ -54,11 +54,12 @@ export function DynamicKpiCard({ cardKey, tenantId, lojaId, dateFrom, dateTo }: 
             .select("total")
             .eq("tenant_id", tenantId)
             .eq("status", "finalizada")
-            .gte("created_at", isoToday);
+            .gte("created_at", isoFrom);
+          if (isoTo) q = q.lte("created_at", isoTo);
           if (lojaId) q = q.eq("loja_id", lojaId);
           const { data } = await q;
           const total = (data ?? []).reduce((s, v: any) => s + (v.total ?? 0), 0);
-          return { value: fmtBRL(total), meta: "Hoje" };
+          return { value: fmtBRL(total), meta: metaLabel };
         }
         case "ticket_medio": {
           let q = supabase
@@ -66,7 +67,8 @@ export function DynamicKpiCard({ cardKey, tenantId, lojaId, dateFrom, dateTo }: 
             .select("total")
             .eq("tenant_id", tenantId)
             .eq("status", "finalizada")
-            .gte("created_at", isoToday);
+            .gte("created_at", isoFrom);
+          if (isoTo) q = q.lte("created_at", isoTo);
           if (lojaId) q = q.eq("loja_id", lojaId);
           const { data } = await q;
           const arr = data ?? [];
@@ -80,11 +82,12 @@ export function DynamicKpiCard({ cardKey, tenantId, lojaId, dateFrom, dateTo }: 
             .select("cliente_id")
             .eq("tenant_id", tenantId)
             .eq("status", "finalizada")
-            .gte("created_at", isoToday);
+            .gte("created_at", isoFrom);
+          if (isoTo) q = q.lte("created_at", isoTo);
           if (lojaId) q = q.eq("loja_id", lojaId);
           const { data } = await q;
           const unique = new Set((data ?? []).map((v: any) => v.cliente_id).filter(Boolean));
-          return { value: String(unique.size), meta: "Hoje" };
+          return { value: String(unique.size), meta: metaLabel };
         }
         case "nps_mensal": {
           const monthStart = new Date();
@@ -109,10 +112,12 @@ export function DynamicKpiCard({ cardKey, tenantId, lojaId, dateFrom, dateTo }: 
             .select("id", { count: "exact", head: true })
             .eq("tenant_id", tenantId)
             .eq("status", "finalizada")
-            .gte("created_at", isoToday);
+            .gte("created_at", isoFrom);
+          if (isoTo) q = q.lte("created_at", isoTo);
           if (lojaId) q = q.eq("loja_id", lojaId);
           const { count } = await q;
-          return { value: String(count ?? 0), meta: "Hoje" };
+          return { value: String(count ?? 0), meta: metaLabel };
+
         }
         case "novos_clientes": {
           const weekAgo = new Date();
