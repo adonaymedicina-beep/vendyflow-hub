@@ -81,7 +81,6 @@ import { Route as AppEstoqueTransferenciasRouteImport } from './routes/app/estoq
 import { Route as AppEstoqueLotesRouteImport } from './routes/app/estoque.lotes'
 import { Route as AppEstoqueAuditoriaRouteImport } from './routes/app/estoque.auditoria'
 import { Route as AppCrmSegmentosRouteImport } from './routes/app/crm.segmentos'
-import { Route as AppCrmRfvRouteImport } from './routes/app/crm.rfv'
 import { Route as AppCrmFunilRouteImport } from './routes/app/crm.funil'
 import { Route as AppConfiguracoesLojasRouteImport } from './routes/app/configuracoes.lojas'
 import { Route as AppConfiguracoesLgpdRouteImport } from './routes/app/configuracoes.lgpd'
@@ -475,11 +474,6 @@ const AppCrmSegmentosRoute = AppCrmSegmentosRouteImport.update({
   path: '/segmentos',
   getParentRoute: () => AppCrmRoute,
 } as any)
-const AppCrmRfvRoute = AppCrmRfvRouteImport.update({
-  id: '/rfv',
-  path: '/rfv',
-  getParentRoute: () => AppCrmRoute,
-} as any)
 const AppCrmFunilRoute = AppCrmFunilRouteImport.update({
   id: '/funil',
   path: '/funil',
@@ -696,7 +690,6 @@ export interface FileRoutesByFullPath {
   '/app/configuracoes/lgpd': typeof AppConfiguracoesLgpdRoute
   '/app/configuracoes/lojas': typeof AppConfiguracoesLojasRoute
   '/app/crm/funil': typeof AppCrmFunilRoute
-  '/app/crm/rfv': typeof AppCrmRfvRoute
   '/app/crm/segmentos': typeof AppCrmSegmentosRoute
   '/app/estoque/auditoria': typeof AppEstoqueAuditoriaRoute
   '/app/estoque/lotes': typeof AppEstoqueLotesRoute
@@ -796,7 +789,6 @@ export interface FileRoutesByTo {
   '/app/configuracoes/lgpd': typeof AppConfiguracoesLgpdRoute
   '/app/configuracoes/lojas': typeof AppConfiguracoesLojasRoute
   '/app/crm/funil': typeof AppCrmFunilRoute
-  '/app/crm/rfv': typeof AppCrmRfvRoute
   '/app/crm/segmentos': typeof AppCrmSegmentosRoute
   '/app/estoque/auditoria': typeof AppEstoqueAuditoriaRoute
   '/app/estoque/lotes': typeof AppEstoqueLotesRoute
@@ -900,7 +892,6 @@ export interface FileRoutesById {
   '/app/configuracoes/lgpd': typeof AppConfiguracoesLgpdRoute
   '/app/configuracoes/lojas': typeof AppConfiguracoesLojasRoute
   '/app/crm/funil': typeof AppCrmFunilRoute
-  '/app/crm/rfv': typeof AppCrmRfvRoute
   '/app/crm/segmentos': typeof AppCrmSegmentosRoute
   '/app/estoque/auditoria': typeof AppEstoqueAuditoriaRoute
   '/app/estoque/lotes': typeof AppEstoqueLotesRoute
@@ -1005,7 +996,6 @@ export interface FileRouteTypes {
     | '/app/configuracoes/lgpd'
     | '/app/configuracoes/lojas'
     | '/app/crm/funil'
-    | '/app/crm/rfv'
     | '/app/crm/segmentos'
     | '/app/estoque/auditoria'
     | '/app/estoque/lotes'
@@ -1105,7 +1095,6 @@ export interface FileRouteTypes {
     | '/app/configuracoes/lgpd'
     | '/app/configuracoes/lojas'
     | '/app/crm/funil'
-    | '/app/crm/rfv'
     | '/app/crm/segmentos'
     | '/app/estoque/auditoria'
     | '/app/estoque/lotes'
@@ -1208,7 +1197,6 @@ export interface FileRouteTypes {
     | '/app/configuracoes/lgpd'
     | '/app/configuracoes/lojas'
     | '/app/crm/funil'
-    | '/app/crm/rfv'
     | '/app/crm/segmentos'
     | '/app/estoque/auditoria'
     | '/app/estoque/lotes'
@@ -1799,13 +1787,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppCrmSegmentosRouteImport
       parentRoute: typeof AppCrmRoute
     }
-    '/app/crm/rfv': {
-      id: '/app/crm/rfv'
-      path: '/rfv'
-      fullPath: '/app/crm/rfv'
-      preLoaderRoute: typeof AppCrmRfvRouteImport
-      parentRoute: typeof AppCrmRoute
-    }
     '/app/crm/funil': {
       id: '/app/crm/funil'
       path: '/funil'
@@ -2024,13 +2005,11 @@ const AppConfiguracoesRouteWithChildren =
 
 interface AppCrmRouteChildren {
   AppCrmFunilRoute: typeof AppCrmFunilRoute
-  AppCrmRfvRoute: typeof AppCrmRfvRoute
   AppCrmSegmentosRoute: typeof AppCrmSegmentosRoute
 }
 
 const AppCrmRouteChildren: AppCrmRouteChildren = {
   AppCrmFunilRoute: AppCrmFunilRoute,
-  AppCrmRfvRoute: AppCrmRfvRoute,
   AppCrmSegmentosRoute: AppCrmSegmentosRoute,
 }
 
