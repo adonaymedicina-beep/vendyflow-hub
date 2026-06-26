@@ -135,7 +135,7 @@ export function CommunicationView() {
 
       <div className="space-y-8">
         <Card className="border-none shadow-sm bg-white rounded-[32px] p-8">
-          <h3 className="text-lg font-black mb-6 flex items-center gap-2">
+          <h3 className="text-lg font-bold mb-6 flex items-center gap-2">
             <Clock className="w-5 h-5 text-slate-400" /> Histórico Recente
           </h3>
           <div className="space-y-4">
