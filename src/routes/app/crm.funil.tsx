@@ -2,26 +2,31 @@
  * VENDY360-DOC — CRM Funil (Kanban)
  * Arquivo: src/routes/app/crm.funil.tsx
  *
- * Kanban de clientes por comportamento — layout horizontal idêntico ao
- * mock de referência, com identidade visual Vendy360 (roxo #4F3EF5).
+ * Kanban de clientes por comportamento — padronizado no Design System v2
+ * (mesmo header/tipografia/containers das demais páginas).
  */
 
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { IconPlus, IconChevronDown } from "@tabler/icons-react";
+import {
+  IconPlus,
+  IconUsers,
+  IconCash,
+  IconCrown,
+  IconAlertTriangle,
+} from "@tabler/icons-react";
+import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 export const Route = createFileRoute("/app/crm/funil")({ component: CrmFunilPage });
 
-/* Tokens Vendy360 */
-const T = {
-  bg: "#FAFAFD",
-  surface: "#FFFFFF",
-  border: "#ECECF2",
-  text: "#1F1F2E",
-  textMuted: "#8A8AA0",
-  textSoft: "#55556A",
-  primary: "#4F3EF5",
-};
+const BRAND = "#4F3EF5";
 
 type Cliente = { id: string; nome: string; valor: number };
 type SegKey = "nova" | "primeira" | "recorrente" | "vip" | "i45" | "i60" | "i90";
@@ -57,12 +62,12 @@ const SEGMENTOS: Seg[] = [
     count: 288,
     clientes: [
       { id: "n1", nome: "Wannyele", valor: 0 },
-      { id: "n2", nome: "MARA THAIS", valor: 0 },
-      { id: "n3", nome: "JULIA TRABULSI", valor: 0 },
-      { id: "n4", nome: "MONICA JAMILY", valor: 0 },
-      { id: "n5", nome: "TAIS SOUSA LIMA", valor: 0 },
-      { id: "n6", nome: "ALEXIA VERAS ABREU", valor: 0 },
-      { id: "n7", nome: "KAUANE VITORIA SOUSA", valor: 0 },
+      { id: "n2", nome: "Mara Thais", valor: 0 },
+      { id: "n3", nome: "Julia Trabulsi", valor: 0 },
+      { id: "n4", nome: "Monica Jamily", valor: 0 },
+      { id: "n5", nome: "Tais Sousa Lima", valor: 0 },
+      { id: "n6", nome: "Alexia Veras Abreu", valor: 0 },
+      { id: "n7", nome: "Kauane Vitoria Sousa", valor: 0 },
     ],
   },
   {
@@ -91,7 +96,7 @@ const SEGMENTOS: Seg[] = [
     count: 2,
     clientes: [
       { id: "r1", nome: "Joao Mateus de Sousa", valor: 390 },
-      { id: "r2", nome: "MARIA CLARA SALGADO", valor: 291.91 },
+      { id: "r2", nome: "Maria Clara Salgado", valor: 291.91 },
     ],
   },
   {
@@ -105,7 +110,7 @@ const SEGMENTOS: Seg[] = [
   },
   {
     key: "i45",
-    nome: "Inativa (45d+)",
+    nome: "Inativa 45d+",
     badge: { bg: "#FAECE7", fg: "#D85A30" },
     avatarBg: "#FAECE7",
     avatarFg: "#D85A30",
@@ -114,7 +119,7 @@ const SEGMENTOS: Seg[] = [
   },
   {
     key: "i60",
-    nome: "Inativa (60d+)",
+    nome: "Inativa 60d+",
     badge: { bg: "#FBEAF0", fg: "#D4537E" },
     avatarBg: "#FBEAF0",
     avatarFg: "#D4537E",
@@ -123,7 +128,7 @@ const SEGMENTOS: Seg[] = [
   },
   {
     key: "i90",
-    nome: "Inativa (90d+)",
+    nome: "Inativa 90d+",
     badge: { bg: "#FCEBEB", fg: "#E24B4A" },
     avatarBg: "#FCEBEB",
     avatarFg: "#E24B4A",
@@ -135,166 +140,130 @@ const SEGMENTOS: Seg[] = [
 function CrmFunilPage() {
   const [tipo, setTipo] = useState("automatico");
 
+  const total = SEGMENTOS.reduce((s, c) => s + c.count, 0);
+  const receita = SEGMENTOS.reduce(
+    (s, c) => s + c.clientes.reduce((a, b) => a + b.valor, 0),
+    0,
+  );
+  const vips = SEGMENTOS.find((s) => s.key === "vip")?.count ?? 0;
+  const emRisco =
+    (SEGMENTOS.find((s) => s.key === "i45")?.count ?? 0) +
+    (SEGMENTOS.find((s) => s.key === "i60")?.count ?? 0) +
+    (SEGMENTOS.find((s) => s.key === "i90")?.count ?? 0);
+
   return (
-    <div
-      style={{
-        padding: "16px",
-        background: T.bg,
-        minHeight: "100vh",
-        color: T.text,
-        fontFamily:
-          'Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
-      }}
-    >
-      {/* Barra superior */}
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: 10,
-          marginBottom: 16,
-          flexWrap: "wrap",
-        }}
-      >
-        <span style={{ fontSize: 13, color: T.primary, fontWeight: 500 }}>
-          Funil:
-        </span>
-        <div style={{ position: "relative" }}>
-          <select
-            value={tipo}
-            onChange={(e) => setTipo(e.target.value)}
-            style={{
-              appearance: "none",
-              WebkitAppearance: "none",
-              MozAppearance: "none",
-              border: `1px solid ${T.border}`,
-              borderRadius: 999,
-              padding: "6px 28px 6px 14px",
-              fontSize: 13,
-              background: T.surface,
-              color: T.text,
-              cursor: "pointer",
-            }}
-          >
-            <option value="automatico">Automático (por comportamento)</option>
-            <option value="manual">Manual</option>
-            <option value="valor">Por valor de compra</option>
-          </select>
-          <IconChevronDown
-            size={14}
-            style={{
-              position: "absolute",
-              right: 10,
-              top: "50%",
-              transform: "translateY(-50%)",
-              pointerEvents: "none",
-              color: T.textMuted,
-            }}
-          />
+    <div className="space-y-6 animate-in fade-in duration-500 p-4 md:p-6">
+      {/* HEADER */}
+      <div className="flex items-end justify-between gap-4 flex-wrap">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight text-slate-900">
+            Funil de Clientes
+          </h1>
+          <p className="text-slate-500 text-sm mt-1">
+            Kanban comportamental · {total} clientes classificadas
+          </p>
         </div>
-
-        {/* SEM FUNÇÃO — objetivo: abrir modal para criar novo funil */}
-        <button
-          type="button"
-          style={{
-            background: T.surface,
-            color: T.text,
-            border: `1px solid ${T.border}`,
-            borderRadius: 999,
-            padding: "6px 14px",
-            fontSize: 13,
-            fontWeight: 500,
-            display: "inline-flex",
-            alignItems: "center",
-            gap: 6,
-            cursor: "pointer",
-          }}
-        >
-          <IconPlus size={14} /> Novo funil
-        </button>
+        <div className="flex items-center gap-2 flex-wrap">
+          <Select value={tipo} onValueChange={setTipo}>
+            <SelectTrigger className="h-11 rounded-xl bg-white min-w-[240px]">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="automatico">
+                Automático (por comportamento)
+              </SelectItem>
+              <SelectItem value="manual">Manual</SelectItem>
+              <SelectItem value="valor">Por valor de compra</SelectItem>
+            </SelectContent>
+          </Select>
+          {/* SEM FUNÇÃO — abrir modal de novo funil */}
+          <Button
+            className="h-11 rounded-xl gap-2 text-white"
+            style={{ background: BRAND }}
+          >
+            <IconPlus size={16} /> Novo funil
+          </Button>
+        </div>
       </div>
 
-      {/* Board kanban — uma linha horizontal */}
-      <div
-        style={{
-          display: "flex",
-          gap: 12,
-          overflowX: "auto",
-          paddingBottom: 12,
-        }}
-      >
-        {SEGMENTOS.map((seg) => (
-          <Coluna key={seg.key} seg={seg} />
-        ))}
+      {/* KPIs */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <KpiCard
+          label="Total de clientes"
+          value={String(total)}
+          icon={<IconUsers size={18} />}
+          color="text-slate-900"
+        />
+        <KpiCard
+          label="Receita total"
+          value={fmtBRL(receita)}
+          icon={<IconCash size={18} />}
+          color="text-emerald-600"
+        />
+        <KpiCard
+          label="VIPs ativos"
+          value={String(vips)}
+          icon={<IconCrown size={18} />}
+          color="text-amber-600"
+        />
+        <KpiCard
+          label="Em risco (inativas)"
+          value={String(emRisco)}
+          icon={<IconAlertTriangle size={18} />}
+          color="text-orange-600"
+        />
       </div>
+
+      {/* KANBAN — scroll horizontal real */}
+      <div className="bg-white border border-slate-200 rounded-xl p-4 overflow-x-auto">
+        <div className="flex gap-3 min-w-max pb-2">
+          {SEGMENTOS.map((seg) => (
+            <Coluna key={seg.key} seg={seg} />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function KpiCard({
+  label,
+  value,
+  icon,
+  color,
+}: {
+  label: string;
+  value: string;
+  icon: React.ReactNode;
+  color: string;
+}) {
+  return (
+    <div className="bg-white border border-slate-200 rounded-xl p-4">
+      <div className="flex items-center justify-between mb-2">
+        <span className="text-xs font-medium text-slate-500">{label}</span>
+        <span className="text-slate-400">{icon}</span>
+      </div>
+      <div className={`text-2xl font-semibold ${color}`}>{value}</div>
     </div>
   );
 }
 
 function Coluna({ seg }: { seg: Seg }) {
   return (
-    <div
-      style={{
-        background: T.surface,
-        borderRadius: 14,
-        border: `1px solid ${T.border}`,
-        width: 230,
-        minWidth: 230,
-        flexShrink: 0,
-        display: "flex",
-        flexDirection: "column",
-        boxShadow: "0 1px 2px rgba(20, 20, 40, 0.03)",
-      }}
-    >
-      {/* Cabeçalho */}
-      <div
-        style={{
-          padding: "12px 14px",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-        }}
-      >
+    <div className="bg-slate-50 border border-slate-200 rounded-xl w-[240px] shrink-0 flex flex-col max-h-[640px]">
+      <div className="px-3 py-3 flex items-center justify-between border-b border-slate-200">
         <span
-          style={{
-            fontSize: 12,
-            fontWeight: 600,
-            padding: "3px 10px",
-            borderRadius: 999,
-            background: seg.badge.bg,
-            color: seg.badge.fg,
-          }}
+          className="text-[11px] font-semibold px-2.5 py-1 rounded-full"
+          style={{ background: seg.badge.bg, color: seg.badge.fg }}
         >
           {seg.nome}
         </span>
-        <span style={{ fontSize: 13, fontWeight: 500, color: T.textSoft }}>
-          {seg.count}
-        </span>
+        <span className="text-sm font-semibold text-slate-600">{seg.count}</span>
       </div>
 
-      {/* Lista */}
-      <div
-        style={{
-          padding: "0 10px 12px",
-          display: "flex",
-          flexDirection: "column",
-          gap: 8,
-          maxHeight: 560,
-          overflowY: "auto",
-          flex: 1,
-        }}
-      >
+      <div className="p-2 flex flex-col gap-2 overflow-y-auto flex-1">
         {seg.clientes.length === 0 ? (
-          <div
-            style={{
-              padding: "32px 0",
-              textAlign: "center",
-              fontSize: 12,
-              color: T.textMuted,
-            }}
-          >
-            Vazio
-          </div>
+          <div className="py-10 text-center text-xs text-slate-400">Vazio</div>
         ) : (
           seg.clientes.map((c) => <CardCliente key={c.id} c={c} seg={seg} />)
         )}
@@ -305,51 +274,21 @@ function Coluna({ seg }: { seg: Seg }) {
 
 function CardCliente({ c, seg }: { c: Cliente; seg: Seg }) {
   return (
-    <div
-      style={{
-        background: T.surface,
-        border: `1px solid ${T.border}`,
-        borderRadius: 12,
-        padding: "10px 12px",
-        display: "flex",
-        alignItems: "center",
-        gap: 10,
-      }}
-    >
+    <div className="bg-white border border-slate-200 rounded-lg p-2.5 flex items-center gap-2.5 hover:border-slate-300 transition-colors">
       <div
-        style={{
-          width: 30,
-          height: 30,
-          borderRadius: "50%",
-          background: seg.avatarBg,
-          color: seg.avatarFg,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          fontSize: 11,
-          fontWeight: 600,
-          flexShrink: 0,
-        }}
+        className="w-8 h-8 rounded-full flex items-center justify-center text-[11px] font-semibold shrink-0"
+        style={{ background: seg.avatarBg, color: seg.avatarFg }}
       >
         {iniciais(c.nome)}
       </div>
-      <div style={{ minWidth: 0, flex: 1 }}>
+      <div className="min-w-0 flex-1">
         <div
-          style={{
-            fontSize: 12.5,
-            fontWeight: 600,
-            color: T.text,
-            overflow: "hidden",
-            textOverflow: "ellipsis",
-            whiteSpace: "nowrap",
-          }}
+          className="text-[12.5px] font-semibold text-slate-900 truncate"
           title={c.nome}
         >
           {c.nome}
         </div>
-        <div style={{ fontSize: 11, color: T.textMuted, marginTop: 2 }}>
-          {fmtBRL(c.valor)}
-        </div>
+        <div className="text-[11px] text-slate-500 mt-0.5">{fmtBRL(c.valor)}</div>
       </div>
     </div>
   );
