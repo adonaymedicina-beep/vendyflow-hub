@@ -625,12 +625,11 @@ function ResumoCard({
   color: string;
 }) {
   return (
-    <div
-      className="bg-muted rounded-md p-4"
-      style={{ borderWidth: "0.5px", borderStyle: "solid", borderColor: "hsl(var(--border))" }}
-    >
-      <div className="text-xs text-muted-foreground">{label}</div>
-      <div className={cn("text-xl font-medium mt-1", color)}>{value}</div>
+    <div className="bg-white rounded-2xl p-6 border-none shadow-sm">
+      <div className="text-[11px] font-semibold uppercase tracking-widest text-slate-400">
+        {label}
+      </div>
+      <div className={cn("text-2xl font-bold mt-2", color)}>{value}</div>
     </div>
   );
 }
