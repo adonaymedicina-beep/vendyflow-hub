@@ -297,7 +297,12 @@ function Dashboard() {
                 <ChevronDown className="h-3 w-3" />
               </button>
             </div>
-            <SalesChart />
+            <SalesChart
+              tenantId={tenant?.id}
+              lojaId={lojaIdParam}
+              dateFrom={range?.from}
+              dateTo={range?.to}
+            />
             <div className="flex items-center justify-center gap-4 mt-2 text-[11px] text-[#6B7280]">
               <span className="flex items-center gap-1.5">
                 <span className="inline-block w-4 h-[2px] bg-[#1A56DB] rounded-full" />
