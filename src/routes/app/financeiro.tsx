@@ -94,7 +94,7 @@ function Financeiro() {
         
         <TabsContent value="metas" className="space-y-6">
           <Card className="border-none shadow-sm rounded-[32px] p-8">
-             <h2 className="font-black text-xl mb-6">Metas de Vendas</h2>
+             <h2 className="font-semibold text-xl mb-6">Metas de Vendas</h2>
              <p className="text-slate-500 font-bold">Acompanhamento diário das metas de loja e equipe.</p>
           </Card>
         </TabsContent>
