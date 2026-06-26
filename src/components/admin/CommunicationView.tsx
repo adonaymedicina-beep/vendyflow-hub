@@ -160,7 +160,7 @@ export function CommunicationView() {
         <Card className="border-none shadow-sm bg-amber-50 border border-amber-100 rounded-[32px] p-8">
            <div className="flex items-center gap-3 mb-4">
               <AlertCircle className="w-6 h-6 text-amber-600" />
-              <h4 className="font-black text-amber-900 uppercase text-xs tracking-widest">Aviso Anti-Spam</h4>
+              <h4 className="font-bold text-amber-900 uppercase text-xs tracking-widest">Aviso Anti-Spam</h4>
            </div>
            <p className="text-xs font-medium text-amber-800 leading-relaxed">
              Evite disparos consecutivos em menos de 1 hora para prevenir bloqueios na Z-API. Use variáveis de personalização para aumentar a taxa de entrega.
