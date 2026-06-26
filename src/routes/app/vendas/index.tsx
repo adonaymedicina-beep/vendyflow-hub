@@ -533,24 +533,23 @@ function HistoricoVendas() {
         </div>
 
         {/* PAGINAÇÃO */}
-        <div className="flex items-center justify-between px-4 py-3" style={{ borderTopWidth: "0.5px", borderTopStyle: "solid", borderColor: "hsl(var(--border))" }}>
-          <span className="text-xs text-muted-foreground">
+        <div className="flex items-center justify-between px-6 py-4 border-t border-slate-100">
+          <span className="text-xs text-slate-500">
             Exibindo {filtered.length} de {total} vendas
           </span>
           <div className="flex gap-1">
             {Array.from({ length: totalPages }).slice(0, 7).map((_, i) => (
               <button
                 key={i}
+                type="button"
                 onClick={() => setPage(i)}
                 className={cn(
-                  "w-8 h-8 rounded text-xs font-medium",
-                  i === page ? "text-white" : "bg-background hover:bg-muted",
-                )}
-                style={
+                  "w-8 h-8 rounded-lg text-xs font-semibold transition-colors",
                   i === page
-                    ? { background: BRAND, borderColor: BRAND, borderWidth: "0.5px", borderStyle: "solid" }
-                    : { borderWidth: "0.5px", borderStyle: "solid", borderColor: "hsl(var(--border))" }
-                }
+                    ? "text-white"
+                    : "bg-white border border-slate-200 hover:bg-slate-50",
+                )}
+                style={i === page ? { background: BRAND } : undefined}
               >
                 {i + 1}
               </button>
