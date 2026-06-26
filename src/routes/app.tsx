@@ -61,7 +61,7 @@ export const Route = createFileRoute("/app")({
       const { data: sub } = await supabase
         .from("subscriptions")
         .select("status, current_period_end")
-        .eq("user_id", session.user.id)
+        .eq("tenant_id", member?.tenant_id ?? "")
         .order("created_at", { ascending: false })
         .limit(1)
         .maybeSingle();
