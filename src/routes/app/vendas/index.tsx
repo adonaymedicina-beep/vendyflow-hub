@@ -407,7 +407,14 @@ function HistoricoVendas() {
               </tr>
             </thead>
             <tbody>
-              {vendasQuery.isLoading && (
+              {vendasQuery.error && (
+                <tr>
+                  <td colSpan={8} className="text-center py-10 text-red-500 text-sm">
+                    Erro ao carregar dados. Tente recarregar a página.
+                  </td>
+                </tr>
+              )}
+              {vendasQuery.isLoading && !vendasQuery.error && (
                 <tr>
                   <td colSpan={8} className="text-center py-10 text-muted-foreground text-sm">
                     Carregando...
