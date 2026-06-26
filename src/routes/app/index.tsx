@@ -172,7 +172,7 @@ function Dashboard() {
               <SelectItem value="todas">Todas as vendedoras</SelectItem>
               {(membros ?? []).map((m: any) => (
                 <SelectItem key={m.id} value={m.id}>
-                  {m.role ?? m.user_id?.slice(0, 8)}
+                  {m.nome ?? m.role ?? m.user_id?.slice(0, 8) ?? "Usuário"}
                 </SelectItem>
               ))}
             </SelectContent>
