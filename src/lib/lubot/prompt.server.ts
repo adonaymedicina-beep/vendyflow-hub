@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Lu Bot — Prompt
+ * Arquivo: src/lib/lubot/prompt.server.ts
+ *
+ * System prompt da IA Lu com contexto do tenant.
+ *
+ * Convenções:
+ *  - Funções/handlers principais têm comentário acima descrevendo seu papel.
+ *  - Chamadas supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
+ */
+
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 export interface LuBotContext {

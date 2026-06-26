@@ -1,4 +1,16 @@
 /**
+ * VENDY360-DOC — Utilitários de Folha
+ * Arquivo: src/lib/payroll-utils.ts
+ *
+ * Cálculos de holerite, INSS, FGTS, IRRF.
+ *
+ * Convenções:
+ *  - Funções/handlers principais têm comentário acima descrevendo seu papel.
+ *  - Chamadas supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
+ */
+
+/**
  * Cálculos simplificados de INSS e IRRF (Tabelas 2024)
  * IMPORTANTE: Estes valores são estimativas e devem ser conferidos por um contador.
  */

@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — PDV — Etapa Vendedor
+ * Arquivo: src/components/app/pos/stages/VendedoresStage.tsx
+ *
+ * Seleção do vendedor responsável pela venda (para comissão).
+ *
+ * Convenções:
+ *  - Funções/handlers principais têm comentário acima descrevendo seu papel.
+ *  - Chamadas supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
+ */
+
 import React, { useState } from 'react';
 import { User, ChevronRight, ChevronLeft, Percent, Target, Award, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';

@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Captura de Erros
+ * Arquivo: src/lib/error-capture.ts
+ *
+ * Reporta erros para monitoramento.
+ *
+ * Convenções:
+ *  - Funções/handlers principais têm comentário acima descrevendo seu papel.
+ *  - Chamadas supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
+ */
+
 // Captures the original Error out-of-band so server.ts can recover the stack
 // when h3 has already swallowed the throw into a generic 500 Response.
 

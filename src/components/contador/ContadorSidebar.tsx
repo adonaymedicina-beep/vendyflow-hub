@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Sidebar do Portal Contador
+ * Arquivo: src/components/contador/ContadorSidebar.tsx
+ *
+ * Menu lateral do portal do contador.
+ *
+ * Convenções:
+ *  - Funções/handlers principais têm comentário acima descrevendo seu papel.
+ *  - Chamadas supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
+ */
+
 import { 
   Building2, 
   BarChart3, 

@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Retomar Onboarding
+ * Arquivo: src/components/dashboard/OnboardingResumeBanner.tsx
+ *
+ * Banner que permite continuar o onboarding caso tenha sido pulado.
+ *
+ * Convenções:
+ *  - Funções/handlers principais têm comentário acima descrevendo seu papel.
+ *  - Chamadas supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
+ */
+
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";

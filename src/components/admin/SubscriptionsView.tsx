@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — View do Painel Admin — SubscriptionsView
+ * Arquivo: src/components/admin/SubscriptionsView.tsx
+ *
+ * Visão do super admin (acessível apenas via /admin).
+ *
+ * Convenções:
+ *  - Funções/handlers principais têm comentário acima descrevendo seu papel.
+ *  - Chamadas supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
+ */
+
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";

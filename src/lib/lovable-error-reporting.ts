@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Reporting Lovable
+ * Arquivo: src/lib/lovable-error-reporting.ts
+ *
+ * Integração com Lovable error reporting.
+ *
+ * Convenções:
+ *  - Funções/handlers principais têm comentário acima descrevendo seu papel.
+ *  - Chamadas supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
+ */
+
 type LovableErrorOptions = {
   mechanism?: "manual" | "onerror" | "unhandledrejection" | "react_error_boundary";
   handled?: boolean;

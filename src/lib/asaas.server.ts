@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Asaas (server)
+ * Arquivo: src/lib/asaas.server.ts
+ *
+ * Integração server-side com Asaas (gateway de pagamentos brasileira).
+ *
+ * Convenções:
+ *  - Funções/handlers principais têm comentário acima descrevendo seu papel.
+ *  - Chamadas supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
+ */
+
 const ASAAS_API_URL = 'https://api.asaas.com/v3';
 
 interface AsaasCustomer {

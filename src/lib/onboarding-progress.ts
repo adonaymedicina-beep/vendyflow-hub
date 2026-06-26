@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Progresso de Onboarding
+ * Arquivo: src/lib/onboarding-progress.ts
+ *
+ * Cálculo de progresso atual do usuário.
+ *
+ * Convenções:
+ *  - Funções/handlers principais têm comentário acima descrevendo seu papel.
+ *  - Chamadas supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
+ */
+
 import { useEffect, useState } from "react";
 
 export const ONBOARDING_STEP_KEYS = [

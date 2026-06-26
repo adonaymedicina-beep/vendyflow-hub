@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Lu Bot — Assistente (RPC)
+ * Arquivo: src/lib/lubot/assistente.functions.ts
+ *
+ * Server functions de conversação da IA Lu.
+ *
+ * Convenções:
+ *  - Funções/handlers principais têm comentário acima descrevendo seu papel.
+ *  - Chamadas supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
+ */
+
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";

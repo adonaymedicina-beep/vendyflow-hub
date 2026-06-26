@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Hook useTenant
+ * Arquivo: src/hooks/use-tenant.ts
+ *
+ * Retorna tenant_id e dados do tenant do usuário autenticado.
+ *
+ * Convenções:
+ *  - Funções/handlers principais têm comentário acima descrevendo seu papel.
+ *  - Chamadas supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
+ */
+
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery } from "@tanstack/react-query";

@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — View do Painel Admin — DashboardView
+ * Arquivo: src/components/admin/DashboardView.tsx
+ *
+ * Visão do super admin (acessível apenas via /admin).
+ *
+ * Convenções:
+ *  - Funções/handlers principais têm comentário acima descrevendo seu papel.
+ *  - Chamadas supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
+ */
+
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";

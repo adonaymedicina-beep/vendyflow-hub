@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Hook useImpostos
+ * Arquivo: src/hooks/use-impostos.ts
+ *
+ * Cálculos e consultas de impostos por produto/regime.
+ *
+ * Convenções:
+ *  - Funções/handlers principais têm comentário acima descrevendo seu papel.
+ *  - Chamadas supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
+ */
+
 import { supabase } from "@/integrations/supabase/client";
 
 export type ImpostoConfig = {

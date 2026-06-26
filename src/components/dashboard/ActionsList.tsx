@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Lista de Ações Inteligentes
+ * Arquivo: src/components/dashboard/ActionsList.tsx
+ *
+ * Sugestões acionáveis geradas a partir de regras de negócio (estoque, recompra).
+ *
+ * Convenções:
+ *  - Funções/handlers principais têm comentário acima descrevendo seu papel.
+ *  - Chamadas supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
+ */
+
 interface Item {
   emoji: string;
   bg: string;

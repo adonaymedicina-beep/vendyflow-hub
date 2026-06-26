@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Auth Context
+ * Arquivo: src/contexts/AuthContext.tsx
+ *
+ * Provider de autenticação Supabase: sessão, login, logout, eventos.
+ *
+ * Convenções:
+ *  - Funções/handlers principais têm comentário acima descrevendo seu papel.
+ *  - Chamadas supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
+ */
+
 import {
   createContext,
   useContext,

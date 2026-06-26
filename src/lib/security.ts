@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Helpers de Segurança
+ * Arquivo: src/lib/security.ts
+ *
+ * Sanitização, validação e helpers de segurança.
+ *
+ * Convenções:
+ *  - Funções/handlers principais têm comentário acima descrevendo seu papel.
+ *  - Chamadas supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
+ */
+
 import { supabase } from "@/integrations/supabase/client";
 
 export async function checkRateLimit(action: string, maxAttempts: number, windowMinutes: number) {

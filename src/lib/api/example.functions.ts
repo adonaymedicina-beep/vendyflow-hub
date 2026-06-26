@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Exemplo de Server Function
+ * Arquivo: src/lib/api/example.functions.ts
+ *
+ * Template/exemplo de createServerFn.
+ *
+ * Convenções:
+ *  - Funções/handlers principais têm comentário acima descrevendo seu papel.
+ *  - Chamadas supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
+ */
+
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 

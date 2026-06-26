@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Etapa do Onboarding — StoreDataStep
+ * Arquivo: src/components/onboarding/StoreDataStep.tsx
+ *
+ * Passo do wizard de onboarding pós-cadastro.
+ *
+ * Convenções:
+ *  - Funções/handlers principais têm comentário acima descrevendo seu papel.
+ *  - Chamadas supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
+ */
+
 import { useEffect, useRef, useState } from "react";
 import { Camera, Loader2, X } from "lucide-react";
 import { toast } from "sonner";

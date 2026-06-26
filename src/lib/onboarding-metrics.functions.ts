@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Métricas de Onboarding (RPC)
+ * Arquivo: src/lib/onboarding-metrics.functions.ts
+ *
+ * Server functions para apurar funil de onboarding.
+ *
+ * Convenções:
+ *  - Funções/handlers principais têm comentário acima descrevendo seu papel.
+ *  - Chamadas supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
+ */
+
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";

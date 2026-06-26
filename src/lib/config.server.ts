@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Config Server
+ * Arquivo: src/lib/config.server.ts
+ *
+ * Variáveis de ambiente e configuração centralizada server-side.
+ *
+ * Convenções:
+ *  - Funções/handlers principais têm comentário acima descrevendo seu papel.
+ *  - Chamadas supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
+ */
+
 import process from "node:process";
 
 // Server-only config. The .server.ts suffix prevents Vite from bundling

@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Personalização do Dashboard
+ * Arquivo: src/components/dashboard/CustomizeDashboardSheet.tsx
+ *
+ * Sheet lateral que permite escolher até 8 KPIs visíveis; persiste em dashboard_preferences.
+ *
+ * Convenções:
+ *  - Funções/handlers principais têm comentário acima descrevendo seu papel.
+ *  - Chamadas supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
+ */
+
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";

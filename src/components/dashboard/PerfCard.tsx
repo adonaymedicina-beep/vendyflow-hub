@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Card de Performance
+ * Arquivo: src/components/dashboard/PerfCard.tsx
+ *
+ * Card de desempenho com mini visualização.
+ *
+ * Convenções:
+ *  - Funções/handlers principais têm comentário acima descrevendo seu papel.
+ *  - Chamadas supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
+ */
+
 import type { ReactNode } from "react";
 
 interface Props {

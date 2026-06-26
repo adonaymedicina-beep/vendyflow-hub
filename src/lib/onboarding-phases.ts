@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Fases do Onboarding
+ * Arquivo: src/lib/onboarding-phases.ts
+ *
+ * Definição das fases e ordem do wizard de onboarding.
+ *
+ * Convenções:
+ *  - Funções/handlers principais têm comentário acima descrevendo seu papel.
+ *  - Chamadas supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
+ */
+
 import { supabase } from "@/integrations/supabase/client";
 import type { OnboardingStepKey } from "@/lib/onboarding-progress";
 

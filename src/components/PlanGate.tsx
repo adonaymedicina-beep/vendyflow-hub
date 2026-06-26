@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Gate de Plano
+ * Arquivo: src/components/PlanGate.tsx
+ *
+ * Bloqueia features não incluídas no plano atual do tenant.
+ *
+ * Convenções:
+ *  - Funções/handlers principais têm comentário acima descrevendo seu papel.
+ *  - Chamadas supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
+ */
+
 import { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { Lock, Sparkles, ArrowRight } from "lucide-react";

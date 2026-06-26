@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Crediário
+ * Arquivo: src/lib/crediario.ts
+ *
+ * Cálculos de parcelas e juros do crediário interno.
+ *
+ * Convenções:
+ *  - Funções/handlers principais têm comentário acima descrevendo seu papel.
+ *  - Chamadas supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
+ */
+
 import { supabase } from "@/integrations/supabase/client";
 
 export const generateBoleto = async (parcelaId: string) => {

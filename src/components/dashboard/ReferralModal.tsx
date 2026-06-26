@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Modal de Indicação
+ * Arquivo: src/components/dashboard/ReferralModal.tsx
+ *
+ * Aparece 1×/semana após login com link personalizado de indicação e compartilhamento.
+ *
+ * Convenções:
+ *  - Funções/handlers principais têm comentário acima descrevendo seu papel.
+ *  - Chamadas supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
+ */
+
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Gift, Link as LinkIcon, Share2, UserCheck, Copy, Check } from "lucide-react";

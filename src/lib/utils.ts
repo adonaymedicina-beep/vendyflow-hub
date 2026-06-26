@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Utilitários gerais
+ * Arquivo: src/lib/utils.ts
+ *
+ * Função cn() (clsx + tailwind-merge) e helpers diversos.
+ *
+ * Convenções:
+ *  - Funções/handlers principais têm comentário acima descrevendo seu papel.
+ *  - Chamadas supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
+ */
+
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 

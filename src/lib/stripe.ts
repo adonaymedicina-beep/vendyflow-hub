@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Stripe (client)
+ * Arquivo: src/lib/stripe.ts
+ *
+ * Helpers client-side para integração Stripe.
+ *
+ * Convenções:
+ *  - Funções/handlers principais têm comentário acima descrevendo seu papel.
+ *  - Chamadas supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
+ */
+
 import { loadStripe, type Stripe } from '@stripe/stripe-js';
 
 export type StripeEnv = 'sandbox' | 'live';

@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Etapa do Onboarding — PdvTourStep
+ * Arquivo: src/components/onboarding/PdvTourStep.tsx
+ *
+ * Passo do wizard de onboarding pós-cadastro.
+ *
+ * Convenções:
+ *  - Funções/handlers principais têm comentário acima descrevendo seu papel.
+ *  - Chamadas supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
+ */
+
 import { Search, Plus, Minus, QrCode, CreditCard, Check, Printer, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";

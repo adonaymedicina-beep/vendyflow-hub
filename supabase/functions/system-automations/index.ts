@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Edge Function — index
+ * Arquivo: supabase/functions/system-automations/index.ts
+ *
+ * Edge Function Deno executada no Supabase para tarefas que exigem service_role ou ambiente isolado.
+ *
+ * Convenções:
+ *  - Funções/handlers principais têm comentário acima descrevendo seu papel.
+ *  - Chamadas supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
+ */
+
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 

@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Card de KPI
+ * Arquivo: src/components/dashboard/KpiCard.tsx
+ *
+ * Card padrão de indicador (ícone, valor, label) usado no dashboard.
+ *
+ * Convenções:
+ *  - Funções/handlers principais têm comentário acima descrevendo seu papel.
+ *  - Chamadas supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
+ */
+
 import type { ReactNode } from "react";
 
 interface Props {

@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Componente UI (shadcn/ui) — toggle
+ * Arquivo: src/components/ui/toggle.tsx
+ *
+ * Componente base do design system (shadcn/ui) usado em todo o app.
+ *
+ * Convenções:
+ *  - Funções/handlers principais têm comentário acima descrevendo seu papel.
+ *  - Chamadas supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
+ */
+
 import * as React from "react";
 import * as TogglePrimitive from "@radix-ui/react-toggle";
 import { cva, type VariantProps } from "class-variance-authority";

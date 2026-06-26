@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Card de KPI Dinâmico
+ * Arquivo: src/components/dashboard/DynamicKpiCard.tsx
+ *
+ * Card que busca seu valor em tempo real do Supabase de acordo com a métrica selecionada.
+ *
+ * Convenções:
+ *  - Funções/handlers principais têm comentário acima descrevendo seu papel.
+ *  - Chamadas supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
+ */
+
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { KpiCard } from "./KpiCard";

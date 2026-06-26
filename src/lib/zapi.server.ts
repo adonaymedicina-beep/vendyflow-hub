@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Z-API (server)
+ * Arquivo: src/lib/zapi.server.ts
+ *
+ * Integração server-side com Z-API para envio de WhatsApp.
+ *
+ * Convenções:
+ *  - Funções/handlers principais têm comentário acima descrevendo seu papel.
+ *  - Chamadas supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
+ */
+
 // Z-API wrapper (server-only). Lê env DENTRO das funções, nunca em module scope.
 // Auditoria: cada chamada deve gerar registro em zapi_logs (a ser implementado na fase de operação).
 

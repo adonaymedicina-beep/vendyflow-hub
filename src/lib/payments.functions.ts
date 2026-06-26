@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Pagamentos (RPC)
+ * Arquivo: src/lib/payments.functions.ts
+ *
+ * Server functions para iniciar checkout e gerenciar assinaturas.
+ *
+ * Convenções:
+ *  - Funções/handlers principais têm comentário acima descrevendo seu papel.
+ *  - Chamadas supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
+ */
+
 import { createServerFn } from "@tanstack/react-start";
 
 type StripeEnv = "sandbox" | "live";

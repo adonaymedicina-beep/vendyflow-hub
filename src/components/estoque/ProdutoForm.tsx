@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Formulário de Produto
+ * Arquivo: src/components/estoque/ProdutoForm.tsx
+ *
+ * Cria/edita produto, variantes, preços, fotos e categoria.
+ *
+ * Convenções:
+ *  - Funções/handlers principais têm comentário acima descrevendo seu papel.
+ *  - Chamadas supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
+ */
+
 import { useEffect, useState } from "react";
 import { useTenant } from "@/hooks/use-tenant";
 import { useMultiLojaStore } from "@/hooks/use-multi-loja";

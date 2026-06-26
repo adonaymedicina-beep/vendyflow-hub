@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Página de Erro
+ * Arquivo: src/lib/error-page.ts
+ *
+ * Configuração da tela de erro padrão.
+ *
+ * Convenções:
+ *  - Funções/handlers principais têm comentário acima descrevendo seu papel.
+ *  - Chamadas supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
+ */
+
 export function renderErrorPage(): string {
   return `<!doctype html>
 <html lang="en">

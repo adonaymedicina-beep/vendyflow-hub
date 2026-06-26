@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Layout do Portal Contador
+ * Arquivo: src/components/contador/ContadorLayout.tsx
+ *
+ * Shell do portal externo de contador.
+ *
+ * Convenções:
+ *  - Funções/handlers principais têm comentário acima descrevendo seu papel.
+ *  - Chamadas supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
+ */
+
 import { Outlet, useParams } from "@tanstack/react-router";
 import { ContadorSidebar } from "./ContadorSidebar";
 import { CalendarClock, ShieldCheck, FileWarning, Sparkles } from "lucide-react";

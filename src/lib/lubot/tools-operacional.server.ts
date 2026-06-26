@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Lu Bot — Tools Operacional
+ * Arquivo: src/lib/lubot/tools-operacional.server.ts
+ *
+ * Ferramentas operacionais (consultas/atualizações no sistema).
+ *
+ * Convenções:
+ *  - Funções/handlers principais têm comentário acima descrevendo seu papel.
+ *  - Chamadas supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
+ */
+
 import { tool } from "ai";
 import { z } from "zod";
 import type { SupabaseClient } from "@supabase/supabase-js";

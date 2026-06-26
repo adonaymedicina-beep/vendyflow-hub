@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Wizard do PDV
+ * Arquivo: src/components/app/pos/PosWizard.tsx
+ *
+ * Orquestrador do fluxo de venda: gerencia estado global e transição entre estágios (Cliente → Produtos → Carrinho → Pagamento → Finalização).
+ *
+ * Convenções:
+ *  - Funções/handlers principais têm comentário acima descrevendo seu papel.
+ *  - Chamadas supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
+ */
+
 import React, { useState, useEffect } from 'react';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';

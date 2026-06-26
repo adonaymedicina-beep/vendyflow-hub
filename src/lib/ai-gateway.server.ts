@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Lovable AI Gateway
+ * Arquivo: src/lib/ai-gateway.server.ts
+ *
+ * Wrapper server-side para chamadas à AI Gateway (chat completions).
+ *
+ * Convenções:
+ *  - Funções/handlers principais têm comentário acima descrevendo seu papel.
+ *  - Chamadas supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
+ */
+
 import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
 
 export function createLovableAiGatewayProvider(lovableApiKey: string) {

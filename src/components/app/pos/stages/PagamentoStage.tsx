@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — PDV — Etapa Pagamento
+ * Arquivo: src/components/app/pos/stages/PagamentoStage.tsx
+ *
+ * Escolha de forma de pagamento, incluindo múltiplas formas com somatório validado.
+ *
+ * Convenções:
+ *  - Funções/handlers principais têm comentário acima descrevendo seu papel.
+ *  - Chamadas supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
+ */
+
 import React, { useState, useEffect } from 'react';
 import { QrCode, Banknote, CreditCard, Store, Repeat, Layers, ChevronRight, ChevronLeft, Check, ShieldCheck, Receipt, MessageSquare, Plus, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';

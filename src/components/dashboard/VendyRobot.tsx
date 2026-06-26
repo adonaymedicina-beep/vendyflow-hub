@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Mascote Vendy
+ * Arquivo: src/components/dashboard/VendyRobot.tsx
+ *
+ * Ilustração animada do robô Vendy.
+ *
+ * Convenções:
+ *  - Funções/handlers principais têm comentário acima descrevendo seu papel.
+ *  - Chamadas supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
+ */
+
 import robotImg from "@/assets/vendy-robot.png";
 
 export function VendyRobot({ size = 220 }: { size?: number }) {

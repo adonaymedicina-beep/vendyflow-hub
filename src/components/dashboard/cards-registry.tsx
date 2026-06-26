@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Registry de Cards do Dashboard
+ * Arquivo: src/components/dashboard/cards-registry.tsx
+ *
+ * Catálogo de 16 KPIs disponíveis (Vendas, Clientes, Estoque, Financeiro).
+ *
+ * Convenções:
+ *  - Funções/handlers principais têm comentário acima descrevendo seu papel.
+ *  - Chamadas supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
+ */
+
 import {
   DollarSign,
   Tag,

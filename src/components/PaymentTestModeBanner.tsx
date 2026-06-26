@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Banner Modo Teste de Pagamento
+ * Arquivo: src/components/PaymentTestModeBanner.tsx
+ *
+ * Indica visualmente quando a gateway está em modo sandbox.
+ *
+ * Convenções:
+ *  - Funções/handlers principais têm comentário acima descrevendo seu papel.
+ *  - Chamadas supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
+ */
+
 const clientToken = import.meta.env.VITE_PAYMENTS_CLIENT_TOKEN as string | undefined;
 
 export function PaymentTestModeBanner() {
