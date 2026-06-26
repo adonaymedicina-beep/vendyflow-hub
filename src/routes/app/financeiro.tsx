@@ -76,7 +76,7 @@ function Financeiro() {
 
         <TabsContent value="crediario" className="space-y-6">
            <Card className="border-none shadow-sm rounded-[32px] p-8">
-             <h2 className="font-black text-xl mb-6">Gestão de Crediário</h2>
+             <h2 className="font-semibold text-xl mb-6">Gestão de Crediário</h2>
              <p className="text-slate-500 font-bold">Visualização de parcelas, inadimplência e renegociações.</p>
            </Card>
         </TabsContent>
