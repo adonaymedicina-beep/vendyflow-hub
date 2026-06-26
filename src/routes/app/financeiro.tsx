@@ -67,7 +67,7 @@ function Financeiro() {
             <StatCard label="Margem" value="61.7%" icon={<PieChart className="w-4 h-4" />} color="text-purple-600" />
           </div>
           <Card className="border-none shadow-sm rounded-[32px]">
-            <CardHeader><CardTitle className="font-black">Fluxo de Caixa (Últimos 30 dias)</CardTitle></CardHeader>
+            <CardHeader><CardTitle className="font-semibold">Fluxo de Caixa (Últimos 30 dias)</CardTitle></CardHeader>
             <CardContent className="h-64 flex items-center justify-center text-slate-400 font-bold">
               [Gráfico de Fluxo de Caixa]
             </CardContent>
