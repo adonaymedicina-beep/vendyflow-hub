@@ -81,9 +81,9 @@ export function FeatureFlagsView() {
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-slate-50">
-                <th className="px-6 py-4 text-[10px] font-black uppercase text-slate-400 tracking-widest">Funcionalidade</th>
+                <th className="px-6 py-4 text-xs font-semibold uppercase text-slate-400 tracking-widest">Funcionalidade</th>
                 {plans.map(p => (
-                  <th key={p} className="px-6 py-4 text-[10px] font-black uppercase text-slate-400 tracking-widest text-center">{p}</th>
+                  <th key={p} className="px-6 py-4 text-xs font-semibold uppercase text-slate-400 tracking-widest text-center">{p}</th>
                 ))}
               </tr>
             </thead>
