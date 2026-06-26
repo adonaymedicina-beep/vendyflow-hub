@@ -278,22 +278,21 @@ function HistoricoVendas() {
   }
 
   return (
-    <div className="p-6 space-y-4" style={{ color: DARK }}>
+    <div className="space-y-8 animate-in fade-in duration-500">
       {/* HEADER */}
       <div className="flex items-end justify-between gap-4 flex-wrap">
         <div>
-          <h1 className="text-2xl font-semibold" style={{ color: DARK }}>
-            Histórico de vendas
+          <h1 className="text-3xl font-bold tracking-tight text-slate-900">
+            Histórico de Vendas
           </h1>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-slate-500 font-bold text-sm">
             {hoje} · {total} vendas
           </p>
         </div>
         <Button
           variant="outline"
           onClick={exportarCSV}
-          className="rounded-md gap-2"
-          style={{ borderWidth: "0.5px" }}
+          className="rounded-xl gap-2 h-11 font-semibold"
         >
           <IconDownload size={16} /> Exportar
         </Button>
