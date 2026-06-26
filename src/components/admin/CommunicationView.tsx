@@ -122,7 +122,7 @@ export function CommunicationView() {
             </div>
 
             <Button 
-              className="w-full h-14 bg-slate-900 hover:bg-slate-800 text-white font-black text-sm uppercase tracking-widest gap-2 rounded-2xl shadow-xl shadow-slate-200 transition-all active:scale-[0.98]"
+              className="w-full h-14 bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm gap-2 rounded-2xl shadow-xl shadow-slate-200 transition-all active:scale-[0.98]"
               onClick={handleBroadcast}
               disabled={loading}
             >
