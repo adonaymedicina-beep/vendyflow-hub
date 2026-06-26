@@ -967,15 +967,15 @@ function Landing() {
             </div>
             <div>
               <h4>Produto</h4>
-              <ul><li><a href="#features">Funcionalidades</a></li><li><a href="#planos">Planos</a></li><li><a href="#">Integrações</a></li><li><a href="#">Novidades</a></li></ul>
+              <ul><li><a href="#features">Funcionalidades</a></li><li><a href="#planos">Planos</a></li><li><a href="#integracoes">Integrações</a></li></ul>
             </div>
             <div>
               <h4>Empresa</h4>
-              <ul><li><a href="#">Sobre</a></li><li><a href="#">Blog</a></li><li><a href="#">Carreiras</a></li><li><a href="#">Imprensa</a></li></ul>
+              <ul><li><a href="/privacidade">Sobre</a></li></ul>
             </div>
             <div>
               <h4>Legal & Suporte</h4>
-              <ul><li><a href="#">Central de ajuda</a></li><li><a href="#">Termos de uso</a></li><li><a href="#">Privacidade (LGPD)</a></li><li><a href="#">Contato</a></li></ul>
+              <ul><li><a href="/app/central-ajuda">Central de ajuda</a></li><li><a href="/termos">Termos de uso</a></li><li><a href="/privacidade">Privacidade (LGPD)</a></li><li><a href="mailto:contato@vendy360.com.br">Contato</a></li></ul>
             </div>
           </div>
           <div className="footer-bottom">
