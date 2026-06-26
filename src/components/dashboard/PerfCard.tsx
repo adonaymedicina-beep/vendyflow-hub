@@ -97,7 +97,7 @@ export function PerfCard({ icon, title, meta, realizado, percent, falta }: Props
       </div>
 
       <div className="mt-3">
-        <div className="text-[9.5px] text-white/55">Falta</div>
+        <div className="text-[11px] text-white/70">Falta</div>
         <div className="text-[14px] font-bold text-white">{falta}</div>
       </div>
     </div>
