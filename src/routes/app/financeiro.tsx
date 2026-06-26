@@ -46,17 +46,17 @@ function Financeiro() {
     <div className="space-y-8 animate-in fade-in duration-500">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-black text-slate-900">Financeiro</h1>
+          <h1 className="text-3xl font-bold text-slate-900">Financeiro</h1>
           <p className="text-slate-500 font-bold">Gestão completa e DRE Gerencial</p>
         </div>
       </div>
 
       <Tabs defaultValue="dashboard" className="space-y-6">
         <TabsList className="bg-white p-1 rounded-2xl shadow-sm">
-          <TabsTrigger value="dashboard" className="font-black">Dashboard</TabsTrigger>
-          <TabsTrigger value="crediario" className="font-black">Crediário & Boletos</TabsTrigger>
-          <TabsTrigger value="dre" className="font-black">DRE & Fluxo</TabsTrigger>
-          <TabsTrigger value="metas" className="font-black">Metas</TabsTrigger>
+          <TabsTrigger value="dashboard" className="font-semibold">Dashboard</TabsTrigger>
+          <TabsTrigger value="crediario" className="font-semibold">Crediário & Boletos</TabsTrigger>
+          <TabsTrigger value="dre" className="font-semibold">DRE & Fluxo</TabsTrigger>
+          <TabsTrigger value="metas" className="font-semibold">Metas</TabsTrigger>
         </TabsList>
 
         <TabsContent value="dashboard" className="space-y-6">
@@ -67,7 +67,7 @@ function Financeiro() {
             <StatCard label="Margem" value="61.7%" icon={<PieChart className="w-4 h-4" />} color="text-purple-600" />
           </div>
           <Card className="border-none shadow-sm rounded-[32px]">
-            <CardHeader><CardTitle className="font-black">Fluxo de Caixa (Últimos 30 dias)</CardTitle></CardHeader>
+            <CardHeader><CardTitle className="font-semibold">Fluxo de Caixa (Últimos 30 dias)</CardTitle></CardHeader>
             <CardContent className="h-64 flex items-center justify-center text-slate-400 font-bold">
               [Gráfico de Fluxo de Caixa]
             </CardContent>
@@ -76,14 +76,14 @@ function Financeiro() {
 
         <TabsContent value="crediario" className="space-y-6">
            <Card className="border-none shadow-sm rounded-[32px] p-8">
-             <h2 className="font-black text-xl mb-6">Gestão de Crediário</h2>
+             <h2 className="font-semibold text-xl mb-6">Gestão de Crediário</h2>
              <p className="text-slate-500 font-bold">Visualização de parcelas, inadimplência e renegociações.</p>
            </Card>
         </TabsContent>
 
         <TabsContent value="dre" className="space-y-6">
            <Card className="border-none shadow-sm rounded-[32px] p-8">
-             <h2 className="font-black text-xl mb-6">Demonstrativo de Resultado (DRE)</h2>
+             <h2 className="font-semibold text-xl mb-6">Demonstrativo de Resultado (DRE)</h2>
              <div className="space-y-4">
                 <div className="flex justify-between p-4 bg-slate-50 rounded-xl font-black"><span>Receita Bruta</span><span>R$ 48.200</span></div>
                 <div className="flex justify-between p-4 bg-slate-50 rounded-xl font-black text-red-600"><span>Despesas</span><span>- R$ 18.450</span></div>
@@ -94,7 +94,7 @@ function Financeiro() {
         
         <TabsContent value="metas" className="space-y-6">
           <Card className="border-none shadow-sm rounded-[32px] p-8">
-             <h2 className="font-black text-xl mb-6">Metas de Vendas</h2>
+             <h2 className="font-semibold text-xl mb-6">Metas de Vendas</h2>
              <p className="text-slate-500 font-bold">Acompanhamento diário das metas de loja e equipe.</p>
           </Card>
         </TabsContent>

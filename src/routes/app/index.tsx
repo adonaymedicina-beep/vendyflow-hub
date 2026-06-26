@@ -115,10 +115,7 @@ function Dashboard() {
       : "Selecionar período";
 
   return (
-    <div
-      className="-mx-8 -mb-8 -mt-4 bg-[#F9FAFB] min-h-[calc(100vh-0px)]"
-      style={{ fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif' }}
-    >
+    <div className="-mx-8 -mb-8 -mt-4 bg-[#F9FAFB] min-h-[calc(100vh-0px)]">
       {/* Topbar */}
       <div className="bg-white border border-[#E5E7EB] flex items-center justify-between px-5 py-2.5 gap-4 flex-wrap rounded-[14px] mx-5 mt-3">
         <div>
@@ -156,7 +153,7 @@ function Dashboard() {
                 mode="range"
                 selected={range}
                 onSelect={setRange}
-                numberOfMonths={2}
+                numberOfMonths={typeof window !== 'undefined' && window.innerWidth < 768 ? 1 : 2}
                 locale={ptBR}
                 initialFocus
                 className={cn("p-3 pointer-events-auto")}
@@ -248,7 +245,7 @@ function Dashboard() {
                   <span className="text-[15px] font-bold text-[#0D1117]">
                     Assistente Vendy IA
                   </span>
-                  <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-[#EBF5FF] text-[#1A56DB]">
+                  <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#EBF5FF] text-[#1A56DB]">
                     BETA
                   </span>
                 </div>
@@ -291,7 +288,7 @@ function Dashboard() {
         </div>
 
         {/* Gráfico + Ações + Inativos */}
-        <div className="grid grid-cols-1 xl:grid-cols-[1fr_220px_220px] gap-3">
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_220px] xl:grid-cols-[1fr_220px_220px] gap-3">
           {/* Evolução de vendas */}
           <div className="rounded-[14px] border border-[#E5E7EB] bg-white p-[18px]">
             <div className="flex items-center justify-between mb-3">
