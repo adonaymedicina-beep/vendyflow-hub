@@ -153,7 +153,7 @@ function Dashboard() {
                 mode="range"
                 selected={range}
                 onSelect={setRange}
-                numberOfMonths={2}
+                numberOfMonths={typeof window !== 'undefined' && window.innerWidth < 768 ? 1 : 2}
                 locale={ptBR}
                 initialFocus
                 className={cn("p-3 pointer-events-auto")}
