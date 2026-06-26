@@ -48,10 +48,10 @@ function diasEntre(date: string | null) {
 
 function CRM() {
   const location = useLocation();
-  if (location.pathname !== "/app/crm") {
-    return <Outlet />;
-  }
+  return location.pathname === "/app/crm" ? <CRMContent /> : <Outlet />;
+}
 
+function CRMContent() {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const [formOpen, setFormOpen] = useState(false);
