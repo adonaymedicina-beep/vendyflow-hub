@@ -288,7 +288,7 @@ function Dashboard() {
         </div>
 
         {/* Gráfico + Ações + Inativos */}
-        <div className="grid grid-cols-1 xl:grid-cols-[1fr_220px_220px] gap-3">
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_220px] xl:grid-cols-[1fr_220px_220px] gap-3">
           {/* Evolução de vendas */}
           <div className="rounded-[14px] border border-[#E5E7EB] bg-white p-[18px]">
             <div className="flex items-center justify-between mb-3">
