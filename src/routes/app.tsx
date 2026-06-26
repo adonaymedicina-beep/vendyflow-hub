@@ -43,7 +43,7 @@ export const Route = createFileRoute("/app")({
     if (member?.role === 'admin' || member?.role === 'owner') {
       const { data: mfa } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
       if (mfa && mfa.nextLevel === 'aal2' && mfa.currentLevel !== 'aal2') {
-        console.warn("MFA (AAL2) is mandatory for admin roles.");
+        throw redirect({ to: "/login", search: { mfa_required: "true" } });
       }
     }
 
@@ -61,7 +61,7 @@ export const Route = createFileRoute("/app")({
       const { data: sub } = await supabase
         .from("subscriptions")
         .select("status, current_period_end")
-        .eq("user_id", session.user.id)
+        .eq("tenant_id", member?.tenant_id ?? "")
         .order("created_at", { ascending: false })
         .limit(1)
         .maybeSingle();
