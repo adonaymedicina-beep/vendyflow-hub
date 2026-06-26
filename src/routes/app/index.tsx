@@ -129,6 +129,7 @@ function Dashboard() {
         </div>
         <div className="flex items-center gap-2 flex-wrap">
           <button
+            type="button"
             onClick={() => setCustomizeOpen(true)}
             className="flex items-center gap-2 border border-[#E5E7EB] bg-white rounded-full px-3 h-9 text-[12px] font-semibold text-[#0D1117] hover:bg-[#F9FAFB]"
           >
@@ -139,6 +140,7 @@ function Dashboard() {
           <Popover>
             <PopoverTrigger asChild>
               <button
+                type="button"
                 className={cn(
                   "flex items-center gap-2 border border-[#E5E7EB] bg-white rounded-full px-3 h-9 text-[12px] font-semibold text-[#0D1117] hover:bg-[#F9FAFB]",
                 )}

@@ -137,6 +137,7 @@ function HistoricoVendas() {
   const [cancelTarget, setCancelTarget] = useState<VendaRow | null>(null);
 
   const vendasQuery = useQuery({
+    // (error exposto via vendasQuery.error para o boundary inline abaixo)
     queryKey: ["historico-vendas", tenantId, statusFilter, pagFilter, vendFilter, page],
     enabled: !!tenantId,
     queryFn: async () => {

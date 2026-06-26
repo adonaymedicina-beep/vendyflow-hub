@@ -154,7 +154,7 @@ export const Route = createFileRoute("/lovable/email/transactional/send")({
             status: 'suppressed',
           })
 
-          console.log('Email suppressed', {
+          console.info('[email] suppressed', {
             templateName,
             recipient_redacted: redactEmail(effectiveRecipient),
           })
@@ -324,7 +324,7 @@ export const Route = createFileRoute("/lovable/email/transactional/send")({
           )
         }
 
-        console.log('Transactional email enqueued', {
+        console.info('[email] transactional enqueued', {
           templateName,
           recipient_redacted: redactEmail(effectiveRecipient),
         })

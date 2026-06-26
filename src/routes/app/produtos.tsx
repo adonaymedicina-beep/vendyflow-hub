@@ -61,7 +61,7 @@ function Produtos() {
   const queryClient = useQueryClient();
   const { selectedLojaId } = useMultiLojaStore();
 
-  const { data: produtos, isLoading } = useQuery({
+  const { data: produtos, isLoading, error: produtosError } = useQuery({
     queryKey: ["produtos", selectedLojaId],
     queryFn: async () => {
       let query = supabase

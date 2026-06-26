@@ -28,8 +28,7 @@ export const generateBoleto = async (parcelaId: string) => {
   return data;
 };
 
-export const sendWhatsAppBoleto = async (parcelaId: string) => {
+export const sendWhatsAppBoleto = async (_parcelaId: string) => {
   // Simulação de integração com Lu-Bot / WhatsApp
-  console.log(`Enviando WhatsApp para parcela ${parcelaId}`);
   return { success: true };
 };

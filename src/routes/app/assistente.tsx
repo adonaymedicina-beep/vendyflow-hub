@@ -204,12 +204,17 @@ function MessageBubble({ msg }: { msg: Msg }) {
   );
 }
 
-// Markdown bem leve: **bold**, listas e quebras
+// Markdown bem leve: **bold**, listas e quebras. Sanitizado: só whitelist de tags.
 function renderMd(text: string) {
   const escape = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   let html = escape(text);
   html = html.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
   html = html.replace(/`([^`]+)`/g, '<code class="px-1 py-0.5 bg-black/10 rounded text-xs">$1</code>');
   html = html.replace(/^- (.+)$/gm, "• $1");
-  return html;
+  // Sanitizar: permitir apenas tags seguras
+  const allowed = ["strong", "code", "br"];
+  const tagRegex = /<\/?([a-zA-Z][a-zA-Z0-9]*)\b[^>]*>/g;
+  return html.replace(tagRegex, (match, tag) => {
+    return allowed.includes(tag.toLowerCase()) ? match : "";
+  });
 }

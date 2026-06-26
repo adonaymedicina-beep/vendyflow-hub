@@ -21,7 +21,7 @@ import {
   Users, UserPlus, Download, Crown, Repeat, Clock, BellRing,
   AlertTriangle, Sparkles, Send, Ticket, TrendingUp, Cake,
   ArrowRight, PieChart, Trophy, CalendarRange, CalendarOff,
-  MessageCircle,
+  MessageCircle, AlertCircle,
 } from "lucide-react";
 
 export const Route = createFileRoute("/app/crm")({ component: CRM });
@@ -52,7 +52,7 @@ function CRM() {
   const [formOpen, setFormOpen] = useState(false);
   const [preCliente, setPreCliente] = useState<any>(null);
 
-  const { data: clientes, isLoading } = useQuery({
+  const { data: clientes, isLoading, error: clientesError } = useQuery({
     queryKey: ["crm-clientes"],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -148,6 +148,15 @@ function CRM() {
       : `Olá ${cliente.nome.split(" ")[0]}! Tudo bem?`;
     window.open(`https://wa.me/55${phone}?text=${encodeURIComponent(msg)}`, "_blank");
   };
+
+  if (clientesError) {
+    return (
+      <div className="flex flex-col items-center justify-center py-16 text-slate-500 gap-2">
+        <AlertCircle className="h-8 w-8 text-red-400" />
+        <p className="text-sm font-medium">Erro ao carregar dados. Tente recarregar a página.</p>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-full" style={{ background: "var(--color-background-secondary, #F6F6FA)" }}>

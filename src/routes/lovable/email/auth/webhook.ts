@@ -128,7 +128,7 @@ export const Route = createFileRoute("/lovable/email/auth/webhook")({
         // The email action type is in payload.data.action_type (e.g., "signup", "recovery")
         // payload.type is the hook event type ("auth")
         const emailType = payload.data.action_type
-        console.log('Received auth event', {
+        console.info('[email] received auth event', {
           emailType,
           email_redacted: redactEmail(payload.data.email),
           run_id,
@@ -215,7 +215,7 @@ export const Route = createFileRoute("/lovable/email/auth/webhook")({
           )
         }
 
-        console.log('Auth email enqueued', {
+        console.info('[email] auth enqueued', {
           emailType,
           email_redacted: redactEmail(payload.data.email),
           run_id,
