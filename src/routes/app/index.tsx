@@ -22,9 +22,6 @@ import {
   ArrowRight,
   Sparkles,
   HelpCircle,
-  Sun,
-  CalendarDays,
-  CalendarRange,
   Store,
   UserCircle2,
   LayoutDashboard,
@@ -32,20 +29,19 @@ import {
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import type { DateRange } from "react-day-picker";
-import { KpiCard } from "@/components/dashboard/KpiCard";
 import { DynamicKpiCard } from "@/components/dashboard/DynamicKpiCard";
 import {
   CustomizeDashboardSheet,
   useDashboardPreferences,
 } from "@/components/dashboard/CustomizeDashboardSheet";
-import { Button } from "@/components/ui/button";
-import { PerfCard } from "@/components/dashboard/PerfCard";
+import { GoalProgressCards } from "@/components/dashboard/GoalProgressCards";
 import { VendyRobot } from "@/components/dashboard/VendyRobot";
 import { SalesChart } from "@/components/dashboard/SalesChart";
 import { ActionsList } from "@/components/dashboard/ActionsList";
 import { InactiveClients } from "@/components/dashboard/InactiveClients";
 import { OnboardingResumeBanner } from "@/components/dashboard/OnboardingResumeBanner";
 import { ReferralModal } from "@/components/dashboard/ReferralModal";
+
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
