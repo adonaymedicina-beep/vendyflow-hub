@@ -61,6 +61,7 @@ export const Route = createFileRoute("/app/")({
 function Dashboard() {
   const { user } = useAuth();
   const { tenant } = useTenant();
+  const navigate = useNavigate();
   const [range, setRange] = useState<DateRange | undefined>({
     from: new Date(),
     to: new Date(),
@@ -68,6 +69,7 @@ function Dashboard() {
   const [vendedora, setVendedora] = useState("todas");
   const [loja, setLoja] = useState("todas");
   const [customizeOpen, setCustomizeOpen] = useState(false);
+  const [chartPeriod, setChartPeriod] = useState<"7d" | "14d" | "30d">("7d");
   const lojaIdParam = loja === "todas" ? null : loja;
   const { data: selectedCards = [] } = useDashboardPreferences(lojaIdParam);
 
