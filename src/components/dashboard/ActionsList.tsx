@@ -9,6 +9,8 @@
  *  - Chamadas supabase.* representam acesso ao backend (Lovable Cloud).
  *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
  */
+import { Link } from "@tanstack/react-router";
+
 
 interface Item {
   emoji: string;
@@ -60,19 +62,19 @@ export function ActionsList() {
             <div className="min-w-0">
               <div className="text-[12px] font-bold text-[#0D1117]">{it.title}</div>
               <div className="text-[10.5px] text-[#6B7280]">{it.desc}</div>
-              <a className="text-[11px] font-bold text-[#1A56DB] hover:underline" href="#">
+              <Link to="/app/crm" className="text-[11px] font-bold text-[#1A56DB] hover:underline">
                 {it.link}
-              </a>
+              </Link>
             </div>
           </div>
         ))}
       </div>
-      <a
+      <Link
+        to="/app/crm"
         className="mt-3 text-center text-[11.5px] font-bold text-[#1A56DB] hover:underline"
-        href="#"
       >
         Ver todas as ações →
-      </a>
+      </Link>
     </div>
   );
 }

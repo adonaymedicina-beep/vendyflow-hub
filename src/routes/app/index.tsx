@@ -10,7 +10,7 @@
  *  - Botões/ícones sem ação implementada são marcados com "SEM FUNÇÃO".
  */
 
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/AuthContext";
@@ -61,6 +61,7 @@ export const Route = createFileRoute("/app/")({
 function Dashboard() {
   const { user } = useAuth();
   const { tenant } = useTenant();
+  const navigate = useNavigate();
   const [range, setRange] = useState<DateRange | undefined>({
     from: new Date(),
     to: new Date(),
@@ -68,6 +69,7 @@ function Dashboard() {
   const [vendedora, setVendedora] = useState("todas");
   const [loja, setLoja] = useState("todas");
   const [customizeOpen, setCustomizeOpen] = useState(false);
+  const [chartPeriod, setChartPeriod] = useState<"7d" | "14d" | "30d">("7d");
   const lojaIdParam = loja === "todas" ? null : loja;
   const { data: selectedCards = [] } = useDashboardPreferences(lojaIdParam);
 
@@ -273,7 +275,11 @@ function Dashboard() {
                   </div>
                 </div>
 
-                <button className="flex items-center justify-center gap-2 bg-[#1A56DB] hover:bg-[#0C3BAA] text-white font-bold text-[13px] rounded-[10px] px-4 py-3 transition-colors">
+                <button
+                  type="button"
+                  onClick={() => navigate({ to: "/app/assistente" })}
+                  className="flex items-center justify-center gap-2 bg-[#1A56DB] hover:bg-[#0C3BAA] text-white font-bold text-[13px] rounded-[10px] px-4 py-3 transition-colors"
+                >
                   Ver sugestões da IA
                   <ArrowRight className="h-4 w-4" />
                 </button>
@@ -292,16 +298,23 @@ function Dashboard() {
               <span className="text-[12px] font-bold uppercase tracking-wider text-[#6B7280]">
                 Evolução de vendas
               </span>
-              <button className="flex items-center gap-1 bg-[#F9FAFB] border border-[#E5E7EB] rounded-[7px] px-2.5 py-1 text-[11px] font-semibold text-[#374151]">
-                Últimos 7 dias
-                <ChevronDown className="h-3 w-3" />
-              </button>
+              <Select value={chartPeriod} onValueChange={(v) => setChartPeriod(v as "7d" | "14d" | "30d")}>
+                <SelectTrigger className="bg-[#F9FAFB] border border-[#E5E7EB] rounded-[7px] px-2.5 py-1 text-[11px] font-semibold text-[#374151] h-auto w-auto">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="7d">Últimos 7 dias</SelectItem>
+                  <SelectItem value="14d">Últimos 14 dias</SelectItem>
+                  <SelectItem value="30d">Últimos 30 dias</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
             <SalesChart
               tenantId={tenant?.id}
               lojaId={lojaIdParam}
               dateFrom={range?.from}
               dateTo={range?.to}
+              period={chartPeriod}
             />
             <div className="flex items-center justify-center gap-4 mt-2 text-[11px] text-[#6B7280]">
               <span className="flex items-center gap-1.5">
@@ -320,9 +333,9 @@ function Dashboard() {
               </span>
             </div>
             <div className="text-center mt-3">
-              <a className="text-[12px] font-bold text-[#1A56DB] hover:underline" href="#">
+              <Link to="/app/vendas" className="text-[12px] font-bold text-[#1A56DB] hover:underline">
                 Ver relatório completo →
-              </a>
+              </Link>
             </div>
           </div>
 
