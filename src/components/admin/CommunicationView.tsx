@@ -73,7 +73,7 @@ export function CommunicationView() {
               <div className="w-10 h-10 bg-slate-900 rounded-xl flex items-center justify-center text-white">
                 <MessageSquare className="w-5 h-5" />
               </div>
-              <CardTitle className="text-xl font-black text-slate-900">Broadcast WhatsApp</CardTitle>
+              <CardTitle className="text-xl font-bold text-slate-900">Broadcast WhatsApp</CardTitle>
             </div>
             <CardDescription className="font-bold">Envie notificações em massa para os lojistas ativos</CardDescription>
           </CardHeader>
