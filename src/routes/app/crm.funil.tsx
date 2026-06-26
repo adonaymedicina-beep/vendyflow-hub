@@ -1,183 +1,322 @@
 /**
- * VENDY360-DOC — Funil de Vendas
+ * VENDY360-DOC — CRM Funil (Kanban por comportamento)
  * Arquivo: src/routes/app/crm.funil.tsx
  *
- * Pipeline kanban de oportunidades por etapa.
- *
- * Convenções deste arquivo:
- *  - Cada função handler/hook abaixo possui comentário explicando seu papel.
- *  - Chamadas a supabase.* representam acesso ao backend (Lovable Cloud).
- *  - Botões/ícones sem ação implementada são marcados com "SEM FUNÇÃO".
+ * Página kanban para gestão de clientes por segmento de comportamento.
+ * Esta versão é apenas UI: dados mockados e botões sem lógica.
  */
 
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
-import { useTenant } from "@/hooks/use-tenant";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useState } from "react";
+import {
+  Plus,
+  Send,
+  Gift,
+  Crown,
+  Star,
+  Bell,
+  RotateCw,
+  Archive,
+  Users,
+  Inbox,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Badge } from "@/components/ui/badge";
-import { GitBranch, Plus, GripVertical } from "lucide-react";
-import { toast } from "sonner";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Card, CardContent } from "@/components/ui/card";
 
-export const Route = createFileRoute("/app/crm/funil")({ component: FunilKanban });
+export const Route = createFileRoute("/app/crm/funil")({ component: CrmFunilPage });
 
-type Etapa = { id: string; nome: string; ordem: number; cor: string | null };
-type Op = { id: string; titulo: string; descricao: string | null; valor_estimado: number | null; prioridade: string | null; etapa_id: string | null; cliente_id: string | null };
+type Cliente = {
+  id: string;
+  nome: string;
+  valor: number;
+  compras?: number;
+  diasInativa?: number;
+};
 
-function FunilKanban() {
-  const { tenantId } = useTenant();
-  const [etapas, setEtapas] = useState<Etapa[]>([]);
-  const [ops, setOps] = useState<Op[]>([]);
-  const [open, setOpen] = useState(false);
-  const [openEtapa, setOpenEtapa] = useState(false);
-  const [drag, setDrag] = useState<string | null>(null);
-  const [form, setForm] = useState({ titulo: "", descricao: "", valor_estimado: "", prioridade: "media", etapa_id: "" });
-  const [etapaForm, setEtapaForm] = useState({ nome: "", cor: "#6366f1" });
+type SegmentoKey =
+  | "nova"
+  | "primeira"
+  | "recorrente"
+  | "vip"
+  | "inativa45"
+  | "inativa60"
+  | "inativa90";
 
-  async function load() {
-    if (!tenantId) return;
-    const [e, o] = await Promise.all([
-      supabase.from("crm_funil_etapas").select("*").eq("tenant_id", tenantId).order("ordem"),
-      supabase.from("crm_oportunidades").select("*").eq("tenant_id", tenantId).order("ordem_na_etapa"),
-    ]);
-    setEtapas((e.data as Etapa[]) || []);
-    setOps((o.data as Op[]) || []);
-  }
-  useEffect(() => { load(); }, [tenantId]);
+type Segmento = {
+  key: SegmentoKey;
+  nome: string;
+  badge: string;
+  acao: { icon: React.ComponentType<{ className?: string }>; label: string };
+  clientes: Cliente[];
+  emptyMsg: string;
+};
 
-  async function criarEtapa() {
-    if (!tenantId || !etapaForm.nome) return;
-    const ordem = (etapas[etapas.length - 1]?.ordem ?? -1) + 1;
-    const { error } = await supabase.from("crm_funil_etapas").insert({ tenant_id: tenantId, nome: etapaForm.nome, cor: etapaForm.cor, ordem });
-    if (error) return toast.error(error.message);
-    toast.success("Etapa criada");
-    setOpenEtapa(false); setEtapaForm({ nome: "", cor: "#6366f1" }); load();
-  }
+const brl = (v: number) =>
+  v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
-  async function criarOp() {
-    if (!tenantId || !form.titulo || !form.etapa_id) return toast.error("Título e etapa obrigatórios");
-    const { error } = await supabase.from("crm_oportunidades").insert({
-      tenant_id: tenantId, titulo: form.titulo, descricao: form.descricao || null,
-      valor_estimado: form.valor_estimado ? Number(form.valor_estimado) : null,
-      prioridade: form.prioridade, etapa_id: form.etapa_id, status: "aberta",
-    });
-    if (error) return toast.error(error.message);
-    toast.success("Oportunidade criada"); setOpen(false);
-    setForm({ titulo: "", descricao: "", valor_estimado: "", prioridade: "media", etapa_id: "" });
-    load();
-  }
+const iniciais = (nome: string) =>
+  nome
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase())
+    .join("");
 
-  async function moverOp(opId: string, etapaId: string) {
-    await supabase.from("crm_oportunidades").update({ etapa_id: etapaId }).eq("id", opId);
-    load();
-  }
+const SEGMENTOS: Segmento[] = [
+  {
+    key: "nova",
+    nome: "Nova",
+    badge: "bg-sky-100 text-sky-700 border border-sky-200",
+    acao: { icon: Send, label: "Enviar mensagem" },
+    emptyMsg: "Nenhuma cliente ainda",
+    clientes: [
+      { id: "n1", nome: "Ana Beatriz", valor: 0 },
+      { id: "n2", nome: "Carla Mendes", valor: 0 },
+      { id: "n3", nome: "Patrícia Lima", valor: 0 },
+    ],
+  },
+  {
+    key: "primeira",
+    nome: "1ª compra",
+    badge: "bg-emerald-100 text-emerald-700 border border-emerald-200",
+    acao: { icon: Gift, label: "Oferta de fidelização" },
+    emptyMsg: "Sem primeiras compras",
+    clientes: [
+      { id: "p1", nome: "Juliana Souza", valor: 189.9, compras: 1 },
+      { id: "p2", nome: "Mariana Rocha", valor: 245.5, compras: 1 },
+    ],
+  },
+  {
+    key: "recorrente",
+    nome: "Recorrente",
+    badge: "bg-indigo-100 text-indigo-700 border border-indigo-200",
+    acao: { icon: Crown, label: "Promover a VIP" },
+    emptyMsg: "Sem clientes recorrentes",
+    clientes: [
+      { id: "r1", nome: "Fernanda Alves", valor: 1240.0, compras: 5 },
+      { id: "r2", nome: "Luciana Pires", valor: 980.3, compras: 4 },
+      { id: "r3", nome: "Rafaela Dias", valor: 1560.7, compras: 6 },
+    ],
+  },
+  {
+    key: "vip",
+    nome: "VIP",
+    badge: "bg-amber-100 text-amber-700 border border-amber-200",
+    acao: { icon: Star, label: "Critérios VIP" },
+    emptyMsg: "Nenhuma VIP",
+    clientes: [
+      { id: "v1", nome: "Helena Castro", valor: 8420.0, compras: 18 },
+      { id: "v2", nome: "Beatriz Nogueira", valor: 6720.5, compras: 14 },
+    ],
+  },
+  {
+    key: "inativa45",
+    nome: "Inativa 45d+",
+    badge: "bg-orange-100 text-orange-700 border border-orange-200",
+    acao: { icon: Bell, label: "Criar alerta" },
+    emptyMsg: "Sem inativas 45d+",
+    clientes: [
+      { id: "i45-1", nome: "Tatiana Melo", valor: 540.0, diasInativa: 48 },
+      { id: "i45-2", nome: "Camila Rezende", valor: 320.9, diasInativa: 52 },
+    ],
+  },
+  {
+    key: "inativa60",
+    nome: "Inativa 60d+",
+    badge: "bg-rose-100 text-rose-700 border border-rose-200",
+    acao: { icon: RotateCw, label: "Campanha Win-back" },
+    emptyMsg: "Sem inativas 60d+",
+    clientes: [
+      { id: "i60-1", nome: "Sabrina Costa", valor: 410.0, diasInativa: 68 },
+    ],
+  },
+  {
+    key: "inativa90",
+    nome: "Inativa 90d+",
+    badge: "bg-slate-200 text-slate-700 border border-slate-300",
+    acao: { icon: Archive, label: "Arquivar inativas" },
+    emptyMsg: "Sem inativas 90d+",
+    clientes: [
+      { id: "i90-1", nome: "Renata Vieira", valor: 280.0, diasInativa: 102 },
+      { id: "i90-2", nome: "Vanessa Lopes", valor: 195.0, diasInativa: 134 },
+    ],
+  },
+];
 
-  const prioCor: Record<string, string> = { alta: "bg-rose-100 text-rose-700", media: "bg-amber-100 text-amber-700", baixa: "bg-slate-100 text-slate-600" };
+const METRICAS = [
+  { label: "Total de clientes", valor: "1.284" },
+  { label: "Receita total", valor: brl(184320.55) },
+  { label: "VIPs ativos", valor: "37" },
+  { label: "Em risco (45d+)", valor: "112" },
+  { label: "Taxa de retenção", valor: "62%" },
+];
+
+function CrmFunilPage() {
+  const [tipoFunil, setTipoFunil] = useState("automatico");
+  const [openNovo, setOpenNovo] = useState(false);
+  const [novo, setNovo] = useState({ nome: "", descricao: "" });
 
   return (
-    <div className="p-8 space-y-6">
-      <div className="flex items-center justify-between flex-wrap gap-3">
-        <div>
-          <h1 className="text-3xl font-black flex items-center gap-3"><GitBranch className="w-8 h-8 text-indigo-600" /> Funil de Oportunidades</h1>
-          <p className="text-slate-500 text-sm">Arraste os cards entre as etapas para movimentar o pipeline</p>
+    <div className="p-6 md:p-8 space-y-6 animate-in fade-in duration-300">
+      {/* Barra superior */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <Label className="text-sm font-semibold text-slate-700">Funil</Label>
+          <Select value={tipoFunil} onValueChange={setTipoFunil}>
+            <SelectTrigger className="h-11 w-[260px] rounded-xl bg-white">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="automatico">Automático (por comportamento)</SelectItem>
+              <SelectItem value="manual">Manual</SelectItem>
+              <SelectItem value="valor">Por valor de compra</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
-        <div className="flex gap-2">
-          <Dialog open={openEtapa} onOpenChange={setOpenEtapa}>
-            <DialogTrigger asChild><Button variant="outline" className="gap-2"><Plus className="w-4 h-4" /> Nova Etapa</Button></DialogTrigger>
-            <DialogContent>
-              <DialogHeader><DialogTitle>Nova etapa do funil</DialogTitle></DialogHeader>
-              <div className="space-y-4">
-                <div><Label>Nome</Label><Input value={etapaForm.nome} onChange={e => setEtapaForm(f => ({ ...f, nome: e.target.value }))} placeholder="Ex: Lead, Contato, Proposta…" /></div>
-                <div><Label>Cor</Label><Input type="color" value={etapaForm.cor} onChange={e => setEtapaForm(f => ({ ...f, cor: e.target.value }))} className="h-10 w-24" /></div>
+
+        <Dialog open={openNovo} onOpenChange={setOpenNovo}>
+          <DialogTrigger asChild>
+            <Button className="h-11 rounded-xl gap-2">
+              <Plus className="w-4 h-4" /> Novo funil
+            </Button>
+          </DialogTrigger>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Novo funil</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="funil-nome">Nome</Label>
+                <Input
+                  id="funil-nome"
+                  value={novo.nome}
+                  onChange={(e) => setNovo((n) => ({ ...n, nome: e.target.value }))}
+                  placeholder="Ex: Funil Black Friday"
+                />
               </div>
-              <DialogFooter><Button onClick={criarEtapa}>Criar etapa</Button></DialogFooter>
-            </DialogContent>
-          </Dialog>
-          <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger asChild><Button className="gap-2"><Plus className="w-4 h-4" /> Nova Oportunidade</Button></DialogTrigger>
-            <DialogContent>
-              <DialogHeader><DialogTitle>Nova oportunidade</DialogTitle></DialogHeader>
-              <div className="space-y-4">
-                <div><Label>Título</Label><Input value={form.titulo} onChange={e => setForm(f => ({ ...f, titulo: e.target.value }))} /></div>
-                <div><Label>Descrição</Label><Textarea value={form.descricao} onChange={e => setForm(f => ({ ...f, descricao: e.target.value }))} /></div>
-                <div className="grid grid-cols-2 gap-3">
-                  <div><Label>Valor estimado (R$)</Label><Input type="number" value={form.valor_estimado} onChange={e => setForm(f => ({ ...f, valor_estimado: e.target.value }))} /></div>
-                  <div>
-                    <Label>Prioridade</Label>
-                    <Select value={form.prioridade} onValueChange={v => setForm(f => ({ ...f, prioridade: v }))}>
-                      <SelectTrigger><SelectValue /></SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="alta">Alta</SelectItem>
-                        <SelectItem value="media">Média</SelectItem>
-                        <SelectItem value="baixa">Baixa</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
-                <div>
-                  <Label>Etapa inicial</Label>
-                  <Select value={form.etapa_id} onValueChange={v => setForm(f => ({ ...f, etapa_id: v }))}>
-                    <SelectTrigger><SelectValue placeholder="Escolha…" /></SelectTrigger>
-                    <SelectContent>{etapas.map(e => <SelectItem key={e.id} value={e.id}>{e.nome}</SelectItem>)}</SelectContent>
-                  </Select>
-                </div>
+              <div className="space-y-2">
+                <Label htmlFor="funil-desc">Descrição</Label>
+                <Textarea
+                  id="funil-desc"
+                  value={novo.descricao}
+                  onChange={(e) => setNovo((n) => ({ ...n, descricao: e.target.value }))}
+                  placeholder="Descreva o objetivo deste funil…"
+                />
               </div>
-              <DialogFooter><Button onClick={criarOp}>Criar</Button></DialogFooter>
-            </DialogContent>
-          </Dialog>
-        </div>
+            </div>
+            <DialogFooter>
+              {/* SEM FUNÇÃO — objetivo: persistir o novo funil no backend */}
+              <Button onClick={() => setOpenNovo(false)}>Criar funil</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </div>
 
-      {etapas.length === 0 ? (
-        <Card><CardContent className="py-16 text-center text-slate-500">Crie sua primeira etapa para começar a estruturar seu funil.</CardContent></Card>
-      ) : (
-        <div className="flex gap-4 overflow-x-auto pb-4">
-          {etapas.map(et => {
-            const cardsEt = ops.filter(o => o.etapa_id === et.id);
-            const total = cardsEt.reduce((s, o) => s + (o.valor_estimado || 0), 0);
-            return (
-              <div key={et.id} className="min-w-[300px] flex-1"
-                onDragOver={e => e.preventDefault()}
-                onDrop={() => { if (drag) { moverOp(drag, et.id); setDrag(null); } }}>
-                <Card className="bg-slate-50 border-dashed">
-                  <CardHeader className="pb-3">
-                    <div className="flex items-center gap-2">
-                      <span className="w-3 h-3 rounded-full" style={{ background: et.cor || "#94a3b8" }} />
-                      <CardTitle className="text-sm font-bold uppercase tracking-wide">{et.nome}</CardTitle>
-                      <Badge variant="secondary" className="ml-auto">{cardsEt.length}</Badge>
-                    </div>
-                    <p className="text-xs text-slate-500">R$ {total.toFixed(2)} em pipeline</p>
-                  </CardHeader>
-                  <CardContent className="space-y-2 min-h-[120px]">
-                    {cardsEt.map(op => (
-                      <div key={op.id} draggable onDragStart={() => setDrag(op.id)}
-                        className="bg-white rounded-lg p-3 shadow-sm border cursor-grab active:cursor-grabbing hover:shadow-md transition">
-                        <div className="flex items-start gap-2">
-                          <GripVertical className="w-4 h-4 text-slate-300 mt-0.5 shrink-0" />
-                          <div className="flex-1 min-w-0">
-                            <p className="font-semibold text-sm">{op.titulo}</p>
-                            {op.descricao && <p className="text-xs text-slate-500 line-clamp-2 mt-0.5">{op.descricao}</p>}
-                            <div className="flex items-center gap-2 mt-2">
-                              {op.valor_estimado != null && <span className="text-xs font-semibold text-emerald-700">R$ {op.valor_estimado.toFixed(2)}</span>}
-                              {op.prioridade && <Badge className={`text-[10px] ${prioCor[op.prioridade] || ""}`} variant="secondary">{op.prioridade}</Badge>}
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </CardContent>
-                </Card>
-              </div>
-            );
-          })}
-        </div>
-      )}
+      {/* Faixa de métricas */}
+      <div className="flex flex-wrap gap-3">
+        {METRICAS.map((m) => (
+          <Card
+            key={m.label}
+            className="flex-1 min-w-[180px] rounded-2xl shadow-sm border-slate-200"
+          >
+            <CardContent className="p-4">
+              <p className="text-[11px] uppercase tracking-wide text-slate-500 font-semibold">
+                {m.label}
+              </p>
+              <p className="text-2xl font-bold text-slate-900 mt-1">{m.valor}</p>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      {/* Board kanban */}
+      <div className="flex gap-4 overflow-x-auto pb-4">
+        {SEGMENTOS.map((seg) => (
+          <Coluna key={seg.key} seg={seg} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Coluna({ seg }: { seg: Segmento }) {
+  const AcaoIcon = seg.acao.icon;
+  return (
+    <div className="w-[210px] shrink-0 flex flex-col gap-3">
+      {/* Cabeçalho */}
+      <div
+        className={`flex items-center justify-between rounded-full px-3 py-1.5 text-xs font-semibold ${seg.badge}`}
+      >
+        <span className="flex items-center gap-1.5">
+          <Users className="w-3.5 h-3.5" />
+          {seg.nome}
+        </span>
+        <span className="bg-white/70 rounded-full px-2 py-0.5 text-[11px]">
+          {seg.clientes.length}
+        </span>
+      </div>
+
+      {/* Lista de cards */}
+      <div className="flex flex-col gap-2 max-h-[420px] overflow-y-auto pr-1">
+        {seg.clientes.length === 0 ? (
+          <div className="flex flex-col items-center justify-center text-center py-10 text-slate-400">
+            <Inbox className="w-7 h-7 mb-2" />
+            <p className="text-xs">{seg.emptyMsg}</p>
+          </div>
+        ) : (
+          seg.clientes.map((c) => <ClienteCard key={c.id} c={c} />)
+        )}
+      </div>
+
+      {/* Rodapé com ação contextual */}
+      {/* SEM FUNÇÃO — objetivo: executar a ação contextual do segmento */}
+      <button
+        type="button"
+        className="flex items-center justify-center gap-1.5 w-full rounded-xl border border-dashed border-slate-300 text-slate-600 hover:text-slate-900 hover:border-slate-400 hover:bg-slate-50 text-xs font-semibold py-2.5 transition-colors"
+      >
+        <AcaoIcon className="w-3.5 h-3.5" />
+        {seg.acao.label}
+      </button>
+    </div>
+  );
+}
+
+function ClienteCard({ c }: { c: Cliente }) {
+  const sub =
+    c.diasInativa != null
+      ? `${c.diasInativa} dias sem comprar`
+      : c.compras != null
+      ? `${c.compras} ${c.compras === 1 ? "compra" : "compras"}`
+      : null;
+
+  return (
+    <div className="bg-white rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition p-3 flex items-start gap-2.5">
+      <div className="w-9 h-9 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center text-xs font-bold shrink-0">
+        {iniciais(c.nome)}
+      </div>
+      <div className="flex-1 min-w-0">
+        <p className="text-sm font-semibold text-slate-900 truncate">{c.nome}</p>
+        <p className="text-xs font-semibold text-emerald-700 mt-0.5">{brl(c.valor)}</p>
+        {sub && <p className="text-[11px] text-slate-500 mt-0.5">{sub}</p>}
+      </div>
     </div>
   );
 }
