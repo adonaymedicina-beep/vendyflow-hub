@@ -72,7 +72,7 @@ export function FeatureFlagsView() {
             <div className="w-10 h-10 bg-slate-900 rounded-xl flex items-center justify-center text-white">
               <ShieldCheck className="w-5 h-5" />
             </div>
-            <CardTitle className="text-xl font-black text-slate-900">Feature Flags</CardTitle>
+            <CardTitle className="text-xl font-bold text-slate-900">Feature Flags</CardTitle>
           </div>
           <CardDescription className="font-bold">Controle dinâmico de funcionalidades por plano</CardDescription>
         </CardHeader>
