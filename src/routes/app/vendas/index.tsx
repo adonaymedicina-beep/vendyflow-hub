@@ -378,10 +378,7 @@ function HistoricoVendas() {
       </div>
 
       {/* TABELA */}
-      <div
-        className="bg-card rounded-xl overflow-hidden"
-        style={{ borderWidth: "0.5px", borderStyle: "solid", borderColor: "hsl(var(--border))" }}
-      >
+      <div className="bg-white rounded-[32px] border-none shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm" style={{ tableLayout: "fixed" }}>
             <colgroup>
