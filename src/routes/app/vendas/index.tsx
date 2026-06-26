@@ -302,7 +302,7 @@ function HistoricoVendas() {
       <div className="flex gap-3 flex-wrap items-end">
         <FilterField label="Status">
           <Select value={statusFilter} onValueChange={(v) => { setStatusFilter(v); setPage(0); }}>
-            <SelectTrigger className="min-w-[160px] rounded-md" style={{ borderWidth: "0.5px" }}>
+            <SelectTrigger className="min-w-[160px] rounded-xl h-11 bg-white">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -316,7 +316,7 @@ function HistoricoVendas() {
 
         <FilterField label="Forma de pagamento">
           <Select value={pagFilter} onValueChange={(v) => { setPagFilter(v); setPage(0); }}>
-            <SelectTrigger className="min-w-[160px] rounded-md" style={{ borderWidth: "0.5px" }}>
+            <SelectTrigger className="min-w-[160px] rounded-xl h-11 bg-white">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -331,7 +331,7 @@ function HistoricoVendas() {
 
         <FilterField label="Vendedora">
           <Select value={vendFilter} onValueChange={(v) => { setVendFilter(v); setPage(0); }}>
-            <SelectTrigger className="min-w-[160px] rounded-md" style={{ borderWidth: "0.5px" }}>
+            <SelectTrigger className="min-w-[160px] rounded-xl h-11 bg-white">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -349,14 +349,13 @@ function HistoricoVendas() {
           <div className="relative">
             <IconSearch
               size={14}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
             />
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Cliente, vendedora ou peça"
-              className="pl-9 rounded-md"
-              style={{ borderWidth: "0.5px" }}
+              className="pl-9 rounded-xl h-11 bg-white"
             />
           </div>
         </FilterField>
@@ -364,17 +363,16 @@ function HistoricoVendas() {
         <Button
           variant="outline"
           onClick={limpar}
-          className="rounded-md gap-2"
-          style={{ borderWidth: "0.5px" }}
+          className="rounded-xl gap-2 h-11 font-semibold"
         >
           <IconX size={14} /> Limpar
         </Button>
       </div>
 
       {/* RESUMO */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <ResumoCard label="Total filtrado" value={fmtBRL(resumo.totalCents)} color="text-green-600" />
-        <ResumoCard label="Vendas" value={String(resumo.count)} color="text-foreground" />
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+        <ResumoCard label="Total filtrado" value={fmtBRL(resumo.totalCents)} color="text-emerald-600" />
+        <ResumoCard label="Vendas" value={String(resumo.count)} color="text-slate-900" />
         <ResumoCard label="Ticket médio" value={fmtBRL(resumo.ticket)} color="text-blue-600" />
         <ResumoCard label="Cancelamentos" value={String(resumo.cancel)} color="text-red-500" />
       </div>
