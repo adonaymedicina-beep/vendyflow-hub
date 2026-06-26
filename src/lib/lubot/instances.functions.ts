@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Lu Bot — Instâncias (RPC)
+ * Arquivo: src/lib/lubot/instances.functions.ts
+ *
+ * Server functions para gerenciar números WhatsApp conectados.
+ *
+ * Convenções:
+ *  - Funções/handlers principais têm comentário acima descrevendo seu papel.
+ *  - Chamadas supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
+ */
+
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";

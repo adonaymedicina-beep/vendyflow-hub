@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Gráfico de Vendas
+ * Arquivo: src/components/dashboard/SalesChart.tsx
+ *
+ * Gráfico Recharts de vendas no tempo.
+ *
+ * Convenções:
+ *  - Funções/handlers principais têm comentário acima descrevendo seu papel.
+ *  - Chamadas supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
+ */
+
 import {
   Line,
   XAxis,

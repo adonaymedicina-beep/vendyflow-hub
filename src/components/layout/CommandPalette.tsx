@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Command Palette (Ctrl+K)
+ * Arquivo: src/components/layout/CommandPalette.tsx
+ *
+ * Paleta de comandos para busca rápida e navegação em ~55 páginas do sistema.
+ *
+ * Convenções:
+ *  - Funções/handlers principais têm comentário acima descrevendo seu papel.
+ *  - Chamadas supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
+ */
+
 import * as React from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { Search } from "lucide-react";

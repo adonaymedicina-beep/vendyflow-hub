@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — PDV — Etapa Cliente
+ * Arquivo: src/components/app/pos/stages/ClienteStage.tsx
+ *
+ * Seleção/cadastro rápido de cliente (nome, telefone, data de nascimento) antes da venda.
+ *
+ * Convenções:
+ *  - Funções/handlers principais têm comentário acima descrevendo seu papel.
+ *  - Chamadas supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
+ */
+
 import React, { useState } from 'react';
 import { Search, UserPlus, ChevronRight, ChevronLeft, SlidersHorizontal, ExternalLink, Wallet, BarChart3, ShoppingBag, Calendar, Star, Smile, Heart, Loader2 } from 'lucide-react';
 import { Input } from '@/components/ui/input';

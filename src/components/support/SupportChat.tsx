@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Chat de Suporte
+ * Arquivo: src/components/support/SupportChat.tsx
+ *
+ * Conversa interna entre tenant e suporte da plataforma.
+ *
+ * Convenções:
+ *  - Funções/handlers principais têm comentário acima descrevendo seu papel.
+ *  - Chamadas supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
+ */
+
 import React, { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";

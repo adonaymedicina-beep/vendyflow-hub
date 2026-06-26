@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — PDV — Etapa Carrinho
+ * Arquivo: src/components/app/pos/stages/CarrinhoStage.tsx
+ *
+ * Itens selecionados, ajustes de quantidade, descontos e cálculo do total.
+ *
+ * Convenções:
+ *  - Funções/handlers principais têm comentário acima descrevendo seu papel.
+ *  - Chamadas supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
+ */
+
 import React, { useState } from 'react';
 import { ShoppingCart, Plus, Minus, Trash2, ChevronRight, ChevronLeft, Receipt, Ticket, ShieldCheck, Users, X, Package } from 'lucide-react';
 import { Button } from '@/components/ui/button';

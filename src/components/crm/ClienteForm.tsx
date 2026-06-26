@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Formulário de Cliente
+ * Arquivo: src/components/crm/ClienteForm.tsx
+ *
+ * Cria/edita ficha de cliente com contato, endereço e tags.
+ *
+ * Convenções:
+ *  - Funções/handlers principais têm comentário acima descrevendo seu papel.
+ *  - Chamadas supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
+ */
+
 import { useState } from "react";
 import { useTenant } from "@/hooks/use-tenant";
 import { supabase } from "@/integrations/supabase/client";

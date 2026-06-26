@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Lu Bot — Processador
+ * Arquivo: src/lib/lubot/process-message.server.ts
+ *
+ * Processa mensagens recebidas e roteia para a IA.
+ *
+ * Convenções:
+ *  - Funções/handlers principais têm comentário acima descrevendo seu papel.
+ *  - Chamadas supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
+ */
+
 import { generateText, type ModelMessage } from "ai";
 import { createLovableAiGatewayProvider } from "@/lib/ai-gateway.server";
 import { buildSystemPrompt, type LuBotContext } from "./prompt.server";

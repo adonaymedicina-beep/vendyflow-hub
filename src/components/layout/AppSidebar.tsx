@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Sidebar do App
+ * Arquivo: src/components/layout/AppSidebar.tsx
+ *
+ * Menu lateral fixo com todas as seções do sistema (Vendas, Estoque, CRM, Financeiro, RH, IA, Suporte). Inclui logo, navegação por rota ativa e LojaSelector.
+ *
+ * Convenções:
+ *  - Funções/handlers principais têm comentário acima descrevendo seu papel.
+ *  - Chamadas supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
+ */
+
 import * as React from "react";
 import { 
   LayoutDashboard, 

@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Etapa do Onboarding — FirstProductStep
+ * Arquivo: src/components/onboarding/FirstProductStep.tsx
+ *
+ * Passo do wizard de onboarding pós-cadastro.
+ *
+ * Convenções:
+ *  - Funções/handlers principais têm comentário acima descrevendo seu papel.
+ *  - Chamadas supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
+ */
+
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2, Trash2, Package, Plus } from "lucide-react";

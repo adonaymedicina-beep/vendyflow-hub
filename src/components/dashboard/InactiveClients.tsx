@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Clientes Inativos
+ * Arquivo: src/components/dashboard/InactiveClients.tsx
+ *
+ * Bloco que lista clientes sem compras recentes para reativação.
+ *
+ * Convenções:
+ *  - Funções/handlers principais têm comentário acima descrevendo seu papel.
+ *  - Chamadas supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
+ */
+
 import { MessageCircle, Users } from "lucide-react";
 
 const clientes = [

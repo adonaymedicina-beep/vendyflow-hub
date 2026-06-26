@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Assistente Lu (Dashboard)
+ * Arquivo: src/components/dashboard/LuBotAssistant.tsx
+ *
+ * Card de entrada para conversar com a IA Lu a partir do dashboard.
+ *
+ * Convenções:
+ *  - Funções/handlers principais têm comentário acima descrevendo seu papel.
+ *  - Chamadas supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
+ */
+
 import React, { useState, useEffect, useRef } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";

@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Banner de Cookies (LGPD)
+ * Arquivo: src/components/CookieBanner.tsx
+ *
+ * Banner inferior de consentimento de cookies — exige aceite/recusa antes de continuar.
+ *
+ * Convenções:
+ *  - Funções/handlers principais têm comentário acima descrevendo seu papel.
+ *  - Chamadas supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
+ */
+
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";

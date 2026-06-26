@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Componente UI (shadcn/ui) — chart
+ * Arquivo: src/components/ui/chart.tsx
+ *
+ * Componente base do design system (shadcn/ui) usado em todo o app.
+ *
+ * Convenções:
+ *  - Funções/handlers principais têm comentário acima descrevendo seu papel.
+ *  - Chamadas supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
+ */
+
 import * as React from "react";
 import * as RechartsPrimitive from "recharts";
 

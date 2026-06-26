@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — PDV — Etapa Produtos
+ * Arquivo: src/components/app/pos/stages/ProdutosStage.tsx
+ *
+ * Busca de produtos, leitura de código de barras e adição ao carrinho. Card inteiro é clicável.
+ *
+ * Convenções:
+ *  - Funções/handlers principais têm comentário acima descrevendo seu papel.
+ *  - Chamadas supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
+ */
+
 import React, { useState } from 'react';
 import { Search, Scan, ShoppingBag, Plus, Heart, ChevronRight, ChevronLeft, Shirt, Sparkles, Package, Tag, Star, LayoutGrid } from 'lucide-react';
 import { Input } from '@/components/ui/input';

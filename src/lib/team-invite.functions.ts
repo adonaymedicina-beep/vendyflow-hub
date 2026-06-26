@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Convite de Equipe (RPC)
+ * Arquivo: src/lib/team-invite.functions.ts
+ *
+ * Server function para enviar convites de novos usuários.
+ *
+ * Convenções:
+ *  - Funções/handlers principais têm comentário acima descrevendo seu papel.
+ *  - Chamadas supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
+ */
+
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";

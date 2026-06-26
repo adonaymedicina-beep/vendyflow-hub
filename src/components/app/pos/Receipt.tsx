@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Comprovante de Venda
+ * Arquivo: src/components/app/pos/Receipt.tsx
+ *
+ * Renderiza recibo branded (380px) com print, exportação PDF e compartilhamento WhatsApp.
+ *
+ * Convenções:
+ *  - Funções/handlers principais têm comentário acima descrevendo seu papel.
+ *  - Chamadas supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
+ */
+
 import React, { useEffect, useRef, useState } from 'react';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';

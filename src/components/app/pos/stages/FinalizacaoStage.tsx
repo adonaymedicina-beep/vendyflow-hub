@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — PDV — Etapa Finalização
+ * Arquivo: src/components/app/pos/stages/FinalizacaoStage.tsx
+ *
+ * Confirma venda via RPC, abre comprovante, oferece nova venda ou envio por WhatsApp.
+ *
+ * Convenções:
+ *  - Funções/handlers principais têm comentário acima descrevendo seu papel.
+ *  - Chamadas supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
+ */
+
 import React, { useEffect, useState } from 'react';
 import { CheckCircle2, Printer, MessageCircle, Plus, Eye, ChevronRight, Receipt, Calendar, User, DollarSign, CreditCard, ShieldCheck } from 'lucide-react';
 import { Receipt as ReceiptDialog } from '../Receipt';

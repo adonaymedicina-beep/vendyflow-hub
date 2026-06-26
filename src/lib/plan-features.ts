@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Feature Flags por Plano
+ * Arquivo: src/lib/plan-features.ts
+ *
+ * Mapeia quais recursos cada plano (Free/Pro/Plus) libera.
+ *
+ * Convenções:
+ *  - Funções/handlers principais têm comentário acima descrevendo seu papel.
+ *  - Chamadas supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
+ */
+
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/hooks/use-tenant";

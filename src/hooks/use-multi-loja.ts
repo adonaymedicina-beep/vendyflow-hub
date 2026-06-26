@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Hook useMultiLoja
+ * Arquivo: src/hooks/use-multi-loja.ts
+ *
+ * Gerencia loja atualmente selecionada (multi-filial).
+ *
+ * Convenções:
+ *  - Funções/handlers principais têm comentário acima descrevendo seu papel.
+ *  - Chamadas supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
+ */
+
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 

@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Banner de Trial
+ * Arquivo: src/components/TrialBanner.tsx
+ *
+ * Aviso fixo no topo do /app quando faltam ≤7 dias para o trial expirar.
+ *
+ * Convenções:
+ *  - Funções/handlers principais têm comentário acima descrevendo seu papel.
+ *  - Chamadas supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
+ */
+
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";

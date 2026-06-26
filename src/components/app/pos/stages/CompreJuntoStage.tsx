@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — PDV — Compre Junto
+ * Arquivo: src/components/app/pos/stages/CompreJuntoStage.tsx
+ *
+ * Sugestões automáticas de upsell baseadas em regras configuradas.
+ *
+ * Convenções:
+ *  - Funções/handlers principais têm comentário acima descrevendo seu papel.
+ *  - Chamadas supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
+ */
+
 import React from 'react';
 import { Sparkles, Plus, ChevronRight, ChevronLeft, Target, TrendingUp } from 'lucide-react';
 import { Button } from '@/components/ui/button';

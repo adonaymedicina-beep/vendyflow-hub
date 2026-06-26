@@ -1,3 +1,15 @@
+/**
+ * VENDY360-DOC — Barra de Progresso do PDV
+ * Arquivo: src/components/app/pos/WizardProgress.tsx
+ *
+ * Indicador visual de etapas concluídas no wizard.
+ *
+ * Convenções:
+ *  - Funções/handlers principais têm comentário acima descrevendo seu papel.
+ *  - Chamadas supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
+ */
+
 import React from 'react';
 import { User, Package, ShoppingCart, CreditCard, CheckCircle2, Check, ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
