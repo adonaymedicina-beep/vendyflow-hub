@@ -10,7 +10,7 @@
  *  - Botões/ícones sem ação implementada são marcados com "SEM FUNÇÃO".
  */
 
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, useLocation, useNavigate } from "@tanstack/react-router";
 import { useState, useMemo } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -47,6 +47,11 @@ function diasEntre(date: string | null) {
 }
 
 function CRM() {
+  const location = useLocation();
+  if (location.pathname !== "/app/crm") {
+    return <Outlet />;
+  }
+
   const navigate = useNavigate();
   const qc = useQueryClient();
   const [formOpen, setFormOpen] = useState(false);
