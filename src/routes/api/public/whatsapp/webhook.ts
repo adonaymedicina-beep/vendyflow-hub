@@ -18,8 +18,8 @@ export const Route = createFileRoute("/api/public/whatsapp/webhook")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const url = new URL(request.url);
-        const secret = request.headers.get("x-webhook-secret") || url.searchParams.get("secret") || "";
+        // SEC-06: secret deve vir SOMENTE via header (query string vaza em logs/referrers)
+        const secret = request.headers.get("x-webhook-secret") || "";
 
         let payload: any;
         try {
