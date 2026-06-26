@@ -234,31 +234,8 @@ function Dashboard() {
               <HelpCircle className="h-3.5 w-3.5 text-white/70" />
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
-              <PerfCard
-                icon={<Sun className="h-3.5 w-3.5 text-white" />}
-                title="Meta do dia"
-                meta="R$ 15.000,00"
-                realizado="R$ 9.850,45"
-                percent={65.7}
-                falta="R$ 5.149,55"
-              />
-              <PerfCard
-                icon={<CalendarDays className="h-3.5 w-3.5 text-white" />}
-                title="Meta da semana"
-                meta="R$ 80.000,00"
-                realizado="R$ 48.750,20"
-                percent={60.9}
-                falta="R$ 31.249,80"
-              />
-              <PerfCard
-                icon={<CalendarRange className="h-3.5 w-3.5 text-white" />}
-                title="Meta do mês"
-                meta="R$ 300.000,00"
-                realizado="R$ 178.900,00"
-                percent={59.6}
-                falta="R$ 121.100,00"
-              />
-            </div>
+            <GoalProgressCards tenantId={tenant?.id} lojaId={lojaIdParam} />
+
           </div>
 
           {/* Assistente IA */}
