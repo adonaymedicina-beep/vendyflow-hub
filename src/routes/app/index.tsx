@@ -245,7 +245,7 @@ function Dashboard() {
                   <span className="text-[15px] font-bold text-[#0D1117]">
                     Assistente Vendy IA
                   </span>
-                  <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-[#EBF5FF] text-[#1A56DB]">
+                  <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#EBF5FF] text-[#1A56DB]">
                     BETA
                   </span>
                 </div>
