@@ -95,8 +95,9 @@ export function ClienteForm({ open, onOpenChange, onSuccess }: ClienteFormProps)
           <ScrollArea className="max-h-[70vh] p-8 pt-6">
             <div className="space-y-6">
               <div className="space-y-2">
-                <Label className="text-xs font-black uppercase tracking-widest text-slate-400">Nome Completo</Label>
+                <Label htmlFor="cli-nome" className="text-xs font-black uppercase tracking-widest text-slate-400">Nome Completo</Label>
                 <Input 
+                  id="cli-nome"
                   required
                   value={nome}
                   onChange={(e) => setNome(e.target.value)}
@@ -107,8 +108,9 @@ export function ClienteForm({ open, onOpenChange, onSuccess }: ClienteFormProps)
               
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label className="text-xs font-black uppercase tracking-widest text-slate-400">WhatsApp</Label>
+                  <Label htmlFor="cli-whatsapp" className="text-xs font-black uppercase tracking-widest text-slate-400">WhatsApp</Label>
                   <Input 
+                    id="cli-whatsapp"
                     value={whatsapp}
                     onChange={(e) => setWhatsapp(e.target.value)}
                     placeholder="(00) 00000-0000" 
@@ -116,8 +118,9 @@ export function ClienteForm({ open, onOpenChange, onSuccess }: ClienteFormProps)
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-xs font-black uppercase tracking-widest text-slate-400">CPF / CNPJ</Label>
+                  <Label htmlFor="cli-doc" className="text-xs font-black uppercase tracking-widest text-slate-400">CPF / CNPJ</Label>
                   <Input 
+                    id="cli-doc"
                     value={documento}
                     onChange={(e) => setDocumento(e.target.value)}
                     placeholder="000.000.000-00" 
@@ -127,8 +130,9 @@ export function ClienteForm({ open, onOpenChange, onSuccess }: ClienteFormProps)
               </div>
 
               <div className="space-y-2">
-                <Label className="text-xs font-black uppercase tracking-widest text-slate-400">E-mail</Label>
+                <Label htmlFor="cli-email" className="text-xs font-black uppercase tracking-widest text-slate-400">E-mail</Label>
                 <Input 
+                  id="cli-email"
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -138,8 +142,9 @@ export function ClienteForm({ open, onOpenChange, onSuccess }: ClienteFormProps)
               </div>
 
               <div className="space-y-2">
-                <Label className="text-xs font-black uppercase tracking-widest text-slate-400">Data de Nascimento</Label>
+                <Label htmlFor="cli-nasc" className="text-xs font-black uppercase tracking-widest text-slate-400">Data de Nascimento</Label>
                 <Input 
+                  id="cli-nasc"
                   type="date"
                   value={dataNascimento}
                   onChange={(e) => setDataNascimento(e.target.value)}

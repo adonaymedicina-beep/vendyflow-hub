@@ -137,6 +137,7 @@ function HistoricoVendas() {
   const [cancelTarget, setCancelTarget] = useState<VendaRow | null>(null);
 
   const vendasQuery = useQuery({
+    // (error exposto via vendasQuery.error para o boundary inline abaixo)
     queryKey: ["historico-vendas", tenantId, statusFilter, pagFilter, vendFilter, page],
     enabled: !!tenantId,
     queryFn: async () => {
@@ -406,7 +407,14 @@ function HistoricoVendas() {
               </tr>
             </thead>
             <tbody>
-              {vendasQuery.isLoading && (
+              {vendasQuery.error && (
+                <tr>
+                  <td colSpan={8} className="text-center py-10 text-red-500 text-sm">
+                    Erro ao carregar dados. Tente recarregar a página.
+                  </td>
+                </tr>
+              )}
+              {vendasQuery.isLoading && !vendasQuery.error && (
                 <tr>
                   <td colSpan={8} className="text-center py-10 text-muted-foreground text-sm">
                     Carregando...

@@ -27,7 +27,8 @@ import {
   Box,
   Loader2,
   Trash2,
-  History as HistoryIcon
+  History as HistoryIcon,
+  AlertCircle
 } from "lucide-react";
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -61,7 +62,7 @@ function Produtos() {
   const queryClient = useQueryClient();
   const { selectedLojaId } = useMultiLojaStore();
 
-  const { data: produtos, isLoading } = useQuery({
+  const { data: produtos, isLoading, error: produtosError } = useQuery({
     queryKey: ["produtos", selectedLojaId],
     queryFn: async () => {
       let query = supabase
@@ -203,7 +204,12 @@ function Produtos() {
       </div>
 
       {/* Content */}
-      {isLoading ? (
+      {produtosError ? (
+        <div className="flex flex-col items-center justify-center py-16 text-slate-500 gap-2">
+          <AlertCircle className="h-8 w-8 text-red-400" />
+          <p className="text-sm font-medium">Erro ao carregar dados. Tente recarregar a página.</p>
+        </div>
+      ) : isLoading ? (
         <div className="h-64 flex items-center justify-center">
           <Loader2 className="w-8 h-8 animate-spin text-indigo-600" />
         </div>

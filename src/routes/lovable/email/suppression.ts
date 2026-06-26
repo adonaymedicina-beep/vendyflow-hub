@@ -155,7 +155,7 @@ export const Route = createFileRoute("/lovable/email/suppression")({
           })
         }
 
-        console.log('Suppression processed', {
+        console.info('[email] suppression processed', {
           email_redacted: normalizedEmail[0] + '***@' + normalizedEmail.split('@')[1],
           reason: payload.reason,
           is_retry: payload.is_retry,

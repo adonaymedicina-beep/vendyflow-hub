@@ -89,7 +89,7 @@ export function TenantsView() {
               className="pl-9 h-11 bg-slate-50 border-none font-bold rounded-xl" 
             />
           </div>
-          <Button variant="outline" size="icon" className="h-11 w-11 rounded-xl border-slate-100 flex-shrink-0">
+          <Button variant="outline" size="icon" aria-label="Filtros" className="h-11 w-11 rounded-xl border-slate-100 flex-shrink-0">
             <Filter className="w-4 h-4 text-slate-400" />
           </Button>
         </div>
@@ -138,6 +138,7 @@ export function TenantsView() {
                       <Button 
                         variant="ghost" 
                         size="icon" 
+                        aria-label="Aumentar trial em 7 dias"
                         className="h-10 w-10 text-slate-400 hover:text-blue-600 hover:bg-blue-50"
                         title="Aumentar Trial"
                         onClick={() => callAdminApi('manage-tenant', { tenant_id: t.id, extra_days: 7 }).then(() => fetchTenants())}
@@ -147,6 +148,7 @@ export function TenantsView() {
                       <Button 
                         variant="ghost" 
                         size="icon" 
+                        aria-label={t.status === 'active' ? 'Suspender tenant' : 'Reativar tenant'}
                         className={cn(
                           "h-10 w-10",
                           t.status === 'active' ? "text-amber-500 hover:bg-amber-50" : "text-emerald-500 hover:bg-emerald-50"
@@ -158,6 +160,7 @@ export function TenantsView() {
                       <Button 
                         variant="ghost" 
                         size="icon" 
+                        aria-label="Impersonar tenant"
                         className="h-10 w-10 text-slate-400 hover:text-slate-900 hover:bg-slate-100"
                         title="Impersonate"
                         onClick={() => callAdminApi('impersonate-tenant', { tenant_id: t.id })}
