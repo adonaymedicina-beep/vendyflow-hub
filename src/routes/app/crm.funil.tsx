@@ -1,75 +1,70 @@
 /**
- * VENDY360-DOC — CRM Funil (Kanban por comportamento)
- * Arquivo: src/routes/app/crm.funil.tsx
+ * VENDY360-DOC — CRM Funil (Kanban)
+ * Arquivo: src/routes/crm-funil.tsx
  *
- * Página kanban para gestão de clientes por segmento de comportamento.
- * Esta versão é apenas UI: dados mockados e botões sem lógica.
+ * Rota /crm-funil — kanban de clientes por segmento de comportamento.
+ * UI-only: dados mockados e botões sem lógica.
  */
 
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import {
-  Plus,
-  Send,
-  Gift,
-  Crown,
-  Star,
-  Bell,
-  RotateCw,
-  Archive,
-  Users,
-  Inbox,
-} from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-import { Card, CardContent } from "@/components/ui/card";
+  IconPlus,
+  IconChevronDown,
+  IconSend,
+  IconGift,
+  IconStar,
+  IconSettings,
+  IconBell,
+  IconMessage,
+  IconTrash,
+  IconCrown,
+  IconClockPause,
+  IconUserOff,
+} from "@tabler/icons-react";
 
 export const Route = createFileRoute("/app/crm/funil")({ component: CrmFunilPage });
 
-type Cliente = {
-  id: string;
-  nome: string;
-  valor: number;
-  compras?: number;
-  diasInativa?: number;
+/* ---------- design tokens (inline, sem alterar styles.css) ---------- */
+const T = {
+  surface1: "#F7F7FB",
+  surface2: "#FFFFFF",
+  border: "#E6E6EE",
+  borderStrong: "#C9C9D4",
+  textPrimary: "#1F1F2E",
+  textSecondary: "#55556A",
+  textMuted: "#8A8AA0",
+  accent: "#4F3EF5",
+  success: "#1D9E75",
+  warning: "#D85A30",
+  radius: "8px",
 };
 
-type SegmentoKey =
+type Cliente = { id: string; nome: string; valor: number; compras?: number };
+type SegKey =
   | "nova"
   | "primeira"
   | "recorrente"
   | "vip"
-  | "inativa45"
-  | "inativa60"
-  | "inativa90";
+  | "i45"
+  | "i60"
+  | "i90";
 
-type Segmento = {
-  key: SegmentoKey;
+type Seg = {
+  key: SegKey;
   nome: string;
-  badge: string;
-  acao: { icon: React.ComponentType<{ className?: string }>; label: string };
+  badge: { bg: string; fg: string };
+  accent: string; // border-left + avatar tint
+  avatarBg: string;
+  avatarFg: string;
+  count: number;
   clientes: Cliente[];
-  emptyMsg: string;
+  extra?: number;
+  empty?: { icon: React.ComponentType<{ size?: number; color?: string }>; text: string };
+  acao: { icon: React.ComponentType<{ size?: number }>; text: string };
 };
 
-const brl = (v: number) =>
+const fmtBRL = (v: number) =>
   v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
 const iniciais = (nome: string) =>
@@ -80,175 +75,246 @@ const iniciais = (nome: string) =>
     .map((p) => p[0]?.toUpperCase())
     .join("");
 
-const SEGMENTOS: Segmento[] = [
+const SEGMENTOS: Seg[] = [
   {
     key: "nova",
     nome: "Nova",
-    badge: "bg-sky-100 text-sky-700 border border-sky-200",
-    acao: { icon: Send, label: "Enviar mensagem" },
-    emptyMsg: "Nenhuma cliente ainda",
+    badge: { bg: "#EEEDFE", fg: "#3C3489" },
+    accent: "#7F77DD",
+    avatarBg: "#EEEDFE",
+    avatarFg: "#3C3489",
+    count: 288,
+    extra: 282,
+    acao: { icon: IconSend, text: "Enviar mensagem" },
     clientes: [
-      { id: "n1", nome: "Ana Beatriz", valor: 0 },
-      { id: "n2", nome: "Carla Mendes", valor: 0 },
-      { id: "n3", nome: "Patrícia Lima", valor: 0 },
+      { id: "n1", nome: "Wannyele", valor: 0 },
+      { id: "n2", nome: "Mara Thais", valor: 0 },
+      { id: "n3", nome: "Julia Trabulsi", valor: 0 },
+      { id: "n4", nome: "Monica Jamily", valor: 0 },
+      { id: "n5", nome: "Tais Sousa Lima", valor: 0 },
+      { id: "n6", nome: "Alexia Veras Abreu", valor: 0 },
     ],
   },
   {
     key: "primeira",
     nome: "1ª compra",
-    badge: "bg-emerald-100 text-emerald-700 border border-emerald-200",
-    acao: { icon: Gift, label: "Oferta de fidelização" },
-    emptyMsg: "Sem primeiras compras",
+    badge: { bg: "#E1F5EE", fg: "#085041" },
+    accent: "#1D9E75",
+    avatarBg: "#E1F5EE",
+    avatarFg: "#085041",
+    count: 52,
+    extra: 46,
+    acao: { icon: IconGift, text: "Oferta de fidelização" },
     clientes: [
-      { id: "p1", nome: "Juliana Souza", valor: 189.9, compras: 1 },
-      { id: "p2", nome: "Mariana Rocha", valor: 245.5, compras: 1 },
+      { id: "p1", nome: "Marcinara Lopes", valor: 162.6 },
+      { id: "p2", nome: "Keliane", valor: 193.7 },
+      { id: "p3", nome: "Myla Nathalia Felix Montelo", valor: 99.9 },
+      { id: "p4", nome: "Adriele", valor: 59.9 },
+      { id: "p5", nome: "Jainara Santana Conceição", valor: 429.6 },
+      { id: "p6", nome: "Edilenny Costa", valor: 64.9 },
     ],
   },
   {
     key: "recorrente",
     nome: "Recorrente",
-    badge: "bg-indigo-100 text-indigo-700 border border-indigo-200",
-    acao: { icon: Crown, label: "Promover a VIP" },
-    emptyMsg: "Sem clientes recorrentes",
+    badge: { bg: "#E6F1FB", fg: "#0C447C" },
+    accent: "#378ADD",
+    avatarBg: "#E6F1FB",
+    avatarFg: "#0C447C",
+    count: 2,
+    acao: { icon: IconStar, text: "Promover a VIP" },
     clientes: [
-      { id: "r1", nome: "Fernanda Alves", valor: 1240.0, compras: 5 },
-      { id: "r2", nome: "Luciana Pires", valor: 980.3, compras: 4 },
-      { id: "r3", nome: "Rafaela Dias", valor: 1560.7, compras: 6 },
+      { id: "r1", nome: "Joao Mateus de Sousa", valor: 390.0, compras: 3 },
+      { id: "r2", nome: "Maria Clara Salgado", valor: 291.91, compras: 2 },
     ],
   },
   {
     key: "vip",
     nome: "VIP",
-    badge: "bg-amber-100 text-amber-700 border border-amber-200",
-    acao: { icon: Star, label: "Critérios VIP" },
-    emptyMsg: "Nenhuma VIP",
-    clientes: [
-      { id: "v1", nome: "Helena Castro", valor: 8420.0, compras: 18 },
-      { id: "v2", nome: "Beatriz Nogueira", valor: 6720.5, compras: 14 },
-    ],
+    badge: { bg: "#FAEEDA", fg: "#633806" },
+    accent: "#BA7517",
+    avatarBg: "#FAEEDA",
+    avatarFg: "#633806",
+    count: 0,
+    acao: { icon: IconSettings, text: "Critérios VIP" },
+    clientes: [],
+    empty: { icon: IconCrown, text: "Nenhuma VIP ainda" },
   },
   {
-    key: "inativa45",
+    key: "i45",
     nome: "Inativa 45d+",
-    badge: "bg-orange-100 text-orange-700 border border-orange-200",
-    acao: { icon: Bell, label: "Criar alerta" },
-    emptyMsg: "Sem inativas 45d+",
-    clientes: [
-      { id: "i45-1", nome: "Tatiana Melo", valor: 540.0, diasInativa: 48 },
-      { id: "i45-2", nome: "Camila Rezende", valor: 320.9, diasInativa: 52 },
-    ],
+    badge: { bg: "#FAECE7", fg: "#712B13" },
+    accent: "#D85A30",
+    avatarBg: "#FAECE7",
+    avatarFg: "#712B13",
+    count: 0,
+    acao: { icon: IconBell, text: "Criar alerta" },
+    clientes: [],
+    empty: { icon: IconClockPause, text: "Nenhuma cliente" },
   },
   {
-    key: "inativa60",
+    key: "i60",
     nome: "Inativa 60d+",
-    badge: "bg-rose-100 text-rose-700 border border-rose-200",
-    acao: { icon: RotateCw, label: "Campanha Win-back" },
-    emptyMsg: "Sem inativas 60d+",
-    clientes: [
-      { id: "i60-1", nome: "Sabrina Costa", valor: 410.0, diasInativa: 68 },
-    ],
+    badge: { bg: "#FBEAF0", fg: "#72243E" },
+    accent: "#D4537E",
+    avatarBg: "#FBEAF0",
+    avatarFg: "#72243E",
+    count: 0,
+    acao: { icon: IconMessage, text: "Campanha Win-back" },
+    clientes: [],
+    empty: { icon: IconClockPause, text: "Nenhuma cliente" },
   },
   {
-    key: "inativa90",
+    key: "i90",
     nome: "Inativa 90d+",
-    badge: "bg-slate-200 text-slate-700 border border-slate-300",
-    acao: { icon: Archive, label: "Arquivar inativas" },
-    emptyMsg: "Sem inativas 90d+",
-    clientes: [
-      { id: "i90-1", nome: "Renata Vieira", valor: 280.0, diasInativa: 102 },
-      { id: "i90-2", nome: "Vanessa Lopes", valor: 195.0, diasInativa: 134 },
-    ],
+    badge: { bg: "#FCEBEB", fg: "#791F1F" },
+    accent: "#E24B4A",
+    avatarBg: "#FCEBEB",
+    avatarFg: "#791F1F",
+    count: 0,
+    acao: { icon: IconTrash, text: "Arquivar inativas" },
+    clientes: [],
+    empty: { icon: IconUserOff, text: "Nenhuma cliente" },
   },
 ];
 
-const METRICAS = [
-  { label: "Total de clientes", valor: "1.284" },
-  { label: "Receita total", valor: brl(184320.55) },
-  { label: "VIPs ativos", valor: "37" },
-  { label: "Em risco (45d+)", valor: "112" },
-  { label: "Taxa de retenção", valor: "62%" },
+const METRICAS: { label: string; valor: string; color: string }[] = [
+  { label: "Total de clientes", valor: "342", color: T.textPrimary },
+  { label: "Receita total", valor: "R$ 48.290", color: T.accent },
+  { label: "VIPs ativos", valor: "0", color: T.success },
+  { label: "Em risco (45d+)", valor: "0", color: T.warning },
+  { label: "Taxa de retenção", valor: "0,6%", color: T.textPrimary },
 ];
 
 function CrmFunilPage() {
-  const [tipoFunil, setTipoFunil] = useState("automatico");
-  const [openNovo, setOpenNovo] = useState(false);
-  const [novo, setNovo] = useState({ nome: "", descricao: "" });
+  const [tipo, setTipo] = useState("automatico");
 
   return (
-    <div className="p-6 md:p-8 space-y-6 animate-in fade-in duration-300">
+    <div
+      style={{
+        padding: "1rem",
+        background: "#FAFAFD",
+        minHeight: "100vh",
+        color: T.textPrimary,
+        fontFamily:
+          'Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
+      }}
+    >
       {/* Barra superior */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <Label className="text-sm font-semibold text-slate-700">Funil</Label>
-          <Select value={tipoFunil} onValueChange={setTipoFunil}>
-            <SelectTrigger className="h-11 w-[260px] rounded-xl bg-white">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="automatico">Automático (por comportamento)</SelectItem>
-              <SelectItem value="manual">Manual</SelectItem>
-              <SelectItem value="valor">Por valor de compra</SelectItem>
-            </SelectContent>
-          </Select>
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          marginBottom: "1.25rem",
+          flexWrap: "wrap",
+          gap: 12,
+        }}
+      >
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <span style={{ fontSize: 13, color: T.textMuted }}>Funil</span>
+          <div style={{ position: "relative" }}>
+            <select
+              value={tipo}
+              onChange={(e) => setTipo(e.target.value)}
+              style={{
+                appearance: "none",
+                WebkitAppearance: "none",
+                MozAppearance: "none",
+                border: `0.5px solid ${T.border}`,
+                borderRadius: T.radius,
+                padding: "6px 28px 6px 10px",
+                fontSize: 13,
+                background: T.surface1,
+                color: T.textPrimary,
+                cursor: "pointer",
+              }}
+            >
+              <option value="automatico">Automático (por comportamento)</option>
+              <option value="manual">Manual</option>
+              <option value="valor">Por valor de compra</option>
+            </select>
+            <IconChevronDown
+              size={14}
+              style={{
+                position: "absolute",
+                right: 8,
+                top: "50%",
+                transform: "translateY(-50%)",
+                pointerEvents: "none",
+                color: T.textMuted,
+              }}
+            />
+          </div>
         </div>
 
-        <Dialog open={openNovo} onOpenChange={setOpenNovo}>
-          <DialogTrigger asChild>
-            <Button className="h-11 rounded-xl gap-2">
-              <Plus className="w-4 h-4" /> Novo funil
-            </Button>
-          </DialogTrigger>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Novo funil</DialogTitle>
-            </DialogHeader>
-            <div className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="funil-nome">Nome</Label>
-                <Input
-                  id="funil-nome"
-                  value={novo.nome}
-                  onChange={(e) => setNovo((n) => ({ ...n, nome: e.target.value }))}
-                  placeholder="Ex: Funil Black Friday"
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="funil-desc">Descrição</Label>
-                <Textarea
-                  id="funil-desc"
-                  value={novo.descricao}
-                  onChange={(e) => setNovo((n) => ({ ...n, descricao: e.target.value }))}
-                  placeholder="Descreva o objetivo deste funil…"
-                />
-              </div>
-            </div>
-            <DialogFooter>
-              {/* SEM FUNÇÃO — objetivo: persistir o novo funil no backend */}
-              <Button onClick={() => setOpenNovo(false)}>Criar funil</Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+        {/* SEM FUNÇÃO — objetivo: abrir modal para criar novo funil */}
+        <button
+          type="button"
+          style={{
+            background: T.accent,
+            color: "#fff",
+            borderRadius: T.radius,
+            padding: "7px 14px",
+            fontSize: 13,
+            fontWeight: 500,
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 6,
+            border: "none",
+            cursor: "pointer",
+          }}
+        >
+          <IconPlus size={14} /> Novo funil
+        </button>
       </div>
 
       {/* Faixa de métricas */}
-      <div className="flex flex-wrap gap-3">
+      <div
+        style={{
+          display: "flex",
+          gap: 10,
+          marginBottom: "1.25rem",
+          flexWrap: "wrap",
+        }}
+      >
         {METRICAS.map((m) => (
-          <Card
+          <div
             key={m.label}
-            className="flex-1 min-w-[180px] rounded-2xl shadow-sm border-slate-200"
+            style={{
+              background: T.surface1,
+              borderRadius: T.radius,
+              padding: "10px 14px",
+              minWidth: 110,
+              flex: 1,
+              border: `0.5px solid ${T.border}`,
+            }}
           >
-            <CardContent className="p-4">
-              <p className="text-[11px] uppercase tracking-wide text-slate-500 font-semibold">
-                {m.label}
-              </p>
-              <p className="text-2xl font-bold text-slate-900 mt-1">{m.valor}</p>
-            </CardContent>
-          </Card>
+            <div
+              style={{
+                fontSize: 11,
+                color: T.textMuted,
+                marginBottom: 3,
+              }}
+            >
+              {m.label}
+            </div>
+            <div style={{ fontSize: 18, fontWeight: 500, color: m.color }}>
+              {m.valor}
+            </div>
+          </div>
         ))}
       </div>
 
       {/* Board kanban */}
-      <div className="flex gap-4 overflow-x-auto pb-4">
+      <div
+        style={{
+          display: "flex",
+          gap: 10,
+          overflowX: "auto",
+          paddingBottom: 12,
+        }}
+      >
         {SEGMENTOS.map((seg) => (
           <Coluna key={seg.key} seg={seg} />
         ))}
@@ -257,66 +323,239 @@ function CrmFunilPage() {
   );
 }
 
-function Coluna({ seg }: { seg: Segmento }) {
+function Coluna({ seg }: { seg: Seg }) {
   const AcaoIcon = seg.acao.icon;
   return (
-    <div className="w-[210px] shrink-0 flex flex-col gap-3">
+    <div
+      style={{
+        background: T.surface1,
+        borderRadius: 12,
+        minWidth: 200,
+        maxWidth: 220,
+        flexShrink: 0,
+        display: "flex",
+        flexDirection: "column",
+        border: `0.5px solid ${T.border}`,
+      }}
+    >
       {/* Cabeçalho */}
       <div
-        className={`flex items-center justify-between rounded-full px-3 py-1.5 text-xs font-semibold ${seg.badge}`}
+        style={{
+          padding: "12px 14px 10px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          borderBottom: `0.5px solid ${T.border}`,
+        }}
       >
-        <span className="flex items-center gap-1.5">
-          <Users className="w-3.5 h-3.5" />
+        <span
+          style={{
+            fontSize: 12,
+            fontWeight: 500,
+            padding: "3px 10px",
+            borderRadius: 20,
+            background: seg.badge.bg,
+            color: seg.badge.fg,
+          }}
+        >
           {seg.nome}
         </span>
-        <span className="bg-white/70 rounded-full px-2 py-0.5 text-[11px]">
-          {seg.clientes.length}
+        <span
+          style={{
+            fontSize: 13,
+            fontWeight: 500,
+            color: T.textSecondary,
+          }}
+        >
+          {seg.count}
         </span>
       </div>
 
       {/* Lista de cards */}
-      <div className="flex flex-col gap-2 max-h-[420px] overflow-y-auto pr-1">
+      <div
+        style={{
+          padding: 10,
+          display: "flex",
+          flexDirection: "column",
+          gap: 7,
+          overflowY: "auto",
+          maxHeight: 420,
+          flex: 1,
+        }}
+      >
         {seg.clientes.length === 0 ? (
-          <div className="flex flex-col items-center justify-center text-center py-10 text-slate-400">
-            <Inbox className="w-7 h-7 mb-2" />
-            <p className="text-xs">{seg.emptyMsg}</p>
-          </div>
+          <EstadoVazio seg={seg} />
         ) : (
-          seg.clientes.map((c) => <ClienteCard key={c.id} c={c} />)
+          <>
+            {seg.clientes.map((c) => (
+              <CardCliente key={c.id} c={c} seg={seg} />
+            ))}
+            {seg.extra ? (
+              <div
+                style={{
+                  textAlign: "center",
+                  fontSize: 11,
+                  color: T.textMuted,
+                  padding: "6px 0",
+                }}
+              >
+                + {seg.extra} clientes
+              </div>
+            ) : null}
+          </>
         )}
       </div>
 
-      {/* Rodapé com ação contextual */}
-      {/* SEM FUNÇÃO — objetivo: executar a ação contextual do segmento */}
-      <button
-        type="button"
-        className="flex items-center justify-center gap-1.5 w-full rounded-xl border border-dashed border-slate-300 text-slate-600 hover:text-slate-900 hover:border-slate-400 hover:bg-slate-50 text-xs font-semibold py-2.5 transition-colors"
+      {/* Rodapé */}
+      <div
+        style={{
+          padding: "8px 10px",
+          borderTop: `0.5px solid ${T.border}`,
+        }}
       >
-        <AcaoIcon className="w-3.5 h-3.5" />
-        {seg.acao.label}
-      </button>
+        {/* SEM FUNÇÃO — objetivo: executar ação contextual do segmento */}
+        <button
+          type="button"
+          className="vendy-coluna-acao"
+          style={{
+            width: "100%",
+            background: "transparent",
+            border: `0.5px dashed ${T.borderStrong}`,
+            borderRadius: T.radius,
+            padding: 6,
+            fontSize: 12,
+            color: T.textMuted,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: 5,
+            cursor: "pointer",
+            transition: "background .15s, color .15s",
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.background = T.surface1;
+            e.currentTarget.style.color = T.textSecondary;
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.background = "transparent";
+            e.currentTarget.style.color = T.textMuted;
+          }}
+        >
+          <AcaoIcon size={14} /> {seg.acao.text}
+        </button>
+      </div>
     </div>
   );
 }
 
-function ClienteCard({ c }: { c: Cliente }) {
-  const sub =
-    c.diasInativa != null
-      ? `${c.diasInativa} dias sem comprar`
-      : c.compras != null
-      ? `${c.compras} ${c.compras === 1 ? "compra" : "compras"}`
-      : null;
-
+function EstadoVazio({ seg }: { seg: Seg }) {
+  const Icon = seg.empty?.icon;
   return (
-    <div className="bg-white rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition p-3 flex items-start gap-2.5">
-      <div className="w-9 h-9 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center text-xs font-bold shrink-0">
-        {iniciais(c.nome)}
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
+        padding: "24px 12px",
+        gap: 6,
+        color: T.textMuted,
+        fontSize: 12,
+        flex: 1,
+      }}
+    >
+      {Icon ? <Icon size={22} color={T.borderStrong} /> : null}
+      <span>{seg.empty?.text ?? "Sem clientes"}</span>
+    </div>
+  );
+}
+
+function CardCliente({ c, seg }: { c: Cliente; seg: Seg }) {
+  const valorZero = c.valor === 0;
+  return (
+    <div
+      style={{
+        background: T.surface2,
+        border: `0.5px solid ${T.border}`,
+        borderLeft: `3px solid ${seg.accent}`,
+        borderRadius: "0 10px 10px 0",
+        padding: "10px 12px",
+      }}
+    >
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: 8,
+          marginBottom: 5,
+        }}
+      >
+        <div
+          style={{
+            width: 30,
+            height: 30,
+            borderRadius: "50%",
+            background: seg.avatarBg,
+            color: seg.avatarFg,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            fontSize: 11,
+            fontWeight: 500,
+            flexShrink: 0,
+          }}
+        >
+          {iniciais(c.nome)}
+        </div>
+        <div
+          style={{
+            fontSize: 12,
+            fontWeight: 500,
+            color: T.textPrimary,
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            whiteSpace: "nowrap",
+            flex: 1,
+            minWidth: 0,
+          }}
+          title={c.nome}
+        >
+          {c.nome}
+        </div>
       </div>
-      <div className="flex-1 min-w-0">
-        <p className="text-sm font-semibold text-slate-900 truncate">{c.nome}</p>
-        <p className="text-xs font-semibold text-emerald-700 mt-0.5">{brl(c.valor)}</p>
-        {sub && <p className="text-[11px] text-slate-500 mt-0.5">{sub}</p>}
+
+      <div
+        style={{
+          fontSize: 12,
+          color: valorZero ? T.textMuted : T.textSecondary,
+        }}
+      >
+        {fmtBRL(c.valor)}
       </div>
+
+      {seg.key === "recorrente" && c.compras != null ? (
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 6,
+            marginTop: 4,
+          }}
+        >
+          <span
+            style={{
+              width: 5,
+              height: 5,
+              borderRadius: "50%",
+              background: T.borderStrong,
+              display: "inline-block",
+            }}
+          />
+          <span style={{ fontSize: 10, color: T.textMuted }}>
+            {c.compras} compras
+          </span>
+        </div>
+      ) : null}
     </div>
   );
 }
