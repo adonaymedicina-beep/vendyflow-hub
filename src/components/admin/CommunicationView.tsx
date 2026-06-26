@@ -81,7 +81,7 @@ export function CommunicationView() {
           <div className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <label className="text-[10px] font-black uppercase text-slate-400 tracking-widest px-1">Público Alvo</label>
+                <label className="text-xs font-medium uppercase text-slate-400 tracking-widest px-1">Público Alvo</label>
                 <Select value={filter} onValueChange={setFilter}>
                   <SelectTrigger className="h-12 bg-slate-50 border-none font-bold rounded-xl focus:ring-slate-200">
                     <SelectValue placeholder="Selecione o plano" />
