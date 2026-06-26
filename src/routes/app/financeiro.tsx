@@ -108,8 +108,8 @@ function StatCard({ label, value, icon, color }: { label: string, value: string,
     <Card className="border-none shadow-sm">
       <CardContent className="pt-6">
         <div className="flex items-center justify-between mb-2 text-slate-400">{icon}</div>
-        <div className="text-xs font-black uppercase text-slate-400 tracking-wider">{label}</div>
-        <div className={cn("text-2xl font-black", color)}>{value}</div>
+        <div className="text-xs font-semibold uppercase text-slate-400 tracking-wider">{label}</div>
+        <div className={cn("text-2xl font-bold", color)}>{value}</div>
       </CardContent>
     </Card>
   );
