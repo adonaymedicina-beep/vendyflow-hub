@@ -142,15 +142,15 @@ export function CommunicationView() {
             {history.map((h) => (
               <div key={h.id} className="p-4 bg-slate-50 rounded-2xl border border-slate-100">
                 <div className="flex justify-between items-start mb-2">
-                  <p className="text-sm font-black text-slate-900 leading-tight">{h.title}</p>
+                  <p className="text-sm font-bold text-slate-900 leading-tight">{h.title}</p>
                   <CheckCircle2 className="w-4 h-4 text-emerald-500" />
                 </div>
                 <div className="flex items-center justify-between mt-4">
                    <div className="flex items-center gap-2">
                       <Users className="w-3 h-3 text-slate-400" />
-                      <span className="text-[10px] font-black text-slate-500 uppercase">{h.count} Destinatários</span>
+                      <span className="text-xs font-medium text-slate-500 uppercase">{h.count} Destinatários</span>
                    </div>
-                   <span className="text-[10px] font-bold text-slate-300">{h.date}</span>
+                   <span className="text-xs font-medium text-slate-300">{h.date}</span>
                 </div>
               </div>
             ))}
