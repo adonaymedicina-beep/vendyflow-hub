@@ -111,7 +111,7 @@ export function CommunicationView() {
             </div>
 
             <div className="space-y-2">
-              <label className="text-[10px] font-black uppercase text-slate-400 tracking-widest px-1">Mensagem</label>
+              <label className="text-xs font-medium uppercase text-slate-400 tracking-widest px-1">Mensagem</label>
               <Textarea 
                 placeholder="Olá {{nome_loja}}, temos uma novidade..." 
                 className="min-h-[200px] bg-slate-50 border-none font-medium rounded-2xl p-6 focus-visible:ring-slate-200"
