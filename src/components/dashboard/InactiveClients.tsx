@@ -55,12 +55,12 @@ export function InactiveClients() {
         ))}
       </div>
 
-      <a
+      <Link
+        to="/app/crm"
         className="mt-3 text-center text-[11.5px] font-bold text-[#1A56DB] hover:underline"
-        href="#"
       >
         Ver todos os clientes →
-      </a>
+      </Link>
     </div>
   );
 }
