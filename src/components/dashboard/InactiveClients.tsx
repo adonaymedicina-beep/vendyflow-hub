@@ -11,6 +11,7 @@
  */
 
 import { MessageCircle, Users } from "lucide-react";
+import { Link } from "@tanstack/react-router";
 
 const clientes = [
   { nome: "Juliana Ferreira", data: "12/04/2025" },
