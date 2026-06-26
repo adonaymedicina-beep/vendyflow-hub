@@ -43,6 +43,7 @@ import { Route as AppEquipeRouteImport } from './routes/app/equipe'
 import { Route as AppEncomendasRouteImport } from './routes/app/encomendas'
 import { Route as AppCuponsRouteImport } from './routes/app/cupons'
 import { Route as AppCsatRouteImport } from './routes/app/csat'
+import { Route as AppCrmFunilRouteImport } from './routes/app/crm-funil'
 import { Route as AppCrmRouteImport } from './routes/app/crm'
 import { Route as AppConfiguracoesRouteImport } from './routes/app/configuracoes'
 import { Route as AppConferenciaRouteImport } from './routes/app/conferencia'
@@ -279,6 +280,11 @@ const AppCuponsRoute = AppCuponsRouteImport.update({
 const AppCsatRoute = AppCsatRouteImport.update({
   id: '/csat',
   path: '/csat',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppCrmFunilRoute = AppCrmFunilRouteImport.update({
+  id: '/crm-funil',
+  path: '/crm-funil',
   getParentRoute: () => AppRoute,
 } as any)
 const AppCrmRoute = AppCrmRouteImport.update({
@@ -657,6 +663,7 @@ export interface FileRoutesByFullPath {
   '/app/conferencia': typeof AppConferenciaRoute
   '/app/configuracoes': typeof AppConfiguracoesRouteWithChildren
   '/app/crm': typeof AppCrmRouteWithChildren
+  '/app/crm-funil': typeof AppCrmFunilRoute
   '/app/csat': typeof AppCsatRoute
   '/app/cupons': typeof AppCuponsRoute
   '/app/encomendas': typeof AppEncomendasRoute
@@ -758,6 +765,7 @@ export interface FileRoutesByTo {
   '/app/conferencia': typeof AppConferenciaRoute
   '/app/configuracoes': typeof AppConfiguracoesRouteWithChildren
   '/app/crm': typeof AppCrmRouteWithChildren
+  '/app/crm-funil': typeof AppCrmFunilRoute
   '/app/csat': typeof AppCsatRoute
   '/app/cupons': typeof AppCuponsRoute
   '/app/encomendas': typeof AppEncomendasRoute
@@ -859,6 +867,7 @@ export interface FileRoutesById {
   '/app/conferencia': typeof AppConferenciaRoute
   '/app/configuracoes': typeof AppConfiguracoesRouteWithChildren
   '/app/crm': typeof AppCrmRouteWithChildren
+  '/app/crm-funil': typeof AppCrmFunilRoute
   '/app/csat': typeof AppCsatRoute
   '/app/cupons': typeof AppCuponsRoute
   '/app/encomendas': typeof AppEncomendasRoute
@@ -963,6 +972,7 @@ export interface FileRouteTypes {
     | '/app/conferencia'
     | '/app/configuracoes'
     | '/app/crm'
+    | '/app/crm-funil'
     | '/app/csat'
     | '/app/cupons'
     | '/app/encomendas'
@@ -1064,6 +1074,7 @@ export interface FileRouteTypes {
     | '/app/conferencia'
     | '/app/configuracoes'
     | '/app/crm'
+    | '/app/crm-funil'
     | '/app/csat'
     | '/app/cupons'
     | '/app/encomendas'
@@ -1164,6 +1175,7 @@ export interface FileRouteTypes {
     | '/app/conferencia'
     | '/app/configuracoes'
     | '/app/crm'
+    | '/app/crm-funil'
     | '/app/csat'
     | '/app/cupons'
     | '/app/encomendas'
@@ -1518,6 +1530,13 @@ declare module '@tanstack/react-router' {
       path: '/csat'
       fullPath: '/app/csat'
       preLoaderRoute: typeof AppCsatRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/crm-funil': {
+      id: '/app/crm-funil'
+      path: '/crm-funil'
+      fullPath: '/app/crm-funil'
+      preLoaderRoute: typeof AppCrmFunilRouteImport
       parentRoute: typeof AppRoute
     }
     '/app/crm': {
@@ -2090,6 +2109,7 @@ interface AppRouteChildren {
   AppConferenciaRoute: typeof AppConferenciaRoute
   AppConfiguracoesRoute: typeof AppConfiguracoesRouteWithChildren
   AppCrmRoute: typeof AppCrmRouteWithChildren
+  AppCrmFunilRoute: typeof AppCrmFunilRoute
   AppCsatRoute: typeof AppCsatRoute
   AppCuponsRoute: typeof AppCuponsRoute
   AppEncomendasRoute: typeof AppEncomendasRoute
@@ -2141,6 +2161,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppConferenciaRoute: AppConferenciaRoute,
   AppConfiguracoesRoute: AppConfiguracoesRouteWithChildren,
   AppCrmRoute: AppCrmRouteWithChildren,
+  AppCrmFunilRoute: AppCrmFunilRoute,
   AppCsatRoute: AppCsatRoute,
   AppCuponsRoute: AppCuponsRoute,
   AppEncomendasRoute: AppEncomendasRoute,
