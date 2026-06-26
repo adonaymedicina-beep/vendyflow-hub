@@ -333,9 +333,9 @@ function Dashboard() {
               </span>
             </div>
             <div className="text-center mt-3">
-              <a className="text-[12px] font-bold text-[#1A56DB] hover:underline" href="#">
+              <Link to="/app/vendas" className="text-[12px] font-bold text-[#1A56DB] hover:underline">
                 Ver relatório completo →
-              </a>
+              </Link>
             </div>
           </div>
 
