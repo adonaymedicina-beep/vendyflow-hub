@@ -75,14 +75,8 @@ export const Route = createFileRoute("/app/campanhas")({
   ),
 });
 
-const automacoes = [
-  { title: "Pós-venda", trigger: "Agradecimento + Link NPS", status: "Ativo", icon: CheckCircle2 },
-  { title: "Aniversário Cliente", trigger: "Mensagem personalizada no dia", status: "Ativo", icon: Calendar },
-  { title: "Cliente Inativo 60d", trigger: "Reativação com oferta", status: "Pausado", icon: AlertCircle },
-  { title: "Boleto Vencendo", trigger: "Alertas 3d, 1d e no dia", status: "Ativo", icon: Clock },
-  { title: "Boas-vindas", trigger: "Onboarding novo cliente", status: "Ativo", icon: Sparkles },
-  { title: "NPS Detrator", trigger: "Alerta imediato para gestor", status: "Ativo", icon: AlertCircle },
-];
+
+
 
 function MarketingPage() {
   const { tenantId } = useTenant();
@@ -93,6 +87,31 @@ function MarketingPage() {
   const [mensagem, setMensagem] = useState("");
   const [segmentacao, setSegmentacao] = useState("todos");
   const [agendado, setAgendado] = useState("");
+
+  const { data: automacoesData, isLoading: loadingAuto } = useQuery({
+    queryKey: ["automacoes", tenantId],
+    enabled: !!tenantId,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("automacoes")
+        .select("id, nome, gatilho, ativa, created_at")
+        .eq("tenant_id", tenantId!)
+        .order("created_at", { ascending: false });
+      return data ?? [];
+    },
+  });
+
+  const toggleAutomacao = async (id: string, ativa: boolean) => {
+    const { error } = await supabase
+      .from("automacoes")
+      .update({ ativa: !ativa })
+      .eq("id", id);
+    if (error) { toast.error("Erro ao atualizar automação"); return; }
+    queryClient.invalidateQueries({ queryKey: ["automacoes"] });
+    toast.success(ativa ? "Automação pausada" : "Automação ativada");
+  };
+
+
 
   const { data: campanhas, isLoading } = useQuery({
     queryKey: ["campanhas", tenantId],
@@ -156,6 +175,24 @@ function MarketingPage() {
       toast.success("Campanha removida");
     },
     onError: (e: any) => toast.error(e.message || "Erro"),
+  });
+
+  const dispararMutation = useMutation({
+    mutationFn: async (campanha: any) => {
+      if (!tenantId) throw new Error("Sem tenant");
+      const { error } = await supabase.rpc("disparar_campanha" as any, {
+        _tenant_id: tenantId,
+        _segmento: campanha.segmentacao ?? "todos",
+        _mensagem: campanha.mensagem_base ?? "",
+      });
+      if (error) throw error;
+      await supabase.from("campanhas").update({ status: "enviada" }).eq("id", campanha.id);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["campanhas"] });
+      toast.success("Campanha disparada com sucesso!");
+    },
+    onError: (e: any) => toast.error(e.message || "Erro ao disparar campanha"),
   });
 
   return (
@@ -239,6 +276,13 @@ function MarketingPage() {
                               <Button variant="ghost" size="sm" className="font-bold">Ações</Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
+                              <DropdownMenuItem
+                                onClick={() => dispararMutation.mutate(c)}
+                                disabled={dispararMutation.isPending || c.status === "enviada"}
+                                className="text-emerald-600"
+                              >
+                                <Zap className="w-3.5 h-3.5 mr-2" /> Disparar agora
+                              </DropdownMenuItem>
                               <DropdownMenuItem onClick={() => statusMutation.mutate({ id: c.id, status: "agendada" })}>
                                 Marcar agendada
                               </DropdownMenuItem>
@@ -264,28 +308,42 @@ function MarketingPage() {
         </TabsContent>
 
         <TabsContent value="automacoes" className="space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {automacoes.map((auto) => (
-              <Card key={auto.title} className="border-none shadow-sm bg-white rounded-[32px] p-6 hover:shadow-md transition-all">
-                <div className="flex justify-between items-start mb-4">
-                  <div className={cn(
-                    "w-12 h-12 rounded-2xl flex items-center justify-center transition-colors",
-                    auto.status === "Ativo" ? "bg-emerald-50 text-emerald-600" : "bg-slate-50 text-slate-400"
-                  )}>
-                    <auto.icon className="w-6 h-6" />
+          {loadingAuto ? (
+            <div className="text-slate-400 text-sm py-8 text-center">Carregando automações...</div>
+          ) : (automacoesData ?? []).length === 0 ? (
+            <div className="bg-white rounded-[32px] p-12 text-center space-y-3">
+              <Zap className="w-10 h-10 mx-auto text-slate-300" />
+              <p className="font-black text-slate-500">Nenhuma automação configurada</p>
+              <p className="text-sm text-slate-400">Acesse Automações no menu para criar gatilhos automáticos.</p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {(automacoesData ?? []).map((auto: any) => (
+                <Card key={auto.id} className="border-none shadow-sm bg-white rounded-[32px] p-6 hover:shadow-md transition-all">
+                  <div className="flex justify-between items-start mb-4">
+                    <div className={cn(
+                      "w-12 h-12 rounded-2xl flex items-center justify-center",
+                      auto.ativa ? "bg-emerald-50 text-emerald-600" : "bg-slate-50 text-slate-400"
+                    )}>
+                      <Zap className="w-6 h-6" />
+                    </div>
+                    <Badge variant={auto.ativa ? "default" : "secondary"} className="font-black text-[10px] uppercase">
+                      {auto.ativa ? "Ativo" : "Pausado"}
+                    </Badge>
                   </div>
-                  <Badge variant={auto.status === "Ativo" ? "default" : "secondary"} className="font-black text-[10px] uppercase">
-                    {auto.status}
-                  </Badge>
-                </div>
-                <h3 className="text-lg font-black text-slate-900 mb-1">{auto.title}</h3>
-                <p className="text-sm font-bold text-slate-400 mb-6">{auto.trigger}</p>
-                <Button variant="ghost" className="w-full justify-between font-black text-xs uppercase tracking-widest text-blue-600 hover:bg-blue-50 hover:text-blue-600 rounded-xl px-4">
-                  Configurar Gatilho <ArrowRight className="w-4 h-4" />
-                </Button>
-              </Card>
-            ))}
-          </div>
+                  <h3 className="text-lg font-black text-slate-900 mb-1">{auto.nome}</h3>
+                  <p className="text-sm font-bold text-slate-400 mb-6">{auto.gatilho ?? "—"}</p>
+                  <Button
+                    variant="ghost"
+                    className="w-full justify-between font-black text-xs uppercase tracking-widest text-blue-600 hover:bg-blue-50 hover:text-blue-600 rounded-xl px-4"
+                    onClick={() => toggleAutomacao(auto.id, auto.ativa)}
+                  >
+                    {auto.ativa ? "Pausar" : "Ativar"} <ArrowRight className="w-4 h-4" />
+                  </Button>
+                </Card>
+              ))}
+            </div>
+          )}
         </TabsContent>
 
         <TabsContent value="configuracoes" className="max-w-2xl">
