@@ -17,7 +17,6 @@ export function InactiveClients() {
         .from("clientes")
         .select("id, nome, ultima_compra")
         .eq("tenant_id", tenantId!)
-        .eq("ativo", true)
         .lt("ultima_compra", corte)
         .order("ultima_compra", { ascending: true })
         .limit(5);

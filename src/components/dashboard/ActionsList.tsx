@@ -18,7 +18,6 @@ export function ActionsList() {
         .from("clientes")
         .select("id", { count: "exact", head: true })
         .eq("tenant_id", tenantId!)
-        .eq("ativo", true)
         .lt("ultima_compra", corte45);
 
       if ((inativos ?? 0) > 0) {
@@ -35,7 +34,6 @@ export function ActionsList() {
       const { count: ruptura } = await supabase
         .from("produto_variantes")
         .select("id", { count: "exact", head: true })
-        .eq("ativo", true)
         .lte("estoque", 3)
         .gte("estoque", 0);
 
