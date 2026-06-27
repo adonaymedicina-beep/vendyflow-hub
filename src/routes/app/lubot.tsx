@@ -50,6 +50,7 @@ export const Route = createFileRoute("/app/lubot")({
 
 function LuBot() {
   const { tenantId } = useTenant();
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
