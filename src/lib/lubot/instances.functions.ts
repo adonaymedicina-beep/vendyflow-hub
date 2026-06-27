@@ -17,16 +17,27 @@ import { z } from "zod";
 export const listarInstancias = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const { data, error } = await context.supabase
+    // Descobre os tenants do usuário (RLS) antes de ler webhook_secret via admin (coluna sensível)
+    const { data: members, error: memErr } = await context.supabase
+      .from("tenant_members")
+      .select("tenant_id")
+      .eq("user_id", context.userId);
+    if (memErr) throw memErr;
+    const tenantIds = (members || []).map((m: any) => m.tenant_id);
+    if (tenantIds.length === 0) return [];
+
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data, error } = await supabaseAdmin
       .from("configuracoes_zapi")
       .select("id, loja_id, instance_id, numero_whatsapp, ia_ativa, modo, is_active, webhook_secret, lojas(nome)")
+      .in("tenant_id", tenantIds)
       .order("created_at", { ascending: true });
     if (error) throw error;
     const appUrl = process.env.APP_URL || "";
     return (data || []).map((c: any) => ({
       ...c,
       loja_nome: c.lojas?.nome,
-      webhook_url: `${appUrl}/api/public/whatsapp/webhook?secret=${c.webhook_secret}`,
+      webhook_url: `${appUrl}/api/public/whatsapp/webhook`,
     }));
   });
 
