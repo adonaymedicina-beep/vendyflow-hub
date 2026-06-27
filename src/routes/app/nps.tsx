@@ -141,7 +141,7 @@ function NpsPage() {
               </button>
             ))}
           </div>
-          <Button variant="outline" size="sm" className="gap-1.5 text-xs">
+          <Button variant="outline" size="sm" className="gap-1.5 text-xs" onClick={enviarPesquisa}>
             <IconSend className="w-3.5 h-3.5" /> Enviar pesquisa
           </Button>
           <Button asChild variant="outline" size="sm" className="gap-1.5 text-xs">
