@@ -43,9 +43,38 @@ export function TenantDetail({ tenantId }: { tenantId: string }) {
   const [confirm, setConfirm] = useState<null | "plan" | "trial" | "discount" | "cancel">(null);
   const [whatsappOpen, setWhatsappOpen] = useState(false);
   const [emailOpen, setEmailOpen] = useState(false);
+  const [impersonateOpen, setImpersonateOpen] = useState(false);
+  const [impersonating, setImpersonating] = useState(false);
   const [whatsappMsg, setWhatsappMsg] = useState("");
   const [emailSubject, setEmailSubject] = useState("");
   const [emailBody, setEmailBody] = useState("");
+
+  async function startImpersonation() {
+    if (!tenant) return;
+    setImpersonating(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("admin_impersonate", {
+        body: { tenant_id: tenantId },
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      sessionStorage.setItem(
+        "impersonation_session",
+        JSON.stringify({
+          token: data.token,
+          log_id: data.log_id,
+          tenant_name: data.tenant_name,
+          tenant_id: data.tenant_id,
+          exp: data.exp,
+        }),
+      );
+      window.location.href = data.redirect_url || "/app";
+    } catch (e: any) {
+      toast.error(e?.message || "Falha ao iniciar impersonação");
+      setImpersonating(false);
+      setImpersonateOpen(false);
+    }
+  }
 
   // Tenant base data
   const { data: tenant, isLoading } = useQuery({
@@ -362,7 +391,7 @@ export function TenantDetail({ tenantId }: { tenantId: string }) {
           <Card className="border-slate-200 shadow-none">
             <CardHeader><CardTitle className="text-base">Ações rápidas</CardTitle></CardHeader>
             <CardContent className="space-y-2">
-              <Button className="w-full bg-[#3C3489] hover:bg-[#2d2769]" disabled>
+              <Button className="w-full bg-[#3C3489] hover:bg-[#2d2769]" onClick={() => setImpersonateOpen(true)}>
                 <UserCheck className="w-4 h-4 mr-2" /> Entrar como lojista
               </Button>
               <Button variant="outline" className="w-full" onClick={() => setWhatsappOpen(true)}>
@@ -449,6 +478,23 @@ export function TenantDetail({ tenantId }: { tenantId: string }) {
           <DialogFooter>
             <Button variant="outline" onClick={() => setEmailOpen(false)}>Cancelar</Button>
             <Button onClick={() => { toast.success("E-mail enfileirado"); setEmailOpen(false); setEmailSubject(""); setEmailBody(""); }}>Enviar</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={impersonateOpen} onOpenChange={(o) => !impersonating && setImpersonateOpen(o)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Entrar como lojista</DialogTitle>
+            <DialogDescription>
+              Você vai entrar no ambiente de <strong>{tenant?.store_name}</strong>. Esta ação será registrada no log de auditoria.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setImpersonateOpen(false)} disabled={impersonating}>Cancelar</Button>
+            <Button className="bg-[#3C3489] hover:bg-[#2d2769]" onClick={startImpersonation} disabled={impersonating}>
+              {impersonating ? "Iniciando..." : "Confirmar e entrar"}
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

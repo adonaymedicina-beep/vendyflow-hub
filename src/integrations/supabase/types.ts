@@ -14,6 +14,41 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_impersonation_log: {
+        Row: {
+          admin_user_id: string
+          duracao_segundos: number | null
+          encerrado_em: string | null
+          id: string
+          iniciado_em: string
+          tenant_id: string
+        }
+        Insert: {
+          admin_user_id: string
+          duracao_segundos?: number | null
+          encerrado_em?: string | null
+          id?: string
+          iniciado_em?: string
+          tenant_id: string
+        }
+        Update: {
+          admin_user_id?: string
+          duracao_segundos?: number | null
+          encerrado_em?: string | null
+          id?: string
+          iniciado_em?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "admin_impersonation_log_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       admin_notas: {
         Row: {
           admin_user_id: string
