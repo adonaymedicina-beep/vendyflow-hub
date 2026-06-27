@@ -107,7 +107,7 @@ export function HistoricoEnvios() {
               {isLoading && <tr><td colSpan={8} className="p-6 text-center text-muted-foreground">Carregando…</td></tr>}
               {!isLoading && rows.length === 0 && <tr><td colSpan={8} className="p-6 text-center text-muted-foreground">Nenhum envio</td></tr>}
               {rows.map((r: any) => (
-                <>
+                <Fragment key={r.id}>
                   <tr key={r.id} className="border-t">
                     <td className="p-3 whitespace-nowrap">{new Date(r.criado_em).toLocaleString("pt-BR")}</td>
                     <td className="p-3"><Badge variant="outline" className={CANAL_CLR[r.canal] ?? ""}>{r.canal}</Badge></td>
@@ -144,7 +144,7 @@ export function HistoricoEnvios() {
                       </td>
                     </tr>
                   )}
-                </>
+                </Fragment>
               ))}
             </tbody>
           </table>
