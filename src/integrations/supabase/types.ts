@@ -6503,33 +6503,50 @@ export type Database = {
       }
       waitlist: {
         Row: {
+          convertido_em: string | null
           created_at: string
           email: string
           id: string
           nome: string
           notificado: boolean | null
+          origem: string | null
           segmento: string | null
+          tenant_id: string | null
           whatsapp: string | null
         }
         Insert: {
+          convertido_em?: string | null
           created_at?: string
           email: string
           id?: string
           nome: string
           notificado?: boolean | null
+          origem?: string | null
           segmento?: string | null
+          tenant_id?: string | null
           whatsapp?: string | null
         }
         Update: {
+          convertido_em?: string | null
           created_at?: string
           email?: string
           id?: string
           nome?: string
           notificado?: boolean | null
+          origem?: string | null
           segmento?: string | null
+          tenant_id?: string | null
           whatsapp?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "waitlist_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       whatsapp_envio_logs: {
         Row: {
