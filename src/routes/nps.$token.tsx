@@ -42,14 +42,11 @@ function NpsPage() {
 
   useEffect(() => {
     (async () => {
-      const { data, error } = await supabase
-        .from("nps_respostas")
-        .select("id, tenant_id, cliente_id, venda_id, respondido_em")
-        .eq("token", token)
-        .maybeSingle();
-      if (error || !data) setErro("Link inválido ou expirado.");
-      else if (data.respondido_em) setErro("Esta pesquisa já foi respondida. Obrigado pelo seu tempo! 💚");
-      else setInfo(data);
+      const { data, error } = await (supabase as any).rpc("get_nps_by_token", { p_token: token });
+      const row = Array.isArray(data) ? data[0] : data;
+      if (error || !row) setErro("Link inválido ou expirado.");
+      else if (row.respondido_em) setErro("Esta pesquisa já foi respondida. Obrigado pelo seu tempo! 💚");
+      else setInfo(row);
       setLoading(false);
     })();
   }, [token]);
@@ -57,18 +54,14 @@ function NpsPage() {
   const enviar = async () => {
     if (nota === null) return;
     setEnviando(true);
-    const sentimento = nota <= 6 ? "detrator" : nota <= 8 ? "neutro" : "promotor";
-    const { error } = await supabase
-      .from("nps_respostas")
-      .update({
-        nota,
-        comentario: comentario || null,
-        respondido_em: new Date().toISOString(),
-        sentimento,
-      })
-      .eq("token", token);
+    const { data, error } = await (supabase as any).rpc("responder_nps", {
+      p_token: token,
+      p_nota: nota,
+      p_comentario: comentario || "",
+    });
     setEnviando(false);
     if (error) { setErro(error.message); return; }
+    if (data === false) { setErro("Link inválido ou já respondido."); return; }
     setEnviado(true);
   };
 
