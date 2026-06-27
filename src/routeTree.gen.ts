@@ -25,7 +25,6 @@ import { Route as PortalContadorTenantSlugRouteImport } from './routes/portal-co
 import { Route as NpsTokenRouteImport } from './routes/nps.$token'
 import { Route as EmailUnsubscribeRouteImport } from './routes/email/unsubscribe'
 import { Route as CsatTokenRouteImport } from './routes/csat.$token'
-import { Route as CSlugRouteImport } from './routes/c.$slug'
 import { Route as AppUpsellRouteImport } from './routes/app/upsell'
 import { Route as AppTrocasRouteImport } from './routes/app/trocas'
 import { Route as AppProdutosRouteImport } from './routes/app/produtos'
@@ -49,7 +48,6 @@ import { Route as AppConfiguracoesRouteImport } from './routes/app/configuracoes
 import { Route as AppConferenciaRouteImport } from './routes/app/conferencia'
 import { Route as AppCentralIaRouteImport } from './routes/app/central-ia'
 import { Route as AppCentralAjudaRouteImport } from './routes/app/central-ajuda'
-import { Route as AppCatalogoRouteImport } from './routes/app/catalogo'
 import { Route as AppCampanhasRouteImport } from './routes/app/campanhas'
 import { Route as AppCaixaRouteImport } from './routes/app/caixa'
 import { Route as AppBackupsRouteImport } from './routes/app/backups'
@@ -191,11 +189,6 @@ const CsatTokenRoute = CsatTokenRouteImport.update({
   path: '/csat/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
-const CSlugRoute = CSlugRouteImport.update({
-  id: '/c/$slug',
-  path: '/c/$slug',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const AppUpsellRoute = AppUpsellRouteImport.update({
   id: '/upsell',
   path: '/upsell',
@@ -309,11 +302,6 @@ const AppCentralIaRoute = AppCentralIaRouteImport.update({
 const AppCentralAjudaRoute = AppCentralAjudaRouteImport.update({
   id: '/central-ajuda',
   path: '/central-ajuda',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppCatalogoRoute = AppCatalogoRouteImport.update({
-  id: '/catalogo',
-  path: '/catalogo',
   getParentRoute: () => AppRoute,
 } as any)
 const AppCampanhasRoute = AppCampanhasRouteImport.update({
@@ -652,7 +640,6 @@ export interface FileRoutesByFullPath {
   '/app/backups': typeof AppBackupsRoute
   '/app/caixa': typeof AppCaixaRoute
   '/app/campanhas': typeof AppCampanhasRoute
-  '/app/catalogo': typeof AppCatalogoRoute
   '/app/central-ajuda': typeof AppCentralAjudaRoute
   '/app/central-ia': typeof AppCentralIaRoute
   '/app/conferencia': typeof AppConferenciaRoute
@@ -676,7 +663,6 @@ export interface FileRoutesByFullPath {
   '/app/produtos': typeof AppProdutosRouteWithChildren
   '/app/trocas': typeof AppTrocasRoute
   '/app/upsell': typeof AppUpsellRoute
-  '/c/$slug': typeof CSlugRoute
   '/csat/$token': typeof CsatTokenRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/nps/$token': typeof NpsTokenRoute
@@ -753,7 +739,6 @@ export interface FileRoutesByTo {
   '/app/backups': typeof AppBackupsRoute
   '/app/caixa': typeof AppCaixaRoute
   '/app/campanhas': typeof AppCampanhasRoute
-  '/app/catalogo': typeof AppCatalogoRoute
   '/app/central-ajuda': typeof AppCentralAjudaRoute
   '/app/central-ia': typeof AppCentralIaRoute
   '/app/conferencia': typeof AppConferenciaRoute
@@ -776,7 +761,6 @@ export interface FileRoutesByTo {
   '/app/produtos': typeof AppProdutosRouteWithChildren
   '/app/trocas': typeof AppTrocasRoute
   '/app/upsell': typeof AppUpsellRoute
-  '/c/$slug': typeof CSlugRoute
   '/csat/$token': typeof CsatTokenRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/nps/$token': typeof NpsTokenRoute
@@ -854,7 +838,6 @@ export interface FileRoutesById {
   '/app/backups': typeof AppBackupsRoute
   '/app/caixa': typeof AppCaixaRoute
   '/app/campanhas': typeof AppCampanhasRoute
-  '/app/catalogo': typeof AppCatalogoRoute
   '/app/central-ajuda': typeof AppCentralAjudaRoute
   '/app/central-ia': typeof AppCentralIaRoute
   '/app/conferencia': typeof AppConferenciaRoute
@@ -878,7 +861,6 @@ export interface FileRoutesById {
   '/app/produtos': typeof AppProdutosRouteWithChildren
   '/app/trocas': typeof AppTrocasRoute
   '/app/upsell': typeof AppUpsellRoute
-  '/c/$slug': typeof CSlugRoute
   '/csat/$token': typeof CsatTokenRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/nps/$token': typeof NpsTokenRoute
@@ -958,7 +940,6 @@ export interface FileRouteTypes {
     | '/app/backups'
     | '/app/caixa'
     | '/app/campanhas'
-    | '/app/catalogo'
     | '/app/central-ajuda'
     | '/app/central-ia'
     | '/app/conferencia'
@@ -982,7 +963,6 @@ export interface FileRouteTypes {
     | '/app/produtos'
     | '/app/trocas'
     | '/app/upsell'
-    | '/c/$slug'
     | '/csat/$token'
     | '/email/unsubscribe'
     | '/nps/$token'
@@ -1059,7 +1039,6 @@ export interface FileRouteTypes {
     | '/app/backups'
     | '/app/caixa'
     | '/app/campanhas'
-    | '/app/catalogo'
     | '/app/central-ajuda'
     | '/app/central-ia'
     | '/app/conferencia'
@@ -1082,7 +1061,6 @@ export interface FileRouteTypes {
     | '/app/produtos'
     | '/app/trocas'
     | '/app/upsell'
-    | '/c/$slug'
     | '/csat/$token'
     | '/email/unsubscribe'
     | '/nps/$token'
@@ -1159,7 +1137,6 @@ export interface FileRouteTypes {
     | '/app/backups'
     | '/app/caixa'
     | '/app/campanhas'
-    | '/app/catalogo'
     | '/app/central-ajuda'
     | '/app/central-ia'
     | '/app/conferencia'
@@ -1183,7 +1160,6 @@ export interface FileRouteTypes {
     | '/app/produtos'
     | '/app/trocas'
     | '/app/upsell'
-    | '/c/$slug'
     | '/csat/$token'
     | '/email/unsubscribe'
     | '/nps/$token'
@@ -1255,7 +1231,6 @@ export interface RootRouteChildren {
   PrivacidadeRoute: typeof PrivacidadeRoute
   TermosRoute: typeof TermosRoute
   UnsubscribeRoute: typeof UnsubscribeRoute
-  CSlugRoute: typeof CSlugRoute
   CsatTokenRoute: typeof CsatTokenRoute
   EmailUnsubscribeRoute: typeof EmailUnsubscribeRoute
   NpsTokenRoute: typeof NpsTokenRoute
@@ -1393,13 +1368,6 @@ declare module '@tanstack/react-router' {
       path: '/csat/$token'
       fullPath: '/csat/$token'
       preLoaderRoute: typeof CsatTokenRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/c/$slug': {
-      id: '/c/$slug'
-      path: '/c/$slug'
-      fullPath: '/c/$slug'
-      preLoaderRoute: typeof CSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/app/upsell': {
@@ -1561,13 +1529,6 @@ declare module '@tanstack/react-router' {
       path: '/central-ajuda'
       fullPath: '/app/central-ajuda'
       preLoaderRoute: typeof AppCentralAjudaRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/catalogo': {
-      id: '/app/catalogo'
-      path: '/catalogo'
-      fullPath: '/app/catalogo'
-      preLoaderRoute: typeof AppCatalogoRouteImport
       parentRoute: typeof AppRoute
     }
     '/app/campanhas': {
@@ -2083,7 +2044,6 @@ interface AppRouteChildren {
   AppBackupsRoute: typeof AppBackupsRoute
   AppCaixaRoute: typeof AppCaixaRoute
   AppCampanhasRoute: typeof AppCampanhasRoute
-  AppCatalogoRoute: typeof AppCatalogoRoute
   AppCentralAjudaRoute: typeof AppCentralAjudaRoute
   AppCentralIaRoute: typeof AppCentralIaRoute
   AppConferenciaRoute: typeof AppConferenciaRoute
@@ -2134,7 +2094,6 @@ const AppRouteChildren: AppRouteChildren = {
   AppBackupsRoute: AppBackupsRoute,
   AppCaixaRoute: AppCaixaRoute,
   AppCampanhasRoute: AppCampanhasRoute,
-  AppCatalogoRoute: AppCatalogoRoute,
   AppCentralAjudaRoute: AppCentralAjudaRoute,
   AppCentralIaRoute: AppCentralIaRoute,
   AppConferenciaRoute: AppConferenciaRoute,
@@ -2205,7 +2164,6 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacidadeRoute: PrivacidadeRoute,
   TermosRoute: TermosRoute,
   UnsubscribeRoute: UnsubscribeRoute,
-  CSlugRoute: CSlugRoute,
   CsatTokenRoute: CsatTokenRoute,
   EmailUnsubscribeRoute: EmailUnsubscribeRoute,
   NpsTokenRoute: NpsTokenRoute,
