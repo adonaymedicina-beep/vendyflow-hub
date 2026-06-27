@@ -14,6 +14,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { Toggle } from "@/components/ui/toggle";
 import { toast } from "sonner";
+import { insertAuditLog } from "@/lib/audit";
 import { cn } from "@/lib/utils";
 import { ArrowLeft, MessageSquare, Mail, UserCheck, Calendar, Tag } from "lucide-react";
 
