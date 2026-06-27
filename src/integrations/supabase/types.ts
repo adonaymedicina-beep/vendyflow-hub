@@ -14,6 +14,47 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_followups: {
+        Row: {
+          admin_user_id: string
+          agendado_para: string
+          criado_em: string
+          descricao: string | null
+          feito_em: string | null
+          id: string
+          tenant_id: string
+          tipo: string
+        }
+        Insert: {
+          admin_user_id: string
+          agendado_para: string
+          criado_em?: string
+          descricao?: string | null
+          feito_em?: string | null
+          id?: string
+          tenant_id: string
+          tipo: string
+        }
+        Update: {
+          admin_user_id?: string
+          agendado_para?: string
+          criado_em?: string
+          descricao?: string | null
+          feito_em?: string | null
+          id?: string
+          tenant_id?: string
+          tipo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "admin_followups_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       admin_impersonation_log: {
         Row: {
           admin_user_id: string
