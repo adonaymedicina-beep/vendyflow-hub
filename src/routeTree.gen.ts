@@ -20,6 +20,7 @@ import { Route as AppRouteImport } from './routes/app'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppIndexRouteImport } from './routes/app/index'
+import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as PortalContadorTenantSlugRouteImport } from './routes/portal-contador/$tenantSlug'
 import { Route as NpsTokenRouteImport } from './routes/nps.$token'
 import { Route as EmailUnsubscribeRouteImport } from './routes/email/unsubscribe'
@@ -54,6 +55,22 @@ import { Route as AppAutomacoesRouteImport } from './routes/app/automacoes'
 import { Route as AppAtendimentosRouteImport } from './routes/app/atendimentos'
 import { Route as AppAssistenteRouteImport } from './routes/app/assistente'
 import { Route as AppAlertasRouteImport } from './routes/app/alertas'
+import { Route as AdminWhatsappInstanciasRouteImport } from './routes/admin/whatsapp-instancias'
+import { Route as AdminTenantsRouteImport } from './routes/admin/tenants'
+import { Route as AdminOnboardingTrackingRouteImport } from './routes/admin/onboarding-tracking'
+import { Route as AdminLogsRouteImport } from './routes/admin/logs'
+import { Route as AdminListaEsperaRouteImport } from './routes/admin/lista-espera'
+import { Route as AdminHistoricoEnviosRouteImport } from './routes/admin/historico-envios'
+import { Route as AdminHealthRouteImport } from './routes/admin/health'
+import { Route as AdminFeatureFlagsRouteImport } from './routes/admin/feature-flags'
+import { Route as AdminConsumoIaRouteImport } from './routes/admin/consumo-ia'
+import { Route as AdminConfiguracoesRouteImport } from './routes/admin/configuracoes'
+import { Route as AdminChurnsRouteImport } from './routes/admin/churns'
+import { Route as AdminChamadosRouteImport } from './routes/admin/chamados'
+import { Route as AdminBroadcastRouteImport } from './routes/admin/broadcast'
+import { Route as AdminAutomacoesRouteImport } from './routes/admin/automacoes'
+import { Route as AdminAssinaturasRouteImport } from './routes/admin/assinaturas'
+import { Route as AdminAcessoImpersonadoRouteImport } from './routes/admin/acesso-impersonado'
 import { Route as PortalContadorTenantSlugIndexRouteImport } from './routes/portal-contador/$tenantSlug/index'
 import { Route as AppVendasIndexRouteImport } from './routes/app/vendas/index'
 import { Route as AppRhIndexRouteImport } from './routes/app/rh/index'
@@ -85,6 +102,10 @@ import { Route as AppConfiguracoesDescontosRouteImport } from './routes/app/conf
 import { Route as AppConfiguracoesCancelamentoRouteImport } from './routes/app/configuracoes.cancelamento'
 import { Route as AppChamadosNovoRouteImport } from './routes/app/chamados.novo'
 import { Route as AppAdminConsumoIaRouteImport } from './routes/app/admin.consumo-ia'
+import { Route as AdminTenantsIdRouteImport } from './routes/admin/tenants.$id'
+import { Route as AdminCrmFunilRouteImport } from './routes/admin/crm.funil'
+import { Route as AdminCrmAcoesRouteImport } from './routes/admin/crm.acoes'
+import { Route as AdminChamadosIdRouteImport } from './routes/admin/chamados.$id'
 import { Route as LovableEmailTransactionalSendRouteImport } from './routes/lovable/email/transactional/send'
 import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
 import { Route as LovableEmailQueueProcessRouteImport } from './routes/lovable/email/queue/process'
@@ -160,6 +181,11 @@ const AppIndexRoute = AppIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => AppRoute,
+} as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminRoute,
 } as any)
 const PortalContadorTenantSlugRoute =
   PortalContadorTenantSlugRouteImport.update({
@@ -332,6 +358,86 @@ const AppAlertasRoute = AppAlertasRouteImport.update({
   path: '/alertas',
   getParentRoute: () => AppRoute,
 } as any)
+const AdminWhatsappInstanciasRoute = AdminWhatsappInstanciasRouteImport.update({
+  id: '/whatsapp-instancias',
+  path: '/whatsapp-instancias',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminTenantsRoute = AdminTenantsRouteImport.update({
+  id: '/tenants',
+  path: '/tenants',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminOnboardingTrackingRoute = AdminOnboardingTrackingRouteImport.update({
+  id: '/onboarding-tracking',
+  path: '/onboarding-tracking',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminLogsRoute = AdminLogsRouteImport.update({
+  id: '/logs',
+  path: '/logs',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminListaEsperaRoute = AdminListaEsperaRouteImport.update({
+  id: '/lista-espera',
+  path: '/lista-espera',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminHistoricoEnviosRoute = AdminHistoricoEnviosRouteImport.update({
+  id: '/historico-envios',
+  path: '/historico-envios',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminHealthRoute = AdminHealthRouteImport.update({
+  id: '/health',
+  path: '/health',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminFeatureFlagsRoute = AdminFeatureFlagsRouteImport.update({
+  id: '/feature-flags',
+  path: '/feature-flags',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminConsumoIaRoute = AdminConsumoIaRouteImport.update({
+  id: '/consumo-ia',
+  path: '/consumo-ia',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminConfiguracoesRoute = AdminConfiguracoesRouteImport.update({
+  id: '/configuracoes',
+  path: '/configuracoes',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminChurnsRoute = AdminChurnsRouteImport.update({
+  id: '/churns',
+  path: '/churns',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminChamadosRoute = AdminChamadosRouteImport.update({
+  id: '/chamados',
+  path: '/chamados',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminBroadcastRoute = AdminBroadcastRouteImport.update({
+  id: '/broadcast',
+  path: '/broadcast',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminAutomacoesRoute = AdminAutomacoesRouteImport.update({
+  id: '/automacoes',
+  path: '/automacoes',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminAssinaturasRoute = AdminAssinaturasRouteImport.update({
+  id: '/assinaturas',
+  path: '/assinaturas',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminAcessoImpersonadoRoute = AdminAcessoImpersonadoRouteImport.update({
+  id: '/acesso-impersonado',
+  path: '/acesso-impersonado',
+  getParentRoute: () => AdminRoute,
+} as any)
 const PortalContadorTenantSlugIndexRoute =
   PortalContadorTenantSlugIndexRouteImport.update({
     id: '/',
@@ -492,6 +598,26 @@ const AppAdminConsumoIaRoute = AppAdminConsumoIaRouteImport.update({
   path: '/admin/consumo-ia',
   getParentRoute: () => AppRoute,
 } as any)
+const AdminTenantsIdRoute = AdminTenantsIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => AdminTenantsRoute,
+} as any)
+const AdminCrmFunilRoute = AdminCrmFunilRouteImport.update({
+  id: '/crm/funil',
+  path: '/crm/funil',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminCrmAcoesRoute = AdminCrmAcoesRouteImport.update({
+  id: '/crm/acoes',
+  path: '/crm/acoes',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminChamadosIdRoute = AdminChamadosIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => AdminChamadosRoute,
+} as any)
 const LovableEmailTransactionalSendRoute =
   LovableEmailTransactionalSendRouteImport.update({
     id: '/lovable/email/transactional/send',
@@ -611,7 +737,7 @@ const ApiPublicHooksAutoCancelRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/admin': typeof AdminRoute
+  '/admin': typeof AdminRouteWithChildren
   '/app': typeof AppRouteWithChildren
   '/cadastro': typeof CadastroRoute
   '/checkout': typeof CheckoutRoute
@@ -620,6 +746,22 @@ export interface FileRoutesByFullPath {
   '/privacidade': typeof PrivacidadeRoute
   '/termos': typeof TermosRoute
   '/unsubscribe': typeof UnsubscribeRoute
+  '/admin/acesso-impersonado': typeof AdminAcessoImpersonadoRoute
+  '/admin/assinaturas': typeof AdminAssinaturasRoute
+  '/admin/automacoes': typeof AdminAutomacoesRoute
+  '/admin/broadcast': typeof AdminBroadcastRoute
+  '/admin/chamados': typeof AdminChamadosRouteWithChildren
+  '/admin/churns': typeof AdminChurnsRoute
+  '/admin/configuracoes': typeof AdminConfiguracoesRoute
+  '/admin/consumo-ia': typeof AdminConsumoIaRoute
+  '/admin/feature-flags': typeof AdminFeatureFlagsRoute
+  '/admin/health': typeof AdminHealthRoute
+  '/admin/historico-envios': typeof AdminHistoricoEnviosRoute
+  '/admin/lista-espera': typeof AdminListaEsperaRoute
+  '/admin/logs': typeof AdminLogsRoute
+  '/admin/onboarding-tracking': typeof AdminOnboardingTrackingRoute
+  '/admin/tenants': typeof AdminTenantsRouteWithChildren
+  '/admin/whatsapp-instancias': typeof AdminWhatsappInstanciasRoute
   '/app/alertas': typeof AppAlertasRoute
   '/app/assistente': typeof AppAssistenteRoute
   '/app/atendimentos': typeof AppAtendimentosRoute
@@ -654,7 +796,12 @@ export interface FileRoutesByFullPath {
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/nps/$token': typeof NpsTokenRoute
   '/portal-contador/$tenantSlug': typeof PortalContadorTenantSlugRouteWithChildren
+  '/admin/': typeof AdminIndexRoute
   '/app/': typeof AppIndexRoute
+  '/admin/chamados/$id': typeof AdminChamadosIdRoute
+  '/admin/crm/acoes': typeof AdminCrmAcoesRoute
+  '/admin/crm/funil': typeof AdminCrmFunilRoute
+  '/admin/tenants/$id': typeof AdminTenantsIdRoute
   '/app/admin/consumo-ia': typeof AppAdminConsumoIaRoute
   '/app/chamados/novo': typeof AppChamadosNovoRoute
   '/app/configuracoes/cancelamento': typeof AppConfiguracoesCancelamentoRoute
@@ -709,7 +856,6 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/admin': typeof AdminRoute
   '/cadastro': typeof CadastroRoute
   '/checkout': typeof CheckoutRoute
   '/login': typeof LoginRoute
@@ -717,6 +863,22 @@ export interface FileRoutesByTo {
   '/privacidade': typeof PrivacidadeRoute
   '/termos': typeof TermosRoute
   '/unsubscribe': typeof UnsubscribeRoute
+  '/admin/acesso-impersonado': typeof AdminAcessoImpersonadoRoute
+  '/admin/assinaturas': typeof AdminAssinaturasRoute
+  '/admin/automacoes': typeof AdminAutomacoesRoute
+  '/admin/broadcast': typeof AdminBroadcastRoute
+  '/admin/chamados': typeof AdminChamadosRouteWithChildren
+  '/admin/churns': typeof AdminChurnsRoute
+  '/admin/configuracoes': typeof AdminConfiguracoesRoute
+  '/admin/consumo-ia': typeof AdminConsumoIaRoute
+  '/admin/feature-flags': typeof AdminFeatureFlagsRoute
+  '/admin/health': typeof AdminHealthRoute
+  '/admin/historico-envios': typeof AdminHistoricoEnviosRoute
+  '/admin/lista-espera': typeof AdminListaEsperaRoute
+  '/admin/logs': typeof AdminLogsRoute
+  '/admin/onboarding-tracking': typeof AdminOnboardingTrackingRoute
+  '/admin/tenants': typeof AdminTenantsRouteWithChildren
+  '/admin/whatsapp-instancias': typeof AdminWhatsappInstanciasRoute
   '/app/alertas': typeof AppAlertasRoute
   '/app/assistente': typeof AppAssistenteRoute
   '/app/atendimentos': typeof AppAtendimentosRoute
@@ -748,7 +910,12 @@ export interface FileRoutesByTo {
   '/csat/$token': typeof CsatTokenRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/nps/$token': typeof NpsTokenRoute
+  '/admin': typeof AdminIndexRoute
   '/app': typeof AppIndexRoute
+  '/admin/chamados/$id': typeof AdminChamadosIdRoute
+  '/admin/crm/acoes': typeof AdminCrmAcoesRoute
+  '/admin/crm/funil': typeof AdminCrmFunilRoute
+  '/admin/tenants/$id': typeof AdminTenantsIdRoute
   '/app/admin/consumo-ia': typeof AppAdminConsumoIaRoute
   '/app/chamados/novo': typeof AppChamadosNovoRoute
   '/app/configuracoes/cancelamento': typeof AppConfiguracoesCancelamentoRoute
@@ -804,7 +971,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/admin': typeof AdminRoute
+  '/admin': typeof AdminRouteWithChildren
   '/app': typeof AppRouteWithChildren
   '/cadastro': typeof CadastroRoute
   '/checkout': typeof CheckoutRoute
@@ -813,6 +980,22 @@ export interface FileRoutesById {
   '/privacidade': typeof PrivacidadeRoute
   '/termos': typeof TermosRoute
   '/unsubscribe': typeof UnsubscribeRoute
+  '/admin/acesso-impersonado': typeof AdminAcessoImpersonadoRoute
+  '/admin/assinaturas': typeof AdminAssinaturasRoute
+  '/admin/automacoes': typeof AdminAutomacoesRoute
+  '/admin/broadcast': typeof AdminBroadcastRoute
+  '/admin/chamados': typeof AdminChamadosRouteWithChildren
+  '/admin/churns': typeof AdminChurnsRoute
+  '/admin/configuracoes': typeof AdminConfiguracoesRoute
+  '/admin/consumo-ia': typeof AdminConsumoIaRoute
+  '/admin/feature-flags': typeof AdminFeatureFlagsRoute
+  '/admin/health': typeof AdminHealthRoute
+  '/admin/historico-envios': typeof AdminHistoricoEnviosRoute
+  '/admin/lista-espera': typeof AdminListaEsperaRoute
+  '/admin/logs': typeof AdminLogsRoute
+  '/admin/onboarding-tracking': typeof AdminOnboardingTrackingRoute
+  '/admin/tenants': typeof AdminTenantsRouteWithChildren
+  '/admin/whatsapp-instancias': typeof AdminWhatsappInstanciasRoute
   '/app/alertas': typeof AppAlertasRoute
   '/app/assistente': typeof AppAssistenteRoute
   '/app/atendimentos': typeof AppAtendimentosRoute
@@ -847,7 +1030,12 @@ export interface FileRoutesById {
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/nps/$token': typeof NpsTokenRoute
   '/portal-contador/$tenantSlug': typeof PortalContadorTenantSlugRouteWithChildren
+  '/admin/': typeof AdminIndexRoute
   '/app/': typeof AppIndexRoute
+  '/admin/chamados/$id': typeof AdminChamadosIdRoute
+  '/admin/crm/acoes': typeof AdminCrmAcoesRoute
+  '/admin/crm/funil': typeof AdminCrmFunilRoute
+  '/admin/tenants/$id': typeof AdminTenantsIdRoute
   '/app/admin/consumo-ia': typeof AppAdminConsumoIaRoute
   '/app/chamados/novo': typeof AppChamadosNovoRoute
   '/app/configuracoes/cancelamento': typeof AppConfiguracoesCancelamentoRoute
@@ -913,6 +1101,22 @@ export interface FileRouteTypes {
     | '/privacidade'
     | '/termos'
     | '/unsubscribe'
+    | '/admin/acesso-impersonado'
+    | '/admin/assinaturas'
+    | '/admin/automacoes'
+    | '/admin/broadcast'
+    | '/admin/chamados'
+    | '/admin/churns'
+    | '/admin/configuracoes'
+    | '/admin/consumo-ia'
+    | '/admin/feature-flags'
+    | '/admin/health'
+    | '/admin/historico-envios'
+    | '/admin/lista-espera'
+    | '/admin/logs'
+    | '/admin/onboarding-tracking'
+    | '/admin/tenants'
+    | '/admin/whatsapp-instancias'
     | '/app/alertas'
     | '/app/assistente'
     | '/app/atendimentos'
@@ -947,7 +1151,12 @@ export interface FileRouteTypes {
     | '/email/unsubscribe'
     | '/nps/$token'
     | '/portal-contador/$tenantSlug'
+    | '/admin/'
     | '/app/'
+    | '/admin/chamados/$id'
+    | '/admin/crm/acoes'
+    | '/admin/crm/funil'
+    | '/admin/tenants/$id'
     | '/app/admin/consumo-ia'
     | '/app/chamados/novo'
     | '/app/configuracoes/cancelamento'
@@ -1002,7 +1211,6 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/admin'
     | '/cadastro'
     | '/checkout'
     | '/login'
@@ -1010,6 +1218,22 @@ export interface FileRouteTypes {
     | '/privacidade'
     | '/termos'
     | '/unsubscribe'
+    | '/admin/acesso-impersonado'
+    | '/admin/assinaturas'
+    | '/admin/automacoes'
+    | '/admin/broadcast'
+    | '/admin/chamados'
+    | '/admin/churns'
+    | '/admin/configuracoes'
+    | '/admin/consumo-ia'
+    | '/admin/feature-flags'
+    | '/admin/health'
+    | '/admin/historico-envios'
+    | '/admin/lista-espera'
+    | '/admin/logs'
+    | '/admin/onboarding-tracking'
+    | '/admin/tenants'
+    | '/admin/whatsapp-instancias'
     | '/app/alertas'
     | '/app/assistente'
     | '/app/atendimentos'
@@ -1041,7 +1265,12 @@ export interface FileRouteTypes {
     | '/csat/$token'
     | '/email/unsubscribe'
     | '/nps/$token'
+    | '/admin'
     | '/app'
+    | '/admin/chamados/$id'
+    | '/admin/crm/acoes'
+    | '/admin/crm/funil'
+    | '/admin/tenants/$id'
     | '/app/admin/consumo-ia'
     | '/app/chamados/novo'
     | '/app/configuracoes/cancelamento'
@@ -1105,6 +1334,22 @@ export interface FileRouteTypes {
     | '/privacidade'
     | '/termos'
     | '/unsubscribe'
+    | '/admin/acesso-impersonado'
+    | '/admin/assinaturas'
+    | '/admin/automacoes'
+    | '/admin/broadcast'
+    | '/admin/chamados'
+    | '/admin/churns'
+    | '/admin/configuracoes'
+    | '/admin/consumo-ia'
+    | '/admin/feature-flags'
+    | '/admin/health'
+    | '/admin/historico-envios'
+    | '/admin/lista-espera'
+    | '/admin/logs'
+    | '/admin/onboarding-tracking'
+    | '/admin/tenants'
+    | '/admin/whatsapp-instancias'
     | '/app/alertas'
     | '/app/assistente'
     | '/app/atendimentos'
@@ -1139,7 +1384,12 @@ export interface FileRouteTypes {
     | '/email/unsubscribe'
     | '/nps/$token'
     | '/portal-contador/$tenantSlug'
+    | '/admin/'
     | '/app/'
+    | '/admin/chamados/$id'
+    | '/admin/crm/acoes'
+    | '/admin/crm/funil'
+    | '/admin/tenants/$id'
     | '/app/admin/consumo-ia'
     | '/app/chamados/novo'
     | '/app/configuracoes/cancelamento'
@@ -1195,7 +1445,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  AdminRoute: typeof AdminRoute
+  AdminRoute: typeof AdminRouteWithChildren
   AppRoute: typeof AppRouteWithChildren
   CadastroRoute: typeof CadastroRoute
   CheckoutRoute: typeof CheckoutRoute
@@ -1307,6 +1557,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/app/'
       preLoaderRoute: typeof AppIndexRouteImport
       parentRoute: typeof AppRoute
+    }
+    '/admin/': {
+      id: '/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/portal-contador/$tenantSlug': {
       id: '/portal-contador/$tenantSlug'
@@ -1546,6 +1803,118 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAlertasRouteImport
       parentRoute: typeof AppRoute
     }
+    '/admin/whatsapp-instancias': {
+      id: '/admin/whatsapp-instancias'
+      path: '/whatsapp-instancias'
+      fullPath: '/admin/whatsapp-instancias'
+      preLoaderRoute: typeof AdminWhatsappInstanciasRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/tenants': {
+      id: '/admin/tenants'
+      path: '/tenants'
+      fullPath: '/admin/tenants'
+      preLoaderRoute: typeof AdminTenantsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/onboarding-tracking': {
+      id: '/admin/onboarding-tracking'
+      path: '/onboarding-tracking'
+      fullPath: '/admin/onboarding-tracking'
+      preLoaderRoute: typeof AdminOnboardingTrackingRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/logs': {
+      id: '/admin/logs'
+      path: '/logs'
+      fullPath: '/admin/logs'
+      preLoaderRoute: typeof AdminLogsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/lista-espera': {
+      id: '/admin/lista-espera'
+      path: '/lista-espera'
+      fullPath: '/admin/lista-espera'
+      preLoaderRoute: typeof AdminListaEsperaRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/historico-envios': {
+      id: '/admin/historico-envios'
+      path: '/historico-envios'
+      fullPath: '/admin/historico-envios'
+      preLoaderRoute: typeof AdminHistoricoEnviosRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/health': {
+      id: '/admin/health'
+      path: '/health'
+      fullPath: '/admin/health'
+      preLoaderRoute: typeof AdminHealthRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/feature-flags': {
+      id: '/admin/feature-flags'
+      path: '/feature-flags'
+      fullPath: '/admin/feature-flags'
+      preLoaderRoute: typeof AdminFeatureFlagsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/consumo-ia': {
+      id: '/admin/consumo-ia'
+      path: '/consumo-ia'
+      fullPath: '/admin/consumo-ia'
+      preLoaderRoute: typeof AdminConsumoIaRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/configuracoes': {
+      id: '/admin/configuracoes'
+      path: '/configuracoes'
+      fullPath: '/admin/configuracoes'
+      preLoaderRoute: typeof AdminConfiguracoesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/churns': {
+      id: '/admin/churns'
+      path: '/churns'
+      fullPath: '/admin/churns'
+      preLoaderRoute: typeof AdminChurnsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/chamados': {
+      id: '/admin/chamados'
+      path: '/chamados'
+      fullPath: '/admin/chamados'
+      preLoaderRoute: typeof AdminChamadosRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/broadcast': {
+      id: '/admin/broadcast'
+      path: '/broadcast'
+      fullPath: '/admin/broadcast'
+      preLoaderRoute: typeof AdminBroadcastRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/automacoes': {
+      id: '/admin/automacoes'
+      path: '/automacoes'
+      fullPath: '/admin/automacoes'
+      preLoaderRoute: typeof AdminAutomacoesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/assinaturas': {
+      id: '/admin/assinaturas'
+      path: '/assinaturas'
+      fullPath: '/admin/assinaturas'
+      preLoaderRoute: typeof AdminAssinaturasRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/acesso-impersonado': {
+      id: '/admin/acesso-impersonado'
+      path: '/acesso-impersonado'
+      fullPath: '/admin/acesso-impersonado'
+      preLoaderRoute: typeof AdminAcessoImpersonadoRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/portal-contador/$tenantSlug/': {
       id: '/portal-contador/$tenantSlug/'
       path: '/'
@@ -1763,6 +2132,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAdminConsumoIaRouteImport
       parentRoute: typeof AppRoute
     }
+    '/admin/tenants/$id': {
+      id: '/admin/tenants/$id'
+      path: '/$id'
+      fullPath: '/admin/tenants/$id'
+      preLoaderRoute: typeof AdminTenantsIdRouteImport
+      parentRoute: typeof AdminTenantsRoute
+    }
+    '/admin/crm/funil': {
+      id: '/admin/crm/funil'
+      path: '/crm/funil'
+      fullPath: '/admin/crm/funil'
+      preLoaderRoute: typeof AdminCrmFunilRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/crm/acoes': {
+      id: '/admin/crm/acoes'
+      path: '/crm/acoes'
+      fullPath: '/admin/crm/acoes'
+      preLoaderRoute: typeof AdminCrmAcoesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/chamados/$id': {
+      id: '/admin/chamados/$id'
+      path: '/$id'
+      fullPath: '/admin/chamados/$id'
+      preLoaderRoute: typeof AdminChamadosIdRouteImport
+      parentRoute: typeof AdminChamadosRoute
+    }
     '/lovable/email/transactional/send': {
       id: '/lovable/email/transactional/send'
       path: '/lovable/email/transactional/send'
@@ -1905,6 +2302,76 @@ declare module '@tanstack/react-router' {
     }
   }
 }
+
+interface AdminChamadosRouteChildren {
+  AdminChamadosIdRoute: typeof AdminChamadosIdRoute
+}
+
+const AdminChamadosRouteChildren: AdminChamadosRouteChildren = {
+  AdminChamadosIdRoute: AdminChamadosIdRoute,
+}
+
+const AdminChamadosRouteWithChildren = AdminChamadosRoute._addFileChildren(
+  AdminChamadosRouteChildren,
+)
+
+interface AdminTenantsRouteChildren {
+  AdminTenantsIdRoute: typeof AdminTenantsIdRoute
+}
+
+const AdminTenantsRouteChildren: AdminTenantsRouteChildren = {
+  AdminTenantsIdRoute: AdminTenantsIdRoute,
+}
+
+const AdminTenantsRouteWithChildren = AdminTenantsRoute._addFileChildren(
+  AdminTenantsRouteChildren,
+)
+
+interface AdminRouteChildren {
+  AdminAcessoImpersonadoRoute: typeof AdminAcessoImpersonadoRoute
+  AdminAssinaturasRoute: typeof AdminAssinaturasRoute
+  AdminAutomacoesRoute: typeof AdminAutomacoesRoute
+  AdminBroadcastRoute: typeof AdminBroadcastRoute
+  AdminChamadosRoute: typeof AdminChamadosRouteWithChildren
+  AdminChurnsRoute: typeof AdminChurnsRoute
+  AdminConfiguracoesRoute: typeof AdminConfiguracoesRoute
+  AdminConsumoIaRoute: typeof AdminConsumoIaRoute
+  AdminFeatureFlagsRoute: typeof AdminFeatureFlagsRoute
+  AdminHealthRoute: typeof AdminHealthRoute
+  AdminHistoricoEnviosRoute: typeof AdminHistoricoEnviosRoute
+  AdminListaEsperaRoute: typeof AdminListaEsperaRoute
+  AdminLogsRoute: typeof AdminLogsRoute
+  AdminOnboardingTrackingRoute: typeof AdminOnboardingTrackingRoute
+  AdminTenantsRoute: typeof AdminTenantsRouteWithChildren
+  AdminWhatsappInstanciasRoute: typeof AdminWhatsappInstanciasRoute
+  AdminIndexRoute: typeof AdminIndexRoute
+  AdminCrmAcoesRoute: typeof AdminCrmAcoesRoute
+  AdminCrmFunilRoute: typeof AdminCrmFunilRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminAcessoImpersonadoRoute: AdminAcessoImpersonadoRoute,
+  AdminAssinaturasRoute: AdminAssinaturasRoute,
+  AdminAutomacoesRoute: AdminAutomacoesRoute,
+  AdminBroadcastRoute: AdminBroadcastRoute,
+  AdminChamadosRoute: AdminChamadosRouteWithChildren,
+  AdminChurnsRoute: AdminChurnsRoute,
+  AdminConfiguracoesRoute: AdminConfiguracoesRoute,
+  AdminConsumoIaRoute: AdminConsumoIaRoute,
+  AdminFeatureFlagsRoute: AdminFeatureFlagsRoute,
+  AdminHealthRoute: AdminHealthRoute,
+  AdminHistoricoEnviosRoute: AdminHistoricoEnviosRoute,
+  AdminListaEsperaRoute: AdminListaEsperaRoute,
+  AdminLogsRoute: AdminLogsRoute,
+  AdminOnboardingTrackingRoute: AdminOnboardingTrackingRoute,
+  AdminTenantsRoute: AdminTenantsRouteWithChildren,
+  AdminWhatsappInstanciasRoute: AdminWhatsappInstanciasRoute,
+  AdminIndexRoute: AdminIndexRoute,
+  AdminCrmAcoesRoute: AdminCrmAcoesRoute,
+  AdminCrmFunilRoute: AdminCrmFunilRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 
 interface AppConfiguracoesRouteChildren {
   AppConfiguracoesCancelamentoRoute: typeof AppConfiguracoesCancelamentoRoute
@@ -2111,7 +2578,7 @@ const PortalContadorTenantSlugRouteWithChildren =
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  AdminRoute: AdminRoute,
+  AdminRoute: AdminRouteWithChildren,
   AppRoute: AppRouteWithChildren,
   CadastroRoute: CadastroRoute,
   CheckoutRoute: CheckoutRoute,
