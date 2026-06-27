@@ -14,6 +14,57 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_broadcast_log: {
+        Row: {
+          admin_user_id: string
+          agendado_para: string | null
+          assunto_email: string | null
+          canal: string
+          concluido_em: string | null
+          criado_em: string
+          enviados: number
+          falhas: number
+          id: string
+          iniciado_em: string | null
+          mensagem: string
+          segmento: Json
+          status: string
+          total_destinatarios: number
+        }
+        Insert: {
+          admin_user_id: string
+          agendado_para?: string | null
+          assunto_email?: string | null
+          canal: string
+          concluido_em?: string | null
+          criado_em?: string
+          enviados?: number
+          falhas?: number
+          id?: string
+          iniciado_em?: string | null
+          mensagem: string
+          segmento: Json
+          status?: string
+          total_destinatarios?: number
+        }
+        Update: {
+          admin_user_id?: string
+          agendado_para?: string | null
+          assunto_email?: string | null
+          canal?: string
+          concluido_em?: string | null
+          criado_em?: string
+          enviados?: number
+          falhas?: number
+          id?: string
+          iniciado_em?: string | null
+          mensagem?: string
+          segmento?: Json
+          status?: string
+          total_destinatarios?: number
+        }
+        Relationships: []
+      }
       admin_followups: {
         Row: {
           admin_user_id: string
