@@ -63,8 +63,11 @@ function CrediarioPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<string | null>(null);
 
+  const { tenantId } = useTenant();
+
   const { data: parcelas, isLoading } = useQuery({
-    queryKey: ["crediario_parcelas"],
+    queryKey: ["crediario_parcelas", tenantId],
+    enabled: !!tenantId,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("crediario_parcelas")
@@ -73,12 +76,14 @@ function CrediarioPage() {
           cliente:clientes(nome),
           venda:vendas(id)
         `)
+        .eq("tenant_id", tenantId!)
         .order("data_vencimento", { ascending: true });
 
       if (error) throw error;
       return data;
     },
   });
+
 
   const updateStatusMutation = useMutation({
     mutationFn: async ({ id, status }: { id: string; status: any }) => {
