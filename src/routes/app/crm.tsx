@@ -154,6 +154,26 @@ function CRMContent() {
     window.open(`https://wa.me/55${phone}?text=${encodeURIComponent(msg)}`, "_blank");
   };
 
+  function exportarClientes() {
+    const header = ["Nome", "WhatsApp", "Email", "Segmento", "Total compras", "Última compra"];
+    const rows = (clientes || []).map((c: any) => [
+      c.nome ?? "",
+      c.whatsapp ?? "",
+      c.email ?? "",
+      c.segmento ?? "",
+      ((c.total_compras ?? 0) / 100).toFixed(2),
+      c.ultima_compra ? new Date(c.ultima_compra).toLocaleDateString("pt-BR") : "",
+    ].join(";"));
+    const csv = [header.join(";"), ...rows].join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `clientes-${Date.now()}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
   if (clientesError) {
     return (
       <div className="flex flex-col items-center justify-center py-16 text-slate-500 gap-2">
