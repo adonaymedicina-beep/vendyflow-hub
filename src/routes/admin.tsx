@@ -56,6 +56,7 @@ import { CommunicationView } from "@/components/admin/CommunicationView";
 import { FeatureFlagsView } from "@/components/admin/FeatureFlagsView";
 import { SettingsView } from "@/components/admin/SettingsView";
 import { SupportView } from "@/components/admin/SupportView";
+import { WhatsAppView } from "@/components/admin/WhatsAppView";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/admin")({
@@ -170,6 +171,7 @@ function AdminPlatform() {
             { id: "waitlist", label: "Waitlist", icon: Clock, badge: 0 },
             { id: "communication", label: "Comunicações", icon: MessageSquare, badge: 0 },
             { id: "features", label: "Feature Flags", icon: Flag, badge: 0 },
+            { id: "whatsapp", label: "WhatsApp / Z-API", icon: Smartphone, badge: 0 },
             { id: "settings", label: "Configurações", icon: Settings, badge: 0 },
           ].map((item) => (
             <button
@@ -234,6 +236,9 @@ function AdminPlatform() {
           </TabsContent>
           <TabsContent value="features" className="m-0 focus-visible:outline-none">
             <FeatureFlagsView />
+          </TabsContent>
+          <TabsContent value="whatsapp" className="m-0 focus-visible:outline-none">
+            <WhatsAppView />
           </TabsContent>
           <TabsContent value="settings" className="m-0 focus-visible:outline-none">
             <SettingsView />
