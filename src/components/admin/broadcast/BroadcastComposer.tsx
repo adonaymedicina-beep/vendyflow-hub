@@ -18,6 +18,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
+import { insertAuditLog } from "@/lib/audit";
 import { useSearch, useNavigate } from "@tanstack/react-router";
 import { Send, Users } from "lucide-react";
 
