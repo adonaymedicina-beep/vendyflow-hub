@@ -1,44 +1,24 @@
 /**
  * VENDY360-DOC — Central de IA
  * Arquivo: src/routes/app/central-ia.tsx
- *
- * Hub com todos os recursos de IA disponíveis.
- *
- * Convenções deste arquivo:
- *  - Cada função handler/hook abaixo possui comentário explicando seu papel.
- *  - Chamadas a supabase.* representam acesso ao backend (Lovable Cloud).
- *  - Botões/ícones sem ação implementada são marcados com "SEM FUNÇÃO".
  */
 
-import { createFileRoute } from "@tanstack/react-router";
-import { 
-  Sparkles, 
-  TrendingUp, 
-  AlertCircle, 
-  MessageCircle, 
-  Box, 
-  Target, 
-  ArrowRight,
-  Download,
-  RefreshCw,
-  Zap,
-  BarChart3,
-  Calendar,
-  Layers,
-  ChevronRight,
-  BrainCircuit,
-  Info
+import { createFileRoute, Link } from "@tanstack/react-router";
+import {
+  TrendingUp, AlertCircle, Box, Sparkles, Target, ArrowRight,
+  Zap, BarChart3, BrainCircuit, Info, ChevronRight,
 } from "lucide-react";
-import { useState } from "react";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { useQuery } from "@tanstack/react-query";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
-import { toast } from "sonner";
 import { cn } from "@/lib/utils";
-
+import { supabase } from "@/integrations/supabase/client";
+import { useTenant } from "@/hooks/use-tenant";
 import { PlanGate } from "@/components/PlanGate";
+import { startOfMonth, endOfMonth, subMonths, format } from "date-fns";
+import { ptBR } from "date-fns/locale";
 
 export const Route = createFileRoute("/app/central-ia")({
   component: () => (
@@ -48,199 +28,307 @@ export const Route = createFileRoute("/app/central-ia")({
   ),
 });
 
+const brl = (v: number) =>
+  (v / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
 function CentralIA() {
-  const [loading, setLoading] = useState(false);
+  const { tenantId } = useTenant();
+  const now = new Date();
+  const inicioMes = startOfMonth(now).toISOString();
+  const fimMes = endOfMonth(now).toISOString();
+  const inicioMesAnt = startOfMonth(subMonths(now, 1)).toISOString();
+  const fimMesAnt = endOfMonth(subMonths(now, 1)).toISOString();
+
+  const { data: vendasMes, isLoading: lVendas } = useQuery({
+    queryKey: ["cia-vendas-mes", tenantId, inicioMes],
+    enabled: !!tenantId,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("vendas")
+        .select("total, created_at, cliente_id")
+        .eq("tenant_id", tenantId!)
+        .eq("status", "finalizada")
+        .gte("created_at", inicioMes)
+        .lte("created_at", fimMes);
+      return data ?? [];
+    },
+  });
+
+  const { data: vendasMesAnt } = useQuery({
+    queryKey: ["cia-vendas-mes-ant", tenantId, inicioMesAnt],
+    enabled: !!tenantId,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("vendas")
+        .select("total")
+        .eq("tenant_id", tenantId!)
+        .eq("status", "finalizada")
+        .gte("created_at", inicioMesAnt)
+        .lte("created_at", fimMesAnt);
+      return data ?? [];
+    },
+  });
+
+  const { data: clientesRisco } = useQuery({
+    queryKey: ["cia-clientes-risco", tenantId],
+    enabled: !!tenantId,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("clientes")
+        .select("id, nome, segmento, ultima_compra")
+        .eq("tenant_id", tenantId!)
+        .in("segmento", ["em_risco", "inativo"]);
+      return data ?? [];
+    },
+  });
+
+  const { data: estoqueRuptura } = useQuery({
+    queryKey: ["cia-ruptura", tenantId],
+    enabled: !!tenantId,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("produto_variantes")
+        .select("id, estoque, produtos(nome, tenant_id)")
+        .lte("estoque", 3)
+        .gt("estoque", 0)
+        .eq("ativo", true);
+      return (data ?? []).filter((v: any) => v.produtos?.tenant_id === tenantId);
+    },
+  });
+
+  const { data: upsellItems } = useQuery({
+    queryKey: ["cia-upsell", tenantId],
+    enabled: !!tenantId,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("upsell_config")
+        .select("id, ancora:produtos!upsell_config_produto_ancora_id_fkey(nome), sugerido:produtos!upsell_config_produto_sugerido_id_fkey(nome), conversao_percent")
+        .eq("tenant_id", tenantId!)
+        .eq("ativo", true)
+        .order("conversao_percent", { ascending: false })
+        .limit(3);
+      return data ?? [];
+    },
+  });
+
+  const receitaMes = (vendasMes ?? []).reduce((s: number, v: any) => s + (v.total ?? 0), 0);
+  const receitaAnt = (vendasMesAnt ?? []).reduce((s: number, v: any) => s + (v.total ?? 0), 0);
+  const variacaoReceita = receitaAnt > 0 ? Math.round(((receitaMes - receitaAnt) / receitaAnt) * 100) : 0;
+  const totalVendas = (vendasMes ?? []).length;
+  const ticketMedio = totalVendas > 0 ? Math.round(receitaMes / totalVendas) : 0;
+  const clientesEmRisco = (clientesRisco ?? []).length;
+  const produtosRuptura = (estoqueRuptura ?? []).length;
+
+  const isLoading = lVendas;
 
   const insights = [
-    { 
-      t: "Análise de Vendas", 
-      d: "Aumento de 32% detectado em vestidos florais. Sugestão: reforçar estoque para o próximo fim de semana.", 
+    {
+      t: "Faturamento do Mês",
+      d: `${brl(receitaMes)} em ${totalVendas} vendas. Ticket médio: ${brl(ticketMedio)}. ${variacaoReceita >= 0 ? `Alta de ${variacaoReceita}%` : `Queda de ${Math.abs(variacaoReceita)}%`} vs mês anterior.`,
       cat: "Vendas",
-      status: "oportunidade",
-      icon: <TrendingUp className="w-5 h-5 text-emerald-500" />
+      status: variacaoReceita >= 0 ? "oportunidade" : "alerta",
+      icon: <TrendingUp className="w-5 h-5 text-emerald-500" />,
+      link: "/app/vendas",
     },
-    { 
-      t: "Clientes em Risco", 
-      d: "45 clientes do segmento VIP não compram há 30 dias. Sugestão: disparar cupom personalizado 'SENTIMOS SUA FALTA'.", 
+    {
+      t: "Clientes em Risco",
+      d: clientesEmRisco > 0
+        ? `${clientesEmRisco} cliente${clientesEmRisco > 1 ? "s" : ""} no segmento em risco ou inativo. Considere disparar uma campanha de reativação.`
+        : "Nenhum cliente em risco no momento. Base de clientes saudável.",
       cat: "Retenção",
-      status: "alerta",
-      icon: <AlertCircle className="w-5 h-5 text-amber-500" />
+      status: clientesEmRisco > 5 ? "crítico" : clientesEmRisco > 0 ? "alerta" : "oportunidade",
+      icon: <AlertCircle className="w-5 h-5 text-amber-500" />,
+      link: "/app/crm/funil",
     },
-    { 
-      t: "Previsão de Ruptura", 
-      d: "Calça Jeans Slim terminará em 3 dias se o ritmo de venda continuar. Fornecedor leva 5 dias para entregar.", 
+    {
+      t: "Estoque Crítico",
+      d: produtosRuptura > 0
+        ? `${produtosRuptura} variante${produtosRuptura > 1 ? "s" : ""} com 3 unidades ou menos. Verifique o estoque inteligente para sugestões de reposição.`
+        : "Nenhum produto em nível crítico de estoque.",
       cat: "Estoque",
-      status: "crítico",
-      icon: <Box className="w-5 h-5 text-red-500" />
+      status: produtosRuptura > 3 ? "crítico" : produtosRuptura > 0 ? "alerta" : "oportunidade",
+      icon: <Box className="w-5 h-5 text-red-500" />,
+      link: "/app/estoque-inteligente",
     },
-    { 
-      t: "Sugestão de Campanha", 
-      d: "O inverno começa em 15 dias. Dispare hoje um 'Preview de Inverno' para os top 100 clientes.", 
+    {
+      t: "Upsell Ativo",
+      d: (upsellItems ?? []).length > 0
+        ? `${(upsellItems ?? []).length} regra${(upsellItems ?? []).length > 1 ? "s" : ""} de compre junto ativa${(upsellItems ?? []).length > 1 ? "s" : ""}. Configure mais combinações para aumentar o ticket médio.`
+        : "Nenhuma regra de upsell configurada. Acesse Produtos → Compre Junto para criar sugestões automáticas.",
       cat: "Marketing",
-      status: "oportunidade",
-      icon: <Sparkles className="w-5 h-5 text-purple-500" />
-    }
+      status: (upsellItems ?? []).length > 0 ? "oportunidade" : "alerta",
+      icon: <Sparkles className="w-5 h-5 text-purple-500" />,
+      link: "/app/upsell",
+    },
   ];
-
-  const handleRefresh = () => {
-    setLoading(true);
-    setTimeout(() => {
-      setLoading(false);
-      toast.success("Insights atualizados com dados em tempo real!");
-    }, 2000);
-  };
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
-      {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
-          <div className="w-12 h-12 bg-purple-100 rounded-2xl flex items-center justify-center text-purple-600 shadow-sm">
+          <div className="w-12 h-12 bg-purple-100 rounded-2xl flex items-center justify-center text-purple-600">
             <BrainCircuit className="w-6 h-6" />
           </div>
           <div>
             <h1 className="text-3xl font-black tracking-tight text-slate-900">Central IA</h1>
-            <p className="text-slate-500 font-bold text-sm">Insights preditivos e inteligência de negócio 2026</p>
+            <p className="text-slate-500 font-bold text-sm">
+              Insights baseados nos dados reais da sua loja · {format(now, "MMMM yyyy", { locale: ptBR })}
+            </p>
           </div>
-        </div>
-        <div className="flex items-center gap-3">
-          <Button variant="outline" className="font-black h-12 rounded-xl border-slate-200">
-             <Download className="w-4 h-4 mr-2" /> Exportar PDF
-          </Button>
-          <Button 
-            onClick={handleRefresh}
-            disabled={loading}
-            className="bg-purple-600 hover:bg-purple-700 text-white font-black gap-2 h-12 rounded-xl shadow-lg shadow-purple-100"
-          >
-            {loading ? <RefreshCw className="w-5 h-5 animate-spin" /> : <Sparkles className="w-5 h-5" />}
-            {loading ? "Processando Dados..." : "Atualizar Análise"}
-          </Button>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <div className="lg:col-span-2 space-y-6">
-           {/* Insights Grid */}
-           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      {isLoading ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {[1, 2, 3, 4].map((i) => (
+            <div key={i} className="bg-white rounded-[32px] h-40 animate-pulse" />
+          ))}
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <div className="lg:col-span-2 space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {insights.map((insight, i) => (
-                <Card key={i} className="border-none shadow-sm bg-white hover:shadow-md transition-all group rounded-[32px] overflow-hidden border border-slate-50">
+                <Card key={i} className="border-none shadow-sm bg-white hover:shadow-md transition-all rounded-[32px] overflow-hidden">
                   <CardHeader className="pb-4">
                     <div className="flex items-center justify-between mb-2">
-                       <Badge className={cn(
-                         "font-black text-[9px] uppercase tracking-widest px-2 py-0.5 border-none",
-                         insight.status === 'oportunidade' ? 'bg-emerald-100 text-emerald-600' :
-                         insight.status === 'alerta' ? 'bg-amber-100 text-amber-600' : 'bg-red-100 text-red-600'
-                       )}>
-                         {insight.status}
-                       </Badge>
-                       <span className="text-[10px] font-bold text-slate-300 uppercase">{insight.cat}</span>
+                      <Badge className={cn(
+                        "font-black text-[9px] uppercase tracking-widest px-2 py-0.5 border-none",
+                        insight.status === "oportunidade" ? "bg-emerald-100 text-emerald-600" :
+                        insight.status === "alerta" ? "bg-amber-100 text-amber-600" :
+                        "bg-red-100 text-red-600"
+                      )}>
+                        {insight.status}
+                      </Badge>
+                      <span className="text-[10px] font-bold text-slate-300 uppercase">{insight.cat}</span>
                     </div>
                     <div className="flex items-center gap-3">
-                       <div className="w-10 h-10 bg-slate-50 rounded-xl flex items-center justify-center">
-                          {insight.icon}
-                       </div>
-                       <CardTitle className="text-base font-black text-slate-900">{insight.t}</CardTitle>
+                      <div className="w-10 h-10 bg-slate-50 rounded-xl flex items-center justify-center">
+                        {insight.icon}
+                      </div>
+                      <CardTitle className="text-base font-black text-slate-900">{insight.t}</CardTitle>
                     </div>
                   </CardHeader>
                   <CardContent>
-                    <p className="text-sm font-bold text-slate-500 leading-relaxed italic mb-6">
-                       "{insight.d}"
+                    <p className="text-sm font-bold text-slate-500 leading-relaxed mb-6">
+                      {insight.d}
                     </p>
-                    <Button variant="ghost" className="w-full justify-between h-10 rounded-xl text-xs font-black uppercase text-purple-600 hover:bg-purple-50 px-4">
-                       Executar Ação Sugerida <ArrowRight className="w-4 h-4" />
-                    </Button>
+                    <Link to={insight.link}>
+                      <Button variant="ghost" className="w-full justify-between h-10 rounded-xl text-xs font-black uppercase text-purple-600 hover:bg-purple-50 px-4">
+                        Ver detalhes <ArrowRight className="w-4 h-4" />
+                      </Button>
+                    </Link>
                   </CardContent>
                 </Card>
               ))}
-           </div>
+            </div>
 
-           {/* Metrics Prediction */}
-           <Card className="border-none shadow-sm bg-white rounded-[32px] p-8">
+            <Card className="border-none shadow-sm bg-white rounded-[32px] p-8">
               <h3 className="text-lg font-black mb-8 flex items-center gap-2">
-                <Target className="w-5 h-5 text-blue-600" /> Projeções Preditivas (Próx. 30 dias)
+                <Target className="w-5 h-5 text-blue-600" /> Métricas do Mês
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                 <div className="space-y-2">
-                    <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Previsão de Faturamento</p>
-                    <div className="text-3xl font-black text-slate-900">R$ 142k</div>
-                    <p className="text-[10px] font-bold text-emerald-500 uppercase tracking-widest">+12% vs previsto</p>
-                 </div>
-                 <div className="space-y-2">
-                    <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Churn Rate (Risco)</p>
-                    <div className="text-3xl font-black text-slate-900">4.2%</div>
-                    <p className="text-[10px] font-bold text-amber-500 uppercase tracking-widest">Tendência de alta</p>
-                 </div>
-                 <div className="space-y-2">
-                    <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Eficiência do Estoque</p>
-                    <div className="text-3xl font-black text-slate-900">85%</div>
-                    <p className="text-[10px] font-bold text-blue-500 uppercase tracking-widest">Giro otimizado</p>
-                 </div>
+                <div className="space-y-2">
+                  <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Faturamento</p>
+                  <div className="text-3xl font-black text-slate-900">{brl(receitaMes)}</div>
+                  <p className={cn("text-[10px] font-bold uppercase tracking-widest",
+                    variacaoReceita >= 0 ? "text-emerald-500" : "text-red-500"
+                  )}>
+                    {variacaoReceita >= 0 ? "+" : ""}{variacaoReceita}% vs mês anterior
+                  </p>
+                </div>
+                <div className="space-y-2">
+                  <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Clientes em Risco</p>
+                  <div className="text-3xl font-black text-slate-900">{clientesEmRisco}</div>
+                  <p className={cn("text-[10px] font-bold uppercase tracking-widest",
+                    clientesEmRisco === 0 ? "text-emerald-500" : "text-amber-500"
+                  )}>
+                    {clientesEmRisco === 0 ? "Base saudável" : "Precisam de atenção"}
+                  </p>
+                </div>
+                <div className="space-y-2">
+                  <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Estoque Crítico</p>
+                  <div className="text-3xl font-black text-slate-900">{produtosRuptura}</div>
+                  <p className={cn("text-[10px] font-bold uppercase tracking-widest",
+                    produtosRuptura === 0 ? "text-emerald-500" : "text-red-500"
+                  )}>
+                    {produtosRuptura === 0 ? "Estoque ok" : "variante(s) crítica(s)"}
+                  </p>
+                </div>
               </div>
-           </Card>
-        </div>
+            </Card>
+          </div>
 
-        <div className="space-y-8">
-           {/* AI Global Summary */}
-           <Card className="border-none shadow-sm bg-[#0D1B3E] text-white rounded-[32px] p-6 overflow-hidden relative">
+          <div className="space-y-8">
+            <Card className="border-none shadow-sm bg-[#0D1B3E] text-white rounded-[32px] p-6 overflow-hidden relative">
               <div className="absolute top-0 right-0 p-4 opacity-10">
-                 <Zap className="w-24 h-24" />
+                <Zap className="w-24 h-24" />
               </div>
               <h3 className="text-lg font-black mb-6 relative z-10 flex items-center gap-2">
-                <Sparkles className="w-5 h-5 text-blue-400" /> Resumo do Especialista
+                <Sparkles className="w-5 h-5 text-blue-400" /> Resumo do Mês
               </h3>
               <div className="space-y-4 relative z-10">
-                 <p className="text-xs font-bold text-blue-100 leading-relaxed">
-                   "Baseado nos dados desta semana, sua loja está com um <span className="text-white font-black underline">alto índice de recompra</span>, porém a margem líquida foi afetada por descontos excessivos no PDV. Recomendamos travar descontos manuais em 8% e focar em pontos de fidelidade."
-                 </p>
-                 <Separator className="bg-white/10" />
-                 <div className="flex items-center gap-3 p-3 bg-white/5 rounded-2xl border border-white/10">
-                    <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
-                       <BarChart3 className="w-4 h-4" />
-                    </div>
-                    <div>
-                       <p className="text-[10px] font-black uppercase text-white/50">Saúde da Loja</p>
-                       <p className="text-xs font-bold">8.4 / 10 · Ótimo</p>
-                    </div>
-                 </div>
+                <p className="text-xs font-bold text-blue-100 leading-relaxed">
+                  {receitaMes > 0
+                    ? `Sua loja faturou ${brl(receitaMes)} em ${totalVendas} vendas este mês. ${variacaoReceita >= 0 ? `Crescimento de ${variacaoReceita}% em relação ao mês anterior.` : `Queda de ${Math.abs(variacaoReceita)}% em relação ao mês anterior. Avalie ações de reativação.`}`
+                    : "Nenhuma venda registrada neste mês ainda. Inicie uma venda no PDV."}
+                </p>
+                <Separator className="bg-white/10" />
+                <div className="flex items-center gap-3 p-3 bg-white/5 rounded-2xl border border-white/10">
+                  <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
+                    <BarChart3 className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <p className="text-[10px] font-black uppercase text-white/50">Ticket Médio</p>
+                    <p className="text-xs font-bold">{brl(ticketMedio)} por venda</p>
+                  </div>
+                </div>
               </div>
-           </Card>
+            </Card>
 
-           <Card className="border-none shadow-sm bg-white rounded-[32px] p-6">
-              <h3 className="text-lg font-black mb-6">Sugestões de Upsell</h3>
-              <div className="space-y-4">
-                 {[
-                   { t: "Cinto Couro", sub: "Sugira com: Calça Jeans Slim", conv: "24%" },
-                   { t: "Bolsa Verão", sub: "Sugira com: Vestidos Florais", conv: "18%" },
-                 ].map((up, i) => (
-                   <div key={i} className="p-4 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between">
+            <Card className="border-none shadow-sm bg-white rounded-[32px] p-6">
+              <h3 className="text-lg font-black mb-6">Upsell Ativo</h3>
+              {(upsellItems ?? []).length === 0 ? (
+                <p className="text-sm text-slate-400 font-bold">Nenhuma regra configurada.</p>
+              ) : (
+                <div className="space-y-4">
+                  {(upsellItems ?? []).map((up: any, i: number) => (
+                    <div key={i} className="p-4 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between">
                       <div>
-                         <p className="text-sm font-black text-slate-900">{up.t}</p>
-                         <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{up.sub}</p>
+                        <p className="text-sm font-black text-slate-900">{up.sugerido?.nome ?? "Produto"}</p>
+                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                          Com: {up.ancora?.nome ?? "—"}
+                        </p>
                       </div>
-                      <div className="text-right">
-                         <span className="text-[10px] font-black uppercase text-slate-300 block">Conversão</span>
-                         <span className="text-xs font-black text-blue-600">{up.conv}</span>
-                      </div>
-                   </div>
-                 ))}
-              </div>
-           </Card>
+                      {up.conversao_percent != null && (
+                        <div className="text-right">
+                          <span className="text-[10px] font-black uppercase text-slate-300 block">Conversão</span>
+                          <span className="text-xs font-black text-blue-600">{up.conversao_percent}%</span>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </Card>
 
-           <Card className="border-none shadow-sm bg-emerald-50 rounded-[32px] p-6 border border-emerald-100">
+            <Card className="border-none shadow-sm bg-emerald-50 rounded-[32px] p-6 border border-emerald-100">
               <div className="flex items-center gap-3 text-emerald-600 mb-4">
-                 <Info className="w-6 h-6" />
-                 <h3 className="font-black text-sm uppercase tracking-widest">Dica da Central</h3>
+                <Info className="w-6 h-6" />
+                <h3 className="font-black text-sm uppercase tracking-widest">Dica</h3>
               </div>
               <p className="text-xs font-bold text-emerald-700 leading-relaxed">
-                Você pode automatizar a exportação deste relatório para seu email ou WhatsApp todas as segundas-feiras.
+                Use o Assistente Lu para consultar dados em linguagem natural: "quanto vendi hoje?", "quais clientes estão inativos?".
               </p>
-              <Button variant="link" className="text-emerald-600 font-black text-xs uppercase tracking-widest p-0 mt-4 h-auto">
-                Configurar Agendamento <ChevronRight className="w-4 h-4 inline" />
-              </Button>
-           </Card>
+              <Link to="/app/assistente">
+                <Button variant="link" className="text-emerald-600 font-black text-xs uppercase tracking-widest p-0 mt-4 h-auto">
+                  Abrir Assistente <ChevronRight className="w-4 h-4 inline" />
+                </Button>
+              </Link>
+            </Card>
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }
