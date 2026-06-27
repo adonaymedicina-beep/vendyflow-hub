@@ -23,6 +23,37 @@ function NpsPage() {
   const [respostas, setRespostas] = useState<any[]>([]);
   const [periodo, setPeriodo] = useState<30 | 90 | 365>(30);
   const [loading, setLoading] = useState(false);
+  const [verTodas, setVerTodas] = useState(false);
+
+  async function enviarPesquisa() {
+    if (!tenantId) return;
+    const { error } = await supabase.rpc("disparar_campanha" as any, {
+      _tenant_id: tenantId,
+      _segmento: "todos",
+      _mensagem: "Olá {nome}! Gostaríamos de saber sua opinião sobre nossa loja. Responda nossa pesquisa rápida: " + window.location.origin + "/nps/",
+    });
+    if (error) { toast.error("Erro ao enviar pesquisa"); return; }
+    toast.success("Pesquisa NPS enviada para todos os clientes ativos");
+  }
+
+  function exportarNPS() {
+    const header = ["Data", "Cliente", "Nota", "Classificação", "Comentário"];
+    const rows = (respostas || []).map((r: any) => [
+      new Date(r.respondido_em ?? r.created_at).toLocaleDateString("pt-BR"),
+      r.clientes?.nome ?? "Anônimo",
+      r.nota,
+      r.nota >= 9 ? "Promotor" : r.nota >= 7 ? "Neutro" : "Detrator",
+      (r.comentario ?? "").replace(/;/g, ","),
+    ].join(";"));
+    const csv = [header.join(";"), ...rows].join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `nps-${Date.now()}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
 
   const load = async () => {
     if (!tenantId) return;
