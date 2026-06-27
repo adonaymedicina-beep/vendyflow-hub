@@ -237,6 +237,9 @@ function AdminPlatform() {
           <TabsContent value="features" className="m-0 focus-visible:outline-none">
             <FeatureFlagsView />
           </TabsContent>
+          <TabsContent value="whatsapp" className="m-0 focus-visible:outline-none">
+            <WhatsAppView />
+          </TabsContent>
           <TabsContent value="settings" className="m-0 focus-visible:outline-none">
             <SettingsView />
           </TabsContent>
