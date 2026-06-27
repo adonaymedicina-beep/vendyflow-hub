@@ -26,7 +26,6 @@ import { Route as EmailUnsubscribeRouteImport } from './routes/email/unsubscribe
 import { Route as CsatTokenRouteImport } from './routes/csat.$token'
 import { Route as AppUpsellRouteImport } from './routes/app/upsell'
 import { Route as AppTrocasRouteImport } from './routes/app/trocas'
-import { Route as AppProdutosRouteImport } from './routes/app/produtos'
 import { Route as AppPortalContadorRouteImport } from './routes/app/portal-contador'
 import { Route as AppPdvRouteImport } from './routes/app/pdv'
 import { Route as AppNpsRouteImport } from './routes/app/nps'
@@ -57,6 +56,7 @@ import { Route as AppAlertasRouteImport } from './routes/app/alertas'
 import { Route as PortalContadorTenantSlugIndexRouteImport } from './routes/portal-contador/$tenantSlug/index'
 import { Route as AppVendasIndexRouteImport } from './routes/app/vendas/index'
 import { Route as AppRhIndexRouteImport } from './routes/app/rh/index'
+import { Route as AppProdutosIndexRouteImport } from './routes/app/produtos.index'
 import { Route as AppMetasIndexRouteImport } from './routes/app/metas/index'
 import { Route as AppFinanceiroIndexRouteImport } from './routes/app/financeiro/index'
 import { Route as LovableEmailSuppressionRouteImport } from './routes/lovable/email/suppression'
@@ -189,11 +189,6 @@ const AppUpsellRoute = AppUpsellRouteImport.update({
 const AppTrocasRoute = AppTrocasRouteImport.update({
   id: '/trocas',
   path: '/trocas',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppProdutosRoute = AppProdutosRouteImport.update({
-  id: '/produtos',
-  path: '/produtos',
   getParentRoute: () => AppRoute,
 } as any)
 const AppPortalContadorRoute = AppPortalContadorRouteImport.update({
@@ -345,6 +340,11 @@ const AppVendasIndexRoute = AppVendasIndexRouteImport.update({
 const AppRhIndexRoute = AppRhIndexRouteImport.update({
   id: '/rh/',
   path: '/rh/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppProdutosIndexRoute = AppProdutosIndexRouteImport.update({
+  id: '/produtos/',
+  path: '/produtos/',
   getParentRoute: () => AppRoute,
 } as any)
 const AppMetasIndexRoute = AppMetasIndexRouteImport.update({
@@ -520,9 +520,9 @@ const AppRhFuncionarioIdRoute = AppRhFuncionarioIdRouteImport.update({
   getParentRoute: () => AppRoute,
 } as any)
 const AppProdutosIdHistoricoRoute = AppProdutosIdHistoricoRouteImport.update({
-  id: '/$id/historico',
-  path: '/$id/historico',
-  getParentRoute: () => AppProdutosRoute,
+  id: '/produtos/$id/historico',
+  path: '/produtos/$id/historico',
+  getParentRoute: () => AppRoute,
 } as any)
 const ApiPublicWhatsappWebhookRoute =
   ApiPublicWhatsappWebhookRouteImport.update({
@@ -641,7 +641,6 @@ export interface FileRoutesByFullPath {
   '/app/nps': typeof AppNpsRouteWithChildren
   '/app/pdv': typeof AppPdvRoute
   '/app/portal-contador': typeof AppPortalContadorRoute
-  '/app/produtos': typeof AppProdutosRouteWithChildren
   '/app/trocas': typeof AppTrocasRoute
   '/app/upsell': typeof AppUpsellRoute
   '/csat/$token': typeof CsatTokenRoute
@@ -676,6 +675,7 @@ export interface FileRoutesByFullPath {
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/app/financeiro/': typeof AppFinanceiroIndexRoute
   '/app/metas/': typeof AppMetasIndexRoute
+  '/app/produtos/': typeof AppProdutosIndexRoute
   '/app/rh/': typeof AppRhIndexRoute
   '/app/vendas/': typeof AppVendasIndexRoute
   '/portal-contador/$tenantSlug/': typeof PortalContadorTenantSlugIndexRoute
@@ -736,7 +736,6 @@ export interface FileRoutesByTo {
   '/app/nps': typeof AppNpsRouteWithChildren
   '/app/pdv': typeof AppPdvRoute
   '/app/portal-contador': typeof AppPortalContadorRoute
-  '/app/produtos': typeof AppProdutosRouteWithChildren
   '/app/trocas': typeof AppTrocasRoute
   '/app/upsell': typeof AppUpsellRoute
   '/csat/$token': typeof CsatTokenRoute
@@ -770,6 +769,7 @@ export interface FileRoutesByTo {
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/app/financeiro': typeof AppFinanceiroIndexRoute
   '/app/metas': typeof AppMetasIndexRoute
+  '/app/produtos': typeof AppProdutosIndexRoute
   '/app/rh': typeof AppRhIndexRoute
   '/app/vendas': typeof AppVendasIndexRoute
   '/portal-contador/$tenantSlug': typeof PortalContadorTenantSlugIndexRoute
@@ -833,7 +833,6 @@ export interface FileRoutesById {
   '/app/nps': typeof AppNpsRouteWithChildren
   '/app/pdv': typeof AppPdvRoute
   '/app/portal-contador': typeof AppPortalContadorRoute
-  '/app/produtos': typeof AppProdutosRouteWithChildren
   '/app/trocas': typeof AppTrocasRoute
   '/app/upsell': typeof AppUpsellRoute
   '/csat/$token': typeof CsatTokenRoute
@@ -868,6 +867,7 @@ export interface FileRoutesById {
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/app/financeiro/': typeof AppFinanceiroIndexRoute
   '/app/metas/': typeof AppMetasIndexRoute
+  '/app/produtos/': typeof AppProdutosIndexRoute
   '/app/rh/': typeof AppRhIndexRoute
   '/app/vendas/': typeof AppVendasIndexRoute
   '/portal-contador/$tenantSlug/': typeof PortalContadorTenantSlugIndexRoute
@@ -932,7 +932,6 @@ export interface FileRouteTypes {
     | '/app/nps'
     | '/app/pdv'
     | '/app/portal-contador'
-    | '/app/produtos'
     | '/app/trocas'
     | '/app/upsell'
     | '/csat/$token'
@@ -967,6 +966,7 @@ export interface FileRouteTypes {
     | '/lovable/email/suppression'
     | '/app/financeiro/'
     | '/app/metas/'
+    | '/app/produtos/'
     | '/app/rh/'
     | '/app/vendas/'
     | '/portal-contador/$tenantSlug/'
@@ -1027,7 +1027,6 @@ export interface FileRouteTypes {
     | '/app/nps'
     | '/app/pdv'
     | '/app/portal-contador'
-    | '/app/produtos'
     | '/app/trocas'
     | '/app/upsell'
     | '/csat/$token'
@@ -1061,6 +1060,7 @@ export interface FileRouteTypes {
     | '/lovable/email/suppression'
     | '/app/financeiro'
     | '/app/metas'
+    | '/app/produtos'
     | '/app/rh'
     | '/app/vendas'
     | '/portal-contador/$tenantSlug'
@@ -1123,7 +1123,6 @@ export interface FileRouteTypes {
     | '/app/nps'
     | '/app/pdv'
     | '/app/portal-contador'
-    | '/app/produtos'
     | '/app/trocas'
     | '/app/upsell'
     | '/csat/$token'
@@ -1158,6 +1157,7 @@ export interface FileRouteTypes {
     | '/lovable/email/suppression'
     | '/app/financeiro/'
     | '/app/metas/'
+    | '/app/produtos/'
     | '/app/rh/'
     | '/app/vendas/'
     | '/portal-contador/$tenantSlug/'
@@ -1338,13 +1338,6 @@ declare module '@tanstack/react-router' {
       path: '/trocas'
       fullPath: '/app/trocas'
       preLoaderRoute: typeof AppTrocasRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/produtos': {
-      id: '/app/produtos'
-      path: '/produtos'
-      fullPath: '/app/produtos'
-      preLoaderRoute: typeof AppProdutosRouteImport
       parentRoute: typeof AppRoute
     }
     '/app/portal-contador': {
@@ -1555,6 +1548,13 @@ declare module '@tanstack/react-router' {
       path: '/rh'
       fullPath: '/app/rh/'
       preLoaderRoute: typeof AppRhIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/produtos/': {
+      id: '/app/produtos/'
+      path: '/produtos'
+      fullPath: '/app/produtos/'
+      preLoaderRoute: typeof AppProdutosIndexRouteImport
       parentRoute: typeof AppRoute
     }
     '/app/metas/': {
@@ -1790,10 +1790,10 @@ declare module '@tanstack/react-router' {
     }
     '/app/produtos/$id/historico': {
       id: '/app/produtos/$id/historico'
-      path: '/$id/historico'
+      path: '/produtos/$id/historico'
       fullPath: '/app/produtos/$id/historico'
       preLoaderRoute: typeof AppProdutosIdHistoricoRouteImport
-      parentRoute: typeof AppProdutosRoute
+      parentRoute: typeof AppRoute
     }
     '/api/public/whatsapp/webhook': {
       id: '/api/public/whatsapp/webhook'
@@ -1964,18 +1964,6 @@ const AppNpsRouteChildren: AppNpsRouteChildren = {
 const AppNpsRouteWithChildren =
   AppNpsRoute._addFileChildren(AppNpsRouteChildren)
 
-interface AppProdutosRouteChildren {
-  AppProdutosIdHistoricoRoute: typeof AppProdutosIdHistoricoRoute
-}
-
-const AppProdutosRouteChildren: AppProdutosRouteChildren = {
-  AppProdutosIdHistoricoRoute: AppProdutosIdHistoricoRoute,
-}
-
-const AppProdutosRouteWithChildren = AppProdutosRoute._addFileChildren(
-  AppProdutosRouteChildren,
-)
-
 interface AppRouteChildren {
   AppAlertasRoute: typeof AppAlertasRoute
   AppAssistenteRoute: typeof AppAssistenteRoute
@@ -2004,7 +1992,6 @@ interface AppRouteChildren {
   AppNpsRoute: typeof AppNpsRouteWithChildren
   AppPdvRoute: typeof AppPdvRoute
   AppPortalContadorRoute: typeof AppPortalContadorRoute
-  AppProdutosRoute: typeof AppProdutosRouteWithChildren
   AppTrocasRoute: typeof AppTrocasRoute
   AppUpsellRoute: typeof AppUpsellRoute
   AppIndexRoute: typeof AppIndexRoute
@@ -2020,8 +2007,10 @@ interface AppRouteChildren {
   AppRhFuncionariosRoute: typeof AppRhFuncionariosRoute
   AppRhPontoRoute: typeof AppRhPontoRoute
   AppMetasIndexRoute: typeof AppMetasIndexRoute
+  AppProdutosIndexRoute: typeof AppProdutosIndexRoute
   AppRhIndexRoute: typeof AppRhIndexRoute
   AppVendasIndexRoute: typeof AppVendasIndexRoute
+  AppProdutosIdHistoricoRoute: typeof AppProdutosIdHistoricoRoute
   AppRhFuncionarioIdRoute: typeof AppRhFuncionarioIdRoute
 }
 
@@ -2053,7 +2042,6 @@ const AppRouteChildren: AppRouteChildren = {
   AppNpsRoute: AppNpsRouteWithChildren,
   AppPdvRoute: AppPdvRoute,
   AppPortalContadorRoute: AppPortalContadorRoute,
-  AppProdutosRoute: AppProdutosRouteWithChildren,
   AppTrocasRoute: AppTrocasRoute,
   AppUpsellRoute: AppUpsellRoute,
   AppIndexRoute: AppIndexRoute,
@@ -2069,8 +2057,10 @@ const AppRouteChildren: AppRouteChildren = {
   AppRhFuncionariosRoute: AppRhFuncionariosRoute,
   AppRhPontoRoute: AppRhPontoRoute,
   AppMetasIndexRoute: AppMetasIndexRoute,
+  AppProdutosIndexRoute: AppProdutosIndexRoute,
   AppRhIndexRoute: AppRhIndexRoute,
   AppVendasIndexRoute: AppVendasIndexRoute,
+  AppProdutosIdHistoricoRoute: AppProdutosIdHistoricoRoute,
   AppRhFuncionarioIdRoute: AppRhFuncionarioIdRoute,
 }
 
@@ -2129,13 +2119,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

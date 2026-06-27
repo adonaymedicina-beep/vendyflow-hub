@@ -50,7 +50,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 
-export const Route = createFileRoute("/app/produtos")({
+export const Route = createFileRoute("/app/produtos/")({
   component: Produtos,
 });
 
