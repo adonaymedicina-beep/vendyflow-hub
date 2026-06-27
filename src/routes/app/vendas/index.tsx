@@ -788,10 +788,10 @@ function DetailDrawer({
       </div>
 
       <div className="p-5 space-y-2 border-t" style={{ borderTopWidth: "0.5px" }}>
-        <Button className="w-full gap-2 bg-green-500 hover:bg-green-600 text-white">
+        <Button className="w-full gap-2 bg-green-500 hover:bg-green-600 text-white" onClick={enviarWhatsApp}>
           <IconBrandWhatsapp size={16} /> Enviar comprovante
         </Button>
-        <Button variant="outline" className="w-full gap-2" style={{ borderWidth: "0.5px" }}>
+        <Button variant="outline" className="w-full gap-2" style={{ borderWidth: "0.5px" }} onClick={imprimirComprovante}>
           <IconPrinter size={16} /> Imprimir comprovante
         </Button>
         {cancelada ? (
