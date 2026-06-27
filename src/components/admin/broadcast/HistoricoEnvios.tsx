@@ -2,7 +2,7 @@
  * VENDY360-DOC — Histórico de Envios
  * Lista paginada de admin_broadcast_log com KPIs e ações.
  */
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Card } from "@/components/ui/card";
