@@ -256,10 +256,11 @@ function Produtos() {
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end" className="rounded-xl font-bold">
-                        <DropdownMenuItem className="gap-2 cursor-pointer" asChild>
-                          <Link to="/app/produtos/$id/historico" params={{ id: p.id }}>
-                            <HistoryIcon className="w-4 h-4" /> Ver histórico completo
-                          </Link>
+                        <DropdownMenuItem
+                          className="gap-2 cursor-pointer"
+                          onSelect={() => navigate({ to: "/app/produtos/$id/historico", params: { id: p.id } })}
+                        >
+                          <HistoryIcon className="w-4 h-4" /> Ver histórico completo
                         </DropdownMenuItem>
                         <DropdownMenuItem className="gap-2 cursor-pointer" onClick={() => { setEditProduto(p); setIsFormOpen(true); }}>
                           Editar Produto
