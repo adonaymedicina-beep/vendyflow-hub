@@ -1,11 +1,18 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { AdminPlaceholder } from "@/components/admin/layout/AdminPlaceholder";
+import { FunilBoard } from "@/components/admin/crm/FunilBoard";
 
 export const Route = createFileRoute("/admin/crm/funil")({
-  component: () => (
-    <AdminPlaceholder
-      title="Funil de Lojistas"
-      description="Kanban de assinantes por estágio do ciclo de vida."
-    />
-  ),
+  component: FunilPage,
 });
+
+function FunilPage() {
+  return (
+    <div className="space-y-4">
+      <div>
+        <h1 className="text-2xl font-semibold">Funil de Lojistas</h1>
+        <p className="text-sm text-muted-foreground">Arraste cards entre estágios para atualizar o ciclo de vida.</p>
+      </div>
+      <FunilBoard />
+    </div>
+  );
+}
