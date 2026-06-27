@@ -323,7 +323,7 @@ function NpsPage() {
                   </td>
                 </tr>
               )}
-              {respostas.slice(0, 50).map(r => {
+              {(verTodas ? respostas : respostas.slice(0, 50)).map(r => {
                 const isPromo = r.nota >= 9;
                 const isDetr = r.nota <= 6;
                 const nomeCliente = r.clientes?.nome || '—';
