@@ -108,7 +108,7 @@ export function HistoricoEnvios() {
               {!isLoading && rows.length === 0 && <tr><td colSpan={8} className="p-6 text-center text-muted-foreground">Nenhum envio</td></tr>}
               {rows.map((r: any) => (
                 <Fragment key={r.id}>
-                  <tr key={r.id} className="border-t">
+                  <tr className="border-t">
                     <td className="p-3 whitespace-nowrap">{new Date(r.criado_em).toLocaleString("pt-BR")}</td>
                     <td className="p-3"><Badge variant="outline" className={CANAL_CLR[r.canal] ?? ""}>{r.canal}</Badge></td>
                     <td className="p-3 text-xs">{segmentResumo(r.segmento)}</td>
