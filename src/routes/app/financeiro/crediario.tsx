@@ -68,6 +68,26 @@ function CrediarioPage() {
   const queryClient = useQueryClient();
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<string | null>(null);
+  const [novoRecOpen, setNovoRecOpen] = useState(false);
+
+  function exportarRelatorio() {
+    const header = ["Cliente", "Parcela", "Vencimento", "Valor", "Status"];
+    const rows = (parcelas || []).map((p: any) => [
+      p.cliente?.nome ?? "—",
+      p.numero_parcela,
+      p.data_vencimento ? new Date(p.data_vencimento).toLocaleDateString("pt-BR") : "—",
+      Number(p.valor).toFixed(2),
+      p.status,
+    ].join(";"));
+    const csv = [header.join(";"), ...rows].join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `crediario-${Date.now()}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
 
   const { tenantId } = useTenant();
 
