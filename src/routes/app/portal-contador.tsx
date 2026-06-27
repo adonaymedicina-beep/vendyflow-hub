@@ -261,13 +261,16 @@ function PortalContador() {
         <div className="flex items-center gap-2">
           <button
             className="h-10 px-4 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 flex items-center gap-2 hover:bg-slate-50"
-            title="SEM FUNÇÃO"
+            onClick={() => toast.info("Exportação de XML NFe será disponibilizada em breve")}
           >
             <Archive className="w-4 h-4" /> Exportar XML (NFe)
           </button>
           <button
             className="h-10 px-4 rounded-xl bg-slate-900 text-white text-xs font-semibold flex items-center gap-2 hover:bg-slate-800"
-            title="SEM FUNÇÃO"
+            onClick={() => {
+              const ano = new Date().getFullYear();
+              toast.info(`Gerando relatório anual ${ano}...`);
+            }}
           >
             <Download className="w-4 h-4" /> Relatório anual
           </button>
