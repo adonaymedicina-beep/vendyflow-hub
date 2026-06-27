@@ -92,6 +92,21 @@ export const salvarZapiTenant = createServerFn({ method: "POST" })
     await assertAdmin(context.supabase, context.userId);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
+    // Gate de plano: WhatsApp/Z-API só está disponível em Profissional e Empresarial.
+    const { data: tenant, error: tErr } = await supabaseAdmin
+      .from("tenants")
+      .select("plano, nome_empresa")
+      .eq("id", data.tenant_id)
+      .maybeSingle();
+    if (tErr) throw tErr;
+    if (!tenant) throw new Error("Tenant não encontrado");
+    const planosLiberados = ["profissional", "empresarial"];
+    if (!planosLiberados.includes((tenant.plano || "").toLowerCase())) {
+      throw new Error(
+        `Plano "${tenant.plano || "—"}" não cobre WhatsApp/Z-API. Faça upgrade para Profissional ou Empresarial antes de configurar a instância.`,
+      );
+    }
+
     // 1 instância por tenant: upsert pelo tenant_id (procura existente)
     const { data: existing } = await supabaseAdmin
       .from("configuracoes_zapi")
