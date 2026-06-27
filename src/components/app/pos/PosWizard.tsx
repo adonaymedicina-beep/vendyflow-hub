@@ -11,6 +11,7 @@
  */
 
 import React, { useState, useEffect } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { useTenant } from '@/hooks/use-tenant';
@@ -25,6 +26,7 @@ const steps = ['Cliente', 'Produtos', 'Carrinho', 'Pagamento', 'Finalização'];
 
 export const PosWizard = () => {
   const { tenantId } = useTenant();
+  const queryClient = useQueryClient();
   const [currentStep, setCurrentStep] = useState(1);
   const [loading, setLoading] = useState(false);
   const [vendaNumero, setVendaNumero] = useState<string | null>(null);
@@ -154,6 +156,13 @@ export const PosWizard = () => {
 
       setVendaNumero((data as any)?.numero || `#${Math.floor(Math.random() * 99999).toString().padStart(7, '0')}`);
       toast.success("Venda finalizada com sucesso! 🎉");
+      queryClient.invalidateQueries({ queryKey: ['kpi-card'] });
+      queryClient.invalidateQueries({ queryKey: ['sales-chart'] });
+      queryClient.invalidateQueries({ queryKey: ['historico-vendas'] });
+      queryClient.invalidateQueries({ queryKey: ['fin-receita'] });
+      queryClient.invalidateQueries({ queryKey: ['fin-despesas'] });
+      queryClient.invalidateQueries({ queryKey: ['fin-ticket'] });
+      queryClient.invalidateQueries({ queryKey: ['estoque-classificacao'] });
 
       // Quick-win: gera token de CSAT automaticamente após venda concluída
       if (clienteSelecionado?.id && clienteSelecionado?.whatsapp) {
