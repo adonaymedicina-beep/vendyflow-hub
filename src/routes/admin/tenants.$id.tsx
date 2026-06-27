@@ -1,14 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { AdminPlaceholder } from "@/components/admin/layout/AdminPlaceholder";
+import { TenantDetail } from "@/components/admin/tenants/TenantDetail";
 
 export const Route = createFileRoute("/admin/tenants/$id")({
-  component: () => {
+  component: function TenantDetailRoute() {
     const { id } = Route.useParams();
-    return (
-      <AdminPlaceholder
-        title={`Tenant #${id}`}
-        description="Ficha individual do tenant — visão consolidada por loja."
-      />
-    );
+    return <TenantDetail tenantId={id} />;
   },
 });
