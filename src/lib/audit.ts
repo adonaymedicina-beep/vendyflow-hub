@@ -35,7 +35,7 @@ export async function insertAuditLog(input: {
       tipo_acao: input.tipo_acao,
       tenant_id: input.tenant_id ?? null,
       descricao: input.descricao,
-      payload: input.payload ?? null,
+      payload: (input.payload ?? null) as any,
     });
   } catch (err) {
     console.warn("[audit] insertAuditLog falhou:", err);
