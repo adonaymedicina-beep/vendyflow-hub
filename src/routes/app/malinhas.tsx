@@ -303,9 +303,6 @@ function MalinhaFashion() {
                 onChange={e => setSearch(e.target.value)}
               />
             </div>
-            <Button variant="outline" size="icon" className="h-11 w-11 rounded-xl border-slate-200">
-              <Filter className="w-4 h-4" />
-            </Button>
           </div>
         </CardHeader>
         <CardContent className="p-0 mt-6">
