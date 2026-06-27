@@ -10,7 +10,7 @@
  *  - Botões/ícones sem ação implementada são marcados com "SEM FUNÇÃO".
  */
 
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { 
   Users, 
   UserCog, 
@@ -68,6 +68,32 @@ function RHDashboard() {
     },
     enabled: !!membership?.tenant_id
   });
+
+  const tenantId = membership?.tenant_id;
+
+  const { data: feriasData = [] } = useQuery({
+    queryKey: ["rh-ferias-proximas", tenantId],
+    enabled: !!tenantId,
+    queryFn: async () => {
+      const hoje = new Date().toISOString().slice(0, 10);
+      const em60 = new Date(Date.now() + 60 * 86400000).toISOString().slice(0, 10);
+      const { data } = await supabase
+        .from("funcionario_ferias")
+        .select("id, data_inicio_gozo, data_fim_gozo, status, funcionarios(nome)")
+        .eq("tenant_id", tenantId!)
+        .gte("data_inicio_gozo", hoje)
+        .lte("data_inicio_gozo", em60)
+        .order("data_inicio_gozo")
+        .limit(5);
+      return (data ?? []).map((f: any) => ({
+        nome: f.funcionarios?.nome ?? "Funcionário",
+        periodo: `${new Date(f.data_inicio_gozo).toLocaleDateString("pt-BR")} a ${new Date(f.data_fim_gozo).toLocaleDateString("pt-BR")}`,
+        status: f.status === "aprovada" ? "Confirmado" : "Aguardando",
+        depto: "",
+      }));
+    },
+  });
+
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
@@ -143,29 +169,31 @@ function RHDashboard() {
                </div>
 
                <div className="space-y-4">
-                  {[
-                    { nome: "Paula Souza", periodo: "15/06 a 30/06", status: "Confirmado", depto: "Financeiro" },
-                    { nome: "Carlos Lima", periodo: "01/07 a 15/07", status: "Aguardando", depto: "Vendas" },
-                  ].map((v, i) => (
-                    <div key={i} className="flex items-center justify-between p-4 bg-slate-50 rounded-2xl group hover:bg-slate-100 transition-all">
-                       <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center text-slate-400 font-black border border-slate-100">
-                             {v.nome[0]}
-                          </div>
-                          <div>
-                             <p className="text-sm font-black text-slate-900">{v.nome}</p>
-                             <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{v.depto} · {v.periodo}</p>
-                          </div>
-                       </div>
-                       <Badge className={cn(
-                         "font-black text-[9px] uppercase tracking-widest",
-                         v.status === 'Confirmado' ? "bg-emerald-100 text-emerald-600" : "bg-amber-100 text-amber-600"
-                       )}>
-                          {v.status}
-                       </Badge>
-                    </div>
-                  ))}
+                  {feriasData.length === 0 ? (
+                    <div className="text-[11px] text-slate-400 py-4 text-center">Nenhuma férias programada nos próximos 60 dias</div>
+                  ) : (
+                    feriasData.map((v, i) => (
+                      <div key={i} className="flex items-center justify-between p-4 bg-slate-50 rounded-2xl group hover:bg-slate-100 transition-all">
+                         <div className="flex items-center gap-3">
+                            <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center text-slate-400 font-black border border-slate-100">
+                               {v.nome[0]}
+                            </div>
+                            <div>
+                               <p className="text-sm font-black text-slate-900">{v.nome}</p>
+                               <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{v.periodo}</p>
+                            </div>
+                         </div>
+                         <Badge className={cn(
+                           "font-black text-[9px] uppercase tracking-widest",
+                           v.status === 'Confirmado' ? "bg-emerald-100 text-emerald-600" : "bg-amber-100 text-amber-600"
+                         )}>
+                            {v.status}
+                         </Badge>
+                      </div>
+                    ))
+                  )}
                </div>
+
             </div>
           </CardContent>
         </Card>
@@ -207,11 +235,11 @@ function RHDashboard() {
             <h3 className="text-lg font-black text-slate-900 mb-6">Próximos Passos</h3>
             <div className="space-y-4">
                {[
-                 { label: "Fechar Folha Junho", date: "Em 5 dias", icon: <FileText className="w-4 h-4" />, color: "bg-emerald-50 text-emerald-600" },
-                 { label: "Treinamento Vendas", date: "Amanhã, 09:00", icon: <Users className="w-4 h-4" />, color: "bg-blue-50 text-blue-600" },
-                 { label: "Renovar PCMSO", date: "Vencido", icon: <AlertCircle className="w-4 h-4" />, color: "bg-red-50 text-red-600" },
+                 { label: "Gerar folha do mês", date: "Folha de pagamento", icon: <FileText className="w-4 h-4" />, color: "bg-emerald-50 text-emerald-600", href: "/app/rh/folha" },
+                 { label: "Registrar ponto", date: "Controle de jornada", icon: <Users className="w-4 h-4" />, color: "bg-blue-50 text-blue-600", href: "/app/rh/ponto" },
+                 { label: "Programar férias", date: "Gestão de período aquisitivo", icon: <AlertCircle className="w-4 h-4" />, color: "bg-purple-50 text-purple-600", href: "/app/rh/ferias" },
                ].map((task, i) => (
-                 <div key={i} className="flex items-center gap-4 p-3 hover:bg-slate-50 rounded-2xl transition-colors cursor-pointer">
+                 <Link to={task.href} key={i} className="flex items-center gap-4 p-3 hover:bg-slate-50 rounded-2xl transition-colors cursor-pointer">
                     <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center", task.color)}>
                       {task.icon}
                     </div>
@@ -219,8 +247,9 @@ function RHDashboard() {
                       <p className="text-sm font-black text-slate-900">{task.label}</p>
                       <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{task.date}</p>
                     </div>
-                 </div>
+                 </Link>
                ))}
+
             </div>
           </Card>
         </div>

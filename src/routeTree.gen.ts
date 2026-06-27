@@ -14,7 +14,6 @@ import { Route as TermosRouteImport } from './routes/termos'
 import { Route as PrivacidadeRouteImport } from './routes/privacidade'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as LoginRouteImport } from './routes/login'
-import { Route as CrmFunilRouteImport } from './routes/crm-funil'
 import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as CadastroRouteImport } from './routes/cadastro'
 import { Route as AppRouteImport } from './routes/app'
@@ -129,11 +128,6 @@ const OnboardingRoute = OnboardingRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CrmFunilRoute = CrmFunilRouteImport.update({
-  id: '/crm-funil',
-  path: '/crm-funil',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CheckoutRoute = CheckoutRouteImport.update({
@@ -615,7 +609,6 @@ export interface FileRoutesByFullPath {
   '/app': typeof AppRouteWithChildren
   '/cadastro': typeof CadastroRoute
   '/checkout': typeof CheckoutRoute
-  '/crm-funil': typeof CrmFunilRoute
   '/login': typeof LoginRoute
   '/onboarding': typeof OnboardingRoute
   '/privacidade': typeof PrivacidadeRoute
@@ -712,7 +705,6 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminRoute
   '/cadastro': typeof CadastroRoute
   '/checkout': typeof CheckoutRoute
-  '/crm-funil': typeof CrmFunilRoute
   '/login': typeof LoginRoute
   '/onboarding': typeof OnboardingRoute
   '/privacidade': typeof PrivacidadeRoute
@@ -809,7 +801,6 @@ export interface FileRoutesById {
   '/app': typeof AppRouteWithChildren
   '/cadastro': typeof CadastroRoute
   '/checkout': typeof CheckoutRoute
-  '/crm-funil': typeof CrmFunilRoute
   '/login': typeof LoginRoute
   '/onboarding': typeof OnboardingRoute
   '/privacidade': typeof PrivacidadeRoute
@@ -909,7 +900,6 @@ export interface FileRouteTypes {
     | '/app'
     | '/cadastro'
     | '/checkout'
-    | '/crm-funil'
     | '/login'
     | '/onboarding'
     | '/privacidade'
@@ -1006,7 +996,6 @@ export interface FileRouteTypes {
     | '/admin'
     | '/cadastro'
     | '/checkout'
-    | '/crm-funil'
     | '/login'
     | '/onboarding'
     | '/privacidade'
@@ -1102,7 +1091,6 @@ export interface FileRouteTypes {
     | '/app'
     | '/cadastro'
     | '/checkout'
-    | '/crm-funil'
     | '/login'
     | '/onboarding'
     | '/privacidade'
@@ -1201,7 +1189,6 @@ export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
   CadastroRoute: typeof CadastroRoute
   CheckoutRoute: typeof CheckoutRoute
-  CrmFunilRoute: typeof CrmFunilRoute
   LoginRoute: typeof LoginRoute
   OnboardingRoute: typeof OnboardingRoute
   PrivacidadeRoute: typeof PrivacidadeRoute
@@ -1267,13 +1254,6 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/crm-funil': {
-      id: '/crm-funil'
-      path: '/crm-funil'
-      fullPath: '/crm-funil'
-      preLoaderRoute: typeof CrmFunilRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/checkout': {
@@ -2116,7 +2096,6 @@ const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
   CadastroRoute: CadastroRoute,
   CheckoutRoute: CheckoutRoute,
-  CrmFunilRoute: CrmFunilRoute,
   LoginRoute: LoginRoute,
   OnboardingRoute: OnboardingRoute,
   PrivacidadeRoute: PrivacidadeRoute,
@@ -2150,13 +2129,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
