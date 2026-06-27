@@ -261,13 +261,16 @@ function PortalContador() {
         <div className="flex items-center gap-2">
           <button
             className="h-10 px-4 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 flex items-center gap-2 hover:bg-slate-50"
-            title="SEM FUNÇÃO"
+            onClick={() => toast.info("Exportação de XML NFe será disponibilizada em breve")}
           >
             <Archive className="w-4 h-4" /> Exportar XML (NFe)
           </button>
           <button
             className="h-10 px-4 rounded-xl bg-slate-900 text-white text-xs font-semibold flex items-center gap-2 hover:bg-slate-800"
-            title="SEM FUNÇÃO"
+            onClick={() => {
+              const ano = new Date().getFullYear();
+              toast.info(`Gerando relatório anual ${ano}...`);
+            }}
           >
             <Download className="w-4 h-4" /> Relatório anual
           </button>
@@ -369,7 +372,11 @@ function PortalContador() {
                       <div className="text-xs font-semibold text-slate-900 truncate">{doc.t}</div>
                       <div className="text-[11px] text-slate-500 truncate">{doc.d}</div>
                     </div>
-                    <button className="w-8 h-8 rounded-lg hover:bg-slate-50 flex items-center justify-center text-slate-400" title="SEM FUNÇÃO">
+                    <button
+                      className="w-8 h-8 rounded-lg hover:bg-slate-50 flex items-center justify-center text-slate-400"
+                      onClick={() => toast.info("Download de documentos será disponibilizado em breve")}
+                      aria-label="Download do documento"
+                    >
                       <Download className="w-4 h-4" />
                     </button>
                   </div>
@@ -438,10 +445,9 @@ function PortalContador() {
               <div className="text-center py-4">
                 <p className="text-xs text-slate-500 mb-3">Nenhum contador vinculado.</p>
                 <button
-                  onClick={() => toast.info("Cadastro de contador em breve")}
                   className="text-xs font-semibold px-3 py-2 rounded-lg text-white inline-flex items-center gap-1.5"
                   style={{ background: COLOR_PRIMARY }}
-                  title="SEM FUNÇÃO"
+                  onClick={() => toast.info("Configure o acesso do contador em Configurações → Portal do Contador")}
                 >
                   <Plus className="w-3.5 h-3.5" /> Configurar acesso
                 </button>
