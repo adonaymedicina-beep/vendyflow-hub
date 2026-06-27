@@ -233,7 +233,7 @@ function Caixa() {
           <h1 className="text-3xl font-black tracking-tight text-slate-900">Caixa Aberto</h1>
         </div>
         <div className="flex items-center gap-3">
-          <Button variant="outline" className="font-bold gap-2 h-11 px-5 rounded-xl border-slate-200 bg-white">
+          <Button variant="outline" className="font-bold gap-2 h-11 px-5 rounded-xl border-slate-200 bg-white" onClick={() => navigate({ to: "/app/conferencia" })}>
             <History className="w-4 h-4" /> Histórico
           </Button>
           <Button onClick={() => closeMutation.mutate()}
