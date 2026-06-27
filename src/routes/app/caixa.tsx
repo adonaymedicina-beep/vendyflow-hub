@@ -68,6 +68,7 @@ function Caixa() {
   const { tenantId } = useTenant();
   const { user } = useAuth();
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
 
   const [isMovimentacaoOpen, setIsMovimentacaoOpen] = useState(false);
   const [movType, setMovType] = useState<"sangria" | "suprimento">("sangria");
