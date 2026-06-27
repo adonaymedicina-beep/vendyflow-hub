@@ -267,7 +267,7 @@ function CRMContent() {
         </div>
 
         {/* Aniversariantes do dia */}
-        <div className="bg-white rounded-lg p-4 border border-border">
+        <div className="bg-white rounded-xl p-4 border border-slate-200">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
               <Cake size={16} style={{ color: BRAND }} />
