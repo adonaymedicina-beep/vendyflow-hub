@@ -101,9 +101,10 @@ function Produtos() {
   });
 
 
-  const filteredProdutos = produtos?.filter(p => 
-    p.nome.toLowerCase().includes(search.toLowerCase()) || 
-    p.sku?.toLowerCase().includes(search.toLowerCase())
+  const filteredProdutos = produtos?.filter(p =>
+    (p.nome.toLowerCase().includes(search.toLowerCase()) ||
+     p.sku?.toLowerCase().includes(search.toLowerCase())) &&
+    (categoriaFiltro === "todas" || (p as any).categoria === categoriaFiltro)
   );
 
   const totalEstoque = filteredProdutos?.reduce((acc, p) => {
