@@ -14,6 +14,7 @@ import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { AppSidebar } from "@/components/layout/AppSidebar";
 
 import { TrialBanner } from "@/components/TrialBanner";
+import { ImpersonationBanner } from "@/components/ImpersonationBanner";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/app")({
@@ -98,6 +99,7 @@ function AppLayout() {
     <div className="flex h-screen bg-slate-50 dark:bg-[#020617] overflow-hidden">
       <AppSidebar />
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
+        <ImpersonationBanner />
         <div className="shrink-0 px-8 pt-4 max-w-[1600px] w-full mx-auto">
           <TrialBanner />
         </div>
