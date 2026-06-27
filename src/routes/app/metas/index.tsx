@@ -90,7 +90,7 @@ function MetasPage() {
 
   const load = async () => {
     if (!tenantId) return;
-    await supabase.rpc("recalc_metas_tenant" as any, { _tenant_id: tenantId }).catch(() => {});
+    try { await supabase.rpc("recalc_metas_tenant" as any, { _tenant_id: tenantId }); } catch {}
 
     const inicioMes = new Date(ano, mes - 1, 1).toISOString();
     const fimMes = new Date(ano, mes, 0, 23, 59, 59).toISOString();
