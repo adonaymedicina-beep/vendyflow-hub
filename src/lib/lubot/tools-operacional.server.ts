@@ -199,5 +199,151 @@ export function buildLuBotOperacionalTools(supabase: SupabaseClient, ctx: Operac
         };
       },
     }),
+
+    consultar_clientes_inativos: tool({
+      description:
+        "Lista clientes que não compram há mais de N dias. Use quando o usuário perguntar sobre clientes inativos, quem sumiu, quem não volta, clientes em risco.",
+      inputSchema: z.object({
+        dias: z.number().int().min(1).max(365).default(60).describe("Mínimo de dias sem compra. Default: 60"),
+        limite: z.number().int().min(1).max(20).default(10).describe("Quantidade máxima de clientes"),
+      }),
+      execute: async ({ dias, limite }) => {
+        const corte = new Date(Date.now() - dias * 86400000).toISOString();
+        const { data, error } = await supabase
+          .from("clientes")
+          .select("id, nome, ultima_compra, total_compras, segmento, whatsapp")
+          .eq("tenant_id", ctx.tenantId)
+          .eq("ativo", true)
+          .lt("ultima_compra", corte)
+          .order("ultima_compra", { ascending: true })
+          .limit(limite);
+        if (error) return { erro: error.message };
+        const fmt = (cents: number) => `R$ ${(cents / 100).toFixed(2).replace(".", ",")}`;
+        return {
+          clientes_inativos: (data || []).map((c: any) => ({
+            nome: c.nome,
+            ultima_compra: c.ultima_compra
+              ? new Date(c.ultima_compra).toLocaleDateString("pt-BR")
+              : "Nunca",
+            dias_sem_comprar: c.ultima_compra
+              ? Math.floor((Date.now() - new Date(c.ultima_compra).getTime()) / 86400000)
+              : 999,
+            total_gasto: fmt(c.total_compras ?? 0),
+            segmento: c.segmento ?? "não classificado",
+            tem_whatsapp: !!c.whatsapp,
+          })),
+          total_encontrados: data?.length ?? 0,
+        };
+      },
+    }),
+
+    consultar_estoque_critico: tool({
+      description:
+        "Lista produtos com estoque baixo (abaixo de um limite). Use quando o usuário perguntar sobre produtos acabando, estoque crítico, o que está em falta, risco de ruptura.",
+      inputSchema: z.object({
+        limite_estoque: z.number().int().min(0).max(20).default(5).describe("Estoque máximo para considerar crítico. Default: 5"),
+      }),
+      execute: async ({ limite_estoque }) => {
+        const { data, error } = await supabase
+          .from("produto_variantes")
+          .select("id, sku, estoque, preco, produtos(id, nome, tenant_id, categoria)")
+          .lte("estoque", limite_estoque)
+          .gte("estoque", 0)
+          .eq("ativo", true)
+          .order("estoque", { ascending: true })
+          .limit(15);
+        if (error) return { erro: error.message };
+        const filtrados = (data || []).filter(
+          (v: any) => v.produtos?.tenant_id === ctx.tenantId
+        );
+        const fmt = (cents: number) => `R$ ${(cents / 100).toFixed(2).replace(".", ",")}`;
+        return {
+          produtos_criticos: filtrados.map((v: any) => ({
+            produto: v.produtos?.nome ?? "Desconhecido",
+            categoria: v.produtos?.categoria ?? "—",
+            sku: v.sku,
+            estoque: v.estoque,
+            preco: fmt(v.preco ?? 0),
+            status: v.estoque === 0 ? "ESGOTADO" : "CRÍTICO",
+          })),
+          total: filtrados.length,
+        };
+      },
+    }),
+
+    consultar_melhores_clientes: tool({
+      description:
+        "Lista os clientes que mais compraram (por valor total). Use quando o usuário perguntar sobre top clientes, melhores clientes, clientes VIP, quem mais compra.",
+      inputSchema: z.object({
+        limite: z.number().int().min(1).max(20).default(10).describe("Quantidade de clientes. Default: 10"),
+      }),
+      execute: async ({ limite }) => {
+        const { data, error } = await supabase
+          .from("clientes")
+          .select("id, nome, total_compras, vendas_count, ticket_medio, ultima_compra, segmento")
+          .eq("tenant_id", ctx.tenantId)
+          .eq("ativo", true)
+          .gt("total_compras", 0)
+          .order("total_compras", { ascending: false })
+          .limit(limite);
+        if (error) return { erro: error.message };
+        const fmt = (cents: number) => `R$ ${(cents / 100).toFixed(2).replace(".", ",")}`;
+        return {
+          melhores_clientes: (data || []).map((c: any, i: number) => ({
+            posicao: i + 1,
+            nome: c.nome,
+            total_gasto: fmt(c.total_compras ?? 0),
+            numero_compras: c.vendas_count ?? 0,
+            ticket_medio: fmt(c.ticket_medio ?? 0),
+            ultima_compra: c.ultima_compra
+              ? new Date(c.ultima_compra).toLocaleDateString("pt-BR")
+              : "—",
+            segmento: c.segmento ?? "não classificado",
+          })),
+        };
+      },
+    }),
+
+    consultar_margem_periodo: tool({
+      description:
+        "Calcula a margem de contribuição do período: receita de vendas menos despesas lançadas. Use quando o usuário perguntar sobre margem, lucro, resultado, quanto sobrou, análise financeira.",
+      inputSchema: z.object({
+        dias: z.number().int().min(1).max(365).default(30).describe("Período em dias a analisar. Default: 30 (último mês)"),
+      }),
+      execute: async ({ dias }) => {
+        const corte = new Date(Date.now() - dias * 86400000).toISOString();
+        const fmt = (cents: number) => `R$ ${(cents / 100).toFixed(2).replace(".", ",")}`;
+
+        const [{ data: vendas }, { data: lancamentos }] = await Promise.all([
+          supabase
+            .from("vendas")
+            .select("total")
+            .eq("tenant_id", ctx.tenantId)
+            .eq("status", "finalizada")
+            .gte("created_at", corte),
+          supabase
+            .from("lancamentos_financeiros")
+            .select("valor, tipo")
+            .eq("tenant_id", ctx.tenantId)
+            .gte("created_at", corte),
+        ]);
+
+        const receita = (vendas || []).reduce((s: number, v: any) => s + (v.total ?? 0), 0);
+        const despesas = (lancamentos || [])
+          .filter((l: any) => l.tipo === "despesa")
+          .reduce((s: number, l: any) => s + (l.valor ?? 0), 0);
+        const resultado = receita - despesas;
+        const margem = receita > 0 ? Math.round((resultado / receita) * 100) : 0;
+
+        return {
+          periodo: `Últimos ${dias} dias`,
+          receita_vendas: fmt(receita),
+          total_despesas: fmt(despesas),
+          resultado: fmt(resultado),
+          margem_percentual: `${margem}%`,
+          status: resultado >= 0 ? "positivo" : "negativo",
+        };
+      },
+    }),
   };
 }
