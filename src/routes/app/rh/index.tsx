@@ -79,15 +79,15 @@ function RHDashboard() {
       const em60 = new Date(Date.now() + 60 * 86400000).toISOString().slice(0, 10);
       const { data } = await supabase
         .from("funcionario_ferias")
-        .select("id, data_inicio, data_fim, status, funcionarios(nome)")
+        .select("id, data_inicio_gozo, data_fim_gozo, status, funcionarios(nome)")
         .eq("tenant_id", tenantId!)
-        .gte("data_inicio", hoje)
-        .lte("data_inicio", em60)
-        .order("data_inicio")
+        .gte("data_inicio_gozo", hoje)
+        .lte("data_inicio_gozo", em60)
+        .order("data_inicio_gozo")
         .limit(5);
       return (data ?? []).map((f: any) => ({
         nome: f.funcionarios?.nome ?? "Funcionário",
-        periodo: `${new Date(f.data_inicio).toLocaleDateString("pt-BR")} a ${new Date(f.data_fim).toLocaleDateString("pt-BR")}`,
+        periodo: `${new Date(f.data_inicio_gozo).toLocaleDateString("pt-BR")} a ${new Date(f.data_fim_gozo).toLocaleDateString("pt-BR")}`,
         status: f.status === "aprovada" ? "Confirmado" : "Aguardando",
         depto: "",
       }));
