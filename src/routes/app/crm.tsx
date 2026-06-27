@@ -295,9 +295,9 @@ function CRMContent() {
       </div>
 
       {/* LINHA INFERIOR */}
-      <div className="grid grid-cols-3 gap-3 px-3 pb-3">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {/* Segmentação */}
-        <div className="bg-white rounded-lg p-4 border border-border">
+        <div className="bg-white rounded-xl p-4 border border-slate-200">
           <div className="flex items-center gap-2 mb-3">
             <PieChart size={16} style={{ color: BRAND }} />
             <h3 className="font-medium text-sm">Segmentação</h3>
