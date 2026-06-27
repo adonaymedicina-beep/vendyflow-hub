@@ -1,6 +1,6 @@
 /**
  * VENDY360-DOC — Catálogo de Produtos
- * Arquivo: src/routes/app/produtos.tsx
+ * Arquivo: src/routes/app/produtos.index.tsx
  *
  * CRUD de produtos: listagem, busca, criação/edição via ProdutoForm e ações (histórico, etiquetas, excluir).
  *
@@ -31,14 +31,13 @@ import {
   AlertCircle
 } from "lucide-react";
 import { useState } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { ProdutoForm } from "@/components/estoque/ProdutoForm";
 import { useMultiLojaStore } from "@/hooks/use-multi-loja";
