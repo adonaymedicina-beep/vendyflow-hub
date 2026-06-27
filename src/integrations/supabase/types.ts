@@ -3710,6 +3710,73 @@ export type Database = {
           },
         ]
       }
+      loja_custos_fixos: {
+        Row: {
+          created_at: string | null
+          id: string
+          nome: string
+          tenant_id: string | null
+          valor: number
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          nome: string
+          tenant_id?: string | null
+          valor?: number
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          nome?: string
+          tenant_id?: string | null
+          valor?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "loja_custos_fixos_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      loja_funcionamento: {
+        Row: {
+          ativo: boolean | null
+          created_at: string | null
+          dia_semana: number
+          id: string
+          peso: number | null
+          tenant_id: string | null
+        }
+        Insert: {
+          ativo?: boolean | null
+          created_at?: string | null
+          dia_semana: number
+          id?: string
+          peso?: number | null
+          tenant_id?: string | null
+        }
+        Update: {
+          ativo?: boolean | null
+          created_at?: string | null
+          dia_semana?: number
+          id?: string
+          peso?: number | null
+          tenant_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "loja_funcionamento_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       lojas: {
         Row: {
           ativa: boolean
