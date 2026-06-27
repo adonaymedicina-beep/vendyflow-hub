@@ -531,48 +531,36 @@ function HistoricoProduto() {
   );
 }
 
-function Info({ icon: Icon, label, value, highlight }: any) {
+function Info({ icon: Icon, label, value }: any) {
   return (
-    <div className={`flex items-start gap-2.5 ${highlight ? "p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800" : ""}`}>
+    <div className="flex items-start gap-2.5">
       <Icon className="w-4 h-4 text-slate-400 mt-0.5 shrink-0" />
       <div className="min-w-0">
-        <p className="text-[10px] font-black uppercase tracking-wider text-slate-400">{label}</p>
-        <p className="text-sm font-bold text-slate-900 dark:text-white truncate">{value}</p>
+        <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">{label}</p>
+        <p className="text-sm font-semibold text-slate-900 truncate">{value}</p>
       </div>
     </div>
   );
 }
 
-function Kpi({ icon: Icon, label, value, tone }: any) {
-  const tones: Record<string, string> = {
-    blue: "from-blue-500 to-blue-600",
-    indigo: "from-indigo-500 to-indigo-600",
-    amber: "from-amber-500 to-orange-500",
-    emerald: "from-emerald-500 to-teal-500",
-    purple: "from-purple-500 to-pink-500",
-    green: "from-green-500 to-emerald-500",
-    cyan: "from-cyan-500 to-blue-500",
-    slate: "from-slate-500 to-slate-600",
-  };
+function Kpi({ icon: Icon, label, value, color = "text-slate-900" }: any) {
   return (
-    <Card className="border-none shadow-sm rounded-2xl overflow-hidden hover:shadow-md transition-all">
-      <CardContent className="p-5">
-        <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${tones[tone]} flex items-center justify-center mb-3 shadow-sm`}>
-          <Icon className="w-5 h-5 text-white" />
-        </div>
-        <p className="text-[10px] font-black uppercase tracking-wider text-slate-400">{label}</p>
-        <p className="text-xl font-black text-slate-900 dark:text-white mt-1 truncate">{value}</p>
-      </CardContent>
-    </Card>
+    <div className="bg-white border border-slate-200 rounded-xl p-4">
+      <div className="flex items-center justify-between mb-2">
+        <span className="text-xs font-medium text-slate-500">{label}</span>
+        <Icon className="w-4 h-4 text-slate-400" />
+      </div>
+      <div className={`text-2xl font-semibold ${color} truncate`}>{value}</div>
+    </div>
   );
 }
 
 function ChartCard({ title, subtitle, children }: any) {
   return (
-    <Card className="border-none shadow-sm rounded-2xl">
+    <Card className="border border-slate-200 shadow-none rounded-xl">
       <CardHeader>
-        <CardTitle className="text-base font-black">{title}</CardTitle>
-        <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">{subtitle}</p>
+        <CardTitle className="text-base font-semibold text-slate-900">{title}</CardTitle>
+        <p className="text-xs font-medium text-slate-500">{subtitle}</p>
       </CardHeader>
       <CardContent>{children}</CardContent>
     </Card>
