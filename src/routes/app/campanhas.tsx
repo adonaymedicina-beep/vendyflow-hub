@@ -75,14 +75,8 @@ export const Route = createFileRoute("/app/campanhas")({
   ),
 });
 
-const automacoes = [
-  { title: "Pós-venda", trigger: "Agradecimento + Link NPS", status: "Ativo", icon: CheckCircle2 },
-  { title: "Aniversário Cliente", trigger: "Mensagem personalizada no dia", status: "Ativo", icon: Calendar },
-  { title: "Cliente Inativo 60d", trigger: "Reativação com oferta", status: "Pausado", icon: AlertCircle },
-  { title: "Boleto Vencendo", trigger: "Alertas 3d, 1d e no dia", status: "Ativo", icon: Clock },
-  { title: "Boas-vindas", trigger: "Onboarding novo cliente", status: "Ativo", icon: Sparkles },
-  { title: "NPS Detrator", trigger: "Alerta imediato para gestor", status: "Ativo", icon: AlertCircle },
-];
+
+
 
 function MarketingPage() {
   const { tenantId } = useTenant();
