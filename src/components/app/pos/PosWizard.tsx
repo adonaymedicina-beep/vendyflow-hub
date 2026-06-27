@@ -26,6 +26,7 @@ const steps = ['Cliente', 'Produtos', 'Carrinho', 'Pagamento', 'Finalização'];
 
 export const PosWizard = () => {
   const { tenantId } = useTenant();
+  const queryClient = useQueryClient();
   const [currentStep, setCurrentStep] = useState(1);
   const [loading, setLoading] = useState(false);
   const [vendaNumero, setVendaNumero] = useState<string | null>(null);
