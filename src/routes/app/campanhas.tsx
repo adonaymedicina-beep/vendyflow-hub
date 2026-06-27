@@ -276,6 +276,13 @@ function MarketingPage() {
                               <Button variant="ghost" size="sm" className="font-bold">Ações</Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
+                              <DropdownMenuItem
+                                onClick={() => dispararMutation.mutate(c)}
+                                disabled={dispararMutation.isPending || c.status === "enviada"}
+                                className="text-emerald-600"
+                              >
+                                <Zap className="w-3.5 h-3.5 mr-2" /> Disparar agora
+                              </DropdownMenuItem>
                               <DropdownMenuItem onClick={() => statusMutation.mutate({ id: c.id, status: "agendada" })}>
                                 Marcar agendada
                               </DropdownMenuItem>
