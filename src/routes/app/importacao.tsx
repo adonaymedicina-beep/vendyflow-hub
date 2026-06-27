@@ -472,10 +472,33 @@ function Importacao() {
                     <History className="w-24 h-24" />
                  </div>
                  <h3 className="text-xl font-black mb-8 relative z-10 uppercase tracking-tighter">Relatório Final</h3>
-                 <Button 
-                   variant="outline" 
+                 <Button
+                   variant="outline"
                    className="w-full bg-white/5 border-white/10 hover:bg-white/10 h-14 rounded-2xl font-black text-xs uppercase tracking-widest text-white relative z-10 mb-4"
-                   onClick={() => toast.info("Download do relatório de erros iniciado...")}
+                   onClick={async () => {
+                     if (!jobId || erros === 0) { toast.info("Nenhum erro para exportar"); return; }
+                     const { data: rows } = await supabase
+                       .from("migration_rows")
+                       .select("linha_numero, dados, erro")
+                       .eq("job_id", jobId)
+                       .eq("status", "erro");
+                     if (!rows || rows.length === 0) { toast.info("Nenhum erro detalhado encontrado"); return; }
+                     const header = ["Linha", "Erro", "Dados"];
+                     const csvRows = rows.map((e: any) => [
+                       e.linha_numero ?? "—",
+                       (e.erro ?? "Erro desconhecido").toString().replace(/;/g, ","),
+                       JSON.stringify(e.dados ?? {}).replace(/;/g, ","),
+                     ].join(";"));
+                     const csv = [header.join(";"), ...csvRows].join("\n");
+                     const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+                     const url = URL.createObjectURL(blob);
+                     const a = document.createElement("a");
+                     a.href = url;
+                     a.download = `erros-importacao-${Date.now()}.csv`;
+                     a.click();
+                     URL.revokeObjectURL(url);
+                     toast.success("Relatório de erros baixado");
+                   }}
                  >
                     <Download className="w-4 h-4 mr-2" /> Baixar Log de Erros
                  </Button>

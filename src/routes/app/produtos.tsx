@@ -10,7 +10,7 @@
  *  - Botões/ícones sem ação implementada são marcados com "SEM FUNÇÃO".
  */
 
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { 
   Package, 
   Plus, 
@@ -57,9 +57,11 @@ export const Route = createFileRoute("/app/produtos")({
 function Produtos() {
   const [view, setView] = useState<"grid" | "list">("grid");
   const [search, setSearch] = useState("");
+  const [categoriaFiltro, setCategoriaFiltro] = useState<string>("todas");
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editProduto, setEditProduto] = useState<any | null>(null);
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
   const { selectedLojaId } = useMultiLojaStore();
 
   const { data: produtos, isLoading, error: produtosError } = useQuery({
@@ -99,9 +101,10 @@ function Produtos() {
   });
 
 
-  const filteredProdutos = produtos?.filter(p => 
-    p.nome.toLowerCase().includes(search.toLowerCase()) || 
-    p.sku?.toLowerCase().includes(search.toLowerCase())
+  const filteredProdutos = produtos?.filter(p =>
+    (p.nome.toLowerCase().includes(search.toLowerCase()) ||
+     p.sku?.toLowerCase().includes(search.toLowerCase())) &&
+    (categoriaFiltro === "todas" || (p as any).categoria === categoriaFiltro)
   );
 
   const totalEstoque = filteredProdutos?.reduce((acc, p) => {
@@ -132,7 +135,7 @@ function Produtos() {
           </div>
         </div>
         <div className="flex items-center gap-3">
-          <Button variant="outline" className="font-black gap-2 h-12 rounded-xl border-slate-200">
+          <Button variant="outline" className="font-black gap-2 h-12 rounded-xl border-slate-200" onClick={() => navigate({ to: "/app/importacao" })}>
             <Upload className="w-5 h-5" /> Importar
           </Button>
           <Button 
@@ -177,9 +180,19 @@ function Produtos() {
               className="pl-9 h-11 bg-slate-50 border-none text-sm font-bold rounded-xl" 
             />
           </div>
-          <Button variant="ghost" className="h-11 px-4 rounded-xl gap-2 font-bold text-slate-500 hover:bg-slate-50">
-            <Filter className="w-4 h-4" /> Categorias
-          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" className="h-11 px-4 rounded-xl gap-2 font-bold text-slate-500 hover:bg-slate-50">
+                <Filter className="w-4 h-4" /> {categoriaFiltro === "todas" ? "Categorias" : categoriaFiltro}
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" className="w-48">
+              <DropdownMenuItem onClick={() => setCategoriaFiltro("todas")}>Todas as categorias</DropdownMenuItem>
+              {[...new Set((produtos || []).map((p: any) => p.categoria).filter(Boolean))].map((cat: any) => (
+                <DropdownMenuItem key={cat} onClick={() => setCategoriaFiltro(cat)}>{cat}</DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
         <div className="flex items-center gap-2">
           <div className="flex bg-slate-50 p-1 rounded-xl">

@@ -8,6 +8,7 @@ import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/hooks/use-tenant";
 import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import {
   IconMessage2Star, IconMoodSmile, IconMoodNeutral, IconMoodSad,
@@ -22,6 +23,37 @@ function NpsPage() {
   const [respostas, setRespostas] = useState<any[]>([]);
   const [periodo, setPeriodo] = useState<30 | 90 | 365>(30);
   const [loading, setLoading] = useState(false);
+  const [verTodas, setVerTodas] = useState(false);
+
+  async function enviarPesquisa() {
+    if (!tenantId) return;
+    const { error } = await supabase.rpc("disparar_campanha" as any, {
+      _tenant_id: tenantId,
+      _segmento: "todos",
+      _mensagem: "Olá {nome}! Gostaríamos de saber sua opinião sobre nossa loja. Responda nossa pesquisa rápida: " + window.location.origin + "/nps/",
+    });
+    if (error) { toast.error("Erro ao enviar pesquisa"); return; }
+    toast.success("Pesquisa NPS enviada para todos os clientes ativos");
+  }
+
+  function exportarNPS() {
+    const header = ["Data", "Cliente", "Nota", "Classificação", "Comentário"];
+    const rows = (respostas || []).map((r: any) => [
+      new Date(r.respondido_em ?? r.created_at).toLocaleDateString("pt-BR"),
+      r.clientes?.nome ?? "Anônimo",
+      r.nota,
+      r.nota >= 9 ? "Promotor" : r.nota >= 7 ? "Neutro" : "Detrator",
+      (r.comentario ?? "").replace(/;/g, ","),
+    ].join(";"));
+    const csv = [header.join(";"), ...rows].join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `nps-${Date.now()}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
 
   const load = async () => {
     if (!tenantId) return;
@@ -109,7 +141,7 @@ function NpsPage() {
               </button>
             ))}
           </div>
-          <Button variant="outline" size="sm" className="gap-1.5 text-xs">
+          <Button variant="outline" size="sm" className="gap-1.5 text-xs" onClick={enviarPesquisa}>
             <IconSend className="w-3.5 h-3.5" /> Enviar pesquisa
           </Button>
           <Button asChild variant="outline" size="sm" className="gap-1.5 text-xs">
@@ -258,10 +290,10 @@ function NpsPage() {
         <div className="px-5 py-3 border-b border-slate-100 flex items-center justify-between">
           <span className="text-sm font-medium">Respostas recentes</span>
           <div className="flex gap-2">
-            <Button variant="outline" size="sm" className="text-xs gap-1 h-7">
+            <Button variant="outline" size="sm" className="text-xs gap-1 h-7" onClick={() => toast.info("Use os filtros de período acima para filtrar as respostas")}>
               <IconFilter className="w-3 h-3" /> Filtrar
             </Button>
-            <Button variant="outline" size="sm" className="text-xs gap-1 h-7">
+            <Button variant="outline" size="sm" className="text-xs gap-1 h-7" onClick={exportarNPS}>
               <IconDownload className="w-3 h-3" /> Exportar CSV
             </Button>
           </div>
@@ -291,7 +323,7 @@ function NpsPage() {
                   </td>
                 </tr>
               )}
-              {respostas.slice(0, 50).map(r => {
+              {(verTodas ? respostas : respostas.slice(0, 50)).map(r => {
                 const isPromo = r.nota >= 9;
                 const isDetr = r.nota <= 6;
                 const nomeCliente = r.clientes?.nome || '—';
@@ -366,7 +398,9 @@ function NpsPage() {
             Mostrando {Math.min(50, respostas.length)} de {respostas.length} respostas
           </span>
           {respostas.length > 50 && (
-            <Button variant="outline" size="sm" className="text-xs h-7">Ver todas</Button>
+            <Button variant="outline" size="sm" className="text-xs h-7" onClick={() => setVerTodas(true)}>
+              Ver todas ({respostas.length})
+            </Button>
           )}
         </div>
       </div>

@@ -10,7 +10,7 @@
  *  - Botões/ícones sem ação implementada são marcados com "SEM FUNÇÃO".
  */
 
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import {
   ArrowUpRight,
   ArrowDownRight,
@@ -68,6 +68,7 @@ function Caixa() {
   const { tenantId } = useTenant();
   const { user } = useAuth();
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
 
   const [isMovimentacaoOpen, setIsMovimentacaoOpen] = useState(false);
   const [movType, setMovType] = useState<"sangria" | "suprimento">("sangria");
@@ -232,7 +233,7 @@ function Caixa() {
           <h1 className="text-3xl font-black tracking-tight text-slate-900">Caixa Aberto</h1>
         </div>
         <div className="flex items-center gap-3">
-          <Button variant="outline" className="font-bold gap-2 h-11 px-5 rounded-xl border-slate-200 bg-white">
+          <Button variant="outline" className="font-bold gap-2 h-11 px-5 rounded-xl border-slate-200 bg-white" onClick={() => navigate({ to: "/app/conferencia" })}>
             <History className="w-4 h-4" /> Histórico
           </Button>
           <Button onClick={() => closeMutation.mutate()}

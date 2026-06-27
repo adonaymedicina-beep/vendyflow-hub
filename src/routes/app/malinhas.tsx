@@ -97,6 +97,7 @@ function MalinhaFashion() {
   const [malinhas, setMalinhas] = useState<Malinha[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
+  const [novaMalinhaOpen, setNovaMalinhaOpen] = useState(false);
   
   const [selectedMalinha, setSelectedMalinha] = useState<Malinha | null>(null);
   const [itens, setItens] = useState<MalinhaItem[]>([]);
@@ -230,11 +231,26 @@ function MalinhaFashion() {
           </h1>
           <p className="text-slate-500 font-medium">Gestão de experimentação em casa</p>
         </div>
-        <Button className="h-12 px-6 rounded-2xl bg-blue-600 hover:bg-blue-700 shadow-lg shadow-blue-200 font-bold gap-2">
+        <Button className="h-12 px-6 rounded-2xl bg-blue-600 hover:bg-blue-700 shadow-lg shadow-blue-200 font-bold gap-2" onClick={() => setNovaMalinhaOpen(true)}>
           <Plus className="w-5 h-5" />
           Nova Malinha
         </Button>
       </div>
+
+      <Dialog open={novaMalinhaOpen} onOpenChange={setNovaMalinhaOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Nova Malinha</DialogTitle>
+          </DialogHeader>
+          <p className="text-sm text-slate-500">
+            Use o módulo de Malinhas para registrar saídas de produtos para revendedoras.
+            Selecione uma revendedora e os produtos abaixo para criar uma nova malinha.
+          </p>
+          <div className="pt-4 flex justify-end gap-2">
+            <Button variant="outline" onClick={() => setNovaMalinhaOpen(false)}>Fechar</Button>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <Card className="border-none shadow-sm bg-blue-50">
@@ -287,9 +303,6 @@ function MalinhaFashion() {
                 onChange={e => setSearch(e.target.value)}
               />
             </div>
-            <Button variant="outline" size="icon" className="h-11 w-11 rounded-xl border-slate-200">
-              <Filter className="w-4 h-4" />
-            </Button>
           </div>
         </CardHeader>
         <CardContent className="p-0 mt-6">

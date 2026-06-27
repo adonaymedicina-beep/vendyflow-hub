@@ -53,6 +53,12 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 export const Route = createFileRoute("/app/financeiro/crediario")({
   component: CrediarioPage,
@@ -62,6 +68,26 @@ function CrediarioPage() {
   const queryClient = useQueryClient();
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<string | null>(null);
+  const [novoRecOpen, setNovoRecOpen] = useState(false);
+
+  function exportarRelatorio() {
+    const header = ["Cliente", "Parcela", "Vencimento", "Valor", "Status"];
+    const rows = (parcelas || []).map((p: any) => [
+      p.cliente?.nome ?? "—",
+      p.numero_parcela,
+      p.data_vencimento ? new Date(p.data_vencimento).toLocaleDateString("pt-BR") : "—",
+      Number(p.valor).toFixed(2),
+      p.status,
+    ].join(";"));
+    const csv = [header.join(";"), ...rows].join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `crediario-${Date.now()}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
 
   const { tenantId } = useTenant();
 
@@ -152,14 +178,28 @@ function CrediarioPage() {
           </div>
         </div>
         <div className="flex items-center gap-3">
-          <Button variant="outline" className="font-black h-12 rounded-xl border-slate-200">
+          <Button variant="outline" className="font-black h-12 rounded-xl border-slate-200" onClick={exportarRelatorio}>
              Exportar Relatório
           </Button>
-          <Button className="bg-blue-600 hover:bg-blue-700 text-white font-black gap-2 h-12 rounded-xl shadow-lg shadow-blue-100">
+          <Button className="bg-blue-600 hover:bg-blue-700 text-white font-black gap-2 h-12 rounded-xl shadow-lg shadow-blue-100" onClick={() => setNovoRecOpen(true)}>
             <Plus className="w-5 h-5" /> Novo Recebimento
           </Button>
         </div>
       </div>
+
+      <Dialog open={novoRecOpen} onOpenChange={setNovoRecOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Registrar recebimento</DialogTitle>
+          </DialogHeader>
+          <p className="text-sm text-slate-500">
+            Para registrar um novo recebimento de crediário, use o PDV com a forma de pagamento "Crediário", ou baixe manualmente uma parcela existente usando o botão "Marcar como Pago" na lista abaixo.
+          </p>
+          <div className="pt-4 flex justify-end">
+            <Button variant="outline" onClick={() => setNovoRecOpen(false)}>Entendido</Button>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {[

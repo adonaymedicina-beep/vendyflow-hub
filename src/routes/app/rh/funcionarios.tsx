@@ -183,7 +183,7 @@ function FuncionariosRH() {
           </div>
         </div>
         <div className="flex items-center gap-3">
-          <Button variant="outline" className="font-black h-12 rounded-xl border-slate-200">
+          <Button variant="outline" className="font-black h-12 rounded-xl border-slate-200" onClick={() => toast.info("Gestão de cargos disponível em breve na aba RH")}>
              Cargos & Deptos
           </Button>
           <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
@@ -342,9 +342,6 @@ function FuncionariosRH() {
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
             </div>
-            <Button variant="outline" size="icon" className="h-11 w-11 rounded-xl border-slate-100">
-               <Filter className="w-4 h-4 text-slate-400" />
-            </Button>
           </div>
         </CardHeader>
         <CardContent className="p-0">

@@ -157,13 +157,6 @@ function CrmFunilPage() {
               <SelectItem value="valor">Por valor de compra</SelectItem>
             </SelectContent>
           </Select>
-          <Button
-            className="h-11 rounded-xl gap-2 text-white"
-            style={{ background: BRAND }}
-            onClick={() => {}}
-          >
-            <IconPlus size={16} /> Novo funil
-          </Button>
         </div>
       </div>
 
