@@ -180,9 +180,19 @@ function Produtos() {
               className="pl-9 h-11 bg-slate-50 border-none text-sm font-bold rounded-xl" 
             />
           </div>
-          <Button variant="ghost" className="h-11 px-4 rounded-xl gap-2 font-bold text-slate-500 hover:bg-slate-50">
-            <Filter className="w-4 h-4" /> Categorias
-          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" className="h-11 px-4 rounded-xl gap-2 font-bold text-slate-500 hover:bg-slate-50">
+                <Filter className="w-4 h-4" /> {categoriaFiltro === "todas" ? "Categorias" : categoriaFiltro}
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" className="w-48">
+              <DropdownMenuItem onClick={() => setCategoriaFiltro("todas")}>Todas as categorias</DropdownMenuItem>
+              {[...new Set((produtos || []).map((p: any) => p.categoria).filter(Boolean))].map((cat: any) => (
+                <DropdownMenuItem key={cat} onClick={() => setCategoriaFiltro(cat)}>{cat}</DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
         <div className="flex items-center gap-2">
           <div className="flex bg-slate-50 p-1 rounded-xl">
