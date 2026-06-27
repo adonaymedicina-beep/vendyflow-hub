@@ -88,6 +88,31 @@ function MarketingPage() {
   const [segmentacao, setSegmentacao] = useState("todos");
   const [agendado, setAgendado] = useState("");
 
+  const { data: automacoesData, isLoading: loadingAuto } = useQuery({
+    queryKey: ["automacoes", tenantId],
+    enabled: !!tenantId,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("automacoes")
+        .select("id, nome, gatilho, ativa, created_at")
+        .eq("tenant_id", tenantId!)
+        .order("created_at", { ascending: false });
+      return data ?? [];
+    },
+  });
+
+  const toggleAutomacao = async (id: string, ativa: boolean) => {
+    const { error } = await supabase
+      .from("automacoes")
+      .update({ ativa: !ativa })
+      .eq("id", id);
+    if (error) { toast.error("Erro ao atualizar automação"); return; }
+    queryClient.invalidateQueries({ queryKey: ["automacoes"] });
+    toast.success(ativa ? "Automação pausada" : "Automação ativada");
+  };
+
+
+
   const { data: campanhas, isLoading } = useQuery({
     queryKey: ["campanhas", tenantId],
     queryFn: async () => {
