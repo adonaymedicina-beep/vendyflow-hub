@@ -33,8 +33,8 @@ export const listarTenantsZapi = createServerFn({ method: "GET" })
 
     const { data: tenants, error: tErr } = await supabaseAdmin
       .from("tenants")
-      .select("id, nome_empresa, slug, plan, status")
-      .order("nome_empresa", { ascending: true });
+      .select("id, store_name, slug, plan, status")
+      .order("store_name", { ascending: true });
     if (tErr) throw tErr;
 
     const ids = (tenants || []).map((t: any) => t.id);
@@ -95,7 +95,7 @@ export const salvarZapiTenant = createServerFn({ method: "POST" })
     // Gate de plano: WhatsApp/Z-API só está disponível em Profissional e Empresarial.
     const { data: tenant, error: tErr } = await supabaseAdmin
       .from("tenants")
-      .select("plan, nome_empresa")
+      .select("plan, store_name")
       .eq("id", data.tenant_id)
       .maybeSingle();
     if (tErr) throw tErr;

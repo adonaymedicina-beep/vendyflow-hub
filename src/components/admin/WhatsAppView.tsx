@@ -30,7 +30,7 @@ import { toast } from "sonner";
 
 type Row = {
   id: string;
-  nome_empresa: string;
+  store_name: string;
   slug: string;
   plan: string | null;
   status: string | null;
@@ -54,7 +54,7 @@ export function WhatsAppView() {
   });
 
   const filtered = (rows as Row[]).filter((r) =>
-    r.nome_empresa?.toLowerCase().includes(search.toLowerCase()) ||
+    r.store_name?.toLowerCase().includes(search.toLowerCase()) ||
     r.slug?.toLowerCase().includes(search.toLowerCase()),
   );
 
@@ -106,7 +106,7 @@ export function WhatsAppView() {
             <CardContent className="p-5 flex flex-wrap items-center gap-4">
               <div className="flex-1 min-w-[200px]">
                 <div className="flex items-center gap-2">
-                  <p className="font-black text-slate-900">{r.nome_empresa}</p>
+                  <p className="font-black text-slate-900">{r.store_name}</p>
                   <Badge variant="outline" className="text-[10px]">{r.plan || "—"}</Badge>
                   <Badge variant={r.status === "active" ? "default" : "secondary"} className="text-[10px]">
                     {r.status || "—"}
@@ -226,7 +226,7 @@ function EditDialog({
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Z-API · {row.nome_empresa}</DialogTitle>
+          <DialogTitle>Z-API · {row.store_name}</DialogTitle>
         </DialogHeader>
 
         <div className="space-y-4 py-2">
