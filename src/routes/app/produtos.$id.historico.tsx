@@ -255,10 +255,10 @@ function HistoricoProduto() {
 
         {/* Timeline */}
         <TabsContent value="timeline" className="space-y-4">
-          <Card className="border-none shadow-sm rounded-2xl">
+          <Card className="border border-slate-200 shadow-none rounded-xl">
             <CardHeader className="flex flex-row items-center justify-between gap-4 flex-wrap">
               <div>
-                <CardTitle className="text-xl font-black">Linha do tempo</CardTitle>
+                <CardTitle className="text-lg font-semibold text-slate-900">Linha do tempo</CardTitle>
                 <p className="text-sm text-slate-500 font-bold">{timelineFiltrada.length} eventos encontrados</p>
               </div>
               <div className="flex gap-2 flex-wrap">
@@ -316,8 +316,8 @@ function HistoricoProduto() {
 
         {/* Vendas */}
         <TabsContent value="vendas">
-          <Card className="border-none shadow-sm rounded-2xl">
-            <CardHeader><CardTitle className="text-xl font-black">Histórico de vendas</CardTitle></CardHeader>
+          <Card className="border border-slate-200 shadow-none rounded-xl">
+            <CardHeader><CardTitle className="text-lg font-semibold text-slate-900">Histórico de vendas</CardTitle></CardHeader>
             <CardContent>
               <Table>
                 <TableHeader><TableRow>
@@ -345,8 +345,8 @@ function HistoricoProduto() {
 
         {/* Devoluções */}
         <TabsContent value="devolucoes">
-          <Card className="border-none shadow-sm rounded-2xl">
-            <CardHeader><CardTitle className="text-xl font-black">Devoluções e cancelamentos</CardTitle></CardHeader>
+          <Card className="border border-slate-200 shadow-none rounded-xl">
+            <CardHeader><CardTitle className="text-lg font-semibold text-slate-900">Devoluções e cancelamentos</CardTitle></CardHeader>
             <CardContent>
               <Table>
                 <TableHeader><TableRow>
@@ -373,8 +373,8 @@ function HistoricoProduto() {
 
         {/* Estoque */}
         <TabsContent value="estoque">
-          <Card className="border-none shadow-sm rounded-2xl">
-            <CardHeader><CardTitle className="text-xl font-black">Movimentações de estoque</CardTitle></CardHeader>
+          <Card className="border border-slate-200 shadow-none rounded-xl">
+            <CardHeader><CardTitle className="text-lg font-semibold text-slate-900">Movimentações de estoque</CardTitle></CardHeader>
             <CardContent>
               <Table>
                 <TableHeader><TableRow>
@@ -401,8 +401,8 @@ function HistoricoProduto() {
 
         {/* Preços */}
         <TabsContent value="precos">
-          <Card className="border-none shadow-sm rounded-2xl">
-            <CardHeader><CardTitle className="text-xl font-black">Histórico de preços</CardTitle></CardHeader>
+          <Card className="border border-slate-200 shadow-none rounded-xl">
+            <CardHeader><CardTitle className="text-lg font-semibold text-slate-900">Histórico de preços</CardTitle></CardHeader>
             <CardContent>
               <Table>
                 <TableHeader><TableRow>
@@ -427,8 +427,8 @@ function HistoricoProduto() {
 
         {/* Auditoria */}
         <TabsContent value="auditoria">
-          <Card className="border-none shadow-sm rounded-2xl">
-            <CardHeader><CardTitle className="text-xl font-black">Auditoria completa</CardTitle></CardHeader>
+          <Card className="border border-slate-200 shadow-none rounded-xl">
+            <CardHeader><CardTitle className="text-lg font-semibold text-slate-900">Auditoria completa</CardTitle></CardHeader>
             <CardContent>
               <Table>
                 <TableHeader><TableRow>
