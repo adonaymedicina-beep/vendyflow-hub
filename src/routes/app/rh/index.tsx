@@ -10,7 +10,7 @@
  *  - Botões/ícones sem ação implementada são marcados com "SEM FUNÇÃO".
  */
 
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { 
   Users, 
   UserCog, 
@@ -68,6 +68,32 @@ function RHDashboard() {
     },
     enabled: !!membership?.tenant_id
   });
+
+  const tenantId = membership?.tenant_id;
+
+  const { data: feriasData = [] } = useQuery({
+    queryKey: ["rh-ferias-proximas", tenantId],
+    enabled: !!tenantId,
+    queryFn: async () => {
+      const hoje = new Date().toISOString().slice(0, 10);
+      const em60 = new Date(Date.now() + 60 * 86400000).toISOString().slice(0, 10);
+      const { data } = await supabase
+        .from("funcionario_ferias")
+        .select("id, data_inicio, data_fim, status, funcionarios(nome)")
+        .eq("tenant_id", tenantId!)
+        .gte("data_inicio", hoje)
+        .lte("data_inicio", em60)
+        .order("data_inicio")
+        .limit(5);
+      return (data ?? []).map((f: any) => ({
+        nome: f.funcionarios?.nome ?? "Funcionário",
+        periodo: `${new Date(f.data_inicio).toLocaleDateString("pt-BR")} a ${new Date(f.data_fim).toLocaleDateString("pt-BR")}`,
+        status: f.status === "aprovada" ? "Confirmado" : "Aguardando",
+        depto: "",
+      }));
+    },
+  });
+
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
