@@ -184,86 +184,81 @@ function HistoricoProduto() {
     : <Badge variant="secondary">Inativo</Badge>;
 
   return (
-    <div className="p-6 lg:p-8 space-y-6 animate-in fade-in duration-500 max-w-[1600px] mx-auto">
+    <div className="p-4 md:p-6 space-y-6 animate-in fade-in duration-500">
       {/* Breadcrumb / actions */}
       <div className="flex items-center justify-between flex-wrap gap-4">
         <div className="flex items-center gap-2 text-sm text-slate-500">
-          <Link to="/app/produtos" className="hover:text-slate-900 font-bold flex items-center gap-1">
+          <Link to="/app/produtos" className="hover:text-slate-900 font-medium flex items-center gap-1">
             <ArrowLeft className="w-4 h-4" /> Produtos
           </Link>
           <ChevronRight className="w-4 h-4" />
-          <span className="font-bold text-slate-900 dark:text-white">Histórico completo</span>
+          <span className="font-semibold text-slate-900">Histórico completo</span>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" size="sm" className="gap-2"><Printer className="w-4 h-4" /> Imprimir</Button>
-          <Button variant="outline" size="sm" className="gap-2"><FileSpreadsheet className="w-4 h-4" /> Excel</Button>
-          <Button variant="outline" size="sm" className="gap-2"><FileDown className="w-4 h-4" /> PDF</Button>
-          <Button variant="outline" size="sm" className="gap-2"><Share2 className="w-4 h-4" /> Compartilhar</Button>
+          <Button variant="outline" size="sm" className="h-9 rounded-lg gap-2"><Printer className="w-4 h-4" /> Imprimir</Button>
+          <Button variant="outline" size="sm" className="h-9 rounded-lg gap-2"><FileSpreadsheet className="w-4 h-4" /> Excel</Button>
+          <Button variant="outline" size="sm" className="h-9 rounded-lg gap-2"><FileDown className="w-4 h-4" /> PDF</Button>
         </div>
       </div>
 
       {/* Header do produto */}
-      <Card className="overflow-hidden border-none shadow-lg rounded-3xl">
-        <div className="bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-600 p-1">
-          <div className="bg-white dark:bg-slate-900 rounded-[22px] p-6 lg:p-8">
-            <div className="flex flex-col lg:flex-row gap-6">
-              <div className="w-32 h-32 lg:w-40 lg:h-40 rounded-2xl bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-800 dark:to-slate-700 flex items-center justify-center shrink-0 overflow-hidden">
-                {fotoUrl ? <img src={fotoUrl} alt={produto.nome} className="w-full h-full object-cover" />
-                  : <ImageIcon className="w-16 h-16 text-slate-300" />}
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="flex flex-wrap items-center gap-3 mb-3">
-                  {statusBadge}
-                  <Badge variant="outline" className="font-bold">Dossiê completo</Badge>
-                </div>
-                <h1 className="text-3xl lg:text-4xl font-black tracking-tight text-slate-900 dark:text-white mb-2">{produto.nome}</h1>
-                {produto.descricao && <p className="text-slate-500 mb-4 line-clamp-2">{produto.descricao}</p>}
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-4">
-                  <Info icon={Tag} label="SKU" value={produto.sku || "—"} />
-                  <Info icon={Barcode} label="Cód. de barras" value={produto.codigo_barras || produto.ean || "—"} />
-                  <Info icon={Building2} label="Categoria" value={produto.categorias?.nome || "Sem categoria"} />
-                  <Info icon={Award} label="NCM" value={produto.ncm || "—"} />
-                  <Info icon={Truck} label="Fornecedor" value="—" />
-                  <Info icon={Package} label="Marca" value="—" />
-                  <Info icon={Boxes} label="Estoque atual" value={`${estoqueAtual} un`} highlight />
-                  <Info icon={DollarSign} label="Preço de venda" value={brl(produto.preco_venda || 0)} highlight />
-                </div>
-              </div>
+      <div className="bg-white border border-slate-200 rounded-xl p-5 md:p-6">
+        <div className="flex flex-col lg:flex-row gap-5">
+          <div className="w-28 h-28 lg:w-32 lg:h-32 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center shrink-0 overflow-hidden">
+            {fotoUrl ? <img src={fotoUrl} alt={produto.nome} className="w-full h-full object-cover" />
+              : <ImageIcon className="w-12 h-12 text-slate-300" />}
+          </div>
+          <div className="flex-1 min-w-0">
+            <div className="flex flex-wrap items-center gap-2 mb-2">
+              {statusBadge}
+              <Badge variant="outline" className="font-medium text-slate-600">Dossiê completo</Badge>
+            </div>
+            <h1 className="text-2xl lg:text-3xl font-bold tracking-tight text-slate-900 mb-1">{produto.nome}</h1>
+            {produto.descricao && <p className="text-sm text-slate-500 mb-4 line-clamp-2">{produto.descricao}</p>}
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-4">
+              <Info icon={Tag} label="SKU" value={produto.sku || "—"} />
+              <Info icon={Barcode} label="Cód. de barras" value={produto.codigo_barras || produto.ean || "—"} />
+              <Info icon={Building2} label="Categoria" value={produto.categorias?.nome || "Sem categoria"} />
+              <Info icon={Award} label="NCM" value={produto.ncm || "—"} />
+              <Info icon={Boxes} label="Estoque atual" value={`${estoqueAtual} un`} />
+              <Info icon={DollarSign} label="Preço de venda" value={brl(produto.preco_venda || 0)} />
+              <Info icon={Calendar} label="Cadastrado em" value={dtShort(produto.created_at)} />
+              <Info icon={Clock} label="Última venda" value={dtShort(stats.ultimaVenda)} />
             </div>
           </div>
         </div>
-      </Card>
+      </div>
 
       {/* Cards de resumo */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <Kpi icon={Calendar} label="Cadastrado em" value={dtShort(produto.created_at)} tone="blue" />
-        <Kpi icon={ShoppingCart} label="Qtd vendida" value={`${stats.vendidas}`} tone="indigo" />
-        <Kpi icon={RotateCcw} label="Qtd devolvida" value={`${devolucoes.length}`} tone="amber" />
-        <Kpi icon={Boxes} label="Estoque atual" value={`${estoqueAtual}`} tone="emerald" />
-        <Kpi icon={DollarSign} label="Faturado" value={brl(stats.faturado)} tone="purple" />
-        <Kpi icon={TrendingUp} label="Lucro estimado" value={brl(stats.lucro)} tone="green" />
-        <Kpi icon={Clock} label="Última venda" value={dtShort(stats.ultimaVenda)} tone="cyan" />
-        <Kpi icon={Activity} label="Última mov." value={dtShort(stats.ultimaMov)} tone="slate" />
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <Kpi icon={ShoppingCart} label="Qtd vendida" value={`${stats.vendidas}`} color="text-indigo-600" />
+        <Kpi icon={DollarSign} label="Faturado" value={brl(stats.faturado)} color="text-slate-900" />
+        <Kpi icon={TrendingUp} label="Lucro estimado" value={brl(stats.lucro)} color="text-emerald-600" />
+        <Kpi icon={RotateCcw} label="Devoluções" value={`${devolucoes.length}`} color="text-amber-600" />
+        <Kpi icon={Boxes} label="Estoque atual" value={`${estoqueAtual}`} color="text-slate-900" />
+        <Kpi icon={Activity} label="Movimentações" value={`${movs.length}`} color="text-slate-900" />
+        <Kpi icon={TrendingUp} label="Giro" value={estoqueAtual > 0 ? `${(stats.vendidas / estoqueAtual).toFixed(2)}x` : "—"} color="text-slate-900" />
+        <Kpi icon={Clock} label="Última mov." value={dtShort(stats.ultimaMov)} color="text-slate-900" />
       </div>
 
       {/* Tabs */}
-      <Tabs value={tab} onValueChange={setTab} className="space-y-6">
-        <TabsList className="bg-white dark:bg-slate-900 p-1 h-12 rounded-2xl shadow-sm flex-wrap justify-start">
-          <TabsTrigger value="timeline" className="rounded-xl font-bold gap-2"><History className="w-4 h-4" />Timeline</TabsTrigger>
-          <TabsTrigger value="vendas" className="rounded-xl font-bold gap-2"><ShoppingCart className="w-4 h-4" />Vendas</TabsTrigger>
-          <TabsTrigger value="devolucoes" className="rounded-xl font-bold gap-2"><RotateCcw className="w-4 h-4" />Devoluções</TabsTrigger>
-          <TabsTrigger value="estoque" className="rounded-xl font-bold gap-2"><Boxes className="w-4 h-4" />Estoque</TabsTrigger>
-          <TabsTrigger value="precos" className="rounded-xl font-bold gap-2"><DollarSign className="w-4 h-4" />Preços</TabsTrigger>
-          <TabsTrigger value="auditoria" className="rounded-xl font-bold gap-2"><ClipboardCheck className="w-4 h-4" />Auditoria</TabsTrigger>
-          <TabsTrigger value="graficos" className="rounded-xl font-bold gap-2"><TrendingUp className="w-4 h-4" />Indicadores</TabsTrigger>
+      <Tabs value={tab} onValueChange={setTab} className="space-y-4">
+        <TabsList className="bg-white border border-slate-200 p-1 h-11 rounded-xl flex-wrap justify-start">
+          <TabsTrigger value="timeline" className="rounded-lg font-medium gap-2"><History className="w-4 h-4" />Timeline</TabsTrigger>
+          <TabsTrigger value="vendas" className="rounded-lg font-medium gap-2"><ShoppingCart className="w-4 h-4" />Vendas</TabsTrigger>
+          <TabsTrigger value="devolucoes" className="rounded-lg font-medium gap-2"><RotateCcw className="w-4 h-4" />Devoluções</TabsTrigger>
+          <TabsTrigger value="estoque" className="rounded-lg font-medium gap-2"><Boxes className="w-4 h-4" />Estoque</TabsTrigger>
+          <TabsTrigger value="precos" className="rounded-lg font-medium gap-2"><DollarSign className="w-4 h-4" />Preços</TabsTrigger>
+          <TabsTrigger value="auditoria" className="rounded-lg font-medium gap-2"><ClipboardCheck className="w-4 h-4" />Auditoria</TabsTrigger>
+          <TabsTrigger value="graficos" className="rounded-lg font-medium gap-2"><TrendingUp className="w-4 h-4" />Indicadores</TabsTrigger>
         </TabsList>
 
         {/* Timeline */}
         <TabsContent value="timeline" className="space-y-4">
-          <Card className="border-none shadow-sm rounded-2xl">
+          <Card className="border border-slate-200 shadow-none rounded-xl">
             <CardHeader className="flex flex-row items-center justify-between gap-4 flex-wrap">
               <div>
-                <CardTitle className="text-xl font-black">Linha do tempo</CardTitle>
+                <CardTitle className="text-lg font-semibold text-slate-900">Linha do tempo</CardTitle>
                 <p className="text-sm text-slate-500 font-bold">{timelineFiltrada.length} eventos encontrados</p>
               </div>
               <div className="flex gap-2 flex-wrap">
@@ -321,8 +316,8 @@ function HistoricoProduto() {
 
         {/* Vendas */}
         <TabsContent value="vendas">
-          <Card className="border-none shadow-sm rounded-2xl">
-            <CardHeader><CardTitle className="text-xl font-black">Histórico de vendas</CardTitle></CardHeader>
+          <Card className="border border-slate-200 shadow-none rounded-xl">
+            <CardHeader><CardTitle className="text-lg font-semibold text-slate-900">Histórico de vendas</CardTitle></CardHeader>
             <CardContent>
               <Table>
                 <TableHeader><TableRow>
@@ -350,8 +345,8 @@ function HistoricoProduto() {
 
         {/* Devoluções */}
         <TabsContent value="devolucoes">
-          <Card className="border-none shadow-sm rounded-2xl">
-            <CardHeader><CardTitle className="text-xl font-black">Devoluções e cancelamentos</CardTitle></CardHeader>
+          <Card className="border border-slate-200 shadow-none rounded-xl">
+            <CardHeader><CardTitle className="text-lg font-semibold text-slate-900">Devoluções e cancelamentos</CardTitle></CardHeader>
             <CardContent>
               <Table>
                 <TableHeader><TableRow>
@@ -378,8 +373,8 @@ function HistoricoProduto() {
 
         {/* Estoque */}
         <TabsContent value="estoque">
-          <Card className="border-none shadow-sm rounded-2xl">
-            <CardHeader><CardTitle className="text-xl font-black">Movimentações de estoque</CardTitle></CardHeader>
+          <Card className="border border-slate-200 shadow-none rounded-xl">
+            <CardHeader><CardTitle className="text-lg font-semibold text-slate-900">Movimentações de estoque</CardTitle></CardHeader>
             <CardContent>
               <Table>
                 <TableHeader><TableRow>
@@ -406,8 +401,8 @@ function HistoricoProduto() {
 
         {/* Preços */}
         <TabsContent value="precos">
-          <Card className="border-none shadow-sm rounded-2xl">
-            <CardHeader><CardTitle className="text-xl font-black">Histórico de preços</CardTitle></CardHeader>
+          <Card className="border border-slate-200 shadow-none rounded-xl">
+            <CardHeader><CardTitle className="text-lg font-semibold text-slate-900">Histórico de preços</CardTitle></CardHeader>
             <CardContent>
               <Table>
                 <TableHeader><TableRow>
@@ -432,8 +427,8 @@ function HistoricoProduto() {
 
         {/* Auditoria */}
         <TabsContent value="auditoria">
-          <Card className="border-none shadow-sm rounded-2xl">
-            <CardHeader><CardTitle className="text-xl font-black">Auditoria completa</CardTitle></CardHeader>
+          <Card className="border border-slate-200 shadow-none rounded-xl">
+            <CardHeader><CardTitle className="text-lg font-semibold text-slate-900">Auditoria completa</CardTitle></CardHeader>
             <CardContent>
               <Table>
                 <TableHeader><TableRow>
@@ -536,48 +531,36 @@ function HistoricoProduto() {
   );
 }
 
-function Info({ icon: Icon, label, value, highlight }: any) {
+function Info({ icon: Icon, label, value }: any) {
   return (
-    <div className={`flex items-start gap-2.5 ${highlight ? "p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800" : ""}`}>
+    <div className="flex items-start gap-2.5">
       <Icon className="w-4 h-4 text-slate-400 mt-0.5 shrink-0" />
       <div className="min-w-0">
-        <p className="text-[10px] font-black uppercase tracking-wider text-slate-400">{label}</p>
-        <p className="text-sm font-bold text-slate-900 dark:text-white truncate">{value}</p>
+        <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">{label}</p>
+        <p className="text-sm font-semibold text-slate-900 truncate">{value}</p>
       </div>
     </div>
   );
 }
 
-function Kpi({ icon: Icon, label, value, tone }: any) {
-  const tones: Record<string, string> = {
-    blue: "from-blue-500 to-blue-600",
-    indigo: "from-indigo-500 to-indigo-600",
-    amber: "from-amber-500 to-orange-500",
-    emerald: "from-emerald-500 to-teal-500",
-    purple: "from-purple-500 to-pink-500",
-    green: "from-green-500 to-emerald-500",
-    cyan: "from-cyan-500 to-blue-500",
-    slate: "from-slate-500 to-slate-600",
-  };
+function Kpi({ icon: Icon, label, value, color = "text-slate-900" }: any) {
   return (
-    <Card className="border-none shadow-sm rounded-2xl overflow-hidden hover:shadow-md transition-all">
-      <CardContent className="p-5">
-        <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${tones[tone]} flex items-center justify-center mb-3 shadow-sm`}>
-          <Icon className="w-5 h-5 text-white" />
-        </div>
-        <p className="text-[10px] font-black uppercase tracking-wider text-slate-400">{label}</p>
-        <p className="text-xl font-black text-slate-900 dark:text-white mt-1 truncate">{value}</p>
-      </CardContent>
-    </Card>
+    <div className="bg-white border border-slate-200 rounded-xl p-4">
+      <div className="flex items-center justify-between mb-2">
+        <span className="text-xs font-medium text-slate-500">{label}</span>
+        <Icon className="w-4 h-4 text-slate-400" />
+      </div>
+      <div className={`text-2xl font-semibold ${color} truncate`}>{value}</div>
+    </div>
   );
 }
 
 function ChartCard({ title, subtitle, children }: any) {
   return (
-    <Card className="border-none shadow-sm rounded-2xl">
+    <Card className="border border-slate-200 shadow-none rounded-xl">
       <CardHeader>
-        <CardTitle className="text-base font-black">{title}</CardTitle>
-        <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">{subtitle}</p>
+        <CardTitle className="text-base font-semibold text-slate-900">{title}</CardTitle>
+        <p className="text-xs font-medium text-slate-500">{subtitle}</p>
       </CardHeader>
       <CardContent>{children}</CardContent>
     </Card>
