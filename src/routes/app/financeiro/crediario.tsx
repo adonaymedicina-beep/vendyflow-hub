@@ -42,6 +42,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
+import { useTenant } from "@/hooks/use-tenant";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { format } from "date-fns";
@@ -62,8 +63,11 @@ function CrediarioPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<string | null>(null);
 
+  const { tenantId } = useTenant();
+
   const { data: parcelas, isLoading } = useQuery({
-    queryKey: ["crediario_parcelas"],
+    queryKey: ["crediario_parcelas", tenantId],
+    enabled: !!tenantId,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("crediario_parcelas")
@@ -72,12 +76,14 @@ function CrediarioPage() {
           cliente:clientes(nome),
           venda:vendas(id)
         `)
+        .eq("tenant_id", tenantId!)
         .order("data_vencimento", { ascending: true });
 
       if (error) throw error;
       return data;
     },
   });
+
 
   const updateStatusMutation = useMutation({
     mutationFn: async ({ id, status }: { id: string; status: any }) => {

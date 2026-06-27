@@ -1263,6 +1263,7 @@ export type Database = {
           link_pix: string | null
           numero_parcela: number
           status: Database["public"]["Enums"]["status_parcela"]
+          tenant_id: string | null
           token_whatsapp: string | null
           updated_at: string | null
           valor: number
@@ -1280,6 +1281,7 @@ export type Database = {
           link_pix?: string | null
           numero_parcela: number
           status?: Database["public"]["Enums"]["status_parcela"]
+          tenant_id?: string | null
           token_whatsapp?: string | null
           updated_at?: string | null
           valor: number
@@ -1297,6 +1299,7 @@ export type Database = {
           link_pix?: string | null
           numero_parcela?: number
           status?: Database["public"]["Enums"]["status_parcela"]
+          tenant_id?: string | null
           token_whatsapp?: string | null
           updated_at?: string | null
           valor?: number
@@ -1308,6 +1311,13 @@ export type Database = {
             columns: ["cliente_id"]
             isOneToOne: false
             referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crediario_parcelas_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
             referencedColumns: ["id"]
           },
           {
