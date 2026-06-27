@@ -275,6 +275,12 @@ function HistoricoVendas() {
     setCancelTarget(null);
     setSelected((s) => (s?.id === cancelTarget.id ? { ...s, status: "cancelada" } : s));
     qc.invalidateQueries({ queryKey: ["historico-vendas"] });
+    qc.invalidateQueries({ queryKey: ["kpi-card"] });
+    qc.invalidateQueries({ queryKey: ["sales-chart"] });
+    qc.invalidateQueries({ queryKey: ["fin-receita"] });
+    qc.invalidateQueries({ queryKey: ["fin-despesas"] });
+    qc.invalidateQueries({ queryKey: ["fin-ticket"] });
+    qc.invalidateQueries({ queryKey: ["estoque-classificacao"] });
   }
 
   return (
