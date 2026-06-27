@@ -31,27 +31,23 @@ function CsatPage() {
 
   useEffect(() => {
     (async () => {
-      const { data } = await supabase
-        .from("csat_tokens")
-        .select("id, tenant_id, loja_id, cliente_id, atendente_id, expira_em, respondido, contexto")
-        .eq("token", token)
-        .maybeSingle();
-      if (!data) setErro("Link inválido ou expirado.");
-      else if (data.respondido) setErro("Esta avaliação já foi respondida. Obrigado!");
-      else if (new Date(data.expira_em) < new Date()) setErro("Link expirado.");
-      else setInfo(data);
+      const { data, error } = await (supabase as any).rpc("get_csat_by_token", { p_token: token });
+      const row = Array.isArray(data) ? data[0] : data;
+      if (error || !row) setErro("Link inválido ou expirado.");
+      else setInfo(row);
       setLoading(false);
     })();
   }, [token]);
 
   const enviar = async () => {
     if (nota === 0) return;
-    const { error } = await supabase.from("csat_respostas").insert({
-      tenant_id: info.tenant_id, token_id: info.id, loja_id: info.loja_id,
-      cliente_id: info.cliente_id, atendente_id: info.atendente_id,
-      nota, comentario: comentario || null,
+    const { data, error } = await (supabase as any).rpc("responder_csat", {
+      p_token: token,
+      p_nota: nota,
+      p_comentario: comentario || "",
     });
     if (error) { setErro(error.message); return; }
+    if (data === false) { setErro("Link inválido ou já respondido."); return; }
     setEnviado(true);
   };
 

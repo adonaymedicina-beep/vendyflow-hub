@@ -1096,6 +1096,7 @@ export type Database = {
           loja_id: string | null
           modo_fidelidade: string | null
           pontos_por_real: number | null
+          tenant_id: string | null
           updated_at: string | null
           validade_dias: number | null
         }
@@ -1106,6 +1107,7 @@ export type Database = {
           loja_id?: string | null
           modo_fidelidade?: string | null
           pontos_por_real?: number | null
+          tenant_id?: string | null
           updated_at?: string | null
           validade_dias?: number | null
         }
@@ -1116,6 +1118,7 @@ export type Database = {
           loja_id?: string | null
           modo_fidelidade?: string | null
           pontos_por_real?: number | null
+          tenant_id?: string | null
           updated_at?: string | null
           validade_dias?: number | null
         }
@@ -1125,6 +1128,13 @@ export type Database = {
             columns: ["loja_id"]
             isOneToOne: false
             referencedRelation: "lojas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "configuracoes_fidelidade_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
             referencedColumns: ["id"]
           },
         ]
@@ -4481,6 +4491,7 @@ export type Database = {
           created_at: string | null
           id: string
           nome: string
+          tenant_id: string | null
           valor_minimo_acumulado: number
         }
         Insert: {
@@ -4489,6 +4500,7 @@ export type Database = {
           created_at?: string | null
           id?: string
           nome: string
+          tenant_id?: string | null
           valor_minimo_acumulado: number
         }
         Update: {
@@ -4497,9 +4509,18 @@ export type Database = {
           created_at?: string | null
           id?: string
           nome?: string
+          tenant_id?: string | null
           valor_minimo_acumulado?: number
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "niveis_fidelidade_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       nps_respostas: {
         Row: {
@@ -6635,6 +6656,19 @@ export type Database = {
       }
       get_active_tenant_count: { Args: never; Returns: number }
       get_admin_dashboard_metrics: { Args: never; Returns: Json }
+      get_csat_by_token: {
+        Args: { p_token: string }
+        Returns: {
+          atendente_id: string
+          cliente_id: string
+          contexto: string
+          expira_em: string
+          id: string
+          loja_id: string
+          respondido: boolean
+          tenant_id: string
+        }[]
+      }
       get_dre_consolidado: {
         Args: { _fim: string; _inicio: string; _tenant_id: string }
         Returns: Json
@@ -6642,6 +6676,16 @@ export type Database = {
       get_feature_limit: {
         Args: { _feature: string; _tenant_id: string }
         Returns: number
+      }
+      get_nps_by_token: {
+        Args: { p_token: string }
+        Returns: {
+          cliente_id: string
+          id: string
+          respondido_em: string
+          tenant_id: string
+          venda_id: string
+        }[]
       }
       get_or_create_cota_ia: {
         Args: { _loja_id: string }
@@ -6775,6 +6819,14 @@ export type Database = {
           _valor: number
         }
         Returns: Json
+      }
+      responder_csat: {
+        Args: { p_comentario: string; p_nota: number; p_token: string }
+        Returns: boolean
+      }
+      responder_nps: {
+        Args: { p_comentario: string; p_nota: number; p_token: string }
+        Returns: boolean
       }
       safe_unschedule: { Args: { job_name: string }; Returns: undefined }
       seed_default_impostos: {
