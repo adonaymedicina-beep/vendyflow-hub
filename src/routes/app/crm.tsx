@@ -180,7 +180,7 @@ function CRMContent() {
           <p className="text-slate-500 text-sm mt-1">Visão geral da base de clientes · Hoje, {dataHoje}</p>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
-          <Button variant="outline" className="h-10 rounded-xl gap-2">
+          <Button variant="outline" className="h-10 rounded-xl gap-2" onClick={exportarClientes}>
             <Download size={16} /> Exportar
           </Button>
           <Button
