@@ -177,6 +177,24 @@ function MarketingPage() {
     onError: (e: any) => toast.error(e.message || "Erro"),
   });
 
+  const dispararMutation = useMutation({
+    mutationFn: async (campanha: any) => {
+      if (!tenantId) throw new Error("Sem tenant");
+      const { error } = await supabase.rpc("disparar_campanha" as any, {
+        _tenant_id: tenantId,
+        _segmento: campanha.segmentacao ?? "todos",
+        _mensagem: campanha.mensagem_base ?? "",
+      });
+      if (error) throw error;
+      await supabase.from("campanhas").update({ status: "enviada" }).eq("id", campanha.id);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["campanhas"] });
+      toast.success("Campanha disparada com sucesso!");
+    },
+    onError: (e: any) => toast.error(e.message || "Erro ao disparar campanha"),
+  });
+
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
