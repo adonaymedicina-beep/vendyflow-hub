@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { WaitlistView } from "@/components/admin/WaitlistView";
+import { WaitingListView } from "@/components/admin/lista-espera/WaitingListView";
 
 export const Route = createFileRoute("/admin/lista-espera")({
-  component: () => <WaitlistView />,
+  component: WaitingListView,
 });
