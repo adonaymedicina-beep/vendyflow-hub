@@ -81,11 +81,9 @@ import { Route as AppEstoqueAuditoriaRouteImport } from './routes/app/estoque.au
 import { Route as AppCrmSegmentosRouteImport } from './routes/app/crm.segmentos'
 import { Route as AppCrmFunilRouteImport } from './routes/app/crm.funil'
 import { Route as AppConfiguracoesLojasRouteImport } from './routes/app/configuracoes.lojas'
-import { Route as AppConfiguracoesLgpdRouteImport } from './routes/app/configuracoes.lgpd'
 import { Route as AppConfiguracoesDescontosRouteImport } from './routes/app/configuracoes.descontos'
 import { Route as AppConfiguracoesCancelamentoRouteImport } from './routes/app/configuracoes.cancelamento'
 import { Route as AppChamadosNovoRouteImport } from './routes/app/chamados.novo'
-import { Route as AppAdminOnboardingRouteImport } from './routes/app/admin.onboarding'
 import { Route as AppAdminConsumoIaRouteImport } from './routes/app/admin.consumo-ia'
 import { Route as LovableEmailTransactionalSendRouteImport } from './routes/lovable/email/transactional/send'
 import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
@@ -472,11 +470,6 @@ const AppConfiguracoesLojasRoute = AppConfiguracoesLojasRouteImport.update({
   path: '/lojas',
   getParentRoute: () => AppConfiguracoesRoute,
 } as any)
-const AppConfiguracoesLgpdRoute = AppConfiguracoesLgpdRouteImport.update({
-  id: '/lgpd',
-  path: '/lgpd',
-  getParentRoute: () => AppConfiguracoesRoute,
-} as any)
 const AppConfiguracoesDescontosRoute =
   AppConfiguracoesDescontosRouteImport.update({
     id: '/descontos',
@@ -492,11 +485,6 @@ const AppConfiguracoesCancelamentoRoute =
 const AppChamadosNovoRoute = AppChamadosNovoRouteImport.update({
   id: '/chamados/novo',
   path: '/chamados/novo',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppAdminOnboardingRoute = AppAdminOnboardingRouteImport.update({
-  id: '/admin/onboarding',
-  path: '/admin/onboarding',
   getParentRoute: () => AppRoute,
 } as any)
 const AppAdminConsumoIaRoute = AppAdminConsumoIaRouteImport.update({
@@ -669,11 +657,9 @@ export interface FileRoutesByFullPath {
   '/portal-contador/$tenantSlug': typeof PortalContadorTenantSlugRouteWithChildren
   '/app/': typeof AppIndexRoute
   '/app/admin/consumo-ia': typeof AppAdminConsumoIaRoute
-  '/app/admin/onboarding': typeof AppAdminOnboardingRoute
   '/app/chamados/novo': typeof AppChamadosNovoRoute
   '/app/configuracoes/cancelamento': typeof AppConfiguracoesCancelamentoRoute
   '/app/configuracoes/descontos': typeof AppConfiguracoesDescontosRoute
-  '/app/configuracoes/lgpd': typeof AppConfiguracoesLgpdRoute
   '/app/configuracoes/lojas': typeof AppConfiguracoesLojasRoute
   '/app/crm/funil': typeof AppCrmFunilRoute
   '/app/crm/segmentos': typeof AppCrmSegmentosRoute
@@ -766,11 +752,9 @@ export interface FileRoutesByTo {
   '/nps/$token': typeof NpsTokenRoute
   '/app': typeof AppIndexRoute
   '/app/admin/consumo-ia': typeof AppAdminConsumoIaRoute
-  '/app/admin/onboarding': typeof AppAdminOnboardingRoute
   '/app/chamados/novo': typeof AppChamadosNovoRoute
   '/app/configuracoes/cancelamento': typeof AppConfiguracoesCancelamentoRoute
   '/app/configuracoes/descontos': typeof AppConfiguracoesDescontosRoute
-  '/app/configuracoes/lgpd': typeof AppConfiguracoesLgpdRoute
   '/app/configuracoes/lojas': typeof AppConfiguracoesLojasRoute
   '/app/crm/funil': typeof AppCrmFunilRoute
   '/app/crm/segmentos': typeof AppCrmSegmentosRoute
@@ -867,11 +851,9 @@ export interface FileRoutesById {
   '/portal-contador/$tenantSlug': typeof PortalContadorTenantSlugRouteWithChildren
   '/app/': typeof AppIndexRoute
   '/app/admin/consumo-ia': typeof AppAdminConsumoIaRoute
-  '/app/admin/onboarding': typeof AppAdminOnboardingRoute
   '/app/chamados/novo': typeof AppChamadosNovoRoute
   '/app/configuracoes/cancelamento': typeof AppConfiguracoesCancelamentoRoute
   '/app/configuracoes/descontos': typeof AppConfiguracoesDescontosRoute
-  '/app/configuracoes/lgpd': typeof AppConfiguracoesLgpdRoute
   '/app/configuracoes/lojas': typeof AppConfiguracoesLojasRoute
   '/app/crm/funil': typeof AppCrmFunilRoute
   '/app/crm/segmentos': typeof AppCrmSegmentosRoute
@@ -969,11 +951,9 @@ export interface FileRouteTypes {
     | '/portal-contador/$tenantSlug'
     | '/app/'
     | '/app/admin/consumo-ia'
-    | '/app/admin/onboarding'
     | '/app/chamados/novo'
     | '/app/configuracoes/cancelamento'
     | '/app/configuracoes/descontos'
-    | '/app/configuracoes/lgpd'
     | '/app/configuracoes/lojas'
     | '/app/crm/funil'
     | '/app/crm/segmentos'
@@ -1066,11 +1046,9 @@ export interface FileRouteTypes {
     | '/nps/$token'
     | '/app'
     | '/app/admin/consumo-ia'
-    | '/app/admin/onboarding'
     | '/app/chamados/novo'
     | '/app/configuracoes/cancelamento'
     | '/app/configuracoes/descontos'
-    | '/app/configuracoes/lgpd'
     | '/app/configuracoes/lojas'
     | '/app/crm/funil'
     | '/app/crm/segmentos'
@@ -1166,11 +1144,9 @@ export interface FileRouteTypes {
     | '/portal-contador/$tenantSlug'
     | '/app/'
     | '/app/admin/consumo-ia'
-    | '/app/admin/onboarding'
     | '/app/chamados/novo'
     | '/app/configuracoes/cancelamento'
     | '/app/configuracoes/descontos'
-    | '/app/configuracoes/lgpd'
     | '/app/configuracoes/lojas'
     | '/app/crm/funil'
     | '/app/crm/segmentos'
@@ -1762,13 +1738,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppConfiguracoesLojasRouteImport
       parentRoute: typeof AppConfiguracoesRoute
     }
-    '/app/configuracoes/lgpd': {
-      id: '/app/configuracoes/lgpd'
-      path: '/lgpd'
-      fullPath: '/app/configuracoes/lgpd'
-      preLoaderRoute: typeof AppConfiguracoesLgpdRouteImport
-      parentRoute: typeof AppConfiguracoesRoute
-    }
     '/app/configuracoes/descontos': {
       id: '/app/configuracoes/descontos'
       path: '/descontos'
@@ -1788,13 +1757,6 @@ declare module '@tanstack/react-router' {
       path: '/chamados/novo'
       fullPath: '/app/chamados/novo'
       preLoaderRoute: typeof AppChamadosNovoRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/admin/onboarding': {
-      id: '/app/admin/onboarding'
-      path: '/admin/onboarding'
-      fullPath: '/app/admin/onboarding'
-      preLoaderRoute: typeof AppAdminOnboardingRouteImport
       parentRoute: typeof AppRoute
     }
     '/app/admin/consumo-ia': {
@@ -1950,14 +1912,12 @@ declare module '@tanstack/react-router' {
 interface AppConfiguracoesRouteChildren {
   AppConfiguracoesCancelamentoRoute: typeof AppConfiguracoesCancelamentoRoute
   AppConfiguracoesDescontosRoute: typeof AppConfiguracoesDescontosRoute
-  AppConfiguracoesLgpdRoute: typeof AppConfiguracoesLgpdRoute
   AppConfiguracoesLojasRoute: typeof AppConfiguracoesLojasRoute
 }
 
 const AppConfiguracoesRouteChildren: AppConfiguracoesRouteChildren = {
   AppConfiguracoesCancelamentoRoute: AppConfiguracoesCancelamentoRoute,
   AppConfiguracoesDescontosRoute: AppConfiguracoesDescontosRoute,
-  AppConfiguracoesLgpdRoute: AppConfiguracoesLgpdRoute,
   AppConfiguracoesLojasRoute: AppConfiguracoesLojasRoute,
 }
 
@@ -2069,7 +2029,6 @@ interface AppRouteChildren {
   AppUpsellRoute: typeof AppUpsellRoute
   AppIndexRoute: typeof AppIndexRoute
   AppAdminConsumoIaRoute: typeof AppAdminConsumoIaRoute
-  AppAdminOnboardingRoute: typeof AppAdminOnboardingRoute
   AppChamadosNovoRoute: typeof AppChamadosNovoRoute
   AppEstoqueAuditoriaRoute: typeof AppEstoqueAuditoriaRoute
   AppEstoqueLotesRoute: typeof AppEstoqueLotesRoute
@@ -2119,7 +2078,6 @@ const AppRouteChildren: AppRouteChildren = {
   AppUpsellRoute: AppUpsellRoute,
   AppIndexRoute: AppIndexRoute,
   AppAdminConsumoIaRoute: AppAdminConsumoIaRoute,
-  AppAdminOnboardingRoute: AppAdminOnboardingRoute,
   AppChamadosNovoRoute: AppChamadosNovoRoute,
   AppEstoqueAuditoriaRoute: AppEstoqueAuditoriaRoute,
   AppEstoqueLotesRoute: AppEstoqueLotesRoute,

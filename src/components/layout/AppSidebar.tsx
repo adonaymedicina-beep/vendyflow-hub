@@ -202,15 +202,8 @@ const groups: NavGroup[] = [
     title: "ADMINISTRAÇÃO",
     icon: <Settings className="w-4 h-4" />,
     items: [
-      { title: "Equipe", href: "/app/equipe", icon: <ShieldCheck className="w-4 h-4" /> },
-      { title: "Lojas", href: "/app/configuracoes/lojas", icon: <Store className="w-4 h-4" />, feature: "multi_loja" },
-      { title: "Importação", href: "/app/importacao", icon: <Database className="w-4 h-4" /> },
-      { title: "Limites de Desconto", href: "/app/configuracoes/descontos", icon: <Settings className="w-4 h-4" /> },
-      { title: "Onboarding Analytics", href: "/app/admin/onboarding", icon: <TrendingUp className="w-4 h-4" /> },
       { title: "Backups", href: "/app/backups", icon: <HardDrive className="w-4 h-4" /> },
-      { title: "LGPD & Privacidade", href: "/app/configuracoes/lgpd", icon: <Lock className="w-4 h-4" /> },
       { title: "Configurações", href: "/app/configuracoes", icon: <Settings className="w-4 h-4" /> },
-      { title: "Cancelar Assinatura", href: "/app/configuracoes/cancelamento", icon: <Settings className="w-4 h-4" /> },
     ]
   }
 ];
