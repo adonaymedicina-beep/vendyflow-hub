@@ -117,6 +117,11 @@ export function BroadcastComposer() {
     }),
     onSuccess: (r: any) => {
       toast.success(r.scheduled ? "Broadcast agendado" : `Enviado: ${r.enviados} ok, ${r.falhas} falhas`);
+      insertAuditLog({
+        tipo_acao: "broadcast_enviado",
+        descricao: `Broadcast ${canal} para ${r.enviados ?? total ?? 0} destinatários`,
+        payload: { canal, total: r.enviados ?? total ?? 0, falhas: r.falhas ?? 0, agendado: !!r.scheduled, segmento: seg },
+      });
       setConfirmOpen(false);
       navigate({ to: "/admin/historico-envios" });
     },
