@@ -97,6 +97,7 @@ function MalinhaFashion() {
   const [malinhas, setMalinhas] = useState<Malinha[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
+  const [novaMalinhaOpen, setNovaMalinhaOpen] = useState(false);
   
   const [selectedMalinha, setSelectedMalinha] = useState<Malinha | null>(null);
   const [itens, setItens] = useState<MalinhaItem[]>([]);
