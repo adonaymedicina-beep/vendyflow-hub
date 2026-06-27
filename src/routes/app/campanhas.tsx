@@ -308,28 +308,42 @@ function MarketingPage() {
         </TabsContent>
 
         <TabsContent value="automacoes" className="space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {automacoes.map((auto) => (
-              <Card key={auto.title} className="border-none shadow-sm bg-white rounded-[32px] p-6 hover:shadow-md transition-all">
-                <div className="flex justify-between items-start mb-4">
-                  <div className={cn(
-                    "w-12 h-12 rounded-2xl flex items-center justify-center transition-colors",
-                    auto.status === "Ativo" ? "bg-emerald-50 text-emerald-600" : "bg-slate-50 text-slate-400"
-                  )}>
-                    <auto.icon className="w-6 h-6" />
+          {loadingAuto ? (
+            <div className="text-slate-400 text-sm py-8 text-center">Carregando automações...</div>
+          ) : (automacoesData ?? []).length === 0 ? (
+            <div className="bg-white rounded-[32px] p-12 text-center space-y-3">
+              <Zap className="w-10 h-10 mx-auto text-slate-300" />
+              <p className="font-black text-slate-500">Nenhuma automação configurada</p>
+              <p className="text-sm text-slate-400">Acesse Automações no menu para criar gatilhos automáticos.</p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {(automacoesData ?? []).map((auto: any) => (
+                <Card key={auto.id} className="border-none shadow-sm bg-white rounded-[32px] p-6 hover:shadow-md transition-all">
+                  <div className="flex justify-between items-start mb-4">
+                    <div className={cn(
+                      "w-12 h-12 rounded-2xl flex items-center justify-center",
+                      auto.ativa ? "bg-emerald-50 text-emerald-600" : "bg-slate-50 text-slate-400"
+                    )}>
+                      <Zap className="w-6 h-6" />
+                    </div>
+                    <Badge variant={auto.ativa ? "default" : "secondary"} className="font-black text-[10px] uppercase">
+                      {auto.ativa ? "Ativo" : "Pausado"}
+                    </Badge>
                   </div>
-                  <Badge variant={auto.status === "Ativo" ? "default" : "secondary"} className="font-black text-[10px] uppercase">
-                    {auto.status}
-                  </Badge>
-                </div>
-                <h3 className="text-lg font-black text-slate-900 mb-1">{auto.title}</h3>
-                <p className="text-sm font-bold text-slate-400 mb-6">{auto.trigger}</p>
-                <Button variant="ghost" className="w-full justify-between font-black text-xs uppercase tracking-widest text-blue-600 hover:bg-blue-50 hover:text-blue-600 rounded-xl px-4">
-                  Configurar Gatilho <ArrowRight className="w-4 h-4" />
-                </Button>
-              </Card>
-            ))}
-          </div>
+                  <h3 className="text-lg font-black text-slate-900 mb-1">{auto.nome}</h3>
+                  <p className="text-sm font-bold text-slate-400 mb-6">{auto.gatilho ?? "—"}</p>
+                  <Button
+                    variant="ghost"
+                    className="w-full justify-between font-black text-xs uppercase tracking-widest text-blue-600 hover:bg-blue-50 hover:text-blue-600 rounded-xl px-4"
+                    onClick={() => toggleAutomacao(auto.id, auto.ativa)}
+                  >
+                    {auto.ativa ? "Pausar" : "Ativar"} <ArrowRight className="w-4 h-4" />
+                  </Button>
+                </Card>
+              ))}
+            </div>
+          )}
         </TabsContent>
 
         <TabsContent value="configuracoes" className="max-w-2xl">
