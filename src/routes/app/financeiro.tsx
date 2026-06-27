@@ -11,8 +11,9 @@
  */
 
 import { createFileRoute, Outlet, useMatches } from "@tanstack/react-router";
-import { useState, useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+
 import { useTenant } from "@/hooks/use-tenant";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -41,6 +42,45 @@ function FinanceiroLayout() {
 
 function Financeiro() {
   const { tenantId } = useTenant();
+  const now = new Date();
+  const inicioMes = new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
+  const fimMes = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59).toISOString();
+  const inicioMesDate = inicioMes.slice(0, 10);
+  const fimMesDate = fimMes.slice(0, 10);
+
+  const { data: receita = 0 } = useQuery({
+    queryKey: ["fin-layout-receita", tenantId, inicioMes],
+    enabled: !!tenantId,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("vendas")
+        .select("total")
+        .eq("tenant_id", tenantId!)
+        .eq("status", "finalizada")
+        .gte("created_at", inicioMes)
+        .lte("created_at", fimMes);
+      return (data ?? []).reduce((s: number, v: any) => s + (v.total ?? 0), 0);
+    },
+  });
+
+  const { data: despesas = 0 } = useQuery({
+    queryKey: ["fin-layout-despesas", tenantId, inicioMesDate],
+    enabled: !!tenantId,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("lancamentos_financeiros")
+        .select("valor")
+        .eq("tenant_id", tenantId!)
+        .eq("tipo", "despesa")
+        .gte("data_vencimento", inicioMesDate)
+        .lte("data_vencimento", fimMesDate);
+      return (data ?? []).reduce((s: number, l: any) => s + (l.valor ?? 0), 0);
+    },
+  });
+
+  const saldo = receita - despesas;
+  const margem = receita > 0 ? ((saldo / receita) * 100).toFixed(1) : "0.0";
+  const brl = (v: number) => (v / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
@@ -61,10 +101,10 @@ function Financeiro() {
 
         <TabsContent value="dashboard" className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-            <StatCard label="Receita (Mês)" value="R$ 48.200" icon={<DollarSign className="w-4 h-4" />} color="text-emerald-600" />
-            <StatCard label="Despesas (Mês)" value="R$ 18.450" icon={<DollarSign className="w-4 h-4" />} color="text-red-600" />
-            <StatCard label="Saldo" value="R$ 29.750" icon={<CreditCard className="w-4 h-4" />} color="text-blue-600" />
-            <StatCard label="Margem" value="61.7%" icon={<PieChart className="w-4 h-4" />} color="text-purple-600" />
+            <StatCard label="Receita (Mês)" value={brl(receita)} icon={<DollarSign className="w-4 h-4" />} color="text-emerald-600" />
+            <StatCard label="Despesas (Mês)" value={brl(despesas)} icon={<DollarSign className="w-4 h-4" />} color="text-red-600" />
+            <StatCard label="Saldo" value={brl(saldo)} icon={<CreditCard className="w-4 h-4" />} color="text-blue-600" />
+            <StatCard label="Margem" value={`${margem}%`} icon={<PieChart className="w-4 h-4" />} color="text-purple-600" />
           </div>
           <Card className="border-none shadow-sm rounded-[32px]">
             <CardHeader><CardTitle className="font-semibold">Fluxo de Caixa (Últimos 30 dias)</CardTitle></CardHeader>
@@ -85,12 +125,13 @@ function Financeiro() {
            <Card className="border-none shadow-sm rounded-[32px] p-8">
              <h2 className="font-semibold text-xl mb-6">Demonstrativo de Resultado (DRE)</h2>
              <div className="space-y-4">
-                 <div className="flex justify-between p-4 bg-slate-50 rounded-xl font-bold"><span>Receita Bruta</span><span>R$ 48.200</span></div>
-                 <div className="flex justify-between p-4 bg-slate-50 rounded-xl font-bold text-red-600"><span>Despesas</span><span>- R$ 18.450</span></div>
-                 <div className="flex justify-between p-6 bg-emerald-600 text-white rounded-xl font-bold text-lg"><span>Lucro Líquido</span><span>R$ 29.750</span></div>
+                 <div className="flex justify-between p-4 bg-slate-50 rounded-xl font-bold"><span>Receita Bruta</span><span>{brl(receita)}</span></div>
+                 <div className="flex justify-between p-4 bg-slate-50 rounded-xl font-bold text-red-600"><span>Despesas</span><span>- {brl(despesas)}</span></div>
+                 <div className="flex justify-between p-6 bg-emerald-600 text-white rounded-xl font-bold text-lg"><span>Lucro Líquido</span><span>{brl(saldo)}</span></div>
              </div>
            </Card>
         </TabsContent>
+
         
         <TabsContent value="metas" className="space-y-6">
           <Card className="border-none shadow-sm rounded-[32px] p-8">

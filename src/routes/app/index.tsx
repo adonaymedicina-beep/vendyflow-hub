@@ -60,7 +60,7 @@ export const Route = createFileRoute("/app/")({
 
 function Dashboard() {
   const { user } = useAuth();
-  const { tenant } = useTenant();
+  const { tenant, tenantId } = useTenant();
   const navigate = useNavigate();
   const [range, setRange] = useState<DateRange | undefined>({
     from: new Date(),
@@ -72,6 +72,49 @@ function Dashboard() {
   const [chartPeriod, setChartPeriod] = useState<"7d" | "14d" | "30d">("7d");
   const lojaIdParam = loja === "todas" ? null : loja;
   const { data: selectedCards = [] } = useDashboardPreferences(lojaIdParam);
+
+  const { data: insights = [] } = useQuery({
+    queryKey: ["dashboard-insights-widget", tenantId],
+    enabled: !!tenantId,
+    staleTime: 5 * 60 * 1000,
+    queryFn: async () => {
+      const msgs: string[] = [];
+      const now = new Date();
+      const inicioMes = new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
+
+      const { data: vendas } = await supabase
+        .from("vendas")
+        .select("total")
+        .eq("tenant_id", tenantId!)
+        .eq("status", "finalizada")
+        .gte("created_at", inicioMes);
+
+      const totalMes = (vendas ?? []).reduce((s: number, v: any) => s + (v.total ?? 0), 0);
+      const qtd = vendas?.length ?? 0;
+      const ticket = qtd > 0 ? Math.round(totalMes / qtd) : 0;
+
+      if (qtd > 0) {
+        msgs.push(`${qtd} venda${qtd > 1 ? "s" : ""} registrada${qtd > 1 ? "s" : ""} este mês · faturamento de ${(totalMes / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}.`);
+        msgs.push(`Ticket médio do mês: ${(ticket / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })} por venda.`);
+      } else {
+        msgs.push("Nenhuma venda registrada este mês ainda. Use o PDV para registrar sua primeira venda.");
+      }
+
+      const corte = new Date(Date.now() - 45 * 86400000).toISOString();
+      const { count: inativos } = await supabase
+        .from("clientes")
+        .select("id", { count: "exact", head: true })
+        .eq("tenant_id", tenantId!)
+        .lt("ultima_compra", corte);
+
+      if ((inativos ?? 0) > 0) {
+        msgs.push(`${inativos} cliente${(inativos ?? 0) > 1 ? "s" : ""} sem comprar há mais de 45 dias. Considere uma campanha de reativação.`);
+      }
+
+      return msgs;
+    },
+  });
+
 
   const hora = new Date().getHours();
   const saudacao = hora < 12 ? "Bom dia" : hora < 18 ? "Boa tarde" : "Boa noite";
@@ -253,11 +296,7 @@ function Dashboard() {
                 </div>
 
                 <ul className="flex flex-col gap-2">
-                  {[
-                    "Hoje você vendeu 212% da meta diária. Excelente! 🚀",
-                    "Seu ticket médio está 17% acima da média.",
-                    "Existem 18 clientes sem comprar há mais de 45 dias.",
-                  ].map((t, i) => (
+                  {(insights.length === 0 ? ["Carregando dados..."] : insights).map((t, i) => (
                     <li key={i} className="flex items-start gap-2">
                       <span className="h-[7px] w-[7px] rounded-full bg-[#1A56DB] mt-[7px] shrink-0" />
                       <span className="text-[12.5px] text-[#374151] leading-snug">{t}</span>
@@ -267,12 +306,10 @@ function Dashboard() {
 
                 <div className="rounded-[9px] bg-[#F0F7FF] px-3 py-2.5">
                   <div className="text-[12.5px] text-[#374151]">
-                    Uma campanha de recuperação pode gerar
-                  </div>
-                  <div className="text-[12.5px] font-bold text-[#1A56DB]">
-                    até R$ 2.800,00 em vendas.
+                    Acesse Campanhas para disparar uma mensagem de reativação para os clientes inativos.
                   </div>
                 </div>
+
 
                 <button
                   type="button"
