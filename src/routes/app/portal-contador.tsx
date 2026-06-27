@@ -1,205 +1,527 @@
 /**
- * VENDY360-DOC — Portal do Contador
+ * VENDY360-DOC — Portal do Contador (visão admin do tenant)
  * Arquivo: src/routes/app/portal-contador.tsx
  *
- * Painel de acesso e relatórios entregues ao contador externo.
- *
- * Convenções deste arquivo:
- *  - Cada função handler/hook abaixo possui comentário explicando seu papel.
- *  - Chamadas a supabase.* representam acesso ao backend (Lovable Cloud).
- *  - Botões/ícones sem ação implementada são marcados com "SEM FUNÇÃO".
+ * Painel interno onde o lojista visualiza dados fiscais e gerencia o acesso
+ * do contador externo. Dados reais via Supabase.
  */
 
-import { createFileRoute } from "@tanstack/react-router";
-import { 
-  Building2, 
-  BarChart3, 
-  FileText, 
-  Download, 
-  Search, 
-  Calendar, 
-  AlertCircle,
-  TrendingUp,
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { useTenant } from "@/hooks/use-tenant";
+import { toast } from "sonner";
+import {
+  Building2,
+  BarChart3,
+  FileText,
   DollarSign,
-  Briefcase,
-  ExternalLink,
-  ShieldCheck,
-  ChevronRight,
-  PieChart as PieChartIcon,
+  Database,
+  Receipt,
+  Download,
+  AlertCircle,
   Archive,
-  ArrowRight
+  TrendingUp,
+  TrendingDown,
+  Calendar,
+  Shield,
+  Plus,
+  ExternalLink,
 } from "lucide-react";
-import { useState } from "react";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { 
-  BarChart, Bar, Cell, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
-  LineChart, Line
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  Legend,
 } from "recharts";
-import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/app/portal-contador")({
   component: PortalContador,
 });
 
-const fiscalData = [
-  { name: "Jan", sales: 125000, taxes: 7500 },
-  { name: "Fev", sales: 110000, taxes: 6600 },
-  { name: "Mar", sales: 145000, taxes: 8700 },
-  { name: "Abr", sales: 132000, taxes: 7920 },
-  { name: "Mai", sales: 158000, taxes: 9480 },
-  { name: "Jun", sales: 142000, taxes: 8520 },
+const COLOR_PRIMARY = "#4F3EF5";
+const COLOR_SUCCESS = "#0F6E56";
+const COLOR_TAX = "#1D9E75";
+const COLOR_AMBER = "#854F0B";
+const COLOR_DANGER = "#A32D2D";
+
+const MESES = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
+const MESES_LONGO = [
+  "janeiro", "fevereiro", "março", "abril", "maio", "junho",
+  "julho", "agosto", "setembro", "outubro", "novembro", "dezembro",
 ];
 
+function brl(v: number) {
+  return v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+}
+
+function iniciais(nome: string) {
+  return nome
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase() ?? "")
+    .join("");
+}
+
 function PortalContador() {
+  const { tenantId, tenant } = useTenant();
+  const navigate = useNavigate();
+
+  const hoje = new Date();
+  const mesAtual = hoje.getMonth() + 1;
+  const anoAtual = hoje.getFullYear();
+  const inicioMes = new Date(anoAtual, mesAtual - 1, 1).toISOString();
+  const inicioAno = new Date(anoAtual, 0, 1).toISOString();
+  const hojeStr = hoje.toISOString().slice(0, 10);
+
+  const { data: vendasMes } = useQuery({
+    queryKey: ["pc-vendas-mes", tenantId, inicioMes],
+    enabled: !!tenantId,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("vendas")
+        .select("total")
+        .eq("tenant_id", tenantId!)
+        .in("status", ["finalizada", "concluida", "paga"])
+        .gte("created_at", inicioMes);
+      return data ?? [];
+    },
+  });
+
+  const { data: vendasAno } = useQuery({
+    queryKey: ["pc-vendas-ano", tenantId, inicioAno],
+    enabled: !!tenantId,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("vendas")
+        .select("total, created_at")
+        .eq("tenant_id", tenantId!)
+        .in("status", ["finalizada", "concluida", "paga"])
+        .gte("created_at", inicioAno);
+      return data ?? [];
+    },
+  });
+
+  const { data: vencimentos } = useQuery({
+    queryKey: ["pc-vencimentos", tenantId],
+    enabled: !!tenantId,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("impostos_vencimentos")
+        .select("*")
+        .eq("tenant_id", tenantId!)
+        .order("data_vencimento");
+      return data ?? [];
+    },
+  });
+
+  const { data: contadorData, refetch: refetchContador } = useQuery({
+    queryKey: ["pc-contador", tenantId],
+    enabled: !!tenantId,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("portal_contador_acessos")
+        .select("*")
+        .eq("tenant_id", tenantId!)
+        .eq("ativo", true)
+        .maybeSingle();
+      return data;
+    },
+  });
+
+  const { data: logAcessos } = useQuery({
+    queryKey: ["pc-log", tenantId],
+    enabled: !!tenantId,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("portal_contador_acessos")
+        .select("ultimo_acesso, nome_contador")
+        .eq("tenant_id", tenantId!)
+        .order("ultimo_acesso", { ascending: false, nullsFirst: false })
+        .limit(3);
+      return data ?? [];
+    },
+  });
+
+  const faturamentoBruto = useMemo(
+    () => (vendasMes ?? []).reduce((s, v) => s + Number(v.total ?? 0), 0) / 100,
+    [vendasMes]
+  );
+
+  const chartData = useMemo(() => {
+    return Array.from({ length: 6 }, (_, i) => {
+      const m = mesAtual - 5 + i;
+      const mesIdx = ((m - 1) % 12 + 12) % 12;
+      const anoRef = m <= 0 ? anoAtual - 1 : anoAtual;
+      const total =
+        (vendasAno ?? [])
+          .filter((v) => {
+            const d = new Date(v.created_at);
+            return d.getMonth() === mesIdx && d.getFullYear() === anoRef;
+          })
+          .reduce((s, v) => s + Number(v.total ?? 0), 0) / 100;
+      return {
+        mes: MESES[mesIdx],
+        faturamento: Number(total.toFixed(2)),
+        impostos: Number((total * 0.062).toFixed(2)),
+      };
+    });
+  }, [vendasAno, mesAtual, anoAtual]);
+
+  const vencimentosOrdenados = useMemo(() => {
+    const ord: Record<string, number> = { atrasado: 0, pendente: 1, pago: 2 };
+    return [...(vencimentos ?? [])]
+      .sort((a, b) => (ord[a.status ?? "pendente"] ?? 1) - (ord[b.status ?? "pendente"] ?? 1))
+      .slice(0, 5);
+  }, [vencimentos]);
+
+  const cargaTributaria = faturamentoBruto * 0.062;
+  const margemLiquida =
+    faturamentoBruto > 0
+      ? ((faturamentoBruto - cargaTributaria - faturamentoBruto * 0.4) / faturamentoBruto) * 100
+      : 0;
+  const vencidos = (vencimentos ?? []).filter(
+    (v) => v.status !== "pago" && v.data_vencimento < hojeStr
+  );
+  const impostosVencidos = vencidos.length;
+  const valorVencido = vencidos.reduce((s, v) => s + Number(v.valor ?? 0), 0);
+
+  const diasAteHoje = (data: string) => {
+    const d = new Date(data + "T00:00:00");
+    return Math.round((d.getTime() - hoje.getTime()) / 86400000);
+  };
+
+  function statusBadge(v: { status: string | null; data_vencimento: string }) {
+    const status = v.status ?? "pendente";
+    if (status === "pago") {
+      return <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">Pago</span>;
+    }
+    const dias = diasAteHoje(v.data_vencimento);
+    if (status === "atrasado" || dias < 0) {
+      return <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-red-50 text-red-700">Atrasado</span>;
+    }
+    if (dias <= 7) {
+      return <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700">Urgente</span>;
+    }
+    return <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">Pendente</span>;
+  }
+
+  async function revogarAcesso() {
+    if (!tenantId) return;
+    if (!confirm("Revogar acesso do contador? Ele perderá o acesso imediatamente.")) return;
+    const { error } = await supabase
+      .from("portal_contador_acessos")
+      .update({ ativo: false })
+      .eq("tenant_id", tenantId)
+      .eq("ativo", true);
+    if (error) {
+      toast.error("Erro ao revogar acesso");
+      return;
+    }
+    toast.success("Acesso revogado");
+    refetchContador();
+  }
+
+  const portalUrl = tenant?.slug
+    ? `${window.location.origin}/portal-contador/${tenant.slug}`
+    : null;
+
+  function copiarLink() {
+    if (!portalUrl) return;
+    navigator.clipboard.writeText(portalUrl);
+    toast.success("Link copiado");
+  }
+
+  const documentos = [
+    { t: "Notas Fiscais (XML)", d: "Exportar todas as NFes emitidas", icon: FileText, bg: "#EEF2FF", color: COLOR_PRIMARY },
+    { t: "Extratos Bancários", d: "Movimentações do período", icon: DollarSign, bg: "#ECFDF5", color: COLOR_SUCCESS },
+    { t: "GIA / SPED Parcial", d: "Apuração fiscal consolidada", icon: Database, bg: "#FFFBEB", color: COLOR_AMBER },
+    { t: "Comprovantes Despesa", d: "Recibos e notas digitalizadas", icon: Receipt, bg: "#EFF6FF", color: "#1E40AF" },
+  ];
+
   return (
-    <div className="space-y-8 animate-in fade-in duration-500">
+    <div className="space-y-6">
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="flex items-center gap-4">
-          <div className="w-12 h-12 bg-slate-900 rounded-2xl flex items-center justify-center text-white">
-            <Building2 className="w-6 h-6" />
+        <div className="flex items-center gap-3">
+          <div className="w-11 h-11 bg-slate-900 rounded-xl flex items-center justify-center text-white">
+            <Building2 className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="text-3xl font-black tracking-tight text-slate-900">Portal do Contador</h1>
-            <p className="text-slate-500 font-bold text-sm">Acesso restrito para auditoria, impostos e fiscal</p>
+            <h1 className="text-xl font-semibold tracking-tight text-slate-900">Portal do Contador</h1>
+            <p className="text-xs text-slate-500">Acesso restrito para auditoria, impostos e fiscal</p>
           </div>
         </div>
-        <div className="flex items-center gap-3">
-          <Button variant="outline" className="font-black h-12 rounded-xl border-slate-200">
-             <Archive className="w-4 h-4 mr-2" /> Exportar XML (NFe)
-          </Button>
-          <Button className="bg-slate-900 hover:bg-slate-800 text-white font-black gap-2 h-12 rounded-xl shadow-lg">
-            Download Relatório Anual
-          </Button>
+        <div className="flex items-center gap-2">
+          <button
+            className="h-10 px-4 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 flex items-center gap-2 hover:bg-slate-50"
+            title="SEM FUNÇÃO"
+          >
+            <Archive className="w-4 h-4" /> Exportar XML (NFe)
+          </button>
+          <button
+            className="h-10 px-4 rounded-xl bg-slate-900 text-white text-xs font-semibold flex items-center gap-2 hover:bg-slate-800"
+            title="SEM FUNÇÃO"
+          >
+            <Download className="w-4 h-4" /> Relatório anual
+          </button>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <div className="lg:col-span-2 space-y-8">
-           {/* Fiscal Dashboard */}
-           <Card className="border-none shadow-sm bg-white rounded-[32px] overflow-hidden">
-              <CardHeader className="p-8 border-b border-slate-50">
-                 <CardTitle className="text-lg font-black flex items-center gap-2">
-                   <BarChart3 className="w-5 h-5 text-blue-600" /> Desempenho Fiscal (2026)
-                 </CardTitle>
-                 <CardDescription className="font-bold">Faturamento bruto vs Impostos calculados</CardDescription>
-              </CardHeader>
-              <CardContent className="p-8 h-[350px]">
-                 <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={fiscalData}>
-                       <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                       <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{fontSize: 10, fontWeight: 700}} />
-                       <YAxis axisLine={false} tickLine={false} tick={{fontSize: 10, fontWeight: 700}} />
-                       <Tooltip cursor={{fill: '#f8fafc'}} contentStyle={{borderRadius: '16px', border: 'none', boxShadow: '0 10px 25px rgba(0,0,0,0.05)'}} />
-                       <Bar dataKey="sales" fill="#0f172a" radius={[4, 4, 0, 0]} />
-                       <Bar dataKey="taxes" fill="#10b981" radius={[4, 4, 0, 0]} />
-                    </BarChart>
-                 </ResponsiveContainer>
-              </CardContent>
-           </Card>
-
-           {/* Documents Section */}
-           <Card className="border-none shadow-sm bg-white rounded-[32px] p-8">
-              <h3 className="text-lg font-black mb-8 flex items-center gap-2">
-                 <FileText className="w-5 h-5 text-blue-600" /> Documentos do Mês
-              </h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                 {[
-                   { t: "Notas Fiscais (XML)", d: "142 arquivos · 12MB", icon: <FileText className="w-5 h-5" /> },
-                   { t: "Extratos Bancários", d: "4 arquivos (PDF) · 2MB", icon: <DollarSign className="w-5 h-5" /> },
-                   { t: "Gia / Sped Parcial", d: "Arquivo gerado hoje", icon: <Archive className="w-5 h-5" /> },
-                   { t: "Comprovantes Despesa", d: "85 digitalizações", icon: <Briefcase className="w-5 h-5" /> },
-                 ].map((doc, i) => (
-                   <div key={i} className="p-5 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between hover:border-blue-200 transition-all cursor-pointer group">
-                      <div className="flex items-center gap-4">
-                         <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center text-slate-400 group-hover:text-blue-600 shadow-sm transition-colors">
-                            {doc.icon}
-                         </div>
-                         <div>
-                            <p className="text-sm font-black text-slate-900">{doc.t}</p>
-                            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{doc.d}</p>
-                         </div>
-                      </div>
-                      <Download className="w-4 h-4 text-slate-300 group-hover:text-blue-600" />
-                   </div>
-                 ))}
-              </div>
-           </Card>
+      {/* KPIs */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="rounded-xl border border-slate-100 bg-white p-4">
+          <div className="flex items-center gap-2 mb-3">
+            <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: "#EEF2FF" }}>
+              <TrendingUp className="w-3.5 h-3.5" style={{ color: COLOR_PRIMARY }} />
+            </div>
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Faturamento bruto</span>
+          </div>
+          <div className="text-2xl font-semibold text-slate-900">{brl(faturamentoBruto)}</div>
+          <div className="text-[11px] text-slate-500 mt-1">{MESES_LONGO[mesAtual - 1]} / {anoAtual}</div>
         </div>
 
-        <div className="space-y-8">
-           {/* Fiscal Alerts */}
-           <Card className="border-none shadow-sm bg-[#0D1B3E] text-white rounded-[32px] p-6 overflow-hidden relative">
-              <div className="absolute top-0 right-0 p-4 opacity-10">
-                 <AlertCircle className="w-24 h-24" />
-              </div>
-              <h3 className="text-lg font-black mb-6 relative z-10 flex items-center gap-2">
-                <AlertCircle className="w-5 h-5 text-amber-400" /> Vencimentos Fiscais
-              </h3>
-              <div className="space-y-4 relative z-10">
-                 {[
-                   { t: "DAS Simples Nacional", d: "Vence em 20/06", v: "R$ 8.520", status: "pendente" },
-                   { t: "FGTS Mensal", d: "Vence em 07/07", v: "R$ 3.240", status: "em dia" },
-                   { t: "Alvará Sanitário", d: "Expira em 15 dias", v: "--", status: "crítico" },
-                 ].map((tax, i) => (
-                   <div key={i} className="p-4 bg-white/5 rounded-2xl border border-white/10">
-                      <div className="flex justify-between items-start mb-1">
-                         <p className="text-sm font-black">{tax.t}</p>
-                         <Badge className={cn(
-                           "text-[8px] font-black border-none uppercase",
-                           tax.status === 'pendente' ? "bg-amber-500" :
-                           tax.status === 'crítico' ? "bg-red-500" : "bg-emerald-500"
-                         )}>{tax.status}</Badge>
-                      </div>
-                      <div className="flex justify-between items-end mt-2">
-                         <p className="text-[10px] font-bold text-white/40 uppercase tracking-widest">{tax.d}</p>
-                         <p className="text-xs font-black text-blue-400">{tax.v}</p>
-                      </div>
-                   </div>
-                 ))}
-                 <Button className="w-full bg-blue-600 hover:bg-blue-700 h-12 rounded-xl font-black text-xs uppercase tracking-widest shadow-lg">
-                    Agendar Pagamentos
-                 </Button>
-              </div>
-           </Card>
+        <div className="rounded-xl border border-slate-100 bg-white p-4">
+          <div className="flex items-center gap-2 mb-3">
+            <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: "#FFFBEB" }}>
+              <BarChart3 className="w-3.5 h-3.5" style={{ color: COLOR_AMBER }} />
+            </div>
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Carga tributária</span>
+          </div>
+          <div className="text-2xl font-semibold" style={{ color: COLOR_AMBER }}>{brl(cargaTributaria)}</div>
+          <div className="text-[11px] text-slate-500 mt-1">≈ 6,2% do faturamento</div>
+        </div>
 
-           <Card className="border-none shadow-sm bg-white rounded-[32px] p-6 border border-slate-50">
-              <h3 className="text-lg font-black mb-6">Informações do Contador</h3>
-              <div className="space-y-6">
-                 <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 bg-slate-100 rounded-2xl flex items-center justify-center text-slate-400 font-black">
-                       RC
+        <div className="rounded-xl border border-slate-100 bg-white p-4">
+          <div className="flex items-center gap-2 mb-3">
+            <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: "#ECFDF5" }}>
+              <TrendingDown className="w-3.5 h-3.5" style={{ color: COLOR_SUCCESS }} />
+            </div>
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Margem líquida</span>
+          </div>
+          <div className="text-2xl font-semibold" style={{ color: COLOR_SUCCESS }}>{margemLiquida.toFixed(1)}%</div>
+          <div className="text-[11px] text-slate-500 mt-1">Após impostos e custos est.</div>
+        </div>
+
+        <div className="rounded-xl border border-slate-100 bg-white p-4">
+          <div className="flex items-center gap-2 mb-3">
+            <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: "#FEF2F2" }}>
+              <AlertCircle className="w-3.5 h-3.5" style={{ color: COLOR_DANGER }} />
+            </div>
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Impostos vencidos</span>
+          </div>
+          <div className="text-2xl font-semibold" style={{ color: impostosVencidos > 0 ? COLOR_DANGER : "#0F172A" }}>
+            {impostosVencidos}
+          </div>
+          {impostosVencidos > 0 ? (
+            <div className="text-[11px] mt-1" style={{ color: COLOR_DANGER }}>{brl(valorVencido)} em atraso</div>
+          ) : (
+            <div className="text-[11px] text-slate-500 mt-1">Tudo em dia</div>
+          )}
+        </div>
+      </div>
+
+      {/* Two columns */}
+      <div className="flex flex-col lg:flex-row gap-6">
+        <div className="flex-1 space-y-6 min-w-0">
+          {/* Gráfico */}
+          <div className="rounded-xl border border-slate-100 bg-white p-5">
+            <div className="mb-4">
+              <h3 className="text-sm font-semibold text-slate-900">Desempenho fiscal — {anoAtual}</h3>
+              <p className="text-[11px] text-slate-500">Faturamento bruto vs impostos estimados</p>
+            </div>
+            <div className="h-[200px]">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={chartData} margin={{ top: 4, right: 8, left: 0, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" />
+                  <XAxis dataKey="mes" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: "#64748B" }} />
+                  <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: "#64748B" }} tickFormatter={(v) => `R$${(v / 1000).toFixed(0)}k`} />
+                  <Tooltip cursor={{ fill: "#F8FAFC" }} contentStyle={{ borderRadius: 12, border: "1px solid #E2E8F0", fontSize: 12 }} formatter={(value: number) => brl(value)} />
+                  <Legend wrapperStyle={{ fontSize: 11 }} iconType="circle" />
+                  <Bar dataKey="faturamento" name="Faturamento" fill={COLOR_PRIMARY} radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="impostos" name="Impostos" fill={COLOR_TAX} radius={[4, 4, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+
+          {/* Documentos */}
+          <div className="rounded-xl border border-slate-100 bg-white p-5">
+            <div className="mb-4">
+              <h3 className="text-sm font-semibold text-slate-900">Documentos do mês — {MESES_LONGO[mesAtual - 1]} {anoAtual}</h3>
+              <p className="text-[11px] text-slate-500">Arquivos disponíveis para download</p>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {documentos.map((doc) => {
+                const Icon = doc.icon;
+                return (
+                  <div key={doc.t} className="flex items-center gap-3 p-3 rounded-xl border border-slate-100 hover:border-slate-200 transition-colors">
+                    <div className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0" style={{ background: doc.bg }}>
+                      <Icon className="w-4 h-4" style={{ color: doc.color }} />
                     </div>
-                    <div>
-                       <p className="text-sm font-black text-slate-900">Roberto Contabilidade</p>
-                       <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">CRC: SP-123456/O</p>
+                    <div className="flex-1 min-w-0">
+                      <div className="text-xs font-semibold text-slate-900 truncate">{doc.t}</div>
+                      <div className="text-[11px] text-slate-500 truncate">{doc.d}</div>
                     </div>
-                 </div>
-                 <Separator className="bg-slate-50" />
-                 <div className="space-y-4">
-                    <div className="flex justify-between text-xs font-bold">
-                       <span className="text-slate-400 uppercase tracking-widest">Último Acesso</span>
-                       <span className="text-slate-900">Hoje, 09:15</span>
-                    </div>
-                    <div className="flex justify-between text-xs font-bold">
-                       <span className="text-slate-400 uppercase tracking-widest">Status de Acesso</span>
-                       <Badge className="bg-emerald-100 text-emerald-600 font-black text-[9px] border-none uppercase">Ativo</Badge>
-                    </div>
-                 </div>
-                 <Button variant="outline" className="w-full h-11 rounded-xl font-black text-xs uppercase tracking-widest border-slate-100 text-red-500 hover:bg-red-50 hover:border-red-100">
-                    Revogar Acesso
-                 </Button>
+                    <button className="w-8 h-8 rounded-lg hover:bg-slate-50 flex items-center justify-center text-slate-400" title="SEM FUNÇÃO">
+                      <Download className="w-4 h-4" />
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+        {/* Sidebar */}
+        <div className="w-full lg:w-[300px] space-y-6 shrink-0">
+          {/* Vencimentos */}
+          <div className="rounded-xl border border-slate-100 bg-white p-5">
+            <div className="flex items-center gap-2 mb-4">
+              <Calendar className="w-4 h-4 text-slate-700" />
+              <h3 className="text-sm font-semibold text-slate-900">Vencimentos fiscais</h3>
+            </div>
+            {vencimentosOrdenados.length === 0 ? (
+              <div className="text-center py-6">
+                <p className="text-xs text-slate-500 mb-2">Nenhum vencimento cadastrado.</p>
+                <button
+                  onClick={() => navigate({ to: "/app/fiscal/calendario" })}
+                  className="text-xs font-semibold"
+                  style={{ color: COLOR_PRIMARY }}
+                >
+                  Abrir calendário fiscal →
+                </button>
               </div>
-           </Card>
+            ) : (
+              <div className="space-y-2">
+                {vencimentosOrdenados.map((v) => {
+                  const dias = diasAteHoje(v.data_vencimento);
+                  const dataFmt = new Date(v.data_vencimento + "T00:00:00").toLocaleDateString("pt-BR");
+                  let infoDias = "";
+                  if (v.status === "pago") infoDias = "Quitado";
+                  else if (dias < 0) infoDias = `${Math.abs(dias)}d em atraso`;
+                  else if (dias === 0) infoDias = "Vence hoje";
+                  else infoDias = `em ${dias}d`;
+                  return (
+                    <div key={v.id} className="p-3 rounded-lg border border-slate-100">
+                      <div className="flex items-start justify-between gap-2 mb-1.5">
+                        <span className="text-xs font-semibold text-slate-900 truncate">{v.nome_imposto}</span>
+                        {statusBadge(v)}
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-[11px] text-slate-500">{dataFmt} · {infoDias}</span>
+                        <span className="text-xs font-semibold text-slate-900">
+                          {v.valor != null ? brl(Number(v.valor)) : "—"}
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* Contador */}
+          <div className="rounded-xl border border-slate-100 bg-white p-5">
+            <div className="flex items-center gap-2 mb-4">
+              <Shield className="w-4 h-4 text-slate-700" />
+              <h3 className="text-sm font-semibold text-slate-900">Contador vinculado</h3>
+            </div>
+
+            {!contadorData ? (
+              <div className="text-center py-4">
+                <p className="text-xs text-slate-500 mb-3">Nenhum contador vinculado.</p>
+                <button
+                  onClick={() => toast.info("Cadastro de contador em breve")}
+                  className="text-xs font-semibold px-3 py-2 rounded-lg text-white inline-flex items-center gap-1.5"
+                  style={{ background: COLOR_PRIMARY }}
+                  title="SEM FUNÇÃO"
+                >
+                  <Plus className="w-3.5 h-3.5" /> Configurar acesso
+                </button>
+              </div>
+            ) : (
+              <>
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="w-10 h-10 rounded-full flex items-center justify-center text-white text-xs font-semibold" style={{ background: COLOR_PRIMARY }}>
+                    {iniciais(contadorData.nome_contador)}
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-xs font-semibold text-slate-900 truncate">{contadorData.nome_contador}</div>
+                    <div className="text-[11px] text-slate-500 truncate">
+                      {contadorData.cpf_contador ? `CRC/CPF: ${contadorData.cpf_contador}` : contadorData.email_contador}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="space-y-2 mb-4">
+                  <div className="flex items-center justify-between text-[11px]">
+                    <span className="text-slate-500">Último acesso</span>
+                    <span className="text-slate-900 font-semibold">
+                      {contadorData.ultimo_acesso
+                        ? new Date(contadorData.ultimo_acesso).toLocaleString("pt-BR", {
+                            day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit",
+                          })
+                        : "—"}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between text-[11px]">
+                    <span className="text-slate-500">Status</span>
+                    <span
+                      className="text-[10px] font-semibold px-2 py-0.5 rounded-full"
+                      style={{
+                        background: contadorData.ativo ? "#ECFDF5" : "#F1F5F9",
+                        color: contadorData.ativo ? COLOR_SUCCESS : "#64748B",
+                      }}
+                    >
+                      {contadorData.ativo ? "Ativo" : "Inativo"}
+                    </span>
+                  </div>
+                </div>
+
+                {portalUrl && (
+                  <button
+                    onClick={copiarLink}
+                    className="w-full h-9 mb-2 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 inline-flex items-center justify-center gap-1.5"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5" /> Copiar link do portal
+                  </button>
+                )}
+
+                {(logAcessos ?? []).length > 0 && (
+                  <div className="mb-4 pt-3 border-t border-slate-100">
+                    <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-2">Log de acessos</div>
+                    <div className="space-y-1.5">
+                      {(logAcessos ?? []).map((log, i) => (
+                        <div key={i} className="flex items-center gap-2">
+                          <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: COLOR_SUCCESS }} />
+                          <span className="text-[11px] text-slate-600 truncate">
+                            Acessou o portal · {log.ultimo_acesso ? new Date(log.ultimo_acesso).toLocaleDateString("pt-BR") : "—"}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <button
+                  onClick={revogarAcesso}
+                  className="w-full h-9 rounded-lg border border-red-100 text-xs font-semibold hover:bg-red-50"
+                  style={{ color: COLOR_DANGER }}
+                >
+                  Revogar acesso
+                </button>
+              </>
+            )}
+          </div>
         </div>
       </div>
     </div>
   );
 }
-
-// Corrigindo import Separator
-import { Separator } from "@/components/ui/separator";
