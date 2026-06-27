@@ -199,12 +199,22 @@ export function TenantDetail({ tenantId }: { tenantId: string }) {
       if (has) {
         const { error } = await supabase.from("admin_tenant_tags").delete().eq("tenant_id", tenantId).eq("tag", tag);
         if (error) throw error;
+        return { tag, action: "removida" as const };
       } else {
         const { error } = await supabase.from("admin_tenant_tags").insert({ tenant_id: tenantId, tag });
         if (error) throw error;
+        return { tag, action: "adicionada" as const };
       }
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["admin-tenant-tags", tenantId] }),
+    onSuccess: (res) => {
+      qc.invalidateQueries({ queryKey: ["admin-tenant-tags", tenantId] });
+      insertAuditLog({
+        tipo_acao: "tag_alterada",
+        descricao: `Tag ${res.tag} ${res.action}`,
+        tenant_id: tenantId,
+        payload: { tag: res.tag, acao: res.action },
+      });
+    },
     onError: (e: any) => toast.error(e.message ?? "Erro ao alterar tag"),
   });
 
