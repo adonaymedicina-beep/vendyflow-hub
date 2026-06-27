@@ -34,11 +34,11 @@ function AcessoImpersonadoPage() {
           ? supabase.from("tenants").select("id, store_name").in("id", tenantIds)
           : Promise.resolve({ data: [] as any[] }),
         adminIds.length
-          ? supabase.from("tenant_members").select("user_id, nome_completo").in("user_id", adminIds)
+          ? supabase.from("tenant_members").select("user_id, nome").in("user_id", adminIds)
           : Promise.resolve({ data: [] as any[] }),
       ]);
       const tmap = new Map((tenants ?? []).map((t: any) => [t.id, t.store_name]));
-      const amap = new Map((members ?? []).map((m: any) => [m.user_id, m.nome_completo]));
+      const amap = new Map((members ?? []).map((m: any) => [m.user_id, m.nome]));
       return (logs ?? []).map((l) => ({
         ...l,
         tenant_name: tmap.get(l.tenant_id) ?? l.tenant_id.slice(0, 8),
