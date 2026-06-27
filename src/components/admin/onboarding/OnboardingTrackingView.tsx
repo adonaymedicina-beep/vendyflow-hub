@@ -28,6 +28,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Check, ChevronDown, ChevronRight, Circle, ArrowRight, Send, ExternalLink, Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { insertAuditLog } from "@/lib/audit";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
