@@ -69,6 +69,11 @@ export function TenantDetail({ tenantId }: { tenantId: string }) {
           exp: data.exp,
         }),
       );
+      await insertAuditLog({
+        tipo_acao: "impersonacao_iniciada",
+        descricao: `Sessão de suporte iniciada em ${data.tenant_name ?? tenant?.store_name ?? "tenant"}`,
+        tenant_id: tenantId,
+      });
       window.location.href = data.redirect_url || "/app";
     } catch (e: any) {
       toast.error(e?.message || "Falha ao iniciar impersonação");
