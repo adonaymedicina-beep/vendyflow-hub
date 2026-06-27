@@ -57,6 +57,7 @@ import { Route as AppAlertasRouteImport } from './routes/app/alertas'
 import { Route as PortalContadorTenantSlugIndexRouteImport } from './routes/portal-contador/$tenantSlug/index'
 import { Route as AppVendasIndexRouteImport } from './routes/app/vendas/index'
 import { Route as AppRhIndexRouteImport } from './routes/app/rh/index'
+import { Route as AppProdutosIndexRouteImport } from './routes/app/produtos.index'
 import { Route as AppMetasIndexRouteImport } from './routes/app/metas/index'
 import { Route as AppFinanceiroIndexRouteImport } from './routes/app/financeiro/index'
 import { Route as LovableEmailSuppressionRouteImport } from './routes/lovable/email/suppression'
@@ -346,6 +347,11 @@ const AppRhIndexRoute = AppRhIndexRouteImport.update({
   id: '/rh/',
   path: '/rh/',
   getParentRoute: () => AppRoute,
+} as any)
+const AppProdutosIndexRoute = AppProdutosIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppProdutosRoute,
 } as any)
 const AppMetasIndexRoute = AppMetasIndexRouteImport.update({
   id: '/metas/',
@@ -676,6 +682,7 @@ export interface FileRoutesByFullPath {
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/app/financeiro/': typeof AppFinanceiroIndexRoute
   '/app/metas/': typeof AppMetasIndexRoute
+  '/app/produtos/': typeof AppProdutosIndexRoute
   '/app/rh/': typeof AppRhIndexRoute
   '/app/vendas/': typeof AppVendasIndexRoute
   '/portal-contador/$tenantSlug/': typeof PortalContadorTenantSlugIndexRoute
@@ -736,7 +743,6 @@ export interface FileRoutesByTo {
   '/app/nps': typeof AppNpsRouteWithChildren
   '/app/pdv': typeof AppPdvRoute
   '/app/portal-contador': typeof AppPortalContadorRoute
-  '/app/produtos': typeof AppProdutosRouteWithChildren
   '/app/trocas': typeof AppTrocasRoute
   '/app/upsell': typeof AppUpsellRoute
   '/csat/$token': typeof CsatTokenRoute
@@ -770,6 +776,7 @@ export interface FileRoutesByTo {
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/app/financeiro': typeof AppFinanceiroIndexRoute
   '/app/metas': typeof AppMetasIndexRoute
+  '/app/produtos': typeof AppProdutosIndexRoute
   '/app/rh': typeof AppRhIndexRoute
   '/app/vendas': typeof AppVendasIndexRoute
   '/portal-contador/$tenantSlug': typeof PortalContadorTenantSlugIndexRoute
@@ -868,6 +875,7 @@ export interface FileRoutesById {
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/app/financeiro/': typeof AppFinanceiroIndexRoute
   '/app/metas/': typeof AppMetasIndexRoute
+  '/app/produtos/': typeof AppProdutosIndexRoute
   '/app/rh/': typeof AppRhIndexRoute
   '/app/vendas/': typeof AppVendasIndexRoute
   '/portal-contador/$tenantSlug/': typeof PortalContadorTenantSlugIndexRoute
@@ -967,6 +975,7 @@ export interface FileRouteTypes {
     | '/lovable/email/suppression'
     | '/app/financeiro/'
     | '/app/metas/'
+    | '/app/produtos/'
     | '/app/rh/'
     | '/app/vendas/'
     | '/portal-contador/$tenantSlug/'
@@ -1027,7 +1036,6 @@ export interface FileRouteTypes {
     | '/app/nps'
     | '/app/pdv'
     | '/app/portal-contador'
-    | '/app/produtos'
     | '/app/trocas'
     | '/app/upsell'
     | '/csat/$token'
@@ -1061,6 +1069,7 @@ export interface FileRouteTypes {
     | '/lovable/email/suppression'
     | '/app/financeiro'
     | '/app/metas'
+    | '/app/produtos'
     | '/app/rh'
     | '/app/vendas'
     | '/portal-contador/$tenantSlug'
@@ -1158,6 +1167,7 @@ export interface FileRouteTypes {
     | '/lovable/email/suppression'
     | '/app/financeiro/'
     | '/app/metas/'
+    | '/app/produtos/'
     | '/app/rh/'
     | '/app/vendas/'
     | '/portal-contador/$tenantSlug/'
@@ -1556,6 +1566,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/app/rh/'
       preLoaderRoute: typeof AppRhIndexRouteImport
       parentRoute: typeof AppRoute
+    }
+    '/app/produtos/': {
+      id: '/app/produtos/'
+      path: '/'
+      fullPath: '/app/produtos/'
+      preLoaderRoute: typeof AppProdutosIndexRouteImport
+      parentRoute: typeof AppProdutosRoute
     }
     '/app/metas/': {
       id: '/app/metas/'
@@ -1965,10 +1982,12 @@ const AppNpsRouteWithChildren =
   AppNpsRoute._addFileChildren(AppNpsRouteChildren)
 
 interface AppProdutosRouteChildren {
+  AppProdutosIndexRoute: typeof AppProdutosIndexRoute
   AppProdutosIdHistoricoRoute: typeof AppProdutosIdHistoricoRoute
 }
 
 const AppProdutosRouteChildren: AppProdutosRouteChildren = {
+  AppProdutosIndexRoute: AppProdutosIndexRoute,
   AppProdutosIdHistoricoRoute: AppProdutosIdHistoricoRoute,
 }
 
