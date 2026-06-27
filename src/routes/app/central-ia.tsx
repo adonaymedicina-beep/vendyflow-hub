@@ -90,8 +90,7 @@ function CentralIA() {
         .from("produto_variantes")
         .select("id, estoque, produtos(nome, tenant_id)")
         .lte("estoque", 3)
-        .gt("estoque", 0)
-        .eq("ativo", true);
+        .gt("estoque", 0);
       return (data ?? []).filter((v: any) => v.produtos?.tenant_id === tenantId);
     },
   });
