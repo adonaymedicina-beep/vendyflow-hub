@@ -173,6 +173,38 @@ export type Database = {
           },
         ]
       }
+      admin_nudge_log: {
+        Row: {
+          admin_user_id: string
+          enviado_em: string
+          id: string
+          mensagem: string
+          tenant_id: string
+        }
+        Insert: {
+          admin_user_id: string
+          enviado_em?: string
+          id?: string
+          mensagem: string
+          tenant_id: string
+        }
+        Update: {
+          admin_user_id?: string
+          enviado_em?: string
+          id?: string
+          mensagem?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "admin_nudge_log_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       admin_tenant_tags: {
         Row: {
           created_at: string
