@@ -372,7 +372,11 @@ function PortalContador() {
                       <div className="text-xs font-semibold text-slate-900 truncate">{doc.t}</div>
                       <div className="text-[11px] text-slate-500 truncate">{doc.d}</div>
                     </div>
-                    <button className="w-8 h-8 rounded-lg hover:bg-slate-50 flex items-center justify-center text-slate-400" title="SEM FUNÇÃO">
+                    <button
+                      className="w-8 h-8 rounded-lg hover:bg-slate-50 flex items-center justify-center text-slate-400"
+                      onClick={() => toast.info("Download de documentos será disponibilizado em breve")}
+                      aria-label="Download do documento"
+                    >
                       <Download className="w-4 h-4" />
                     </button>
                   </div>
