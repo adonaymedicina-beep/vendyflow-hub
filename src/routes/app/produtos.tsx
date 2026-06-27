@@ -135,7 +135,7 @@ function Produtos() {
           </div>
         </div>
         <div className="flex items-center gap-3">
-          <Button variant="outline" className="font-black gap-2 h-12 rounded-xl border-slate-200">
+          <Button variant="outline" className="font-black gap-2 h-12 rounded-xl border-slate-200" onClick={() => navigate({ to: "/app/importacao" })}>
             <Upload className="w-5 h-5" /> Importar
           </Button>
           <Button 
