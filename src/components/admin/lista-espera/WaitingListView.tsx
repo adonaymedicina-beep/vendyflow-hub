@@ -28,6 +28,7 @@ import {
   Rocket, MessageCircle, Mail, Trash2, ExternalLink,
 } from "lucide-react";
 import { toast } from "sonner";
+import { insertAuditLog } from "@/lib/audit";
 import { cn } from "@/lib/utils";
 
 const PAGE_SIZE = 25;
