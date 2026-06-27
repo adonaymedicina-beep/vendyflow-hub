@@ -163,96 +163,71 @@ function CRMContent() {
     );
   }
 
+  const kpis = [
+    { icon: Users, label: "Total de clientes", value: stats.total, valColor: BRAND, sub: `${stats.ativasMes} ativas este mês` },
+    { icon: Crown, label: "VIPs", value: stats.vips, sub: "Acima de R$ 1.500 no ano" },
+    { icon: UserPlus, label: "Novas no mês", value: stats.novasMes, valColor: "#0F6E56", sub: `${stats.deltaNovas >= 0 ? "+" : ""}${stats.deltaNovas}% vs mês anterior`, badge: stats.deltaNovas !== 0 ? { text: `${stats.deltaNovas >= 0 ? "+" : ""}${stats.deltaNovas}%`, bg: stats.deltaNovas >= 0 ? "#E1F5EE" : "#FCEBEB", fg: stats.deltaNovas >= 0 ? "#085041" : "#791F1F" } : null },
+    { icon: Repeat, label: "Taxa de recompra", value: `${stats.taxaRecompra}%`, sub: "Meta: 35%", badge: { text: `${stats.taxaRecompra - 35 >= 0 ? "+" : ""}${stats.taxaRecompra - 35}pp`, bg: stats.taxaRecompra - 35 >= 0 ? "#E1F5EE" : "#FCEBEB", fg: stats.taxaRecompra - 35 >= 0 ? "#085041" : "#791F1F" } },
+    { icon: Clock, label: "Inativas", value: stats.inativas, valColor: "#A32D2D", sub: "Sem compra há +45 dias" },
+  ];
+
   return (
-    <div className="min-h-full" style={{ background: "var(--color-background-secondary, #F6F6FA)" }}>
-      {/* TOPBAR */}
-      <div
-        className="flex items-center justify-between px-5"
-        style={{ background: BRAND, padding: "14px 20px" }}
-      >
-        <div className="flex items-center gap-3">
-          <Users className="text-white" size={20} />
-          <div>
-            <div className="text-white font-medium" style={{ fontSize: 15 }}>CRM — Clientes</div>
-            <div style={{ fontSize: 12, color: "rgba(255,255,255,0.65)" }}>
-              Visão geral da base de clientes · Hoje, {dataHoje}
-            </div>
-          </div>
+    <div className="space-y-6 animate-in fade-in duration-500 p-4 md:p-6">
+      {/* Header padrão DS v2 */}
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4 sm:flex sm:flex-wrap sm:justify-between">
+        <div className="min-w-0">
+          <h1 className="text-3xl font-bold tracking-tight text-slate-900">CRM — Clientes</h1>
+          <p className="text-slate-500 text-sm mt-1">Visão geral da base de clientes · Hoje, {dataHoje}</p>
         </div>
-        <div className="flex items-center gap-2">
-          <button
-            className="flex items-center gap-2 rounded-md text-white"
-            style={{
-              background: "rgba(255,255,255,0.12)",
-              border: "0.5px solid rgba(255,255,255,0.3)",
-              padding: "7px 12px", fontSize: 12,
-            }}
-          >
-            <Download size={14} /> Exportar
-          </button>
-          <button
+        <div className="flex items-center gap-2 flex-wrap">
+          <Button variant="outline" className="h-10 rounded-xl gap-2">
+            <Download size={16} /> Exportar
+          </Button>
+          <Button
             onClick={() => { setPreCliente(null); setFormOpen(true); }}
-            className="flex items-center gap-2 rounded-md font-medium"
-            style={{ background: "#fff", color: BRAND, padding: "7px 12px", fontSize: 12 }}
+            className="h-10 rounded-xl gap-2 text-white"
+            style={{ background: BRAND }}
           >
-            <UserPlus size={14} /> Nova cliente
-          </button>
+            <UserPlus size={16} /> Nova cliente
+          </Button>
         </div>
       </div>
 
       {/* KPIs */}
-      <div
-        className="grid grid-cols-5"
-        style={{ background: "var(--color-background-primary, #fff)", borderBottom: "0.5px solid #E6E6EC" }}
-      >
-        {[
-          { icon: Users, label: "Total de clientes", value: stats.total, valColor: BRAND, sub: `${stats.ativasMes} ativas este mês` },
-          { icon: Crown, label: "VIPs", value: stats.vips, sub: "Acima de R$ 1.500 no ano" },
-          { icon: UserPlus, label: "Novas no mês", value: stats.novasMes, valColor: "#0F6E56", sub: `${stats.deltaNovas >= 0 ? "+" : ""}${stats.deltaNovas}% vs mês anterior`, badge: stats.deltaNovas !== 0 ? { text: `${stats.deltaNovas >= 0 ? "+" : ""}${stats.deltaNovas}%`, bg: stats.deltaNovas >= 0 ? "#E1F5EE" : "#FCEBEB", fg: stats.deltaNovas >= 0 ? "#085041" : "#791F1F" } : null },
-          { icon: Repeat, label: "Taxa de recompra", value: `${stats.taxaRecompra}%`, sub: "Meta: 35%", badge: { text: `${stats.taxaRecompra - 35 >= 0 ? "+" : ""}${stats.taxaRecompra - 35}pp`, bg: stats.taxaRecompra - 35 >= 0 ? "#E1F5EE" : "#FCEBEB", fg: stats.taxaRecompra - 35 >= 0 ? "#085041" : "#791F1F" } },
-          { icon: Clock, label: "Inativas", value: stats.inativas, valColor: "#A32D2D", sub: "Sem compra há +45 dias" },
-        ].map((k, i) => {
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+        {kpis.map((k, i) => {
           const Icon = k.icon;
           return (
-            <div
-              key={i}
-              className="relative"
-              style={{ padding: "14px 18px", borderRight: i < 4 ? "0.5px solid #E6E6EC" : "none" }}
-            >
+            <div key={i} className="relative bg-white border border-slate-200 rounded-xl p-4">
               {k.badge && (
                 <span
-                  className="absolute"
-                  style={{
-                    top: 10, right: 10, padding: "2px 7px", borderRadius: 999,
-                    background: k.badge.bg, color: k.badge.fg, fontSize: 11, fontWeight: 500,
-                  }}
+                  className="absolute top-3 right-3 px-2 py-0.5 rounded-full text-[11px] font-medium"
+                  style={{ background: k.badge.bg, color: k.badge.fg }}
                 >
                   {k.badge.text}
                 </span>
               )}
-              <div className="flex items-center gap-1.5 mb-1">
-                <Icon size={13} style={{ color: BRAND }} />
-                <span style={{ fontSize: 10, textTransform: "uppercase", letterSpacing: 0.5 }} className="text-muted-foreground">
-                  {k.label}
-                </span>
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-xs font-medium text-slate-500">{k.label}</span>
+                <Icon size={16} style={{ color: BRAND }} />
               </div>
               {isLoading ? (
                 <Skeleton className="h-7 w-20 my-1" />
               ) : (
-                <div style={{ fontSize: 22, fontWeight: 500, color: k.valColor || "var(--color-foreground)" }}>
+                <div className="text-2xl font-semibold" style={{ color: k.valColor || "#0F172A" }}>
                   {k.value}
                 </div>
               )}
-              <div style={{ fontSize: 11 }} className="text-muted-foreground">{k.sub}</div>
+              <div className="text-xs text-slate-500 mt-1">{k.sub}</div>
             </div>
           );
         })}
       </div>
 
       {/* LINHA PRINCIPAL */}
-      <div className="grid grid-cols-2 gap-3 p-3">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* Alertas */}
-        <div className="bg-white rounded-lg p-4 border border-border">
+        <div className="bg-white rounded-xl p-4 border border-slate-200">
           <div className="flex items-center gap-2 mb-3">
             <BellRing size={16} style={{ color: BRAND }} />
             <h3 className="font-medium text-sm">Alertas inteligentes</h3>
@@ -292,7 +267,7 @@ function CRMContent() {
         </div>
 
         {/* Aniversariantes do dia */}
-        <div className="bg-white rounded-lg p-4 border border-border">
+        <div className="bg-white rounded-xl p-4 border border-slate-200">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
               <Cake size={16} style={{ color: BRAND }} />
@@ -320,9 +295,9 @@ function CRMContent() {
       </div>
 
       {/* LINHA INFERIOR */}
-      <div className="grid grid-cols-3 gap-3 px-3 pb-3">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {/* Segmentação */}
-        <div className="bg-white rounded-lg p-4 border border-border">
+        <div className="bg-white rounded-xl p-4 border border-slate-200">
           <div className="flex items-center gap-2 mb-3">
             <PieChart size={16} style={{ color: BRAND }} />
             <h3 className="font-medium text-sm">Segmentação</h3>
@@ -346,7 +321,7 @@ function CRMContent() {
         </div>
 
         {/* Top clientes do mês */}
-        <div className="bg-white rounded-lg p-4 border border-border">
+        <div className="bg-white rounded-xl p-4 border border-slate-200">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
               <Trophy size={16} style={{ color: BRAND }} />
@@ -378,7 +353,7 @@ function CRMContent() {
         </div>
 
         {/* Aniversariantes do mês */}
-        <div className="bg-white rounded-lg p-4 border border-border">
+        <div className="bg-white rounded-xl p-4 border border-slate-200">
           <div className="flex items-center gap-2 mb-3">
             <CalendarRange size={16} style={{ color: BRAND }} />
             <h3 className="font-medium text-sm">Aniversariantes do mês</h3>
