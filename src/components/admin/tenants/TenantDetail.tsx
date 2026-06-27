@@ -481,6 +481,23 @@ export function TenantDetail({ tenantId }: { tenantId: string }) {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <Dialog open={impersonateOpen} onOpenChange={(o) => !impersonating && setImpersonateOpen(o)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Entrar como lojista</DialogTitle>
+            <DialogDescription>
+              Você vai entrar no ambiente de <strong>{tenant?.store_name}</strong>. Esta ação será registrada no log de auditoria.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setImpersonateOpen(false)} disabled={impersonating}>Cancelar</Button>
+            <Button className="bg-[#3C3489] hover:bg-[#2d2769]" onClick={startImpersonation} disabled={impersonating}>
+              {impersonating ? "Iniciando..." : "Confirmar e entrar"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
