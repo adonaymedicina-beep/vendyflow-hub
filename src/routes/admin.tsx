@@ -171,6 +171,7 @@ function AdminPlatform() {
             { id: "waitlist", label: "Waitlist", icon: Clock, badge: 0 },
             { id: "communication", label: "Comunicações", icon: MessageSquare, badge: 0 },
             { id: "features", label: "Feature Flags", icon: Flag, badge: 0 },
+            { id: "whatsapp", label: "WhatsApp / Z-API", icon: Smartphone, badge: 0 },
             { id: "settings", label: "Configurações", icon: Settings, badge: 0 },
           ].map((item) => (
             <button
