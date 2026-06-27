@@ -26,6 +26,7 @@ import { Route as EmailUnsubscribeRouteImport } from './routes/email/unsubscribe
 import { Route as CsatTokenRouteImport } from './routes/csat.$token'
 import { Route as AppUpsellRouteImport } from './routes/app/upsell'
 import { Route as AppTrocasRouteImport } from './routes/app/trocas'
+import { Route as AppProdutosRouteImport } from './routes/app/produtos'
 import { Route as AppPortalContadorRouteImport } from './routes/app/portal-contador'
 import { Route as AppPdvRouteImport } from './routes/app/pdv'
 import { Route as AppNpsRouteImport } from './routes/app/nps'
@@ -191,6 +192,11 @@ const AppTrocasRoute = AppTrocasRouteImport.update({
   path: '/trocas',
   getParentRoute: () => AppRoute,
 } as any)
+const AppProdutosRoute = AppProdutosRouteImport.update({
+  id: '/produtos',
+  path: '/produtos',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppPortalContadorRoute = AppPortalContadorRouteImport.update({
   id: '/portal-contador',
   path: '/portal-contador',
@@ -343,9 +349,9 @@ const AppRhIndexRoute = AppRhIndexRouteImport.update({
   getParentRoute: () => AppRoute,
 } as any)
 const AppProdutosIndexRoute = AppProdutosIndexRouteImport.update({
-  id: '/produtos/',
-  path: '/produtos/',
-  getParentRoute: () => AppRoute,
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppProdutosRoute,
 } as any)
 const AppMetasIndexRoute = AppMetasIndexRouteImport.update({
   id: '/metas/',
@@ -520,9 +526,9 @@ const AppRhFuncionarioIdRoute = AppRhFuncionarioIdRouteImport.update({
   getParentRoute: () => AppRoute,
 } as any)
 const AppProdutosIdHistoricoRoute = AppProdutosIdHistoricoRouteImport.update({
-  id: '/produtos/$id/historico',
-  path: '/produtos/$id/historico',
-  getParentRoute: () => AppRoute,
+  id: '/$id/historico',
+  path: '/$id/historico',
+  getParentRoute: () => AppProdutosRoute,
 } as any)
 const ApiPublicWhatsappWebhookRoute =
   ApiPublicWhatsappWebhookRouteImport.update({
@@ -641,6 +647,7 @@ export interface FileRoutesByFullPath {
   '/app/nps': typeof AppNpsRouteWithChildren
   '/app/pdv': typeof AppPdvRoute
   '/app/portal-contador': typeof AppPortalContadorRoute
+  '/app/produtos': typeof AppProdutosRouteWithChildren
   '/app/trocas': typeof AppTrocasRoute
   '/app/upsell': typeof AppUpsellRoute
   '/csat/$token': typeof CsatTokenRoute
@@ -833,6 +840,7 @@ export interface FileRoutesById {
   '/app/nps': typeof AppNpsRouteWithChildren
   '/app/pdv': typeof AppPdvRoute
   '/app/portal-contador': typeof AppPortalContadorRoute
+  '/app/produtos': typeof AppProdutosRouteWithChildren
   '/app/trocas': typeof AppTrocasRoute
   '/app/upsell': typeof AppUpsellRoute
   '/csat/$token': typeof CsatTokenRoute
@@ -932,6 +940,7 @@ export interface FileRouteTypes {
     | '/app/nps'
     | '/app/pdv'
     | '/app/portal-contador'
+    | '/app/produtos'
     | '/app/trocas'
     | '/app/upsell'
     | '/csat/$token'
@@ -1123,6 +1132,7 @@ export interface FileRouteTypes {
     | '/app/nps'
     | '/app/pdv'
     | '/app/portal-contador'
+    | '/app/produtos'
     | '/app/trocas'
     | '/app/upsell'
     | '/csat/$token'
@@ -1340,6 +1350,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppTrocasRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/produtos': {
+      id: '/app/produtos'
+      path: '/produtos'
+      fullPath: '/app/produtos'
+      preLoaderRoute: typeof AppProdutosRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/portal-contador': {
       id: '/app/portal-contador'
       path: '/portal-contador'
@@ -1552,10 +1569,10 @@ declare module '@tanstack/react-router' {
     }
     '/app/produtos/': {
       id: '/app/produtos/'
-      path: '/produtos'
+      path: '/'
       fullPath: '/app/produtos/'
       preLoaderRoute: typeof AppProdutosIndexRouteImport
-      parentRoute: typeof AppRoute
+      parentRoute: typeof AppProdutosRoute
     }
     '/app/metas/': {
       id: '/app/metas/'
@@ -1790,10 +1807,10 @@ declare module '@tanstack/react-router' {
     }
     '/app/produtos/$id/historico': {
       id: '/app/produtos/$id/historico'
-      path: '/produtos/$id/historico'
+      path: '/$id/historico'
       fullPath: '/app/produtos/$id/historico'
       preLoaderRoute: typeof AppProdutosIdHistoricoRouteImport
-      parentRoute: typeof AppRoute
+      parentRoute: typeof AppProdutosRoute
     }
     '/api/public/whatsapp/webhook': {
       id: '/api/public/whatsapp/webhook'
@@ -1964,6 +1981,20 @@ const AppNpsRouteChildren: AppNpsRouteChildren = {
 const AppNpsRouteWithChildren =
   AppNpsRoute._addFileChildren(AppNpsRouteChildren)
 
+interface AppProdutosRouteChildren {
+  AppProdutosIndexRoute: typeof AppProdutosIndexRoute
+  AppProdutosIdHistoricoRoute: typeof AppProdutosIdHistoricoRoute
+}
+
+const AppProdutosRouteChildren: AppProdutosRouteChildren = {
+  AppProdutosIndexRoute: AppProdutosIndexRoute,
+  AppProdutosIdHistoricoRoute: AppProdutosIdHistoricoRoute,
+}
+
+const AppProdutosRouteWithChildren = AppProdutosRoute._addFileChildren(
+  AppProdutosRouteChildren,
+)
+
 interface AppRouteChildren {
   AppAlertasRoute: typeof AppAlertasRoute
   AppAssistenteRoute: typeof AppAssistenteRoute
@@ -1992,6 +2023,7 @@ interface AppRouteChildren {
   AppNpsRoute: typeof AppNpsRouteWithChildren
   AppPdvRoute: typeof AppPdvRoute
   AppPortalContadorRoute: typeof AppPortalContadorRoute
+  AppProdutosRoute: typeof AppProdutosRouteWithChildren
   AppTrocasRoute: typeof AppTrocasRoute
   AppUpsellRoute: typeof AppUpsellRoute
   AppIndexRoute: typeof AppIndexRoute
@@ -2007,10 +2039,8 @@ interface AppRouteChildren {
   AppRhFuncionariosRoute: typeof AppRhFuncionariosRoute
   AppRhPontoRoute: typeof AppRhPontoRoute
   AppMetasIndexRoute: typeof AppMetasIndexRoute
-  AppProdutosIndexRoute: typeof AppProdutosIndexRoute
   AppRhIndexRoute: typeof AppRhIndexRoute
   AppVendasIndexRoute: typeof AppVendasIndexRoute
-  AppProdutosIdHistoricoRoute: typeof AppProdutosIdHistoricoRoute
   AppRhFuncionarioIdRoute: typeof AppRhFuncionarioIdRoute
 }
 
@@ -2042,6 +2072,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppNpsRoute: AppNpsRouteWithChildren,
   AppPdvRoute: AppPdvRoute,
   AppPortalContadorRoute: AppPortalContadorRoute,
+  AppProdutosRoute: AppProdutosRouteWithChildren,
   AppTrocasRoute: AppTrocasRoute,
   AppUpsellRoute: AppUpsellRoute,
   AppIndexRoute: AppIndexRoute,
@@ -2057,10 +2088,8 @@ const AppRouteChildren: AppRouteChildren = {
   AppRhFuncionariosRoute: AppRhFuncionariosRoute,
   AppRhPontoRoute: AppRhPontoRoute,
   AppMetasIndexRoute: AppMetasIndexRoute,
-  AppProdutosIndexRoute: AppProdutosIndexRoute,
   AppRhIndexRoute: AppRhIndexRoute,
   AppVendasIndexRoute: AppVendasIndexRoute,
-  AppProdutosIdHistoricoRoute: AppProdutosIdHistoricoRoute,
   AppRhFuncionarioIdRoute: AppRhFuncionarioIdRoute,
 }
 
