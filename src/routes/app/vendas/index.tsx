@@ -651,6 +651,65 @@ function DetailDrawer({
   const dt = new Date(venda.created_at);
   const cancelada = venda.status === "cancelada";
 
+  function enviarWhatsApp() {
+    const itensTexto = (venda.itens_venda ?? [])
+      .map(
+        (i) =>
+          `• ${i.quantidade}x ${i.produtos?.nome ?? "Item"} — ${(i.total / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}`
+      )
+      .join("\n");
+    const texto = encodeURIComponent(
+      `*Comprovante Vendy360*\n\n` +
+      `Venda: #${venda.id.slice(0, 8)}\n` +
+      `Data: ${dt.toLocaleString("pt-BR")}\n` +
+      `Cliente: ${venda.clientes?.nome ?? "Cliente final"}\n\n` +
+      `*Itens:*\n${itensTexto}\n\n` +
+      `*Total pago: ${(venda.total / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}*`
+    );
+    window.open(`https://wa.me/?text=${texto}`, "_blank");
+  }
+
+  function imprimirComprovante() {
+    const itensHtml = (venda.itens_venda ?? [])
+      .map(
+        (i) =>
+          `<li>${i.quantidade}x ${i.produtos?.nome ?? "Item"} — ${(i.total / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</li>`
+      )
+      .join("");
+    const conteudo = `
+      <html>
+        <head>
+          <title>Comprovante #${venda.id.slice(0, 8)}</title>
+          <style>
+            body { font-family: Arial, sans-serif; padding: 24px; max-width: 380px; }
+            h2 { font-size: 16px; margin-bottom: 8px; }
+            p { font-size: 13px; margin: 4px 0; color: #374151; }
+            ul { padding-left: 16px; margin: 8px 0; }
+            li { font-size: 13px; margin: 2px 0; }
+            .total { font-size: 15px; font-weight: bold; border-top: 1px solid #e5e7eb; padding-top: 8px; margin-top: 8px; }
+            .rodape { font-size: 11px; color: #9ca3af; margin-top: 16px; }
+          </style>
+        </head>
+        <body>
+          <h2>Vendy360 — Comprovante</h2>
+          <p><strong>Venda:</strong> #${venda.id.slice(0, 8)}</p>
+          <p><strong>Data:</strong> ${dt.toLocaleString("pt-BR")}</p>
+          <p><strong>Cliente:</strong> ${venda.clientes?.nome ?? "Cliente final"}</p>
+          <p><strong>Vendedora:</strong> ${venda.funcionarios?.nome ?? "—"}</p>
+          <ul>${itensHtml}</ul>
+          <p class="total">Total pago: ${(venda.total / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</p>
+          <p class="rodape">Obrigada pela preferência!</p>
+        </body>
+      </html>
+    `;
+    const janela = window.open("", "_blank");
+    if (janela) {
+      janela.document.write(conteudo);
+      janela.document.close();
+      janela.print();
+    }
+  }
+
   return (
     <div className="flex flex-col h-full">
       <div className="p-5 border-b" style={{ borderBottomWidth: "0.5px" }}>
@@ -729,10 +788,10 @@ function DetailDrawer({
       </div>
 
       <div className="p-5 space-y-2 border-t" style={{ borderTopWidth: "0.5px" }}>
-        <Button className="w-full gap-2 bg-green-500 hover:bg-green-600 text-white">
+        <Button className="w-full gap-2 bg-green-500 hover:bg-green-600 text-white" onClick={enviarWhatsApp}>
           <IconBrandWhatsapp size={16} /> Enviar comprovante
         </Button>
-        <Button variant="outline" className="w-full gap-2" style={{ borderWidth: "0.5px" }}>
+        <Button variant="outline" className="w-full gap-2" style={{ borderWidth: "0.5px" }} onClick={imprimirComprovante}>
           <IconPrinter size={16} /> Imprimir comprovante
         </Button>
         {cancelada ? (
