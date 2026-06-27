@@ -28,6 +28,7 @@ import {
   Rocket, MessageCircle, Mail, Trash2, ExternalLink,
 } from "lucide-react";
 import { toast } from "sonner";
+import { insertAuditLog } from "@/lib/audit";
 import { cn } from "@/lib/utils";
 
 const PAGE_SIZE = 25;
@@ -119,10 +120,16 @@ export function WaitingListView() {
       if ((data as any)?.error) throw new Error((data as any).error);
       return data;
     },
-    onSuccess: () => {
+    onSuccess: (data: any, email) => {
       toast.success("Lead convertido com sucesso", { description: "Tenant criado em modo trial (14 dias)." });
       qc.invalidateQueries({ queryKey: ["admin-waitlist"] });
       qc.invalidateQueries({ queryKey: ["admin-tenants-list"] });
+      insertAuditLog({
+        tipo_acao: "lead_convertido",
+        descricao: `Lead ${email} convertido em trial`,
+        tenant_id: data?.tenant_id ?? null,
+        payload: { email },
+      });
       setToConvert(null);
     },
     onError: (e: any) => toast.error("Falha ao converter", { description: e?.message ?? "Erro desconhecido" }),

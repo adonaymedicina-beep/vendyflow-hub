@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { insertAuditLog } from "@/lib/audit";
 import { cn } from "@/lib/utils";
 
 export function FeatureFlagsView() {
@@ -48,6 +49,7 @@ export function FeatureFlagsView() {
   };
 
   const toggleFlag = async (id: string, current: boolean) => {
+    const flag = flags.find((f) => f.id === id);
     const { error } = await supabase
       .from('feature_flags')
       .update({ enabled: !current })
@@ -58,6 +60,11 @@ export function FeatureFlagsView() {
     } else {
       toast.success("Flag atualizada com sucesso");
       setFlags(flags.map(f => f.id === id ? { ...f, enabled: !current } : f));
+      insertAuditLog({
+        tipo_acao: "feature_flag_alterada",
+        descricao: `Flag ${flag?.feature ?? id} (${flag?.plan ?? "?"}) alterada para ${!current}`,
+        payload: { flag: flag?.feature, plano: flag?.plan, valor_anterior: current, valor_novo: !current },
+      });
     }
   };
 

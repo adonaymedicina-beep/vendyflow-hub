@@ -18,6 +18,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
+import { insertAuditLog } from "@/lib/audit";
 import { useSearch, useNavigate } from "@tanstack/react-router";
 import { Send, Users } from "lucide-react";
 
@@ -116,6 +117,11 @@ export function BroadcastComposer() {
     }),
     onSuccess: (r: any) => {
       toast.success(r.scheduled ? "Broadcast agendado" : `Enviado: ${r.enviados} ok, ${r.falhas} falhas`);
+      insertAuditLog({
+        tipo_acao: "broadcast_enviado",
+        descricao: `Broadcast ${canal} para ${r.enviados ?? total ?? 0} destinatários`,
+        payload: { canal, total: r.enviados ?? total ?? 0, falhas: r.falhas ?? 0, agendado: !!r.scheduled, segmento: seg },
+      });
       setConfirmOpen(false);
       navigate({ to: "/admin/historico-envios" });
     },

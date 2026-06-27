@@ -42,7 +42,16 @@ function AdminLayout() {
           .eq("user_id", user.id)
           .maybeSingle();
         if (error) throw error;
-        setIsAuthorized(Boolean(data));
+        const ok = Boolean(data);
+        setIsAuthorized(ok);
+        if (ok) {
+          const flagKey = `admin_login_logged_${user.id}`;
+          if (!sessionStorage.getItem(flagKey)) {
+            sessionStorage.setItem(flagKey, "1");
+            const { insertAuditLog } = await import("@/lib/audit");
+            insertAuditLog({ tipo_acao: "admin_login", descricao: "Login no painel admin" });
+          }
+        }
       } catch (err) {
         console.error("Não autorizado:", err);
         setIsAuthorized(false);

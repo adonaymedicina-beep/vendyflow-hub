@@ -1,11 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { AdminPlaceholder } from "@/components/admin/layout/AdminPlaceholder";
+import { LogsView } from "@/components/admin/logs/LogsView";
 
 export const Route = createFileRoute("/admin/logs")({
-  component: () => (
-    <AdminPlaceholder
-      title="Logs de Auditoria"
-      description="Histórico de ações executadas por admins."
-    />
-  ),
+  component: LogsView,
 });

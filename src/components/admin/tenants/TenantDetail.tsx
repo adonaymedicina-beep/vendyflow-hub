@@ -14,6 +14,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { Toggle } from "@/components/ui/toggle";
 import { toast } from "sonner";
+import { insertAuditLog } from "@/lib/audit";
 import { cn } from "@/lib/utils";
 import { ArrowLeft, MessageSquare, Mail, UserCheck, Calendar, Tag } from "lucide-react";
 
@@ -68,6 +69,11 @@ export function TenantDetail({ tenantId }: { tenantId: string }) {
           exp: data.exp,
         }),
       );
+      await insertAuditLog({
+        tipo_acao: "impersonacao_iniciada",
+        descricao: `Sessão de suporte iniciada em ${data.tenant_name ?? tenant?.store_name ?? "tenant"}`,
+        tenant_id: tenantId,
+      });
       window.location.href = data.redirect_url || "/app";
     } catch (e: any) {
       toast.error(e?.message || "Falha ao iniciar impersonação");
@@ -193,12 +199,22 @@ export function TenantDetail({ tenantId }: { tenantId: string }) {
       if (has) {
         const { error } = await supabase.from("admin_tenant_tags").delete().eq("tenant_id", tenantId).eq("tag", tag);
         if (error) throw error;
+        return { tag, action: "removida" as const };
       } else {
         const { error } = await supabase.from("admin_tenant_tags").insert({ tenant_id: tenantId, tag });
         if (error) throw error;
+        return { tag, action: "adicionada" as const };
       }
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["admin-tenant-tags", tenantId] }),
+    onSuccess: (res) => {
+      qc.invalidateQueries({ queryKey: ["admin-tenant-tags", tenantId] });
+      insertAuditLog({
+        tipo_acao: "tag_alterada",
+        descricao: `Tag ${res.tag} ${res.action}`,
+        tenant_id: tenantId,
+        payload: { tag: res.tag, acao: res.action },
+      });
+    },
     onError: (e: any) => toast.error(e.message ?? "Erro ao alterar tag"),
   });
 

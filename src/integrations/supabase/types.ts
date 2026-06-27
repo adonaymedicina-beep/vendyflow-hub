@@ -14,6 +14,47 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_audit_log: {
+        Row: {
+          admin_user_id: string
+          criado_em: string
+          descricao: string
+          id: string
+          ip_address: string | null
+          payload: Json | null
+          tenant_id: string | null
+          tipo_acao: string
+        }
+        Insert: {
+          admin_user_id: string
+          criado_em?: string
+          descricao: string
+          id?: string
+          ip_address?: string | null
+          payload?: Json | null
+          tenant_id?: string | null
+          tipo_acao: string
+        }
+        Update: {
+          admin_user_id?: string
+          criado_em?: string
+          descricao?: string
+          id?: string
+          ip_address?: string | null
+          payload?: Json | null
+          tenant_id?: string | null
+          tipo_acao?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "admin_audit_log_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       admin_broadcast_log: {
         Row: {
           admin_user_id: string
