@@ -85,9 +85,15 @@ export function OnboardingTrackingView() {
 
   const nudgeMutation = useMutation({
     mutationFn: (input: { tenant_id: string; mensagem: string }) => nudgeFn({ data: input }),
-    onSuccess: (res: any) => {
+    onSuccess: (res: any, vars) => {
       toast.success(`Nudge enviado para ${res.store_name}`);
       qc.invalidateQueries({ queryKey: ["admin", "onboarding-tracking"] });
+      insertAuditLog({
+        tipo_acao: "nudge_enviado",
+        descricao: `Nudge de onboarding enviado para ${res.store_name}`,
+        tenant_id: vars.tenant_id,
+        payload: { mensagem: vars.mensagem },
+      });
       setNudgeTarget(null);
     },
     onError: (e: any) => toast.error(e?.message || "Falha ao enviar nudge"),
