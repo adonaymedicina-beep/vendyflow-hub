@@ -281,7 +281,20 @@ function HistoricoVendas() {
     qc.invalidateQueries({ queryKey: ["fin-despesas"] });
     qc.invalidateQueries({ queryKey: ["fin-ticket"] });
     qc.invalidateQueries({ queryKey: ["estoque-classificacao"] });
+
+    // Recalcular segmento do cliente cancelado
+    if (cancelTarget?.cliente_id) {
+      try {
+        await supabase.rpc('atualizar_segmento_cliente' as any, {
+          p_cliente_id: cancelTarget.cliente_id,
+        });
+        qc.invalidateQueries({ queryKey: ['crm-funil-clientes'] });
+      } catch (e) {
+        console.warn('Segmento não atualizado:', e);
+      }
+    }
   }
+
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500">

@@ -164,6 +164,19 @@ export const PosWizard = () => {
       queryClient.invalidateQueries({ queryKey: ['fin-ticket'] });
       queryClient.invalidateQueries({ queryKey: ['estoque-classificacao'] });
 
+      // Recalcular segmento do cliente no funil CRM
+      if (clienteSelecionado?.id) {
+        try {
+          await supabase.rpc('atualizar_segmento_cliente' as any, {
+            p_cliente_id: clienteSelecionado.id,
+          });
+          queryClient.invalidateQueries({ queryKey: ['crm-funil-clientes'] });
+        } catch (e) {
+          console.warn('Segmento não atualizado:', e);
+        }
+      }
+
+
       // Quick-win: gera token de CSAT automaticamente após venda concluída
       if (clienteSelecionado?.id && clienteSelecionado?.whatsapp) {
         try {
