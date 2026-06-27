@@ -398,7 +398,9 @@ function NpsPage() {
             Mostrando {Math.min(50, respostas.length)} de {respostas.length} respostas
           </span>
           {respostas.length > 50 && (
-            <Button variant="outline" size="sm" className="text-xs h-7">Ver todas</Button>
+            <Button variant="outline" size="sm" className="text-xs h-7" onClick={() => setVerTodas(true)}>
+              Ver todas ({respostas.length})
+            </Button>
           )}
         </div>
       </div>
