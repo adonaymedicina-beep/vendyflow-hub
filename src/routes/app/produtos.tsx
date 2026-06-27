@@ -57,9 +57,11 @@ export const Route = createFileRoute("/app/produtos")({
 function Produtos() {
   const [view, setView] = useState<"grid" | "list">("grid");
   const [search, setSearch] = useState("");
+  const [categoriaFiltro, setCategoriaFiltro] = useState<string>("todas");
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editProduto, setEditProduto] = useState<any | null>(null);
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
   const { selectedLojaId } = useMultiLojaStore();
 
   const { data: produtos, isLoading, error: produtosError } = useQuery({
