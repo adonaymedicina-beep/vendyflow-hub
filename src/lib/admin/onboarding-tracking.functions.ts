@@ -97,7 +97,7 @@ export const listarOnboardingTenants = createServerFn({ method: "GET" })
       const pct = t.onboarding_completed_at ? 100 : Math.round((completed / ALL_STEPS.length) * 100);
       const hours = Math.max(0, (now - new Date(lastProgress).getTime()) / 36e5);
       const activeStep =
-        t.onboarding_completed_at ? null : ph?.active_step || ALL_STEPS.find((s) => !st.steps.includes(s)) || null;
+        t.onboarding_completed_at ? null : ph?.active_step || ALL_STEPS.find((s) => !(st.steps as string[]).includes(s)) || null;
       return {
         tenant_id: t.id,
         store_name: t.store_name,
