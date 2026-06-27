@@ -321,7 +321,7 @@ function CRMContent() {
         </div>
 
         {/* Top clientes do mês */}
-        <div className="bg-white rounded-lg p-4 border border-border">
+        <div className="bg-white rounded-xl p-4 border border-slate-200">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
               <Trophy size={16} style={{ color: BRAND }} />
@@ -353,7 +353,7 @@ function CRMContent() {
         </div>
 
         {/* Aniversariantes do mês */}
-        <div className="bg-white rounded-lg p-4 border border-border">
+        <div className="bg-white rounded-xl p-4 border border-slate-200">
           <div className="flex items-center gap-2 mb-3">
             <CalendarRange size={16} style={{ color: BRAND }} />
             <h3 className="font-medium text-sm">Aniversariantes do mês</h3>
