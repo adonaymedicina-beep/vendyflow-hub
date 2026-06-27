@@ -56,6 +56,7 @@ import { CommunicationView } from "@/components/admin/CommunicationView";
 import { FeatureFlagsView } from "@/components/admin/FeatureFlagsView";
 import { SettingsView } from "@/components/admin/SettingsView";
 import { SupportView } from "@/components/admin/SupportView";
+import { WhatsAppView } from "@/components/admin/WhatsAppView";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/admin")({
