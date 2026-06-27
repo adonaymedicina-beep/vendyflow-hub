@@ -110,7 +110,6 @@ function CrmFunilPage() {
         .from("clientes")
         .select("id, nome, segmento, total_compras")
         .eq("tenant_id", tenantId!)
-        .eq("ativo", true)
         .order("nome");
       return (data ?? []) as { id: string; nome: string | null; segmento: string | null; total_compras: number | null }[];
     },
