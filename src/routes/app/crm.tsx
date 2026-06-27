@@ -225,9 +225,9 @@ function CRMContent() {
       </div>
 
       {/* LINHA PRINCIPAL */}
-      <div className="grid grid-cols-2 gap-3 p-3">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* Alertas */}
-        <div className="bg-white rounded-lg p-4 border border-border">
+        <div className="bg-white rounded-xl p-4 border border-slate-200">
           <div className="flex items-center gap-2 mb-3">
             <BellRing size={16} style={{ color: BRAND }} />
             <h3 className="font-medium text-sm">Alertas inteligentes</h3>
