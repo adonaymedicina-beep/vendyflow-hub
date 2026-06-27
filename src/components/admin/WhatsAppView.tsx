@@ -32,7 +32,7 @@ type Row = {
   id: string;
   nome_empresa: string;
   slug: string;
-  plano: string | null;
+  plan: string | null;
   status: string | null;
   zapi: any | null;
 };
@@ -107,7 +107,7 @@ export function WhatsAppView() {
               <div className="flex-1 min-w-[200px]">
                 <div className="flex items-center gap-2">
                   <p className="font-black text-slate-900">{r.nome_empresa}</p>
-                  <Badge variant="outline" className="text-[10px]">{r.plano || "—"}</Badge>
+                  <Badge variant="outline" className="text-[10px]">{r.plan || "—"}</Badge>
                   <Badge variant={r.status === "active" ? "default" : "secondary"} className="text-[10px]">
                     {r.status || "—"}
                   </Badge>
