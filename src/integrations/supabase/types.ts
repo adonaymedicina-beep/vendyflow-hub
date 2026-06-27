@@ -6544,6 +6544,10 @@ export type Database = {
     Functions: {
       _get_encryption_key: { Args: never; Returns: string }
       assert_tenant_member: { Args: { _tenant_id: string }; Returns: undefined }
+      atualizar_segmento_cliente: {
+        Args: { p_cliente_id: string }
+        Returns: undefined
+      }
       auto_cancel_tenants: { Args: never; Returns: undefined }
       bater_ponto: {
         Args: { _funcionario_id: string; _loja_id?: string; _tenant_id: string }
