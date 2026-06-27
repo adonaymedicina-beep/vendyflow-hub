@@ -14,6 +14,64 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_notas: {
+        Row: {
+          admin_user_id: string
+          criado_em: string
+          id: string
+          tenant_id: string
+          texto: string
+        }
+        Insert: {
+          admin_user_id: string
+          criado_em?: string
+          id?: string
+          tenant_id: string
+          texto: string
+        }
+        Update: {
+          admin_user_id?: string
+          criado_em?: string
+          id?: string
+          tenant_id?: string
+          texto?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "admin_notas_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      admin_tenant_tags: {
+        Row: {
+          created_at: string
+          tag: string
+          tenant_id: string
+        }
+        Insert: {
+          created_at?: string
+          tag: string
+          tenant_id: string
+        }
+        Update: {
+          created_at?: string
+          tag?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "admin_tenant_tags_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       alertas_cliente: {
         Row: {
           cliente_id: string
@@ -6574,6 +6632,14 @@ export type Database = {
     }
     Functions: {
       _get_encryption_key: { Args: never; Returns: string }
+      admin_get_tenant_owners: {
+        Args: { p_tenant_ids: string[] }
+        Returns: {
+          email: string
+          last_sign_in_at: string
+          tenant_id: string
+        }[]
+      }
       assert_tenant_member: { Args: { _tenant_id: string }; Returns: undefined }
       atualizar_segmento_cliente: {
         Args: { p_cliente_id: string }
