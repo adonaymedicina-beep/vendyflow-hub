@@ -53,7 +53,9 @@ import {
   Lock,
   CreditCard,
   HardDrive,
-  Zap
+  Zap,
+  X
+
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
