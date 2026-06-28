@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { IconCreditCard, IconPlus, IconChartPie, IconTrendingUp, IconCurrencyDollar, IconInbox } from "@tabler/icons-react";
+import { CreditCard, Plus, PieChart, TrendingUp, DollarSign, Inbox } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/hooks/use-tenant";
@@ -185,7 +185,7 @@ function TaxasMaquininhas() {
       <div className="flex items-center justify-between gap-4">
         <div className="flex items-start gap-3">
           <div className="h-10 w-10 rounded-xl bg-[#EEEDFE] flex items-center justify-center">
-            <IconCreditCard className="text-[#4F3EF5]" size={20} />
+            <CreditCard className="h-5 w-5 text-[#4F3EF5]" />
           </div>
           <div>
             <h1 className="text-[20px] font-semibold tracking-tight text-slate-900">
@@ -200,21 +200,21 @@ function TaxasMaquininhas() {
           onClick={() => setOpen(true)}
           className="bg-[#4F3EF5] hover:bg-[#3F32C4] text-white rounded-xl h-10 font-semibold text-[13px]"
         >
-          <IconPlus className="mr-1.5" size={16} /> Nova maquininha
+          <Plus className="h-4 w-4 mr-1.5" /> Nova maquininha
         </Button>
       </div>
 
       {/* KPIs */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
         <KpiCard
-          icon={<IconCreditCard size={16} />}
+          icon={<CreditCard className="h-4 w-4" />}
           iconBg="#EEEDFE"
           iconColor="#4F3EF5"
           label="Maquininhas ativas"
           value={String(ativas)}
         />
         <KpiCard
-          icon={<IconTrendingUp size={16} />}
+          icon={<TrendingUp className="h-4 w-4" />}
           iconBg="#FEF3C7"
           iconColor="#B45309"
           label="Taxa efetiva média"
@@ -222,7 +222,7 @@ function TaxasMaquininhas() {
           valueColor="#B45309"
         />
         <KpiCard
-          icon={<IconCurrencyDollar size={16} />}
+          icon={<DollarSign className="h-4 w-4" />}
           iconBg="#FEE2E2"
           iconColor="#DC2626"
           label="Custo de taxas no mês"
@@ -237,7 +237,7 @@ function TaxasMaquininhas() {
           {maquininhas.length === 0 ? (
             <div className="rounded-xl border border-slate-100 bg-white p-12 flex flex-col items-center text-center gap-3">
               <div className="h-12 w-12 rounded-xl bg-[#EEEDFE] flex items-center justify-center">
-                <IconInbox className="text-[#4F3EF5]" size={24} />
+                <Inbox className="h-6 w-6 text-[#4F3EF5]" />
               </div>
               <p className="text-[13px] text-slate-600 max-w-sm">
                 Nenhuma maquininha cadastrada. Adicione a sua primeira para calcular margens automaticamente.
@@ -246,7 +246,7 @@ function TaxasMaquininhas() {
                 onClick={() => setOpen(true)}
                 className="bg-[#4F3EF5] hover:bg-[#3F32C4] text-white rounded-xl h-9 text-[13px] font-semibold"
               >
-                <IconPlus className="mr-1.5" size={16} /> Nova maquininha
+                <Plus className="h-4 w-4 mr-1.5" /> Nova maquininha
               </Button>
             </div>
           ) : (
@@ -255,12 +255,12 @@ function TaxasMaquininhas() {
                 <div className="flex items-center justify-between mb-4">
                   <div className="flex items-center gap-3">
                     <div className="h-9 w-9 rounded-lg bg-[#EEEDFE] flex items-center justify-center">
-                      <IconCreditCard className="text-[#4F3EF5]" size={16} />
+                      <CreditCard className="h-4 w-4 text-[#4F3EF5]" />
                     </div>
                     <div>
                       <div className="text-[14px] font-semibold text-slate-900">{m.nome}</div>
                       <Badge
-                        className={`mt-0.5 text-xs font-semibold border-0 ${
+                        className={`mt-0.5 text-[10px] font-semibold border-0 ${
                           m.ativo ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-500"
                         }`}
                       >
@@ -310,7 +310,7 @@ function TaxasMaquininhas() {
         <div className="w-full lg:w-72">
           <div className="rounded-xl border border-slate-100 bg-white p-4">
             <div className="flex items-center gap-2 mb-4">
-              <IconChartPie className="text-[#4F3EF5]" size={16} />
+              <PieChart className="h-4 w-4 text-[#4F3EF5]" />
               <h3 className="text-[13px] font-semibold text-slate-900">Mix de pagamentos</h3>
             </div>
 
@@ -339,7 +339,7 @@ function TaxasMaquininhas() {
                 ))}
 
                 {pixItem && pixItem.pct > 40 && (
-                  <div className="mt-3 pt-3 border-t border-slate-100 text-xs text-emerald-700 bg-emerald-50 rounded-lg p-2">
+                  <div className="mt-3 pt-3 border-t border-slate-100 text-[11px] text-emerald-700 bg-emerald-50 rounded-lg p-2">
                     {pixItem.pct}% PIX = R$ 0 de taxa nesse volume.
                   </div>
                 )}
@@ -473,7 +473,7 @@ function KpiCard({
         >
           {icon}
         </div>
-        <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+        <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
           {label}
         </span>
       </div>
@@ -490,7 +490,7 @@ function KpiCard({
 function Bloco({ titulo, children }: { titulo: string; children: React.ReactNode }) {
   return (
     <div className="rounded-lg bg-slate-50 p-3">
-      <div className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">
+      <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-2">
         {titulo}
       </div>
       <div className="space-y-1.5">{children}</div>
@@ -515,12 +515,12 @@ function LinhaTaxa({
       <div className="flex items-center gap-1.5">
         <span className={`font-semibold ${corTaxa(taxa)}`}>{taxa.toFixed(2)}%</span>
         {gratis && (
-          <Badge className="bg-emerald-50 text-emerald-700 border-0 text-xs font-semibold">
+          <Badge className="bg-emerald-50 text-emerald-700 border-0 text-[10px] font-semibold">
             grátis
           </Badge>
         )}
         {alerta && (
-          <Badge className="bg-red-50 text-red-600 border-0 text-xs font-semibold">
+          <Badge className="bg-red-50 text-red-600 border-0 text-[10px] font-semibold">
             alto
           </Badge>
         )}
@@ -530,7 +530,7 @@ function LinhaTaxa({
 }
 
 function Vazio() {
-  return <div className="text-xs text-slate-400">—</div>;
+  return <div className="text-[11px] text-slate-400">—</div>;
 }
 
 function Campo({ label, children }: { label: string; children: React.ReactNode }) {
@@ -545,7 +545,7 @@ function Campo({ label, children }: { label: string; children: React.ReactNode }
 function Secao({ titulo, children }: { titulo: string; children: React.ReactNode }) {
   return (
     <div className="rounded-lg border border-slate-100 p-3 space-y-2">
-      <div className="text-xs font-semibold uppercase tracking-wider text-[#4F3EF5]">
+      <div className="text-[11px] font-semibold uppercase tracking-wider text-[#4F3EF5]">
         {titulo}
       </div>
       {children}

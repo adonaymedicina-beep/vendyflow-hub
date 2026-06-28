@@ -1,5 +1,5 @@
 /**
- * VENDY360-DOC — Lu IconRobot — Números
+ * VENDY360-DOC — Lu Bot — Números
  * Arquivo: src/routes/app/lubot.numeros.tsx
  *
  * Gerenciamento de instâncias/números WhatsApp conectados.
@@ -26,7 +26,7 @@ import { Input } from "@/components/ui/input";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
-import { IconCopy, IconRobot, IconPhone, IconBuildingStore, IconWebhook } from "@tabler/icons-react";
+import { Copy, Bot, Phone, Store, Webhook } from "lucide-react";
 import { toast } from "sonner";
 import { PlanGate } from "@/components/PlanGate";
 
@@ -67,10 +67,10 @@ function NumerosPage() {
   return (
     <div className="p-6 space-y-6">
       <header>
-        <h1 className="text-3xl font-semibold tracking-tight flex items-center gap-3">
-          <IconRobot className="text-blue-600" size={32} /> Números WhatsApp · IA
+        <h1 className="text-3xl font-black tracking-tight flex items-center gap-3">
+          <Bot className="w-8 h-8 text-blue-600" /> Números WhatsApp · IA
         </h1>
-        <p className="text-slate-500 text-sm font-semibold mt-1">
+        <p className="text-slate-500 text-sm font-bold mt-1">
           Cada loja pode ter seu próprio número com IA atendendo separadamente.
         </p>
       </header>
@@ -90,7 +90,7 @@ function NumerosPage() {
           <Card key={inst.id} className="border-slate-100">
             <CardHeader className="flex flex-row items-center justify-between pb-3">
               <CardTitle className="text-base flex items-center gap-2">
-                <IconBuildingStore className="text-blue-600" size={16} />
+                <Store className="w-4 h-4 text-blue-600" />
                 {inst.loja_nome || "Sem loja vinculada"}
               </CardTitle>
               <Badge variant={inst.is_active ? "default" : "secondary"}>
@@ -100,13 +100,13 @@ function NumerosPage() {
             <CardContent className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-1">
-                  <label className="text-xs font-semibold uppercase tracking-widest text-slate-400">
-                    <IconPhone className="inline mr-1" size={12} /> Número
+                  <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+                    <Phone className="w-3 h-3 inline mr-1" /> Número
                   </label>
-                  <p className="text-sm font-semibold">{inst.numero_whatsapp || "—"}</p>
+                  <p className="text-sm font-bold">{inst.numero_whatsapp || "—"}</p>
                 </div>
                 <div className="space-y-1">
-                  <label className="text-xs font-semibold uppercase tracking-widest text-slate-400">
+                  <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
                     Instance ID
                   </label>
                   <p className="text-xs font-mono text-slate-600">{inst.instance_id}</p>
@@ -115,7 +115,7 @@ function NumerosPage() {
 
               <div className="flex items-center justify-between p-4 rounded-xl bg-slate-50">
                 <div>
-                  <p className="text-sm font-semibold">IA Lu-IconRobot ativa</p>
+                  <p className="text-sm font-black">IA Lu-Bot ativa</p>
                   <p className="text-xs text-slate-500">Responde automaticamente neste número</p>
                 </div>
                 <Switch
@@ -125,7 +125,7 @@ function NumerosPage() {
               </div>
 
               <div className="space-y-2">
-                <label className="text-xs font-semibold uppercase tracking-widest text-slate-400">
+                <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
                   Modo de operação
                 </label>
                 <Select
@@ -144,17 +144,17 @@ function NumerosPage() {
               </div>
 
               <div className="space-y-2">
-                <label className="text-xs font-semibold uppercase tracking-widest text-slate-400">
-                  <IconWebhook className="inline mr-1" size={12} /> IconWebhook (cole na Z-API)
+                <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+                  <Webhook className="w-3 h-3 inline mr-1" /> Webhook (cole na Z-API)
                 </label>
                 <div className="flex gap-2">
                   <Input value={inst.webhook_url} readOnly className="font-mono text-xs" />
                   <Button size="icon" variant="outline" onClick={() => copy(inst.webhook_url)}>
-                    <IconCopy size={16} />
+                    <Copy className="w-4 h-4" />
                   </Button>
                 </div>
-                <p className="text-xs text-slate-400">
-                  Na Z-API, configure este URL em <b>IconWebhook → Ao receber mensagem</b>.
+                <p className="text-[10px] text-slate-400">
+                  Na Z-API, configure este URL em <b>Webhook → Ao receber mensagem</b>.
                 </p>
               </div>
             </CardContent>

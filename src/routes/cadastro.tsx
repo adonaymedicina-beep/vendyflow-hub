@@ -13,7 +13,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 // navigate is used after signup to send the user to /checkout
 import { useState, useEffect } from "react";
-import { IconArrowRight, IconCheck, IconLock, IconLoader2 } from "@tabler/icons-react";
+import { ArrowRight, Check, Lock, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { checkRateLimit } from "@/lib/security";
@@ -280,7 +280,7 @@ function Cadastro() {
           <Logo height={108} variant="white" />
         </Link>
         <div className="relative z-10">
-          <h2 className="text-4xl font-semibold text-white leading-tight mb-5">Sua loja merece uma<br/><em className="text-[#1A56DB] not-italic">gestão inteligente.</em></h2>
+          <h2 className="text-4xl font-black text-white leading-tight mb-5">Sua loja merece uma<br/><em className="text-[#1A56DB] not-italic">gestão inteligente.</em></h2>
           <p className="text-white/65 text-lg mb-12">Cadastre-se agora e tenha acesso completo ao sistema por 7 dias, sem precisar de cartão de crédito.</p>
           <div className="space-y-4">
             {[
@@ -307,7 +307,7 @@ function Cadastro() {
               <div className="flex items-center justify-between mb-10">
                 {[1, 2, 3].map(s => (
                   <div key={s} className="flex items-center flex-1 last:flex-none">
-                    <div className={`w-8 h-8 rounded-full flex items-center justify-center font-semibold text-sm transition-all ${currentStep >= s ? "bg-blue-600 text-white" : "bg-white border-2 border-[#E4E7EC] text-[#667085]"}`}>
+                    <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm transition-all ${currentStep >= s ? "bg-blue-600 text-white" : "bg-white border-2 border-[#E4E7EC] text-[#667085]"}`}>
                       {currentStep > s ? "✓" : s}
                     </div>
                     {s < 3 && <div className={`flex-1 h-0.5 mx-2 ${currentStep > s ? "bg-green-500" : "bg-[#E4E7EC]"}`} />}
@@ -315,7 +315,7 @@ function Cadastro() {
                 ))}
               </div>
 
-              <div className="bg-[#FFFBEB] border border-[#FDE68A] rounded-lg p-3 text-xs font-semibold text-[#92400E] mb-8 flex items-center gap-2">
+              <div className="bg-[#FFFBEB] border border-[#FDE68A] rounded-lg p-3 text-xs font-bold text-[#92400E] mb-8 flex items-center gap-2">
                 <span>🔥</span> Oferta especial ativa — <strong>7 dias grátis</strong> sem cartão de crédito
               </div>
             </>
@@ -324,23 +324,23 @@ function Cadastro() {
           {currentStep === 1 && (
             <div className="animate-in fade-in slide-in-from-right-4 duration-300">
               <div className="mb-8">
-                <span className="inline-block bg-blue-50 border border-blue-600/20 text-blue-600 text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full mb-3">Etapa 1 de 3</span>
-                <h1 className="text-2xl font-semibold text-[#101828]">Dados da sua loja</h1>
+                <span className="inline-block bg-blue-50 border border-blue-600/20 text-blue-600 text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full mb-3">Etapa 1 de 3</span>
+                <h1 className="text-2xl font-black text-[#101828]">Dados da sua loja</h1>
                 <p className="text-[#667085] text-sm mt-1">Precisamos de algumas informações básicas.</p>
               </div>
 
               <div className="space-y-4">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-[#101828]">Nome da loja <span className="text-blue-600">*</span></label>
+                  <label className="text-xs font-bold text-[#101828]">Nome da loja <span className="text-blue-600">*</span></label>
                   <input className="w-full p-3.5 border border-[#E4E7EC] rounded-lg text-sm focus:border-blue-600 outline-none" placeholder="Ex: Boutique Elegance" value={formData.nomeLoja} onChange={e => updateFormData("nomeLoja", e.target.value)} />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-[#101828]">CNPJ <span className="text-blue-600">*</span></label>
+                  <label className="text-xs font-bold text-[#101828]">CNPJ <span className="text-blue-600">*</span></label>
                   <input className="w-full p-3.5 border border-[#E4E7EC] rounded-lg text-sm focus:border-blue-600 outline-none" placeholder="00.000.000/0001-00" value={formData.cnpj} onChange={e => updateFormData("cnpj", e.target.value)} />
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-[#101828]">Estado <span className="text-blue-600">*</span></label>
+                    <label className="text-xs font-bold text-[#101828]">Estado <span className="text-blue-600">*</span></label>
                     <select 
                       className="w-full p-3.5 border border-[#E4E7EC] rounded-lg text-sm focus:border-blue-600 outline-none bg-white" 
                       value={formData.estado} 
@@ -356,7 +356,7 @@ function Cadastro() {
                     </select>
                   </div>
                   <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-[#101828]">Cidade <span className="text-blue-600">*</span></label>
+                    <label className="text-xs font-bold text-[#101828]">Cidade <span className="text-blue-600">*</span></label>
                     <select 
                       className="w-full p-3.5 border border-[#E4E7EC] rounded-lg text-sm focus:border-blue-600 outline-none bg-white disabled:bg-gray-50" 
                       value={formData.cidade} 
@@ -371,7 +371,7 @@ function Cadastro() {
                   </div>
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-[#101828]">E-mail da loja <span className="text-blue-600">*</span></label>
+                  <label className="text-xs font-bold text-[#101828]">E-mail da loja <span className="text-blue-600">*</span></label>
                   <input className="w-full p-3.5 border border-[#E4E7EC] rounded-lg text-sm focus:border-blue-600 outline-none" placeholder="contato@minhaloja.com.br" value={formData.email} onChange={e => updateFormData("email", e.target.value)} />
                 </div>
                 <button className="btn-next" onClick={() => goStep(2)}>Continuar para Segmento →</button>
@@ -382,8 +382,8 @@ function Cadastro() {
           {currentStep === 2 && (
             <div className="animate-in fade-in slide-in-from-right-4 duration-300">
               <div className="mb-8">
-                <span className="inline-block bg-blue-50 border border-blue-600/20 text-blue-600 text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full mb-3">Etapa 2 de 3</span>
-                <h1 className="text-2xl font-semibold text-[#101828]">Qual é o segmento?</h1>
+                <span className="inline-block bg-blue-50 border border-blue-600/20 text-blue-600 text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full mb-3">Etapa 2 de 3</span>
+                <h1 className="text-2xl font-black text-[#101828]">Qual é o segmento?</h1>
                 <p className="text-[#667085] text-sm mt-1">Vamos personalizar o sistema para você.</p>
               </div>
 
@@ -398,14 +398,14 @@ function Cadastro() {
                 ].map(s => (
                   <div key={s.id} className={`seg-card ${selectedSegs.includes(s.id) ? "selected" : ""}`} onClick={() => toggleSeg(s.id)}>
                     <div className="text-2xl mb-1">{s.icon}</div>
-                    <div className={`text-xs font-semibold ${selectedSegs.includes(s.id) ? "text-blue-600" : "text-[#101828]"}`}>{s.label}</div>
+                    <div className={`text-[10px] font-bold ${selectedSegs.includes(s.id) ? "text-blue-600" : "text-[#101828]"}`}>{s.label}</div>
                   </div>
                 ))}
               </div>
 
               <div className="space-y-4">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-[#101828]">Faturamento mensal estimado <span className="text-blue-600">*</span></label>
+                  <label className="text-xs font-bold text-[#101828]">Faturamento mensal estimado <span className="text-blue-600">*</span></label>
                   <select className="w-full p-3.5 border border-[#E4E7EC] rounded-lg text-sm bg-white" value={formData.faturamento} onChange={e => updateFormData("faturamento", e.target.value)}>
                     <option value="">Selecione</option>
                     <option>Até R$10.000</option>
@@ -414,7 +414,7 @@ function Cadastro() {
                   </select>
                 </div>
                 <button className="btn-next" onClick={() => goStep(3)}>Continuar para Plano →</button>
-                <button className="w-full p-3 text-sm font-semibold text-[#667085]" onClick={() => goStep(1)}>← Voltar</button>
+                <button className="w-full p-3 text-sm font-bold text-[#667085]" onClick={() => goStep(1)}>← Voltar</button>
               </div>
             </div>
           )}
@@ -422,19 +422,19 @@ function Cadastro() {
           {currentStep === 3 && (
             <div className="animate-in fade-in slide-in-from-right-4 duration-300">
               <div className="mb-8">
-                <span className="inline-block bg-blue-50 border border-blue-600/20 text-blue-600 text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full mb-3">Etapa 3 de 3</span>
-                <h1 className="text-2xl font-semibold text-[#101828]">Escolha seu plano</h1>
+                <span className="inline-block bg-blue-50 border border-blue-600/20 text-blue-600 text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full mb-3">Etapa 3 de 3</span>
+                <h1 className="text-2xl font-black text-[#101828]">Escolha seu plano</h1>
                 <p className="text-[#667085] text-sm mt-1">Todos incluem 7 dias grátis.</p>
               </div>
 
               <div className="space-y-4 mb-6 p-4 border border-[#E4E7EC] rounded-xl bg-[#F9FAFB]">
-                <div className="text-xs font-semibold uppercase tracking-wider text-[#667085]">🔐 Crie sua senha de acesso</div>
+                <div className="text-xs font-black uppercase tracking-wider text-[#667085]">🔐 Crie sua senha de acesso</div>
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-[#101828]">Senha <span className="text-blue-600">*</span></label>
+                  <label className="text-xs font-bold text-[#101828]">Senha <span className="text-blue-600">*</span></label>
                   <input type="password" autoComplete="new-password" className="w-full p-3.5 border border-[#E4E7EC] rounded-lg text-sm focus:border-blue-600 outline-none bg-white" placeholder="Mínimo 6 caracteres" value={formData.senha} onChange={e => updateFormData("senha", e.target.value)} />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-[#101828]">Confirmar senha <span className="text-blue-600">*</span></label>
+                  <label className="text-xs font-bold text-[#101828]">Confirmar senha <span className="text-blue-600">*</span></label>
                   <input type="password" autoComplete="new-password" className="w-full p-3.5 border border-[#E4E7EC] rounded-lg text-sm focus:border-blue-600 outline-none bg-white" placeholder="Repita a senha" value={formData.confirmaSenha} onChange={e => updateFormData("confirmaSenha", e.target.value)} />
                 </div>
               </div>
@@ -452,21 +452,21 @@ function Cadastro() {
                     </div>
                     <div className="flex-1">
                       <div className="flex items-center gap-2">
-                        <span className="text-sm font-semibold text-[#101828]">{p.name}</span>
-                        {p.feat && <span className="bg-blue-600 text-white text-[8px] font-semibold px-2 py-0.5 rounded-full uppercase">Mais popular</span>}
+                        <span className="text-sm font-bold text-[#101828]">{p.name}</span>
+                        {p.feat && <span className="bg-blue-600 text-white text-[8px] font-black px-2 py-0.5 rounded-full uppercase">Mais popular</span>}
                       </div>
                       <div className="text-xs text-[#667085]">{p.desc}</div>
                     </div>
                     <div className="text-right">
-                      <div className={`text-base font-semibold ${selectedPlan === p.id ? "text-blue-600" : "text-[#101828]"}`}>{p.price}</div>
-                      <div className="text-xs text-[#667085]">/mês</div>
+                      <div className={`text-base font-black ${selectedPlan === p.id ? "text-blue-600" : "text-[#101828]"}`}>{p.price}</div>
+                      <div className="text-[10px] text-[#667085]">/mês</div>
                     </div>
                   </div>
                 ))}
               </div>
 
               <div className="space-y-3 mb-4">
-                <div className="text-xs font-semibold uppercase tracking-wider text-[#667085] mb-2">Como quer começar?</div>
+                <div className="text-xs font-black uppercase tracking-wider text-[#667085] mb-2">Como quer começar?</div>
                 <div
                   className={`plan-opt ${modoContratacao === "trial" ? "selected" : ""}`}
                   onClick={() => setModoContratacao("trial")}
@@ -476,8 +476,8 @@ function Cadastro() {
                   </div>
                   <div className="flex-1">
                     <div className="flex items-center gap-2">
-                      <span className="text-sm font-semibold text-[#101828]">Testar 7 dias grátis</span>
-                      <span className="bg-green-600 text-white text-[8px] font-semibold px-2 py-0.5 rounded-full uppercase">Sem cartão</span>
+                      <span className="text-sm font-bold text-[#101828]">Testar 7 dias grátis</span>
+                      <span className="bg-green-600 text-white text-[8px] font-black px-2 py-0.5 rounded-full uppercase">Sem cartão</span>
                     </div>
                     <div className="text-xs text-[#667085]">Acesso completo sem cobrança agora</div>
                   </div>
@@ -491,8 +491,8 @@ function Cadastro() {
                   </div>
                   <div className="flex-1">
                     <div className="flex items-center gap-2">
-                      <span className="text-sm font-semibold text-[#101828]">Pagar plano agora</span>
-                      <span className="bg-blue-600 text-white text-[8px] font-semibold px-2 py-0.5 rounded-full uppercase">Via Pix</span>
+                      <span className="text-sm font-bold text-[#101828]">Pagar plano agora</span>
+                      <span className="bg-blue-600 text-white text-[8px] font-black px-2 py-0.5 rounded-full uppercase">Via Pix</span>
                     </div>
                     <div className="text-xs text-[#667085]">Ativar acesso imediato após pagamento</div>
                   </div>
@@ -500,34 +500,34 @@ function Cadastro() {
               </div>
 
               <button className="btn-next" onClick={finalizar} disabled={loading}>
-                {loading ? <IconLoader2 className="animate-spin" /> : modoContratacao === "trial" ? "🚀 Ativar meus 7 dias grátis" : "💳 Continuar para pagamento"}
+                {loading ? <Loader2 className="animate-spin" /> : modoContratacao === "trial" ? "🚀 Ativar meus 7 dias grátis" : "💳 Continuar para pagamento"}
               </button>
-              <button className="w-full p-3 text-sm font-semibold text-[#667085]" onClick={() => goStep(2)}>← Voltar</button>
+              <button className="w-full p-3 text-sm font-bold text-[#667085]" onClick={() => goStep(2)}>← Voltar</button>
             </div>
           )}
 
           {currentStep === 4 && (
             <div className="text-center animate-in zoom-in duration-500">
               <div className="w-20 h-20 bg-[#F0FFF4] border-4 border-[#BBF7D0] rounded-full flex items-center justify-center mx-auto mb-6 text-4xl">🎉</div>
-              <h1 className="text-2xl font-semibold text-[#101828]">Conta criada com sucesso!</h1>
+              <h1 className="text-2xl font-black text-[#101828]">Conta criada com sucesso!</h1>
               <p className="text-[#667085] mt-2 mb-8">Seu período de teste de 7 dias foi ativado. Você já pode acessar o painel.</p>
 
               <div className="bg-[#F9FAFB] border border-[#E4E7EC] rounded-xl p-6 text-left space-y-3 mb-8">
                 <div className="flex justify-between items-center text-sm border-b border-[#E4E7EC] pb-2">
                   <span className="text-[#667085] font-medium">Loja</span>
-                  <span className="text-[#101828] font-semibold">{formData.nomeLoja}</span>
+                  <span className="text-[#101828] font-bold">{formData.nomeLoja}</span>
                 </div>
                 <div className="flex justify-between items-center text-sm border-b border-[#E4E7EC] pb-2">
                   <span className="text-[#667085] font-medium">Segmentos</span>
-                  <span className="text-[#101828] font-semibold">{selectedSegs.map(s => segLabels[s]).join(", ")}</span>
+                  <span className="text-[#101828] font-bold">{selectedSegs.map(s => segLabels[s]).join(", ")}</span>
                 </div>
                 <div className="flex justify-between items-center text-sm border-b border-[#E4E7EC] pb-2">
                   <span className="text-[#667085] font-medium">Plano</span>
-                  <span className="text-[#101828] font-semibold">{selectedPlan.charAt(0).toUpperCase() + selectedPlan.slice(1)}</span>
+                  <span className="text-[#101828] font-bold">{selectedPlan.charAt(0).toUpperCase() + selectedPlan.slice(1)}</span>
                 </div>
                 <div className="flex justify-between items-center text-sm">
                   <span className="text-[#667085] font-medium">E-mail</span>
-                  <span className="text-[#101828] font-semibold">{formData.email}</span>
+                  <span className="text-[#101828] font-bold">{formData.email}</span>
                 </div>
               </div>
 

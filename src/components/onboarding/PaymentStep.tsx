@@ -11,7 +11,7 @@
  */
 
 import { useEffect, useState } from "react";
-import { IconLoader2, IconCash, IconQrcode, IconCreditCard, IconFileText, IconGift, IconWallet } from "@tabler/icons-react";
+import { Loader2, Banknote, QrCode, CreditCard, FileText, Gift, Wallet } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -121,7 +121,7 @@ export function PaymentStep({ tenantId, onComplete }: Props) {
         <div className="flex gap-3">
           <Icon className="w-5 h-5 text-blue-600 mt-0.5" />
           <div>
-            <div className="font-semibold text-sm">{title}</div>
+            <div className="font-bold text-sm">{title}</div>
             <div className="text-xs text-slate-500">{desc}</div>
           </div>
         </div>
@@ -133,15 +133,15 @@ export function PaymentStep({ tenantId, onComplete }: Props) {
 
   return (
     <div className="space-y-4">
-      <Card icon={IconCash} title="Dinheiro" desc="Troco calculado automaticamente" value={t.dinheiro} onChange={(v: boolean) => set("dinheiro", v)} />
-      <Card icon={IconQrcode} title="PIX" desc="Chave Pix configurada automaticamente" value={t.pix} onChange={(v: boolean) => set("pix", v)}>
+      <Card icon={Banknote} title="Dinheiro" desc="Troco calculado automaticamente" value={t.dinheiro} onChange={(v: boolean) => set("dinheiro", v)} />
+      <Card icon={QrCode} title="PIX" desc="Chave Pix configurada automaticamente" value={t.pix} onChange={(v: boolean) => set("pix", v)}>
         <div>
           <Label>Chave Pix</Label>
           <Input value={t.chave_pix} onChange={(e) => set("chave_pix", e.target.value)} placeholder="CPF, CNPJ, e-mail ou telefone" className="h-11 mt-1" />
         </div>
       </Card>
-      <Card icon={IconCreditCard} title="Cartão de Débito" desc="Integrado com suas maquininhas" value={t.debito} onChange={(v: boolean) => set("debito", v)} />
-      <Card icon={IconCreditCard} title="Cartão de Crédito" desc="Parcelamento em até 12x" value={t.credito} onChange={(v: boolean) => set("credito", v)}>
+      <Card icon={CreditCard} title="Cartão de Débito" desc="Integrado com suas maquininhas" value={t.debito} onChange={(v: boolean) => set("debito", v)} />
+      <Card icon={CreditCard} title="Cartão de Crédito" desc="Parcelamento em até 12x" value={t.credito} onChange={(v: boolean) => set("credito", v)}>
         <div>
           <Label>Máximo de parcelas</Label>
           <Select value={String(t.max_parcelas)} onValueChange={(v) => set("max_parcelas", Number(v))}>
@@ -152,13 +152,13 @@ export function PaymentStep({ tenantId, onComplete }: Props) {
           </Select>
         </div>
       </Card>
-      <Card icon={IconFileText} title="Crediário" desc="Boletos automáticos via Asaas" value={t.crediario} onChange={(v: boolean) => set("crediario", v)} />
-      <Card icon={IconGift} title="Vale-presente" desc="Gerado pelo sistema" value={t.vale_presente} onChange={(v: boolean) => set("vale_presente", v)} />
+      <Card icon={FileText} title="Crediário" desc="Boletos automáticos via Asaas" value={t.crediario} onChange={(v: boolean) => set("crediario", v)} />
+      <Card icon={Gift} title="Vale-presente" desc="Gerado pelo sistema" value={t.vale_presente} onChange={(v: boolean) => set("vale_presente", v)} />
 
       {(t.debito || t.credito) && (
         <div className="border rounded-2xl p-4 space-y-3">
-          <div className="flex items-center gap-2 font-semibold text-sm">
-            <IconWallet size={16} /> Suas maquininhas
+          <div className="flex items-center gap-2 font-bold text-sm">
+            <Wallet className="w-4 h-4" /> Suas maquininhas
           </div>
           {maquininhas.map((m) => (
             <div key={m.id} className="flex justify-between bg-slate-50 rounded-xl px-3 py-2 text-sm">
@@ -180,8 +180,8 @@ export function PaymentStep({ tenantId, onComplete }: Props) {
       )}
 
       <div className="flex justify-end pt-2">
-        <Button onClick={handleSave} disabled={saving} className="bg-blue-600 text-white h-11 px-6 font-semibold">
-          {saving ? <IconLoader2 className="animate-spin" size={16} /> : "Salvar e continuar →"}
+        <Button onClick={handleSave} disabled={saving} className="bg-blue-600 text-white h-11 px-6 font-bold">
+          {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : "Salvar e continuar →"}
         </Button>
       </div>
     </div>

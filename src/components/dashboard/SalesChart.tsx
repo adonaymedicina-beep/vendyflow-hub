@@ -34,11 +34,11 @@ const CustomTooltip = ({ active, payload, label, media }: any) => {
   const up = v >= media;
   return (
     <div className="rounded-xl border border-[#1A56DB]/20 bg-white shadow-xl px-3 py-2 min-w-[140px]">
-      <div className="text-xs font-semibold uppercase tracking-wider text-[#6B7280]">{label}</div>
+      <div className="text-[10px] font-bold uppercase tracking-wider text-[#6B7280]">{label}</div>
       <div className="text-[16px] font-extrabold text-[#0D1117]">
         R$ {v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
       </div>
-      <div className={`text-xs font-semibold ${up ? "text-emerald-600" : "text-red-500"}`}>
+      <div className={`text-[10px] font-bold ${up ? "text-emerald-600" : "text-red-500"}`}>
         {up ? "▲" : "▼"} {diff}% vs média
       </div>
     </div>

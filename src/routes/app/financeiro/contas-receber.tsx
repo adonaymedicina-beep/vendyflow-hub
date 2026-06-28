@@ -11,7 +11,7 @@
  */
 
 import { createFileRoute } from "@tanstack/react-router";
-import { IconSearch, IconCurrencyDollar, IconClock, IconCircleCheck, IconAlertCircle, IconCheck } from "@tabler/icons-react";
+import { Search, DollarSign, Clock, CheckCircle2, AlertCircle, Check } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -103,23 +103,23 @@ function ContasReceber() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-3xl font-semibold tracking-tight text-slate-900">Contas a Receber</h1>
-        <p className="text-slate-500 font-semibold text-sm">Recebíveis de vendas e crediário</p>
+        <h1 className="text-3xl font-black tracking-tight text-slate-900">Contas a Receber</h1>
+        <p className="text-slate-500 font-bold text-sm">Recebíveis de vendas e crediário</p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {[
-          { label: "A Vencer", value: totals.aVencer, color: "text-blue-600", icon: <IconClock size={16} /> },
-          { label: "Recebido", value: totals.recebido, color: "text-emerald-600", icon: <IconCircleCheck size={16} /> },
-          { label: "Vencido", value: totals.vencido, color: "text-red-600", icon: <IconAlertCircle size={16} /> },
+          { label: "A Vencer", value: totals.aVencer, color: "text-blue-600", icon: <Clock className="w-4 h-4" /> },
+          { label: "Recebido", value: totals.recebido, color: "text-emerald-600", icon: <CheckCircle2 className="w-4 h-4" /> },
+          { label: "Vencido", value: totals.vencido, color: "text-red-600", icon: <AlertCircle className="w-4 h-4" /> },
         ].map((s, i) => (
           <Card key={i} className="border-none shadow-sm">
             <CardContent className="pt-6">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-semibold uppercase tracking-widest text-slate-400">{s.label}</span>
+                <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">{s.label}</span>
                 <div className={s.color}>{s.icon}</div>
               </div>
-              <div className={cn("text-2xl font-semibold", s.color)}>{fmt(s.value)}</div>
+              <div className={cn("text-2xl font-black", s.color)}>{fmt(s.value)}</div>
             </CardContent>
           </Card>
         ))}
@@ -128,7 +128,7 @@ function ContasReceber() {
       <Card className="border-none shadow-sm bg-white rounded-[32px] overflow-hidden">
         <div className="p-6 border-b border-slate-50">
           <div className="relative w-full max-w-sm">
-            <IconSearch className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
             <Input
               placeholder="Buscar descrição..."
               value={search}
@@ -139,39 +139,39 @@ function ContasReceber() {
         </div>
         <ScrollArea className="h-[500px]">
           {isLoading ? (
-            <div className="p-12 text-center text-slate-400 font-semibold uppercase text-xs">Carregando...</div>
+            <div className="p-12 text-center text-slate-400 font-bold uppercase text-xs">Carregando...</div>
           ) : filtered.length === 0 ? (
-            <div className="p-12 text-center text-slate-400 font-semibold uppercase text-xs">Nenhuma conta a receber</div>
+            <div className="p-12 text-center text-slate-400 font-bold uppercase text-xs">Nenhuma conta a receber</div>
           ) : (
             <div className="divide-y divide-slate-50">
               {filtered.map((p) => (
                 <div key={p.id} className="p-6 flex items-center justify-between hover:bg-slate-50 transition-all gap-4">
                   <div className="flex items-center gap-4 min-w-0 flex-1">
                     <div className="w-10 h-10 bg-slate-100 rounded-xl flex items-center justify-center">
-                      <IconCurrencyDollar className="text-slate-400" size={16} />
+                      <DollarSign className="w-4 h-4 text-slate-400" />
                     </div>
                     <div className="min-w-0">
-                      <h4 className="font-semibold text-slate-900 truncate">{p.descricao || "Recebível"}</h4>
-                      <p className="text-xs font-semibold text-slate-400 uppercase">
+                      <h4 className="font-black text-slate-900 truncate">{p.descricao || "Recebível"}</h4>
+                      <p className="text-[10px] font-bold text-slate-400 uppercase">
                         {p.categoria || "—"} · Vence {p.data_vencimento ? format(new Date(p.data_vencimento), "dd/MM/yyyy") : "—"}
                       </p>
                     </div>
                   </div>
                   <div className="text-right">
-                    <span className="block text-sm font-semibold">{fmt(p.valor)}</span>
+                    <span className="block text-sm font-black">{fmt(p.valor)}</span>
                   </div>
-                  <Badge className={cn("font-semibold uppercase tracking-widest text-xs", statusColor[p.statusComputed])}>
+                  <Badge className={cn("font-black uppercase tracking-widest text-[9px]", statusColor[p.statusComputed])}>
                     {p.statusComputed}
                   </Badge>
                   {p.statusComputed !== "pago" && (
                     <Button
                       size="sm"
                       variant="outline"
-                      className="font-semibold text-xs uppercase rounded-xl"
+                      className="font-black text-[10px] uppercase rounded-xl"
                       disabled={marcarPago.isPending}
                       onClick={() => marcarPago.mutate(p.id)}
                     >
-                      <IconCheck className="mr-1" size={12} /> Pagar
+                      <Check className="w-3 h-3 mr-1" /> Pagar
                     </Button>
                   )}
                 </div>

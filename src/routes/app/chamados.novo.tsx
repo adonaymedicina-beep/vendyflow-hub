@@ -15,7 +15,18 @@ import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
-import { IconChevronRight, IconClock, IconCircleCheck, IconBolt, IconId, IconFileText, IconUpload, IconSend, IconX, IconLoader2 } from "@tabler/icons-react";
+import {
+  ChevronRight,
+  Clock,
+  CheckCircle2,
+  Zap,
+  IdCard,
+  FileText,
+  Upload,
+  Send,
+  X,
+  Loader2,
+} from "lucide-react";
 
 export const Route = createFileRoute("/app/chamados/novo")({
   component: AbrirChamadoPage,
@@ -165,7 +176,7 @@ function AbrirChamadoPage() {
 
     setSaving(true);
     try {
-      // 1. IconUpload dos anexos (cada usuário só pode escrever em sua própria pasta)
+      // 1. Upload dos anexos (cada usuário só pode escrever em sua própria pasta)
       const anexos: { name: string; path: string; type: string; size: number }[] = [];
       for (const file of files) {
         const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
@@ -211,7 +222,7 @@ function AbrirChamadoPage() {
         <Link to="/app" className="hover:underline">
           Chamados
         </Link>
-        <IconChevronRight className="w-3.5 h-3.5" />
+        <ChevronRight className="w-3.5 h-3.5" />
         <span style={{ color: "#111318" }} className="font-medium">
           Abrir chamado
         </span>
@@ -219,7 +230,7 @@ function AbrirChamadoPage() {
 
       {/* Cabeçalho */}
       <header className="mb-6">
-        <h1 className="text-3xl font-semibold" style={{ color: "#111318" }}>
+        <h1 className="text-3xl font-bold" style={{ color: "#111318" }}>
           Abrir chamado
         </h1>
         <p className="text-sm mt-1" style={{ color: "#6B7280" }}>
@@ -230,7 +241,7 @@ function AbrirChamadoPage() {
       {/* Cards de métricas */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-[14px] mb-6">
         <MetricCard
-          icon={<IconClock className="w-[18px] h-[18px]" />}
+          icon={<Clock className="w-[18px] h-[18px]" />}
           iconBg="#FAEEDA"
           iconColor="#854F0B"
           value={metricas.abertos.toString()}
@@ -238,7 +249,7 @@ function AbrirChamadoPage() {
           sub="Aguardando resposta"
         />
         <MetricCard
-          icon={<IconCircleCheck className="w-[18px] h-[18px]" />}
+          icon={<CheckCircle2 className="w-[18px] h-[18px]" />}
           iconBg="#E1F5EE"
           iconColor="#0F6E56"
           value={metricas.resolvidos30d.toString()}
@@ -246,7 +257,7 @@ function AbrirChamadoPage() {
           sub="+3 vs mês anterior"
         />
         <MetricCard
-          icon={<IconBolt className="w-[18px] h-[18px]" />}
+          icon={<Zap className="w-[18px] h-[18px]" />}
           iconBg="#E6F1FB"
           iconColor="#185FA5"
           value={
@@ -270,7 +281,7 @@ function AbrirChamadoPage() {
           className="flex items-center gap-2 px-6 py-4"
           style={{ borderBottom: "1px solid #E4E6EA" }}
         >
-          <IconId className="w-[18px] h-[18px]" style={{ color: "#1D9E75" }} />
+          <IdCard className="w-[18px] h-[18px]" style={{ color: "#1D9E75" }} />
           <span className="text-[15px]" style={{ color: "#111318", fontWeight: 600 }}>
             Identificação do chamado
           </span>
@@ -334,7 +345,7 @@ function AbrirChamadoPage() {
           {/* Divisória + sub-cabeçalho */}
           <div className="pt-2" style={{ borderTop: "1px solid #E4E6EA" }} />
           <div className="flex items-center gap-2 -mt-1">
-            <IconFileText className="w-[18px] h-[18px]" style={{ color: "#1D9E75" }} />
+            <FileText className="w-[18px] h-[18px]" style={{ color: "#1D9E75" }} />
             <span className="text-[15px]" style={{ color: "#111318", fontWeight: 600 }}>
               Descrição do problema
             </span>
@@ -382,7 +393,7 @@ function AbrirChamadoPage() {
                 padding: 28,
               }}
             >
-              <IconUpload className="mb-2" size={24} style={{ color: "#6B7280" }} />
+              <Upload className="w-6 h-6 mb-2" style={{ color: "#6B7280" }} />
               <span className="text-sm" style={{ color: "#111318", fontWeight: 500 }}>
                 Arraste o print aqui ou clique para selecionar
               </span>
@@ -414,7 +425,7 @@ function AbrirChamadoPage() {
                       onClick={() => removeFile(i)}
                       className="hover:opacity-70"
                     >
-                      <IconX size={12} />
+                      <X className="w-3 h-3" />
                     </button>
                   </span>
                 ))}
@@ -443,9 +454,9 @@ function AbrirChamadoPage() {
             style={{ background: "#1D9E75" }}
           >
             {saving ? (
-              <IconLoader2 className="animate-spin" size={16} />
+              <Loader2 className="w-4 h-4 animate-spin" />
             ) : (
-              <IconSend size={16} />
+              <Send className="w-4 h-4" />
             )}
             Abrir chamado
           </button>
@@ -488,7 +499,7 @@ function MetricCard({
         {icon}
       </div>
       <div className="min-w-0">
-        <div className="text-2xl font-semibold leading-none" style={{ color: "#111318" }}>
+        <div className="text-2xl font-bold leading-none" style={{ color: "#111318" }}>
           {value}
         </div>
         <div className="text-sm mt-1.5" style={{ color: "#111318", fontWeight: 500 }}>

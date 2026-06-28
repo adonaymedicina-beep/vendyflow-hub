@@ -41,18 +41,18 @@ export function PerfCard({ icon, title, meta, realizado, percent, falta }: Props
         >
           {icon}
         </div>
-        <span className="text-xs font-semibold text-white/80">{title}</span>
+        <span className="text-[11px] font-bold text-white/80">{title}</span>
       </div>
 
       <div className="flex items-start justify-between gap-2">
         <div className="space-y-2">
           <div>
-            <div className="text-xs text-white/70">Meta</div>
-            <div className="text-[14px] font-semibold text-white">{meta}</div>
+            <div className="text-[11px] text-white/70">Meta</div>
+            <div className="text-[14px] font-bold text-white">{meta}</div>
           </div>
           <div>
-            <div className="text-xs text-white/70">Realizado</div>
-            <div className="text-[14px] font-semibold text-white">{realizado}</div>
+            <div className="text-[11px] text-white/70">Realizado</div>
+            <div className="text-[14px] font-bold text-white">{realizado}</div>
           </div>
         </div>
         <svg width="64" height="64" viewBox="0 0 64 64">
@@ -97,8 +97,8 @@ export function PerfCard({ icon, title, meta, realizado, percent, falta }: Props
       </div>
 
       <div className="mt-3">
-        <div className="text-xs text-white/70">Falta</div>
-        <div className="text-[14px] font-semibold text-white">{falta}</div>
+        <div className="text-[11px] text-white/70">Falta</div>
+        <div className="text-[14px] font-bold text-white">{falta}</div>
       </div>
     </div>
   );

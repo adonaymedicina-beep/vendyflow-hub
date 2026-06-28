@@ -19,7 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { IconClock, IconFingerprint, IconSearch, IconCalendar } from "@tabler/icons-react";
+import { Clock, Fingerprint, Search, Calendar as CalIcon } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/app/rh/ponto")({ component: PontoPage });
@@ -87,26 +87,26 @@ function PontoPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-semibold tracking-tight flex items-center gap-2"><IconClock className="text-blue-600" size={28} /> Controle de Ponto</h1>
-          <p className="text-slate-500 font-semibold text-sm mt-1">Bipagem manual de entrada e saída</p>
+          <h1 className="text-3xl font-black tracking-tight flex items-center gap-2"><Clock className="w-7 h-7 text-blue-600" /> Controle de Ponto</h1>
+          <p className="text-slate-500 font-bold text-sm mt-1">Bipagem manual de entrada e saída</p>
         </div>
         <div className="flex items-center gap-2">
-          <IconCalendar size={16} className="text-slate-400" />
+          <CalIcon className="w-4 h-4 text-slate-400" />
           <Input type="date" value={data} onChange={e => setData(e.target.value)} className="w-40" />
         </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card><CardContent className="p-5"><p className="text-xs font-semibold uppercase tracking-widest text-slate-400">Funcionários ativos</p><p className="text-3xl font-semibold mt-1">{funcs.length}</p></CardContent></Card>
-        <Card><CardContent className="p-5"><p className="text-xs font-semibold uppercase tracking-widest text-slate-400">Presentes agora</p><p className="text-3xl font-semibold mt-1 text-emerald-600">{presentes}</p></CardContent></Card>
-        <Card><CardContent className="p-5"><p className="text-xs font-semibold uppercase tracking-widest text-slate-400">Jornada concluída</p><p className="text-3xl font-semibold mt-1 text-blue-600">{finalizados}</p></CardContent></Card>
+        <Card><CardContent className="p-5"><p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Funcionários ativos</p><p className="text-3xl font-black mt-1">{funcs.length}</p></CardContent></Card>
+        <Card><CardContent className="p-5"><p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Presentes agora</p><p className="text-3xl font-black mt-1 text-emerald-600">{presentes}</p></CardContent></Card>
+        <Card><CardContent className="p-5"><p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Jornada concluída</p><p className="text-3xl font-black mt-1 text-blue-600">{finalizados}</p></CardContent></Card>
       </div>
 
       <Card>
         <CardHeader className="flex flex-row items-center justify-between">
-          <CardTitle className="text-lg font-semibold">Registros do dia</CardTitle>
+          <CardTitle className="text-lg font-black">Registros do dia</CardTitle>
           <div className="relative w-72">
-            <IconSearch className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
             <Input placeholder="Buscar funcionário..." className="pl-9" value={search} onChange={e => setSearch(e.target.value)} />
           </div>
         </CardHeader>
@@ -128,9 +128,9 @@ function PontoPage() {
                   <TableRow key={f.id}>
                     <TableCell>
                       <div className="flex items-center gap-2">
-                        <div className="w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-semibold text-xs">{f.nome[0]}</div>
-                        <span className="font-semibold">{f.nome}</span>
-                        {ativo && <Badge className="bg-emerald-100 text-emerald-700 text-xs">Em jornada</Badge>}
+                        <div className="w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-black text-xs">{f.nome[0]}</div>
+                        <span className="font-black">{f.nome}</span>
+                        {ativo && <Badge className="bg-emerald-100 text-emerald-700 text-[9px]">Em jornada</Badge>}
                       </div>
                     </TableCell>
                     <TableCell className="text-xs text-slate-500">{f.cargo || "—"}</TableCell>
@@ -138,10 +138,10 @@ function PontoPage() {
                     <TableCell className="font-mono">{fmtTime(r.saida1)}</TableCell>
                     <TableCell className="font-mono">{fmtTime(r.entrada2)}</TableCell>
                     <TableCell className="font-mono">{fmtTime(r.saida2)}</TableCell>
-                    <TableCell className="font-semibold">{totalHoras(r)}</TableCell>
+                    <TableCell className="font-black">{totalHoras(r)}</TableCell>
                     <TableCell>
                       <Button size="sm" disabled={loading === f.id || data !== new Date().toISOString().slice(0,10)} onClick={() => bater(f.id)}>
-                        <IconFingerprint className="mr-1" size={12} /> Bater ponto
+                        <Fingerprint className="w-3 h-3 mr-1" /> Bater ponto
                       </Button>
                     </TableCell>
                   </TableRow>

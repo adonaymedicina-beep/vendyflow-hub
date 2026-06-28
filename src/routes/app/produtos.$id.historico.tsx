@@ -22,7 +22,13 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
-import { IconArrowLeft, IconPackage, IconBarcode, IconTag, IconBuilding, IconTruck, IconActivity, IconCalendar, IconShoppingCart, IconRotate, IconBoxMultiple, IconCurrencyDollar, IconTrendingUp, IconClock, IconAward, IconPrinter, IconFileDownload, IconFileSpreadsheet, IconShare, IconSearch, IconPlus, IconMinus, IconArrowsLeftRight, IconEdit, IconAlertTriangle, IconClipboardCheck, IconCircleX, IconHistory, IconPhoto, IconChevronRight } from "@tabler/icons-react";
+import {
+  ArrowLeft, Package, Barcode, Tag, Building2, Truck, Activity,
+  Calendar, ShoppingCart, RotateCcw, Boxes, DollarSign, TrendingUp,
+  Clock, Award, Printer, FileDown, FileSpreadsheet, Share2, Search,
+  Plus, Minus, ArrowLeftRight, Edit, AlertTriangle, ClipboardCheck,
+  XCircle, History, Image as ImageIcon, ChevronRight
+} from "lucide-react";
 import {
   LineChart, Line, BarChart, Bar, AreaChart, Area,
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend
@@ -42,20 +48,20 @@ type EventoTipo =
   | "cancelamento" | "baixa" | "inventario";
 
 const eventoMeta: Record<EventoTipo, { label: string; icon: any; color: string; bg: string }> = {
-  cadastro:      { label: "Produto cadastrado",  icon: IconPlus,           color: "text-blue-600",    bg: "bg-blue-50 border-blue-200" },
-  entrada:       { label: "Entrada de estoque",  icon: IconBoxMultiple,          color: "text-emerald-600", bg: "bg-emerald-50 border-emerald-200" },
-  compra:        { label: "Compra fornecedor",   icon: IconTruck,          color: "text-emerald-700", bg: "bg-emerald-50 border-emerald-200" },
-  venda:         { label: "Venda realizada",     icon: IconShoppingCart,   color: "text-indigo-600",  bg: "bg-indigo-50 border-indigo-200" },
-  devolucao:     { label: "Devolução",           icon: IconRotate,      color: "text-amber-600",   bg: "bg-amber-50 border-amber-200" },
-  troca:         { label: "Troca de produto",    icon: IconArrowsLeftRight, color: "text-purple-600",  bg: "bg-purple-50 border-purple-200" },
-  transferencia: { label: "Transferência",       icon: IconArrowsLeftRight, color: "text-cyan-600",    bg: "bg-cyan-50 border-cyan-200" },
-  ajuste:        { label: "Ajuste manual",       icon: IconEdit,           color: "text-slate-600",   bg: "bg-slate-50 border-slate-200" },
-  perda:         { label: "Perda / avaria",      icon: IconAlertTriangle,  color: "text-red-600",     bg: "bg-red-50 border-red-200" },
-  preco:         { label: "Alteração de preço",  icon: IconCurrencyDollar,     color: "text-yellow-600",  bg: "bg-yellow-50 border-yellow-200" },
-  alteracao:     { label: "Cadastro alterado",   icon: IconEdit,           color: "text-slate-600",   bg: "bg-slate-50 border-slate-200" },
-  cancelamento:  { label: "Venda cancelada",     icon: IconCircleX,        color: "text-rose-600",    bg: "bg-rose-50 border-rose-200" },
-  baixa:         { label: "Baixa de estoque",    icon: IconMinus,          color: "text-orange-600",  bg: "bg-orange-50 border-orange-200" },
-  inventario:    { label: "Inventário",          icon: IconClipboardCheck, color: "text-teal-600",    bg: "bg-teal-50 border-teal-200" },
+  cadastro:      { label: "Produto cadastrado",  icon: Plus,           color: "text-blue-600",    bg: "bg-blue-50 border-blue-200" },
+  entrada:       { label: "Entrada de estoque",  icon: Boxes,          color: "text-emerald-600", bg: "bg-emerald-50 border-emerald-200" },
+  compra:        { label: "Compra fornecedor",   icon: Truck,          color: "text-emerald-700", bg: "bg-emerald-50 border-emerald-200" },
+  venda:         { label: "Venda realizada",     icon: ShoppingCart,   color: "text-indigo-600",  bg: "bg-indigo-50 border-indigo-200" },
+  devolucao:     { label: "Devolução",           icon: RotateCcw,      color: "text-amber-600",   bg: "bg-amber-50 border-amber-200" },
+  troca:         { label: "Troca de produto",    icon: ArrowLeftRight, color: "text-purple-600",  bg: "bg-purple-50 border-purple-200" },
+  transferencia: { label: "Transferência",       icon: ArrowLeftRight, color: "text-cyan-600",    bg: "bg-cyan-50 border-cyan-200" },
+  ajuste:        { label: "Ajuste manual",       icon: Edit,           color: "text-slate-600",   bg: "bg-slate-50 border-slate-200" },
+  perda:         { label: "Perda / avaria",      icon: AlertTriangle,  color: "text-red-600",     bg: "bg-red-50 border-red-200" },
+  preco:         { label: "Alteração de preço",  icon: DollarSign,     color: "text-yellow-600",  bg: "bg-yellow-50 border-yellow-200" },
+  alteracao:     { label: "Cadastro alterado",   icon: Edit,           color: "text-slate-600",   bg: "bg-slate-50 border-slate-200" },
+  cancelamento:  { label: "Venda cancelada",     icon: XCircle,        color: "text-rose-600",    bg: "bg-rose-50 border-rose-200" },
+  baixa:         { label: "Baixa de estoque",    icon: Minus,          color: "text-orange-600",  bg: "bg-orange-50 border-orange-200" },
+  inventario:    { label: "Inventário",          icon: ClipboardCheck, color: "text-teal-600",    bg: "bg-teal-50 border-teal-200" },
 };
 
 function HistoricoProduto() {
@@ -167,7 +173,7 @@ function HistoricoProduto() {
   if (isLoading) return <div className="p-8 text-slate-500">Carregando dossiê do produto...</div>;
   if (!produto) return (
     <div className="p-8">
-      <Link to="/app/produtos"><Button variant="ghost"><IconArrowLeft className="mr-2" size={16} />Voltar</Button></Link>
+      <Link to="/app/produtos"><Button variant="ghost"><ArrowLeft className="w-4 h-4 mr-2" />Voltar</Button></Link>
       <Card className="mt-6 p-12 text-center"><p className="text-slate-500">Produto não encontrado</p></Card>
     </div>
   );
@@ -183,15 +189,15 @@ function HistoricoProduto() {
       <div className="flex items-center justify-between flex-wrap gap-4">
         <div className="flex items-center gap-2 text-sm text-slate-500">
           <Link to="/app/produtos" className="hover:text-slate-900 font-medium flex items-center gap-1">
-            <IconArrowLeft size={16} /> Produtos
+            <ArrowLeft className="w-4 h-4" /> Produtos
           </Link>
-          <IconChevronRight size={16} />
+          <ChevronRight className="w-4 h-4" />
           <span className="font-semibold text-slate-900">Histórico completo</span>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" size="sm" className="h-9 rounded-lg gap-2"><IconPrinter size={16} /> Imprimir</Button>
-          <Button variant="outline" size="sm" className="h-9 rounded-lg gap-2"><IconFileSpreadsheet size={16} /> Excel</Button>
-          <Button variant="outline" size="sm" className="h-9 rounded-lg gap-2"><IconFileDownload size={16} /> PDF</Button>
+          <Button variant="outline" size="sm" className="h-9 rounded-lg gap-2"><Printer className="w-4 h-4" /> Imprimir</Button>
+          <Button variant="outline" size="sm" className="h-9 rounded-lg gap-2"><FileSpreadsheet className="w-4 h-4" /> Excel</Button>
+          <Button variant="outline" size="sm" className="h-9 rounded-lg gap-2"><FileDown className="w-4 h-4" /> PDF</Button>
         </div>
       </div>
 
@@ -200,24 +206,24 @@ function HistoricoProduto() {
         <div className="flex flex-col lg:flex-row gap-5">
           <div className="w-28 h-28 lg:w-32 lg:h-32 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center shrink-0 overflow-hidden">
             {fotoUrl ? <img src={fotoUrl} alt={produto.nome} className="w-full h-full object-cover" />
-              : <IconPhoto className="text-slate-300" size={48} />}
+              : <ImageIcon className="w-12 h-12 text-slate-300" />}
           </div>
           <div className="flex-1 min-w-0">
             <div className="flex flex-wrap items-center gap-2 mb-2">
               {statusBadge}
               <Badge variant="outline" className="font-medium text-slate-600">Dossiê completo</Badge>
             </div>
-            <h1 className="text-2xl lg:text-3xl font-semibold tracking-tight text-slate-900 mb-1">{produto.nome}</h1>
+            <h1 className="text-2xl lg:text-3xl font-bold tracking-tight text-slate-900 mb-1">{produto.nome}</h1>
             {produto.descricao && <p className="text-sm text-slate-500 mb-4 line-clamp-2">{produto.descricao}</p>}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-4">
-              <Info icon={IconTag} label="SKU" value={produto.sku || "—"} />
-              <Info icon={IconBarcode} label="Cód. de barras" value={produto.codigo_barras || produto.ean || "—"} />
-              <Info icon={IconBuilding} label="Categoria" value={produto.categorias?.nome || "Sem categoria"} />
-              <Info icon={IconAward} label="NCM" value={produto.ncm || "—"} />
-              <Info icon={IconBoxMultiple} label="Estoque atual" value={`${estoqueAtual} un`} />
-              <Info icon={IconCurrencyDollar} label="Preço de venda" value={brl(produto.preco_venda || 0)} />
-              <Info icon={IconCalendar} label="Cadastrado em" value={dtShort(produto.created_at)} />
-              <Info icon={IconClock} label="Última venda" value={dtShort(stats.ultimaVenda)} />
+              <Info icon={Tag} label="SKU" value={produto.sku || "—"} />
+              <Info icon={Barcode} label="Cód. de barras" value={produto.codigo_barras || produto.ean || "—"} />
+              <Info icon={Building2} label="Categoria" value={produto.categorias?.nome || "Sem categoria"} />
+              <Info icon={Award} label="NCM" value={produto.ncm || "—"} />
+              <Info icon={Boxes} label="Estoque atual" value={`${estoqueAtual} un`} />
+              <Info icon={DollarSign} label="Preço de venda" value={brl(produto.preco_venda || 0)} />
+              <Info icon={Calendar} label="Cadastrado em" value={dtShort(produto.created_at)} />
+              <Info icon={Clock} label="Última venda" value={dtShort(stats.ultimaVenda)} />
             </div>
           </div>
         </div>
@@ -225,26 +231,26 @@ function HistoricoProduto() {
 
       {/* Cards de resumo */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <Kpi icon={IconShoppingCart} label="Qtd vendida" value={`${stats.vendidas}`} color="text-indigo-600" />
-        <Kpi icon={IconCurrencyDollar} label="Faturado" value={brl(stats.faturado)} color="text-slate-900" />
-        <Kpi icon={IconTrendingUp} label="Lucro estimado" value={brl(stats.lucro)} color="text-emerald-600" />
-        <Kpi icon={IconRotate} label="Devoluções" value={`${devolucoes.length}`} color="text-amber-600" />
-        <Kpi icon={IconBoxMultiple} label="Estoque atual" value={`${estoqueAtual}`} color="text-slate-900" />
-        <Kpi icon={IconActivity} label="Movimentações" value={`${movs.length}`} color="text-slate-900" />
-        <Kpi icon={IconTrendingUp} label="Giro" value={estoqueAtual > 0 ? `${(stats.vendidas / estoqueAtual).toFixed(2)}x` : "—"} color="text-slate-900" />
-        <Kpi icon={IconClock} label="Última mov." value={dtShort(stats.ultimaMov)} color="text-slate-900" />
+        <Kpi icon={ShoppingCart} label="Qtd vendida" value={`${stats.vendidas}`} color="text-indigo-600" />
+        <Kpi icon={DollarSign} label="Faturado" value={brl(stats.faturado)} color="text-slate-900" />
+        <Kpi icon={TrendingUp} label="Lucro estimado" value={brl(stats.lucro)} color="text-emerald-600" />
+        <Kpi icon={RotateCcw} label="Devoluções" value={`${devolucoes.length}`} color="text-amber-600" />
+        <Kpi icon={Boxes} label="Estoque atual" value={`${estoqueAtual}`} color="text-slate-900" />
+        <Kpi icon={Activity} label="Movimentações" value={`${movs.length}`} color="text-slate-900" />
+        <Kpi icon={TrendingUp} label="Giro" value={estoqueAtual > 0 ? `${(stats.vendidas / estoqueAtual).toFixed(2)}x` : "—"} color="text-slate-900" />
+        <Kpi icon={Clock} label="Última mov." value={dtShort(stats.ultimaMov)} color="text-slate-900" />
       </div>
 
       {/* Tabs */}
       <Tabs value={tab} onValueChange={setTab} className="space-y-4">
         <TabsList className="bg-white border border-slate-200 p-1 h-11 rounded-xl flex-wrap justify-start">
-          <TabsTrigger value="timeline" className="rounded-lg font-medium gap-2"><IconHistory size={16} />Timeline</TabsTrigger>
-          <TabsTrigger value="vendas" className="rounded-lg font-medium gap-2"><IconShoppingCart size={16} />Vendas</TabsTrigger>
-          <TabsTrigger value="devolucoes" className="rounded-lg font-medium gap-2"><IconRotate size={16} />Devoluções</TabsTrigger>
-          <TabsTrigger value="estoque" className="rounded-lg font-medium gap-2"><IconBoxMultiple size={16} />Estoque</TabsTrigger>
-          <TabsTrigger value="precos" className="rounded-lg font-medium gap-2"><IconCurrencyDollar size={16} />Preços</TabsTrigger>
-          <TabsTrigger value="auditoria" className="rounded-lg font-medium gap-2"><IconClipboardCheck size={16} />Auditoria</TabsTrigger>
-          <TabsTrigger value="graficos" className="rounded-lg font-medium gap-2"><IconTrendingUp size={16} />Indicadores</TabsTrigger>
+          <TabsTrigger value="timeline" className="rounded-lg font-medium gap-2"><History className="w-4 h-4" />Timeline</TabsTrigger>
+          <TabsTrigger value="vendas" className="rounded-lg font-medium gap-2"><ShoppingCart className="w-4 h-4" />Vendas</TabsTrigger>
+          <TabsTrigger value="devolucoes" className="rounded-lg font-medium gap-2"><RotateCcw className="w-4 h-4" />Devoluções</TabsTrigger>
+          <TabsTrigger value="estoque" className="rounded-lg font-medium gap-2"><Boxes className="w-4 h-4" />Estoque</TabsTrigger>
+          <TabsTrigger value="precos" className="rounded-lg font-medium gap-2"><DollarSign className="w-4 h-4" />Preços</TabsTrigger>
+          <TabsTrigger value="auditoria" className="rounded-lg font-medium gap-2"><ClipboardCheck className="w-4 h-4" />Auditoria</TabsTrigger>
+          <TabsTrigger value="graficos" className="rounded-lg font-medium gap-2"><TrendingUp className="w-4 h-4" />Indicadores</TabsTrigger>
         </TabsList>
 
         {/* Timeline */}
@@ -253,11 +259,11 @@ function HistoricoProduto() {
             <CardHeader className="flex flex-row items-center justify-between gap-4 flex-wrap">
               <div>
                 <CardTitle className="text-lg font-semibold text-slate-900">Linha do tempo</CardTitle>
-                <p className="text-sm text-slate-500 font-semibold">{timelineFiltrada.length} eventos encontrados</p>
+                <p className="text-sm text-slate-500 font-bold">{timelineFiltrada.length} eventos encontrados</p>
               </div>
               <div className="flex gap-2 flex-wrap">
                 <div className="relative">
-                  <IconSearch className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                   <Input placeholder="Buscar evento..." value={search} onChange={e => setSearch(e.target.value)}
                     className="pl-9 w-64 rounded-xl" />
                 </div>
@@ -289,14 +295,14 @@ function HistoricoProduto() {
                           <div className="flex items-start justify-between gap-4 flex-wrap">
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center gap-2 flex-wrap">
-                                <span className={`font-semibold text-sm ${meta.color}`}>{meta.label}</span>
-                                {e.qtd != null && <Badge variant="outline" className="font-semibold">{e.qtd > 0 ? `+${e.qtd}` : e.qtd} un</Badge>}
-                                {e.saldo != null && <Badge variant="secondary" className="font-semibold">Saldo: {e.saldo}</Badge>}
+                                <span className={`font-black text-sm ${meta.color}`}>{meta.label}</span>
+                                {e.qtd != null && <Badge variant="outline" className="font-bold">{e.qtd > 0 ? `+${e.qtd}` : e.qtd} un</Badge>}
+                                {e.saldo != null && <Badge variant="secondary" className="font-bold">Saldo: {e.saldo}</Badge>}
                               </div>
                               {e.obs && <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">{e.obs}</p>}
-                              <p className="text-xs text-slate-400 mt-2 font-semibold">por {e.usuario}</p>
+                              <p className="text-xs text-slate-400 mt-2 font-bold">por {e.usuario}</p>
                             </div>
-                            <span className="text-xs font-semibold text-slate-500 whitespace-nowrap">{dt(e.data)}</span>
+                            <span className="text-xs font-bold text-slate-500 whitespace-nowrap">{dt(e.data)}</span>
                           </div>
                         </div>
                       </div>
@@ -327,7 +333,7 @@ function HistoricoProduto() {
                       <TableCell className="font-semibold">{i.vendas?.clientes?.nome || "Venda balcão"}</TableCell>
                       <TableCell>{i.quantidade}</TableCell>
                       <TableCell>{brl(i.preco_unitario || 0)}</TableCell>
-                      <TableCell className="font-semibold">{brl((i.preco_unitario || 0) * (i.quantidade || 0))}</TableCell>
+                      <TableCell className="font-bold">{brl((i.preco_unitario || 0) * (i.quantidade || 0))}</TableCell>
                       <TableCell><Badge variant={i.vendas?.status === "finalizada" ? "default" : "secondary"}>{i.vendas?.status || "—"}</Badge></TableCell>
                     </TableRow>
                   ))}
@@ -381,9 +387,9 @@ function HistoricoProduto() {
                     <TableRow key={m.id}>
                       <TableCell>{dt(m.created_at)}</TableCell>
                       <TableCell><Badge variant="outline" className="capitalize">{m.tipo}</Badge></TableCell>
-                      <TableCell className="font-semibold">{m.quantidade}</TableCell>
+                      <TableCell className="font-bold">{m.quantidade}</TableCell>
                       <TableCell>{m.saldo_anterior ?? "—"}</TableCell>
-                      <TableCell className="font-semibold">{m.saldo_apos ?? "—"}</TableCell>
+                      <TableCell className="font-bold">{m.saldo_apos ?? "—"}</TableCell>
                       <TableCell className="text-slate-500 text-sm">{m.observacao || "—"}</TableCell>
                     </TableRow>
                   ))}
@@ -407,7 +413,7 @@ function HistoricoProduto() {
                   <TableRow>
                     <TableCell>{dtShort(produto.created_at)}</TableCell>
                     <TableCell>—</TableCell>
-                    <TableCell className="font-semibold">{brl(produto.preco_venda || 0)}</TableCell>
+                    <TableCell className="font-bold">{brl(produto.preco_venda || 0)}</TableCell>
                     <TableCell><Badge className="bg-emerald-500">Preço inicial</Badge></TableCell>
                     <TableCell>Sistema</TableCell>
                     <TableCell className="text-slate-500">Cadastro do produto</TableCell>
@@ -515,9 +521,9 @@ function HistoricoProduto() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <Kpi icon={IconTrendingUp} label="Giro de estoque" value={estoqueAtual > 0 ? `${(stats.vendidas / estoqueAtual).toFixed(2)}x` : "—"} tone="emerald" />
-            <Kpi icon={IconRotate} label="Taxa de devolução" value={stats.vendidas > 0 ? `${((devolucoes.length / stats.vendidas) * 100).toFixed(1)}%` : "0%"} tone="amber" />
-            <Kpi icon={IconCurrencyDollar} label="Ticket médio" value={itensVenda.length > 0 ? brl(stats.faturado / itensVenda.length) : brl(0)} tone="purple" />
+            <Kpi icon={TrendingUp} label="Giro de estoque" value={estoqueAtual > 0 ? `${(stats.vendidas / estoqueAtual).toFixed(2)}x` : "—"} tone="emerald" />
+            <Kpi icon={RotateCcw} label="Taxa de devolução" value={stats.vendidas > 0 ? `${((devolucoes.length / stats.vendidas) * 100).toFixed(1)}%` : "0%"} tone="amber" />
+            <Kpi icon={DollarSign} label="Ticket médio" value={itensVenda.length > 0 ? brl(stats.faturado / itensVenda.length) : brl(0)} tone="purple" />
           </div>
         </TabsContent>
       </Tabs>
@@ -530,7 +536,7 @@ function Info({ icon: Icon, label, value }: any) {
     <div className="flex items-start gap-2.5">
       <Icon className="w-4 h-4 text-slate-400 mt-0.5 shrink-0" />
       <div className="min-w-0">
-        <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">{label}</p>
+        <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">{label}</p>
         <p className="text-sm font-semibold text-slate-900 truncate">{value}</p>
       </div>
     </div>

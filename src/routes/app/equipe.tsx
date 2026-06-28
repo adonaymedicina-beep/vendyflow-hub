@@ -11,7 +11,18 @@
  */
 
 import { createFileRoute } from "@tanstack/react-router";
-import { IconShieldCheck, IconUserPlus, IconSearch, IconLock, IconShield, IconMail, IconUserCog, IconDotsVertical, IconLoader2, IconTrash } from "@tabler/icons-react";
+import {
+  ShieldCheck,
+  UserPlus,
+  Search,
+  Lock,
+  Shield,
+  Mail,
+  UserCog,
+  MoreVertical,
+  Loader2,
+  Trash2,
+} from "lucide-react";
 import { useMemo, useState } from "react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -52,10 +63,10 @@ export const Route = createFileRoute("/app/equipe")({
 });
 
 const ROLE_MAP: Record<string, { label: string; color: string; Icon: any }> = {
-  admin: { label: "Administrador", color: "bg-red-100 text-red-600", Icon: IconShield },
-  gerente: { label: "Gerente", color: "bg-blue-100 text-blue-600", Icon: IconUserCog },
-  vendedor: { label: "Vendedor", color: "bg-emerald-100 text-emerald-600", Icon: IconShieldCheck },
-  caixa: { label: "Caixa", color: "bg-amber-100 text-amber-600", Icon: IconLock },
+  admin: { label: "Administrador", color: "bg-red-100 text-red-600", Icon: Shield },
+  gerente: { label: "Gerente", color: "bg-blue-100 text-blue-600", Icon: UserCog },
+  vendedor: { label: "Vendedor", color: "bg-emerald-100 text-emerald-600", Icon: ShieldCheck },
+  caixa: { label: "Caixa", color: "bg-amber-100 text-amber-600", Icon: Lock },
 };
 
 function Equipe() {
@@ -145,33 +156,33 @@ function Equipe() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
           <div className="w-12 h-12 bg-slate-100 rounded-2xl flex items-center justify-center text-slate-600">
-            <IconShieldCheck size={24} />
+            <ShieldCheck className="w-6 h-6" />
           </div>
           <div>
-            <h1 className="text-3xl font-semibold tracking-tight text-slate-900">Equipe & Acessos</h1>
-            <p className="text-slate-500 font-semibold text-sm">Gerencie usuários, cargos e permissões</p>
+            <h1 className="text-3xl font-black tracking-tight text-slate-900">Equipe & Acessos</h1>
+            <p className="text-slate-500 font-bold text-sm">Gerencie usuários, cargos e permissões</p>
           </div>
         </div>
         <Button
           onClick={() => setOpen(true)}
-          className="bg-slate-900 hover:bg-slate-800 text-white font-semibold gap-2 h-12 rounded-xl shadow-lg shadow-slate-200"
+          className="bg-slate-900 hover:bg-slate-800 text-white font-black gap-2 h-12 rounded-xl shadow-lg shadow-slate-200"
         >
-          <IconUserPlus size={20} /> Convidar Membro
+          <UserPlus className="w-5 h-5" /> Convidar Membro
         </Button>
       </div>
 
       <Card className="border-none shadow-sm bg-white rounded-[32px] overflow-hidden">
         <CardHeader className="p-6 border-b border-slate-50 flex flex-row items-center justify-between">
           <div className="relative w-80">
-            <IconSearch className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Buscar por nome..."
-              className="pl-9 h-11 bg-slate-50 border-none text-sm font-semibold rounded-xl"
+              className="pl-9 h-11 bg-slate-50 border-none text-sm font-bold rounded-xl"
             />
           </div>
-          <Badge variant="outline" className="font-semibold border-slate-100">
+          <Badge variant="outline" className="font-bold border-slate-100">
             {filtered.length} membros
           </Badge>
         </CardHeader>
@@ -179,10 +190,10 @@ function Equipe() {
           <ScrollArea className="h-[500px]">
             {isLoading ? (
               <div className="p-12 flex items-center justify-center text-slate-400">
-                <IconLoader2 className="animate-spin" size={20} />
+                <Loader2 className="w-5 h-5 animate-spin" />
               </div>
             ) : filtered.length === 0 ? (
-              <div className="p-12 text-center text-sm font-semibold text-slate-400">
+              <div className="p-12 text-center text-sm font-bold text-slate-400">
                 Nenhum membro encontrado.
               </div>
             ) : (
@@ -193,24 +204,24 @@ function Equipe() {
                   return (
                     <div key={m.id} className="p-6 flex items-center justify-between hover:bg-slate-50 transition-all">
                       <div className="flex items-center gap-4">
-                        <div className="w-12 h-12 bg-slate-100 rounded-2xl flex items-center justify-center text-slate-400 font-semibold">
+                        <div className="w-12 h-12 bg-slate-100 rounded-2xl flex items-center justify-center text-slate-400 font-black">
                           {(m.nome ?? "?")[0]?.toUpperCase()}
                         </div>
                         <div>
-                          <h4 className="font-semibold text-slate-900 flex items-center gap-2">
+                          <h4 className="font-black text-slate-900 flex items-center gap-2">
                             {m.nome ?? "Sem nome"}
-                            <Badge className={cn("font-semibold text-xs uppercase tracking-widest px-2 py-0.5 border-none flex items-center gap-1", r.color)}>
+                            <Badge className={cn("font-black text-[9px] uppercase tracking-widest px-2 py-0.5 border-none flex items-center gap-1", r.color)}>
                               <Icon className="w-3 h-3" /> {r.label}
                             </Badge>
                           </h4>
-                          <p className="text-xs font-semibold text-slate-400 uppercase tracking-widest mt-0.5">
+                          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">
                             Comissão: {m.comissao_percentual ?? 5}%
                           </p>
                         </div>
                       </div>
                       <div className="flex items-center gap-4">
                         <Badge className={cn(
-                          "font-semibold text-xs uppercase tracking-widest px-3 py-1 border-none",
+                          "font-black text-[10px] uppercase tracking-widest px-3 py-1 border-none",
                           m.ativo ? "bg-emerald-100 text-emerald-600" : "bg-slate-100 text-slate-400"
                         )}>
                           {m.ativo ? "ativo" : "inativo"}
@@ -218,7 +229,7 @@ function Equipe() {
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
                             <Button variant="ghost" size="icon" className="h-10 w-10 text-slate-400">
-                              <IconDotsVertical size={16} />
+                              <MoreVertical className="w-4 h-4" />
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
@@ -235,7 +246,7 @@ function Equipe() {
                               className="text-red-600"
                               onClick={() => removeMutation.mutate(m.id)}
                             >
-                              <IconTrash className="w-3.5 h-3.5 mr-2" /> Remover
+                              <Trash2 className="w-3.5 h-3.5 mr-2" /> Remover
                             </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
@@ -257,11 +268,11 @@ function Equipe() {
           </DialogHeader>
           <div className="space-y-4">
             <div>
-              <label className="text-xs font-semibold text-slate-500 mb-1 block">Nome</label>
+              <label className="text-xs font-bold text-slate-500 mb-1 block">Nome</label>
               <Input value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Ex: Juliana" />
             </div>
             <div>
-              <label className="text-xs font-semibold text-slate-500 mb-1 block">E-mail</label>
+              <label className="text-xs font-bold text-slate-500 mb-1 block">E-mail</label>
               <Input
                 type="email"
                 value={email}
@@ -270,7 +281,7 @@ function Equipe() {
               />
             </div>
             <div>
-              <label className="text-xs font-semibold text-slate-500 mb-1 block">Cargo</label>
+              <label className="text-xs font-bold text-slate-500 mb-1 block">Cargo</label>
               <Select value={role} onValueChange={(v) => setRole(v as any)}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
@@ -282,7 +293,7 @@ function Equipe() {
               </Select>
             </div>
             <div>
-              <label className="text-xs font-semibold text-slate-500 mb-1 block">Comissão (%)</label>
+              <label className="text-xs font-bold text-slate-500 mb-1 block">Comissão (%)</label>
               <Input
                 type="number"
                 min={0}
@@ -299,7 +310,7 @@ function Equipe() {
               disabled={inviteMutation.isPending || !email || !nome}
               className="bg-slate-900 hover:bg-slate-800 text-white"
             >
-              {inviteMutation.isPending ? <IconLoader2 className="animate-spin" size={16} /> : "Enviar Convite"}
+              {inviteMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : "Enviar Convite"}
             </Button>
           </DialogFooter>
         </DialogContent>

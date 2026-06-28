@@ -12,7 +12,7 @@
 
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { IconLock, IconLoader2, IconCheck, IconMessageCircle } from "@tabler/icons-react";
+import { Lock, Loader2, Check, MessageCircle } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -80,17 +80,17 @@ export function WhatsappStep({ tenantId, tenant, onComplete }: Props) {
   }
 
   if (isLoading) {
-    return <div className="flex justify-center py-12"><IconLoader2 className="animate-spin text-slate-400" size={24} /></div>;
+    return <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-slate-400" /></div>;
   }
 
   if (!hasZapi) {
     return (
       <div className="text-center py-8 space-y-4">
         <div className="w-16 h-16 rounded-full bg-slate-100 flex items-center justify-center mx-auto">
-          <IconLock className="text-slate-400" size={32} />
+          <Lock className="w-8 h-8 text-slate-400" />
         </div>
         <div>
-          <h3 className="font-semibold text-lg">WhatsApp automático disponível no Profissional</h3>
+          <h3 className="font-black text-lg">WhatsApp automático disponível no Profissional</h3>
           <p className="text-sm text-slate-500 mt-1">
             Atualize para conectar o WhatsApp da loja e ativar o Lu-Bot de atendimento automático.
           </p>
@@ -111,14 +111,14 @@ export function WhatsappStep({ tenantId, tenant, onComplete }: Props) {
         <div>
           <Label>WhatsApp da loja</Label>
           <div className="flex gap-2 mt-1">
-            <div className="h-11 px-3 rounded-lg border bg-slate-50 flex items-center font-semibold text-sm">+55</div>
+            <div className="h-11 px-3 rounded-lg border bg-slate-50 flex items-center font-bold text-sm">+55</div>
             <Input value={draft.phone} onChange={(e) => setDraft((d) => ({ ...d, phone: maskPhone(e.target.value) }))} placeholder="(99) 99999-9999" className="h-11 flex-1" />
           </div>
         </div>
         <div className="rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 text-sm text-amber-900">
           ⚠️ Use um número exclusivo da loja — não pode ser o WhatsApp pessoal.
         </div>
-        <Button onClick={() => setDraft((d) => ({ ...d, fase: "qrcode" }))} disabled={draft.phone.length < 14} className="w-full bg-blue-600 text-white h-11 font-semibold">
+        <Button onClick={() => setDraft((d) => ({ ...d, fase: "qrcode" }))} disabled={draft.phone.length < 14} className="w-full bg-blue-600 text-white h-11 font-bold">
           Conectar via QR Code →
         </Button>
       </div>
@@ -128,7 +128,7 @@ export function WhatsappStep({ tenantId, tenant, onComplete }: Props) {
   if (fase === "qrcode") {
     return (
       <div className="space-y-5 text-center">
-        <div className="w-[180px] h-[180px] mx-auto rounded-2xl border-2 border-dashed border-slate-300 flex items-center justify-center p-4 text-xs text-slate-400 font-semibold">
+        <div className="w-[180px] h-[180px] mx-auto rounded-2xl border-2 border-dashed border-slate-300 flex items-center justify-center p-4 text-xs text-slate-400 font-bold">
           QR Code será gerado após integração Z-API configurada
         </div>
         <ol className="text-left text-sm text-slate-600 space-y-1 max-w-xs mx-auto">
@@ -149,11 +149,11 @@ export function WhatsappStep({ tenantId, tenant, onComplete }: Props) {
     <div className="space-y-5">
       <div className="rounded-2xl bg-green-50 border border-green-200 p-4 flex items-center gap-3">
         <div className="w-10 h-10 rounded-full bg-green-500 flex items-center justify-center">
-          <IconCheck className="text-white" size={20} />
+          <Check className="w-5 h-5 text-white" />
         </div>
         <div>
-          <div className="font-semibold text-green-900">WhatsApp conectado!</div>
-          <div className="text-xs text-green-700 flex items-center gap-1"><IconMessageCircle size={12} /> Pronto para automações</div>
+          <div className="font-black text-green-900">WhatsApp conectado!</div>
+          <div className="text-xs text-green-700 flex items-center gap-1"><MessageCircle className="w-3 h-3" /> Pronto para automações</div>
         </div>
       </div>
 
@@ -165,7 +165,7 @@ export function WhatsappStep({ tenantId, tenant, onComplete }: Props) {
           { k: "campanhas", l: "Campanhas e promoções" },
         ].map((it) => (
           <div key={it.k} className="flex items-center justify-between border rounded-xl px-4 py-3">
-            <span className="text-sm font-semibold">{it.l}</span>
+            <span className="text-sm font-bold">{it.l}</span>
             <Switch
               checked={(auto as any)[it.k]}
               onCheckedChange={(v) => setDraft((d) => ({ ...d, [it.k]: v }))}
@@ -175,8 +175,8 @@ export function WhatsappStep({ tenantId, tenant, onComplete }: Props) {
       </div>
 
       <div className="flex justify-end">
-        <Button onClick={handleFinishConnected} disabled={saving} className="bg-blue-600 text-white h-11 px-6 font-semibold">
-          {saving ? <IconLoader2 className="animate-spin" size={16} /> : "Concluir →"}
+        <Button onClick={handleFinishConnected} disabled={saving} className="bg-blue-600 text-white h-11 px-6 font-bold">
+          {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : "Concluir →"}
         </Button>
       </div>
     </div>

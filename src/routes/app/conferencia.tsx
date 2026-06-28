@@ -11,7 +11,7 @@
  */
 
 import { createFileRoute } from "@tanstack/react-router";
-import { IconScan, IconCircleCheck, IconAlertTriangle, IconCamera, IconRotate, IconX, IconPlus } from "@tabler/icons-react";
+import { Scan, CheckCircle2, AlertTriangle, Camera, RotateCcw, X, Plus } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -153,15 +153,15 @@ function Conferencia() {
       <div className="h-[calc(100vh-160px)] flex items-center justify-center animate-in fade-in zoom-in duration-500">
         <Card className="w-full max-w-md border-none shadow-2xl bg-white rounded-[32px] p-8 text-center">
           <div className="w-20 h-20 bg-emerald-50 rounded-3xl flex items-center justify-center mx-auto mb-8 text-emerald-600">
-            <IconScan size={40} />
+            <Scan className="w-10 h-10" />
           </div>
-          <h2 className="text-3xl font-semibold text-slate-900 mb-2">Conferência</h2>
-          <p className="text-slate-500 font-semibold mb-8 italic">
+          <h2 className="text-3xl font-black text-slate-900 mb-2">Conferência</h2>
+          <p className="text-slate-500 font-bold mb-8 italic">
             Bipe produtos com a câmera para registrar ajustes de estoque.
           </p>
           <Button
             onClick={handleStart}
-            className="w-full h-14 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl font-semibold text-lg shadow-lg shadow-blue-100"
+            className="w-full h-14 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl font-black text-lg shadow-lg shadow-blue-100"
           >
             Iniciar Auditoria
           </Button>
@@ -179,18 +179,18 @@ function Conferencia() {
             onClick={() => { setScannerActive(false); setStep("init"); }}
             className="h-12 w-12 rounded-xl text-slate-400"
           >
-            <IconRotate size={24} />
+            <RotateCcw className="w-6 h-6" />
           </Button>
           <div>
-            <h1 className="text-3xl font-semibold tracking-tight text-slate-900">Sessão Ativa</h1>
-            <p className="text-slate-500 font-semibold text-sm">
+            <h1 className="text-3xl font-black tracking-tight text-slate-900">Sessão Ativa</h1>
+            <p className="text-slate-500 font-bold text-sm">
               {lista.length} produto(s) conferido(s)
             </p>
           </div>
         </div>
         <Button
           onClick={handleFinish}
-          className="h-12 px-6 rounded-xl font-semibold bg-blue-600 text-white shadow-lg shadow-blue-100"
+          className="h-12 px-6 rounded-xl font-black bg-blue-600 text-white shadow-lg shadow-blue-100"
         >
           Finalizar e Ajustar Estoque
         </Button>
@@ -207,8 +207,8 @@ function Conferencia() {
             </div>
             <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between">
               <div className="flex items-center gap-2 bg-black/40 backdrop-blur px-3 py-2 rounded-xl">
-                <IconCamera className="text-blue-400" size={16} />
-                <span className="text-xs font-semibold uppercase tracking-widest text-white">
+                <Camera className="w-4 h-4 text-blue-400" />
+                <span className="text-[10px] font-black uppercase tracking-widest text-white">
                   {scannerActive ? "Lendo códigos..." : "Câmera pausada"}
                 </span>
               </div>
@@ -216,7 +216,7 @@ function Conferencia() {
                 size="sm"
                 variant="secondary"
                 onClick={() => setScannerActive((v) => !v)}
-                className="font-semibold text-xs uppercase rounded-xl"
+                className="font-black text-xs uppercase rounded-xl"
               >
                 {scannerActive ? "Pausar" : "Retomar"}
               </Button>
@@ -225,7 +225,7 @@ function Conferencia() {
 
           <Card className="border-none shadow-sm bg-white rounded-[32px] overflow-hidden">
             <CardHeader className="p-6 border-b border-slate-50 flex flex-row items-center justify-between gap-4">
-              <CardTitle className="text-lg font-semibold">Itens Conferidos</CardTitle>
+              <CardTitle className="text-lg font-black">Itens Conferidos</CardTitle>
               <div className="flex items-center gap-2">
                 <Input
                   placeholder="Digitar EAN manual..."
@@ -237,21 +237,21 @@ function Conferencia() {
                       setEanManual("");
                     }
                   }}
-                  className="w-48 h-10 bg-slate-50 border-none font-semibold text-xs"
+                  className="w-48 h-10 bg-slate-50 border-none font-bold text-xs"
                 />
                 <Button
                   variant="outline"
                   onClick={() => { registerEan(eanManual); setEanManual(""); }}
-                  className="h-10 px-4 rounded-xl font-semibold border-slate-100"
+                  className="h-10 px-4 rounded-xl font-bold border-slate-100"
                 >
-                  <IconPlus size={16} />
+                  <Plus className="w-4 h-4" />
                 </Button>
               </div>
             </CardHeader>
             <CardContent className="p-0">
               <ScrollArea className="h-[300px]">
                 {lista.length === 0 ? (
-                  <div className="p-12 text-center text-slate-400 font-semibold uppercase text-xs">
+                  <div className="p-12 text-center text-slate-400 font-bold uppercase text-xs">
                     Aponte a câmera para um código de barras
                   </div>
                 ) : (
@@ -263,15 +263,15 @@ function Conferencia() {
                           <div className="flex items-center gap-4">
                             <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center",
                               ok ? "bg-emerald-50 text-emerald-600" : "bg-red-50 text-red-600")}>
-                              {ok ? <IconCircleCheck size={20} /> : <IconAlertTriangle size={20} />}
+                              {ok ? <CheckCircle2 className="w-5 h-5" /> : <AlertTriangle className="w-5 h-5" />}
                             </div>
                             <div>
-                              <h4 className="font-semibold text-slate-900">{it.nome}</h4>
-                              <p className="text-xs font-semibold text-slate-400 uppercase tracking-widest">EAN {it.ean}</p>
+                              <h4 className="font-black text-slate-900">{it.nome}</h4>
+                              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">EAN {it.ean}</p>
                             </div>
                           </div>
                           <div className="flex items-center gap-3">
-                            <span className="text-sm font-semibold px-3 py-1 rounded-lg bg-slate-100">
+                            <span className="text-sm font-black px-3 py-1 rounded-lg bg-slate-100">
                               {it.conferido}
                             </span>
                             <Button
@@ -280,7 +280,7 @@ function Conferencia() {
                               onClick={() => setItems(({ [it.produto_id]: _, ...rest }) => rest)}
                               className="h-8 w-8 text-slate-300 hover:text-red-500"
                             >
-                              <IconX size={16} />
+                              <X className="w-4 h-4" />
                             </Button>
                           </div>
                         </div>
@@ -295,20 +295,20 @@ function Conferencia() {
 
         <div className="space-y-8">
           <Card className="border-none shadow-sm bg-white rounded-[32px] p-6">
-            <h3 className="text-lg font-semibold mb-6">Resumo</h3>
+            <h3 className="text-lg font-black mb-6">Resumo</h3>
             <div className="space-y-6">
               <div className="space-y-2">
-                <div className="flex justify-between text-xs font-semibold uppercase tracking-widest">
+                <div className="flex justify-between text-xs font-black uppercase tracking-widest">
                   <span className="text-slate-400">Itens distintos</span>
                   <span className="text-blue-600">{lista.length}</span>
                 </div>
                 <Progress value={Math.min(100, lista.length * 10)} className="h-2 bg-slate-100" />
               </div>
               <div className="p-4 bg-emerald-50 rounded-2xl border border-emerald-100">
-                <span className="text-xs font-semibold uppercase tracking-widest text-emerald-400 block mb-1">
+                <span className="text-[10px] font-black uppercase tracking-widest text-emerald-400 block mb-1">
                   Total bipado
                 </span>
-                <div className="text-2xl font-semibold text-emerald-600">
+                <div className="text-2xl font-black text-emerald-600">
                   {lista.reduce((a, b) => a + b.conferido, 0)}
                 </div>
               </div>

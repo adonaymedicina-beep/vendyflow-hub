@@ -22,7 +22,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
-import { IconStar, IconCopy, IconSend, IconPlus, IconMessageCircle } from "@tabler/icons-react";
+import { Star, Copy, Send, Plus, MessageCircle } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/app/csat")({ component: CsatAdmin });
@@ -76,14 +76,14 @@ function CsatAdmin() {
     <div className="space-y-6">
       <div className="flex items-center justify-between flex-wrap gap-4">
         <div className="flex items-center gap-4">
-          <div className="w-12 h-12 bg-amber-100 rounded-2xl flex items-center justify-center text-amber-600"><IconStar size={24} /></div>
+          <div className="w-12 h-12 bg-amber-100 rounded-2xl flex items-center justify-center text-amber-600"><Star className="w-6 h-6" /></div>
           <div>
-            <h1 className="text-3xl font-semibold">CSAT — Satisfação</h1>
-            <p className="text-slate-500 font-semibold text-sm">Tokens únicos enviados após cada atendimento</p>
+            <h1 className="text-3xl font-black">CSAT — Satisfação</h1>
+            <p className="text-slate-500 font-bold text-sm">Tokens únicos enviados após cada atendimento</p>
           </div>
         </div>
         <Dialog open={open} onOpenChange={setOpen}>
-          <DialogTrigger asChild><Button className="gap-2"><IconPlus size={16} /> Enviar pesquisa</Button></DialogTrigger>
+          <DialogTrigger asChild><Button className="gap-2"><Plus className="w-4 h-4" /> Enviar pesquisa</Button></DialogTrigger>
           <DialogContent>
             <DialogHeader><DialogTitle>Nova pesquisa CSAT</DialogTitle></DialogHeader>
             <div className="space-y-3">
@@ -112,15 +112,15 @@ function CsatAdmin() {
               </div>
               <div><Label>Contexto (opcional)</Label><Input value={novo.contexto} onChange={e => setNovo({ ...novo, contexto: e.target.value })} placeholder="Ex: Atendimento sobre vestidos de festa" /></div>
             </div>
-            <DialogFooter><Button onClick={gerar} className="gap-2"><IconSend size={16} /> Gerar e enviar</Button></DialogFooter>
+            <DialogFooter><Button onClick={gerar} className="gap-2"><Send className="w-4 h-4" /> Gerar e enviar</Button></DialogFooter>
           </DialogContent>
         </Dialog>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card><CardContent className="p-6"><p className="text-xs text-slate-400 font-semibold uppercase">Respostas</p><p className="text-3xl font-semibold">{respostas.length}</p></CardContent></Card>
-        <Card><CardContent className="p-6"><p className="text-xs text-slate-400 font-semibold uppercase">Nota média</p><p className="text-3xl font-semibold flex items-center gap-2">{media}<IconStar className="fill-amber-400 text-amber-400" size={24} /></p></CardContent></Card>
-        <Card><CardContent className="p-6"><p className="text-xs text-slate-400 font-semibold uppercase">CSAT (4-5★)</p><p className="text-3xl font-semibold text-emerald-600">{csat}%</p></CardContent></Card>
+        <Card><CardContent className="p-6"><p className="text-xs text-slate-400 font-black uppercase">Respostas</p><p className="text-3xl font-black">{respostas.length}</p></CardContent></Card>
+        <Card><CardContent className="p-6"><p className="text-xs text-slate-400 font-black uppercase">Nota média</p><p className="text-3xl font-black flex items-center gap-2">{media}<Star className="w-6 h-6 fill-amber-400 text-amber-400" /></p></CardContent></Card>
+        <Card><CardContent className="p-6"><p className="text-xs text-slate-400 font-black uppercase">CSAT (4-5★)</p><p className="text-3xl font-black text-emerald-600">{csat}%</p></CardContent></Card>
       </div>
 
       <Card>
@@ -132,10 +132,10 @@ function CsatAdmin() {
               <TableBody>{tokensPendentes.map(t => {
                 const url = `${window.location.origin}/csat/${t.token}`;
                 return <TableRow key={t.id}>
-                  <TableCell className="font-semibold">{t.clientes?.nome || "—"}</TableCell>
+                  <TableCell className="font-bold">{t.clientes?.nome || "—"}</TableCell>
                   <TableCell><Badge variant="secondary">{t.canal}</Badge></TableCell>
                   <TableCell className="text-xs">{new Date(t.expira_em).toLocaleDateString("pt-BR")}</TableCell>
-                  <TableCell><Button size="sm" variant="ghost" onClick={() => { navigator.clipboard.writeText(url); toast.success("Copiado!"); }}><IconCopy className="w-3.5 h-3.5" /></Button></TableCell>
+                  <TableCell><Button size="sm" variant="ghost" onClick={() => { navigator.clipboard.writeText(url); toast.success("Copiado!"); }}><Copy className="w-3.5 h-3.5" /></Button></TableCell>
                 </TableRow>;
               })}</TableBody>
             </Table>}
@@ -150,9 +150,9 @@ function CsatAdmin() {
               <TableHeader><TableRow><TableHead>Data</TableHead><TableHead>Cliente</TableHead><TableHead>Atendente</TableHead><TableHead>Nota</TableHead><TableHead>Comentário</TableHead></TableRow></TableHeader>
               <TableBody>{respostas.map(r => <TableRow key={r.id}>
                 <TableCell className="text-xs">{new Date(r.created_at).toLocaleDateString("pt-BR")}</TableCell>
-                <TableCell className="font-semibold">{r.clientes?.nome || "—"}</TableCell>
+                <TableCell className="font-bold">{r.clientes?.nome || "—"}</TableCell>
                 <TableCell>{r.funcionarios?.nome || "—"}</TableCell>
-                <TableCell><div className="flex gap-0.5">{[1,2,3,4,5].map(n => <IconStar key={n} className={`w-3.5 h-3.5 ${r.nota >= n ? "fill-amber-400 text-amber-400" : "text-slate-200"}`} />)}</div></TableCell>
+                <TableCell><div className="flex gap-0.5">{[1,2,3,4,5].map(n => <Star key={n} className={`w-3.5 h-3.5 ${r.nota >= n ? "fill-amber-400 text-amber-400" : "text-slate-200"}`} />)}</div></TableCell>
                 <TableCell className="text-xs italic text-slate-600 max-w-xs truncate">{r.comentario || "—"}</TableCell>
               </TableRow>)}</TableBody>
             </Table>}

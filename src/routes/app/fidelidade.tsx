@@ -21,7 +21,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { IconStar, IconTrendingUp, IconHistory, IconSettings, IconAward, IconCalendar, IconRefresh } from "@tabler/icons-react";
+import { Star, TrendingUp, History, Settings, Award, Calendar, RefreshCcw } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { PlanGate } from "@/components/PlanGate";
@@ -96,8 +96,8 @@ function FidelidadePage() {
     <div className="p-6 max-w-7xl mx-auto space-y-6">
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-3xl font-semibold flex items-center gap-2">
-            <IconAward className="text-primary" size={32} />
+          <h1 className="text-3xl font-bold flex items-center gap-2">
+            <Award className="h-8 w-8 text-primary" />
             Fidelidade & Recompensas
           </h1>
           <p className="text-muted-foreground">Configure pontos, cashback e níveis automáticos.</p>
@@ -122,11 +122,11 @@ function FidelidadePage() {
                 <CardHeader className="pb-2">
                   <CardTitle className="text-lg flex items-center justify-between">
                     {nivel.nome}
-                    <IconStar size={16} style={{ color: nivel.cor, fill: nivel.cor }} />
+                    <Star className="h-4 w-4" style={{ color: nivel.cor, fill: nivel.cor }} />
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <p className="text-2xl font-semibold">R$ {nivel.valor_minimo_acumulado.toLocaleString()}</p>
+                  <p className="text-2xl font-bold">R$ {nivel.valor_minimo_acumulado.toLocaleString()}</p>
                   <p className="text-xs text-muted-foreground">Gasto mínimo para atingir</p>
                 </CardContent>
               </Card>
@@ -137,7 +137,7 @@ function FidelidadePage() {
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-primary">
-                  <IconTrendingUp size={20} />
+                  <TrendingUp className="h-5 w-5" />
                   Performance do Programa
                 </CardTitle>
               </CardHeader>
@@ -149,7 +149,7 @@ function FidelidadePage() {
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <IconHistory size={20} />
+                  <History className="h-5 w-5" />
                   Atividade Recente
                 </CardTitle>
               </CardHeader>
@@ -163,9 +163,9 @@ function FidelidadePage() {
                           {format(new Date(item.created_at), "dd MMM HH:mm", { locale: ptBR })}
                         </p>
                       </div>
-                      <div className={`font-semibold ${item.tipo === 'credito' ? 'text-green-600' : 'text-red-600'}`}>
+                      <div className={`font-bold ${item.tipo === 'credito' ? 'text-green-600' : 'text-red-600'}`}>
                         {item.tipo === 'credito' ? '+' : '-'}{item.valor}
-                        <span className="text-xs ml-1 uppercase">{config?.modo_fidelidade === 'pontos' ? 'pts' : 'cash'}</span>
+                        <span className="text-[10px] ml-1 uppercase">{config?.modo_fidelidade === 'pontos' ? 'pts' : 'cash'}</span>
                       </div>
                     </div>
                   ))}
@@ -179,7 +179,7 @@ function FidelidadePage() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <IconSettings size={20} />
+                <Settings className="h-5 w-5" />
                 Regras de Pontuação
               </CardTitle>
               <CardDescription>Defina como seus clientes ganham e perdem benefícios.</CardDescription>
@@ -214,7 +214,7 @@ function FidelidadePage() {
                           onChange={(e) => setConfig({ ...config, pontos_por_real: parseFloat(e.target.value) })}
                         />
                         <Button variant="outline" size="icon" onClick={() => handleUpdateConfig({ pontos_por_real: config.pontos_por_real })}>
-                          <IconRefresh size={16} />
+                          <RefreshCcw className="h-4 w-4" />
                         </Button>
                       </div>
                     </div>
@@ -228,7 +228,7 @@ function FidelidadePage() {
                           onChange={(e) => setConfig({ ...config, cashback_percentual: parseFloat(e.target.value) })}
                         />
                         <Button variant="outline" size="icon" onClick={() => handleUpdateConfig({ cashback_percentual: config.cashback_percentual })}>
-                          <IconRefresh size={16} />
+                          <RefreshCcw className="h-4 w-4" />
                         </Button>
                       </div>
                     </div>
@@ -238,7 +238,7 @@ function FidelidadePage() {
                 <div className="space-y-4">
                   <div className="space-y-2">
                     <Label className="flex items-center gap-2">
-                      <IconCalendar size={16} />
+                      <Calendar className="h-4 w-4" />
                       Validade (Dias)
                     </Label>
                     <Input 
@@ -285,14 +285,14 @@ function FidelidadePage() {
                         <td className="px-6 py-4">{format(new Date(item.created_at), "dd/MM/yyyy HH:mm")}</td>
                         <td className="px-6 py-4 font-medium">{item.clientes?.nome}</td>
                         <td className="px-6 py-4">
-                          <span className={`px-2 py-1 rounded text-xs font-semibold uppercase ${
+                          <span className={`px-2 py-1 rounded text-[10px] font-bold uppercase ${
                             item.tipo === 'credito' ? 'bg-green-100 text-green-700' : 
                             item.tipo === 'debito' ? 'bg-red-100 text-red-700' : 'bg-yellow-100 text-yellow-700'
                           }`}>
                             {item.tipo}
                           </span>
                         </td>
-                        <td className="px-6 py-4 font-semibold">
+                        <td className="px-6 py-4 font-bold">
                           {item.valor} {config?.modo_fidelidade === 'pontos' ? 'pts' : 'R$'}
                         </td>
                         <td className="px-6 py-4 text-muted-foreground">{item.descricao}</td>

@@ -10,7 +10,21 @@ import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { IconBuilding, IconChartBar, IconFileText, IconCurrencyDollar, IconDatabase, IconReceipt, IconDownload, IconAlertCircle, IconArchive, IconTrendingUp, IconTrendingDown, IconCalendar, IconShield } from "@tabler/icons-react";
+import {
+  Building2,
+  BarChart3,
+  FileText,
+  DollarSign,
+  Database,
+  Receipt,
+  Download,
+  AlertCircle,
+  Archive,
+  TrendingUp,
+  TrendingDown,
+  Calendar,
+  Shield,
+} from "lucide-react";
 import {
   BarChart,
   Bar,
@@ -215,7 +229,7 @@ function DashboardContador() {
     const status = v.status ?? "pendente";
     if (status === "pago") {
       return (
-        <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">
+        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">
           Pago
         </span>
       );
@@ -223,30 +237,30 @@ function DashboardContador() {
     const dias = diasAteHoje(v.data_vencimento);
     if (status === "atrasado" || dias < 0) {
       return (
-        <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-red-50 text-red-700">
+        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-red-50 text-red-700">
           Atrasado
         </span>
       );
     }
     if (dias <= 7) {
       return (
-        <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700">
+        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700">
           Urgente
         </span>
       );
     }
     return (
-      <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">
+      <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">
         Pendente
       </span>
     );
   }
 
   const documentos = [
-    { t: "Notas Fiscais (XML)", d: "Exportar todas as NFes emitidas", icon: IconFileText, bg: "#EEF2FF", color: COLOR_PRIMARY },
-    { t: "Extratos Bancários", d: "Movimentações do período", icon: IconCurrencyDollar, bg: "#ECFDF5", color: COLOR_SUCCESS },
-    { t: "GIA / SPED Parcial", d: "Apuração fiscal consolidada", icon: IconDatabase, bg: "#FFFBEB", color: COLOR_AMBER },
-    { t: "Comprovantes Despesa", d: "Recibos e notas digitalizadas", icon: IconReceipt, bg: "#EFF6FF", color: "#1E40AF" },
+    { t: "Notas Fiscais (XML)", d: "Exportar todas as NFes emitidas", icon: FileText, bg: "#EEF2FF", color: COLOR_PRIMARY },
+    { t: "Extratos Bancários", d: "Movimentações do período", icon: DollarSign, bg: "#ECFDF5", color: COLOR_SUCCESS },
+    { t: "GIA / SPED Parcial", d: "Apuração fiscal consolidada", icon: Database, bg: "#FFFBEB", color: COLOR_AMBER },
+    { t: "Comprovantes Despesa", d: "Recibos e notas digitalizadas", icon: Receipt, bg: "#EFF6FF", color: "#1E40AF" },
   ];
 
   return (
@@ -255,7 +269,7 @@ function DashboardContador() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <div className="w-11 h-11 bg-slate-900 rounded-xl flex items-center justify-center text-white">
-            <IconBuilding size={20} />
+            <Building2 className="w-5 h-5" />
           </div>
           <div>
             <h1 className="text-xl font-semibold tracking-tight text-slate-900">
@@ -271,13 +285,13 @@ function DashboardContador() {
             className="h-10 px-4 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 flex items-center gap-2 hover:bg-slate-50"
             title="SEM FUNÇÃO"
           >
-            <IconArchive size={16} /> Exportar XML (NFe)
+            <Archive className="w-4 h-4" /> Exportar XML (NFe)
           </button>
           <button
             className="h-10 px-4 rounded-xl bg-slate-900 text-white text-xs font-semibold flex items-center gap-2 hover:bg-slate-800"
             title="SEM FUNÇÃO"
           >
-            <IconDownload size={16} /> Relatório anual
+            <Download className="w-4 h-4" /> Relatório anual
           </button>
         </div>
       </div>
@@ -287,48 +301,48 @@ function DashboardContador() {
         <div className="rounded-xl border border-slate-100 bg-white p-4">
           <div className="flex items-center gap-2 mb-3">
             <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: "#EEF2FF" }}>
-              <IconTrendingUp className="w-3.5 h-3.5" style={{ color: COLOR_PRIMARY }} />
+              <TrendingUp className="w-3.5 h-3.5" style={{ color: COLOR_PRIMARY }} />
             </div>
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
               Faturamento bruto
             </span>
           </div>
           <div className="text-2xl font-semibold text-slate-900">{brl(faturamentoBruto)}</div>
-          <div className="text-xs text-slate-500 mt-1">{MESES_LONGO[mesAtual - 1]} / {anoAtual}</div>
+          <div className="text-[11px] text-slate-500 mt-1">{MESES_LONGO[mesAtual - 1]} / {anoAtual}</div>
         </div>
 
         <div className="rounded-xl border border-slate-100 bg-white p-4">
           <div className="flex items-center gap-2 mb-3">
             <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: "#FFFBEB" }}>
-              <IconChartBar className="w-3.5 h-3.5" style={{ color: COLOR_AMBER }} />
+              <BarChart3 className="w-3.5 h-3.5" style={{ color: COLOR_AMBER }} />
             </div>
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
               Carga tributária
             </span>
           </div>
           <div className="text-2xl font-semibold" style={{ color: COLOR_AMBER }}>{brl(cargaTributaria)}</div>
-          <div className="text-xs text-slate-500 mt-1">≈ 6,2% do faturamento</div>
+          <div className="text-[11px] text-slate-500 mt-1">≈ 6,2% do faturamento</div>
         </div>
 
         <div className="rounded-xl border border-slate-100 bg-white p-4">
           <div className="flex items-center gap-2 mb-3">
             <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: "#ECFDF5" }}>
-              <IconTrendingDown className="w-3.5 h-3.5" style={{ color: COLOR_SUCCESS }} />
+              <TrendingDown className="w-3.5 h-3.5" style={{ color: COLOR_SUCCESS }} />
             </div>
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
               Margem líquida
             </span>
           </div>
           <div className="text-2xl font-semibold" style={{ color: COLOR_SUCCESS }}>{margemLiquida.toFixed(1)}%</div>
-          <div className="text-xs text-slate-500 mt-1">Após impostos e custos est.</div>
+          <div className="text-[11px] text-slate-500 mt-1">Após impostos e custos est.</div>
         </div>
 
         <div className="rounded-xl border border-slate-100 bg-white p-4">
           <div className="flex items-center gap-2 mb-3">
             <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: "#FEF2F2" }}>
-              <IconAlertCircle className="w-3.5 h-3.5" style={{ color: COLOR_DANGER }} />
+              <AlertCircle className="w-3.5 h-3.5" style={{ color: COLOR_DANGER }} />
             </div>
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
               Impostos vencidos
             </span>
           </div>
@@ -336,12 +350,12 @@ function DashboardContador() {
             {impostosVencidos}
           </div>
           {impostosVencidos > 0 && (
-            <div className="text-xs mt-1" style={{ color: COLOR_DANGER }}>
+            <div className="text-[11px] mt-1" style={{ color: COLOR_DANGER }}>
               {brl(valorVencido)} em atraso
             </div>
           )}
           {impostosVencidos === 0 && (
-            <div className="text-xs text-slate-500 mt-1">Tudo em dia</div>
+            <div className="text-[11px] text-slate-500 mt-1">Tudo em dia</div>
           )}
         </div>
       </div>
@@ -356,7 +370,7 @@ function DashboardContador() {
                 <h3 className="text-sm font-semibold text-slate-900">
                   Desempenho fiscal — {anoAtual}
                 </h3>
-                <p className="text-xs text-slate-500">Faturamento bruto vs impostos estimados</p>
+                <p className="text-[11px] text-slate-500">Faturamento bruto vs impostos estimados</p>
               </div>
             </div>
             <div className="h-[200px]">
@@ -384,7 +398,7 @@ function DashboardContador() {
               <h3 className="text-sm font-semibold text-slate-900">
                 Documentos do mês — {MESES_LONGO[mesAtual - 1]} {anoAtual}
               </h3>
-              <p className="text-xs text-slate-500">Arquivos disponíveis para download</p>
+              <p className="text-[11px] text-slate-500">Arquivos disponíveis para download</p>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {documentos.map((doc) => {
@@ -402,13 +416,13 @@ function DashboardContador() {
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="text-xs font-semibold text-slate-900 truncate">{doc.t}</div>
-                      <div className="text-xs text-slate-500 truncate">{doc.d}</div>
+                      <div className="text-[11px] text-slate-500 truncate">{doc.d}</div>
                     </div>
                     <button
                       className="w-8 h-8 rounded-lg hover:bg-slate-50 flex items-center justify-center text-slate-400"
                       title="SEM FUNÇÃO"
                     >
-                      <IconDownload size={16} />
+                      <Download className="w-4 h-4" />
                     </button>
                   </div>
                 );
@@ -422,7 +436,7 @@ function DashboardContador() {
           {/* Vencimentos */}
           <div className="rounded-xl border border-slate-100 bg-white p-5">
             <div className="flex items-center gap-2 mb-4">
-              <IconCalendar className="text-slate-700" size={16} />
+              <Calendar className="w-4 h-4 text-slate-700" />
               <h3 className="text-sm font-semibold text-slate-900">Vencimentos fiscais</h3>
             </div>
             {vencimentosOrdenados.length === 0 ? (
@@ -455,7 +469,7 @@ function DashboardContador() {
                         {statusBadge(v)}
                       </div>
                       <div className="flex items-center justify-between">
-                        <span className="text-xs text-slate-500">
+                        <span className="text-[11px] text-slate-500">
                           {dataFmt} · {infoDias}
                         </span>
                         <span className="text-xs font-semibold text-slate-900">
@@ -472,7 +486,7 @@ function DashboardContador() {
           {/* Contador */}
           <div className="rounded-xl border border-slate-100 bg-white p-5">
             <div className="flex items-center gap-2 mb-4">
-              <IconShield className="text-slate-700" size={16} />
+              <Shield className="w-4 h-4 text-slate-700" />
               <h3 className="text-sm font-semibold text-slate-900">Contador vinculado</h3>
             </div>
 
@@ -500,7 +514,7 @@ function DashboardContador() {
                     <div className="text-xs font-semibold text-slate-900 truncate">
                       {contadorData.nome_contador}
                     </div>
-                    <div className="text-xs text-slate-500 truncate">
+                    <div className="text-[11px] text-slate-500 truncate">
                       {contadorData.cpf_contador
                         ? `CRC/CPF: ${contadorData.cpf_contador}`
                         : contadorData.email_contador}
@@ -509,7 +523,7 @@ function DashboardContador() {
                 </div>
 
                 <div className="space-y-2 mb-4">
-                  <div className="flex items-center justify-between text-xs">
+                  <div className="flex items-center justify-between text-[11px]">
                     <span className="text-slate-500">Último acesso</span>
                     <span className="text-slate-900 font-semibold">
                       {contadorData.ultimo_acesso
@@ -522,10 +536,10 @@ function DashboardContador() {
                         : "—"}
                     </span>
                   </div>
-                  <div className="flex items-center justify-between text-xs">
+                  <div className="flex items-center justify-between text-[11px]">
                     <span className="text-slate-500">Status</span>
                     <span
-                      className="text-xs font-semibold px-2 py-0.5 rounded-full"
+                      className="text-[10px] font-semibold px-2 py-0.5 rounded-full"
                       style={{
                         background: contadorData.ativo ? "#ECFDF5" : "#F1F5F9",
                         color: contadorData.ativo ? COLOR_SUCCESS : "#64748B",
@@ -538,7 +552,7 @@ function DashboardContador() {
 
                 {(logAcessos ?? []).length > 0 && (
                   <div className="mb-4 pt-3 border-t border-slate-100">
-                    <div className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">
+                    <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-2">
                       Log de acessos
                     </div>
                     <div className="space-y-1.5">
@@ -548,7 +562,7 @@ function DashboardContador() {
                             className="w-1.5 h-1.5 rounded-full shrink-0"
                             style={{ background: COLOR_SUCCESS }}
                           />
-                          <span className="text-xs text-slate-600 truncate">
+                          <span className="text-[11px] text-slate-600 truncate">
                             Acessou o portal ·{" "}
                             {log.ultimo_acesso
                               ? new Date(log.ultimo_acesso).toLocaleDateString("pt-BR")

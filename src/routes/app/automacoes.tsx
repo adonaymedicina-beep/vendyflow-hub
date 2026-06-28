@@ -23,7 +23,7 @@ import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
-import { IconBolt, IconPlus, IconPencil, IconTrash, IconMessage } from "@tabler/icons-react";
+import { Zap, Plus, Pencil, Trash2, MessageSquare } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/app/automacoes")({ component: AutomacoesPage });
@@ -117,22 +117,22 @@ function AutomacoesPage() {
       <div className="flex items-center justify-between flex-wrap gap-4">
         <div className="flex items-center gap-4">
           <div className="w-12 h-12 bg-violet-100 rounded-2xl flex items-center justify-center text-violet-600">
-            <IconBolt size={24} />
+            <Zap className="w-6 h-6" />
           </div>
           <div>
-            <h1 className="text-3xl font-semibold">Automações de mensagens</h1>
-            <p className="text-slate-500 font-semibold text-sm">Edite os textos enviados automaticamente para seus clientes</p>
+            <h1 className="text-3xl font-black">Automações de mensagens</h1>
+            <p className="text-slate-500 font-bold text-sm">Edite os textos enviados automaticamente para seus clientes</p>
           </div>
         </div>
-        <Button onClick={abrirNovo} className="gap-2"><IconPlus size={16} /> Nova automação</Button>
+        <Button onClick={abrirNovo} className="gap-2"><Plus className="w-4 h-4" /> Nova automação</Button>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {lista.length === 0 && (
           <Card className="col-span-full">
             <CardContent className="p-10 text-center">
-              <IconMessage className="text-slate-300 mx-auto mb-3" size={40} />
-              <p className="font-semibold text-slate-600">Nenhuma automação criada ainda</p>
+              <MessageSquare className="w-10 h-10 text-slate-300 mx-auto mb-3" />
+              <p className="font-bold text-slate-600">Nenhuma automação criada ainda</p>
               <p className="text-sm text-slate-400 mt-1">Crie a primeira para começar a enviar mensagens automáticas.</p>
             </CardContent>
           </Card>
@@ -143,7 +143,7 @@ function AutomacoesPage() {
               <div className="flex items-start justify-between gap-2">
                 <div className="flex-1 min-w-0">
                   <CardTitle className="text-base truncate">{a.nome}</CardTitle>
-                  <Badge variant="secondary" className="mt-1.5 font-semibold text-xs">
+                  <Badge variant="secondary" className="mt-1.5 font-bold text-[10px]">
                     {GATILHOS[a.gatilho]?.label || a.gatilho}
                   </Badge>
                 </div>
@@ -152,13 +152,13 @@ function AutomacoesPage() {
             </CardHeader>
             <CardContent className="pt-0">
               <p className="text-xs text-slate-600 line-clamp-3 bg-slate-50 rounded-lg p-3 mb-3 whitespace-pre-wrap">{a.mensagem}</p>
-              {a.delay_dias > 0 && <p className="text-xs text-slate-400 mb-3">⏱ Envia após {a.delay_dias} dia(s)</p>}
+              {a.delay_dias > 0 && <p className="text-[11px] text-slate-400 mb-3">⏱ Envia após {a.delay_dias} dia(s)</p>}
               <div className="flex gap-2">
                 <Button size="sm" variant="outline" className="flex-1 gap-1" onClick={() => abrirEditar(a)}>
-                  <IconPencil className="w-3.5 h-3.5" /> Editar
+                  <Pencil className="w-3.5 h-3.5" /> Editar
                 </Button>
                 <Button size="sm" variant="ghost" className="text-rose-500 hover:text-rose-700" onClick={() => excluir(a.id)}>
-                  <IconTrash className="w-3.5 h-3.5" />
+                  <Trash2 className="w-3.5 h-3.5" />
                 </Button>
               </div>
             </CardContent>
@@ -186,7 +186,7 @@ function AutomacoesPage() {
                   ))}
                 </SelectContent>
               </Select>
-              <p className="text-xs text-slate-400 mt-1">{GATILHOS[form.gatilho]?.descricao}</p>
+              <p className="text-[11px] text-slate-400 mt-1">{GATILHOS[form.gatilho]?.descricao}</p>
             </div>
             <div>
               <Label>Atraso em dias</Label>
@@ -197,7 +197,7 @@ function AutomacoesPage() {
               <Textarea rows={6} value={form.mensagem} onChange={e => setForm({ ...form, mensagem: e.target.value })} className="font-mono text-sm" />
               <div className="flex flex-wrap gap-1.5 mt-2">
                 {VARIAVEIS.map(v => (
-                  <button key={v} onClick={() => insVariavel(v)} className="text-xs px-2 py-1 rounded bg-slate-100 hover:bg-violet-100 text-slate-600 font-mono">
+                  <button key={v} onClick={() => insVariavel(v)} className="text-[10px] px-2 py-1 rounded bg-slate-100 hover:bg-violet-100 text-slate-600 font-mono">
                     {v}
                   </button>
                 ))}
@@ -205,7 +205,7 @@ function AutomacoesPage() {
             </div>
             <div className="flex items-center justify-between rounded-lg border p-3">
               <div>
-                <p className="font-semibold text-sm">Automação ativa</p>
+                <p className="font-bold text-sm">Automação ativa</p>
                 <p className="text-xs text-slate-400">Desative para pausar os envios sem perder a configuração</p>
               </div>
               <Switch checked={form.ativa} onCheckedChange={v => setForm({ ...form, ativa: v })} />

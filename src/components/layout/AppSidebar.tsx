@@ -11,7 +11,50 @@
  */
 
 import * as React from "react";
-import { IconLayoutDashboard, IconShoppingCart, IconCalculator, IconMessage, IconShoppingBag, IconUsers, IconStar, IconBell, IconPackage, IconBrain, IconRefresh, IconScan, IconTag, IconCurrencyDollar, IconFileText, IconTrendingUp, IconUsersGroup, IconCalendar, IconBriefcase, IconSpeakerphone, IconSparkles, IconSettings, IconDatabase, IconShieldCheck, IconTruck, IconBuilding, IconChevronDown, IconLogout, IconMoon, IconSun, IconAward, IconTarget, IconHistory, IconArrowsLeftRight, IconLifebuoy, IconGift, IconShare, IconBuildingStore, IconLock, IconCreditCard, IconServer, IconBolt } from "@tabler/icons-react";
+import { 
+  LayoutDashboard, 
+  ShoppingCart, 
+  Calculator, 
+  MessageSquare, 
+  ShoppingBag, 
+  Users, 
+  Star, 
+  Bell, 
+  Package, 
+  BrainCircuit, 
+  RefreshCcw, 
+  Scan, 
+  Tag, 
+  DollarSign, 
+  FileText, 
+  TrendingUp, 
+  UsersRound, 
+  Calendar, 
+  Briefcase, 
+  Megaphone, 
+  Sparkles, 
+  Settings, 
+  Database, 
+  ShieldCheck, 
+  Truck,
+  Building2,
+  ChevronDown,
+  LogOut,
+  Moon,
+  Sun,
+  Award,
+  Target,
+  History as HistoryIcon,
+  ArrowRightLeft,
+  LifeBuoy,
+  Gift,
+  Share2,
+  Store,
+  Lock,
+  CreditCard,
+  HardDrive,
+  Zap
+} from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -60,107 +103,107 @@ interface NavGroup {
 const groups: NavGroup[] = [
   {
     title: "OPERAÇÃO",
-    icon: <IconLayoutDashboard size={16} />,
+    icon: <LayoutDashboard className="w-4 h-4" />,
     defaultOpen: true,
     items: [
-      { title: "Dashboard", href: "/app", icon: <IconLayoutDashboard size={16} /> },
-      { title: "PDV", href: "/app/pdv", icon: <IconShoppingCart size={16} />, feature: "pdv" },
-      { title: "Caixa / Z", href: "/app/caixa", icon: <IconCalculator size={16} /> },
-      { title: "Atendimentos", href: "/app/atendimentos", icon: <IconMessage size={16} /> },
-      { title: "Malinha Fashion", href: "/app/malinhas", icon: <IconShoppingBag size={16} />, feature: "malinha" },
-      { title: "Histórico de Vendas", href: "/app/vendas", icon: <IconHistory size={16} /> },
+      { title: "Dashboard", href: "/app", icon: <LayoutDashboard className="w-4 h-4" /> },
+      { title: "PDV", href: "/app/pdv", icon: <ShoppingCart className="w-4 h-4" />, feature: "pdv" },
+      { title: "Caixa / Z", href: "/app/caixa", icon: <Calculator className="w-4 h-4" /> },
+      { title: "Atendimentos", href: "/app/atendimentos", icon: <MessageSquare className="w-4 h-4" /> },
+      { title: "Malinha Fashion", href: "/app/malinhas", icon: <ShoppingBag className="w-4 h-4" />, feature: "malinha" },
+      { title: "Histórico de Vendas", href: "/app/vendas", icon: <HistoryIcon className="w-4 h-4" /> },
     ]
   },
   {
     title: "CLIENTES & RELACIONAMENTO",
-    icon: <IconUsers size={16} />,
+    icon: <Users className="w-4 h-4" />,
     items: [
-      { title: "CRM", href: "/app/crm", icon: <IconUsers size={16} /> },
-      { title: "Funil (Kanban)", href: "/app/crm/funil", icon: <IconUsers size={16} /> },
-      { title: "Segmentos", href: "/app/crm/segmentos", icon: <IconUsers size={16} /> },
+      { title: "CRM", href: "/app/crm", icon: <Users className="w-4 h-4" /> },
+      { title: "Funil (Kanban)", href: "/app/crm/funil", icon: <Users className="w-4 h-4" /> },
+      { title: "Segmentos", href: "/app/crm/segmentos", icon: <Users className="w-4 h-4" /> },
       
-      { title: "NPS", href: "/app/nps", icon: <IconStar size={16} /> },
-      { title: "CSAT (pós-atendimento)", href: "/app/csat", icon: <IconStar size={16} /> },
+      { title: "NPS", href: "/app/nps", icon: <Star className="w-4 h-4" /> },
+      { title: "CSAT (pós-atendimento)", href: "/app/csat", icon: <Star className="w-4 h-4" /> },
       
-      { title: "Templates NPS", href: "/app/nps/templates", icon: <IconStar size={16} /> },
-      { title: "Fidelidade", href: "/app/fidelidade", icon: <IconGift size={16} /> },
-      { title: "Campanhas", href: "/app/campanhas", icon: <IconSpeakerphone size={16} /> },
-      { title: "Cupons", href: "/app/cupons", icon: <IconTag size={16} /> },
-      { title: "Automações de mensagens", href: "/app/automacoes", icon: <IconBolt size={16} /> },
-      { title: "Indicações", href: "/app/indicacoes", icon: <IconShare size={16} /> },
-      { title: "Central de Alertas", href: "/app/alertas", icon: <IconBell size={16} /> },
+      { title: "Templates NPS", href: "/app/nps/templates", icon: <Star className="w-4 h-4" /> },
+      { title: "Fidelidade", href: "/app/fidelidade", icon: <Gift className="w-4 h-4" /> },
+      { title: "Campanhas", href: "/app/campanhas", icon: <Megaphone className="w-4 h-4" /> },
+      { title: "Cupons", href: "/app/cupons", icon: <Tag className="w-4 h-4" /> },
+      { title: "Automações de mensagens", href: "/app/automacoes", icon: <Zap className="w-4 h-4" /> },
+      { title: "Indicações", href: "/app/indicacoes", icon: <Share2 className="w-4 h-4" /> },
+      { title: "Central de Alertas", href: "/app/alertas", icon: <Bell className="w-4 h-4" /> },
     ]
   },
   {
     title: "PRODUTOS & ESTOQUE",
-    icon: <IconPackage size={16} />,
+    icon: <Package className="w-4 h-4" />,
     items: [
-      { title: "Visão Geral", href: "/app/produtos", icon: <IconPackage size={16} /> },
-      { title: "Estoque Inteligente", href: "/app/estoque-inteligente", icon: <IconBrain size={16} />, feature: "estoque" },
-      { title: "Lotes & Validade", href: "/app/estoque/lotes", icon: <IconPackage size={16} /> },
-      { title: "Compre Junto", href: "/app/upsell", icon: <IconSparkles size={16} /> },
-      { title: "Encomendas", href: "/app/encomendas", icon: <IconTruck size={16} /> },
-      { title: "Trocas e Devoluções", href: "/app/trocas", icon: <IconRefresh size={16} /> },
-      { title: "Conferência", href: "/app/conferencia", icon: <IconScan size={16} /> },
-      { title: "Etiquetas", href: "/app/etiquetas", icon: <IconTag size={16} /> },
-      { title: "Transferências", href: "/app/estoque/transferencias", icon: <IconArrowsLeftRight size={16} />, feature: "multi_loja" },
-      { title: "Auditoria (Bipagem Dupla)", href: "/app/estoque/auditoria", icon: <IconShieldCheck size={16} /> },
+      { title: "Visão Geral", href: "/app/produtos", icon: <Package className="w-4 h-4" /> },
+      { title: "Estoque Inteligente", href: "/app/estoque-inteligente", icon: <BrainCircuit className="w-4 h-4" />, feature: "estoque" },
+      { title: "Lotes & Validade", href: "/app/estoque/lotes", icon: <Package className="w-4 h-4" /> },
+      { title: "Compre Junto", href: "/app/upsell", icon: <Sparkles className="w-4 h-4" /> },
+      { title: "Encomendas", href: "/app/encomendas", icon: <Truck className="w-4 h-4" /> },
+      { title: "Trocas e Devoluções", href: "/app/trocas", icon: <RefreshCcw className="w-4 h-4" /> },
+      { title: "Conferência", href: "/app/conferencia", icon: <Scan className="w-4 h-4" /> },
+      { title: "Etiquetas", href: "/app/etiquetas", icon: <Tag className="w-4 h-4" /> },
+      { title: "Transferências", href: "/app/estoque/transferencias", icon: <ArrowRightLeft className="w-4 h-4" />, feature: "multi_loja" },
+      { title: "Auditoria (Bipagem Dupla)", href: "/app/estoque/auditoria", icon: <ShieldCheck className="w-4 h-4" /> },
     ]
   },
 
   {
     title: "FINANCEIRO",
-    icon: <IconCurrencyDollar size={16} />,
+    icon: <DollarSign className="w-4 h-4" />,
     items: [
-      { title: "Painel", href: "/app/financeiro", icon: <IconLayoutDashboard size={16} /> },
-      { title: "Contas a Receber", href: "/app/financeiro/contas-receber", icon: <IconFileText size={16} /> },
-      { title: "Crediário", href: "/app/financeiro/crediario", icon: <IconCreditCard size={16} /> },
-      { title: "Carteira do Cliente", href: "/app/financeiro/carteira", icon: <IconCurrencyDollar size={16} /> },
-      { title: "DRE & Fluxo", href: "/app/financeiro/dre", icon: <IconTrendingUp size={16} /> },
-      { title: "Comissões", href: "/app/financeiro/comissoes", icon: <IconAward size={16} /> },
-      { title: "Calendário Fiscal", href: "/app/fiscal/calendario", icon: <IconCalendar size={16} /> },
-      { title: "Metas", href: "/app/metas", icon: <IconTarget size={16} /> },
-      { title: "Taxas", href: "/app/financeiro/taxas", icon: <IconSettings size={16} /> },
-      { title: "Portal do Contador", href: "/app/portal-contador", icon: <IconBriefcase size={16} /> },
+      { title: "Painel", href: "/app/financeiro", icon: <LayoutDashboard className="w-4 h-4" /> },
+      { title: "Contas a Receber", href: "/app/financeiro/contas-receber", icon: <FileText className="w-4 h-4" /> },
+      { title: "Crediário", href: "/app/financeiro/crediario", icon: <CreditCard className="w-4 h-4" /> },
+      { title: "Carteira do Cliente", href: "/app/financeiro/carteira", icon: <DollarSign className="w-4 h-4" /> },
+      { title: "DRE & Fluxo", href: "/app/financeiro/dre", icon: <TrendingUp className="w-4 h-4" /> },
+      { title: "Comissões", href: "/app/financeiro/comissoes", icon: <Award className="w-4 h-4" /> },
+      { title: "Calendário Fiscal", href: "/app/fiscal/calendario", icon: <Calendar className="w-4 h-4" /> },
+      { title: "Metas", href: "/app/metas", icon: <Target className="w-4 h-4" /> },
+      { title: "Taxas", href: "/app/financeiro/taxas", icon: <Settings className="w-4 h-4" /> },
+      { title: "Portal do Contador", href: "/app/portal-contador", icon: <Briefcase className="w-4 h-4" /> },
     ]
   },
   {
     title: "RH & PESSOAS",
-    icon: <IconUsersGroup size={16} />,
+    icon: <UsersRound className="w-4 h-4" />,
     items: [
-      { title: "Funcionários", href: "/app/rh/funcionarios", icon: <IconUsersGroup size={16} /> },
-      { title: "Controle de Ponto", href: "/app/rh/ponto", icon: <IconCalendar size={16} /> },
-      { title: "Férias", href: "/app/rh/ferias", icon: <IconCalendar size={16} /> },
-      { title: "Advertências", href: "/app/rh/advertencias", icon: <IconShieldCheck size={16} /> },
-      { title: "Folha de Pagamento", href: "/app/rh/folha", icon: <IconCurrencyDollar size={16} /> },
+      { title: "Funcionários", href: "/app/rh/funcionarios", icon: <UsersRound className="w-4 h-4" /> },
+      { title: "Controle de Ponto", href: "/app/rh/ponto", icon: <Calendar className="w-4 h-4" /> },
+      { title: "Férias", href: "/app/rh/ferias", icon: <Calendar className="w-4 h-4" /> },
+      { title: "Advertências", href: "/app/rh/advertencias", icon: <ShieldCheck className="w-4 h-4" /> },
+      { title: "Folha de Pagamento", href: "/app/rh/folha", icon: <DollarSign className="w-4 h-4" /> },
     ]
   },
   {
     title: "IA & ASSISTENTES",
-    icon: <IconSparkles size={16} />,
+    icon: <Sparkles className="w-4 h-4" />,
     items: [
-      { title: "Lu Assistente (interno)", href: "/app/assistente", icon: <IconSparkles size={16} /> },
-      { title: "Lu-Bot WhatsApp", href: "/app/lubot", icon: <IconMessage size={16} />, feature: "lubot_vendas_wpp" },
-      { title: "Números WhatsApp", href: "/app/lubot/numeros", icon: <IconMessage size={16} />, feature: "lubot_vendas_wpp" },
-      { title: "Consumo de IA", href: "/app/admin/consumo-ia", icon: <IconSparkles size={16} />, feature: "lubot_vendas_wpp" },
-      { title: "Central IA", href: "/app/central-ia", icon: <IconSparkles size={16} />, feature: "central_ia" },
+      { title: "Lu Assistente (interno)", href: "/app/assistente", icon: <Sparkles className="w-4 h-4" /> },
+      { title: "Lu-Bot WhatsApp", href: "/app/lubot", icon: <MessageSquare className="w-4 h-4" />, feature: "lubot_vendas_wpp" },
+      { title: "Números WhatsApp", href: "/app/lubot/numeros", icon: <MessageSquare className="w-4 h-4" />, feature: "lubot_vendas_wpp" },
+      { title: "Consumo de IA", href: "/app/admin/consumo-ia", icon: <Sparkles className="w-4 h-4" />, feature: "lubot_vendas_wpp" },
+      { title: "Central IA", href: "/app/central-ia", icon: <Sparkles className="w-4 h-4" />, feature: "central_ia" },
     ]
   },
   {
     title: "SUPORTE",
-    icon: <IconLifebuoy size={16} />,
+    icon: <LifeBuoy className="w-4 h-4" />,
     defaultOpen: true,
     items: [
-      { title: "Central de Ajuda", href: "/app/central-ajuda", icon: <IconLifebuoy size={16} /> },
-      { title: "Abrir Chamado", href: "/app/chamados/novo", icon: <IconMessage size={16} /> },
+      { title: "Central de Ajuda", href: "/app/central-ajuda", icon: <LifeBuoy className="w-4 h-4" /> },
+      { title: "Abrir Chamado", href: "/app/chamados/novo", icon: <MessageSquare className="w-4 h-4" /> },
     ]
   },
   {
     title: "ADMINISTRAÇÃO",
-    icon: <IconSettings size={16} />,
+    icon: <Settings className="w-4 h-4" />,
     items: [
-      { title: "Backups", href: "/app/backups", icon: <IconServer size={16} /> },
-      { title: "Configurações", href: "/app/configuracoes", icon: <IconSettings size={16} /> },
+      { title: "Backups", href: "/app/backups", icon: <HardDrive className="w-4 h-4" /> },
+      { title: "Configurações", href: "/app/configuracoes", icon: <Settings className="w-4 h-4" /> },
     ]
   }
 ];
@@ -202,7 +245,7 @@ export function AppSidebar() {
                   variant="ghost"
                   size="sm"
                   className={cn(
-                    "w-full h-8 px-2 justify-between hover:bg-slate-100 dark:hover:bg-slate-800 font-semibold text-xs uppercase tracking-[0.12em] text-slate-500 transition-all",
+                    "w-full h-8 px-2 justify-between hover:bg-slate-100 dark:hover:bg-slate-800 font-bold text-[10px] uppercase tracking-[0.12em] text-slate-500 transition-all",
                     openGroup === group.title && "text-blue-600"
                   )}
                 >
@@ -210,7 +253,7 @@ export function AppSidebar() {
                     {group.icon}
                     {group.title}
                   </div>
-                  <IconChevronDown className={cn("w-3.5 h-3.5 transition-transform", openGroup === group.title && "rotate-180")} />
+                  <ChevronDown className={cn("w-3.5 h-3.5 transition-transform", openGroup === group.title && "rotate-180")} />
                 </Button>
               </CollapsibleTrigger>
               <CollapsibleContent className="space-y-0.5 pt-1 ml-3.5 border-l border-slate-100 dark:border-slate-800">
@@ -230,7 +273,7 @@ export function AppSidebar() {
                       {item.title}
                     </div>
                     {item.badge && (
-                      <Badge variant="secondary" className="h-4 px-1.5 text-xs bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400 border-none">
+                      <Badge variant="secondary" className="h-4 px-1.5 text-[10px] bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400 border-none">
                         {item.badge}
                       </Badge>
                     )}
@@ -248,20 +291,20 @@ export function AppSidebar() {
         <div className="flex items-center gap-3 mb-4">
           <Avatar className="w-9 h-9 border-2 border-blue-100 dark:border-blue-900">
             <AvatarImage src="" />
-            <AvatarFallback className="bg-blue-600 text-white font-semibold">
+            <AvatarFallback className="bg-blue-600 text-white font-bold">
               {user?.email?.charAt(0).toUpperCase() ?? "U"}
             </AvatarFallback>
           </Avatar>
           <div className="flex flex-col min-w-0">
-            <span className="text-sm font-semibold dark:text-white truncate">
+            <span className="text-sm font-bold dark:text-white truncate">
               {user?.email ?? "Usuário"}
             </span>
-            <span className="text-xs font-semibold text-slate-400 uppercase tracking-widest">Proprietário</span>
+            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Proprietário</span>
           </div>
         </div>
         <div className="flex items-center justify-between">
           <Button variant="ghost" size="icon" className="text-slate-500 hover:text-blue-600">
-            <IconMoon size={16} />
+            <Moon className="w-4 h-4" />
           </Button>
           <AlertDialog>
             <AlertDialogTrigger asChild>
@@ -270,7 +313,7 @@ export function AppSidebar() {
                 size="sm"
                 className="text-slate-500 hover:text-red-500 gap-2"
               >
-                <IconLogout size={16} />
+                <LogOut className="w-4 h-4" />
                 Sair
               </Button>
             </AlertDialogTrigger>

@@ -11,7 +11,7 @@
  */
 
 import React from 'react';
-import { IconUser, IconPackage, IconShoppingCart, IconCreditCard, IconCircleCheck, IconCheck, IconChevronRight } from "@tabler/icons-react";
+import { User, Package, ShoppingCart, CreditCard, CheckCircle2, Check, ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface WizardProgressProps {
@@ -19,7 +19,7 @@ interface WizardProgressProps {
   steps: string[];
 }
 
-const stepIcons = [IconUser, IconPackage, IconShoppingCart, IconCreditCard, IconCircleCheck];
+const stepIcons = [User, Package, ShoppingCart, CreditCard, CheckCircle2];
 
 export const WizardProgress: React.FC<WizardProgressProps> = ({ currentStep, steps }) => {
   return (
@@ -28,7 +28,7 @@ export const WizardProgress: React.FC<WizardProgressProps> = ({ currentStep, ste
         const stepNumber = index + 1;
         const isCurrent = stepNumber === currentStep;
         const isCompleted = stepNumber < currentStep;
-        const Icon = stepIcons[index] || IconUser;
+        const Icon = stepIcons[index] || User;
 
         return (
           <React.Fragment key={step}>
@@ -44,7 +44,7 @@ export const WizardProgress: React.FC<WizardProgressProps> = ({ currentStep, ste
             >
               <div
                 className={cn(
-                  "w-10 h-10 rounded-xl flex items-center justify-center font-semibold text-sm shrink-0 transition-all",
+                  "w-10 h-10 rounded-xl flex items-center justify-center font-black text-sm shrink-0 transition-all",
                   isCurrent
                     ? "bg-white/20 text-white"
                     : isCompleted
@@ -52,12 +52,12 @@ export const WizardProgress: React.FC<WizardProgressProps> = ({ currentStep, ste
                     : "bg-slate-100 text-slate-400"
                 )}
               >
-                {isCompleted ? <IconCheck size={20} /> : stepNumber}
+                {isCompleted ? <Check className="w-5 h-5" /> : stepNumber}
               </div>
               <div className="min-w-0 flex-1">
                 <div
                   className={cn(
-                    "flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.2em]",
+                    "flex items-center gap-1.5 text-[9px] font-black uppercase tracking-[0.2em]",
                     isCurrent ? "text-white/70" : "text-slate-400"
                   )}
                 >
@@ -65,7 +65,7 @@ export const WizardProgress: React.FC<WizardProgressProps> = ({ currentStep, ste
                 </div>
                 <p
                   className={cn(
-                    "font-semibold text-base truncate mt-0.5",
+                    "font-black text-base truncate mt-0.5",
                     isCurrent ? "text-white" : isCompleted ? "text-slate-900" : "text-slate-900"
                   )}
                 >
@@ -75,7 +75,7 @@ export const WizardProgress: React.FC<WizardProgressProps> = ({ currentStep, ste
             </div>
             {index < steps.length - 1 && (
               <div className="flex items-center text-slate-300 shrink-0">
-                <IconChevronRight size={20} />
+                <ChevronRight className="w-5 h-5" />
               </div>
             )}
           </React.Fragment>

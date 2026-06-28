@@ -18,7 +18,10 @@ import { Switch } from "@/components/ui/switch";
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table";
-import { IconCalendarTime, IconPlus, IconCircleCheck, IconAlertTriangle, IconSparkles, IconAlertCircle, IconClock, IconWallet, IconChecks } from "@tabler/icons-react";
+import {
+  CalendarClock, Plus, CheckCircle2, AlertTriangle, Sparkles,
+  AlertCircle, Clock, Wallet, CheckCheck,
+} from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
@@ -109,13 +112,13 @@ function CalendarioFiscal() {
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
           <h1 className="text-2xl font-semibold text-slate-900 flex items-center gap-2">
-            <IconCalendarTime className="text-[#4F3EF5]" size={24} /> Calendário fiscal
+            <CalendarClock className="w-6 h-6 text-[#4F3EF5]" /> Calendário fiscal
           </h1>
           <p className="text-sm text-slate-500 mt-1">DAS, DARF, SIMPLES e demais vencimentos com alertas automáticos</p>
         </div>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
-            <Button className="gap-2 bg-[#4F3EF5] hover:bg-[#4334d4]"><IconPlus size={16} /> Novo vencimento</Button>
+            <Button className="gap-2 bg-[#4F3EF5] hover:bg-[#4334d4]"><Plus className="w-4 h-4" /> Novo vencimento</Button>
           </DialogTrigger>
           <DialogContent>
             <DialogHeader><DialogTitle>Novo vencimento</DialogTitle></DialogHeader>
@@ -135,7 +138,7 @@ function CalendarioFiscal() {
       {/* Banner LuBot */}
       <div className="bg-[#EEEDFE] border border-[#AFA9EC] rounded-xl p-4 flex items-center gap-3">
         <div className="w-10 h-10 rounded-lg bg-white flex items-center justify-center">
-          <IconSparkles className="text-[#4F3EF5]" size={20} />
+          <Sparkles className="w-5 h-5 text-[#4F3EF5]" />
         </div>
         <div className="flex-1">
           <div className="text-sm font-semibold text-[#3C3489]">LuBot — Assistente fiscal</div>
@@ -146,10 +149,10 @@ function CalendarioFiscal() {
 
       {/* KPIs */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <KpiCard icon={<IconAlertCircle size={20} />} bg="bg-rose-50" iconColor="text-rose-600" label="Vencidos" value={agrupado.vencidos.length} valueColor="text-rose-600" />
-        <KpiCard icon={<IconClock size={20} />} bg="bg-amber-50" iconColor="text-amber-600" label="Próximos 7 dias" value={proximos7.length} valueColor="text-amber-600" />
-        <KpiCard icon={<IconWallet size={20} />} bg="bg-[#EEEDFE]" iconColor="text-[#4F3EF5]" label="Total pendente" value={`R$ ${agrupado.totalPend.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`} valueColor="text-[#4F3EF5]" />
-        <KpiCard icon={<IconChecks size={20} />} bg="bg-emerald-50" iconColor="text-emerald-600" label="Pagos este mês" value={pagosMesCount} valueColor="text-emerald-600" />
+        <KpiCard icon={<AlertCircle className="w-5 h-5" />} bg="bg-rose-50" iconColor="text-rose-600" label="Vencidos" value={agrupado.vencidos.length} valueColor="text-rose-600" />
+        <KpiCard icon={<Clock className="w-5 h-5" />} bg="bg-amber-50" iconColor="text-amber-600" label="Próximos 7 dias" value={proximos7.length} valueColor="text-amber-600" />
+        <KpiCard icon={<Wallet className="w-5 h-5" />} bg="bg-[#EEEDFE]" iconColor="text-[#4F3EF5]" label="Total pendente" value={`R$ ${agrupado.totalPend.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`} valueColor="text-[#4F3EF5]" />
+        <KpiCard icon={<CheckCheck className="w-5 h-5" />} bg="bg-emerald-50" iconColor="text-emerald-600" label="Pagos este mês" value={pagosMesCount} valueColor="text-emerald-600" />
       </div>
 
       {/* Progresso fiscal */}
@@ -170,7 +173,7 @@ function CalendarioFiscal() {
       {/* Alerta de vencido */}
       {primeiroVencido && (
         <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 flex items-center gap-3">
-          <IconAlertTriangle className="text-amber-600 shrink-0" size={20} />
+          <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0" />
           <div className="flex-1 text-sm">
             <span className="font-semibold text-amber-900">{primeiroVencido.nome_imposto}</span>
             <span className="text-amber-800"> está vencido há {Math.abs(diasAte(primeiroVencido.data_vencimento))} dias</span>
@@ -256,7 +259,7 @@ function CalendarioFiscal() {
                       <TableCell>
                         {r.status !== "pago" && (
                           <Button size="sm" variant="outline" className="gap-1 border-slate-200" onClick={() => marcarPago(r.id)}>
-                            <IconCircleCheck size={12} /> Marcar pago
+                            <CheckCircle2 className="w-3 h-3" /> Marcar pago
                           </Button>
                         )}
                       </TableCell>
@@ -299,9 +302,9 @@ function CalendarioFiscal() {
                         <div className={cn("w-2 h-2 rounded-full shrink-0", cor)} />
                         <div className="flex-1 min-w-0">
                           <div className="text-xs font-semibold text-slate-900 truncate">{r.nome_imposto}</div>
-                          <div className="text-xs text-slate-500">{new Date(r.data_vencimento).toLocaleDateString("pt-BR")}</div>
+                          <div className="text-[10px] text-slate-500">{new Date(r.data_vencimento).toLocaleDateString("pt-BR")}</div>
                         </div>
-                        <span className="text-xs font-semibold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full">
+                        <span className="text-[10px] font-semibold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full">
                           {dias === 0 ? "hoje" : `${dias}d`}
                         </span>
                       </div>

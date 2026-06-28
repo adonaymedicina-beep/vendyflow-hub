@@ -13,7 +13,7 @@
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { IconSparkles, IconArrowRight, IconX } from "@tabler/icons-react";
+import { Sparkles, ArrowRight, X } from "lucide-react";
 import { useTenant } from "@/hooks/use-tenant";
 import { getOnboardingPhases } from "@/lib/onboarding-phases";
 
@@ -48,10 +48,10 @@ export function OnboardingResumeBanner() {
   return (
     <div className="rounded-[14px] border border-blue-200 bg-gradient-to-r from-blue-50 to-indigo-50 px-5 py-4 flex items-center gap-3.5 mb-3">
       <div className="h-10 w-10 rounded-[10px] bg-white flex items-center justify-center shrink-0">
-        <IconSparkles className="text-blue-600" size={20} />
+        <Sparkles className="h-5 w-5 text-blue-600" />
       </div>
       <div className="flex-1 min-w-0">
-        <div className="text-[13.5px] font-semibold text-blue-900">
+        <div className="text-[13.5px] font-bold text-blue-900">
           Continue configurando sua loja ({phasesDone}/3 fases)
         </div>
         <div className="text-[12px] text-blue-700/80">
@@ -63,17 +63,17 @@ export function OnboardingResumeBanner() {
       <Link
         to="/onboarding"
         search={{ phase: nextPhase } as any}
-        className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-[13px] font-semibold rounded-[9px] px-5 py-2.5 transition-colors shrink-0"
+        className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-[13px] font-bold rounded-[9px] px-5 py-2.5 transition-colors shrink-0"
       >
         Retomar
-        <IconArrowRight size={16} />
+        <ArrowRight className="h-4 w-4" />
       </Link>
       <button
         onClick={handleDismiss}
         className="h-8 w-8 rounded-full hover:bg-white/60 flex items-center justify-center text-blue-700 shrink-0"
         aria-label="Dispensar"
       >
-        <IconX size={16} />
+        <X className="h-4 w-4" />
       </button>
     </div>
   );

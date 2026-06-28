@@ -1,8 +1,16 @@
 /**
  * VENDY360-DOC — Logo Vendy360
  * Arquivo: src/components/Logo.tsx
+ *
+ * Componente reutilizável que renderiza a marca em diferentes tamanhos.
+ *
+ * Convenções:
+ *  - Funções/handlers principais têm comentário acima descrevendo seu papel.
+ *  - Chamadas supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
  */
 
+import logoAsset from "@/assets/vendy360-logo.png.asset.json";
 import { cn } from "@/lib/utils";
 
 interface LogoProps {
@@ -13,16 +21,17 @@ interface LogoProps {
 
 export function Logo({ className, height = 32, variant = "default" }: LogoProps) {
   return (
-    <span
-      style={{ height, lineHeight: `${height}px`, fontSize: height * 0.6 }}
+    <img
+      src={logoAsset.url}
+      alt="Vendy360"
+      style={{ height }}
       className={cn(
-        "inline-flex items-center font-bold tracking-tight select-none",
-        variant === "white" ? "text-white" : "text-foreground",
+        "w-auto object-contain select-none", 
+        variant === "white" && "brightness-0 invert",
         className
       )}
-    >
-      Vendy360
-    </span>
+      draggable={false}
+    />
   );
 }
 

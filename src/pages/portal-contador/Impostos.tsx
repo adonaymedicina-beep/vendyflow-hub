@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { fetchVencimentos } from "@/hooks/use-impostos";
 import { format, isBefore, parseISO } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { IconBell, IconCalendar, IconCurrencyDollar } from "@tabler/icons-react";
+import { Bell, Calendar, DollarSign } from "lucide-react";
 
 export default function ContadorImpostos() {
   const { data: vencimentos, isLoading } = useQuery({
@@ -31,10 +31,10 @@ export default function ContadorImpostos() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium">Vencimentos este mês</CardTitle>
-            <IconCalendar className="text-muted-foreground" size={16} />
+            <Calendar className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-semibold">
+            <div className="text-2xl font-bold">
               {vencimentos?.filter(v => format(parseISO(v.data_vencimento), 'MM') === format(new Date(), 'MM')).length || 0}
             </div>
           </CardContent>
@@ -42,10 +42,10 @@ export default function ContadorImpostos() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium">Total Pendente</CardTitle>
-            <IconCurrencyDollar className="text-muted-foreground" size={16} />
+            <DollarSign className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-semibold">
+            <div className="text-2xl font-bold">
               R$ {vencimentos?.filter(v => v.status === 'pendente').reduce((acc, v) => acc + (v.valor || 0), 0).toFixed(2)}
             </div>
           </CardContent>
@@ -53,10 +53,10 @@ export default function ContadorImpostos() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium">Alertas Ativos</CardTitle>
-            <IconBell className="text-muted-foreground" size={16} />
+            <Bell className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-semibold">
+            <div className="text-2xl font-bold">
               {vencimentos?.filter(v => v.status === 'pendente' && !isBefore(parseISO(v.data_vencimento), new Date())).length || 0}
             </div>
           </CardContent>

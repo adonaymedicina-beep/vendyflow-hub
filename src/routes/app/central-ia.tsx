@@ -4,7 +4,10 @@
  */
 
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { IconTrendingUp, IconAlertCircle, IconBox, IconSparkles, IconTarget, IconArrowRight, IconBolt, IconChartBar, IconBrain, IconInfoCircle, IconChevronRight } from "@tabler/icons-react";
+import {
+  TrendingUp, AlertCircle, Box, Sparkles, Target, ArrowRight,
+  Zap, BarChart3, BrainCircuit, Info, ChevronRight,
+} from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -123,7 +126,7 @@ function CentralIA() {
       d: `${brl(receitaMes)} em ${totalVendas} vendas. Ticket médio: ${brl(ticketMedio)}. ${variacaoReceita >= 0 ? `Alta de ${variacaoReceita}%` : `Queda de ${Math.abs(variacaoReceita)}%`} vs mês anterior.`,
       cat: "Vendas",
       status: variacaoReceita >= 0 ? "oportunidade" : "alerta",
-      icon: <IconTrendingUp className="text-emerald-500" size={20} />,
+      icon: <TrendingUp className="w-5 h-5 text-emerald-500" />,
       link: "/app/vendas",
     },
     {
@@ -133,7 +136,7 @@ function CentralIA() {
         : "Nenhum cliente em risco no momento. Base de clientes saudável.",
       cat: "Retenção",
       status: clientesEmRisco > 5 ? "crítico" : clientesEmRisco > 0 ? "alerta" : "oportunidade",
-      icon: <IconAlertCircle className="text-amber-500" size={20} />,
+      icon: <AlertCircle className="w-5 h-5 text-amber-500" />,
       link: "/app/crm/funil",
     },
     {
@@ -143,7 +146,7 @@ function CentralIA() {
         : "Nenhum produto em nível crítico de estoque.",
       cat: "Estoque",
       status: produtosRuptura > 3 ? "crítico" : produtosRuptura > 0 ? "alerta" : "oportunidade",
-      icon: <IconBox className="text-red-500" size={20} />,
+      icon: <Box className="w-5 h-5 text-red-500" />,
       link: "/app/estoque-inteligente",
     },
     {
@@ -153,7 +156,7 @@ function CentralIA() {
         : "Nenhuma regra de upsell configurada. Acesse Produtos → Compre Junto para criar sugestões automáticas.",
       cat: "Marketing",
       status: (upsellItems ?? []).length > 0 ? "oportunidade" : "alerta",
-      icon: <IconSparkles className="text-purple-500" size={20} />,
+      icon: <Sparkles className="w-5 h-5 text-purple-500" />,
       link: "/app/upsell",
     },
   ];
@@ -163,11 +166,11 @@ function CentralIA() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
           <div className="w-12 h-12 bg-purple-100 rounded-2xl flex items-center justify-center text-purple-600">
-            <IconBrain size={24} />
+            <BrainCircuit className="w-6 h-6" />
           </div>
           <div>
-            <h1 className="text-3xl font-semibold tracking-tight text-slate-900">Central IA</h1>
-            <p className="text-slate-500 font-semibold text-sm">
+            <h1 className="text-3xl font-black tracking-tight text-slate-900">Central IA</h1>
+            <p className="text-slate-500 font-bold text-sm">
               Insights baseados nos dados reais da sua loja · {format(now, "MMMM yyyy", { locale: ptBR })}
             </p>
           </div>
@@ -189,29 +192,29 @@ function CentralIA() {
                   <CardHeader className="pb-4">
                     <div className="flex items-center justify-between mb-2">
                       <Badge className={cn(
-                        "font-semibold text-xs uppercase tracking-widest px-2 py-0.5 border-none",
+                        "font-black text-[9px] uppercase tracking-widest px-2 py-0.5 border-none",
                         insight.status === "oportunidade" ? "bg-emerald-100 text-emerald-600" :
                         insight.status === "alerta" ? "bg-amber-100 text-amber-600" :
                         "bg-red-100 text-red-600"
                       )}>
                         {insight.status}
                       </Badge>
-                      <span className="text-xs font-semibold text-slate-300 uppercase">{insight.cat}</span>
+                      <span className="text-[10px] font-bold text-slate-300 uppercase">{insight.cat}</span>
                     </div>
                     <div className="flex items-center gap-3">
                       <div className="w-10 h-10 bg-slate-50 rounded-xl flex items-center justify-center">
                         {insight.icon}
                       </div>
-                      <CardTitle className="text-base font-semibold text-slate-900">{insight.t}</CardTitle>
+                      <CardTitle className="text-base font-black text-slate-900">{insight.t}</CardTitle>
                     </div>
                   </CardHeader>
                   <CardContent>
-                    <p className="text-sm font-semibold text-slate-500 leading-relaxed mb-6">
+                    <p className="text-sm font-bold text-slate-500 leading-relaxed mb-6">
                       {insight.d}
                     </p>
                     <Link to={insight.link}>
-                      <Button variant="ghost" className="w-full justify-between h-10 rounded-xl text-xs font-semibold uppercase text-purple-600 hover:bg-purple-50 px-4">
-                        Ver detalhes <IconArrowRight size={16} />
+                      <Button variant="ghost" className="w-full justify-between h-10 rounded-xl text-xs font-black uppercase text-purple-600 hover:bg-purple-50 px-4">
+                        Ver detalhes <ArrowRight className="w-4 h-4" />
                       </Button>
                     </Link>
                   </CardContent>
@@ -220,32 +223,32 @@ function CentralIA() {
             </div>
 
             <Card className="border-none shadow-sm bg-white rounded-[32px] p-8">
-              <h3 className="text-lg font-semibold mb-8 flex items-center gap-2">
-                <IconTarget className="text-blue-600" size={20} /> Métricas do Mês
+              <h3 className="text-lg font-black mb-8 flex items-center gap-2">
+                <Target className="w-5 h-5 text-blue-600" /> Métricas do Mês
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                 <div className="space-y-2">
-                  <p className="text-xs font-semibold uppercase tracking-widest text-slate-400">Faturamento</p>
-                  <div className="text-3xl font-semibold text-slate-900">{brl(receitaMes)}</div>
-                  <p className={cn("text-xs font-semibold uppercase tracking-widest",
+                  <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Faturamento</p>
+                  <div className="text-3xl font-black text-slate-900">{brl(receitaMes)}</div>
+                  <p className={cn("text-[10px] font-bold uppercase tracking-widest",
                     variacaoReceita >= 0 ? "text-emerald-500" : "text-red-500"
                   )}>
                     {variacaoReceita >= 0 ? "+" : ""}{variacaoReceita}% vs mês anterior
                   </p>
                 </div>
                 <div className="space-y-2">
-                  <p className="text-xs font-semibold uppercase tracking-widest text-slate-400">Clientes em Risco</p>
-                  <div className="text-3xl font-semibold text-slate-900">{clientesEmRisco}</div>
-                  <p className={cn("text-xs font-semibold uppercase tracking-widest",
+                  <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Clientes em Risco</p>
+                  <div className="text-3xl font-black text-slate-900">{clientesEmRisco}</div>
+                  <p className={cn("text-[10px] font-bold uppercase tracking-widest",
                     clientesEmRisco === 0 ? "text-emerald-500" : "text-amber-500"
                   )}>
                     {clientesEmRisco === 0 ? "Base saudável" : "Precisam de atenção"}
                   </p>
                 </div>
                 <div className="space-y-2">
-                  <p className="text-xs font-semibold uppercase tracking-widest text-slate-400">Estoque Crítico</p>
-                  <div className="text-3xl font-semibold text-slate-900">{produtosRuptura}</div>
-                  <p className={cn("text-xs font-semibold uppercase tracking-widest",
+                  <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Estoque Crítico</p>
+                  <div className="text-3xl font-black text-slate-900">{produtosRuptura}</div>
+                  <p className={cn("text-[10px] font-bold uppercase tracking-widest",
                     produtosRuptura === 0 ? "text-emerald-500" : "text-red-500"
                   )}>
                     {produtosRuptura === 0 ? "Estoque ok" : "variante(s) crítica(s)"}
@@ -258,13 +261,13 @@ function CentralIA() {
           <div className="space-y-8">
             <Card className="border-none shadow-sm bg-[#0D1B3E] text-white rounded-[32px] p-6 overflow-hidden relative">
               <div className="absolute top-0 right-0 p-4 opacity-10">
-                <IconBolt size={96} />
+                <Zap className="w-24 h-24" />
               </div>
-              <h3 className="text-lg font-semibold mb-6 relative z-10 flex items-center gap-2">
-                <IconSparkles className="text-blue-400" size={20} /> Resumo do Mês
+              <h3 className="text-lg font-black mb-6 relative z-10 flex items-center gap-2">
+                <Sparkles className="w-5 h-5 text-blue-400" /> Resumo do Mês
               </h3>
               <div className="space-y-4 relative z-10">
-                <p className="text-xs font-semibold text-blue-100 leading-relaxed">
+                <p className="text-xs font-bold text-blue-100 leading-relaxed">
                   {receitaMes > 0
                     ? `Sua loja faturou ${brl(receitaMes)} em ${totalVendas} vendas este mês. ${variacaoReceita >= 0 ? `Crescimento de ${variacaoReceita}% em relação ao mês anterior.` : `Queda de ${Math.abs(variacaoReceita)}% em relação ao mês anterior. Avalie ações de reativação.`}`
                     : "Nenhuma venda registrada neste mês ainda. Inicie uma venda no PDV."}
@@ -272,34 +275,34 @@ function CentralIA() {
                 <Separator className="bg-white/10" />
                 <div className="flex items-center gap-3 p-3 bg-white/5 rounded-2xl border border-white/10">
                   <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
-                    <IconChartBar size={16} />
+                    <BarChart3 className="w-4 h-4" />
                   </div>
                   <div>
-                    <p className="text-xs font-semibold uppercase text-white/50">Ticket Médio</p>
-                    <p className="text-xs font-semibold">{brl(ticketMedio)} por venda</p>
+                    <p className="text-[10px] font-black uppercase text-white/50">Ticket Médio</p>
+                    <p className="text-xs font-bold">{brl(ticketMedio)} por venda</p>
                   </div>
                 </div>
               </div>
             </Card>
 
             <Card className="border-none shadow-sm bg-white rounded-[32px] p-6">
-              <h3 className="text-lg font-semibold mb-6">Upsell Ativo</h3>
+              <h3 className="text-lg font-black mb-6">Upsell Ativo</h3>
               {(upsellItems ?? []).length === 0 ? (
-                <p className="text-sm text-slate-400 font-semibold">Nenhuma regra configurada.</p>
+                <p className="text-sm text-slate-400 font-bold">Nenhuma regra configurada.</p>
               ) : (
                 <div className="space-y-4">
                   {(upsellItems ?? []).map((up: any, i: number) => (
                     <div key={i} className="p-4 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between">
                       <div>
-                        <p className="text-sm font-semibold text-slate-900">{up.sugerido?.nome ?? "Produto"}</p>
-                        <p className="text-xs font-semibold text-slate-400 uppercase tracking-widest">
+                        <p className="text-sm font-black text-slate-900">{up.sugerido?.nome ?? "Produto"}</p>
+                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
                           Com: {up.ancora?.nome ?? "—"}
                         </p>
                       </div>
                       {up.conversao_percent != null && (
                         <div className="text-right">
-                          <span className="text-xs font-semibold uppercase text-slate-300 block">Conversão</span>
-                          <span className="text-xs font-semibold text-blue-600">{up.conversao_percent}%</span>
+                          <span className="text-[10px] font-black uppercase text-slate-300 block">Conversão</span>
+                          <span className="text-xs font-black text-blue-600">{up.conversao_percent}%</span>
                         </div>
                       )}
                     </div>
@@ -310,15 +313,15 @@ function CentralIA() {
 
             <Card className="border-none shadow-sm bg-emerald-50 rounded-[32px] p-6 border border-emerald-100">
               <div className="flex items-center gap-3 text-emerald-600 mb-4">
-                <IconInfoCircle size={24} />
-                <h3 className="font-semibold text-sm uppercase tracking-widest">Dica</h3>
+                <Info className="w-6 h-6" />
+                <h3 className="font-black text-sm uppercase tracking-widest">Dica</h3>
               </div>
-              <p className="text-xs font-semibold text-emerald-700 leading-relaxed">
+              <p className="text-xs font-bold text-emerald-700 leading-relaxed">
                 Use o Assistente Lu para consultar dados em linguagem natural: "quanto vendi hoje?", "quais clientes estão inativos?".
               </p>
               <Link to="/app/assistente">
-                <Button variant="link" className="text-emerald-600 font-semibold text-xs uppercase tracking-widest p-0 mt-4 h-auto">
-                  Abrir Assistente <IconChevronRight className="inline" size={16} />
+                <Button variant="link" className="text-emerald-600 font-black text-xs uppercase tracking-widest p-0 mt-4 h-auto">
+                  Abrir Assistente <ChevronRight className="w-4 h-4 inline" />
                 </Button>
               </Link>
             </Card>

@@ -11,7 +11,13 @@
  */
 
 import React from "react";
-import { IconBuilding, IconChevronDown, IconWorld, IconCirclePlus, IconCheck } from "@tabler/icons-react";
+import { 
+  Building2, 
+  ChevronDown, 
+  Globe, 
+  PlusCircle,
+  Check
+} from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -74,19 +80,19 @@ export function LojaSelector() {
             className="w-full flex items-center justify-between p-2 h-auto hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800"
           >
             <div className="flex items-center gap-3 text-left">
-              <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center text-white font-semibold shrink-0">
-                {selectedLojaId ? <IconBuilding size={16} /> : <IconWorld size={16} />}
+              <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center text-white font-bold shrink-0">
+                {selectedLojaId ? <Building2 className="w-4 h-4" /> : <Globe className="w-4 h-4" />}
               </div>
               <div className="flex flex-col overflow-hidden">
-                <span className="text-sm font-semibold tracking-tight dark:text-white truncate">
+                <span className="text-sm font-bold tracking-tight dark:text-white truncate">
                   {selectedLojaId ? String(selectedLoja?.nome ?? "") : "Consolidado"}
                 </span>
-                <span className="text-xs font-semibold text-slate-400 uppercase tracking-widest">
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
                   {selectedLojaId ? "Loja Ativa" : "Todas as Lojas"}
                 </span>
               </div>
             </div>
-            <IconChevronDown className="text-slate-400 shrink-0 ml-2" size={16} />
+            <ChevronDown className="w-4 h-4 text-slate-400 shrink-0 ml-2" />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent className="w-56" align="start">
@@ -97,10 +103,10 @@ export function LojaSelector() {
             className="flex items-center justify-between"
           >
             <div className="flex items-center gap-2">
-              <IconWorld size={16} />
+              <Globe className="w-4 h-4" />
               <span>Consolidado</span>
             </div>
-            {!selectedLojaId && <IconCheck className="text-blue-600" size={16} />}
+            {!selectedLojaId && <Check className="w-4 h-4 text-blue-600" />}
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           {lojas?.map((loja) => (
@@ -110,10 +116,10 @@ export function LojaSelector() {
               className="flex items-center justify-between"
             >
               <div className="flex items-center gap-2">
-                <IconBuilding size={16} />
+                <Building2 className="w-4 h-4" />
                 <span>{String(loja.nome ?? "")}</span>
               </div>
-              {selectedLojaId === loja.id && <IconCheck className="text-blue-600" size={16} />}
+              {selectedLojaId === loja.id && <Check className="w-4 h-4 text-blue-600" />}
             </DropdownMenuItem>
           ))}
           <DropdownMenuSeparator />
@@ -121,7 +127,7 @@ export function LojaSelector() {
             className="text-blue-600 font-medium"
             onClick={() => navigate({ to: "/app/configuracoes/lojas" })}
           >
-            <IconCirclePlus className="mr-2" size={16} />
+            <PlusCircle className="w-4 h-4 mr-2" />
             Nova Loja
           </DropdownMenuItem>
 

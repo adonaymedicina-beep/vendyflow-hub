@@ -12,7 +12,7 @@
 
 import { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { IconLock, IconSparkles, IconArrowRight } from "@tabler/icons-react";
+import { Lock, Sparkles, ArrowRight } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useFeature, type PlanFeature } from "@/lib/plan-features";
@@ -42,11 +42,11 @@ export function PlanGate({ feature, featureName, children }: PlanGateProps) {
         <Card className="border-dashed">
           <CardContent className="p-10 flex flex-col items-center text-center gap-4">
             <div className="h-14 w-14 rounded-full bg-primary/10 flex items-center justify-center">
-              <IconLock className="text-primary" size={28} />
+              <Lock className="h-7 w-7 text-primary" />
             </div>
             <div>
-              <h2 className="text-2xl font-semibold flex items-center gap-2 justify-center">
-                <IconSparkles className="text-primary" size={20} />
+              <h2 className="text-2xl font-bold flex items-center gap-2 justify-center">
+                <Sparkles className="h-5 w-5 text-primary" />
                 Disponível em planos superiores
               </h2>
               <p className="text-muted-foreground mt-2 max-w-md">
@@ -57,7 +57,7 @@ export function PlanGate({ feature, featureName, children }: PlanGateProps) {
             <Button asChild size="lg">
               <Link to="/app/configuracoes">
                 Ver planos disponíveis
-                <IconArrowRight className="ml-2" size={16} />
+                <ArrowRight className="ml-2 h-4 w-4" />
               </Link>
             </Button>
           </CardContent>

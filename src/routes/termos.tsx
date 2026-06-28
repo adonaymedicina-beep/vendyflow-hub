@@ -34,11 +34,11 @@ function Termos() {
       <header className="border-b border-slate-100 px-6 py-4">
         <div className="max-w-4xl mx-auto flex items-center justify-between">
           <Link to="/"><Logo /></Link>
-          <Link to="/" className="text-sm font-semibold text-slate-600 hover:text-slate-900">← Voltar</Link>
+          <Link to="/" className="text-sm font-bold text-slate-600 hover:text-slate-900">← Voltar</Link>
         </div>
       </header>
       <main className="max-w-3xl mx-auto px-6 py-12 prose prose-slate">
-        <h1 className="text-4xl font-semibold text-slate-900 mb-2">Termos de Uso</h1>
+        <h1 className="text-4xl font-black text-slate-900 mb-2">Termos de Uso</h1>
         <p className="text-sm text-slate-500 mb-8">Última atualização: 21 de junho de 2026</p>
 
         <h2>1. Aceitação</h2>

@@ -12,7 +12,7 @@
 
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { IconLoader2, IconTrash, IconPackage, IconPlus } from "@tabler/icons-react";
+import { Loader2, Trash2, Package, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -193,9 +193,9 @@ export function FirstProductStep({ tenantId, onComplete }: Props) {
   return (
     <div className="space-y-6">
       {count === 0 ? (
-        <Badge className="bg-amber-100 text-amber-800 font-semibold">0 produtos — adicione pelo menos 1</Badge>
+        <Badge className="bg-amber-100 text-amber-800 font-bold">0 produtos — adicione pelo menos 1</Badge>
       ) : (
-        <Badge className="bg-green-100 text-green-800 font-semibold">✓ {count} produto(s) cadastrado(s)</Badge>
+        <Badge className="bg-green-100 text-green-800 font-bold">✓ {count} produto(s) cadastrado(s)</Badge>
       )}
 
       {produtos.length > 0 && (
@@ -203,9 +203,9 @@ export function FirstProductStep({ tenantId, onComplete }: Props) {
           {produtos.map((p: any) => (
             <div key={p.id} className="flex items-center justify-between bg-slate-50 rounded-xl px-4 py-3">
               <div className="flex items-center gap-3 min-w-0">
-                <IconPackage className="text-slate-400 shrink-0" size={16} />
+                <Package className="w-4 h-4 text-slate-400 shrink-0" />
                 <div className="min-w-0">
-                  <div className="font-semibold text-sm truncate">{p.nome}</div>
+                  <div className="font-bold text-sm truncate">{p.nome}</div>
                   <div className="text-xs text-slate-500 truncate">
                     R$ {(Number(p.preco_venda ?? 0) / 100).toFixed(2)}
                     {p.sku ? ` · SKU: ${p.sku}` : ""}
@@ -214,7 +214,7 @@ export function FirstProductStep({ tenantId, onComplete }: Props) {
                 </div>
               </div>
               <Button size="sm" variant="ghost" onClick={() => handleRemove(p.id)}>
-                <IconTrash className="text-red-500" size={16} />
+                <Trash2 className="w-4 h-4 text-red-500" />
               </Button>
             </div>
           ))}
@@ -239,7 +239,7 @@ export function FirstProductStep({ tenantId, onComplete }: Props) {
                   <SelectItem key={c.id} value={c.id}>{c.nome}</SelectItem>
                 ))}
                 <SelectItem value="__new__">
-                  <span className="flex items-center gap-2"><IconPlus size={12} /> Nova categoria…</span>
+                  <span className="flex items-center gap-2"><Plus className="w-3 h-3" /> Nova categoria…</span>
                 </SelectItem>
               </SelectContent>
             </Select>
@@ -269,13 +269,13 @@ export function FirstProductStep({ tenantId, onComplete }: Props) {
           SKU e código de barras (EAN-13) são gerados automaticamente.
         </p>
         <Button onClick={handleAdd} disabled={saving} className="w-full bg-blue-600 text-white">
-          {saving ? <IconLoader2 className="animate-spin" size={16} /> : "+ Adicionar produto"}
+          {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : "+ Adicionar produto"}
         </Button>
       </div>
 
       <div className="flex justify-end">
-        <Button onClick={handleFinish} disabled={finishing || count < 1} className="bg-blue-600 text-white h-11 px-6 font-semibold">
-          {finishing ? <IconLoader2 className="animate-spin" size={16} /> : "Concluir etapa →"}
+        <Button onClick={handleFinish} disabled={finishing || count < 1} className="bg-blue-600 text-white h-11 px-6 font-bold">
+          {finishing ? <Loader2 className="w-4 h-4 animate-spin" /> : "Concluir etapa →"}
         </Button>
       </div>
     </div>

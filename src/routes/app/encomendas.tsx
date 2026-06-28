@@ -13,7 +13,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { IconPackage, IconPlus } from "@tabler/icons-react";
+import { Package, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/hooks/use-tenant";
@@ -109,15 +109,15 @@ function EncomendasPage() {
     <div className="p-6 max-w-5xl mx-auto space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-semibold text-slate-900">Encomendas</h1>
-          <p className="text-slate-500 font-semibold text-sm mt-1">
+          <h1 className="text-3xl font-black text-slate-900">Encomendas</h1>
+          <p className="text-slate-500 font-bold text-sm mt-1">
             Gerencie pedidos especiais dos seus clientes
           </p>
         </div>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
-            <Button className="rounded-full font-semibold">
-              <IconPlus className="mr-1" size={16} /> Nova encomenda
+            <Button className="rounded-full font-black">
+              <Plus className="w-4 h-4 mr-1" /> Nova encomenda
             </Button>
           </DialogTrigger>
           <NovaEncomendaDialog
@@ -134,7 +134,7 @@ function EncomendasPage() {
       <Tabs value={filtro} onValueChange={(v) => setFiltro(v as Status)}>
         <TabsList className="bg-white border rounded-full">
           {STATUS_OPTIONS.map((s) => (
-            <TabsTrigger key={s} value={s} className="rounded-full font-semibold">
+            <TabsTrigger key={s} value={s} className="rounded-full font-black">
               {STATUS_LABEL[s]}
             </TabsTrigger>
           ))}
@@ -142,35 +142,35 @@ function EncomendasPage() {
       </Tabs>
 
       {encomendas.isLoading ? (
-        <p className="text-slate-400 font-semibold">Carregando...</p>
+        <p className="text-slate-400 font-bold">Carregando...</p>
       ) : filtradas.length === 0 ? (
         <div className="bg-white p-12 rounded-2xl border border-dashed text-center">
-          <IconPackage className="mx-auto text-slate-300 mb-2" size={48} />
-          <p className="font-semibold text-slate-500">Nenhuma encomenda {STATUS_LABEL[filtro].toLowerCase()}</p>
+          <Package className="w-12 h-12 mx-auto text-slate-300 mb-2" />
+          <p className="font-black text-slate-500">Nenhuma encomenda {STATUS_LABEL[filtro].toLowerCase()}</p>
         </div>
       ) : (
         <div className="space-y-3">
           {filtradas.map((e) => (
             <div key={e.id} className="bg-white p-4 rounded-2xl border flex items-center justify-between gap-4">
               <div className="min-w-0">
-                <div className="font-semibold truncate">{e.clientes?.nome ?? "Cliente"}</div>
-                <div className="text-xs font-semibold text-slate-500">
+                <div className="font-black truncate">{e.clientes?.nome ?? "Cliente"}</div>
+                <div className="text-xs font-bold text-slate-500">
                   {e.detalhes?.observacoes ? String(e.detalhes.observacoes).slice(0, 80) : "Sem observações"}
                 </div>
-                <div className="text-xs font-semibold text-slate-400 mt-1">
+                <div className="text-xs font-bold text-slate-400 mt-1">
                   {e.prazo_entrega ? `Prazo: ${new Date(e.prazo_entrega).toLocaleDateString("pt-BR")}` : ""}
                   {e.total_estimado ? ` · R$ ${(e.total_estimado / 100).toFixed(2)}` : ""}
                 </div>
               </div>
               <div className="flex items-center gap-2 shrink-0">
-                <Badge className={`${STATUS_CLASS[e.status as Status] ?? "bg-slate-100"} font-semibold`}>
+                <Badge className={`${STATUS_CLASS[e.status as Status] ?? "bg-slate-100"} font-black`}>
                   {STATUS_LABEL[e.status as Status] ?? e.status}
                 </Badge>
                 <Select
                   value={e.status}
                   onValueChange={(v) => updateStatus.mutate({ id: e.id, status: v as Status })}
                 >
-                  <SelectTrigger className="w-[140px] h-8 text-xs font-semibold">
+                  <SelectTrigger className="w-[140px] h-8 text-xs font-bold">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -240,11 +240,11 @@ function NovaEncomendaDialog({
   return (
     <DialogContent className="max-w-lg">
       <DialogHeader>
-        <DialogTitle className="font-semibold text-2xl">Nova encomenda</DialogTitle>
+        <DialogTitle className="font-black text-2xl">Nova encomenda</DialogTitle>
       </DialogHeader>
       <div className="space-y-3 pt-2">
         <div>
-          <Label className="font-semibold">Cliente</Label>
+          <Label className="font-bold">Cliente</Label>
           <Select value={clienteId} onValueChange={setClienteId}>
             <SelectTrigger>
               <SelectValue placeholder="Selecionar cliente" />
@@ -259,7 +259,7 @@ function NovaEncomendaDialog({
           </Select>
         </div>
         <div>
-          <Label className="font-semibold">Descrição do pedido</Label>
+          <Label className="font-bold">Descrição do pedido</Label>
           <Textarea
             value={observacoes}
             onChange={(e) => setObservacoes(e.target.value.slice(0, 1000))}
@@ -269,19 +269,19 @@ function NovaEncomendaDialog({
         </div>
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <Label className="font-semibold">Valor total (R$)</Label>
+            <Label className="font-bold">Valor total (R$)</Label>
             <Input type="number" step="0.01" value={valorTotal} onChange={(e) => setValorTotal(e.target.value)} />
           </div>
           <div>
-            <Label className="font-semibold">Sinal (R$)</Label>
+            <Label className="font-bold">Sinal (R$)</Label>
             <Input type="number" step="0.01" value={valorSinal} onChange={(e) => setValorSinal(e.target.value)} />
           </div>
         </div>
         <div>
-          <Label className="font-semibold">Prazo de entrega</Label>
+          <Label className="font-bold">Prazo de entrega</Label>
           <Input type="date" value={prazo} onChange={(e) => setPrazo(e.target.value)} />
         </div>
-        <Button onClick={salvar} disabled={saving} className="w-full font-semibold rounded-full">
+        <Button onClick={salvar} disabled={saving} className="w-full font-black rounded-full">
           {saving ? "Salvando..." : "Criar encomenda"}
         </Button>
       </div>

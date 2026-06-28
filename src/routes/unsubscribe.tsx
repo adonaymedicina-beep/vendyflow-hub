@@ -82,13 +82,13 @@ function UnsubscribePage() {
 
         {state.kind === 'ready' && (
           <>
-            <h1 className="text-xl font-semibold text-slate-900 mb-3">Cancelar inscrição</h1>
+            <h1 className="text-xl font-bold text-slate-900 mb-3">Cancelar inscrição</h1>
             <p className="text-slate-600 text-sm mb-6">
               Tem certeza que deseja parar de receber e-mails do Vendy360 neste endereço?
             </p>
             <button
               onClick={confirm}
-              className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-xl transition"
+              className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl transition"
             >
               Confirmar cancelamento
             </button>
@@ -102,7 +102,7 @@ function UnsubscribePage() {
         {state.kind === 'success' && (
           <>
             <div className="text-4xl mb-3">✅</div>
-            <h1 className="text-xl font-semibold text-slate-900 mb-2">Inscrição cancelada</h1>
+            <h1 className="text-xl font-bold text-slate-900 mb-2">Inscrição cancelada</h1>
             <p className="text-slate-600 text-sm">
               Você não receberá mais e-mails de marketing do Vendy360 neste endereço.
             </p>
@@ -112,7 +112,7 @@ function UnsubscribePage() {
         {state.kind === 'already' && (
           <>
             <div className="text-4xl mb-3">ℹ️</div>
-            <h1 className="text-xl font-semibold text-slate-900 mb-2">Já cancelado</h1>
+            <h1 className="text-xl font-bold text-slate-900 mb-2">Já cancelado</h1>
             <p className="text-slate-600 text-sm">
               Este e-mail já tinha cancelado a inscrição anteriormente.
             </p>
@@ -122,7 +122,7 @@ function UnsubscribePage() {
         {state.kind === 'invalid' && (
           <>
             <div className="text-4xl mb-3">⚠️</div>
-            <h1 className="text-xl font-semibold text-slate-900 mb-2">Link inválido</h1>
+            <h1 className="text-xl font-bold text-slate-900 mb-2">Link inválido</h1>
             <p className="text-slate-600 text-sm">
               Este link de cancelamento é inválido ou expirou.
             </p>
@@ -132,7 +132,7 @@ function UnsubscribePage() {
         {state.kind === 'error' && (
           <>
             <div className="text-4xl mb-3">❌</div>
-            <h1 className="text-xl font-semibold text-slate-900 mb-2">Algo deu errado</h1>
+            <h1 className="text-xl font-bold text-slate-900 mb-2">Algo deu errado</h1>
             <p className="text-slate-600 text-sm">{state.message}</p>
           </>
         )}

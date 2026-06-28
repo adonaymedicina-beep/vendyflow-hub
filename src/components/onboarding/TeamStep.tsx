@@ -13,7 +13,7 @@
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { IconLoader2, IconTrash, IconUsers } from "@tabler/icons-react";
+import { Loader2, Trash2, Users } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -143,7 +143,7 @@ export function TeamStep({ tenantId, onComplete }: Props) {
   return (
     <div className="space-y-6">
       <div>
-        <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1">
+        <div className="flex justify-between text-xs font-bold text-slate-500 mb-1">
           <span>Membros do plano</span><span>{used} de {total}</span>
         </div>
         <Progress value={pct} className="h-1" />
@@ -153,11 +153,11 @@ export function TeamStep({ tenantId, onComplete }: Props) {
         {membros.map((m: any) => (
           <div key={m.id} className="flex items-center justify-between bg-slate-50 rounded-xl px-4 py-3">
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center font-semibold text-xs">
-                <IconUsers size={16} />
+              <div className="w-8 h-8 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center font-black text-xs">
+                <Users className="w-4 h-4" />
               </div>
               <div>
-                <div className="font-semibold text-sm">{m.nome || m.user_id.slice(0, 8)}</div>
+                <div className="font-bold text-sm">{m.nome || m.user_id.slice(0, 8)}</div>
                 <div className="text-xs text-slate-500">Comissão {m.comissao_percentual ?? 0}%</div>
               </div>
             </div>
@@ -167,7 +167,7 @@ export function TeamStep({ tenantId, onComplete }: Props) {
               </Badge>
               {m.role !== "admin" && (
                 <Button size="sm" variant="ghost" onClick={() => handleRemove(m.id, m.role)}>
-                  <IconTrash className="text-red-500" size={16} />
+                  <Trash2 className="w-4 h-4 text-red-500" />
                 </Button>
               )}
             </div>
@@ -215,13 +215,13 @@ export function TeamStep({ tenantId, onComplete }: Props) {
         </div>
 
         <Button onClick={handleInvite} disabled={inviting} className="w-full bg-blue-600 text-white">
-          {inviting ? <IconLoader2 className="animate-spin" size={16} /> : "+ Convidar membro"}
+          {inviting ? <Loader2 className="w-4 h-4 animate-spin" /> : "+ Convidar membro"}
         </Button>
       </div>
 
       <div className="flex justify-end">
-        <Button onClick={handleFinish} disabled={finishing} className="bg-blue-600 text-white h-11 px-6 font-semibold">
-          {finishing ? <IconLoader2 className="animate-spin" size={16} /> : "Concluir etapa →"}
+        <Button onClick={handleFinish} disabled={finishing} className="bg-blue-600 text-white h-11 px-6 font-bold">
+          {finishing ? <Loader2 className="w-4 h-4 animate-spin" /> : "Concluir etapa →"}
         </Button>
       </div>
     </div>

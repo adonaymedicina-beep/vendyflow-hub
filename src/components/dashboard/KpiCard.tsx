@@ -33,7 +33,7 @@ export function KpiCard({ icon, label, value, meta }: Props) {
         >
           <span style={{ color: "#4F3EF5" }}>{icon}</span>
         </div>
-        <span className="text-xs font-semibold uppercase tracking-wider text-[#6B7280]">
+        <span className="text-[10px] font-bold uppercase tracking-wider text-[#6B7280]">
           {label}
         </span>
       </div>

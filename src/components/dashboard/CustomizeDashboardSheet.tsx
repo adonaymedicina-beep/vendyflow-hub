@@ -114,7 +114,7 @@ export function CustomizeDashboardSheet({ open, onOpenChange, selected, lojaId }
             if (items.length === 0) return null;
             return (
               <div key={section}>
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-[#6B7280] mb-3">
+                <h3 className="text-[11px] font-bold uppercase tracking-wider text-[#6B7280] mb-3">
                   {section}
                 </h3>
                 <div className="space-y-2">
@@ -140,7 +140,7 @@ export function CustomizeDashboardSheet({ open, onOpenChange, selected, lojaId }
                                 {card.label}
                               </span>
                               {locked && (
-                                <Badge className="bg-[#EEF2FF] text-[#4F3EF5] hover:bg-[#EEF2FF] border-0 text-xs font-semibold px-1.5 py-0">
+                                <Badge className="bg-[#EEF2FF] text-[#4F3EF5] hover:bg-[#EEF2FF] border-0 text-[9px] font-bold px-1.5 py-0">
                                   Padrão
                                 </Badge>
                               )}

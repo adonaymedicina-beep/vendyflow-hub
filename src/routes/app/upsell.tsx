@@ -23,7 +23,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
-import { IconSparkles, IconPlus, IconTrash, IconTrendingUp } from "@tabler/icons-react";
+import { Sparkles, Plus, Trash2, TrendingUp } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/app/upsell")({ component: UpsellPage });
@@ -69,11 +69,11 @@ function UpsellPage() {
     <div className="p-8 space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-semibold flex items-center gap-3"><IconSparkles className="text-blue-600" size={32} /> Compre Junto / Upsell</h1>
+          <h1 className="text-3xl font-black flex items-center gap-3"><Sparkles className="w-8 h-8 text-blue-600" /> Compre Junto / Upsell</h1>
           <p className="text-slate-500 text-sm">Configure sugestões de produtos para aumentar o ticket médio</p>
         </div>
         <Dialog open={open} onOpenChange={setOpen}>
-          <DialogTrigger asChild><Button className="gap-2"><IconPlus size={16} /> Nova Regra</Button></DialogTrigger>
+          <DialogTrigger asChild><Button className="gap-2"><Plus className="w-4 h-4" /> Nova Regra</Button></DialogTrigger>
           <DialogContent>
             <DialogHeader><DialogTitle>Nova regra de upsell</DialogTitle></DialogHeader>
             <div className="space-y-4">
@@ -100,9 +100,9 @@ function UpsellPage() {
       </div>
 
       <div className="grid grid-cols-3 gap-4">
-        <Card><CardContent className="p-6"><p className="text-xs text-slate-500 uppercase font-semibold">Regras ativas</p><p className="text-3xl font-semibold mt-2">{regras.filter(r => r.ativo).length}</p></CardContent></Card>
-        <Card><CardContent className="p-6"><p className="text-xs text-slate-500 uppercase font-semibold">Sugestões aceitas</p><p className="text-3xl font-semibold mt-2">{aceitos}</p></CardContent></Card>
-        <Card><CardContent className="p-6"><p className="text-xs text-slate-500 uppercase font-semibold flex items-center gap-2"><IconTrendingUp size={12} /> Ganho gerado</p><p className="text-3xl font-semibold mt-2 text-emerald-600">R$ {(ganho / 100).toFixed(2)}</p></CardContent></Card>
+        <Card><CardContent className="p-6"><p className="text-xs text-slate-500 uppercase font-bold">Regras ativas</p><p className="text-3xl font-black mt-2">{regras.filter(r => r.ativo).length}</p></CardContent></Card>
+        <Card><CardContent className="p-6"><p className="text-xs text-slate-500 uppercase font-bold">Sugestões aceitas</p><p className="text-3xl font-black mt-2">{aceitos}</p></CardContent></Card>
+        <Card><CardContent className="p-6"><p className="text-xs text-slate-500 uppercase font-bold flex items-center gap-2"><TrendingUp className="w-3 h-3" /> Ganho gerado</p><p className="text-3xl font-black mt-2 text-emerald-600">R$ {(ganho / 100).toFixed(2)}</p></CardContent></Card>
       </div>
 
       <Card>
@@ -118,7 +118,7 @@ function UpsellPage() {
                   <TableCell><Badge variant="secondary">{r.desconto_percentual}%</Badge></TableCell>
                   <TableCell>{r.prioridade}</TableCell>
                   <TableCell><Switch checked={r.ativo} onCheckedChange={() => toggle(r.id, r.ativo)} /></TableCell>
-                  <TableCell><Button variant="ghost" size="icon" onClick={() => remover(r.id)}><IconTrash className="text-red-500" size={16} /></Button></TableCell>
+                  <TableCell><Button variant="ghost" size="icon" onClick={() => remover(r.id)}><Trash2 className="w-4 h-4 text-red-500" /></Button></TableCell>
                 </TableRow>
               ))}
               {regras.length === 0 && <TableRow><TableCell colSpan={6} className="text-center text-slate-400 py-8">Nenhuma regra configurada</TableCell></TableRow>}

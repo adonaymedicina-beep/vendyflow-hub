@@ -11,7 +11,7 @@
  */
 
 import React, { useEffect, useState } from 'react';
-import { IconCircleCheck, IconPrinter, IconMessageCircle, IconPlus, IconEye, IconChevronRight, IconReceipt, IconCalendar, IconUser, IconCurrencyDollar, IconCreditCard, IconShieldCheck } from "@tabler/icons-react";
+import { CheckCircle2, Printer, MessageCircle, Plus, Eye, ChevronRight, Receipt, Calendar, User, DollarSign, CreditCard, ShieldCheck } from 'lucide-react';
 import { Receipt as ReceiptDialog } from '../Receipt';
 import { Button } from '@/components/ui/button';
 
@@ -53,44 +53,44 @@ export const FinalizacaoStage: React.FC<FinalizacaoStageProps> = ({ venda, onNov
               ))}
             </div>
             <div className="relative w-24 h-24 rounded-full bg-emerald-500 flex items-center justify-center shadow-xl shadow-emerald-500/30">
-              <IconCircleCheck className="text-white" size={56} strokeWidth={3} />
+              <CheckCircle2 className="w-14 h-14 text-white" strokeWidth={3} />
             </div>
           </div>
 
-          <h2 className="text-3xl font-semibold text-slate-900 mb-2">Venda realizada com sucesso!</h2>
-          <p className="text-sm font-semibold text-slate-400 mb-8">Comprovante gerado e estoque atualizado.</p>
+          <h2 className="text-3xl font-black text-slate-900 mb-2">Venda realizada com sucesso!</h2>
+          <p className="text-sm font-bold text-slate-400 mb-8">Comprovante gerado e estoque atualizado.</p>
 
           <div className="grid grid-cols-2 gap-3 w-full max-w-md mb-3">
-            <InfoCard icon={IconReceipt} label="Nº da venda" value={venda.numero || '#0000000'} />
-            <InfoCard icon={IconCalendar} label="Data" value={dataFmt} />
-            <InfoCard icon={IconUser} label="Cliente" value={venda.cliente?.nome || 'Consumidor Final'} />
-            <InfoCard icon={IconCurrencyDollar} label="Total" value={brl(venda.total)} valueClass="text-emerald-500" />
+            <InfoCard icon={Receipt} label="Nº da venda" value={venda.numero || '#0000000'} />
+            <InfoCard icon={Calendar} label="Data" value={dataFmt} />
+            <InfoCard icon={User} label="Cliente" value={venda.cliente?.nome || 'Consumidor Final'} />
+            <InfoCard icon={DollarSign} label="Total" value={brl(venda.total)} valueClass="text-emerald-500" />
           </div>
 
           <div className="w-full max-w-md rounded-2xl border border-slate-100 p-4 flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
-              <IconCreditCard size={20} />
+              <CreditCard className="w-5 h-5" />
             </div>
             <div className="flex-1">
-              <p className="text-xs font-semibold uppercase tracking-widest text-slate-400">Pagamento</p>
-              <p className="text-sm font-semibold text-slate-900 capitalize">{formaPagamento.replace('_', ' ')}</p>
+              <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Pagamento</p>
+              <p className="text-sm font-black text-slate-900 capitalize">{formaPagamento.replace('_', ' ')}</p>
             </div>
-            <p className="text-sm font-semibold text-slate-900">{brl(totalPago)}</p>
+            <p className="text-sm font-black text-slate-900">{brl(totalPago)}</p>
           </div>
 
-          <div className="flex items-center gap-2 mt-6 text-xs font-semibold text-slate-400">
-            <IconShieldCheck className="text-emerald-500" size={16} /> Seus dados estão protegidos
+          <div className="flex items-center gap-2 mt-6 text-xs font-bold text-slate-400">
+            <ShieldCheck className="w-4 h-4 text-emerald-500" /> Seus dados estão protegidos
           </div>
         </div>
 
         {/* RIGHT - Próximas ações */}
         <div className="bg-white rounded-3xl border border-slate-100 p-6">
-          <h3 className="text-lg font-semibold text-slate-900 mb-5">Próximas ações</h3>
+          <h3 className="text-lg font-black text-slate-900 mb-5">Próximas ações</h3>
           <div className="space-y-3">
-            <ActionButton variant="primary" icon={IconReceipt} label="Ver comprovante" onClick={() => setReceiptOpen(true)} />
-            <ActionButton variant="success" icon={IconMessageCircle} label="Enviar por WhatsApp" onClick={() => setReceiptOpen(true)} />
-            <ActionButton variant="ghost" icon={IconPlus} label="Nova venda" onClick={onNovaVenda} />
-            <ActionButton variant="ghost" icon={IconEye} label="Ver detalhes da venda" onClick={() => setReceiptOpen(true)} />
+            <ActionButton variant="primary" icon={Receipt} label="Ver comprovante" onClick={() => setReceiptOpen(true)} />
+            <ActionButton variant="success" icon={MessageCircle} label="Enviar por WhatsApp" onClick={() => setReceiptOpen(true)} />
+            <ActionButton variant="ghost" icon={Plus} label="Nova venda" onClick={onNovaVenda} />
+            <ActionButton variant="ghost" icon={Eye} label="Ver detalhes da venda" onClick={() => setReceiptOpen(true)} />
           </div>
         </div>
       </div>
@@ -107,8 +107,8 @@ const InfoCard: React.FC<{ icon: any; label: string; value: string; valueClass?:
       <Icon className="w-5 h-5" />
     </div>
     <div className="min-w-0">
-      <p className="text-xs font-semibold uppercase tracking-widest text-slate-400">{label}</p>
-      <p className={`text-sm font-semibold truncate ${valueClass}`}>{value}</p>
+      <p className="text-[9px] font-black uppercase tracking-widest text-slate-400">{label}</p>
+      <p className={`text-sm font-black truncate ${valueClass}`}>{value}</p>
     </div>
   </div>
 );
@@ -120,10 +120,10 @@ const ActionButton: React.FC<{ variant: 'primary' | 'success' | 'ghost'; icon: a
     ghost: 'bg-white hover:bg-slate-50 text-slate-900 border border-slate-100',
   } as const;
   return (
-    <button onClick={onClick} className={`w-full flex items-center gap-3 p-4 rounded-2xl font-semibold text-sm transition-all ${styles[variant]}`}>
+    <button onClick={onClick} className={`w-full flex items-center gap-3 p-4 rounded-2xl font-black text-sm transition-all ${styles[variant]}`}>
       <Icon className="w-5 h-5" />
       <span className="flex-1 text-left">{label}</span>
-      <IconChevronRight className="opacity-70" size={16} />
+      <ChevronRight className="w-4 h-4 opacity-70" />
     </button>
   );
 };

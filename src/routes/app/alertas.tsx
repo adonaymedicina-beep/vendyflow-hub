@@ -12,7 +12,7 @@
 
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { IconAlertTriangle, IconPackage, IconClock, IconCircleCheck, IconMessageCircle } from "@tabler/icons-react";
+import { AlertTriangle, Package, Clock, CheckCircle2, MessageCircle } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/hooks/use-tenant";
@@ -135,18 +135,18 @@ function AlertasPage() {
     <div className="p-6 max-w-5xl mx-auto space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-semibold text-slate-900">Central de Alertas</h1>
-          <p className="text-slate-500 font-semibold text-sm mt-1">
+          <h1 className="text-3xl font-black text-slate-900">Central de Alertas</h1>
+          <p className="text-slate-500 font-bold text-sm mt-1">
             Tudo que precisa da sua atenção hoje
           </p>
         </div>
         {totalAlertas > 0 ? (
-          <Badge className="bg-red-100 text-red-700 font-semibold text-base px-4 py-2">
+          <Badge className="bg-red-100 text-red-700 font-black text-base px-4 py-2">
             {totalAlertas} alerta{totalAlertas > 1 ? "s" : ""}
           </Badge>
         ) : (
-          <Badge className="bg-green-100 text-green-700 font-semibold px-4 py-2">
-            <IconCircleCheck className="mr-1" size={16} /> Tudo em dia
+          <Badge className="bg-green-100 text-green-700 font-black px-4 py-2">
+            <CheckCircle2 className="w-4 h-4 mr-1" /> Tudo em dia
           </Badge>
         )}
       </div>
@@ -154,9 +154,9 @@ function AlertasPage() {
       {totalAlertas === 0 && !inativos.isLoading && !ruptura.isLoading && !vencidas.isLoading ? (
         <Card className="border-green-200 bg-green-50">
           <CardContent className="py-12 text-center">
-            <IconCircleCheck className="text-green-500 mx-auto mb-4" size={64} />
-            <h2 className="text-2xl font-semibold text-green-800">Tudo em dia! ✓</h2>
-            <p className="text-green-700 font-semibold mt-2">
+            <CheckCircle2 className="w-16 h-16 text-green-500 mx-auto mb-4" />
+            <h2 className="text-2xl font-black text-green-800">Tudo em dia! ✓</h2>
+            <p className="text-green-700 font-bold mt-2">
               Nenhum alerta pendente. Continue assim!
             </p>
           </CardContent>
@@ -166,25 +166,25 @@ function AlertasPage() {
           <AccordionItem value="inativos" className="border rounded-2xl bg-white px-4">
             <AccordionTrigger className="hover:no-underline">
               <div className="flex items-center gap-3">
-                <IconAlertTriangle className="text-amber-500" size={20} />
-                <span className="font-semibold">Clientes Inativos</span>
-                <Badge className="bg-amber-100 text-amber-700 font-semibold">{totalInativos}</Badge>
+                <AlertTriangle className="w-5 h-5 text-amber-500" />
+                <span className="font-black">Clientes Inativos</span>
+                <Badge className="bg-amber-100 text-amber-700 font-black">{totalInativos}</Badge>
               </div>
             </AccordionTrigger>
             <AccordionContent>
               {totalInativos === 0 ? (
-                <p className="text-slate-400 font-semibold text-sm py-2">Nenhum cliente inativo.</p>
+                <p className="text-slate-400 font-bold text-sm py-2">Nenhum cliente inativo.</p>
               ) : (
                 <div className="space-y-2 pb-2">
                   {inativos.data!.map((a) => (
                     <div key={a.id} className="flex items-center justify-between p-3 rounded-xl border border-slate-200">
                       <div className="min-w-0">
-                        <div className="font-semibold truncate">{a.clientes?.nome ?? "Cliente"}</div>
-                        <div className="text-xs font-semibold text-slate-500">{a.titulo}</div>
+                        <div className="font-black truncate">{a.clientes?.nome ?? "Cliente"}</div>
+                        <div className="text-xs font-bold text-slate-500">{a.titulo}</div>
                       </div>
                       <div className="flex gap-2 shrink-0">
                         <Button size="sm" variant="outline" onClick={() => whatsapp(a.clientes?.telefone)}>
-                          <IconMessageCircle size={16} />
+                          <MessageCircle className="w-4 h-4" />
                         </Button>
                         <Button size="sm" onClick={() => resolver.mutate(a.id)} disabled={resolver.isPending}>
                           Resolver
@@ -200,24 +200,24 @@ function AlertasPage() {
           <AccordionItem value="ruptura" className="border rounded-2xl bg-white px-4">
             <AccordionTrigger className="hover:no-underline">
               <div className="flex items-center gap-3">
-                <IconPackage className="text-red-500" size={20} />
-                <span className="font-semibold">Estoque em Ruptura</span>
-                <Badge className="bg-red-100 text-red-700 font-semibold">{totalRuptura}</Badge>
+                <Package className="w-5 h-5 text-red-500" />
+                <span className="font-black">Estoque em Ruptura</span>
+                <Badge className="bg-red-100 text-red-700 font-black">{totalRuptura}</Badge>
               </div>
             </AccordionTrigger>
             <AccordionContent>
               {totalRuptura === 0 ? (
-                <p className="text-slate-400 font-semibold text-sm py-2">Tudo abastecido.</p>
+                <p className="text-slate-400 font-bold text-sm py-2">Tudo abastecido.</p>
               ) : (
                 <div className="space-y-2 pb-2">
                   {ruptura.data!.map((v) => (
                     <div key={v.id} className="flex items-center justify-between p-3 rounded-xl border border-slate-200">
                       <div className="min-w-0">
-                        <div className="font-semibold truncate">{v.produtos?.nome ?? "Produto"}</div>
-                        <div className="text-xs font-semibold text-slate-500">{v.nome} · Estoque: 0</div>
+                        <div className="font-black truncate">{v.produtos?.nome ?? "Produto"}</div>
+                        <div className="text-xs font-bold text-slate-500">{v.nome} · Estoque: 0</div>
                       </div>
                       <div className="flex gap-2 shrink-0 items-center">
-                        <Badge className="bg-red-500 text-white font-semibold">RUPTURA</Badge>
+                        <Badge className="bg-red-500 text-white font-black">RUPTURA</Badge>
                         <Button size="sm" variant="outline" onClick={() => navigate({ to: "/app/produtos" })}>
                           Ver
                         </Button>
@@ -232,27 +232,27 @@ function AlertasPage() {
           <AccordionItem value="vencidas" className="border rounded-2xl bg-white px-4">
             <AccordionTrigger className="hover:no-underline">
               <div className="flex items-center gap-3">
-                <IconClock className="text-rose-500" size={20} />
-                <span className="font-semibold">Contas Vencidas</span>
-                <Badge className="bg-rose-100 text-rose-700 font-semibold">{totalVencidas}</Badge>
+                <Clock className="w-5 h-5 text-rose-500" />
+                <span className="font-black">Contas Vencidas</span>
+                <Badge className="bg-rose-100 text-rose-700 font-black">{totalVencidas}</Badge>
               </div>
             </AccordionTrigger>
             <AccordionContent>
               {totalVencidas === 0 ? (
-                <p className="text-slate-400 font-semibold text-sm py-2">Nenhuma parcela vencida.</p>
+                <p className="text-slate-400 font-bold text-sm py-2">Nenhuma parcela vencida.</p>
               ) : (
                 <div className="space-y-2 pb-2">
                   {vencidas.data!.map((p) => (
                     <div key={p.id} className="flex items-center justify-between p-3 rounded-xl border border-slate-200">
                       <div className="min-w-0">
-                        <div className="font-semibold truncate">{p.clientes?.nome ?? "Cliente"}</div>
-                        <div className="text-xs font-semibold text-slate-500">
+                        <div className="font-black truncate">{p.clientes?.nome ?? "Cliente"}</div>
+                        <div className="text-xs font-bold text-slate-500">
                           Venceu em {new Date(p.data_vencimento).toLocaleDateString("pt-BR")} ·{" "}
                           R$ {(Number(p.valor) / 100).toFixed(2)}
                         </div>
                       </div>
                       <Button size="sm" variant="outline" onClick={() => whatsapp(p.clientes?.telefone)}>
-                        <IconMessageCircle className="mr-1" size={16} /> Cobrar
+                        <MessageCircle className="w-4 h-4 mr-1" /> Cobrar
                       </Button>
                     </div>
                   ))}

@@ -13,7 +13,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
-import { IconAlertTriangle, IconX } from "@tabler/icons-react";
+import { AlertTriangle, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export function TrialBanner() {
@@ -60,8 +60,8 @@ export function TrialBanner() {
           : "bg-amber-50 border-amber-200 text-amber-900"
       )}
     >
-      <IconAlertTriangle className={cn("w-5 h-5 shrink-0", critical ? "text-red-600" : "text-amber-600")} />
-      <div className="flex-1 text-sm font-semibold">
+      <AlertTriangle className={cn("w-5 h-5 shrink-0", critical ? "text-red-600" : "text-amber-600")} />
+      <div className="flex-1 text-sm font-bold">
         {daysLeft === 0
           ? "Seu teste grátis termina hoje."
           : daysLeft === 1
@@ -72,7 +72,7 @@ export function TrialBanner() {
       <Link
         to="/checkout"
         className={cn(
-          "px-4 py-2 rounded-xl text-xs font-semibold text-white shadow-sm whitespace-nowrap",
+          "px-4 py-2 rounded-xl text-xs font-black text-white shadow-sm whitespace-nowrap",
           critical ? "bg-red-600 hover:bg-red-700" : "bg-amber-600 hover:bg-amber-700"
         )}
       >
@@ -83,7 +83,7 @@ export function TrialBanner() {
         className="p-1 rounded-lg hover:bg-black/5"
         aria-label="Dispensar"
       >
-        <IconX size={16} />
+        <X className="w-4 h-4" />
       </button>
     </div>
   );
