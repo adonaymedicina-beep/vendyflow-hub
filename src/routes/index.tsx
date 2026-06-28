@@ -523,7 +523,7 @@ function Landing() {
 
       {/* Urgency Bar */}
       <div className="urgency-bar">
-        <span>🔥 Oferta Black Friday encerra em:</span>
+        <span>Oferta encerra em:</span>
         <span className="urgency-tag">ÚLTIMAS VAGAS</span>
         <span className="cd">
           <span className="cd-unit">{navCd.h}</span>:
