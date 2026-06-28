@@ -14,7 +14,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { IconDownload, IconSearch, IconX, IconReceipt, IconBan, IconQrcode, IconCreditCard, IconCash, IconHanger, IconPrinter, IconBrandWhatsapp } from "@tabler/icons-react";
+import { IconDownload, IconSearch, IconX, IconReceipt, IconBan, IconQrcode, IconCreditCard, IconCoins, IconHanger, IconPrinter, IconBrandWhatsapp } from "@tabler/icons-react";
 
 import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/hooks/use-tenant";
@@ -95,8 +95,8 @@ function PagIcon({ forma }: { forma: string }) {
   if (f === "pix") return <IconQrcode size={12} />;
   if (f.startsWith("cred") || f.startsWith("deb"))
     return <IconCreditCard size={12} />;
-  if (f.startsWith("dinhe")) return <IconCash size={12} />;
-  return <IconCash size={12} />;
+  if (f.startsWith("dinhe")) return <IconCoins size={12} />;
+  return <IconCoins size={12} />;
 }
 
 function statusBadgeClass(s: string) {

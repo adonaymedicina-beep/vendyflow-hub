@@ -11,7 +11,7 @@
  */
 
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { IconArrowUpRight, IconArrowDownRight, IconHistory, IconLock, IconLockOpen, IconCurrencyDollar, IconLoader2, IconPlus, IconMinus, IconFileText, IconTrendingUp, IconLink, IconCreditCard, IconCash, IconReceipt, IconShoppingCart, IconWallet, IconListCheck, IconDownload, IconCalendar, IconUserCog, IconSettings, IconChevronRight, IconChevronDown } from "@tabler/icons-react";
+import { IconArrowUpRight, IconArrowDownRight, IconHistory, IconLock, IconLockOpen, IconCurrencyDollar, IconLoader2, IconPlus, IconMinus, IconFileText, IconTrendingUp, IconLink, IconCreditCard, IconCoins, IconReceipt, IconShoppingCart, IconWallet, IconListCheck, IconDownload, IconCalendar, IconUserCog, IconSettings, IconChevronRight, IconChevronDown } from "@tabler/icons-react";
 import { useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -280,7 +280,7 @@ function Caixa() {
           <ResumoItem color="emerald" icon={<IconWallet size={20} />} label="Vendas" value={`R$ ${formatBRL(totalVendas)}`} />
           <ResumoItem color="teal" icon={<IconLink size={20} />} label="Pix" value="R$ 0,00" />
           <ResumoItem color="blue" icon={<IconCreditCard size={20} />} label="Cartão" value="R$ 0,00" />
-          <ResumoItem color="amber" icon={<IconCash size={20} />} label="Dinheiro" value="R$ 0,00" />
+          <ResumoItem color="amber" icon={<IconCoins size={20} />} label="Dinheiro" value="R$ 0,00" />
           <ResumoItem color="violet" icon={<IconReceipt size={20} />} label="Ticket médio" value={`R$ ${formatBRL(ticketMedio)}`} />
           <ResumoItem color="sky" icon={<IconShoppingCart size={20} />} label="Qtd. vendas" value={String(qtdVendas)} />
         </div>

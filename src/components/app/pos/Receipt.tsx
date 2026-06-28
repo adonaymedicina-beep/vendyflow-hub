@@ -13,7 +13,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { IconCalendar, IconUser, IconUserCircle, IconDeviceDesktop, IconQrcode, IconCreditCard, IconCash, IconPrinter, IconFileTypePdf, IconBrandWhatsapp } from "@tabler/icons-react";
+import { IconCalendar, IconUser, IconUserCircle, IconDeviceDesktop, IconQrcode, IconCreditCard, IconCoins, IconPrinter, IconFiletypePdf, IconBrandWhatsapp } from "@tabler/icons-react";
 import { supabase } from '@/integrations/supabase/client';
 import { useTenant } from '@/hooks/use-tenant';
 import { toast } from 'sonner';
@@ -45,12 +45,12 @@ const formatEndereco = (e: any): string => {
 
 const pagamentoMeta: Record<string, { label: string; Icon: any }> = {
   pix: { label: 'PIX', Icon: IconQrcode },
-  dinheiro: { label: 'Dinheiro', Icon: IconCash },
+  dinheiro: { label: 'Dinheiro', Icon: IconCoins },
   credito: { label: 'Cartão de crédito', Icon: IconCreditCard },
   credit_card: { label: 'Cartão de crédito', Icon: IconCreditCard },
   debito: { label: 'Cartão de débito', Icon: IconCreditCard },
   debit_card: { label: 'Cartão de débito', Icon: IconCreditCard },
-  cash: { label: 'Dinheiro', Icon: IconCash },
+  cash: { label: 'Dinheiro', Icon: IconCoins },
   credito_loja: { label: 'Crédito da loja', Icon: IconCreditCard },
   saldo_troca: { label: 'Saldo de troca', Icon: IconCreditCard },
   multiplas: { label: 'Múltiplas formas', Icon: IconCreditCard },
@@ -309,7 +309,7 @@ export const Receipt: React.FC<ReceiptProps> = ({ open, onOpenChange, venda }) =
               <IconPrinter size={16} /> Imprimir
             </Button>
             <Button variant="outline" onClick={handlePdf} className="gap-1">
-              <IconFileTypePdf size={16} /> PDF
+              <IconFiletypePdf size={16} /> PDF
             </Button>
             <Button
               onClick={handleWhats}
