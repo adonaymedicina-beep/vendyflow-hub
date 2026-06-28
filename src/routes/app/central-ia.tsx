@@ -4,7 +4,7 @@
  */
 
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { IconTrendingUp, IconAlertCircle, IconBox, IconSparkles, IconTarget, IconArrowRight, IconBolt, IconChartBar, BrainCircuit, IconInfoCircle, IconChevronRight } from "@tabler/icons-react";
+import { IconTrendingUp, IconAlertCircle, IconBox, IconSparkles, IconTarget, IconArrowRight, IconBolt, IconChartBar, IconBrain, IconInfoCircle, IconChevronRight } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -163,7 +163,7 @@ function CentralIA() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
           <div className="w-12 h-12 bg-purple-100 rounded-2xl flex items-center justify-center text-purple-600">
-            <BrainCircuit className="w-6 h-6" />
+            <IconBrain size={24} />
           </div>
           <div>
             <h1 className="text-3xl font-semibold tracking-tight text-slate-900">Central IA</h1>

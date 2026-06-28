@@ -10,7 +10,7 @@
  *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
  */
 
-import { IconBuilding, IconChartBar, IconFileText, IconCurrencyDollar, ClipboardList, IconAlertCircle, IconLogout, IconChevronLeft, IconLayoutDashboard } from "@tabler/icons-react";
+import { IconBuilding, IconChartBar, IconFileText, IconCurrencyDollar, IconClipboardList, IconAlertCircle, IconLogout, IconChevronLeft, IconLayoutDashboard } from "@tabler/icons-react";
 import { Link, useLocation } from "@tanstack/react-router";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";

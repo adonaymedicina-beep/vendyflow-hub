@@ -68,7 +68,7 @@ export default function ContadorImpostos() {
           <CardTitle>Próximos Vencimentos de Impostos</CardTitle>
         </CardHeader>
         <CardContent>
-          <Table>
+          <IconTable>
             <TableHeader>
               <TableRow>
                 <TableHead>Imposto</TableHead>
@@ -103,7 +103,7 @@ export default function ContadorImpostos() {
                 ))
               )}
             </TableBody>
-          </Table>
+          </IconTable>
         </CardContent>
       </Card>
     </div>

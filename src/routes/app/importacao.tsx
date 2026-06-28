@@ -11,7 +11,7 @@
  */
 
 import { createFileRoute } from "@tanstack/react-router";
-import { IconUpload, IconCircleCheck, IconAlertCircle, IconArrowRight, IconDownload, IconHistory, IconLoader2, Table, IconBox, IconUsers, IconChevronRight, IconFileSpreadsheet, FileIcon, IconX } from "@tabler/icons-react";
+import { IconUpload, IconCircleCheck, IconAlertCircle, IconArrowRight, IconDownload, IconHistory, IconLoader2, IconTable, IconBox, IconUsers, IconChevronRight, IconFileSpreadsheet, IconFile, IconX } from "@tabler/icons-react";
 import { useState, useEffect, useRef } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -219,7 +219,7 @@ function Importacao() {
   const types = [
     { id: "clientes", title: "Clientes", icon: <IconUsers size={24} />, desc: "Nome, CPF, WhatsApp e Email" },
     { id: "produtos", title: "Produtos", icon: <IconBox size={24} />, desc: "Nome, SKU, Preço e Categoria" },
-    { id: "estoque", title: "Estoque", icon: <Table className="w-6 h-6" />, desc: "Quantidade por Variante" },
+    { id: "estoque", title: "Estoque", icon: <IconTable size={24} />, desc: "Quantidade por Variante" },
     { id: "funcionarios", title: "Funcionários", icon: <IconUsers size={24} />, desc: "Dados cadastrais e contrato" },
   ];
 

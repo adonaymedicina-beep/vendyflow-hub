@@ -15,7 +15,7 @@ import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
-import { IconChevronRight, IconClock, IconCircleCheck, IconBolt, IdCard, IconFileText, IconUpload, IconSend, IconX, IconLoader2 } from "@tabler/icons-react";
+import { IconChevronRight, IconClock, IconCircleCheck, IconBolt, IconId, IconFileText, IconUpload, IconSend, IconX, IconLoader2 } from "@tabler/icons-react";
 
 export const Route = createFileRoute("/app/chamados/novo")({
   component: AbrirChamadoPage,
@@ -270,7 +270,7 @@ function AbrirChamadoPage() {
           className="flex items-center gap-2 px-6 py-4"
           style={{ borderBottom: "1px solid #E4E6EA" }}
         >
-          <IdCard className="w-[18px] h-[18px]" style={{ color: "#1D9E75" }} />
+          <IconId className="w-[18px] h-[18px]" style={{ color: "#1D9E75" }} />
           <span className="text-[15px]" style={{ color: "#111318", fontWeight: 600 }}>
             Identificação do chamado
           </span>

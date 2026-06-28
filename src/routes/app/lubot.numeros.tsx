@@ -26,7 +26,7 @@ import { Input } from "@/components/ui/input";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
-import { IconCopy, IconRobot, IconPhone, IconBuildingStore, Webhook } from "@tabler/icons-react";
+import { IconCopy, IconRobot, IconPhone, IconBuildingStore, IconWebhook } from "@tabler/icons-react";
 import { toast } from "sonner";
 import { PlanGate } from "@/components/PlanGate";
 
@@ -145,7 +145,7 @@ function NumerosPage() {
 
               <div className="space-y-2">
                 <label className="text-xs font-semibold uppercase tracking-widest text-slate-400">
-                  <Webhook className="w-3 h-3 inline mr-1" /> Webhook (cole na Z-API)
+                  <IconWebhook className="inline mr-1" size={12} /> Webhook (cole na Z-API)
                 </label>
                 <div className="flex gap-2">
                   <Input value={inst.webhook_url} readOnly className="font-mono text-xs" />

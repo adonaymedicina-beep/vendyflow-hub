@@ -11,7 +11,7 @@
  */
 
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ArrowUpRight, ArrowDownRight, IconHistory, IconLock, Unlock, IconCurrencyDollar, IconLoader2, IconPlus, IconMinus, IconFileText, IconTrendingUp, Link2, IconCreditCard, IconCash, IconReceipt, IconShoppingCart, IconWallet, ListChecks, IconDownload, IconCalendar, IconUserCog, IconSettings, IconChevronRight, IconChevronDown } from "@tabler/icons-react";
+import { IconArrowUpRight, IconArrowDownRight, IconHistory, IconLock, IconLockOpen, IconCurrencyDollar, IconLoader2, IconPlus, IconMinus, IconFileText, IconTrendingUp, IconLink, IconCreditCard, IconCash, IconReceipt, IconShoppingCart, IconWallet, IconListCheck, IconDownload, IconCalendar, IconUserCog, IconSettings, IconChevronRight, IconChevronDown } from "@tabler/icons-react";
 import { useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -203,7 +203,7 @@ function Caixa() {
       <div className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-4">
           <div className="w-12 h-12 bg-emerald-100 rounded-2xl flex items-center justify-center text-emerald-600">
-            <Unlock className="w-6 h-6" />
+            <IconLockOpen size={24} />
           </div>
           <h1 className="text-3xl font-semibold tracking-tight text-slate-900">Caixa Aberto</h1>
         </div>
@@ -233,7 +233,7 @@ function Caixa() {
             <div className="border-t border-white/10 mt-6 pt-5 grid grid-cols-2 gap-6">
               <div className="flex items-center gap-3">
                 <div className="w-11 h-11 rounded-full bg-emerald-500/15 flex items-center justify-center text-emerald-400">
-                  <ArrowDownRight className="w-5 h-5" />
+                  <IconArrowDownRight size={20} />
                 </div>
                 <div>
                   <div className="text-xs font-semibold uppercase tracking-widest text-white/50">Total de entradas</div>
@@ -242,7 +242,7 @@ function Caixa() {
               </div>
               <div className="flex items-center gap-3">
                 <div className="w-11 h-11 rounded-full bg-red-500/15 flex items-center justify-center text-red-400">
-                  <ArrowUpRight className="w-5 h-5" />
+                  <IconArrowUpRight size={20} />
                 </div>
                 <div>
                   <div className="text-xs font-semibold uppercase tracking-widest text-white/50">Total de sangrias</div>
@@ -278,7 +278,7 @@ function Caixa() {
         </div>
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
           <ResumoItem color="emerald" icon={<IconWallet size={20} />} label="Vendas" value={`R$ ${formatBRL(totalVendas)}`} />
-          <ResumoItem color="teal" icon={<Link2 className="w-5 h-5" />} label="Pix" value="R$ 0,00" />
+          <ResumoItem color="teal" icon={<IconLink size={20} />} label="Pix" value="R$ 0,00" />
           <ResumoItem color="blue" icon={<IconCreditCard size={20} />} label="Cartão" value="R$ 0,00" />
           <ResumoItem color="amber" icon={<IconCash size={20} />} label="Dinheiro" value="R$ 0,00" />
           <ResumoItem color="violet" icon={<IconReceipt size={20} />} label="Ticket médio" value={`R$ ${formatBRL(ticketMedio)}`} />
@@ -291,7 +291,7 @@ function Caixa() {
         <Card className="lg:col-span-2 border-none shadow-sm bg-white rounded-[28px] p-5">
           <div className="flex items-center justify-between mb-4 px-1">
             <div className="flex items-center gap-2">
-              <ListChecks className="w-4 h-4 text-slate-400" />
+              <IconListCheck className="text-slate-400" size={16} />
               <span className="text-xs font-semibold uppercase tracking-[0.15em] text-slate-400">Movimentações do Turno</span>
             </div>
             <button className="flex items-center gap-1.5 text-blue-600 font-semibold text-sm hover:underline">

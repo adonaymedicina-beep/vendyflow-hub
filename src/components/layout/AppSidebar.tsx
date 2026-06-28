@@ -11,7 +11,7 @@
  */
 
 import * as React from "react";
-import { IconLayoutDashboard, IconShoppingCart, IconCalculator, IconMessage, IconShoppingBag, IconUsers, IconStar, IconBell, IconPackage, BrainCircuit, IconRefresh, IconScan, IconTag, IconCurrencyDollar, IconFileText, IconTrendingUp, UsersRound, IconCalendar, IconBriefcase, IconSpeakerphone, IconSparkles, IconSettings, IconDatabase, IconShieldCheck, IconTruck, IconBuilding, IconChevronDown, IconLogout, IconMoon, IconSun, IconAward, IconTarget, IconHistory, ArrowRightLeft, IconLifebuoy, IconGift, IconShare, IconBuildingStore, IconLock, IconCreditCard, HardDrive, IconBolt } from "@tabler/icons-react";
+import { IconLayoutDashboard, IconShoppingCart, IconCalculator, IconMessage, IconShoppingBag, IconUsers, IconStar, IconBell, IconPackage, IconBrain, IconRefresh, IconScan, IconTag, IconCurrencyDollar, IconFileText, IconTrendingUp, IconUsersGroup, IconCalendar, IconBriefcase, IconSpeakerphone, IconSparkles, IconSettings, IconDatabase, IconShieldCheck, IconTruck, IconBuilding, IconChevronDown, IconLogout, IconMoon, IconSun, IconAward, IconTarget, IconHistory, IconArrowsLeftRight, IconLifebuoy, IconGift, IconShare, IconBuildingStore, IconLock, IconCreditCard, IconDeviceHardDrive, IconBolt } from "@tabler/icons-react";
 
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -96,14 +96,14 @@ const groups: NavGroup[] = [
     icon: <IconPackage size={16} />,
     items: [
       { title: "Visão Geral", href: "/app/produtos", icon: <IconPackage size={16} /> },
-      { title: "Estoque Inteligente", href: "/app/estoque-inteligente", icon: <BrainCircuit className="w-4 h-4" />, feature: "estoque" },
+      { title: "Estoque Inteligente", href: "/app/estoque-inteligente", icon: <IconBrain size={16} />, feature: "estoque" },
       { title: "Lotes & Validade", href: "/app/estoque/lotes", icon: <IconPackage size={16} /> },
       { title: "Compre Junto", href: "/app/upsell", icon: <IconSparkles size={16} /> },
       { title: "Encomendas", href: "/app/encomendas", icon: <IconTruck size={16} /> },
       { title: "Trocas e Devoluções", href: "/app/trocas", icon: <IconRefresh size={16} /> },
       { title: "Conferência", href: "/app/conferencia", icon: <IconScan size={16} /> },
       { title: "Etiquetas", href: "/app/etiquetas", icon: <IconTag size={16} /> },
-      { title: "Transferências", href: "/app/estoque/transferencias", icon: <ArrowRightLeft className="w-4 h-4" />, feature: "multi_loja" },
+      { title: "Transferências", href: "/app/estoque/transferencias", icon: <IconArrowsLeftRight size={16} />, feature: "multi_loja" },
       { title: "Auditoria (Bipagem Dupla)", href: "/app/estoque/auditoria", icon: <IconShieldCheck size={16} /> },
     ]
   },
@@ -126,9 +126,9 @@ const groups: NavGroup[] = [
   },
   {
     title: "RH & PESSOAS",
-    icon: <UsersRound className="w-4 h-4" />,
+    icon: <IconUsersGroup size={16} />,
     items: [
-      { title: "Funcionários", href: "/app/rh/funcionarios", icon: <UsersRound className="w-4 h-4" /> },
+      { title: "Funcionários", href: "/app/rh/funcionarios", icon: <IconUsersGroup size={16} /> },
       { title: "Controle de Ponto", href: "/app/rh/ponto", icon: <IconCalendar size={16} /> },
       { title: "Férias", href: "/app/rh/ferias", icon: <IconCalendar size={16} /> },
       { title: "Advertências", href: "/app/rh/advertencias", icon: <IconShieldCheck size={16} /> },
@@ -159,7 +159,7 @@ const groups: NavGroup[] = [
     title: "ADMINISTRAÇÃO",
     icon: <IconSettings size={16} />,
     items: [
-      { title: "Backups", href: "/app/backups", icon: <HardDrive className="w-4 h-4" /> },
+      { title: "Backups", href: "/app/backups", icon: <IconDeviceHardDrive size={16} /> },
       { title: "Configurações", href: "/app/configuracoes", icon: <IconSettings size={16} /> },
     ]
   }

@@ -138,7 +138,7 @@ function AdvertenciasPage() {
       <Card>
         <CardHeader><CardTitle>Histórico</CardTitle></CardHeader>
         <CardContent>
-          <Table>
+          <IconTable>
             <TableHeader>
               <TableRow>
                 <TableHead>Data</TableHead>
@@ -165,7 +165,7 @@ function AdvertenciasPage() {
                 </TableRow>
               ))}
             </TableBody>
-          </Table>
+          </IconTable>
         </CardContent>
       </Card>
     </div>

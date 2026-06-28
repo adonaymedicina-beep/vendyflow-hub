@@ -108,7 +108,7 @@ function UpsellPage() {
       <Card>
         <CardHeader><CardTitle>Regras configuradas</CardTitle></CardHeader>
         <CardContent>
-          <Table>
+          <IconTable>
             <TableHeader><TableRow><TableHead>Quando vender</TableHead><TableHead>Sugerir</TableHead><TableHead>Desconto</TableHead><TableHead>Prioridade</TableHead><TableHead>Ativo</TableHead><TableHead></TableHead></TableRow></TableHeader>
             <TableBody>
               {regras.map(r => (
@@ -123,7 +123,7 @@ function UpsellPage() {
               ))}
               {regras.length === 0 && <TableRow><TableCell colSpan={6} className="text-center text-slate-400 py-8">Nenhuma regra configurada</TableCell></TableRow>}
             </TableBody>
-          </Table>
+          </IconTable>
         </CardContent>
       </Card>
     </div>

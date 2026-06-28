@@ -255,7 +255,7 @@ function DREView() {
           <CardTitle className="text-sm font-semibold uppercase tracking-widest text-slate-400">Estrutura de Resultados</CardTitle>
         </CardHeader>
         <CardContent className="p-0">
-          <Table>
+          <IconTable>
             <TableHeader className="bg-slate-50/50">
               <TableRow className="hover:bg-transparent border-slate-50">
                 <TableHead className="px-8 h-12 font-semibold text-xs uppercase text-slate-400">Descrição da Linha</TableHead>
@@ -301,7 +301,7 @@ function DREView() {
                  </TableCell>
               </TableRow>
             </TableBody>
-          </Table>
+          </IconTable>
         </CardContent>
       </Card>
     </div>

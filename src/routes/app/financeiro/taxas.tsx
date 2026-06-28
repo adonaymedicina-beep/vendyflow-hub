@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { IconCreditCard, IconPlus, PieChart, IconTrendingUp, IconCurrencyDollar, IconInbox } from "@tabler/icons-react";
+import { IconCreditCard, IconPlus, IconChartPie, IconTrendingUp, IconCurrencyDollar, IconInbox } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/hooks/use-tenant";
@@ -310,7 +310,7 @@ function TaxasMaquininhas() {
         <div className="w-full lg:w-72">
           <div className="rounded-xl border border-slate-100 bg-white p-4">
             <div className="flex items-center gap-2 mb-4">
-              <PieChart className="h-4 w-4 text-[#4F3EF5]" />
+              <IconChartPie className="text-[#4F3EF5]" size={16} />
               <h3 className="text-[13px] font-semibold text-slate-900">Mix de pagamentos</h3>
             </div>
 

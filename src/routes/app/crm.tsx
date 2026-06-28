@@ -17,7 +17,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { ClienteForm } from "@/components/crm/ClienteForm";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { IconUsers, IconUserPlus, IconDownload, IconCrown, IconRepeat, IconClock, BellRing, IconAlertTriangle, IconSparkles, IconSend, IconTicket, IconTrendingUp, Cake, IconArrowRight, PieChart, IconTrophy, IconCalendar, CalendarOff, IconMessageCircle, IconAlertCircle } from "@tabler/icons-react";
+import { IconUsers, IconUserPlus, IconDownload, IconCrown, IconRepeat, IconClock, IconBellRinging, IconAlertTriangle, IconSparkles, IconSend, IconTicket, IconTrendingUp, IconCake, IconArrowRight, IconChartPie, IconTrophy, IconCalendar, IconCalendarOff, IconMessageCircle, IconAlertCircle } from "@tabler/icons-react";
 
 export const Route = createFileRoute("/app/crm")({ component: CRM });
 
@@ -244,7 +244,7 @@ function CRMContent() {
         {/* Alertas */}
         <div className="bg-white rounded-xl p-4 border border-slate-200">
           <div className="flex items-center gap-2 mb-3">
-            <BellRing size={16} style={{ color: BRAND }} />
+            <IconBellRinging size={16} style={{ color: BRAND }} />
             <h3 className="font-medium text-sm">Alertas inteligentes</h3>
           </div>
           <div className="space-y-2">
@@ -285,7 +285,7 @@ function CRMContent() {
         <div className="bg-white rounded-xl p-4 border border-slate-200">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
-              <Cake size={16} style={{ color: BRAND }} />
+              <IconCake size={16} style={{ color: BRAND }} />
               <h3 className="font-medium text-sm">Aniversariantes do dia</h3>
             </div>
             <button className="flex items-center gap-1 text-xs font-medium" style={{ color: BRAND, fontSize: 12 }}>
@@ -296,7 +296,7 @@ function CRMContent() {
             <Skeleton className="h-20 w-full" />
           ) : stats.anivHoje.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-8 text-muted-foreground">
-              <CalendarOff size={28} className="mb-2" />
+              <IconCalendarOff size={28} className="mb-2" />
               <p className="text-xs">Nenhuma cliente fazendo aniversário hoje.</p>
             </div>
           ) : (
@@ -314,7 +314,7 @@ function CRMContent() {
         {/* Segmentação */}
         <div className="bg-white rounded-xl p-4 border border-slate-200">
           <div className="flex items-center gap-2 mb-3">
-            <PieChart size={16} style={{ color: BRAND }} />
+            <IconChartPie size={16} style={{ color: BRAND }} />
             <h3 className="font-medium text-sm">Segmentação</h3>
           </div>
           <div className="space-y-2.5">

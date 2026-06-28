@@ -11,7 +11,7 @@
  */
 
 import { createFileRoute } from "@tanstack/react-router";
-import { BrainCircuit, IconRefresh, IconAlertCircle, IconTrendingUp, IconTrendingDown, IconDownload, IconSparkles, IconCircleCheck, IconPackage } from "@tabler/icons-react";
+import { IconBrain, IconRefresh, IconAlertCircle, IconTrendingUp, IconTrendingDown, IconDownload, IconSparkles, IconCircleCheck, IconPackage } from "@tabler/icons-react";
 import { useMemo, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -117,7 +117,7 @@ function EstoqueInteligente() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
           <div className="w-12 h-12 bg-purple-100 rounded-2xl flex items-center justify-center text-purple-600">
-            <BrainCircuit className="w-6 h-6" />
+            <IconBrain size={24} />
           </div>
           <div>
             <h1 className="text-3xl font-semibold tracking-tight text-slate-900 dark:text-white">Estoque Inteligente</h1>
@@ -202,7 +202,7 @@ function EstoqueInteligente() {
         <div className="space-y-8">
           <Card className="border-none shadow-sm bg-[#0D1B3E] text-white rounded-3xl p-6 relative overflow-hidden">
             <div className="absolute top-0 right-0 p-4 opacity-10">
-              <BrainCircuit className="w-32 h-32" />
+              <IconBrain size={128} />
             </div>
             <div className="relative z-10">
               <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">

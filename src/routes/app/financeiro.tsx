@@ -18,7 +18,7 @@ import { useTenant } from "@/hooks/use-tenant";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { IconCurrencyDollar, IconCreditCard, IconFileText, PieChart, IconTrendingUp, IconAlertCircle, IconPlus } from "@tabler/icons-react";
+import { IconCurrencyDollar, IconCreditCard, IconFileText, IconChartPie, IconTrendingUp, IconAlertCircle, IconPlus } from "@tabler/icons-react";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/app/financeiro")({
@@ -96,7 +96,7 @@ function Financeiro() {
             <StatCard label="Receita (Mês)" value={brl(receita)} icon={<IconCurrencyDollar size={16} />} color="text-emerald-600" />
             <StatCard label="Despesas (Mês)" value={brl(despesas)} icon={<IconCurrencyDollar size={16} />} color="text-red-600" />
             <StatCard label="Saldo" value={brl(saldo)} icon={<IconCreditCard size={16} />} color="text-blue-600" />
-            <StatCard label="Margem" value={`${margem}%`} icon={<PieChart className="w-4 h-4" />} color="text-purple-600" />
+            <StatCard label="Margem" value={`${margem}%`} icon={<IconChartPie size={16} />} color="text-purple-600" />
           </div>
           <Card className="border-none shadow-sm rounded-[32px]">
             <CardHeader><CardTitle className="font-semibold">Fluxo de Caixa (Últimos 30 dias)</CardTitle></CardHeader>

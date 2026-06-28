@@ -23,7 +23,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, Dialog
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { IconWallet, IconPlus, ArrowUpRight, ArrowDownRight } from "@tabler/icons-react";
+import { IconWallet, IconPlus, IconArrowUpRight, IconArrowDownRight } from "@tabler/icons-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/app/financeiro/carteira")({ component: CarteiraPage });
@@ -127,7 +127,7 @@ function CarteiraPage() {
           </div>
         </CardHeader>
         <CardContent>
-          <Table>
+          <IconTable>
             <TableHeader><TableRow><TableHead>Cliente</TableHead><TableHead>Telefone</TableHead><TableHead className="text-right">Saldo</TableHead><TableHead>Atualizado</TableHead></TableRow></TableHeader>
             <TableBody>
               {filtrados.length === 0 && <TableRow><TableCell colSpan={4} className="text-center text-slate-400 py-8">Nenhum cliente com saldo.</TableCell></TableRow>}
@@ -140,14 +140,14 @@ function CarteiraPage() {
                 </TableRow>
               ))}
             </TableBody>
-          </Table>
+          </IconTable>
         </CardContent>
       </Card>
 
       <Card>
         <CardHeader><CardTitle>Últimos movimentos</CardTitle></CardHeader>
         <CardContent>
-          <Table>
+          <IconTable>
             <TableHeader><TableRow><TableHead>Data</TableHead><TableHead>Cliente</TableHead><TableHead>Tipo</TableHead><TableHead className="text-right">Valor</TableHead><TableHead>Motivo</TableHead></TableRow></TableHeader>
             <TableBody>
               {movs.length === 0 && <TableRow><TableCell colSpan={5} className="text-center text-slate-400 py-8">Sem movimentos.</TableCell></TableRow>}
@@ -157,8 +157,8 @@ function CarteiraPage() {
                   <TableCell className="font-medium">{m.clientes?.nome ?? "—"}</TableCell>
                   <TableCell>
                     {m.tipo === "credito"
-                      ? <Badge variant="secondary" className="bg-emerald-100 text-emerald-700 gap-1"><ArrowUpRight className="w-3 h-3" />Crédito</Badge>
-                      : <Badge variant="secondary" className="bg-rose-100 text-rose-700 gap-1"><ArrowDownRight className="w-3 h-3" />Débito</Badge>}
+                      ? <Badge variant="secondary" className="bg-emerald-100 text-emerald-700 gap-1"><IconArrowUpRight size={12} />Crédito</Badge>
+                      : <Badge variant="secondary" className="bg-rose-100 text-rose-700 gap-1"><IconArrowDownRight size={12} />Débito</Badge>}
                   </TableCell>
                   <TableCell className={`text-right font-semibold ${m.tipo === "credito" ? "text-emerald-700" : "text-rose-700"}`}>
                     {m.tipo === "credito" ? "+" : "−"} R$ {Number(m.valor).toFixed(2)}
@@ -167,7 +167,7 @@ function CarteiraPage() {
                 </TableRow>
               ))}
             </TableBody>
-          </Table>
+          </IconTable>
         </CardContent>
       </Card>
     </div>

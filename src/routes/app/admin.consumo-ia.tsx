@@ -27,7 +27,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { IconActivity, IconAlertTriangle, Ban, Coins, IconMessage, IconPlayerPause, IconPlayerPlay, IconTrendingUp } from "@tabler/icons-react";
+import { IconActivity, IconAlertTriangle, IconBan, IconCoins, IconMessage, IconPlayerPause, IconPlayerPlay, IconTrendingUp } from "@tabler/icons-react";
 import { toast } from "sonner";
 import { useState } from "react";
 
@@ -54,7 +54,7 @@ type Cota = {
 function statusBadge(status: string) {
   switch (status) {
     case "bloqueada":
-      return <Badge variant="destructive" className="gap-1"><Ban className="w-3 h-3" />Bloqueada</Badge>;
+      return <Badge variant="destructive" className="gap-1"><IconBan size={12} />Bloqueada</Badge>;
     case "pausada_manual":
       return <Badge variant="outline" className="gap-1 border-orange-500 text-orange-600"><IconPlayerPause size={12} />Pausada</Badge>;
     case "aviso_95":
@@ -128,7 +128,7 @@ function ConsumoIaPage() {
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-semibold flex items-center gap-2">
-              <Coins className="w-4 h-4 text-primary" /> Custo Total
+              <IconCoins className="text-primary" size={16} /> Custo Total
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -140,7 +140,7 @@ function ConsumoIaPage() {
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-semibold flex items-center gap-2">
-              <Ban className="w-4 h-4 text-destructive" /> Lojas Bloqueadas
+              <IconBan className="text-destructive" size={16} /> Lojas Bloqueadas
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -163,7 +163,7 @@ function ConsumoIaPage() {
               Nenhuma loja consumiu IA este mês.
             </p>
           ) : (
-            <Table>
+            <IconTable>
               <TableHeader>
                 <TableRow>
                   <TableHead>Loja</TableHead>
@@ -235,7 +235,7 @@ function ConsumoIaPage() {
                   );
                 })}
               </TableBody>
-            </Table>
+            </IconTable>
           )}
         </CardContent>
       </Card>

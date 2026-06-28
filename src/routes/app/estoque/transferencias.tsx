@@ -11,7 +11,7 @@
  */
 
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowRightLeft, IconPlus, IconSearch, IconHistory, IconCircleCheck, IconClock, IconArrowRight, IconPackage, IconBuilding, IconAlertCircle } from "@tabler/icons-react";
+import { IconArrowsLeftRight, IconPlus, IconSearch, IconHistory, IconCircleCheck, IconClock, IconArrowRight, IconPackage, IconBuilding, IconAlertCircle } from "@tabler/icons-react";
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -111,7 +111,7 @@ function TransferenciasEstoque() {
           <CardContent className="pt-6">
             <div className="flex items-center justify-between mb-2">
               <span className="text-xs font-semibold uppercase tracking-widest text-slate-400">Total Transferido</span>
-              <ArrowRightLeft className="w-4 h-4 text-slate-400" />
+              <IconArrowsLeftRight className="text-slate-400" size={16} />
             </div>
             <div className="text-2xl font-semibold text-slate-900">
               {transferencias?.reduce((acc, t) => acc + (t.quantidade || 0), 0) || 0} un

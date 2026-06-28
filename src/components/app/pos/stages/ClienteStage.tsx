@@ -11,7 +11,7 @@
  */
 
 import React, { useState } from 'react';
-import { IconSearch, IconUserPlus, IconChevronRight, IconChevronLeft, SlidersHorizontal, IconExternalLink, IconWallet, IconChartBar, IconShoppingBag, IconCalendar, IconStar, IconMoodSmile, IconHeart, IconLoader2 } from "@tabler/icons-react";
+import { IconSearch, IconUserPlus, IconChevronRight, IconChevronLeft, IconAdjustmentsHorizontal, IconExternalLink, IconWallet, IconChartBar, IconShoppingBag, IconCalendar, IconStar, IconMoodSmile, IconHeart, IconLoader2 } from "@tabler/icons-react";
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -110,7 +110,7 @@ export const ClienteStage: React.FC<ClienteStageProps> = ({
               className="h-12 pl-11 pr-12 bg-slate-50 border-none rounded-xl font-semibold"
             />
             <Button variant="ghost" size="icon" className="absolute right-1 top-1/2 -translate-y-1/2 h-10 w-10 text-slate-400">
-              <SlidersHorizontal className="w-4 h-4" />
+              <IconAdjustmentsHorizontal size={16} />
             </Button>
           </div>
 

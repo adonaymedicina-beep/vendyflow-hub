@@ -11,7 +11,7 @@
  */
 
 import React, { useState } from 'react';
-import { IconSearch, IconScan, IconShoppingBag, IconPlus, IconHeart, IconChevronRight, IconChevronLeft, Shirt, IconSparkles, IconPackage, IconTag, IconStar, LayoutGrid } from "@tabler/icons-react";
+import { IconSearch, IconScan, IconShoppingBag, IconPlus, IconHeart, IconChevronRight, IconChevronLeft, IconShirt, IconSparkles, IconPackage, IconTag, IconStar, IconLayoutGrid } from "@tabler/icons-react";
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';

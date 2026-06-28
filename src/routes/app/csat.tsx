@@ -127,7 +127,7 @@ function CsatAdmin() {
         <CardHeader><CardTitle>Pesquisas pendentes ({tokensPendentes.length})</CardTitle><CardDescription>Tokens enviados aguardando resposta</CardDescription></CardHeader>
         <CardContent>
           {tokensPendentes.length === 0 ? <p className="text-slate-400 text-sm">Nenhuma pendente</p> :
-            <Table>
+            <IconTable>
               <TableHeader><TableRow><TableHead>Cliente</TableHead><TableHead>Canal</TableHead><TableHead>Expira</TableHead><TableHead>Link</TableHead></TableRow></TableHeader>
               <TableBody>{tokensPendentes.map(t => {
                 const url = `${window.location.origin}/csat/${t.token}`;
@@ -138,7 +138,7 @@ function CsatAdmin() {
                   <TableCell><Button size="sm" variant="ghost" onClick={() => { navigator.clipboard.writeText(url); toast.success("Copiado!"); }}><IconCopy className="w-3.5 h-3.5" /></Button></TableCell>
                 </TableRow>;
               })}</TableBody>
-            </Table>}
+            </IconTable>}
         </CardContent>
       </Card>
 
@@ -146,7 +146,7 @@ function CsatAdmin() {
         <CardHeader><CardTitle>Respostas recentes</CardTitle></CardHeader>
         <CardContent>
           {respostas.length === 0 ? <p className="text-slate-400 text-sm">Nenhuma resposta ainda</p> :
-            <Table>
+            <IconTable>
               <TableHeader><TableRow><TableHead>Data</TableHead><TableHead>Cliente</TableHead><TableHead>Atendente</TableHead><TableHead>Nota</TableHead><TableHead>Comentário</TableHead></TableRow></TableHeader>
               <TableBody>{respostas.map(r => <TableRow key={r.id}>
                 <TableCell className="text-xs">{new Date(r.created_at).toLocaleDateString("pt-BR")}</TableCell>
@@ -155,7 +155,7 @@ function CsatAdmin() {
                 <TableCell><div className="flex gap-0.5">{[1,2,3,4,5].map(n => <IconStar key={n} className={`w-3.5 h-3.5 ${r.nota >= n ? "fill-amber-400 text-amber-400" : "text-slate-200"}`} />)}</div></TableCell>
                 <TableCell className="text-xs italic text-slate-600 max-w-xs truncate">{r.comentario || "—"}</TableCell>
               </TableRow>)}</TableBody>
-            </Table>}
+            </IconTable>}
         </CardContent>
       </Card>
     </div>

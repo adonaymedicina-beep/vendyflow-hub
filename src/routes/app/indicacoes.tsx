@@ -113,7 +113,7 @@ function IndicacoesPage() {
       <Card>
         <CardHeader><CardTitle className="text-lg font-semibold">Histórico de indicações</CardTitle></CardHeader>
         <CardContent>
-          <Table>
+          <IconTable>
             <TableHeader><TableRow>
               <TableHead>Data</TableHead><TableHead>Status</TableHead><TableHead>Convertido em</TableHead><TableHead>Recompensa</TableHead>
             </TableRow></TableHeader>
@@ -133,7 +133,7 @@ function IndicacoesPage() {
                 </TableRow>
               ))}
             </TableBody>
-          </Table>
+          </IconTable>
         </CardContent>
       </Card>
     </div>

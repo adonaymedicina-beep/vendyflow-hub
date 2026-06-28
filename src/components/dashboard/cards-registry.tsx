@@ -10,7 +10,7 @@
  *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
  */
 
-import { IconCurrencyDollar, IconTag, IconUsers, IconStar, IconShoppingBag, IconUserPlus, IconRefresh, IconMoodSmile, Cake, IconAlertTriangle, PackageX, IconWallet, ArrowDownCircle, ArrowUpCircle, AlertOctagon, IconReceipt } from "@tabler/icons-react";
+import { IconCurrencyDollar, IconTag, IconUsers, IconStar, IconShoppingBag, IconUserPlus, IconRefresh, IconMoodSmile, IconCake, IconAlertTriangle, IconPackageOff, IconWallet, IconCircleArrowDown, IconCircleArrowUp, IconAlertOctagon, IconReceipt } from "@tabler/icons-react";
 import type { ReactNode } from "react";
 
 export type CardKey =
@@ -64,15 +64,15 @@ export const CARDS_REGISTRY: CardDef[] = [
   { key: "novos_clientes", label: "Novos clientes cadastrados", section: "Clientes", icon: <IconUserPlus size={16} />, iconBg: "#DCFCE7", iconStroke: "#16A34A" },
   { key: "taxa_retorno", label: "Taxa de retorno", section: "Clientes", icon: <IconRefresh size={16} />, iconBg: "#E0E7FF", iconStroke: "#4F3EF5" },
   { key: "csat", label: "CSAT", section: "Clientes", icon: <IconMoodSmile size={16} />, iconBg: "#FEF3C7", iconStroke: "#D97706" },
-  { key: "clientes_aniversario", label: "Aniversariantes da semana", section: "Clientes", icon: <Cake className="h-4 w-4" />, iconBg: "#FCE7F3", iconStroke: "#DB2777" },
+  { key: "clientes_aniversario", label: "Aniversariantes da semana", section: "Clientes", icon: <IconCake size={16} />, iconBg: "#FCE7F3", iconStroke: "#DB2777" },
   // Estoque
   { key: "estoque_critico", label: "Produtos com estoque crítico", section: "Estoque", icon: <IconAlertTriangle size={16} />, iconBg: "#FEE2E2", iconStroke: "#DC2626" },
-  { key: "sem_movimento", label: "Itens sem movimento (30d)", section: "Estoque", icon: <PackageX className="h-4 w-4" />, iconBg: "#F3F4F6", iconStroke: "#6B7280" },
+  { key: "sem_movimento", label: "Itens sem movimento (30d)", section: "Estoque", icon: <IconPackageOff size={16} />, iconBg: "#F3F4F6", iconStroke: "#6B7280" },
   // Financeiro
   { key: "saldo_caixa", label: "Saldo atual do caixa", section: "Financeiro", icon: <IconWallet size={16} />, iconBg: "#DCFCE7", iconStroke: "#16A34A" },
-  { key: "contas_receber", label: "Contas a receber (7d)", section: "Financeiro", icon: <ArrowDownCircle className="h-4 w-4" />, iconBg: "#DBEAFE", iconStroke: "#1D4ED8" },
-  { key: "contas_pagar", label: "Contas a pagar (7d)", section: "Financeiro", icon: <ArrowUpCircle className="h-4 w-4" />, iconBg: "#FEF3C7", iconStroke: "#D97706" },
-  { key: "inadimplencia", label: "Inadimplência (em aberto)", section: "Financeiro", icon: <AlertOctagon className="h-4 w-4" />, iconBg: "#FEE2E2", iconStroke: "#DC2626" },
+  { key: "contas_receber", label: "Contas a receber (7d)", section: "Financeiro", icon: <IconCircleArrowDown size={16} />, iconBg: "#DBEAFE", iconStroke: "#1D4ED8" },
+  { key: "contas_pagar", label: "Contas a pagar (7d)", section: "Financeiro", icon: <IconCircleArrowUp size={16} />, iconBg: "#FEF3C7", iconStroke: "#D97706" },
+  { key: "inadimplencia", label: "Inadimplência (em aberto)", section: "Financeiro", icon: <IconAlertOctagon size={16} />, iconBg: "#FEE2E2", iconStroke: "#DC2626" },
   { key: "despesas", label: "Despesas", section: "Financeiro", icon: <IconReceipt size={16} />, iconBg: "#F3F4F6", iconStroke: "#6B7280" },
 ];
 

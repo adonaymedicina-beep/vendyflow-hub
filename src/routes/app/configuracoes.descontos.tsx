@@ -59,7 +59,7 @@ function DescontosPage() {
       <Card>
         <CardHeader><CardTitle>Por cargo</CardTitle></CardHeader>
         <CardContent>
-          <Table>
+          <IconTable>
             <TableHeader><TableRow><TableHead>Cargo</TableHead><TableHead>Desconto máx (%)</TableHead><TableHead>Exige aprovação</TableHead><TableHead></TableHead></TableRow></TableHeader>
             <TableBody>
               {ROLES.map(role => (
@@ -71,7 +71,7 @@ function DescontosPage() {
                 </TableRow>
               ))}
             </TableBody>
-          </Table>
+          </IconTable>
         </CardContent>
       </Card>
     </div>

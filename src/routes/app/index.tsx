@@ -16,7 +16,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTenant } from "@/hooks/use-tenant";
 import { supabase } from "@/integrations/supabase/client";
-import { IconCalendar, IconChevronDown, IconArrowRight, IconSparkles, IconHelp, IconBuildingStore, UserCircle2, IconLayoutDashboard } from "@tabler/icons-react";
+import { IconCalendar, IconChevronDown, IconArrowRight, IconSparkles, IconHelp, IconBuildingStore, IconUserCircle, IconLayoutDashboard } from "@tabler/icons-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import type { DateRange } from "react-day-picker";
@@ -200,7 +200,7 @@ function Dashboard() {
           {/* Vendedoras */}
           <Select value={vendedora} onValueChange={setVendedora}>
             <SelectTrigger className="h-9 rounded-full border-[#E5E7EB] bg-white text-[12px] font-semibold text-[#0D1117] px-3 gap-2 w-auto">
-              <UserCircle2 className="h-3.5 w-3.5 text-[#1A56DB]" />
+              <IconUserCircle className="h-3.5 w-3.5 text-[#1A56DB]" />
               <SelectValue placeholder="Vendedoras" />
             </SelectTrigger>
             <SelectContent>
