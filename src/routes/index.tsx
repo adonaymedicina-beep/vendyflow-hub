@@ -13,7 +13,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Logo } from "@/components/Logo";
-import dashboardPreview from "@/assets/dashboard-preview.png.asset.json";
+const dashboardPreview = { url: "/dashboard-preview.png" };
 
 export const Route = createFileRoute("/")({
   component: Landing,
