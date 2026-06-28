@@ -13,7 +13,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Logo } from "@/components/Logo";
-import dashboardPreview from "@/assets/dashboard-preview.png.asset.json";
 
 export const Route = createFileRoute("/")({
   component: Landing,
@@ -597,12 +596,25 @@ function Landing() {
               </div>
             </div>
             <div className="hero-visual reveal reveal-delay-2">
-              <div className="hero-screen" style={{ padding: 0, overflow: 'hidden', background: '#fff' }}>
-                <img 
-                  src={dashboardPreview.url}
-                  alt="Dashboard Vendy360 — Preview do Sistema" 
-                  className="w-full h-full object-contain"
-                />
+              <div className="hero-screen" aria-label="Dashboard Vendy360 — Preview do Sistema" style={{ padding: 24, overflow: 'hidden', background: '#fff' }}>
+                <div style={{ width: '100%', height: '100%', display: 'grid', gridTemplateRows: 'auto 1fr', gap: 16 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <div>
+                      <div style={{ width: 138, height: 12, borderRadius: 6, background: '#0D1B3E' }} />
+                      <div style={{ width: 92, height: 8, borderRadius: 6, background: '#CBD5E1', marginTop: 8 }} />
+                    </div>
+                    <div style={{ width: 112, height: 30, borderRadius: 8, background: '#1A56DB' }} />
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+                    {[0, 1, 2, 3].map((item) => (
+                      <div key={item} style={{ border: '1px solid #E2E8F0', borderRadius: 14, padding: 14, background: item === 0 ? '#EFF6FF' : '#FFFFFF' }}>
+                        <div style={{ width: 38, height: 38, borderRadius: 10, background: item === 0 ? '#1A56DB' : '#E0F2FE', marginBottom: 16 }} />
+                        <div style={{ width: '72%', height: 10, borderRadius: 6, background: '#0F172A', marginBottom: 10 }} />
+                        <div style={{ width: '48%', height: 8, borderRadius: 6, background: '#94A3B8' }} />
+                      </div>
+                    ))}
+                  </div>
+                </div>
               </div>
               <div className="float-badge bl">
                 <span className="fb-icon">📈</span>
