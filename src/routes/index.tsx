@@ -468,38 +468,27 @@ function Landing() {
   const navigate = useNavigate();
 
 
-  // Countdown to midnight
+  // Cronômetro diário: zera todo dia às 00:00 (mesma fonte para os 2 blocos)
   useEffect(() => {
-    const end = new Date();
-    end.setHours(23, 59, 59, 0);
     const tick = () => {
-      const diff = end.getTime() - Date.now();
+      const now = new Date();
+      const end = new Date(now);
+      end.setHours(24, 0, 0, 0); // próximo 00:00
+      const diff = end.getTime() - now.getTime();
       if (diff <= 0) return;
-      setNavCd({
+      const payload = {
         h: pad(Math.floor(diff / 3600000)),
         m: pad(Math.floor((diff % 3600000) / 60000)),
         s: pad(Math.floor((diff % 60000) / 1000)),
-      });
+      };
+      setNavCd(payload);
+      setUrgCd(payload);
     };
     tick();
     const id = setInterval(tick, 1000);
     return () => clearInterval(id);
   }, []);
 
-  // Urgency block decremental countdown
-  useEffect(() => {
-    let total = 23 * 3600 + 59 * 60 + 59;
-    const id = setInterval(() => {
-      if (total <= 0) return;
-      total--;
-      setUrgCd({
-        h: pad(Math.floor(total / 3600)),
-        m: pad(Math.floor((total % 3600) / 60)),
-        s: pad(total % 60),
-      });
-    }, 1000);
-    return () => clearInterval(id);
-  }, []);
 
   // Scroll reveal
   useEffect(() => {
