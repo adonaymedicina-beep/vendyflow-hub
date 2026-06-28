@@ -246,13 +246,13 @@ function Login() {
 
 function FeatureItem({ icon, title, desc }: { icon: React.ReactNode; title: string; desc: string }) {
   return (
-    <div className="flex items-start gap-2.5 bg-white/6 border border-white/9 rounded-xl p-3 backdrop-blur-[4px] hover:bg-white/10 transition-colors cursor-default">
-      <div className="w-8 h-8 rounded-lg bg-[#60A5FA]/20 border border-[#60A5FA]/25 flex items-center justify-center shrink-0">
+    <div className="flex items-center gap-2.5 bg-white/[0.06] border-[0.5px] border-white/10 rounded-xl px-3.5 py-[13px] hover:bg-white/10 transition-colors cursor-default">
+      <div className="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center shrink-0">
         {icon}
       </div>
-      <div>
-        <div className="text-[12px] font-bold text-white mb-0.5">{title}</div>
-        <div className="text-[10.5px] text-white/45 leading-[1.4]">{desc}</div>
+      <div className="min-w-0">
+        <div className="text-[13px] font-semibold text-white leading-tight">{title}</div>
+        <div className="text-[11px] text-white/[0.38] leading-tight mt-0.5">{desc}</div>
       </div>
     </div>
   );
