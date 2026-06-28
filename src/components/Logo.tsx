@@ -10,6 +10,7 @@
  *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
  */
 
+import logoAsset from "@/assets/vendy360-logo.png.asset.json";
 import { cn } from "@/lib/utils";
 
 interface LogoProps {
@@ -19,22 +20,18 @@ interface LogoProps {
 }
 
 export function Logo({ className, height = 32, variant = "default" }: LogoProps) {
-  const fontSize = Math.max(16, Math.round(height * 0.34));
-
   return (
-    <div
-      role="img"
-      aria-label="Vendy360"
-      style={{ height, fontSize }}
+    <img
+      src={logoAsset.url}
+      alt="Vendy360"
+      style={{ height }}
       className={cn(
-        "inline-flex w-auto select-none items-center font-semibold leading-none tracking-normal",
-        variant === "white" ? "text-white" : "text-slate-950",
+        "w-auto object-contain select-none", 
+        variant === "white" && "brightness-0 invert",
         className
       )}
-    >
-      <span>Vendy</span>
-      <span className={variant === "white" ? "text-white/80" : "text-blue-600"}>360</span>
-    </div>
+      draggable={false}
+    />
   );
 }
 

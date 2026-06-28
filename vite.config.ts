@@ -12,14 +12,4 @@ export default defineConfig({
     // nitro/vite builds from this
     server: { entry: "server" },
   },
-  vite: {
-    build: {
-      rollupOptions: {
-        // The publish worker has a lower file-descriptor ceiling than the local
-        // preview. Vite/Rollup can otherwise try to read thousands of modules at
-        // once and fail inside vite:load-fallback with fs.promises.readFile.
-        maxParallelFileOps: 96,
-      },
-    },
-  },
 });
