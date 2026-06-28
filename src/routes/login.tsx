@@ -81,17 +81,20 @@ function Login() {
 
   const handleGoogleLogin = async () => {
     try {
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider: 'google',
-        options: {
-          redirectTo: `${window.location.origin}/app`,
-        }
+      const { lovable } = await import("@/integrations/lovable");
+      const result = await lovable.auth.signInWithOAuth("google", {
+        redirect_uri: window.location.origin,
       });
-      if (error) throw error;
+      if (result.redirected) return;
+      if (result.error) throw result.error;
+      toast.success("Login realizado com sucesso!");
+      navigate({ to: "/app" });
     } catch (error: any) {
-      toast.error("Erro ao entrar com Google.");
+      console.error("Erro Google login:", error);
+      toast.error(error?.message || "Erro ao entrar com Google.");
     }
   };
+
 
   return (
     <div className="min-h-screen flex items-center justify-center p-6 bg-[#F0F4FF] relative overflow-hidden font-['Plus_Jakarta_Sans',sans-serif]">
