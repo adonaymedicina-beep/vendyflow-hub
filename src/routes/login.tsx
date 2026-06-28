@@ -132,19 +132,13 @@ function Login() {
             </p>
           </div>
 
-          <div className="flex flex-col gap-2.5 mt-auto relative z-10">
-            <div className="grid grid-cols-2 gap-2.5">
-              <FeatureItem icon={<Package className="w-[15px] h-[15px] text-[#93C5FD]" />} title="PDV Inteligente" desc="Vendas rápidas" />
-              <FeatureItem icon={<LayoutDashboard className="w-[15px] h-[15px] text-[#93C5FD]" />} title="Estoque" desc="Sempre atualizado" />
-            </div>
-            <div className="grid grid-cols-2 gap-2.5">
-              <FeatureItem icon={<Users className="w-[15px] h-[15px] text-[#93C5FD]" />} title="CRM de Clientes" desc="Relacionamento" />
-              <FeatureItem icon={<Clock className="w-[15px] h-[15px] text-[#93C5FD]" />} title="Metas" desc="Acompanhe metas" />
-            </div>
-            <div className="grid grid-cols-2 gap-2.5">
-              <FeatureItem icon={<DollarSign className="w-[15px] h-[15px] text-[#93C5FD]" />} title="Financeiro" desc="Gestão completa" />
-              <FeatureItem icon={<Bot className="w-[15px] h-[15px] text-[#93C5FD]" />} title="Lu-Bot IA" desc="Assistente" />
-            </div>
+          <div className="grid grid-cols-2 gap-2.5 mt-auto relative z-10">
+            <FeatureItem icon={<Monitor className="w-4 h-4 text-white/85" />} title="PDV Inteligente" desc="Vendas rápidas" />
+            <FeatureItem icon={<Package className="w-4 h-4 text-white/85" />} title="Estoque" desc="Sempre atualizado" />
+            <FeatureItem icon={<Users className="w-4 h-4 text-white/85" />} title="CRM de Clientes" desc="Relacionamento" />
+            <FeatureItem icon={<Target className="w-4 h-4 text-white/85" />} title="Metas" desc="Acompanhe metas" />
+            <FeatureItem icon={<DollarSign className="w-4 h-4 text-white/85" />} title="Financeiro" desc="Gestão completa" />
+            <FeatureItem icon={<Bot className="w-4 h-4 text-white/85" />} title="Lu-Bot IA" desc="Assistente" />
           </div>
 
         </div>
