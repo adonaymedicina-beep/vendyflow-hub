@@ -50,11 +50,13 @@ serve(async (req) => {
       throw new Error('Acesso restrito a superadministradores')
     }
 
-    // Verificar MFA AAL2 (mandatário para o admin)
-    // Em produção, verificaríamos session.auth_level === 'aal2'
-    // Como estamos em ambiente de desenvolvimento, vamos logar o nível mas permitir para facilitar testes
-    // O ideal seria: if (user.app_metadata.aal !== 'aal2') throw new Error('MFA AAL2 obrigatório')
-    console.log(`Admin ${user.email} acessando com nível de autenticação: ${user.app_metadata?.aal || 'desconhecido'}`)
+    const authLevel = user.aal || user.app_metadata?.aal
+    if (authLevel !== 'aal2') {
+      return new Response(JSON.stringify({ error: 'MFA AAL2 obrigatório para admin' }), {
+        status: 403,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      })
+    }
 
     const { action, payload } = await req.json()
 
