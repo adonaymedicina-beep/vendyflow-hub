@@ -2,7 +2,7 @@
  * VENDY360-DOC — Importação em massa
  * Arquivo: src/routes/app/importacao.tsx
  *
- * Upload de planilhas para importar produtos, clientes e fornecedores.
+ * IconUpload de planilhas para importar produtos, clientes e fornecedores.
  *
  * Convenções deste arquivo:
  *  - Cada função handler/hook abaixo possui comentário explicando seu papel.
@@ -69,7 +69,7 @@ function Importacao() {
   const { tenantId } = useTenant();
   const [step, setStep] = useState<Step>("type");
   const [importType, setImportType] = useState<string | null>(null);
-  const [file, setFile] = useState<IconFile | null>(null);
+  const [file, setFile] = useState<File | null>(null);
   const [jobId, setJobId] = useState<string | null>(null);
   const [columns, setColumns] = useState<string[]>([]);
   const [previewRows, setPreviewRows] = useState<any[]>([]);

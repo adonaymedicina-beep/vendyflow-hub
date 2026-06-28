@@ -165,7 +165,7 @@ function AbrirChamadoPage() {
 
     setSaving(true);
     try {
-      // 1. Upload dos anexos (cada usuário só pode escrever em sua própria pasta)
+      // 1. IconUpload dos anexos (cada usuário só pode escrever em sua própria pasta)
       const anexos: { name: string; path: string; type: string; size: number }[] = [];
       for (const file of files) {
         const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
@@ -208,9 +208,9 @@ function AbrirChamadoPage() {
     <div style={{ background: "#F7F8FA", minHeight: "100%" }} className="px-10 py-8">
       {/* Breadcrumb */}
       <nav className="flex items-center gap-1.5 text-sm mb-4" style={{ color: "#6B7280" }}>
-        <IconLink to="/app" className="hover:underline">
+        <Link to="/app" className="hover:underline">
           Chamados
-        </IconLink>
+        </Link>
         <IconChevronRight className="w-3.5 h-3.5" />
         <span style={{ color: "#111318" }} className="font-medium">
           Abrir chamado

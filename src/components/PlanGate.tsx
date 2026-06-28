@@ -55,10 +55,10 @@ export function PlanGate({ feature, featureName, children }: PlanGateProps) {
               </p>
             </div>
             <Button asChild size="lg">
-              <IconLink to="/app/configuracoes">
+              <Link to="/app/configuracoes">
                 Ver planos disponíveis
                 <IconArrowRight className="ml-2" size={16} />
-              </IconLink>
+              </Link>
             </Button>
           </CardContent>
         </Card>

@@ -243,10 +243,10 @@ function DashboardContador() {
   }
 
   const documentos = [
-    { t: "Notas Fiscais (XML)", d: "Exportar todas as NFes emitidas", icon: FileText, bg: "#EEF2FF", color: COLOR_PRIMARY },
-    { t: "Extratos Bancários", d: "Movimentações do período", icon: DollarSign, bg: "#ECFDF5", color: COLOR_SUCCESS },
-    { t: "GIA / SPED Parcial", d: "Apuração fiscal consolidada", icon: Database, bg: "#FFFBEB", color: COLOR_AMBER },
-    { t: "Comprovantes Despesa", d: "Recibos e notas digitalizadas", icon: Receipt, bg: "#EFF6FF", color: "#1E40AF" },
+    { t: "Notas Fiscais (XML)", d: "Exportar todas as NFes emitidas", icon: IconFileText, bg: "#EEF2FF", color: COLOR_PRIMARY },
+    { t: "Extratos Bancários", d: "Movimentações do período", icon: IconCurrencyDollar, bg: "#ECFDF5", color: COLOR_SUCCESS },
+    { t: "GIA / SPED Parcial", d: "Apuração fiscal consolidada", icon: IconDatabase, bg: "#FFFBEB", color: COLOR_AMBER },
+    { t: "Comprovantes Despesa", d: "Recibos e notas digitalizadas", icon: IconReceipt, bg: "#EFF6FF", color: "#1E40AF" },
   ];
 
   return (

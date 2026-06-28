@@ -60,14 +60,14 @@ export function OnboardingResumeBanner() {
             : "Configure pagamentos, equipe e WhatsApp para liberar todos os recursos."}
         </div>
       </div>
-      <IconLink
+      <Link
         to="/onboarding"
         search={{ phase: nextPhase } as any}
         className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-[13px] font-semibold rounded-[9px] px-5 py-2.5 transition-colors shrink-0"
       >
         Retomar
         <IconArrowRight size={16} />
-      </IconLink>
+      </Link>
       <button
         onClick={handleDismiss}
         className="h-8 w-8 rounded-full hover:bg-white/60 flex items-center justify-center text-blue-700 shrink-0"

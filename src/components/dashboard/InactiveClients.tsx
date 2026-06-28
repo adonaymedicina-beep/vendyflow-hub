@@ -72,12 +72,12 @@ export function InactiveClients() {
         )}
       </div>
 
-      <IconLink
+      <Link
         to="/app/crm"
         className="mt-3 text-center text-[11.5px] font-semibold text-[#1A56DB] hover:underline"
       >
         Ver todos →
-      </IconLink>
+      </Link>
     </div>
   );
 }

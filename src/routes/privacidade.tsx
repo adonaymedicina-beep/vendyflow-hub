@@ -34,8 +34,8 @@ function Privacidade() {
     <div className="min-h-screen bg-white">
       <header className="border-b border-slate-100 px-6 py-4">
         <div className="max-w-4xl mx-auto flex items-center justify-between">
-          <IconLink to="/"><Logo /></IconLink>
-          <IconLink to="/" className="text-sm font-semibold text-slate-600 hover:text-slate-900">← Voltar</IconLink>
+          <Link to="/"><Logo /></Link>
+          <Link to="/" className="text-sm font-semibold text-slate-600 hover:text-slate-900">← Voltar</Link>
         </div>
       </header>
       <main className="max-w-3xl mx-auto px-6 py-12 prose prose-slate">

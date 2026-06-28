@@ -50,7 +50,7 @@ type Segmento = {
 };
 
 const CAMPOS = [
-  { value: "ticket_medio",       label: "Ticket médio",        tipo: "numero",   unidade: "R$",    grupo: "Compras" },
+  { value: "ticket_medio",       label: "IconTicket médio",        tipo: "numero",   unidade: "R$",    grupo: "Compras" },
   { value: "total_gasto",        label: "Total gasto",         tipo: "numero",   unidade: "R$",    grupo: "Compras" },
   { value: "vendas_count",       label: "Número de compras",   tipo: "numero",   unidade: "vezes", grupo: "Compras" },
   { value: "dias_sem_comprar",   label: "Dias sem comprar",    tipo: "numero",   unidade: "dias",  grupo: "Compras" },

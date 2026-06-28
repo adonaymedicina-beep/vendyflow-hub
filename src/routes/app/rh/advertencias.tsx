@@ -34,7 +34,7 @@ function AdvertenciasPage() {
   const [funcs, setFuncs] = useState<any[]>([]);
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({ funcionario_id: "", tipo: "verbal", motivo: "", descricao: "", data_ocorrencia: "", suspensao_dias: 0 });
-  const [file, setFile] = useState<IconFile | null>(null);
+  const [file, setFile] = useState<File | null>(null);
 
   async function load() {
     if (!tenantId) return;
@@ -138,7 +138,7 @@ function AdvertenciasPage() {
       <Card>
         <CardHeader><CardTitle>Histórico</CardTitle></CardHeader>
         <CardContent>
-          <IconTable>
+          <Table>
             <TableHeader>
               <TableRow>
                 <TableHead>Data</TableHead>
@@ -165,7 +165,7 @@ function AdvertenciasPage() {
                 </TableRow>
               ))}
             </TableBody>
-          </IconTable>
+          </Table>
         </CardContent>
       </Card>
     </div>

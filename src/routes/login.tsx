@@ -125,7 +125,7 @@ function Login() {
             </div>
             <div className="grid grid-cols-2 gap-2.5">
               <FeatureItem icon={<IconCurrencyDollar className="w-[15px] h-[15px] text-[#93C5FD]" />} title="Financeiro" desc="Gestão completa" />
-              <FeatureItem icon={<IconRobot className="w-[15px] h-[15px] text-[#93C5FD]" />} title="Lu-Bot IA" desc="Assistente" />
+              <FeatureItem icon={<IconRobot className="w-[15px] h-[15px] text-[#93C5FD]" />} title="Lu-IconRobot IA" desc="Assistente" />
             </div>
           </div>
 
@@ -192,7 +192,7 @@ function Login() {
             <div className="flex flex-col gap-1.5">
               <div className="flex items-center justify-between">
                 <label className="text-[13px] font-semibold text-[#0D1117]" htmlFor="password">Senha</label>
-                <IconLink to="/" className="text-[12px] font-semibold text-[#1A56DB] hover:underline">Esqueceu sua senha?</IconLink>
+                <Link to="/" className="text-[12px] font-semibold text-[#1A56DB] hover:underline">Esqueceu sua senha?</Link>
               </div>
               <div className="relative flex items-center group">
                 <IconLock className="absolute left-3.5  text-[#94A3B8] group-focus-within:text-[#1A56DB] transition-colors" size={16} />
@@ -250,7 +250,7 @@ function Login() {
           </div>
 
           <div className="text-center text-[13px] text-[#94A3B8] mt-4">
-            Não tem uma conta? <IconLink to="/cadastro" className="text-[#1A56DB] font-semibold hover:underline">Criar conta grátis</IconLink>
+            Não tem uma conta? <Link to="/cadastro" className="text-[#1A56DB] font-semibold hover:underline">Criar conta grátis</Link>
           </div>
         </div>
       </div>

@@ -187,14 +187,14 @@ export const ClienteStage: React.FC<ClienteStageProps> = ({
               </div>
 
               <div className="grid grid-cols-3 gap-3 mb-3">
-                <KpiBox icon={Wallet} label="Crédito disponível" value={brl((c.saldo_credito || 125000))} />
-                <KpiBox icon={BarChart3} label="Ticket médio" value={brl((c.ticket_medio || 24870))} />
-                <KpiBox icon={ShoppingBag} label="Compras (últ. 12 meses)" value={`${c.total_compras_count || 12} compras`} />
+                <KpiBox icon={IconWallet} label="Crédito disponível" value={brl((c.saldo_credito || 125000))} />
+                <KpiBox icon={IconChartBar} label="Ticket médio" value={brl((c.ticket_medio || 24870))} />
+                <KpiBox icon={IconShoppingBag} label="Compras (últ. 12 meses)" value={`${c.total_compras_count || 12} compras`} />
               </div>
               <div className="grid grid-cols-3 gap-3 mb-6">
-                <KpiBox icon={Calendar} label="Última compra" value={typeof c.ultima_compra === 'string' ? new Date(c.ultima_compra).toLocaleDateString('pt-BR') : '03/06/2025'} sub="há 2 dias" subTone="muted" />
-                <KpiBox icon={Star} label="Pontos de fidelidade" value={`${(c.pontos_fidelidade || 2340).toLocaleString('pt-BR')} pts`} sub="Nível Ouro" subTone="amber" />
-                <KpiBox icon={Smile} label="NPS" value={String(c.nps || 85)} sub="Excelente" subTone="emerald" />
+                <KpiBox icon={IconCalendar} label="Última compra" value={typeof c.ultima_compra === 'string' ? new Date(c.ultima_compra).toLocaleDateString('pt-BR') : '03/06/2025'} sub="há 2 dias" subTone="muted" />
+                <KpiBox icon={IconStar} label="Pontos de fidelidade" value={`${(c.pontos_fidelidade || 2340).toLocaleString('pt-BR')} pts`} sub="Nível Ouro" subTone="amber" />
+                <KpiBox icon={IconMoodSmile} label="NPS" value={String(c.nps || 85)} sub="Excelente" subTone="emerald" />
               </div>
 
               <div className="rounded-2xl border border-slate-100 p-5">

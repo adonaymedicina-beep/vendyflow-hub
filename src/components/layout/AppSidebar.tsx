@@ -11,7 +11,7 @@
  */
 
 import * as React from "react";
-import { IconLayoutDashboard, IconShoppingCart, IconCalculator, IconMessage, IconShoppingBag, IconUsers, IconStar, IconBell, IconPackage, IconBrain, IconRefresh, IconScan, IconTag, IconCurrencyDollar, IconFileText, IconTrendingUp, IconUsersGroup, IconCalendar, IconBriefcase, IconSpeakerphone, IconSparkles, IconSettings, IconDatabase, IconShieldCheck, IconTruck, IconBuilding, IconChevronDown, IconLogout, IconMoon, IconSun, IconAward, IconTarget, IconHistory, IconArrowsLeftRight, IconLifebuoy, IconGift, IconShare, IconBuildingStore, IconLock, IconCreditCard, IconDeviceHardDrive, IconBolt } from "@tabler/icons-react";
+import { IconLayoutDashboard, IconShoppingCart, IconCalculator, IconMessage, IconShoppingBag, IconUsers, IconStar, IconBell, IconPackage, IconBrain, IconRefresh, IconScan, IconTag, IconCurrencyDollar, IconFileText, IconTrendingUp, IconUsersGroup, IconCalendar, IconBriefcase, IconSpeakerphone, IconSparkles, IconSettings, IconDatabase, IconShieldCheck, IconTruck, IconBuilding, IconChevronDown, IconLogout, IconMoon, IconSun, IconAward, IconTarget, IconHistory, IconArrowsLeftRight, IconLifebuoy, IconGift, IconShare, IconBuildingStore, IconLock, IconCreditCard, IconServer, IconBolt } from "@tabler/icons-react";
 
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -159,7 +159,7 @@ const groups: NavGroup[] = [
     title: "ADMINISTRAÇÃO",
     icon: <IconSettings size={16} />,
     items: [
-      { title: "Backups", href: "/app/backups", icon: <IconDeviceHardDrive size={16} /> },
+      { title: "Backups", href: "/app/backups", icon: <IconServer size={16} /> },
       { title: "Configurações", href: "/app/configuracoes", icon: <IconSettings size={16} /> },
     ]
   }
@@ -215,7 +215,7 @@ export function AppSidebar() {
               </CollapsibleTrigger>
               <CollapsibleContent className="space-y-0.5 pt-1 ml-3.5 border-l border-slate-100 dark:border-slate-800">
                 {group.items.map((item) => (
-                  <IconLink
+                  <Link
                     key={item.href}
                     to={item.href}
                     className={cn(
@@ -234,7 +234,7 @@ export function AppSidebar() {
                         {item.badge}
                       </Badge>
                     )}
-                  </IconLink>
+                  </Link>
                 ))}
               </CollapsibleContent>
             </Collapsible>

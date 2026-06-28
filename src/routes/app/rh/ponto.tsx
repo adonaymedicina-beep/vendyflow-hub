@@ -91,7 +91,7 @@ function PontoPage() {
           <p className="text-slate-500 font-semibold text-sm mt-1">Bipagem manual de entrada e saída</p>
         </div>
         <div className="flex items-center gap-2">
-          <CalIcon className="w-4 h-4 text-slate-400" />
+          <IconCalendar size={16} className="text-slate-400" />
           <Input type="date" value={data} onChange={e => setData(e.target.value)} className="w-40" />
         </div>
       </div>
@@ -111,7 +111,7 @@ function PontoPage() {
           </div>
         </CardHeader>
         <CardContent>
-          <IconTable>
+          <Table>
             <TableHeader><TableRow>
               <TableHead>Funcionário</TableHead><TableHead>Cargo</TableHead>
               <TableHead>Entrada 1</TableHead><TableHead>Saída 1</TableHead>
@@ -148,7 +148,7 @@ function PontoPage() {
                 );
               })}
             </TableBody>
-          </IconTable>
+          </Table>
         </CardContent>
       </Card>
     </div>

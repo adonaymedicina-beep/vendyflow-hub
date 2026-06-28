@@ -102,17 +102,17 @@ export function ActionsList() {
               <div className="min-w-0">
                 <div className="text-[12px] font-semibold text-[#0D1117]">{it.title}</div>
                 <div className="text-[10.5px] text-[#6B7280]">{it.desc}</div>
-                <IconLink to={it.href} className="text-xs font-semibold text-[#1A56DB] hover:underline">
+                <Link to={it.href} className="text-xs font-semibold text-[#1A56DB] hover:underline">
                   {it.link}
-                </IconLink>
+                </Link>
               </div>
             </div>
           ))
         )}
       </div>
-      <IconLink to="/app/crm" className="mt-3 text-center text-[11.5px] font-semibold text-[#1A56DB] hover:underline">
+      <Link to="/app/crm" className="mt-3 text-center text-[11.5px] font-semibold text-[#1A56DB] hover:underline">
         Ver todas as ações →
-      </IconLink>
+      </Link>
     </div>
   );
 }

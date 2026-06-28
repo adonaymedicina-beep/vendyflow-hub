@@ -334,7 +334,7 @@ function ContagemDetail({ contagem, onBack }: { contagem: Contagem; onBack: () =
 function ItensTable({ itens, readOnly, showResolver, onResolver }: { itens: any[]; readOnly?: boolean; showResolver?: boolean; onResolver?: (id: string, qtd: number) => void }) {
   return (
     <div className="overflow-x-auto">
-      <IconTable>
+      <Table>
         <TableHeader>
           <TableRow>
             <TableHead>Produto</TableHead>
@@ -378,7 +378,7 @@ function ItensTable({ itens, readOnly, showResolver, onResolver }: { itens: any[
             </TableRow>
           ))}
         </TableBody>
-      </IconTable>
+      </Table>
     </div>
   );
 }

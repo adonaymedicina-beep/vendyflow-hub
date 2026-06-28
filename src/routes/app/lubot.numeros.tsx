@@ -1,5 +1,5 @@
 /**
- * VENDY360-DOC — Lu Bot — Números
+ * VENDY360-DOC — Lu IconRobot — Números
  * Arquivo: src/routes/app/lubot.numeros.tsx
  *
  * Gerenciamento de instâncias/números WhatsApp conectados.
@@ -115,7 +115,7 @@ function NumerosPage() {
 
               <div className="flex items-center justify-between p-4 rounded-xl bg-slate-50">
                 <div>
-                  <p className="text-sm font-semibold">IA Lu-Bot ativa</p>
+                  <p className="text-sm font-semibold">IA Lu-IconRobot ativa</p>
                   <p className="text-xs text-slate-500">Responde automaticamente neste número</p>
                 </div>
                 <Switch
@@ -145,7 +145,7 @@ function NumerosPage() {
 
               <div className="space-y-2">
                 <label className="text-xs font-semibold uppercase tracking-widest text-slate-400">
-                  <IconWebhook className="inline mr-1" size={12} /> Webhook (cole na Z-API)
+                  <IconWebhook className="inline mr-1" size={12} /> IconWebhook (cole na Z-API)
                 </label>
                 <div className="flex gap-2">
                   <Input value={inst.webhook_url} readOnly className="font-mono text-xs" />
@@ -154,7 +154,7 @@ function NumerosPage() {
                   </Button>
                 </div>
                 <p className="text-xs text-slate-400">
-                  Na Z-API, configure este URL em <b>Webhook → Ao receber mensagem</b>.
+                  Na Z-API, configure este URL em <b>IconWebhook → Ao receber mensagem</b>.
                 </p>
               </div>
             </CardContent>

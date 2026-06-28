@@ -19,7 +19,7 @@ interface WizardProgressProps {
   steps: string[];
 }
 
-const stepIcons = [User, Package, ShoppingCart, CreditCard, CheckCircle2];
+const stepIcons = [IconUser, IconPackage, IconShoppingCart, IconCreditCard, IconCircleCheck];
 
 export const WizardProgress: React.FC<WizardProgressProps> = ({ currentStep, steps }) => {
   return (
@@ -28,7 +28,7 @@ export const WizardProgress: React.FC<WizardProgressProps> = ({ currentStep, ste
         const stepNumber = index + 1;
         const isCurrent = stepNumber === currentStep;
         const isCompleted = stepNumber < currentStep;
-        const Icon = stepIcons[index] || User;
+        const Icon = stepIcons[index] || IconUser;
 
         return (
           <React.Fragment key={step}>

@@ -25,7 +25,7 @@ interface SidebarItemProps {
 }
 
 const SidebarItem = ({ icon: Icon, label, href, active }: SidebarItemProps) => (
-  <IconLink
+  <Link
     to={href}
     className={cn(
       "flex items-center gap-3 px-4 py-3 rounded-2xl transition-all duration-300 group",
@@ -36,7 +36,7 @@ const SidebarItem = ({ icon: Icon, label, href, active }: SidebarItemProps) => (
   >
     <Icon className={cn("w-5 h-5", active ? "text-white" : "group-hover:text-blue-600")} />
     <span className="font-semibold text-sm tracking-tight">{label}</span>
-  </IconLink>
+  </Link>
 );
 
 export function ContadorSidebar({ tenantSlug }: { tenantSlug: string }) {
@@ -44,12 +44,12 @@ export function ContadorSidebar({ tenantSlug }: { tenantSlug: string }) {
   const { signOut } = useAuth();
 
   const menuItems = [
-    { icon: LayoutDashboard, label: "Dashboard Fiscal", href: `/portal-contador/${tenantSlug}` },
-    { icon: ClipboardList, label: "Folhas de Pagamento", href: `/portal-contador/${tenantSlug}/folhas` },
-    { icon: BarChart3, label: "DRE & Fluxo", href: `/portal-contador/${tenantSlug}/dre` },
-    { icon: DollarSign, label: "Histórico de Vendas", href: `/portal-contador/${tenantSlug}/vendas` },
-    { icon: AlertCircle, label: "Alertas de Impostos", href: `/portal-contador/${tenantSlug}/impostos` },
-    { icon: FileText, label: "Documentos Fiscais", href: `/portal-contador/${tenantSlug}/documentos` },
+    { icon: IconLayoutDashboard, label: "Dashboard Fiscal", href: `/portal-contador/${tenantSlug}` },
+    { icon: IconClipboardList, label: "Folhas de Pagamento", href: `/portal-contador/${tenantSlug}/folhas` },
+    { icon: IconChartBar, label: "DRE & Fluxo", href: `/portal-contador/${tenantSlug}/dre` },
+    { icon: IconCurrencyDollar, label: "Histórico de Vendas", href: `/portal-contador/${tenantSlug}/vendas` },
+    { icon: IconAlertCircle, label: "Alertas de Impostos", href: `/portal-contador/${tenantSlug}/impostos` },
+    { icon: IconFileText, label: "Documentos Fiscais", href: `/portal-contador/${tenantSlug}/documentos` },
   ];
 
   return (

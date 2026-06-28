@@ -101,7 +101,7 @@ function LotesPage() {
       <Card>
         <CardHeader><CardTitle>Lotes em estoque</CardTitle></CardHeader>
         <CardContent>
-          <IconTable>
+          <Table>
             <TableHeader><TableRow><TableHead>Produto</TableHead><TableHead>Lote</TableHead><TableHead>Qtd</TableHead><TableHead>Validade</TableHead><TableHead>Status</TableHead><TableHead>Fornecedor</TableHead></TableRow></TableHeader>
             <TableBody>
               {lotes.map(l => {
@@ -125,7 +125,7 @@ function LotesPage() {
               })}
               {lotes.length === 0 && <TableRow><TableCell colSpan={6} className="text-center text-slate-400 py-8">Nenhum lote registrado</TableCell></TableRow>}
             </TableBody>
-          </IconTable>
+          </Table>
         </CardContent>
       </Card>
     </div>

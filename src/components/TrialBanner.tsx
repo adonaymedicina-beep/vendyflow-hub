@@ -69,7 +69,7 @@ export function TrialBanner() {
           : `Seu teste grátis termina em ${daysLeft} dias.`}{" "}
         <span className="font-normal opacity-90">Assine para não perder o acesso aos seus dados.</span>
       </div>
-      <IconLink
+      <Link
         to="/checkout"
         className={cn(
           "px-4 py-2 rounded-xl text-xs font-semibold text-white shadow-sm whitespace-nowrap",
@@ -77,7 +77,7 @@ export function TrialBanner() {
         )}
       >
         Assinar agora
-      </IconLink>
+      </Link>
       <button
         onClick={() => setDismissed(true)}
         className="p-1 rounded-lg hover:bg-black/5"
