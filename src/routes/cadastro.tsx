@@ -260,7 +260,7 @@ function Cadastro() {
       if (modoContratacao === "trial") {
         navigate({ to: "/onboarding" });
       } else {
-        navigate({ to: "/checkout", search: { plano: selectedPlan } });
+        navigate({ to: "/checkout", search: { plano: selectedPlan, ciclo: undefined } });
       }
       return;
     } catch (error) {
