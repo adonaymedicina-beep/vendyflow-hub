@@ -91,7 +91,7 @@ function PontoPage() {
           <p className="text-slate-500 font-semibold text-sm mt-1">Bipagem manual de entrada e saída</p>
         </div>
         <div className="flex items-center gap-2">
-          <IconCalendar size={16} text-slate-400" />
+          <IconCalendar size={16} className="text-slate-400" />
           <Input type="date" value={data} onChange={e => setData(e.target.value)} className="w-40" />
         </div>
       </div>
