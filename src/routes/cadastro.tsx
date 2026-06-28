@@ -281,21 +281,22 @@ function Cadastro() {
         <div
           className="absolute inset-0 pointer-events-none"
           style={{
+            zIndex: 0,
             backgroundImage:
-              "linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px)",
-            backgroundSize: "32px 32px",
+              "linear-gradient(rgba(255,255,255,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.07) 1px, transparent 1px)",
+            backgroundSize: "40px 40px",
           }}
         />
 
-        <Link to="/" className="flex items-center mb-12 relative z-10 self-start">
+        <Link to="/" className="flex items-center mb-12 self-start" style={{ position: "relative", zIndex: 1 }}>
           <Logo height={108} variant="white" />
         </Link>
 
-        <div className="relative z-10 -mt-4">
+        <div className="-mt-4" style={{ position: "relative", zIndex: 1 }}>
           <h2 className="text-4xl font-black text-white leading-tight mb-5">Sua loja merece uma<br/><em className="text-[#1A56DB] not-italic">gestão inteligente.</em></h2>
           <p className="text-white/65 text-lg mb-10">Cadastre-se agora e tenha acesso completo ao sistema por 7 dias, sem precisar de cartão de crédito.</p>
 
-          <div className="grid grid-cols-2 gap-2.5">
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
             {[
               { Icon: IconDeviceDesktop, title: "PDV Inteligente", desc: "Vendas rápidas" },
               { Icon: IconPackage, title: "Estoque", desc: "Sempre atualizado" },
@@ -306,27 +307,26 @@ function Cadastro() {
             ].map(({ Icon, title, desc }) => (
               <div
                 key={title}
-                className="flex items-center gap-2.5 rounded-xl px-3.5 py-[13px] border-[0.5px] transition-colors"
-                style={{ background: "rgba(255,255,255,.06)", borderColor: "rgba(255,255,255,.1)" }}
-                onMouseEnter={(e) => (e.currentTarget.style.background = "rgba(255,255,255,.10)")}
-                onMouseLeave={(e) => (e.currentTarget.style.background = "rgba(255,255,255,.06)")}
+                className="flex items-center"
+                style={{
+                  background: "rgba(255,255,255,.1)",
+                  border: "none",
+                  borderRadius: "12px",
+                  padding: "14px 16px",
+                  gap: "12px",
+                }}
               >
-                <div
-                  className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
-                  style={{ background: "rgba(255,255,255,.15)" }}
-                >
-                  <Icon size={16} style={{ color: "rgba(255,255,255,.85)" }} />
-                </div>
+                <Icon size={20} color="rgba(255,255,255,0.85)" style={{ flexShrink: 0 }} />
                 <div className="min-w-0">
-                  <div className="text-[13px] font-semibold text-white leading-tight">{title}</div>
-                  <div className="text-[11px] leading-tight mt-0.5" style={{ color: "rgba(255,255,255,.38)" }}>{desc}</div>
+                  <div style={{ fontSize: "14px", fontWeight: 600, color: "#fff", lineHeight: 1.2 }}>{title}</div>
+                  <div style={{ fontSize: "12px", color: "rgba(255,255,255,.5)", lineHeight: 1.2, marginTop: 2 }}>{desc}</div>
                 </div>
               </div>
             ))}
           </div>
         </div>
 
-        <div className="relative z-10 pt-8" style={{ fontSize: "11px", color: "rgba(255,255,255,.22)" }}>
+        <div className="pt-8" style={{ position: "relative", zIndex: 1, fontSize: "11px", color: "rgba(255,255,255,.22)" }}>
           vendy360.com.br · Proteção LGPD · SSL 256-bit
         </div>
       </div>
