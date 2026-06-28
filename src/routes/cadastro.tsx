@@ -19,6 +19,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { checkRateLimit } from "@/lib/security";
 import { traduzirErro } from "@/lib/erros-pt";
 import { Logo } from "@/components/Logo";
+import { IconDeviceDesktop, IconPackage, IconUsers, IconTarget, IconCurrencyDollar, IconRobot } from "@tabler/icons-react";
 
 export const Route = createFileRoute("/cadastro")({
   component: Cadastro,
