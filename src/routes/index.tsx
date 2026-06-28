@@ -353,6 +353,9 @@ const CSS = `
 .vendy-landing .f-badges{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:#cfd4dc;font-weight:600}
 
 @media (max-width:768px){
+  .vendy-landing .nav{padding:8px 0}
+  .vendy-landing .nav-inner img.logo-img{height:56px !important}
+  .vendy-landing .vfooter img{height:96px !important}
   .vendy-landing .nav-links,.vendy-landing .nav-actions{display:none}
   .vendy-landing .hamburger{display:flex}
   .vendy-landing .section{padding:64px 0}
@@ -379,6 +382,7 @@ const CSS = `
   .vendy-landing .float-badge.bl{left:10px;bottom:10px}
   .vendy-landing .float-badge.tr{right:10px;top:10px}
 }
+
 `;
 
 const PROBLEMS = [
