@@ -13,7 +13,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { IconCalendar, IconUser, IconUserCircle, IconDeviceDesktop, IconQrcode, IconCreditCard, IconCoins, IconPrinter, IconFileTypePdf, IconBrandWhatsapp } from "@tabler/icons-react";
+import { IconCalendar, IconUser, IconUserCircle, IconDeviceDesktop, IconQrcode, IconCreditCard, IconCoins, IconPrinter, IconFiletypePdf, IconBrandWhatsapp } from "@tabler/icons-react";
 import { supabase } from '@/integrations/supabase/client';
 import { useTenant } from '@/hooks/use-tenant';
 import { toast } from 'sonner';
@@ -309,7 +309,7 @@ export const Receipt: React.FC<ReceiptProps> = ({ open, onOpenChange, venda }) =
               <IconPrinter size={16} /> Imprimir
             </Button>
             <Button variant="outline" onClick={handlePdf} className="gap-1">
-              <IconFileTypePdf size={16} /> PDF
+              <IconFiletypePdf size={16} /> PDF
             </Button>
             <Button
               onClick={handleWhats}
