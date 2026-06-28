@@ -16,7 +16,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { CheckCircle2, Heart } from "lucide-react";
+import { IconCircleCheck, Heart } from "@tabler/icons-react";
 
 export const Route = createFileRoute("/nps/$token")({ component: NpsPage });
 
@@ -80,8 +80,8 @@ function NpsPage() {
 
           {!erro && enviado && (
             <div className="text-center py-8 space-y-3">
-              <CheckCircle2 className="w-16 h-16 text-emerald-500 mx-auto" />
-              <h2 className="text-2xl font-black text-slate-900">Obrigado! 💚</h2>
+              <IconCircleCheck className="text-emerald-500 mx-auto" size={64} />
+              <h2 className="text-2xl font-semibold text-slate-900">Obrigado! 💚</h2>
               <p className="text-slate-500">Sua avaliação foi registrada. Sua opinião nos ajuda a melhorar cada vez mais.</p>
             </div>
           )}
@@ -92,10 +92,10 @@ function NpsPage() {
                 <div className="inline-flex w-12 h-12 rounded-2xl bg-blue-100 items-center justify-center mb-3">
                   <Heart className="w-6 h-6 text-blue-600" />
                 </div>
-                <h1 className="text-2xl sm:text-3xl font-black text-slate-900 leading-tight">
+                <h1 className="text-2xl sm:text-3xl font-semibold text-slate-900 leading-tight">
                   Em uma escala de 0 a 10,
                 </h1>
-                <p className="text-2xl sm:text-3xl font-black text-slate-900 leading-tight">
+                <p className="text-2xl sm:text-3xl font-semibold text-slate-900 leading-tight">
                   o quanto você recomendaria a nossa loja?
                 </p>
                 <p className="text-sm text-slate-500 mt-3">Sua resposta é anônima e leva menos de 1 minuto.</p>
@@ -106,20 +106,20 @@ function NpsPage() {
                   <button
                     key={n}
                     onClick={() => setNota(n)}
-                    className={`aspect-square rounded-xl border-2 font-black text-sm sm:text-base transition transform hover:scale-105 ${colorFor(n, nota ?? -1)}`}
+                    className={`aspect-square rounded-xl border-2 font-semibold text-sm sm:text-base transition transform hover:scale-105 ${colorFor(n, nota ?? -1)}`}
                   >
                     {n}
                   </button>
                 ))}
               </div>
-              <div className="flex justify-between text-[10px] sm:text-xs text-slate-400 font-bold mb-6 px-1">
+              <div className="flex justify-between text-xs sm:text-xs text-slate-400 font-semibold mb-6 px-1">
                 <span>Não recomendaria</span>
                 <span>Recomendaria muito</span>
               </div>
 
               {nota !== null && (
                 <div className="mb-4 text-center">
-                  <span className={`inline-block px-3 py-1 rounded-full text-xs font-black ${
+                  <span className={`inline-block px-3 py-1 rounded-full text-xs font-semibold ${
                     nota <= 6 ? "bg-rose-100 text-rose-700" : nota <= 8 ? "bg-amber-100 text-amber-700" : "bg-emerald-100 text-emerald-700"
                   }`}>
                     {labelFor(nota)}
@@ -138,7 +138,7 @@ function NpsPage() {
               />
 
               <Button
-                className="w-full font-black h-12 rounded-xl"
+                className="w-full font-semibold h-12 rounded-xl"
                 size="lg"
                 disabled={nota === null || enviando}
                 onClick={enviar}

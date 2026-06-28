@@ -22,7 +22,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { Wallet, Calculator, FileDown, CheckCircle2, Clock } from "lucide-react";
+import { IconWallet, IconCalculator, FileDown, IconCircleCheck, IconClock } from "@tabler/icons-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/app/rh/folha")({ component: FolhaPage });
@@ -105,7 +105,7 @@ function FolhaPage() {
     <div className="p-6 max-w-7xl mx-auto space-y-6">
       <div className="flex items-center justify-between flex-wrap gap-4">
         <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2"><Wallet className="w-6 h-6" /> Folha de Pagamento</h1>
+          <h1 className="text-2xl font-semibold flex items-center gap-2"><IconWallet size={24} /> Folha de Pagamento</h1>
           <p className="text-sm text-muted-foreground">Cálculo automático: salário + horas extras + comissões − INSS/IRRF.</p>
         </div>
         <div className="flex gap-2 items-end">
@@ -117,7 +117,7 @@ function FolhaPage() {
           <div><Label className="text-xs">Ano</Label>
             <Input type="number" value={ano} onChange={e => setAno(+e.target.value)} className="w-24" />
           </div>
-          <Button onClick={gerarTodas} disabled={loading}><Calculator className="w-4 h-4 mr-2" /> Gerar todas</Button>
+          <Button onClick={gerarTodas} disabled={loading}><IconCalculator className="mr-2" size={16} /> Gerar todas</Button>
         </div>
       </div>
 
@@ -153,12 +153,12 @@ function FolhaPage() {
                     <TableCell className="text-right">{fmt(f.salario_base || 0)}</TableCell>
                     <TableCell className="text-right">{folha ? fmt(folha.valor_horas_extras || 0) : "—"}</TableCell>
                     <TableCell className="text-right">{folha ? fmt(folha.comissoes || 0) : "—"}</TableCell>
-                    <TableCell className="text-right font-bold">{folha ? fmt(folha.salario_liquido || 0) : "—"}</TableCell>
+                    <TableCell className="text-right font-semibold">{folha ? fmt(folha.salario_liquido || 0) : "—"}</TableCell>
                     <TableCell>
-                      {!folha && <Badge variant="outline"><Clock className="w-3 h-3 mr-1" /> Pendente</Badge>}
+                      {!folha && <Badge variant="outline"><IconClock className="mr-1" size={12} /> Pendente</Badge>}
                       {folha?.status === "rascunho" && <Badge variant="secondary">Rascunho</Badge>}
                       {folha?.status === "aprovada" && <Badge>Aprovada</Badge>}
-                      {folha?.status === "paga" && <Badge variant="outline" className="text-green-600 border-green-600"><CheckCircle2 className="w-3 h-3 mr-1" /> Paga</Badge>}
+                      {folha?.status === "paga" && <Badge variant="outline" className="text-green-600 border-green-600"><IconCircleCheck className="mr-1" size={12} /> Paga</Badge>}
                     </TableCell>
                     <TableCell className="text-right">
                       <div className="flex justify-end gap-1">
@@ -200,7 +200,7 @@ function FolhaPage() {
                     <span className="font-medium">{fmt(i.valor)}</span>
                   </div>
                 ))}
-                <div className="flex justify-between py-2 font-bold"><span>Total proventos</span><span>{fmt(holerite.total_proventos)}</span></div>
+                <div className="flex justify-between py-2 font-semibold"><span>Total proventos</span><span>{fmt(holerite.total_proventos)}</span></div>
               </div>
               <div>
                 <h4 className="font-semibold text-sm mb-2 text-red-700">Deduções</h4>
@@ -210,10 +210,10 @@ function FolhaPage() {
                     <span className="font-medium text-red-600">−{fmt(i.valor)}</span>
                   </div>
                 ))}
-                <div className="flex justify-between py-2 font-bold"><span>Total deduções</span><span className="text-red-600">−{fmt(holerite.total_deducoes)}</span></div>
+                <div className="flex justify-between py-2 font-semibold"><span>Total deduções</span><span className="text-red-600">−{fmt(holerite.total_deducoes)}</span></div>
               </div>
               <Separator />
-              <div className="flex justify-between text-lg font-bold bg-green-50 dark:bg-green-950/30 p-3 rounded">
+              <div className="flex justify-between text-lg font-semibold bg-green-50 dark:bg-green-950/30 p-3 rounded">
                 <span>Líquido a receber</span><span className="text-green-700">{fmt(holerite.salario_liquido)}</span>
               </div>
             </div>

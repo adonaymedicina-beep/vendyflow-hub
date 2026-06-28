@@ -11,7 +11,7 @@
  */
 
 import { useEffect, useRef, useState } from "react";
-import { Camera, Loader2, X } from "lucide-react";
+import { Camera, IconLoader2, IconX } from "@tabler/icons-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -220,13 +220,13 @@ export function StoreDataStep({ tenantId, initial, onComplete }: Props) {
           className="w-[120px] h-[120px] rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50 hover:bg-slate-100 flex flex-col items-center justify-center transition-colors overflow-hidden relative"
         >
           {uploading ? (
-            <Loader2 className="w-6 h-6 animate-spin text-slate-400" />
+            <IconLoader2 className="animate-spin text-slate-400" size={24} />
           ) : logoPreview ? (
             <img src={logoPreview} alt="Logo" className="w-full h-full object-cover" />
           ) : (
             <>
               <Camera className="w-6 h-6 text-slate-400" />
-              <span className="text-[11px] text-slate-400 font-medium mt-1">Clique para enviar</span>
+              <span className="text-xs text-slate-400 font-medium mt-1">Clique para enviar</span>
             </>
           )}
         </button>
@@ -380,9 +380,9 @@ export function StoreDataStep({ tenantId, initial, onComplete }: Props) {
         <Button
           onClick={handleSubmit}
           disabled={saving}
-          className="bg-blue-600 hover:bg-blue-700 text-white h-11 px-6 font-bold min-w-[180px]"
+          className="bg-blue-600 hover:bg-blue-700 text-white h-11 px-6 font-semibold min-w-[180px]"
         >
-          {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : "Salvar e continuar →"}
+          {saving ? <IconLoader2 className="animate-spin" size={16} /> : "Salvar e continuar →"}
         </Button>
       </div>
     </div>

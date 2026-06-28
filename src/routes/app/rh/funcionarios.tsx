@@ -11,26 +11,7 @@
  */
 
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { 
-  Users, 
-  UserPlus, 
-  Search, 
-  Filter, 
-  FileText, 
-  Calendar, 
-  AlertCircle,
-  MoreVertical,
-  XCircle,
-  Mail,
-  Smartphone,
-  Briefcase,
-  Clock,
-  ShieldCheck,
-  ChevronRight,
-  UserCog,
-  Loader2,
-  Plus
-} from "lucide-react";
+import { IconUsers, UserPlus, IconSearch, Filter, IconFileText, IconCalendar, IconAlertCircle, MoreVertical, IconCircleX, Mail, IconDeviceMobile, Briefcase, IconClock, IconShieldCheck, ChevronRight, UserCog, IconLoader2, IconPlus } from "@tabler/icons-react";
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -178,90 +159,90 @@ function FuncionariosRH() {
             <UserCog className="w-6 h-6" />
           </div>
           <div>
-            <h1 className="text-3xl font-black tracking-tight text-slate-900">Funcionários</h1>
-            <p className="text-slate-500 font-bold text-sm">Gestão de talentos e documentos do RH</p>
+            <h1 className="text-3xl font-semibold tracking-tight text-slate-900">Funcionários</h1>
+            <p className="text-slate-500 font-semibold text-sm">Gestão de talentos e documentos do RH</p>
           </div>
         </div>
         <div className="flex items-center gap-3">
-          <Button variant="outline" className="font-black h-12 rounded-xl border-slate-200" onClick={() => toast.info("Gestão de cargos disponível em breve na aba RH")}>
+          <Button variant="outline" className="font-semibold h-12 rounded-xl border-slate-200" onClick={() => toast.info("Gestão de cargos disponível em breve na aba RH")}>
              Cargos & Deptos
           </Button>
           <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
             <DialogTrigger asChild>
-              <Button className="bg-blue-600 hover:bg-blue-700 text-white font-black gap-2 h-12 rounded-xl shadow-lg shadow-blue-100">
+              <Button className="bg-blue-600 hover:bg-blue-700 text-white font-semibold gap-2 h-12 rounded-xl shadow-lg shadow-blue-100">
                 <UserPlus className="w-5 h-5" /> Admitir Funcionário
               </Button>
             </DialogTrigger>
             <DialogContent className="rounded-[32px] border-none shadow-2xl p-8 max-w-2xl">
               <DialogHeader>
-                <DialogTitle className="text-2xl font-black text-slate-900">Nova Admissão</DialogTitle>
-                <DialogDescription className="text-slate-500 font-bold uppercase text-[10px] tracking-widest mt-1">
+                <DialogTitle className="text-2xl font-semibold text-slate-900">Nova Admissão</DialogTitle>
+                <DialogDescription className="text-slate-500 font-semibold uppercase text-xs tracking-widest mt-1">
                   Preencha os dados básicos do novo colaborador
                 </DialogDescription>
               </DialogHeader>
               <div className="grid grid-cols-2 gap-6 mt-6">
                 <div className="space-y-2 col-span-2">
-                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Nome Completo</Label>
+                  <Label className="text-xs font-semibold uppercase tracking-widest text-slate-400">Nome Completo</Label>
                   <Input 
                     placeholder="Ex: João Silva" 
-                    className="rounded-xl font-bold bg-slate-50 border-none h-12"
+                    className="rounded-xl font-semibold bg-slate-50 border-none h-12"
                     value={newFuncionario.nome}
                     onChange={(e) => setNewFuncionario({...newFuncionario, nome: e.target.value})}
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">CPF</Label>
+                  <Label className="text-xs font-semibold uppercase tracking-widest text-slate-400">CPF</Label>
                   <Input 
                     placeholder="000.000.000-00" 
-                    className="rounded-xl font-bold bg-slate-50 border-none h-12"
+                    className="rounded-xl font-semibold bg-slate-50 border-none h-12"
                     value={newFuncionario.cpf}
                     onChange={(e) => setNewFuncionario({...newFuncionario, cpf: e.target.value})}
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Cargo</Label>
+                  <Label className="text-xs font-semibold uppercase tracking-widest text-slate-400">Cargo</Label>
                   <Input 
                     placeholder="Ex: Vendedor" 
-                    className="rounded-xl font-bold bg-slate-50 border-none h-12"
+                    className="rounded-xl font-semibold bg-slate-50 border-none h-12"
                     value={newFuncionario.cargo}
                     onChange={(e) => setNewFuncionario({...newFuncionario, cargo: e.target.value})}
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Departamento</Label>
+                  <Label className="text-xs font-semibold uppercase tracking-widest text-slate-400">Departamento</Label>
                   <Input 
                     placeholder="Ex: Vendas" 
-                    className="rounded-xl font-bold bg-slate-50 border-none h-12"
+                    className="rounded-xl font-semibold bg-slate-50 border-none h-12"
                     value={newFuncionario.departamento}
                     onChange={(e) => setNewFuncionario({...newFuncionario, departamento: e.target.value})}
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">E-mail</Label>
+                  <Label className="text-xs font-semibold uppercase tracking-widest text-slate-400">E-mail</Label>
                   <Input
                     type="email"
                     placeholder="joao@email.com"
-                    className="rounded-xl font-bold bg-slate-50 border-none h-12"
+                    className="rounded-xl font-semibold bg-slate-50 border-none h-12"
                     value={newFuncionario.email}
                     onChange={(e) => setNewFuncionario({...newFuncionario, email: e.target.value})}
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Telefone</Label>
+                  <Label className="text-xs font-semibold uppercase tracking-widest text-slate-400">Telefone</Label>
                   <Input
                     placeholder="(11) 99999-9999"
-                    className="rounded-xl font-bold bg-slate-50 border-none h-12"
+                    className="rounded-xl font-semibold bg-slate-50 border-none h-12"
                     value={newFuncionario.telefone}
                     onChange={(e) => setNewFuncionario({...newFuncionario, telefone: e.target.value})}
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Tipo de Contrato</Label>
+                  <Label className="text-xs font-semibold uppercase tracking-widest text-slate-400">Tipo de Contrato</Label>
                   <Select
                     value={newFuncionario.tipo_contrato}
                     onValueChange={(v) => setNewFuncionario({...newFuncionario, tipo_contrato: v})}
                   >
-                    <SelectTrigger className="rounded-xl font-bold bg-slate-50 border-none h-12">
+                    <SelectTrigger className="rounded-xl font-semibold bg-slate-50 border-none h-12">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -274,29 +255,29 @@ function FuncionariosRH() {
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Carga Horária Semanal</Label>
+                  <Label className="text-xs font-semibold uppercase tracking-widest text-slate-400">Carga Horária Semanal</Label>
                   <Input
                     type="number"
-                    className="rounded-xl font-bold bg-slate-50 border-none h-12"
+                    className="rounded-xl font-semibold bg-slate-50 border-none h-12"
                     value={newFuncionario.carga_horaria_semanal}
                     onChange={(e) => setNewFuncionario({...newFuncionario, carga_horaria_semanal: parseInt(e.target.value) || 44})}
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Salário Base (Centavos)</Label>
+                  <Label className="text-xs font-semibold uppercase tracking-widest text-slate-400">Salário Base (Centavos)</Label>
                   <Input 
                     type="number"
                     placeholder="Ex: 250000 para R$ 2.500,00" 
-                    className="rounded-xl font-bold bg-slate-50 border-none h-12"
+                    className="rounded-xl font-semibold bg-slate-50 border-none h-12"
                     value={newFuncionario.salario_base}
                     onChange={(e) => setNewFuncionario({...newFuncionario, salario_base: parseInt(e.target.value) || 0})}
                   />
                 </div>
               </div>
               <DialogFooter className="mt-8 gap-3">
-                <Button variant="outline" className="rounded-xl font-black h-12 px-8" onClick={() => setIsDialogOpen(false)}>Cancelar</Button>
+                <Button variant="outline" className="rounded-xl font-semibold h-12 px-8" onClick={() => setIsDialogOpen(false)}>Cancelar</Button>
                 <Button 
-                  className="bg-blue-600 hover:bg-blue-700 text-white font-black h-12 px-8 rounded-xl shadow-lg shadow-blue-100"
+                  className="bg-blue-600 hover:bg-blue-700 text-white font-semibold h-12 px-8 rounded-xl shadow-lg shadow-blue-100"
                   onClick={() => admitirMutation.mutate()}
                   disabled={admitirMutation.isPending}
                 >
@@ -311,19 +292,19 @@ function FuncionariosRH() {
       {/* Metrics Row */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
         {[
-          { label: "Total Equipe", value: stats?.total || 0, sub: `${stats?.ativosCount || 0} ativos hoje`, icon: <Users className="w-4 h-4" /> },
-          { label: "Folha Estimada", value: "R$ 32.450", sub: "Ref. Junho", icon: <FileText className="w-4 h-4" /> },
-          { label: "Em Férias", value: stats?.feriasCount || 0, sub: "Colaboradores", icon: <Calendar className="w-4 h-4" /> },
-          { label: "Documentos", value: "3", sub: "Vencendo em 7d", icon: <AlertCircle className="w-4 h-4 text-red-500" /> },
+          { label: "Total Equipe", value: stats?.total || 0, sub: `${stats?.ativosCount || 0} ativos hoje`, icon: <IconUsers size={16} /> },
+          { label: "Folha Estimada", value: "R$ 32.450", sub: "Ref. Junho", icon: <IconFileText size={16} /> },
+          { label: "Em Férias", value: stats?.feriasCount || 0, sub: "Colaboradores", icon: <IconCalendar size={16} /> },
+          { label: "Documentos", value: "3", sub: "Vencendo em 7d", icon: <IconAlertCircle className="text-red-500" size={16} /> },
         ].map((s, i) => (
           <Card key={i} className="border-none shadow-sm bg-white">
             <CardContent className="pt-6">
               <div className="flex items-center justify-between mb-1">
-                <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">{s.label}</span>
+                <span className="text-xs font-semibold uppercase tracking-widest text-slate-400">{s.label}</span>
                 <div className="text-slate-300">{s.icon}</div>
               </div>
-              <div className="text-2xl font-black text-slate-900">{s.value}</div>
-              <p className="text-[10px] font-bold text-slate-400 mt-1 uppercase tracking-widest">{s.sub}</p>
+              <div className="text-2xl font-semibold text-slate-900">{s.value}</div>
+              <p className="text-xs font-semibold text-slate-400 mt-1 uppercase tracking-widest">{s.sub}</p>
             </CardContent>
           </Card>
         ))}
@@ -334,10 +315,10 @@ function FuncionariosRH() {
         <CardHeader className="p-6 border-b border-slate-50 flex flex-row items-center justify-between">
           <div className="flex items-center gap-4">
             <div className="relative w-80">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+              <IconSearch className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
               <Input 
                 placeholder="Buscar por nome ou CPF..." 
-                className="pl-9 h-11 bg-slate-50 border-none text-sm font-bold rounded-xl" 
+                className="pl-9 h-11 bg-slate-50 border-none text-sm font-semibold rounded-xl" 
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
@@ -348,7 +329,7 @@ function FuncionariosRH() {
           <ScrollArea className="h-[600px]">
             {isLoading ? (
               <div className="flex items-center justify-center p-12">
-                <Loader2 className="w-8 h-8 text-blue-600 animate-spin" />
+                <IconLoader2 className="text-blue-600 animate-spin" size={32} />
               </div>
             ) : (
               <div className="divide-y divide-slate-50">
@@ -362,25 +343,25 @@ function FuncionariosRH() {
                       {f.foto_url ? (
                         <img src={f.foto_url} alt={f.nome} className="w-12 h-12 rounded-2xl object-cover" />
                       ) : (
-                        <div className="w-12 h-12 bg-slate-100 rounded-2xl flex items-center justify-center text-slate-400 font-black group-hover:bg-blue-50 group-hover:text-blue-600 transition-colors">
+                        <div className="w-12 h-12 bg-slate-100 rounded-2xl flex items-center justify-center text-slate-400 font-semibold group-hover:bg-blue-50 group-hover:text-blue-600 transition-colors">
                           {f.nome[0]}
                         </div>
                       )}
                       <div>
-                        <h4 className="font-black text-slate-900">{f.nome}</h4>
-                        <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mt-0.5">{f.cargo} · {f.departamento}</p>
+                        <h4 className="font-semibold text-slate-900">{f.nome}</h4>
+                        <p className="text-xs font-semibold text-slate-400 uppercase tracking-widest mt-0.5">{f.cargo} · {f.departamento}</p>
                       </div>
                     </div>
                     <div className="flex items-center gap-12">
                        <div className="text-right">
-                          <span className="text-[10px] font-black uppercase tracking-widest text-slate-300 block mb-1">Admissão</span>
-                          <span className="text-sm font-black text-slate-900">{f.data_admissao ? format(new Date(f.data_admissao), 'dd/MM/yyyy') : '-'}</span>
+                          <span className="text-xs font-semibold uppercase tracking-widest text-slate-300 block mb-1">Admissão</span>
+                          <span className="text-sm font-semibold text-slate-900">{f.data_admissao ? format(new Date(f.data_admissao), 'dd/MM/yyyy') : '-'}</span>
                        </div>
                        <div className="text-right">
-                          <span className="text-[10px] font-black uppercase tracking-widest text-slate-300 block mb-1">Salário Base</span>
-                          <span className="text-sm font-black text-slate-900">R$ {(f.salario_base / 100).toFixed(2)}</span>
+                          <span className="text-xs font-semibold uppercase tracking-widest text-slate-300 block mb-1">Salário Base</span>
+                          <span className="text-sm font-semibold text-slate-900">R$ {(f.salario_base / 100).toFixed(2)}</span>
                        </div>
-                       <Badge className={cn("font-black text-[9px] uppercase tracking-widest px-3 py-1 border-none", statusMap[f.status as keyof typeof statusMap]?.color || "bg-slate-100 text-slate-600")}>
+                       <Badge className={cn("font-semibold text-xs uppercase tracking-widest px-3 py-1 border-none", statusMap[f.status as keyof typeof statusMap]?.color || "bg-slate-100 text-slate-600")}>
                           {statusMap[f.status as keyof typeof statusMap]?.label || f.status}
                        </Badge>
                        <Button
@@ -393,7 +374,7 @@ function FuncionariosRH() {
                          }}
                          title="Desativar"
                        >
-                         <XCircle className="w-4 h-4" />
+                         <IconCircleX size={16} />
                        </Button>
                     </div>
                   </div>

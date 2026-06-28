@@ -22,13 +22,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
-import {
-  ArrowLeft, Package, Barcode, Tag, Building2, Truck, Activity,
-  Calendar, ShoppingCart, RotateCcw, Boxes, DollarSign, TrendingUp,
-  Clock, Award, Printer, FileDown, FileSpreadsheet, Share2, Search,
-  Plus, Minus, ArrowLeftRight, Edit, AlertTriangle, ClipboardCheck,
-  XCircle, History, Image as ImageIcon, ChevronRight
-} from "lucide-react";
+import { IconArrowLeft, IconPackage, Barcode, IconTag, IconBuilding, Truck, Activity, IconCalendar, ShoppingCart, RotateCcw, Boxes, IconCurrencyDollar, IconTrendingUp, IconClock, IconAward, IconPrinter, FileDown, FileSpreadsheet, IconShare, IconSearch, IconPlus, IconMinus, ArrowLeftRight, Edit, IconAlertTriangle, ClipboardCheck, IconCircleX, History, Image as ImageIcon, ChevronRight } from "@tabler/icons-react";
 import {
   LineChart, Line, BarChart, Bar, AreaChart, Area,
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend
@@ -173,7 +167,7 @@ function HistoricoProduto() {
   if (isLoading) return <div className="p-8 text-slate-500">Carregando dossiê do produto...</div>;
   if (!produto) return (
     <div className="p-8">
-      <Link to="/app/produtos"><Button variant="ghost"><ArrowLeft className="w-4 h-4 mr-2" />Voltar</Button></Link>
+      <Link to="/app/produtos"><Button variant="ghost"><IconArrowLeft className="mr-2" size={16} />Voltar</Button></Link>
       <Card className="mt-6 p-12 text-center"><p className="text-slate-500">Produto não encontrado</p></Card>
     </div>
   );
@@ -189,13 +183,13 @@ function HistoricoProduto() {
       <div className="flex items-center justify-between flex-wrap gap-4">
         <div className="flex items-center gap-2 text-sm text-slate-500">
           <Link to="/app/produtos" className="hover:text-slate-900 font-medium flex items-center gap-1">
-            <ArrowLeft className="w-4 h-4" /> Produtos
+            <IconArrowLeft size={16} /> Produtos
           </Link>
           <ChevronRight className="w-4 h-4" />
           <span className="font-semibold text-slate-900">Histórico completo</span>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" size="sm" className="h-9 rounded-lg gap-2"><Printer className="w-4 h-4" /> Imprimir</Button>
+          <Button variant="outline" size="sm" className="h-9 rounded-lg gap-2"><IconPrinter size={16} /> Imprimir</Button>
           <Button variant="outline" size="sm" className="h-9 rounded-lg gap-2"><FileSpreadsheet className="w-4 h-4" /> Excel</Button>
           <Button variant="outline" size="sm" className="h-9 rounded-lg gap-2"><FileDown className="w-4 h-4" /> PDF</Button>
         </div>
@@ -213,7 +207,7 @@ function HistoricoProduto() {
               {statusBadge}
               <Badge variant="outline" className="font-medium text-slate-600">Dossiê completo</Badge>
             </div>
-            <h1 className="text-2xl lg:text-3xl font-bold tracking-tight text-slate-900 mb-1">{produto.nome}</h1>
+            <h1 className="text-2xl lg:text-3xl font-semibold tracking-tight text-slate-900 mb-1">{produto.nome}</h1>
             {produto.descricao && <p className="text-sm text-slate-500 mb-4 line-clamp-2">{produto.descricao}</p>}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-4">
               <Info icon={Tag} label="SKU" value={produto.sku || "—"} />
@@ -248,9 +242,9 @@ function HistoricoProduto() {
           <TabsTrigger value="vendas" className="rounded-lg font-medium gap-2"><ShoppingCart className="w-4 h-4" />Vendas</TabsTrigger>
           <TabsTrigger value="devolucoes" className="rounded-lg font-medium gap-2"><RotateCcw className="w-4 h-4" />Devoluções</TabsTrigger>
           <TabsTrigger value="estoque" className="rounded-lg font-medium gap-2"><Boxes className="w-4 h-4" />Estoque</TabsTrigger>
-          <TabsTrigger value="precos" className="rounded-lg font-medium gap-2"><DollarSign className="w-4 h-4" />Preços</TabsTrigger>
+          <TabsTrigger value="precos" className="rounded-lg font-medium gap-2"><IconCurrencyDollar size={16} />Preços</TabsTrigger>
           <TabsTrigger value="auditoria" className="rounded-lg font-medium gap-2"><ClipboardCheck className="w-4 h-4" />Auditoria</TabsTrigger>
-          <TabsTrigger value="graficos" className="rounded-lg font-medium gap-2"><TrendingUp className="w-4 h-4" />Indicadores</TabsTrigger>
+          <TabsTrigger value="graficos" className="rounded-lg font-medium gap-2"><IconTrendingUp size={16} />Indicadores</TabsTrigger>
         </TabsList>
 
         {/* Timeline */}
@@ -259,11 +253,11 @@ function HistoricoProduto() {
             <CardHeader className="flex flex-row items-center justify-between gap-4 flex-wrap">
               <div>
                 <CardTitle className="text-lg font-semibold text-slate-900">Linha do tempo</CardTitle>
-                <p className="text-sm text-slate-500 font-bold">{timelineFiltrada.length} eventos encontrados</p>
+                <p className="text-sm text-slate-500 font-semibold">{timelineFiltrada.length} eventos encontrados</p>
               </div>
               <div className="flex gap-2 flex-wrap">
                 <div className="relative">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                  <IconSearch className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                   <Input placeholder="Buscar evento..." value={search} onChange={e => setSearch(e.target.value)}
                     className="pl-9 w-64 rounded-xl" />
                 </div>
@@ -295,14 +289,14 @@ function HistoricoProduto() {
                           <div className="flex items-start justify-between gap-4 flex-wrap">
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center gap-2 flex-wrap">
-                                <span className={`font-black text-sm ${meta.color}`}>{meta.label}</span>
-                                {e.qtd != null && <Badge variant="outline" className="font-bold">{e.qtd > 0 ? `+${e.qtd}` : e.qtd} un</Badge>}
-                                {e.saldo != null && <Badge variant="secondary" className="font-bold">Saldo: {e.saldo}</Badge>}
+                                <span className={`font-semibold text-sm ${meta.color}`}>{meta.label}</span>
+                                {e.qtd != null && <Badge variant="outline" className="font-semibold">{e.qtd > 0 ? `+${e.qtd}` : e.qtd} un</Badge>}
+                                {e.saldo != null && <Badge variant="secondary" className="font-semibold">Saldo: {e.saldo}</Badge>}
                               </div>
                               {e.obs && <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">{e.obs}</p>}
-                              <p className="text-xs text-slate-400 mt-2 font-bold">por {e.usuario}</p>
+                              <p className="text-xs text-slate-400 mt-2 font-semibold">por {e.usuario}</p>
                             </div>
-                            <span className="text-xs font-bold text-slate-500 whitespace-nowrap">{dt(e.data)}</span>
+                            <span className="text-xs font-semibold text-slate-500 whitespace-nowrap">{dt(e.data)}</span>
                           </div>
                         </div>
                       </div>
@@ -333,7 +327,7 @@ function HistoricoProduto() {
                       <TableCell className="font-semibold">{i.vendas?.clientes?.nome || "Venda balcão"}</TableCell>
                       <TableCell>{i.quantidade}</TableCell>
                       <TableCell>{brl(i.preco_unitario || 0)}</TableCell>
-                      <TableCell className="font-bold">{brl((i.preco_unitario || 0) * (i.quantidade || 0))}</TableCell>
+                      <TableCell className="font-semibold">{brl((i.preco_unitario || 0) * (i.quantidade || 0))}</TableCell>
                       <TableCell><Badge variant={i.vendas?.status === "finalizada" ? "default" : "secondary"}>{i.vendas?.status || "—"}</Badge></TableCell>
                     </TableRow>
                   ))}
@@ -387,9 +381,9 @@ function HistoricoProduto() {
                     <TableRow key={m.id}>
                       <TableCell>{dt(m.created_at)}</TableCell>
                       <TableCell><Badge variant="outline" className="capitalize">{m.tipo}</Badge></TableCell>
-                      <TableCell className="font-bold">{m.quantidade}</TableCell>
+                      <TableCell className="font-semibold">{m.quantidade}</TableCell>
                       <TableCell>{m.saldo_anterior ?? "—"}</TableCell>
-                      <TableCell className="font-bold">{m.saldo_apos ?? "—"}</TableCell>
+                      <TableCell className="font-semibold">{m.saldo_apos ?? "—"}</TableCell>
                       <TableCell className="text-slate-500 text-sm">{m.observacao || "—"}</TableCell>
                     </TableRow>
                   ))}
@@ -413,7 +407,7 @@ function HistoricoProduto() {
                   <TableRow>
                     <TableCell>{dtShort(produto.created_at)}</TableCell>
                     <TableCell>—</TableCell>
-                    <TableCell className="font-bold">{brl(produto.preco_venda || 0)}</TableCell>
+                    <TableCell className="font-semibold">{brl(produto.preco_venda || 0)}</TableCell>
                     <TableCell><Badge className="bg-emerald-500">Preço inicial</Badge></TableCell>
                     <TableCell>Sistema</TableCell>
                     <TableCell className="text-slate-500">Cadastro do produto</TableCell>
@@ -536,7 +530,7 @@ function Info({ icon: Icon, label, value }: any) {
     <div className="flex items-start gap-2.5">
       <Icon className="w-4 h-4 text-slate-400 mt-0.5 shrink-0" />
       <div className="min-w-0">
-        <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">{label}</p>
+        <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">{label}</p>
         <p className="text-sm font-semibold text-slate-900 truncate">{value}</p>
       </div>
     </div>

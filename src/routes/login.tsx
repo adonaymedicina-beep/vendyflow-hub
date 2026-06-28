@@ -12,21 +12,7 @@
 
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
-import { 
-  Eye, 
-  EyeOff, 
-  Mail, 
-  Lock, 
-  Shield, 
-  LayoutDashboard, 
-  Package, 
-  Users, 
-  Clock, 
-  DollarSign, 
-  Bot,
-  ArrowRight,
-  Check
-} from "lucide-react";
+import { IconEye, EyeOff, Mail, IconLock, Shield, LayoutDashboard, IconPackage, IconUsers, IconClock, IconCurrencyDollar, IconRobot, IconArrowRight, IconCheck } from "@tabler/icons-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Logo } from "@/components/Logo";
@@ -119,7 +105,7 @@ function Login() {
           </div>
 
           <div className="mb-4.5 relative z-10">
-            <h1 className="text-[36px] font-black text-white leading-[1.15] tracking-[-0.8px] mb-3.5">
+            <h1 className="text-[36px] font-semibold text-white leading-[1.15] tracking-[-0.8px] mb-3.5">
               Gestão completa<br />
               para o seu <span className="bg-clip-text text-transparent bg-gradient-to-r from-[#93C5FD] to-[#60A5FA]">negócio</span>
             </h1>
@@ -130,16 +116,16 @@ function Login() {
 
           <div className="flex flex-col gap-2.5 mt-auto relative z-10">
             <div className="grid grid-cols-2 gap-2.5">
-              <FeatureItem icon={<Package className="w-[15px] h-[15px] text-[#93C5FD]" />} title="PDV Inteligente" desc="Vendas rápidas" />
+              <FeatureItem icon={<IconPackage className="w-[15px] h-[15px] text-[#93C5FD]" />} title="PDV Inteligente" desc="Vendas rápidas" />
               <FeatureItem icon={<LayoutDashboard className="w-[15px] h-[15px] text-[#93C5FD]" />} title="Estoque" desc="Sempre atualizado" />
             </div>
             <div className="grid grid-cols-2 gap-2.5">
-              <FeatureItem icon={<Users className="w-[15px] h-[15px] text-[#93C5FD]" />} title="CRM de Clientes" desc="Relacionamento" />
-              <FeatureItem icon={<Clock className="w-[15px] h-[15px] text-[#93C5FD]" />} title="Metas" desc="Acompanhe metas" />
+              <FeatureItem icon={<IconUsers className="w-[15px] h-[15px] text-[#93C5FD]" />} title="CRM de Clientes" desc="Relacionamento" />
+              <FeatureItem icon={<IconClock className="w-[15px] h-[15px] text-[#93C5FD]" />} title="Metas" desc="Acompanhe metas" />
             </div>
             <div className="grid grid-cols-2 gap-2.5">
-              <FeatureItem icon={<DollarSign className="w-[15px] h-[15px] text-[#93C5FD]" />} title="Financeiro" desc="Gestão completa" />
-              <FeatureItem icon={<Bot className="w-[15px] h-[15px] text-[#93C5FD]" />} title="Lu-Bot IA" desc="Assistente" />
+              <FeatureItem icon={<IconCurrencyDollar className="w-[15px] h-[15px] text-[#93C5FD]" />} title="Financeiro" desc="Gestão completa" />
+              <FeatureItem icon={<IconRobot className="w-[15px] h-[15px] text-[#93C5FD]" />} title="Lu-Bot IA" desc="Assistente" />
             </div>
           </div>
 
@@ -209,7 +195,7 @@ function Login() {
                 <Link to="/" className="text-[12px] font-semibold text-[#1A56DB] hover:underline">Esqueceu sua senha?</Link>
               </div>
               <div className="relative flex items-center group">
-                <Lock className="absolute left-3.5 w-4 h-4 text-[#94A3B8] group-focus-within:text-[#1A56DB] transition-colors" />
+                <IconLock className="absolute left-3.5  text-[#94A3B8] group-focus-within:text-[#1A56DB] transition-colors" size={16} />
                 <input 
                   type={showPassword ? "text" : "password"} 
                   id="password" 
@@ -223,7 +209,7 @@ function Login() {
                   onClick={() => setShowPassword(!showPassword)}
                   className="absolute right-3.5 text-[#94A3B8] hover:text-[#475569] p-1 rounded-md transition-colors"
                 >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <IconEye size={16} />}
                 </button>
               </div>
             </div>
@@ -233,7 +219,7 @@ function Login() {
                 onClick={() => setRememberMe(!rememberMe)}
                 className={`w-4.5 h-4.5 border-[1.5px] rounded-[5px] flex items-center justify-center transition-all ${rememberMe ? 'bg-[#1A56DB] border-[#1A56DB]' : 'bg-[#FAFBFC] border-[#E2E8F0] group-hover:border-[#CBD5E1]'}`}
               >
-                {rememberMe && <Check className="w-3 h-3 text-white" />}
+                {rememberMe && <IconCheck className="text-white" size={12} />}
               </div>
               <span className="text-[13px] text-[#475569] font-medium">Lembrar de mim</span>
             </label>
@@ -241,7 +227,7 @@ function Login() {
             <button 
               type="submit"
               disabled={loading}
-              className="h-12.5 bg-[linear-gradient(135deg,#1A56DB_0%,#1240B8_100%)] hover:translate-y-[-1px] active:translate-y-0 text-white rounded-xl text-[15px] font-bold shadow-[0_4px_20px_rgba(26,86,219,0.35)] hover:shadow-[0_8px_28px_rgba(26,86,219,0.4)] transition-all flex items-center justify-center relative overflow-hidden disabled:opacity-70"
+              className="h-12.5 bg-[linear-gradient(135deg,#1A56DB_0%,#1240B8_100%)] hover:translate-y-[-1px] active:translate-y-0 text-white rounded-xl text-[15px] font-semibold shadow-[0_4px_20px_rgba(26,86,219,0.35)] hover:shadow-[0_8px_28px_rgba(26,86,219,0.4)] transition-all flex items-center justify-center relative overflow-hidden disabled:opacity-70"
             >
               {loading ? (
                 <div className="w-4.5 h-4.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
@@ -256,15 +242,15 @@ function Login() {
               <Shield className="w-3.75 h-3.75 text-[#1A56DB]" />
             </div>
             <div>
-              <div className="text-[12px] font-bold text-[#0D1117] mb-0.5">Segurança e Privacidade</div>
-              <p className="text-[11px] text-[#94A3B8] leading-[1.5]">
+              <div className="text-[12px] font-semibold text-[#0D1117] mb-0.5">Segurança e Privacidade</div>
+              <p className="text-xs text-[#94A3B8] leading-[1.5]">
                 Seus dados estão protegidos conforme a Lei Geral de Proteção de Dados (LGPD). Conexão criptografada com SSL.
               </p>
             </div>
           </div>
 
           <div className="text-center text-[13px] text-[#94A3B8] mt-4">
-            Não tem uma conta? <Link to="/cadastro" className="text-[#1A56DB] font-bold hover:underline">Criar conta grátis</Link>
+            Não tem uma conta? <Link to="/cadastro" className="text-[#1A56DB] font-semibold hover:underline">Criar conta grátis</Link>
           </div>
         </div>
       </div>
@@ -279,7 +265,7 @@ function FeatureItem({ icon, title, desc }: { icon: React.ReactNode; title: stri
         {icon}
       </div>
       <div>
-        <div className="text-[12px] font-bold text-white mb-0.5">{title}</div>
+        <div className="text-[12px] font-semibold text-white mb-0.5">{title}</div>
         <div className="text-[10.5px] text-white/45 leading-[1.4]">{desc}</div>
       </div>
     </div>
@@ -289,8 +275,8 @@ function FeatureItem({ icon, title, desc }: { icon: React.ReactNode; title: stri
 function StatItem({ value, label }: { value: string; label: string }) {
   return (
     <div className="flex-1 p-3.5 text-center border-r border-white/8 last:border-r-0">
-      <div className="text-[20px] font-black text-white tracking-[-0.5px] mb-0.5">{value}</div>
-      <div className="text-[10px] text-white/45 font-medium uppercase tracking-wider">{label}</div>
+      <div className="text-[20px] font-semibold text-white tracking-[-0.5px] mb-0.5">{value}</div>
+      <div className="text-xs text-white/45 font-medium uppercase tracking-wider">{label}</div>
     </div>
   );
 }

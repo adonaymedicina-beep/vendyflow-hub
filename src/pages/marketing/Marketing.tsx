@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Megaphone, Zap, History, Settings, Plus, Send, Wand2 } from "lucide-react";
+import { Megaphone, IconBolt, History, IconSettings, IconPlus, IconSend, Wand2 } from "@tabler/icons-react";
 
 export default function MarketingPage() {
   const [activeTab, setActiveTab] = useState("campanhas");
@@ -15,11 +15,11 @@ export default function MarketingPage() {
     <div className="container mx-auto py-8 space-y-8">
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-3xl font-bold">Marketing & Automações</h1>
+          <h1 className="text-3xl font-semibold">Marketing & Automações</h1>
           <p className="text-muted-foreground">Gerencie suas campanhas de WhatsApp e gatilhos automáticos.</p>
         </div>
         <Button>
-          <Plus className="mr-2 h-4 w-4" /> Nova Campanha
+          <IconPlus className="mr-2" size={16} /> Nova Campanha
         </Button>
       </div>
 
@@ -29,13 +29,13 @@ export default function MarketingPage() {
             <Megaphone className="mr-2 h-4 w-4" /> Campanhas
           </TabsTrigger>
           <TabsTrigger value="automacoes">
-            <Zap className="mr-2 h-4 w-4" /> Automações
+            <IconBolt className="mr-2" size={16} /> Automações
           </TabsTrigger>
           <TabsTrigger value="historico">
             <History className="mr-2 h-4 w-4" /> Histórico
           </TabsTrigger>
           <TabsTrigger value="configuracoes">
-            <Settings className="mr-2 h-4 w-4" /> Z-API
+            <IconSettings className="mr-2" size={16} /> Z-API
           </TabsTrigger>
         </TabsList>
 
@@ -50,7 +50,7 @@ export default function MarketingPage() {
                 <p className="text-xs text-muted-foreground mb-4">Segmentação: Clientes VIP</p>
                 <div className="flex justify-end gap-2">
                   <Button variant="outline" size="sm">Editar</Button>
-                  <Button size="sm"><Send className="mr-2 h-3 w-3" /> Enviar</Button>
+                  <Button size="sm"><IconSend className="mr-2" size={12} /> Enviar</Button>
                 </div>
               </CardContent>
             </Card>
