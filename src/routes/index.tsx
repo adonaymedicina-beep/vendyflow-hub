@@ -772,36 +772,6 @@ function Landing() {
         </div>
       </section>
 
-      {/* Comparison */}
-      <section className="section" style={{ background: "#FAFAFA" }}>
-        <div className="container">
-          <div className="s-head reveal">
-            <span className="s-tag">Comparativo</span>
-            <h2 className="s-title">Por que escolher o <em>Vendy360</em>?</h2>
-          </div>
-          <div className="cmp-wrap reveal">
-            <table className="cmp-table">
-              <thead>
-                <tr>
-                  <th>Recurso</th>
-                  <th className="h-pink">Vendy360</th>
-                  <th>Planilha Manual</th>
-                  <th>Concorrente A</th>
-                  <th>Concorrente B</th>
-                </tr>
-              </thead>
-              <tbody>
-                {CMP.map(([feat, a, b, c, d], i) => (
-                  <tr key={i}>
-                    <td>{feat}</td>
-                    {cmpCell(a)}{cmpCell(b)}{cmpCell(c)}{cmpCell(d)}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
 
       {/* Plans */}
       <section className="section plans" id="planos">
