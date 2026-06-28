@@ -1,0 +1,11 @@
+{
+  "name": "Vendy360",
+  "short_name": "Vendy360",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ],
+  "theme_color": "#0D2563",
+  "background_color": "#0D2563",
+  "display": "standalone"
+}
