@@ -15,7 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { MessageSquare, Send, Bot, User } from "lucide-react";
+import { IconMessage, IconSend, IconRobot, IconUser } from "@tabler/icons-react";
 import { supabase } from "@/integrations/supabase/client";
 
 export const LuBotAssistant = () => {
@@ -57,19 +57,19 @@ export const LuBotAssistant = () => {
   return (
     <Card className="w-full h-[450px] flex flex-col border-none shadow-xl bg-white dark:bg-slate-900 rounded-[2rem] overflow-hidden">
       <CardHeader className="py-5 px-6 border-b border-slate-50 dark:border-slate-800 bg-slate-900 text-white">
-        <CardTitle className="text-sm font-black flex items-center justify-between">
+        <CardTitle className="text-sm font-semibold flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="p-2 bg-blue-600 rounded-xl">
-              <Bot className="w-4 h-4" />
+              <IconRobot size={16} />
             </div>
             <div className="flex flex-col">
               <span className="text-sm uppercase tracking-widest">Lu-Bot</span>
-              <span className="text-[10px] font-bold text-blue-400 uppercase tracking-tighter">Inteligência de Vendas</span>
+              <span className="text-xs font-semibold text-blue-400 uppercase tracking-tighter">Inteligência de Vendas</span>
             </div>
           </div>
           <div className="flex items-center gap-1.5">
             <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span className="text-[10px] font-bold text-slate-400 uppercase">Online</span>
+            <span className="text-xs font-semibold text-slate-400 uppercase">Online</span>
           </div>
         </CardTitle>
       </CardHeader>
@@ -106,7 +106,7 @@ export const LuBotAssistant = () => {
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && handleSend()}
             placeholder="Analise minhas vendas..."
-            className="text-sm h-12 rounded-xl bg-slate-50 dark:bg-slate-800 border-none font-bold focus-visible:ring-blue-600"
+            className="text-sm h-12 rounded-xl bg-slate-50 dark:bg-slate-800 border-none font-semibold focus-visible:ring-blue-600"
           />
           <Button 
             size="icon" 
@@ -114,7 +114,7 @@ export const LuBotAssistant = () => {
             disabled={loading}
             className="h-12 w-12 rounded-xl bg-blue-600 hover:bg-blue-700 shadow-lg shadow-blue-200 dark:shadow-none"
           >
-            <Send className="w-4 h-4" />
+            <IconSend size={16} />
           </Button>
         </div>
       </CardContent>

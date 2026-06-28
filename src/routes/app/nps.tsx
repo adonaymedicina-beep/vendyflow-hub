@@ -141,16 +141,16 @@ function NpsPage() {
             <IconSend className="w-3.5 h-3.5" /> Enviar pesquisa
           </Button>
           <Button asChild variant="outline" size="sm" className="gap-1.5 text-xs">
-            <Link to="/app/nps/templates">
+            <IconLink to="/app/nps/templates">
               <IconSettings className="w-3.5 h-3.5" /> Templates
-            </Link>
+            </IconLink>
           </Button>
         </div>
       </div>
 
       <div className="grid grid-cols-[280px_1fr_1fr_1fr] gap-3 mb-3">
         <div className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col items-center">
-          <span className="text-[10px] font-medium text-slate-400 uppercase tracking-widest self-start mb-3">
+          <span className="text-xs font-medium text-slate-400 uppercase tracking-widest self-start mb-3">
             Score NPS
           </span>
           <GaugeNPS score={stats.nps} />
@@ -230,10 +230,10 @@ function NpsPage() {
                       opacity: isAtual ? 1 : 0.35 + (i * 0.1),
                     }}
                   />
-                  <span className={cn('text-[11px] font-medium', isAtual ? 'text-[#4F3EF5]' : 'text-slate-400')}>
+                  <span className={cn('text-xs font-medium', isAtual ? 'text-[#4F3EF5]' : 'text-slate-400')}>
                     {t.total > 0 ? t.nps : '—'}
                   </span>
-                  <span className={cn('text-[11px]', isAtual ? 'text-[#4F3EF5] font-medium' : 'text-slate-400')}>
+                  <span className={cn('text-xs', isAtual ? 'text-[#4F3EF5] font-medium' : 'text-slate-400')}>
                     {t.mes}
                   </span>
                 </div>
@@ -298,11 +298,11 @@ function NpsPage() {
           <table className="w-full">
             <thead>
               <tr className="border-b border-slate-100">
-                <th className="text-left text-[11px] font-medium text-slate-400 uppercase tracking-wider px-5 py-2.5">Data</th>
-                <th className="text-left text-[11px] font-medium text-slate-400 uppercase tracking-wider px-5 py-2.5">Cliente</th>
-                <th className="text-left text-[11px] font-medium text-slate-400 uppercase tracking-wider px-5 py-2.5">Nota</th>
-                <th className="text-left text-[11px] font-medium text-slate-400 uppercase tracking-wider px-5 py-2.5">Categoria</th>
-                <th className="text-left text-[11px] font-medium text-slate-400 uppercase tracking-wider px-5 py-2.5">Comentário</th>
+                <th className="text-left text-xs font-medium text-slate-400 uppercase tracking-wider px-5 py-2.5">Data</th>
+                <th className="text-left text-xs font-medium text-slate-400 uppercase tracking-wider px-5 py-2.5">Cliente</th>
+                <th className="text-left text-xs font-medium text-slate-400 uppercase tracking-wider px-5 py-2.5">Nota</th>
+                <th className="text-left text-xs font-medium text-slate-400 uppercase tracking-wider px-5 py-2.5">Categoria</th>
+                <th className="text-left text-xs font-medium text-slate-400 uppercase tracking-wider px-5 py-2.5">Comentário</th>
                 <th className="px-5 py-2.5"></th>
               </tr>
             </thead>
@@ -340,14 +340,14 @@ function NpsPage() {
                     <td className="px-5 py-3">
                       <div className="flex items-center gap-2">
                         <div
-                          className="w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-medium flex-shrink-0"
+                          className="w-7 h-7 rounded-full flex items-center justify-center text-xs font-medium flex-shrink-0"
                           style={{ background: avatarBg, color: avatarColor }}
                         >
                           {iniciais || '?'}
                         </div>
                         <div>
                           <div className="text-sm font-medium">{nomeCliente}</div>
-                          <div className="text-[11px] text-slate-400">
+                          <div className="text-xs text-slate-400">
                             {segmento} · score {r.clientes?.score_rfv ?? '—'}
                           </div>
                         </div>
@@ -443,7 +443,7 @@ interface KpiNpsProps {
 function KpiNps({ label, icon, value, pct, barColor, barBg, valueColor, sub }: KpiNpsProps) {
   return (
     <div className="bg-white border border-slate-200 rounded-xl p-4">
-      <div className="flex items-center gap-2 mb-2 text-[11px] font-medium text-slate-400 uppercase tracking-widest">
+      <div className="flex items-center gap-2 mb-2 text-xs font-medium text-slate-400 uppercase tracking-widest">
         {icon} {label}
       </div>
       <div className={cn('text-3xl font-semibold', valueColor)}>{value}</div>
@@ -451,7 +451,7 @@ function KpiNps({ label, icon, value, pct, barColor, barBg, valueColor, sub }: K
       <div className="h-1.5 rounded-full mt-3 overflow-hidden" style={{ background: barBg }}>
         <div className="h-full rounded-full transition-all duration-700" style={{ width: `${pct}%`, background: barColor }} />
       </div>
-      <div className="text-[11px] text-slate-400 mt-1.5">{sub}</div>
+      <div className="text-xs text-slate-400 mt-1.5">{sub}</div>
     </div>
   );
 }

@@ -289,10 +289,10 @@ function HistoricoVendas() {
       {/* HEADER */}
       <div className="flex items-end justify-between gap-4 flex-wrap">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-3xl font-semibold tracking-tight text-slate-900">
             Histórico de Vendas
           </h1>
-          <p className="text-slate-500 font-bold text-sm">
+          <p className="text-slate-500 font-semibold text-sm">
             {hoje} · {total} vendas
           </p>
         </div>
@@ -398,7 +398,7 @@ function HistoricoVendas() {
               <col style={{ width: 85 }} />
               <col style={{ width: 70 }} />
             </colgroup>
-            <thead className="bg-muted text-[11px] uppercase tracking-wide text-muted-foreground">
+            <thead className="bg-muted text-xs uppercase tracking-wide text-muted-foreground">
               <tr>
                 {["Cliente", "Peças", "Valor", "Pagamento", "Vendedora", "Horário", "Status", "Ações"].map((h) => (
                   <th key={h} className="text-left px-3 py-2 font-medium" style={{ borderBottomWidth: "0.5px" }}>
@@ -443,7 +443,7 @@ function HistoricoVendas() {
                     <td className="px-3 py-2.5">
                       <div className="flex items-center gap-2 min-w-0">
                         <div
-                          className="w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-medium shrink-0"
+                          className="w-7 h-7 rounded-full flex items-center justify-center text-xs font-medium shrink-0"
                           style={{ background: LIGHT, color: DARK }}
                         >
                           {initials(r.clientes?.nome)}
@@ -452,7 +452,7 @@ function HistoricoVendas() {
                           <div className="text-sm font-medium truncate">
                             {r.clientes?.nome ?? "Cliente final"}
                           </div>
-                          <div className="text-[11px] text-muted-foreground truncate">
+                          <div className="text-xs text-muted-foreground truncate">
                             #{r.id.slice(0, 8)}
                           </div>
                         </div>
@@ -463,7 +463,7 @@ function HistoricoVendas() {
                         {itens.slice(0, 2).map((i, idx) => (
                           <div key={idx} className="flex items-center gap-1.5 min-w-0">
                             <span
-                              className="bg-background rounded text-[10px] px-1 shrink-0"
+                              className="bg-background rounded text-xs px-1 shrink-0"
                               style={{ borderWidth: "0.5px", borderStyle: "solid", borderColor: "hsl(var(--border))" }}
                             >
                               {i.quantidade}x
@@ -474,20 +474,20 @@ function HistoricoVendas() {
                           </div>
                         ))}
                         {itens.length > 2 && (
-                          <div className="text-[11px] text-muted-foreground">+{itens.length - 2}</div>
+                          <div className="text-xs text-muted-foreground">+{itens.length - 2}</div>
                         )}
                       </div>
                     </td>
                     <td className="px-3 py-2.5">
                       <div className="font-medium">{fmtBRL(r.total)}</div>
                       {r.desconto > 0 && (
-                        <div className="text-[11px] text-red-500">-{desc}%</div>
+                        <div className="text-xs text-red-500">-{desc}%</div>
                       )}
                     </td>
                     <td className="px-3 py-2.5">
                       {pag ? (
                         <span
-                          className="inline-flex items-center gap-1 bg-background rounded-full text-[11px] px-2 py-0.5"
+                          className="inline-flex items-center gap-1 bg-background rounded-full text-xs px-2 py-0.5"
                           style={{ borderWidth: "0.5px", borderStyle: "solid", borderColor: "hsl(var(--border))" }}
                         >
                           <PagIcon forma={pag.forma_pagamento} />
@@ -507,7 +507,7 @@ function HistoricoVendas() {
                       })}
                     </td>
                     <td className="px-3 py-2.5">
-                      <span className={cn("inline-flex items-center rounded-full text-[11px] font-medium px-2 py-1", statusBadgeClass(r.status))}>
+                      <span className={cn("inline-flex items-center rounded-full text-xs font-medium px-2 py-1", statusBadgeClass(r.status))}>
                         {statusLabel(r.status)}
                       </span>
                     </td>
@@ -614,7 +614,7 @@ function FilterField({
 }) {
   return (
     <div className={cn("flex flex-col gap-1", className)}>
-      <span className="text-[11px] uppercase tracking-wide text-muted-foreground">
+      <span className="text-xs uppercase tracking-wide text-muted-foreground">
         {label}
       </span>
       {children}
@@ -633,10 +633,10 @@ function ResumoCard({
 }) {
   return (
     <div className="bg-white rounded-2xl p-6 border-none shadow-sm">
-      <div className="text-[11px] font-semibold uppercase tracking-widest text-slate-400">
+      <div className="text-xs font-semibold uppercase tracking-widest text-slate-400">
         {label}
       </div>
-      <div className={cn("text-2xl font-bold mt-2", color)}>{value}</div>
+      <div className={cn("text-2xl font-semibold mt-2", color)}>{value}</div>
     </div>
   );
 }
@@ -732,7 +732,7 @@ function DetailDrawer({
           <KV label="Forma de pagamento" value={pagamentoLabel(pag?.forma_pagamento)} />
           <div className="flex items-center justify-between py-2 text-sm" style={{ borderBottomWidth: "0.5px", borderBottomStyle: "solid", borderColor: "hsl(var(--border))" }}>
             <span className="text-muted-foreground">Status</span>
-            <span className={cn("inline-flex items-center rounded-full text-[11px] font-medium px-2 py-1", statusBadgeClass(venda.status))}>
+            <span className={cn("inline-flex items-center rounded-full text-xs font-medium px-2 py-1", statusBadgeClass(venda.status))}>
               {statusLabel(venda.status)}
             </span>
           </div>
@@ -757,7 +757,7 @@ function DetailDrawer({
                   <div className="text-sm font-medium truncate">
                     {i.produtos?.nome ?? "Item"}
                   </div>
-                  <div className="text-[11px] text-muted-foreground truncate">
+                  <div className="text-xs text-muted-foreground truncate">
                     {[i.produto_variantes?.cor, i.produto_variantes?.tamanho, `Qtd ${i.quantidade}`]
                       .filter(Boolean)
                       .join(" · ")}
@@ -815,7 +815,7 @@ function DetailDrawer({
 
 function SectionTitle({ children }: { children: React.ReactNode }) {
   return (
-    <h3 className="text-[11px] uppercase tracking-wide text-muted-foreground mb-2">
+    <h3 className="text-xs uppercase tracking-wide text-muted-foreground mb-2">
       {children}
     </h3>
   );

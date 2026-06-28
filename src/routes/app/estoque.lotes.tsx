@@ -22,7 +22,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
-import { Package, Plus, AlertTriangle } from "lucide-react";
+import { IconPackage, IconPlus, IconAlertTriangle } from "@tabler/icons-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/app/estoque/lotes")({ component: LotesPage });
@@ -63,11 +63,11 @@ function LotesPage() {
     <div className="p-8 space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-black flex items-center gap-3"><Package className="w-8 h-8 text-blue-600" /> Lotes & Validade</h1>
+          <h1 className="text-3xl font-semibold flex items-center gap-3"><IconPackage className="text-blue-600" size={32} /> Lotes & Validade</h1>
           <p className="text-slate-500 text-sm">Controle de lotes com data de validade</p>
         </div>
         <Dialog open={open} onOpenChange={setOpen}>
-          <DialogTrigger asChild><Button className="gap-2"><Plus className="w-4 h-4" /> Novo Lote</Button></DialogTrigger>
+          <DialogTrigger asChild><Button className="gap-2"><IconPlus size={16} /> Novo Lote</Button></DialogTrigger>
           <DialogContent>
             <DialogHeader><DialogTitle>Registrar novo lote</DialogTitle></DialogHeader>
             <div className="space-y-3">
@@ -93,9 +93,9 @@ function LotesPage() {
       </div>
 
       <div className="grid grid-cols-3 gap-4">
-        <Card><CardContent className="p-6"><p className="text-xs text-slate-500 uppercase font-bold">Total de lotes</p><p className="text-3xl font-black mt-2">{lotes.length}</p></CardContent></Card>
-        <Card><CardContent className="p-6"><p className="text-xs text-slate-500 uppercase font-bold flex items-center gap-2"><AlertTriangle className="w-3 h-3 text-amber-500" /> Vencendo em 30 dias</p><p className="text-3xl font-black mt-2 text-amber-600">{vencendo}</p></CardContent></Card>
-        <Card><CardContent className="p-6"><p className="text-xs text-slate-500 uppercase font-bold">Unidades totais</p><p className="text-3xl font-black mt-2">{lotes.reduce((s, l) => s + (l.quantidade || 0), 0)}</p></CardContent></Card>
+        <Card><CardContent className="p-6"><p className="text-xs text-slate-500 uppercase font-semibold">Total de lotes</p><p className="text-3xl font-semibold mt-2">{lotes.length}</p></CardContent></Card>
+        <Card><CardContent className="p-6"><p className="text-xs text-slate-500 uppercase font-semibold flex items-center gap-2"><IconAlertTriangle className="text-amber-500" size={12} /> Vencendo em 30 dias</p><p className="text-3xl font-semibold mt-2 text-amber-600">{vencendo}</p></CardContent></Card>
+        <Card><CardContent className="p-6"><p className="text-xs text-slate-500 uppercase font-semibold">Unidades totais</p><p className="text-3xl font-semibold mt-2">{lotes.reduce((s, l) => s + (l.quantidade || 0), 0)}</p></CardContent></Card>
       </div>
 
       <Card>

@@ -11,23 +11,7 @@
  */
 
 import { createFileRoute } from "@tanstack/react-router";
-import {
-  Package,
-  Calendar,
-  User,
-  Plus,
-  ChevronRight,
-  Clock,
-  CheckCircle2,
-  XCircle,
-  Truck,
-  ShoppingBag,
-  ArrowLeftRight,
-  Search,
-  MoreVertical,
-  Filter,
-  Check
-} from "lucide-react";
+import { IconPackage, IconCalendar, IconUser, IconPlus, IconChevronRight, IconClock, IconCircleCheck, IconCircleX, IconTruck, IconShoppingBag, IconArrowsLeftRight, IconSearch, IconDotsVertical, IconFilter, IconCheck } from "@tabler/icons-react";
 import { useEffect, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -214,7 +198,7 @@ function MalinhaFashion() {
       'Venda Gerada': 'bg-green-100 text-green-700 border-green-200',
       'Devolvida': 'bg-orange-100 text-orange-700 border-orange-200',
     };
-    return <Badge variant="outline" className={cn("font-bold uppercase text-[10px]", styles[status])}>{status}</Badge>;
+    return <Badge variant="outline" className={cn("font-semibold uppercase text-xs", styles[status])}>{status}</Badge>;
   };
 
   const filteredMalinhas = malinhas.filter(m => 
@@ -225,14 +209,14 @@ function MalinhaFashion() {
     <div className="space-y-6 animate-in fade-in duration-500">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-black tracking-tight flex items-center gap-3">
-            <Package className="w-8 h-8 text-blue-600" />
+          <h1 className="text-3xl font-semibold tracking-tight flex items-center gap-3">
+            <IconPackage className="text-blue-600" size={32} />
             Malinha Fashion
           </h1>
           <p className="text-slate-500 font-medium">Gestão de experimentação em casa</p>
         </div>
-        <Button className="h-12 px-6 rounded-2xl bg-blue-600 hover:bg-blue-700 shadow-lg shadow-blue-200 font-bold gap-2" onClick={() => setNovaMalinhaOpen(true)}>
-          <Plus className="w-5 h-5" />
+        <Button className="h-12 px-6 rounded-2xl bg-blue-600 hover:bg-blue-700 shadow-lg shadow-blue-200 font-semibold gap-2" onClick={() => setNovaMalinhaOpen(true)}>
+          <IconPlus size={20} />
           Nova Malinha
         </Button>
       </div>
@@ -257,36 +241,36 @@ function MalinhaFashion() {
           <CardContent className="pt-6">
             <div className="flex items-center gap-3 text-blue-600 mb-2">
               <IconTruck size={20} />
-              <span className="font-bold uppercase text-xs tracking-wider">Enviadas</span>
+              <span className="font-semibold uppercase text-xs tracking-wider">Enviadas</span>
             </div>
-            <p className="text-2xl font-black">{malinhas.filter(m => m.status === 'Enviada').length}</p>
+            <p className="text-2xl font-semibold">{malinhas.filter(m => m.status === 'Enviada').length}</p>
           </CardContent>
         </Card>
         <Card className="border-none shadow-sm bg-purple-50">
           <CardContent className="pt-6">
             <div className="flex items-center gap-3 text-purple-600 mb-2">
-              <Clock className="w-5 h-5" />
-              <span className="font-bold uppercase text-xs tracking-wider">Com Cliente</span>
+              <IconClock size={20} />
+              <span className="font-semibold uppercase text-xs tracking-wider">Com Cliente</span>
             </div>
-            <p className="text-2xl font-black">{malinhas.filter(m => m.status === 'Com Cliente').length}</p>
+            <p className="text-2xl font-semibold">{malinhas.filter(m => m.status === 'Com Cliente').length}</p>
           </CardContent>
         </Card>
         <Card className="border-none shadow-sm bg-amber-50">
           <CardContent className="pt-6">
             <div className="flex items-center gap-3 text-amber-600 mb-2">
-              <CheckCircle2 className="w-5 h-5" />
-              <span className="font-bold uppercase text-xs tracking-wider">Aguardando Venda</span>
+              <IconCircleCheck size={20} />
+              <span className="font-semibold uppercase text-xs tracking-wider">Aguardando Venda</span>
             </div>
-            <p className="text-2xl font-black">{malinhas.filter(m => m.status === 'Aprovada').length}</p>
+            <p className="text-2xl font-semibold">{malinhas.filter(m => m.status === 'Aprovada').length}</p>
           </CardContent>
         </Card>
         <Card className="border-none shadow-sm bg-green-50">
           <CardContent className="pt-6">
             <div className="flex items-center gap-3 text-green-600 mb-2">
-              <ShoppingBag className="w-5 h-5" />
-              <span className="font-bold uppercase text-xs tracking-wider">Convertidas</span>
+              <IconShoppingBag size={20} />
+              <span className="font-semibold uppercase text-xs tracking-wider">Convertidas</span>
             </div>
-            <p className="text-2xl font-black">{malinhas.filter(m => m.status === 'Venda Gerada').length}</p>
+            <p className="text-2xl font-semibold">{malinhas.filter(m => m.status === 'Venda Gerada').length}</p>
           </CardContent>
         </Card>
       </div>
@@ -295,7 +279,7 @@ function MalinhaFashion() {
         <CardHeader className="pb-0">
           <div className="flex items-center gap-4">
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+              <IconSearch className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
               <Input 
                 placeholder="Buscar por cliente..." 
                 className="pl-10 h-11 bg-slate-50 border-none rounded-xl font-medium"
@@ -310,11 +294,11 @@ function MalinhaFashion() {
             <table className="w-full text-left border-collapse">
               <thead className="sticky top-0 bg-white/80 backdrop-blur-md z-10">
                 <tr className="border-b border-slate-100">
-                  <th className="px-6 py-4 text-xs font-black uppercase text-slate-400 tracking-widest">Cliente</th>
-                  <th className="px-6 py-4 text-xs font-black uppercase text-slate-400 tracking-widest">Status</th>
-                  <th className="px-6 py-4 text-xs font-black uppercase text-slate-400 tracking-widest">Peças</th>
-                  <th className="px-6 py-4 text-xs font-black uppercase text-slate-400 tracking-widest">Criada em</th>
-                  <th className="px-6 py-4 text-xs font-black uppercase text-slate-400 tracking-widest">Ações</th>
+                  <th className="px-6 py-4 text-xs font-semibold uppercase text-slate-400 tracking-widest">Cliente</th>
+                  <th className="px-6 py-4 text-xs font-semibold uppercase text-slate-400 tracking-widest">Status</th>
+                  <th className="px-6 py-4 text-xs font-semibold uppercase text-slate-400 tracking-widest">Peças</th>
+                  <th className="px-6 py-4 text-xs font-semibold uppercase text-slate-400 tracking-widest">Criada em</th>
+                  <th className="px-6 py-4 text-xs font-semibold uppercase text-slate-400 tracking-widest">Ações</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-50">
@@ -322,11 +306,11 @@ function MalinhaFashion() {
                   <tr key={m.id} className="hover:bg-slate-50/50 transition-colors group">
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-bold">
+                        <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-semibold">
                           {m.cliente.nome.charAt(0)}
                         </div>
                         <div>
-                          <p className="font-bold text-slate-800">{m.cliente.nome}</p>
+                          <p className="font-semibold text-slate-800">{m.cliente.nome}</p>
                           <p className="text-xs text-slate-400 font-medium">{m.cliente.whatsapp || 'Sem WhatsApp'}</p>
                         </div>
                       </div>
@@ -335,8 +319,8 @@ function MalinhaFashion() {
                       {getStatusBadge(m.status)}
                     </td>
                     <td className="px-6 py-4">
-                      <div className="flex items-center gap-2 font-bold text-slate-600">
-                        <Package className="w-4 h-4 text-slate-400" />
+                      <div className="flex items-center gap-2 font-semibold text-slate-600">
+                        <IconPackage className="text-slate-400" size={16} />
                         {m.itens_count}
                       </div>
                     </td>
@@ -348,7 +332,7 @@ function MalinhaFashion() {
                         <Button 
                           variant="secondary" 
                           size="sm" 
-                          className="rounded-lg font-bold text-xs"
+                          className="rounded-lg font-semibold text-xs"
                           onClick={() => handleOpenDetalhes(m)}
                         >
                           Gerenciar
@@ -360,13 +344,13 @@ function MalinhaFashion() {
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end" className="w-48 rounded-xl p-2">
-                            <DropdownMenuItem className="rounded-lg font-bold text-xs gap-2" onClick={() => updateStatus(m.id, 'Enviada')}>
+                            <DropdownMenuItem className="rounded-lg font-semibold text-xs gap-2" onClick={() => updateStatus(m.id, 'Enviada')}>
                               <IconTruck className="w-3.5 h-3.5" /> Marcar Enviada
                             </DropdownMenuItem>
-                            <DropdownMenuItem className="rounded-lg font-bold text-xs gap-2" onClick={() => updateStatus(m.id, 'Com Cliente')}>
-                              <User className="w-3.5 h-3.5" /> Marcar Com Cliente
+                            <DropdownMenuItem className="rounded-lg font-semibold text-xs gap-2" onClick={() => updateStatus(m.id, 'Com Cliente')}>
+                              <IconUser className="w-3.5 h-3.5" /> Marcar Com Cliente
                             </DropdownMenuItem>
-                            <DropdownMenuItem className="rounded-lg font-bold text-xs gap-2" onClick={() => updateStatus(m.id, 'Devolvida')}>
+                            <DropdownMenuItem className="rounded-lg font-semibold text-xs gap-2" onClick={() => updateStatus(m.id, 'Devolvida')}>
                               <IconArrowsLeftRight className="w-3.5 h-3.5" /> Devolvida Integral
                             </DropdownMenuItem>
                           </DropdownMenuContent>
@@ -394,11 +378,11 @@ function MalinhaFashion() {
           <DialogHeader className="p-6 bg-slate-50 border-b border-slate-100">
             <div className="flex items-center justify-between">
               <div>
-                <DialogTitle className="text-xl font-black flex items-center gap-2">
-                  <Package className="w-6 h-6 text-blue-600" />
+                <DialogTitle className="text-xl font-semibold flex items-center gap-2">
+                  <IconPackage className="text-blue-600" size={24} />
                   Gerenciar Malinha
                 </DialogTitle>
-                <DialogDescription className="font-bold text-slate-400">
+                <DialogDescription className="font-semibold text-slate-400">
                   {selectedMalinha?.cliente.nome} • {selectedMalinha?.status}
                 </DialogDescription>
               </div>
@@ -413,7 +397,7 @@ function MalinhaFashion() {
                   variant={selectedMalinha?.status === s ? "default" : "outline"}
                   size="sm"
                   className={cn(
-                    "rounded-full font-bold text-[10px] uppercase tracking-wider h-7 px-4",
+                    "rounded-full font-semibold text-xs uppercase tracking-wider h-7 px-4",
                     selectedMalinha?.status === s && "bg-blue-600"
                   )}
                   onClick={() => selectedMalinha && updateStatus(selectedMalinha.id, s)}
@@ -424,23 +408,23 @@ function MalinhaFashion() {
             </div>
 
             <div className="space-y-4">
-              <h3 className="text-sm font-black uppercase text-slate-400 tracking-widest">Itens Selecionados ({itens.length})</h3>
+              <h3 className="text-sm font-semibold uppercase text-slate-400 tracking-widest">Itens Selecionados ({itens.length})</h3>
               <ScrollArea className="h-[300px] pr-4">
                 <div className="space-y-3">
                   {itens.map((item) => (
                     <div key={item.id} className="flex items-center justify-between p-4 bg-slate-50 rounded-2xl border border-slate-100 group">
                       <div className="flex items-center gap-4">
                         <div className="w-12 h-12 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-300">
-                          <Package className="w-6 h-6" />
+                          <IconPackage size={24} />
                         </div>
                         <div>
-                          <p className="font-bold text-slate-800 leading-tight">{item.produto_nome}</p>
-                          <p className="text-xs text-slate-400 font-bold uppercase">{item.variante_nome} • {brl(item.preco_unitario_na_epoca)}</p>
+                          <p className="font-semibold text-slate-800 leading-tight">{item.produto_nome}</p>
+                          <p className="text-xs text-slate-400 font-semibold uppercase">{item.variante_nome} • {brl(item.preco_unitario_na_epoca)}</p>
                         </div>
                       </div>
                       <div className="flex items-center gap-2">
                         <Badge className={cn(
-                          "uppercase text-[9px] font-black",
+                          "uppercase text-xs font-semibold",
                           item.status === 'aprovado' ? "bg-green-100 text-green-700 hover:bg-green-100" :
                           item.status === 'devolvido' ? "bg-red-100 text-red-700 hover:bg-red-100" :
                           "bg-slate-200 text-slate-600 hover:bg-slate-200"
@@ -454,7 +438,7 @@ function MalinhaFashion() {
                             className="h-7 w-7 text-green-600 hover:bg-green-50"
                             onClick={() => updateItemStatus(item.id, 'aprovado')}
                           >
-                            <Check className="w-4 h-4" />
+                            <IconCheck size={16} />
                           </Button>
                           <Button 
                             variant="ghost" 
@@ -462,7 +446,7 @@ function MalinhaFashion() {
                             className="h-7 w-7 text-red-600 hover:bg-red-50"
                             onClick={() => updateItemStatus(item.id, 'devolvido')}
                           >
-                            <XCircle className="w-4 h-4" />
+                            <IconCircleX size={16} />
                           </Button>
                         </div>
                       </div>
@@ -475,16 +459,16 @@ function MalinhaFashion() {
 
           <DialogFooter className="p-6 bg-slate-50 border-t border-slate-100 flex items-center justify-between sm:justify-between">
             <div className="text-left">
-              <p className="text-xs font-black uppercase text-slate-400 tracking-widest">Total Estimado</p>
-              <p className="text-xl font-black text-slate-800">
+              <p className="text-xs font-semibold uppercase text-slate-400 tracking-widest">Total Estimado</p>
+              <p className="text-xl font-semibold text-slate-800">
                 {brl(itens.reduce((acc, i) => acc + i.preco_unitario_na_epoca * i.quantidade, 0))}
               </p>
             </div>
             <div className="flex gap-2">
-              <Button variant="outline" className="rounded-2xl font-bold" onClick={() => setDetalhesOpen(false)}>Fechar</Button>
+              <Button variant="outline" className="rounded-2xl font-semibold" onClick={() => setDetalhesOpen(false)}>Fechar</Button>
               <Button 
                 disabled={itens.filter(i => i.status === 'aprovado').length === 0}
-                className="bg-green-600 hover:bg-green-700 text-white rounded-2xl font-bold px-8 shadow-lg shadow-green-200 gap-2"
+                className="bg-green-600 hover:bg-green-700 text-white rounded-2xl font-semibold px-8 shadow-lg shadow-green-200 gap-2"
                 onClick={() => {
                   toast.info("Convertendo para venda...");
                   // Lógica de gerar venda baseada nos aprovados viria aqui

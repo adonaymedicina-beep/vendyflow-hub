@@ -12,7 +12,7 @@
 
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Gift, Link as LinkIcon, Share2, UserCheck, Copy, Check } from "lucide-react";
+import { IconGift, IconLink, IconShare, IconUserCheck, IconCopy, IconCheck } from "@tabler/icons-react";
 import {
   Dialog,
   DialogContent,
@@ -100,13 +100,13 @@ export function ReferralModal() {
         onEscapeKeyDown={(e) => e.preventDefault()}
       >
         <DialogHeader className="items-center text-center space-y-3">
-          <span className="text-[11px] font-semibold text-[#4F3EF5] bg-purple-50 rounded-full px-2.5 py-0.5">
+          <span className="text-xs font-semibold text-[#4F3EF5] bg-purple-50 rounded-full px-2.5 py-0.5">
             Programa de Indicação
           </span>
           <div className="h-20 w-20 rounded-full bg-purple-50 flex items-center justify-center">
-            <Gift className="h-12 w-12 text-[#4F3EF5]" />
+            <IconGift className="text-[#4F3EF5]" size={48} />
           </div>
-          <DialogTitle className="text-xl font-bold text-center">
+          <DialogTitle className="text-xl font-semibold text-center">
             Indique e ganhe 1 mês grátis
           </DialogTitle>
           <DialogDescription className="text-sm text-muted-foreground text-center">
@@ -117,7 +117,7 @@ export function ReferralModal() {
 
         <div className="rounded-xl border border-purple-200 bg-purple-50/60 p-4 space-y-2">
           <div className="flex items-center gap-2 text-[12px] font-semibold text-[#4F3EF5]">
-            <LinkIcon className="h-4 w-4" />
+            <IconLink size={16} />
             Seu link exclusivo de indicação
           </div>
           <div className="flex items-center gap-2">
@@ -129,11 +129,11 @@ export function ReferralModal() {
             >
               {copied ? (
                 <>
-                  <Check className="h-4 w-4 mr-1" /> Copiado
+                  <IconCheck className="mr-1" size={16} /> Copiado
                 </>
               ) : (
                 <>
-                  <Copy className="h-4 w-4 mr-1" /> Copiar
+                  <IconCopy className="mr-1" size={16} /> Copiar
                 </>
               )}
             </Button>
@@ -150,7 +150,7 @@ export function ReferralModal() {
               <div className="h-9 w-9 rounded-full bg-purple-50 flex items-center justify-center">
                 <Icon className="h-4 w-4 text-[#4F3EF5]" />
               </div>
-              <span className="text-[11px] text-[#374151] leading-tight">{label}</span>
+              <span className="text-xs text-[#374151] leading-tight">{label}</span>
             </div>
           ))}
         </div>

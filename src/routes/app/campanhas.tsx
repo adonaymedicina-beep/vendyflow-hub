@@ -11,22 +11,7 @@
  */
 
 import { createFileRoute } from "@tanstack/react-router";
-import {
-  Megaphone,
-  Plus,
-  Zap,
-  ArrowRight,
-  Sparkles,
-  Calendar,
-  Settings,
-  ShieldCheck,
-  Smartphone,
-  CheckCircle2,
-  AlertCircle,
-  Clock,
-  Loader2,
-  Trash2,
-} from "lucide-react";
+import { IconSpeakerphone, IconPlus, IconBolt, IconArrowRight, IconSparkles, IconCalendar, IconSettings, IconShieldCheck, IconDeviceMobile, IconCircleCheck, IconAlertCircle, IconClock, IconLoader2, IconTrash } from "@tabler/icons-react";
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -203,44 +188,44 @@ function MarketingPage() {
             <IconSpeakerphone size={24} />
           </div>
           <div>
-            <h1 className="text-3xl font-black tracking-tight text-slate-900">Marketing & Automações</h1>
-            <p className="text-slate-500 font-bold text-sm">Gerencie suas campanhas e gatilhos automáticos</p>
+            <h1 className="text-3xl font-semibold tracking-tight text-slate-900">Marketing & Automações</h1>
+            <p className="text-slate-500 font-semibold text-sm">Gerencie suas campanhas e gatilhos automáticos</p>
           </div>
         </div>
         <Button
           onClick={() => setOpen(true)}
-          className="bg-blue-600 hover:bg-blue-700 text-white font-black gap-2 h-12 rounded-xl shadow-lg shadow-blue-100"
+          className="bg-blue-600 hover:bg-blue-700 text-white font-semibold gap-2 h-12 rounded-xl shadow-lg shadow-blue-100"
         >
-          <Plus className="w-5 h-5" /> Nova Campanha
+          <IconPlus size={20} /> Nova Campanha
         </Button>
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
         <TabsList className="bg-slate-100 p-1 rounded-2xl w-fit">
-          <TabsTrigger value="campanhas" className="rounded-xl font-bold px-6 py-2.5 data-[state=active]:bg-white data-[state=active]:text-blue-600 data-[state=active]:shadow-sm">
+          <TabsTrigger value="campanhas" className="rounded-xl font-semibold px-6 py-2.5 data-[state=active]:bg-white data-[state=active]:text-blue-600 data-[state=active]:shadow-sm">
             <IconSpeakerphone className="mr-2" size={16} /> Campanhas
           </TabsTrigger>
-          <TabsTrigger value="automacoes" className="rounded-xl font-bold px-6 py-2.5 data-[state=active]:bg-white data-[state=active]:text-blue-600 data-[state=active]:shadow-sm">
-            <Zap className="w-4 h-4 mr-2" /> Automações
+          <TabsTrigger value="automacoes" className="rounded-xl font-semibold px-6 py-2.5 data-[state=active]:bg-white data-[state=active]:text-blue-600 data-[state=active]:shadow-sm">
+            <IconBolt className="mr-2" size={16} /> Automações
           </TabsTrigger>
-          <TabsTrigger value="configuracoes" className="rounded-xl font-bold px-6 py-2.5 data-[state=active]:bg-white data-[state=active]:text-blue-600 data-[state=active]:shadow-sm">
-            <Settings className="w-4 h-4 mr-2" /> Z-API
+          <TabsTrigger value="configuracoes" className="rounded-xl font-semibold px-6 py-2.5 data-[state=active]:bg-white data-[state=active]:text-blue-600 data-[state=active]:shadow-sm">
+            <IconSettings className="mr-2" size={16} /> Z-API
           </TabsTrigger>
         </TabsList>
 
         <TabsContent value="campanhas" className="space-y-8">
           <Card className="border-none shadow-sm bg-white rounded-[32px] overflow-hidden">
             <CardHeader className="p-6 border-b border-slate-50">
-              <CardTitle className="text-lg font-black">Histórico de Campanhas</CardTitle>
+              <CardTitle className="text-lg font-semibold">Histórico de Campanhas</CardTitle>
             </CardHeader>
             <CardContent className="p-0">
               <ScrollArea className="h-[500px]">
                 {isLoading ? (
                   <div className="p-12 flex items-center justify-center text-slate-400">
-                    <Loader2 className="w-5 h-5 animate-spin" />
+                    <IconLoader2 className="animate-spin" size={20} />
                   </div>
                 ) : (campanhas ?? []).length === 0 ? (
-                  <div className="p-12 text-center text-sm font-bold text-slate-400">
+                  <div className="p-12 text-center text-sm font-semibold text-slate-400">
                     Nenhuma campanha criada ainda.
                   </div>
                 ) : (
@@ -252,18 +237,18 @@ function MarketingPage() {
                             "w-10 h-10 rounded-xl flex items-center justify-center",
                             c.status === "agendada" ? "bg-blue-50 text-blue-600" : c.status === "enviada" ? "bg-emerald-50 text-emerald-600" : "bg-slate-50 text-slate-400"
                           )}>
-                            {c.status === "agendada" ? <Calendar className="w-5 h-5" /> : <Zap className="w-5 h-5" />}
+                            {c.status === "agendada" ? <IconCalendar size={20} /> : <IconBolt size={20} />}
                           </div>
                           <div>
-                            <h4 className="font-black text-slate-900">{c.nome}</h4>
-                            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                            <h4 className="font-semibold text-slate-900">{c.nome}</h4>
+                            <p className="text-xs font-semibold text-slate-400 uppercase tracking-widest">
                               {c.segmentacao} · {c.agendado_para ? format(new Date(c.agendado_para), "dd MMM yyyy", { locale: ptBR }) : "sem data"}
                             </p>
                           </div>
                         </div>
                         <div className="flex items-center gap-4">
                           <Badge className={cn(
-                            "font-black text-[10px] uppercase tracking-widest px-3 py-1 border-none",
+                            "font-semibold text-xs uppercase tracking-widest px-3 py-1 border-none",
                             c.status === "agendada" ? "bg-blue-100 text-blue-600" :
                             c.status === "enviada" ? "bg-emerald-100 text-emerald-600" :
                             c.status === "cancelada" ? "bg-red-100 text-red-600" :
@@ -273,7 +258,7 @@ function MarketingPage() {
                           </Badge>
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>
-                              <Button variant="ghost" size="sm" className="font-bold">Ações</Button>
+                              <Button variant="ghost" size="sm" className="font-semibold">Ações</Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
                               <DropdownMenuItem
@@ -281,7 +266,7 @@ function MarketingPage() {
                                 disabled={dispararMutation.isPending || c.status === "enviada"}
                                 className="text-emerald-600"
                               >
-                                <Zap className="w-3.5 h-3.5 mr-2" /> Disparar agora
+                                <IconBolt className="w-3.5 h-3.5 mr-2" /> Disparar agora
                               </DropdownMenuItem>
                               <DropdownMenuItem onClick={() => statusMutation.mutate({ id: c.id, status: "agendada" })}>
                                 Marcar agendada
@@ -293,7 +278,7 @@ function MarketingPage() {
                                 Voltar para rascunho
                               </DropdownMenuItem>
                               <DropdownMenuItem className="text-red-600" onClick={() => deleteMutation.mutate(c.id)}>
-                                <Trash2 className="w-3.5 h-3.5 mr-2" /> Excluir
+                                <IconTrash className="w-3.5 h-3.5 mr-2" /> Excluir
                               </DropdownMenuItem>
                             </DropdownMenuContent>
                           </DropdownMenu>
@@ -312,8 +297,8 @@ function MarketingPage() {
             <div className="text-slate-400 text-sm py-8 text-center">Carregando automações...</div>
           ) : (automacoesData ?? []).length === 0 ? (
             <div className="bg-white rounded-[32px] p-12 text-center space-y-3">
-              <Zap className="w-10 h-10 mx-auto text-slate-300" />
-              <p className="font-black text-slate-500">Nenhuma automação configurada</p>
+              <IconBolt className="mx-auto text-slate-300" size={40} />
+              <p className="font-semibold text-slate-500">Nenhuma automação configurada</p>
               <p className="text-sm text-slate-400">Acesse Automações no menu para criar gatilhos automáticos.</p>
             </div>
           ) : (
@@ -325,20 +310,20 @@ function MarketingPage() {
                       "w-12 h-12 rounded-2xl flex items-center justify-center",
                       auto.ativa ? "bg-emerald-50 text-emerald-600" : "bg-slate-50 text-slate-400"
                     )}>
-                      <Zap className="w-6 h-6" />
+                      <IconBolt size={24} />
                     </div>
-                    <Badge variant={auto.ativa ? "default" : "secondary"} className="font-black text-[10px] uppercase">
+                    <Badge variant={auto.ativa ? "default" : "secondary"} className="font-semibold text-xs uppercase">
                       {auto.ativa ? "Ativo" : "Pausado"}
                     </Badge>
                   </div>
-                  <h3 className="text-lg font-black text-slate-900 mb-1">{auto.nome}</h3>
-                  <p className="text-sm font-bold text-slate-400 mb-6">{auto.gatilho ?? "—"}</p>
+                  <h3 className="text-lg font-semibold text-slate-900 mb-1">{auto.nome}</h3>
+                  <p className="text-sm font-semibold text-slate-400 mb-6">{auto.gatilho ?? "—"}</p>
                   <Button
                     variant="ghost"
-                    className="w-full justify-between font-black text-xs uppercase tracking-widest text-blue-600 hover:bg-blue-50 hover:text-blue-600 rounded-xl px-4"
+                    className="w-full justify-between font-semibold text-xs uppercase tracking-widest text-blue-600 hover:bg-blue-50 hover:text-blue-600 rounded-xl px-4"
                     onClick={() => toggleAutomacao(auto.id, auto.ativa)}
                   >
-                    {auto.ativa ? "Pausar" : "Ativar"} <ArrowRight className="w-4 h-4" />
+                    {auto.ativa ? "Pausar" : "Ativar"} <IconArrowRight size={16} />
                   </Button>
                 </Card>
               ))}
@@ -350,18 +335,18 @@ function MarketingPage() {
           <Card className="border-none shadow-sm bg-white rounded-[32px] p-8">
             <div className="flex items-center gap-4 mb-8">
               <div className="w-12 h-12 bg-blue-50 rounded-2xl flex items-center justify-center text-blue-600">
-                <Smartphone className="w-6 h-6" />
+                <IconDeviceMobile size={24} />
               </div>
               <div>
-                <h2 className="text-xl font-black text-slate-900">Conexão WhatsApp (Z-API)</h2>
-                <p className="text-sm font-bold text-slate-400">Integração para envios automáticos</p>
+                <h2 className="text-xl font-semibold text-slate-900">Conexão WhatsApp (Z-API)</h2>
+                <p className="text-sm font-semibold text-slate-400">Integração para envios automáticos</p>
               </div>
             </div>
 
             <div className="space-y-6">
               <div className="p-4 bg-amber-50 rounded-2xl border border-amber-100 flex items-start gap-3">
-                <ShieldCheck className="w-5 h-5 text-amber-600 mt-0.5" />
-                <p className="text-xs font-bold text-amber-900 leading-relaxed">
+                <IconShieldCheck className="text-amber-600 mt-0.5" size={20} />
+                <p className="text-xs font-semibold text-amber-900 leading-relaxed">
                   Configure a integração Z-API em <strong>Configurações → WhatsApp</strong>. Planos Pro+ permitem usar sua própria API.
                 </p>
               </div>
@@ -378,11 +363,11 @@ function MarketingPage() {
           </DialogHeader>
           <div className="space-y-4">
             <div>
-              <Label className="text-xs font-bold text-slate-500 mb-1 block">Nome</Label>
+              <Label className="text-xs font-semibold text-slate-500 mb-1 block">Nome</Label>
               <Input value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Ex: Promoção de Inverno" />
             </div>
             <div>
-              <Label className="text-xs font-bold text-slate-500 mb-1 block">Mensagem</Label>
+              <Label className="text-xs font-semibold text-slate-500 mb-1 block">Mensagem</Label>
               <Textarea
                 value={mensagem}
                 onChange={(e) => setMensagem(e.target.value)}
@@ -391,7 +376,7 @@ function MarketingPage() {
               />
             </div>
             <div>
-              <Label className="text-xs font-bold text-slate-500 mb-1 block">Segmentação</Label>
+              <Label className="text-xs font-semibold text-slate-500 mb-1 block">Segmentação</Label>
               <Select value={segmentacao} onValueChange={setSegmentacao}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
@@ -403,7 +388,7 @@ function MarketingPage() {
               </Select>
             </div>
             <div>
-              <Label className="text-xs font-bold text-slate-500 mb-1 block">Agendar para (opcional)</Label>
+              <Label className="text-xs font-semibold text-slate-500 mb-1 block">Agendar para (opcional)</Label>
               <Input
                 type="datetime-local"
                 value={agendado}
@@ -418,7 +403,7 @@ function MarketingPage() {
               disabled={createMutation.isPending || !nome || !mensagem}
               className="bg-blue-600 hover:bg-blue-700 text-white"
             >
-              {createMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : "Criar"}
+              {createMutation.isPending ? <IconLoader2 className="animate-spin" size={16} /> : "Criar"}
             </Button>
           </DialogFooter>
         </DialogContent>

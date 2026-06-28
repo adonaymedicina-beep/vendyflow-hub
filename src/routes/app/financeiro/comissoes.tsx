@@ -19,7 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { DollarSign, CheckCircle2, Clock, TrendingUp, Wallet } from "lucide-react";
+import { IconCurrencyDollar, IconCircleCheck, IconClock, IconTrendingUp, IconWallet } from "@tabler/icons-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/app/financeiro/comissoes")({ component: ComissoesPage });
@@ -71,31 +71,31 @@ function ComissoesPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-black tracking-tight">Comissões</h1>
-          <p className="text-slate-500 font-bold text-sm mt-1">Gerado automaticamente a cada venda concluída</p>
+          <h1 className="text-3xl font-semibold tracking-tight">Comissões</h1>
+          <p className="text-slate-500 font-semibold text-sm mt-1">Gerado automaticamente a cada venda concluída</p>
         </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <Card><CardContent className="p-6">
-          <div className="flex items-center justify-between mb-2"><span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Pendente</span><Clock className="w-4 h-4 text-amber-500" /></div>
-          <p className="text-3xl font-black text-amber-600">{fmt(totalPendente)}</p>
+          <div className="flex items-center justify-between mb-2"><span className="text-xs font-semibold uppercase tracking-widest text-slate-400">Pendente</span><IconClock className="text-amber-500" size={16} /></div>
+          <p className="text-3xl font-semibold text-amber-600">{fmt(totalPendente)}</p>
         </CardContent></Card>
         <Card><CardContent className="p-6">
-          <div className="flex items-center justify-between mb-2"><span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Pago</span><CheckCircle2 className="w-4 h-4 text-emerald-500" /></div>
-          <p className="text-3xl font-black text-emerald-600">{fmt(totalPago)}</p>
+          <div className="flex items-center justify-between mb-2"><span className="text-xs font-semibold uppercase tracking-widest text-slate-400">Pago</span><IconCircleCheck className="text-emerald-500" size={16} /></div>
+          <p className="text-3xl font-semibold text-emerald-600">{fmt(totalPago)}</p>
         </CardContent></Card>
         <Card><CardContent className="p-6">
-          <div className="flex items-center justify-between mb-2"><span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Vendedores ativos</span><TrendingUp className="w-4 h-4 text-blue-500" /></div>
-          <p className="text-3xl font-black">{Object.keys(porVendedor).length}</p>
+          <div className="flex items-center justify-between mb-2"><span className="text-xs font-semibold uppercase tracking-widest text-slate-400">Vendedores ativos</span><IconTrendingUp className="text-blue-500" size={16} /></div>
+          <p className="text-3xl font-semibold">{Object.keys(porVendedor).length}</p>
         </CardContent></Card>
       </div>
 
       <Card>
-        <CardHeader><CardTitle className="text-lg font-black">Ranking por vendedor</CardTitle></CardHeader>
+        <CardHeader><CardTitle className="text-lg font-semibold">Ranking por vendedor</CardTitle></CardHeader>
         <CardContent>
           {Object.keys(porVendedor).length === 0 ? (
-            <p className="text-sm text-slate-400 font-bold">Nenhuma comissão registrada ainda.</p>
+            <p className="text-sm text-slate-400 font-semibold">Nenhuma comissão registrada ainda.</p>
           ) : (
             <div className="space-y-3">
               {Object.entries(porVendedor)
@@ -103,12 +103,12 @@ function ComissoesPage() {
                 .map(([id, v]) => (
                   <div key={id} className="flex items-center justify-between p-3 rounded-xl bg-slate-50">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center font-black">{v.nome[0]}</div>
-                      <span className="font-black">{v.nome}</span>
+                      <div className="w-10 h-10 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center font-semibold">{v.nome[0]}</div>
+                      <span className="font-semibold">{v.nome}</span>
                     </div>
                     <div className="text-right">
-                      <p className="font-black">{fmt(v.total)}</p>
-                      <p className="text-xs font-bold text-amber-600">{fmt(v.pendente)} pendente</p>
+                      <p className="font-semibold">{fmt(v.total)}</p>
+                      <p className="text-xs font-semibold text-amber-600">{fmt(v.pendente)} pendente</p>
                     </div>
                   </div>
               ))}
@@ -119,7 +119,7 @@ function ComissoesPage() {
 
       <Card>
         <CardHeader className="flex flex-row items-center justify-between">
-          <CardTitle className="text-lg font-black">Movimentações</CardTitle>
+          <CardTitle className="text-lg font-semibold">Movimentações</CardTitle>
           <Tabs value={tab} onValueChange={(v) => setTab(v as any)}>
             <TabsList><TabsTrigger value="pendente">Pendentes</TabsTrigger><TabsTrigger value="paga">Pagas</TabsTrigger><TabsTrigger value="todas">Todas</TabsTrigger></TabsList>
           </Tabs>
@@ -135,12 +135,12 @@ function ComissoesPage() {
               {filtered.map(r => (
                 <TableRow key={r.id}>
                   <TableCell className="text-xs">{new Date(r.created_at).toLocaleDateString("pt-BR")}</TableCell>
-                  <TableCell className="font-black">{r.funcionarios?.nome || "—"}</TableCell>
+                  <TableCell className="font-semibold">{r.funcionarios?.nome || "—"}</TableCell>
                   <TableCell>{r.funcionarios?.comissao_percentual || 0}%</TableCell>
                   <TableCell className="text-xs">{fmt(r.vendas?.total || 0)}</TableCell>
-                  <TableCell className="font-black text-emerald-600">{fmt(r.valor)}</TableCell>
+                  <TableCell className="font-semibold text-emerald-600">{fmt(r.valor)}</TableCell>
                   <TableCell>{r.paga ? <Badge className="bg-emerald-100 text-emerald-700">Paga</Badge> : <Badge className="bg-amber-100 text-amber-700">Pendente</Badge>}</TableCell>
-                  <TableCell>{!r.paga && <Button size="sm" variant="outline" onClick={() => marcarPaga(r.id)}><Wallet className="w-3 h-3 mr-1" />Pagar</Button>}</TableCell>
+                  <TableCell>{!r.paga && <Button size="sm" variant="outline" onClick={() => marcarPaga(r.id)}><IconWallet className="mr-1" size={12} />Pagar</Button>}</TableCell>
                 </TableRow>
               ))}
             </TableBody>

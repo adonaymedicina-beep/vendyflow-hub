@@ -17,12 +17,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { ClienteForm } from "@/components/crm/ClienteForm";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  Users, UserPlus, Download, Crown, Repeat, Clock, BellRing,
-  AlertTriangle, Sparkles, Send, Ticket, TrendingUp, Cake,
-  ArrowRight, PieChart, Trophy, CalendarRange, CalendarOff,
-  MessageCircle, AlertCircle,
-} from "lucide-react";
+import { IconUsers, IconUserPlus, IconDownload, IconCrown, IconRepeat, IconClock, BellRing, IconAlertTriangle, IconSparkles, IconSend, IconTicket, IconTrendingUp, Cake, IconArrowRight, PieChart, IconTrophy, IconCalendar, CalendarOff, IconMessageCircle, IconAlertCircle } from "@tabler/icons-react";
 
 export const Route = createFileRoute("/app/crm")({ component: CRM });
 
@@ -177,7 +172,7 @@ function CRMContent() {
   if (clientesError) {
     return (
       <div className="flex flex-col items-center justify-center py-16 text-slate-500 gap-2">
-        <AlertCircle className="h-8 w-8 text-red-400" />
+        <IconAlertCircle className="text-red-400" size={32} />
         <p className="text-sm font-medium">Erro ao carregar dados. Tente recarregar a página.</p>
       </div>
     );
@@ -196,7 +191,7 @@ function CRMContent() {
       {/* Header padrão DS v2 */}
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4 sm:flex sm:flex-wrap sm:justify-between">
         <div className="min-w-0">
-          <h1 className="text-3xl font-bold tracking-tight text-slate-900">CRM — Clientes</h1>
+          <h1 className="text-3xl font-semibold tracking-tight text-slate-900">CRM — Clientes</h1>
           <p className="text-slate-500 text-sm mt-1">Visão geral da base de clientes · Hoje, {dataHoje}</p>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
@@ -221,7 +216,7 @@ function CRMContent() {
             <div key={i} className="relative bg-white border border-slate-200 rounded-xl p-4">
               {k.badge && (
                 <span
-                  className="absolute top-3 right-3 px-2 py-0.5 rounded-full text-[11px] font-medium"
+                  className="absolute top-3 right-3 px-2 py-0.5 rounded-full text-xs font-medium"
                   style={{ background: k.badge.bg, color: k.badge.fg }}
                 >
                   {k.badge.text}
@@ -255,31 +250,31 @@ function CRMContent() {
           <div className="space-y-2">
             <AlertCard
               bg="#FAEEDA" border="#EF9F27"
-              icon={<Crown size={16} style={{ color: "#854F0B" }} />}
+              icon={<IconCrown size={16} style={{ color: "#854F0B" }} />}
               title={`${stats.vipsInativos} VIPs sem comprar há +30 dias`} titleColor="#633806"
               desc="Risco de perda de clientes de alto valor" descColor="#854F0B"
-              actionBg="#EF9F27" actionLabel="Enviar mensagem" actionIcon={<MessageCircle size={12} />}
+              actionBg="#EF9F27" actionLabel="Enviar mensagem" actionIcon={<IconMessageCircle size={12} />}
               onClick={() => navigate({ to: "/app/atendimentos", search: { tipo: "vip_inativo" } as any })}
             />
             <AlertCard
               bg="#FCEBEB" border="#F09595"
-              icon={<AlertTriangle size={16} style={{ color: "#A32D2D" }} />}
+              icon={<IconAlertTriangle size={16} style={{ color: "#A32D2D" }} />}
               title={`${stats.inativas} clientes inativas há +45 dias`} titleColor="#791F1F"
               desc="Envie cupom de reativação automático" descColor="#A32D2D"
-              actionBg="#E24B4A" actionLabel="Criar cupom" actionIcon={<Ticket size={12} />}
+              actionBg="#E24B4A" actionLabel="Criar cupom" actionIcon={<IconTicket size={12} />}
               onClick={() => navigate({ to: "/app/cupons" })}
             />
             <AlertCard
               bg="#EEEDFE" border="#AFA9EC"
-              icon={<Sparkles size={16} style={{ color: "#534AB7" }} />}
+              icon={<IconSparkles size={16} style={{ color: "#534AB7" }} />}
               title={`${stats.novasMes} novas clientes este mês`} titleColor="#3C3489"
               desc="Envie boas-vindas e cupom de primeira recompra" descColor="#534AB7"
-              actionBg={BRAND} actionLabel="Disparar campanha" actionIcon={<Send size={12} />}
+              actionBg={BRAND} actionLabel="Disparar campanha" actionIcon={<IconSend size={12} />}
               onClick={() => navigate({ to: "/app/campanhas" })}
             />
             <AlertCard
               bg="#E1F5EE" border="#5DCAA5"
-              icon={<TrendingUp size={16} style={{ color: "#0F6E56" }} />}
+              icon={<IconTrendingUp size={16} style={{ color: "#0F6E56" }} />}
               title="Ticket médio saudável" titleColor="#085041"
               desc="Acima da média dos últimos 30 dias" descColor="#0F6E56"
             />
@@ -294,7 +289,7 @@ function CRMContent() {
               <h3 className="font-medium text-sm">Aniversariantes do dia</h3>
             </div>
             <button className="flex items-center gap-1 text-xs font-medium" style={{ color: BRAND, fontSize: 12 }}>
-              Ver mês <ArrowRight size={12} />
+              Ver mês <IconArrowRight size={12} />
             </button>
           </div>
           {isLoading ? (
@@ -329,7 +324,7 @@ function CRMContent() {
                 <div key={s.label} className="flex items-center gap-2">
                   <span className="rounded-full" style={{ width: 8, height: 8, background: s.color, flexShrink: 0 }} />
                   <span className="text-xs flex-1 truncate">{s.label}</span>
-                  <span className="text-[11px] text-muted-foreground">{s.count}</span>
+                  <span className="text-xs text-muted-foreground">{s.count}</span>
                   <div className="rounded-full overflow-hidden" style={{ width: 80, height: 5, background: "#EEF0F3" }}>
                     <div style={{ width: `${pct}%`, height: "100%", background: s.color }} />
                   </div>
@@ -344,11 +339,11 @@ function CRMContent() {
         <div className="bg-white rounded-xl p-4 border border-slate-200">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
-              <Trophy size={16} style={{ color: BRAND }} />
+              <IconTrophy size={16} style={{ color: BRAND }} />
               <h3 className="font-medium text-sm">Top clientes do mês</h3>
             </div>
             <button className="flex items-center gap-1 text-xs" style={{ color: BRAND }}>
-              Ver todas <ArrowRight size={12} />
+              Ver todas <IconArrowRight size={12} />
             </button>
           </div>
           {stats.topMes.length === 0 ? (
@@ -375,7 +370,7 @@ function CRMContent() {
         {/* Aniversariantes do mês */}
         <div className="bg-white rounded-xl p-4 border border-slate-200">
           <div className="flex items-center gap-2 mb-3">
-            <CalendarRange size={16} style={{ color: BRAND }} />
+            <IconCalendar size={16} style={{ color: BRAND }} />
             <h3 className="font-medium text-sm">Aniversariantes do mês</h3>
           </div>
           {stats.anivMes.length === 0 ? (
@@ -392,7 +387,7 @@ function CRMContent() {
                     <Avatar nome={c.nome} size={34} fontSize={12} />
                     <div className="flex-1 min-w-0">
                       <div className="text-[13px] font-medium truncate">{c.nome}</div>
-                      <div className="text-[11px] text-muted-foreground flex items-center gap-1.5">
+                      <div className="text-xs text-muted-foreground flex items-center gap-1.5">
                         {dataFmt}
                         {(c.total_compras || 0) >= 150000 && (
                           <span className="rounded-full px-1.5" style={{ background: "#EEEDFE", color: "#3C3489", fontSize: 10 }}>VIP</span>
@@ -405,7 +400,7 @@ function CRMContent() {
                       style={{ background: BRAND }}
                       title="Enviar WhatsApp"
                     >
-                      <MessageCircle size={14} />
+                      <IconMessageCircle size={14} />
                     </button>
                   </div>
                 );
@@ -437,13 +432,13 @@ function ClienteRow({ cliente, mostrarCupom, onCupom, onWpp }: any) {
       <Avatar nome={cliente.nome} size={34} fontSize={12} />
       <div className="flex-1 min-w-0">
         <div className="text-[13px] font-medium truncate">{cliente.nome}</div>
-        <div className="text-[11px] text-muted-foreground truncate">
+        <div className="text-xs text-muted-foreground truncate">
           {(cliente.total_compras || 0) >= 150000 ? "Cliente VIP · " : ""}
           {brl(cliente.total_compras || 0)} no ano · {cliente.vendas_count || 0} compras
         </div>
       </div>
       {mostrarCupom && (
-        <Button variant="outline" size="sm" className="h-7 text-[11px] px-2" onClick={onCupom}>
+        <Button variant="outline" size="sm" className="h-7 text-xs px-2" onClick={onCupom}>
           Cupom
         </Button>
       )}
@@ -452,7 +447,7 @@ function ClienteRow({ cliente, mostrarCupom, onCupom, onWpp }: any) {
         className="rounded-md text-white flex items-center gap-1"
         style={{ background: "#4F3EF5", padding: "5px 10px", fontSize: 11 }}
       >
-        <MessageCircle size={12} /> Enviar
+        <IconMessageCircle size={12} /> Enviar
       </button>
     </div>
   );

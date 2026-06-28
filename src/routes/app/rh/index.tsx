@@ -227,7 +227,7 @@ function RHDashboard() {
                  { label: "Registrar ponto", date: "Controle de jornada", icon: <IconUsers size={16} />, color: "bg-blue-50 text-blue-600", href: "/app/rh/ponto" },
                  { label: "Programar férias", date: "Gestão de período aquisitivo", icon: <IconAlertCircle size={16} />, color: "bg-purple-50 text-purple-600", href: "/app/rh/ferias" },
                ].map((task, i) => (
-                 <Link to={task.href} key={i} className="flex items-center gap-4 p-3 hover:bg-slate-50 rounded-2xl transition-colors cursor-pointer">
+                 <IconLink to={task.href} key={i} className="flex items-center gap-4 p-3 hover:bg-slate-50 rounded-2xl transition-colors cursor-pointer">
                     <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center", task.color)}>
                       {task.icon}
                     </div>
@@ -235,7 +235,7 @@ function RHDashboard() {
                       <p className="text-sm font-semibold text-slate-900">{task.label}</p>
                       <p className="text-xs font-semibold text-slate-400 uppercase tracking-widest">{task.date}</p>
                     </div>
-                 </Link>
+                 </IconLink>
                ))}
 
             </div>

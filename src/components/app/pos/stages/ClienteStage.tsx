@@ -11,7 +11,7 @@
  */
 
 import React, { useState } from 'react';
-import { Search, UserPlus, ChevronRight, ChevronLeft, SlidersHorizontal, ExternalLink, Wallet, BarChart3, ShoppingBag, Calendar, Star, Smile, Heart, Loader2 } from 'lucide-react';
+import { IconSearch, IconUserPlus, IconChevronRight, IconChevronLeft, SlidersHorizontal, IconExternalLink, IconWallet, IconChartBar, IconShoppingBag, IconCalendar, IconStar, IconMoodSmile, IconHeart, IconLoader2 } from "@tabler/icons-react";
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -96,13 +96,13 @@ export const ClienteStage: React.FC<ClienteStageProps> = ({
         {/* LEFT - Lista de clientes */}
         <div className="bg-white rounded-3xl border border-slate-100 p-6 flex flex-col min-h-0">
           <div className="flex items-center gap-3 mb-1">
-            <div className="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-black text-sm">1</div>
-            <h2 className="text-xl font-black text-slate-900">Cliente</h2>
+            <div className="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-semibold text-sm">1</div>
+            <h2 className="text-xl font-semibold text-slate-900">Cliente</h2>
           </div>
           <p className="text-sm font-semibold text-slate-400 ml-11 mb-5">Busque ou selecione um cliente existente</p>
 
           <div className="relative mb-5">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+            <IconSearch className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
             <Input
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
@@ -114,7 +114,7 @@ export const ClienteStage: React.FC<ClienteStageProps> = ({
             </Button>
           </div>
 
-          <p className="text-[10px] font-black uppercase tracking-[0.2em] text-blue-600 mb-3">Clientes recentes</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-blue-600 mb-3">Clientes recentes</p>
 
           <ScrollArea className="flex-1 -mr-2 pr-2">
             <div className="space-y-2">
@@ -132,13 +132,13 @@ export const ClienteStage: React.FC<ClienteStageProps> = ({
                     )}
                   >
                     <div className={cn(
-                      "w-10 h-10 rounded-xl flex items-center justify-center font-black text-xs shrink-0",
+                      "w-10 h-10 rounded-xl flex items-center justify-center font-semibold text-xs shrink-0",
                       isSelected ? "bg-blue-600 text-white" : "bg-blue-50 text-blue-600"
                     )}>
                       {initials(cli.nome || '?')}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="font-black text-sm text-slate-900 truncate">{cli.nome}</p>
+                      <p className="font-semibold text-sm text-slate-900 truncate">{cli.nome}</p>
                       <p className="text-xs font-semibold text-slate-400">{cli.whatsapp || 'Sem telefone'}</p>
                     </div>
                     <IconChevronRight className="text-slate-300" size={16} />
@@ -156,7 +156,7 @@ export const ClienteStage: React.FC<ClienteStageProps> = ({
 
           <Button
             variant="outline"
-            className="mt-4 h-14 rounded-2xl border-2 border-dashed border-blue-200 bg-blue-50/30 hover:bg-blue-50 text-blue-600 font-black text-sm gap-2"
+            className="mt-4 h-14 rounded-2xl border-2 border-dashed border-blue-200 bg-blue-50/30 hover:bg-blue-50 text-blue-600 font-semibold text-sm gap-2"
             onClick={() => setNovoOpen(true)}
           >
             <IconUserPlus size={16} /> Novo cliente
@@ -168,21 +168,21 @@ export const ClienteStage: React.FC<ClienteStageProps> = ({
           {c ? (
             <ScrollArea className="flex-1 -mr-2 pr-2">
               <div className="flex items-start gap-4 mb-6">
-                <div className="w-14 h-14 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center font-black">
+                <div className="w-14 h-14 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center font-semibold">
                   {initials(typeof c.nome === 'string' ? c.nome : '?')}
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <h3 className="font-black text-lg text-slate-900">{typeof c.nome === 'string' ? c.nome : '—'}</h3>
-                    <Badge className="bg-emerald-50 text-emerald-600 border-none font-black text-[10px] rounded-md">Cliente ativo</Badge>
+                    <h3 className="font-semibold text-lg text-slate-900">{typeof c.nome === 'string' ? c.nome : '—'}</h3>
+                    <Badge className="bg-emerald-50 text-emerald-600 border-none font-semibold text-xs rounded-md">Cliente ativo</Badge>
                   </div>
                   <p className="text-xs font-semibold text-slate-400 mt-0.5">
                     {(typeof c.whatsapp === 'string' && c.whatsapp) || '—'}
                     {typeof c.documento === 'string' && c.documento ? <> • CPF {c.documento}</> : null}
                   </p>
                 </div>
-                <Button variant="outline" className="rounded-xl font-black text-xs text-blue-600 border-blue-200 gap-2">
-                  Ver perfil completo <ExternalLink className="w-3 h-3" />
+                <Button variant="outline" className="rounded-xl font-semibold text-xs text-blue-600 border-blue-200 gap-2">
+                  Ver perfil completo <IconExternalLink size={12} />
                 </Button>
               </div>
 
@@ -200,16 +200,16 @@ export const ClienteStage: React.FC<ClienteStageProps> = ({
               <div className="rounded-2xl border border-slate-100 p-5">
                 <div className="flex items-center gap-2 mb-3">
                   <IconHeart className="text-blue-600" size={16} />
-                  <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">CSAT (satisfação)</p>
+                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">CSAT (satisfação)</p>
                 </div>
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <span className="text-2xl font-black text-slate-900">4,6 / 5</span>
+                    <span className="text-2xl font-semibold text-slate-900">4,6 / 5</span>
                     <div className="flex gap-0.5 text-amber-400">
-                      {[1,2,3,4,5].map(s => <Star key={s} className="w-4 h-4 fill-current" />)}
+                      {[1,2,3,4,5].map(s => <IconStar key={s} className="fill-current" size={16} />)}
                     </div>
                   </div>
-                  <Badge className="bg-emerald-50 text-emerald-600 border-none font-black text-[10px] rounded-md">Muito satisfeito</Badge>
+                  <Badge className="bg-emerald-50 text-emerald-600 border-none font-semibold text-xs rounded-md">Muito satisfeito</Badge>
                 </div>
                 <p className="text-xs font-semibold text-slate-400 mt-3">Baseado nas últimas 20 avaliações</p>
               </div>
@@ -219,7 +219,7 @@ export const ClienteStage: React.FC<ClienteStageProps> = ({
               <div className="w-20 h-20 rounded-3xl bg-slate-50 flex items-center justify-center mb-4">
                 <IconUserPlus size={40} />
               </div>
-              <p className="text-sm font-black uppercase tracking-widest text-slate-400">Selecione um cliente</p>
+              <p className="text-sm font-semibold uppercase tracking-widest text-slate-400">Selecione um cliente</p>
               <p className="text-xs font-semibold text-slate-300 mt-1">Ou avance como consumidor final</p>
             </div>
           )}
@@ -228,10 +228,10 @@ export const ClienteStage: React.FC<ClienteStageProps> = ({
 
       {/* Footer */}
       <div className="flex items-center justify-between bg-white rounded-3xl border border-slate-100 p-4">
-        <Button variant="outline" onClick={onBack} className="h-12 rounded-xl font-black text-xs gap-2">
-          <ChevronLeft className="w-4 h-4" /> Voltar
+        <Button variant="outline" onClick={onBack} className="h-12 rounded-xl font-semibold text-xs gap-2">
+          <IconChevronLeft size={16} /> Voltar
         </Button>
-        <Button onClick={onContinue} className="h-12 px-8 rounded-xl bg-blue-600 hover:bg-blue-700 font-black text-xs uppercase tracking-widest gap-2 shadow-lg shadow-blue-600/20">
+        <Button onClick={onContinue} className="h-12 px-8 rounded-xl bg-blue-600 hover:bg-blue-700 font-semibold text-xs uppercase tracking-widest gap-2 shadow-lg shadow-blue-600/20">
           Continuar <IconChevronRight size={16} />
         </Button>
       </div>
@@ -239,28 +239,28 @@ export const ClienteStage: React.FC<ClienteStageProps> = ({
       <Dialog open={novoOpen} onOpenChange={setNovoOpen}>
         <DialogContent className="max-w-md rounded-3xl">
           <DialogHeader>
-            <DialogTitle className="text-xl font-black text-slate-900">Novo cliente</DialogTitle>
+            <DialogTitle className="text-xl font-semibold text-slate-900">Novo cliente</DialogTitle>
             <DialogDescription className="font-semibold text-slate-500">
               Cadastre rapidamente para continuar a venda.
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleSalvarNovo} className="space-y-4 pt-2">
             <div className="space-y-2">
-              <Label className="text-xs font-black uppercase tracking-widest text-slate-400">Nome</Label>
-              <Input required value={novoNome} onChange={(e) => setNovoNome(e.target.value)} placeholder="Nome completo" className="h-12 bg-slate-50 border-none font-bold rounded-xl" />
+              <Label className="text-xs font-semibold uppercase tracking-widest text-slate-400">Nome</Label>
+              <Input required value={novoNome} onChange={(e) => setNovoNome(e.target.value)} placeholder="Nome completo" className="h-12 bg-slate-50 border-none font-semibold rounded-xl" />
             </div>
             <div className="space-y-2">
-              <Label className="text-xs font-black uppercase tracking-widest text-slate-400">Telefone</Label>
-              <Input value={novoTelefone} onChange={(e) => setNovoTelefone(e.target.value)} placeholder="(00) 00000-0000" className="h-12 bg-slate-50 border-none font-bold rounded-xl" />
+              <Label className="text-xs font-semibold uppercase tracking-widest text-slate-400">Telefone</Label>
+              <Input value={novoTelefone} onChange={(e) => setNovoTelefone(e.target.value)} placeholder="(00) 00000-0000" className="h-12 bg-slate-50 border-none font-semibold rounded-xl" />
             </div>
             <div className="space-y-2">
-              <Label className="text-xs font-black uppercase tracking-widest text-slate-400">Data de nascimento</Label>
-              <Input type="date" value={novoNascimento} onChange={(e) => setNovoNascimento(e.target.value)} className="h-12 bg-slate-50 border-none font-bold rounded-xl" />
+              <Label className="text-xs font-semibold uppercase tracking-widest text-slate-400">Data de nascimento</Label>
+              <Input type="date" value={novoNascimento} onChange={(e) => setNovoNascimento(e.target.value)} className="h-12 bg-slate-50 border-none font-semibold rounded-xl" />
             </div>
             <DialogFooter className="pt-2">
-              <Button type="button" variant="ghost" onClick={() => setNovoOpen(false)} className="font-black text-slate-500">Cancelar</Button>
-              <Button type="submit" disabled={salvando} className="bg-blue-600 hover:bg-blue-700 text-white font-black h-12 px-6 rounded-xl">
-                {salvando ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Salvar e continuar'}
+              <Button type="button" variant="ghost" onClick={() => setNovoOpen(false)} className="font-semibold text-slate-500">Cancelar</Button>
+              <Button type="submit" disabled={salvando} className="bg-blue-600 hover:bg-blue-700 text-white font-semibold h-12 px-6 rounded-xl">
+                {salvando ? <IconLoader2 className="animate-spin" size={16} /> : 'Salvar e continuar'}
               </Button>
             </DialogFooter>
           </form>
@@ -273,11 +273,11 @@ export const ClienteStage: React.FC<ClienteStageProps> = ({
 const KpiBox: React.FC<{ icon: any; label: string; value: string; sub?: string; subTone?: 'muted' | 'amber' | 'emerald' }> = ({ icon: Icon, label, value, sub, subTone = 'muted' }) => (
   <div className="rounded-2xl border border-slate-100 p-4">
     <Icon className="w-5 h-5 text-blue-600 mb-3" />
-    <p className="text-[9px] font-black uppercase tracking-[0.18em] text-slate-400 mb-2">{label}</p>
-    <p className="text-xl font-black text-blue-600">{value}</p>
+    <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400 mb-2">{label}</p>
+    <p className="text-xl font-semibold text-blue-600">{value}</p>
     {sub && (
       <p className={cn(
-        "text-xs font-bold mt-1",
+        "text-xs font-semibold mt-1",
         subTone === 'amber' && 'text-amber-500',
         subTone === 'emerald' && 'text-emerald-500',
         subTone === 'muted' && 'text-slate-400',

@@ -17,7 +17,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
-import { Paperclip, Send, Plus, ArrowLeft, LifeBuoy, X, Loader2, Download } from "lucide-react";
+import { IconPaperclip, IconSend, IconPlus, IconArrowLeft, IconLifebuoy, IconX, IconLoader2, IconDownload } from "@tabler/icons-react";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
@@ -232,14 +232,14 @@ export const SupportChat: React.FC<Props> = ({ role, compact }) => {
       <aside className={cn("w-72 border-r border-slate-100 flex flex-col min-h-0", compact && "w-60")}>
         <div className="p-4 border-b border-slate-100 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <LifeBuoy className="w-4 h-4 text-blue-600" />
-            <p className="font-black text-sm text-slate-900">
+            <IconLifebuoy className="text-blue-600" size={16} />
+            <p className="font-semibold text-sm text-slate-900">
               {role === "admin" ? "Suporte" : "Meus chamados"}
             </p>
           </div>
           {role === "user" && (
             <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => setShowNew((s) => !s)}>
-              {showNew ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
+              {showNew ? <IconX size={16} /> : <IconPlus size={16} />}
             </Button>
           )}
         </div>
@@ -254,7 +254,7 @@ export const SupportChat: React.FC<Props> = ({ role, compact }) => {
               onKeyDown={(e) => e.key === "Enter" && createTicket()}
               className="h-9 text-sm"
             />
-            <Button onClick={createTicket} className="w-full h-9 text-xs font-black bg-blue-600 hover:bg-blue-700">
+            <Button onClick={createTicket} className="w-full h-9 text-xs font-semibold bg-blue-600 hover:bg-blue-700">
               Abrir chamado
             </Button>
           </div>
@@ -278,18 +278,18 @@ export const SupportChat: React.FC<Props> = ({ role, compact }) => {
                 )}
               >
                 <div className="flex items-start justify-between gap-2 mb-1">
-                  <p className="font-black text-xs text-slate-900 line-clamp-1 flex-1">{t.subject}</p>
+                  <p className="font-semibold text-xs text-slate-900 line-clamp-1 flex-1">{t.subject}</p>
                   {unread > 0 && (
-                    <span className="bg-red-500 text-white text-[9px] font-black rounded-full px-1.5 py-0.5 shrink-0">
+                    <span className="bg-red-500 text-white text-xs font-semibold rounded-full px-1.5 py-0.5 shrink-0">
                       {unread}
                     </span>
                   )}
                 </div>
                 <div className="flex items-center justify-between">
-                  <Badge className={cn("text-[9px] font-black border-none rounded", statusColor[t.status])}>
+                  <Badge className={cn("text-xs font-semibold border-none rounded", statusColor[t.status])}>
                     {statusLabel[t.status]}
                   </Badge>
-                  <span className="text-[10px] font-semibold text-slate-400">
+                  <span className="text-xs font-semibold text-slate-400">
                     {new Date(t.last_message_at).toLocaleDateString("pt-BR")}
                   </span>
                 </div>
@@ -311,20 +311,20 @@ export const SupportChat: React.FC<Props> = ({ role, compact }) => {
           <>
             <header className="px-5 py-3 border-b border-slate-100 flex items-center justify-between gap-2">
               <div className="min-w-0">
-                <p className="font-black text-sm text-slate-900 truncate">{active.subject}</p>
-                <p className="text-[10px] font-bold text-slate-400">
+                <p className="font-semibold text-sm text-slate-900 truncate">{active.subject}</p>
+                <p className="text-xs font-semibold text-slate-400">
                   #{active.id.slice(0, 8)} • {statusLabel[active.status]}
                 </p>
               </div>
               {active.status !== "closed" && (
-                <Button variant="ghost" size="sm" onClick={closeTicket} className="text-xs font-black text-slate-400">
+                <Button variant="ghost" size="sm" onClick={closeTicket} className="text-xs font-semibold text-slate-400">
                   Fechar
                 </Button>
               )}
             </header>
 
             <ScrollArea className="flex-1 p-5" ref={scrollRef as any}>
-              {loadingMsgs && <Loader2 className="w-4 h-4 animate-spin text-slate-400 mx-auto" />}
+              {loadingMsgs && <IconLoader2 className="animate-spin text-slate-400 mx-auto" size={16} />}
               <div className="space-y-3">
                 {messages.map((m) => {
                   const mine = m.sender_role === role;
@@ -344,7 +344,7 @@ export const SupportChat: React.FC<Props> = ({ role, compact }) => {
                                 key={i}
                                 onClick={() => downloadAttachment(a.path, a.name)}
                                 className={cn(
-                                  "flex items-center gap-1 text-[10px] font-black uppercase underline",
+                                  "flex items-center gap-1 text-xs font-semibold uppercase underline",
                                   mine ? "text-blue-100" : "text-blue-600",
                                 )}
                               >
@@ -356,7 +356,7 @@ export const SupportChat: React.FC<Props> = ({ role, compact }) => {
                         )}
                         <p
                           className={cn(
-                            "text-[9px] font-bold mt-1",
+                            "text-xs font-semibold mt-1",
                             mine ? "text-blue-100" : "text-slate-400",
                           )}
                         >
@@ -374,10 +374,10 @@ export const SupportChat: React.FC<Props> = ({ role, compact }) => {
                 {files.length > 0 && (
                   <div className="flex flex-wrap gap-1">
                     {files.map((f, i) => (
-                      <Badge key={i} className="bg-slate-100 text-slate-700 border-none text-[10px] font-bold">
+                      <Badge key={i} className="bg-slate-100 text-slate-700 border-none text-xs font-semibold">
                         {f.name}
                         <button onClick={() => setFiles(files.filter((_, j) => j !== i))} className="ml-1">
-                          <X className="w-3 h-3" />
+                          <IconX size={12} />
                         </button>
                       </Badge>
                     ))}
@@ -385,7 +385,7 @@ export const SupportChat: React.FC<Props> = ({ role, compact }) => {
                 )}
                 <div className="flex items-end gap-2">
                   <label className="cursor-pointer p-2 rounded-lg hover:bg-slate-100">
-                    <Paperclip className="w-4 h-4 text-slate-500" />
+                    <IconPaperclip className="text-slate-500" size={16} />
                     <input
                       type="file"
                       multiple
@@ -411,7 +411,7 @@ export const SupportChat: React.FC<Props> = ({ role, compact }) => {
                     disabled={sending}
                     className="h-10 bg-blue-600 hover:bg-blue-700"
                   >
-                    {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
+                    {sending ? <IconLoader2 className="animate-spin" size={16} /> : <IconSend size={16} />}
                   </Button>
                 </div>
               </div>

@@ -24,7 +24,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogT
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ShieldCheck, Plus, Scan, AlertTriangle, CheckCircle2, XCircle, ArrowLeft, Play } from "lucide-react";
+import { IconShieldCheck, IconPlus, IconScan, IconAlertTriangle, IconCircleCheck, IconCircleX, IconArrowLeft, IconPlayerPlay } from "@tabler/icons-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/app/estoque/auditoria")({ component: AuditoriaPage });
@@ -80,11 +80,11 @@ function AuditoriaPage() {
     <div className="p-6 max-w-7xl mx-auto space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2"><ShieldCheck className="w-6 h-6" /> Auditoria de Estoque</h1>
+          <h1 className="text-2xl font-semibold flex items-center gap-2"><IconShieldCheck size={24} /> Auditoria de Estoque</h1>
           <p className="text-sm text-muted-foreground">Contagem física com bipagem dupla para eliminar erros.</p>
         </div>
         <Dialog open={open} onOpenChange={setOpen}>
-          <DialogTrigger asChild><Button><Plus className="w-4 h-4 mr-2" /> Nova Contagem</Button></DialogTrigger>
+          <DialogTrigger asChild><Button><IconPlus className="mr-2" size={16} /> Nova Contagem</Button></DialogTrigger>
           <DialogContent>
             <DialogHeader><DialogTitle>Nova Auditoria</DialogTitle></DialogHeader>
             <div className="space-y-3">
@@ -131,7 +131,7 @@ function ListaContagens({ lista, onOpen }: { lista: Contagem[]; onOpen: (c: Cont
               <div className="flex justify-between text-xs"><span>Progresso</span><span>{c.total_itens_contados}/{c.total_itens_esperados || '—'}</span></div>
               <Progress value={pct} />
               {c.total_divergencias > 0 && (
-                <div className="text-xs text-amber-600 flex items-center gap-1"><AlertTriangle className="w-3 h-3" /> {c.total_divergencias} divergência(s)</div>
+                <div className="text-xs text-amber-600 flex items-center gap-1"><IconAlertTriangle size={12} /> {c.total_divergencias} divergência(s)</div>
               )}
             </CardContent>
           </Card>
@@ -264,19 +264,19 @@ function ContagemDetail({ contagem, onBack }: { contagem: Contagem; onBack: () =
     <div className="p-6 max-w-7xl mx-auto space-y-6">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <Button variant="ghost" size="icon" onClick={onBack}><ArrowLeft className="w-4 h-4" /></Button>
+          <Button variant="ghost" size="icon" onClick={onBack}><IconArrowLeft size={16} /></Button>
           <div>
-            <h1 className="text-xl font-bold">{c.nome}</h1>
+            <h1 className="text-xl font-semibold">{c.nome}</h1>
             <p className="text-sm text-muted-foreground">{itens.length} item(ns) · {totalDivergencia} unidade(s) de divergência</p>
           </div>
         </div>
         <div className="flex gap-2 items-center">
           <StatusBadge status={c.status} />
           {!readOnly && c.status === 'em_andamento' && itens.length > 0 && (
-            <Button variant="secondary" onClick={iniciarFase2}><Play className="w-4 h-4 mr-2" /> Iniciar 2ª bipagem</Button>
+            <Button variant="secondary" onClick={iniciarFase2}><IconPlayerPlay className="mr-2" size={16} /> Iniciar 2ª bipagem</Button>
           )}
           {!readOnly && c.status === 'bipagem_2' && (
-            <Button onClick={finalizar} disabled={divergencias.length > 0}><CheckCircle2 className="w-4 h-4 mr-2" /> Finalizar e ajustar estoque</Button>
+            <Button onClick={finalizar} disabled={divergencias.length > 0}><IconCircleCheck className="mr-2" size={16} /> Finalizar e ajustar estoque</Button>
           )}
         </div>
       </div>
@@ -284,7 +284,7 @@ function ContagemDetail({ contagem, onBack }: { contagem: Contagem; onBack: () =
       {!readOnly && (
         <Card>
           <CardHeader className="pb-3">
-            <CardTitle className="text-base flex items-center gap-2"><Scan className="w-4 h-4" /> Bipagem {fase}ª</CardTitle>
+            <CardTitle className="text-base flex items-center gap-2"><IconScan size={16} /> Bipagem {fase}ª</CardTitle>
             <CardDescription>
               {fase === 1
                 ? "Conte cada peça uma vez (1ª passada). Pode bipar código de barras ou SKU."
@@ -301,7 +301,7 @@ function ContagemDetail({ contagem, onBack }: { contagem: Contagem; onBack: () =
                 className="text-lg font-mono"
                 autoFocus
               />
-              <Button type="submit"><Scan className="w-4 h-4 mr-2" /> Bipar</Button>
+              <Button type="submit"><IconScan className="mr-2" size={16} /> Bipar</Button>
             </form>
           </CardContent>
         </Card>
@@ -310,7 +310,7 @@ function ContagemDetail({ contagem, onBack }: { contagem: Contagem; onBack: () =
       {divergencias.length > 0 && (
         <Card className="border-amber-500/50">
           <CardHeader>
-            <CardTitle className="text-base text-amber-700 flex items-center gap-2"><AlertTriangle className="w-4 h-4" /> Divergências ({divergencias.length})</CardTitle>
+            <CardTitle className="text-base text-amber-700 flex items-center gap-2"><IconAlertTriangle size={16} /> Divergências ({divergencias.length})</CardTitle>
             <CardDescription>1ª ≠ 2ª. Recontar fisicamente e definir o valor final.</CardDescription>
           </CardHeader>
           <CardContent>
@@ -356,13 +356,13 @@ function ItensTable({ itens, readOnly, showResolver, onResolver }: { itens: any[
               <TableCell className="text-right">{i.saldo_sistema}</TableCell>
               <TableCell className="text-right">{i.bipagem_1 ?? '—'}</TableCell>
               <TableCell className="text-right">{i.bipagem_2 ?? '—'}</TableCell>
-              <TableCell className="text-right font-bold">{i.quantidade_final ?? '—'}</TableCell>
+              <TableCell className="text-right font-semibold">{i.quantidade_final ?? '—'}</TableCell>
               <TableCell className={`text-right font-semibold ${i.divergencia > 0 ? 'text-green-600' : i.divergencia < 0 ? 'text-red-600' : ''}`}>
                 {i.quantidade_final != null ? (i.divergencia > 0 ? `+${i.divergencia}` : i.divergencia) : '—'}
               </TableCell>
               <TableCell>
-                {i.status === 'confirmado' && <Badge variant="outline" className="text-green-600 border-green-600"><CheckCircle2 className="w-3 h-3 mr-1" /> OK</Badge>}
-                {i.status === 'divergente' && <Badge variant="destructive"><XCircle className="w-3 h-3 mr-1" /> Diverge</Badge>}
+                {i.status === 'confirmado' && <Badge variant="outline" className="text-green-600 border-green-600"><IconCircleCheck className="mr-1" size={12} /> OK</Badge>}
+                {i.status === 'divergente' && <Badge variant="destructive"><IconCircleX className="mr-1" size={12} /> Diverge</Badge>}
                 {i.status === 'bipado_1' && <Badge variant="secondary">Só 1ª</Badge>}
                 {i.status === 'bipado_2' && <Badge variant="secondary">Só 2ª</Badge>}
                 {i.status === 'pendente' && <Badge variant="outline">Pendente</Badge>}

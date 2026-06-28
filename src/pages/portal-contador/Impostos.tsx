@@ -53,7 +53,7 @@ export default function ContadorImpostos() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium">Alertas Ativos</CardTitle>
-            <Bell className="h-4 w-4 text-muted-foreground" />
+            <IconBell className="text-muted-foreground" size={16} />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-semibold">

@@ -1,4 +1,4 @@
-import { MessageCircle, Users } from "lucide-react";
+import { IconMessageCircle, IconUsers } from "@tabler/icons-react";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -26,13 +26,13 @@ export function InactiveClients() {
 
   return (
     <div className="rounded-[14px] border border-[#E5E7EB] bg-white p-4 flex flex-col">
-      <div className="text-[10px] font-bold uppercase tracking-wider text-[#6B7280] mb-3">
+      <div className="text-xs font-semibold uppercase tracking-wider text-[#6B7280] mb-3">
         Clientes inativos
       </div>
 
       <div className="flex items-center gap-2.5 mb-3">
         <div className="h-8 w-8 rounded-lg bg-[#EBF5FF] flex items-center justify-center">
-          <Users className="h-4 w-4 text-[#1A56DB]" />
+          <IconUsers className="text-[#1A56DB]" size={16} />
         </div>
         <div>
           <div className="text-[24px] font-extrabold text-[#0D1117] leading-none">
@@ -44,9 +44,9 @@ export function InactiveClients() {
 
       <div className="flex-1">
         {isLoading ? (
-          <div className="py-4 text-center text-[11px] text-[#9CA3AF]">Carregando...</div>
+          <div className="py-4 text-center text-xs text-[#9CA3AF]">Carregando...</div>
         ) : inativos.length === 0 ? (
-          <div className="py-4 text-center text-[11px] text-[#9CA3AF]">
+          <div className="py-4 text-center text-xs text-[#9CA3AF]">
             Nenhum cliente inativo no momento
           </div>
         ) : (
@@ -56,8 +56,8 @@ export function InactiveClients() {
               className="flex items-center justify-between py-2 border-b border-[#F3F4F6] last:border-b-0"
             >
               <div className="min-w-0">
-                <div className="text-[12px] font-bold text-[#0D1117] truncate">{c.nome}</div>
-                <div className="text-[10px] text-[#6B7280]">
+                <div className="text-[12px] font-semibold text-[#0D1117] truncate">{c.nome}</div>
+                <div className="text-xs text-[#6B7280]">
                   Última compra:{" "}
                   {c.ultima_compra
                     ? new Date(c.ultima_compra).toLocaleDateString("pt-BR")
@@ -65,19 +65,19 @@ export function InactiveClients() {
                 </div>
               </div>
               <button className="h-6 w-6 rounded-md flex items-center justify-center text-[#1A56DB] hover:bg-[#EBF5FF]">
-                <MessageCircle className="h-3.5 w-3.5" />
+                <IconMessageCircle className="h-3.5 w-3.5" />
               </button>
             </div>
           ))
         )}
       </div>
 
-      <Link
+      <IconLink
         to="/app/crm"
-        className="mt-3 text-center text-[11.5px] font-bold text-[#1A56DB] hover:underline"
+        className="mt-3 text-center text-[11.5px] font-semibold text-[#1A56DB] hover:underline"
       >
         Ver todos →
-      </Link>
+      </IconLink>
     </div>
   );
 }

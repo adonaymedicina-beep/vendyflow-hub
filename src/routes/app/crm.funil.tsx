@@ -133,7 +133,7 @@ function CrmFunilPage() {
     <div className="space-y-6 animate-in fade-in duration-500 p-4 md:p-6">
       <div className="flex items-end justify-between gap-4 flex-wrap">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-3xl font-semibold tracking-tight text-slate-900">
             Funil de Clientes
           </h1>
           <p className="text-slate-500 text-sm mt-1">
@@ -193,7 +193,7 @@ function Coluna({ seg }: { seg: Seg }) {
     <div className="bg-slate-50 border border-slate-200 rounded-xl w-[240px] shrink-0 flex flex-col max-h-[640px]">
       <div className="px-3 py-3 flex items-center justify-between border-b border-slate-200">
         <span
-          className="text-[11px] font-semibold px-2.5 py-1 rounded-full"
+          className="text-xs font-semibold px-2.5 py-1 rounded-full"
           style={{ background: seg.badge.bg, color: seg.badge.fg }}
         >
           {seg.nome}
@@ -215,7 +215,7 @@ function CardCliente({ c, seg }: { c: Cliente; seg: Seg }) {
   return (
     <div className="bg-white border border-slate-200 rounded-lg p-2.5 flex items-center gap-2.5 hover:border-slate-300 transition-colors">
       <div
-        className="w-8 h-8 rounded-full flex items-center justify-center text-[11px] font-semibold shrink-0"
+        className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-semibold shrink-0"
         style={{ background: seg.avatarBg, color: seg.avatarFg }}
       >
         {iniciais(c.nome)}
@@ -224,7 +224,7 @@ function CardCliente({ c, seg }: { c: Cliente; seg: Seg }) {
         <div className="text-[12.5px] font-semibold text-slate-900 truncate" title={c.nome}>
           {c.nome}
         </div>
-        <div className="text-[11px] text-slate-500 mt-0.5">{fmtBRL(c.valor)}</div>
+        <div className="text-xs text-slate-500 mt-0.5">{fmtBRL(c.valor)}</div>
       </div>
     </div>
   );

@@ -167,7 +167,7 @@ function HistoricoProduto() {
   if (isLoading) return <div className="p-8 text-slate-500">Carregando dossiê do produto...</div>;
   if (!produto) return (
     <div className="p-8">
-      <Link to="/app/produtos"><Button variant="ghost"><IconArrowLeft className="mr-2" size={16} />Voltar</Button></Link>
+      <IconLink to="/app/produtos"><Button variant="ghost"><IconArrowLeft className="mr-2" size={16} />Voltar</Button></IconLink>
       <Card className="mt-6 p-12 text-center"><p className="text-slate-500">Produto não encontrado</p></Card>
     </div>
   );
@@ -182,9 +182,9 @@ function HistoricoProduto() {
       {/* Breadcrumb / actions */}
       <div className="flex items-center justify-between flex-wrap gap-4">
         <div className="flex items-center gap-2 text-sm text-slate-500">
-          <Link to="/app/produtos" className="hover:text-slate-900 font-medium flex items-center gap-1">
+          <IconLink to="/app/produtos" className="hover:text-slate-900 font-medium flex items-center gap-1">
             <IconArrowLeft size={16} /> Produtos
-          </Link>
+          </IconLink>
           <IconChevronRight size={16} />
           <span className="font-semibold text-slate-900">Histórico completo</span>
         </div>
@@ -210,14 +210,14 @@ function HistoricoProduto() {
             <h1 className="text-2xl lg:text-3xl font-semibold tracking-tight text-slate-900 mb-1">{produto.nome}</h1>
             {produto.descricao && <p className="text-sm text-slate-500 mb-4 line-clamp-2">{produto.descricao}</p>}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-4">
-              <Info icon={Tag} label="SKU" value={produto.sku || "—"} />
-              <Info icon={Barcode} label="Cód. de barras" value={produto.codigo_barras || produto.ean || "—"} />
-              <Info icon={Building2} label="Categoria" value={produto.categorias?.nome || "Sem categoria"} />
-              <Info icon={Award} label="NCM" value={produto.ncm || "—"} />
-              <Info icon={Boxes} label="Estoque atual" value={`${estoqueAtual} un`} />
-              <Info icon={DollarSign} label="Preço de venda" value={brl(produto.preco_venda || 0)} />
-              <Info icon={Calendar} label="Cadastrado em" value={dtShort(produto.created_at)} />
-              <Info icon={Clock} label="Última venda" value={dtShort(stats.ultimaVenda)} />
+              <IconInfoCircle icon={Tag} label="SKU" value={produto.sku || "—"} />
+              <IconInfoCircle icon={Barcode} label="Cód. de barras" value={produto.codigo_barras || produto.ean || "—"} />
+              <IconInfoCircle icon={Building2} label="Categoria" value={produto.categorias?.nome || "Sem categoria"} />
+              <IconInfoCircle icon={Award} label="NCM" value={produto.ncm || "—"} />
+              <IconInfoCircle icon={Boxes} label="Estoque atual" value={`${estoqueAtual} un`} />
+              <IconInfoCircle icon={DollarSign} label="Preço de venda" value={brl(produto.preco_venda || 0)} />
+              <IconInfoCircle icon={Calendar} label="Cadastrado em" value={dtShort(produto.created_at)} />
+              <IconInfoCircle icon={Clock} label="Última venda" value={dtShort(stats.ultimaVenda)} />
             </div>
           </div>
         </div>

@@ -11,17 +11,7 @@
  */
 
 import { createFileRoute } from "@tanstack/react-router";
-import {
-  MessageSquare,
-  UserPlus,
-  Search,
-  Clock,
-  ShoppingBag,
-  Filter,
-  BarChart3,
-  Users,
-  Loader2,
-} from "lucide-react";
+import { IconMessage, IconUserPlus, IconSearch, IconClock, IconShoppingBag, IconFilter, IconChartBar, IconUsers, IconLoader2 } from "@tabler/icons-react";
 import { useMemo, useState } from "react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -161,16 +151,16 @@ function Atendimentos() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
           <div className="w-12 h-12 bg-blue-100 rounded-2xl flex items-center justify-center text-blue-600">
-            <MessageSquare className="w-6 h-6" />
+            <IconMessage size={24} />
           </div>
           <div>
-            <h1 className="text-3xl font-black tracking-tight text-slate-900 dark:text-white">Atendimentos</h1>
-            <p className="text-slate-500 font-bold text-sm">Controle de fluxo e conversão</p>
+            <h1 className="text-3xl font-semibold tracking-tight text-slate-900 dark:text-white">Atendimentos</h1>
+            <p className="text-slate-500 font-semibold text-sm">Controle de fluxo e conversão</p>
           </div>
         </div>
         <Button
           onClick={() => setOpen(true)}
-          className="bg-blue-600 hover:bg-blue-700 text-white font-black gap-2 h-12 rounded-xl shadow-lg shadow-blue-100"
+          className="bg-blue-600 hover:bg-blue-700 text-white font-semibold gap-2 h-12 rounded-xl shadow-lg shadow-blue-100"
         >
           <IconUserPlus size={20} /> Novo Atendimento
         </Button>
@@ -178,18 +168,18 @@ function Atendimentos() {
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
         {[
-          { label: "Atendimentos Hoje", value: String(hoje.length), icon: <Users className="w-4 h-4" /> },
+          { label: "Atendimentos Hoje", value: String(hoje.length), icon: <IconUsers size={16} /> },
           { label: "Conversão", value: `${conversao}%`, icon: <IconChartBar size={16} /> },
-          { label: "Vendas Hoje", value: String(vendasHoje), icon: <ShoppingBag className="w-4 h-4" /> },
-          { label: "Total Registros", value: String(interacoes?.length ?? 0), icon: <Clock className="w-4 h-4" /> },
+          { label: "Vendas Hoje", value: String(vendasHoje), icon: <IconShoppingBag size={16} /> },
+          { label: "Total Registros", value: String(interacoes?.length ?? 0), icon: <IconClock size={16} /> },
         ].map((s, i) => (
           <Card key={i} className="border-none shadow-sm bg-white">
             <CardContent className="pt-6">
               <div className="flex items-center justify-between mb-1">
-                <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">{s.label}</span>
+                <span className="text-xs font-semibold uppercase tracking-widest text-slate-400">{s.label}</span>
                 <div className="text-slate-300">{s.icon}</div>
               </div>
-              <div className="text-2xl font-black text-slate-900">{s.value}</div>
+              <div className="text-2xl font-semibold text-slate-900">{s.value}</div>
             </CardContent>
           </Card>
         ))}
@@ -198,24 +188,24 @@ function Atendimentos() {
       <Card className="border-none shadow-sm bg-white rounded-3xl overflow-hidden">
         <CardHeader className="flex flex-row items-center justify-between border-b border-slate-50 p-6">
           <div className="relative w-64">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+            <IconSearch className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Filtrar..."
-              className="pl-9 h-10 bg-slate-50 border-none text-sm font-bold rounded-xl"
+              className="pl-9 h-10 bg-slate-50 border-none text-sm font-semibold rounded-xl"
             />
           </div>
-          <Badge variant="outline" className="font-bold border-slate-100">{filtered.length} registros</Badge>
+          <Badge variant="outline" className="font-semibold border-slate-100">{filtered.length} registros</Badge>
         </CardHeader>
         <CardContent className="p-0">
           <ScrollArea className="h-[500px]">
             {isLoading ? (
               <div className="p-12 flex items-center justify-center text-slate-400">
-                <Loader2 className="w-5 h-5 animate-spin" />
+                <IconLoader2 className="animate-spin" size={20} />
               </div>
             ) : filtered.length === 0 ? (
-              <div className="p-12 text-center text-sm font-bold text-slate-400">
+              <div className="p-12 text-center text-sm font-semibold text-slate-400">
                 Nenhum atendimento registrado ainda.
               </div>
             ) : (
@@ -223,20 +213,20 @@ function Atendimentos() {
                 {filtered.map((at: any) => (
                   <div key={at.id} className="p-6 flex items-center justify-between hover:bg-slate-50 transition-all">
                     <div className="flex items-center gap-4">
-                      <div className="w-12 h-12 bg-slate-100 rounded-2xl flex items-center justify-center text-slate-400 font-black">
+                      <div className="w-12 h-12 bg-slate-100 rounded-2xl flex items-center justify-center text-slate-400 font-semibold">
                         {(at.clientes?.nome ?? "?")[0]?.toUpperCase()}
                       </div>
                       <div>
-                        <h4 className="font-black text-slate-900">{at.clientes?.nome ?? "Cliente"}</h4>
-                        <p className="text-xs font-bold text-slate-400 mt-0.5">
+                        <h4 className="font-semibold text-slate-900">{at.clientes?.nome ?? "Cliente"}</h4>
+                        <p className="text-xs font-semibold text-slate-400 mt-0.5">
                           {at.detalhes || "Sem detalhes"}
                         </p>
-                        <p className="text-[10px] font-bold text-slate-300 uppercase tracking-widest mt-1">
+                        <p className="text-xs font-semibold text-slate-300 uppercase tracking-widest mt-1">
                           {format(new Date(at.created_at), "dd MMM, HH:mm", { locale: ptBR })}
                         </p>
                       </div>
                     </div>
-                    <Badge className="bg-blue-50 text-blue-600 border-none font-black text-[10px] uppercase tracking-widest">
+                    <Badge className="bg-blue-50 text-blue-600 border-none font-semibold text-xs uppercase tracking-widest">
                       {tipoLabel(at.tipo)}
                     </Badge>
                   </div>
@@ -255,7 +245,7 @@ function Atendimentos() {
           </DialogHeader>
           <div className="space-y-4">
             <div>
-              <label className="text-xs font-bold text-slate-500 mb-1 block">Cliente</label>
+              <label className="text-xs font-semibold text-slate-500 mb-1 block">Cliente</label>
               <Select value={clienteId} onValueChange={setClienteId}>
                 <SelectTrigger><SelectValue placeholder="Selecione..." /></SelectTrigger>
                 <SelectContent>
@@ -266,7 +256,7 @@ function Atendimentos() {
               </Select>
             </div>
             <div>
-              <label className="text-xs font-bold text-slate-500 mb-1 block">Tipo</label>
+              <label className="text-xs font-semibold text-slate-500 mb-1 block">Tipo</label>
               <Select value={tipo} onValueChange={setTipo}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
@@ -277,7 +267,7 @@ function Atendimentos() {
               </Select>
             </div>
             <div>
-              <label className="text-xs font-bold text-slate-500 mb-1 block">Detalhes</label>
+              <label className="text-xs font-semibold text-slate-500 mb-1 block">Detalhes</label>
               <Textarea
                 value={detalhes}
                 onChange={(e) => setDetalhes(e.target.value)}
@@ -293,7 +283,7 @@ function Atendimentos() {
               disabled={createMutation.isPending || !clienteId}
               className="bg-blue-600 hover:bg-blue-700 text-white"
             >
-              {createMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : "Registrar"}
+              {createMutation.isPending ? <IconLoader2 className="animate-spin" size={16} /> : "Registrar"}
             </Button>
           </DialogFooter>
         </DialogContent>

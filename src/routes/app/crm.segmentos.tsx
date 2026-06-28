@@ -269,7 +269,7 @@ function SegmentosPage() {
     <div className="p-6 max-w-7xl mx-auto">
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2 text-slate-900">
+          <h1 className="text-2xl font-semibold flex items-center gap-2 text-slate-900">
             <IconListDetails className="text-[#4F3EF5]" size={24} />
             Segmentos
           </h1>
