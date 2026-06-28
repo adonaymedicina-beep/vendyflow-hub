@@ -278,8 +278,9 @@ export function AppSidebar({ onNavigate }: AppSidebarProps = {}) {
                   <Link
                     key={item.href}
                     to={item.href}
+                    onClick={() => onNavigate?.()}
                     className={cn(
-                      "flex items-center justify-between pl-3 pr-2 py-1.5 text-[13px] font-medium rounded-md transition-all",
+                      "flex items-center justify-between pl-3 pr-2 py-2 text-[13px] font-medium rounded-md transition-all",
                       location.pathname === item.href
                         ? "bg-blue-50 dark:bg-blue-900/15 text-blue-600 font-semibold"
                         : "text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-white"
@@ -296,6 +297,7 @@ export function AppSidebar({ onNavigate }: AppSidebarProps = {}) {
                     )}
                   </Link>
                 ))}
+
               </CollapsibleContent>
             </Collapsible>
           ))}
