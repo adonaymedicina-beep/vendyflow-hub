@@ -185,7 +185,7 @@ function Dashboard() {
               </button>
             </PopoverTrigger>
             <PopoverContent className="w-auto p-0" align="end">
-              <IconCalendar
+              <Calendar
                 mode="range"
                 selected={range}
                 onSelect={setRange}
