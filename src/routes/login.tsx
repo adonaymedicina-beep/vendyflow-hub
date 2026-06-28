@@ -12,17 +12,18 @@
 
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
-import { 
-  Eye, 
-  EyeOff, 
-  Mail, 
-  Lock, 
-  Shield, 
-  LayoutDashboard, 
-  Package, 
-  Users, 
-  Clock, 
-  DollarSign, 
+import {
+  Eye,
+  EyeOff,
+  Mail,
+  Lock,
+  Shield,
+  LayoutDashboard,
+  Monitor,
+  Package,
+  Users,
+  Target,
+  DollarSign,
   Bot,
   ArrowRight,
   Check
