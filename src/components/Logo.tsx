@@ -37,7 +37,10 @@ export function Logo({ className, height = 32, variant = "default" }: LogoProps)
       <span
         aria-hidden="true"
         style={{ width: markSize, height: markSize, borderRadius: Math.max(8, Math.round(markSize * 0.26)) }}
-        className="grid shrink-0 place-items-center bg-primary text-primary-foreground shadow-sm"
+        className={cn(
+          "grid shrink-0 place-items-center shadow-sm",
+          variant === "white" ? "bg-white text-primary" : "bg-primary text-primary-foreground"
+        )}
       >
         <span style={{ fontSize: Math.round(markSize * 0.52), lineHeight: 1 }} className="font-extrabold tracking-normal">
           V
