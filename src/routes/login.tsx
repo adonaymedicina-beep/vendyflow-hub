@@ -107,13 +107,13 @@ function Login() {
       <div className="max-w-[1020px] w-full bg-white rounded-[28px] overflow-hidden shadow-[0_0_0_1px_rgba(26,86,219,0.08),0_24px_64px_rgba(0,0,0,0.10),0_4px_16px_rgba(0,0,0,0.05)] grid grid-cols-1 md:grid-cols-2 relative z-10">
         
         {/* LEFT PANEL */}
-        <div className="hidden md:flex bg-[linear-gradient(150deg,#0D2563_0%,#1A3FA8_50%,#1746C0_100%)] p-12 flex-col relative overflow-hidden">
-          {/* Decorative Orbs */}
-          <div className="absolute -top-20 -right-20 w-[340px] h-[340px] rounded-full bg-[radial-gradient(circle,rgba(96,165,250,0.18),transparent_70%)] pointer-events-none" />
-          <div className="absolute -bottom-15 -left-10 w-[260px] h-[260px] rounded-full bg-[radial-gradient(circle,rgba(99,102,241,0.14),transparent_70%)] pointer-events-none" />
-          
-          {/* Grid Lines */}
-          <div className="absolute inset-0 opacity-[0.03] pointer-events-none bg-[linear-gradient(rgba(255,255,255,1)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,1)_1px,transparent_1px)] bg-[size:40px_40px]" />
+        <div className="hidden md:flex bg-[linear-gradient(160deg,#0D2563_0%,#1A3FA8_55%,#1746C0_100%)] px-10 py-11 flex-col justify-between relative overflow-hidden">
+          {/* Grid Overlay */}
+          <div className="absolute inset-0 pointer-events-none bg-[linear-gradient(rgba(255,255,255,0.06)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.06)_1px,transparent_1px)] bg-[size:32px_32px]" />
+
+          {/* Glows */}
+          <div className="absolute -top-[120px] -left-[120px] w-[400px] h-[400px] bg-[radial-gradient(circle,rgba(255,255,255,0.12)_0%,transparent_65%)] pointer-events-none" />
+          <div className="absolute -bottom-[80px] -right-[80px] w-[280px] h-[280px] bg-[radial-gradient(circle,rgba(93,202,165,0.15)_0%,transparent_65%)] pointer-events-none" />
 
           <div className="flex items-center gap-2.5 mb-13 relative z-10">
             <div className="rounded-xl px-0 py-2">
