@@ -14,6 +14,264 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_audit_log: {
+        Row: {
+          admin_user_id: string
+          criado_em: string
+          descricao: string
+          id: string
+          ip_address: string | null
+          payload: Json | null
+          tenant_id: string | null
+          tipo_acao: string
+        }
+        Insert: {
+          admin_user_id: string
+          criado_em?: string
+          descricao: string
+          id?: string
+          ip_address?: string | null
+          payload?: Json | null
+          tenant_id?: string | null
+          tipo_acao: string
+        }
+        Update: {
+          admin_user_id?: string
+          criado_em?: string
+          descricao?: string
+          id?: string
+          ip_address?: string | null
+          payload?: Json | null
+          tenant_id?: string | null
+          tipo_acao?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "admin_audit_log_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      admin_broadcast_log: {
+        Row: {
+          admin_user_id: string
+          agendado_para: string | null
+          assunto_email: string | null
+          canal: string
+          concluido_em: string | null
+          criado_em: string
+          enviados: number
+          falhas: number
+          id: string
+          iniciado_em: string | null
+          mensagem: string
+          segmento: Json
+          status: string
+          total_destinatarios: number
+        }
+        Insert: {
+          admin_user_id: string
+          agendado_para?: string | null
+          assunto_email?: string | null
+          canal: string
+          concluido_em?: string | null
+          criado_em?: string
+          enviados?: number
+          falhas?: number
+          id?: string
+          iniciado_em?: string | null
+          mensagem: string
+          segmento: Json
+          status?: string
+          total_destinatarios?: number
+        }
+        Update: {
+          admin_user_id?: string
+          agendado_para?: string | null
+          assunto_email?: string | null
+          canal?: string
+          concluido_em?: string | null
+          criado_em?: string
+          enviados?: number
+          falhas?: number
+          id?: string
+          iniciado_em?: string | null
+          mensagem?: string
+          segmento?: Json
+          status?: string
+          total_destinatarios?: number
+        }
+        Relationships: []
+      }
+      admin_followups: {
+        Row: {
+          admin_user_id: string
+          agendado_para: string
+          criado_em: string
+          descricao: string | null
+          feito_em: string | null
+          id: string
+          tenant_id: string
+          tipo: string
+        }
+        Insert: {
+          admin_user_id: string
+          agendado_para: string
+          criado_em?: string
+          descricao?: string | null
+          feito_em?: string | null
+          id?: string
+          tenant_id: string
+          tipo: string
+        }
+        Update: {
+          admin_user_id?: string
+          agendado_para?: string
+          criado_em?: string
+          descricao?: string | null
+          feito_em?: string | null
+          id?: string
+          tenant_id?: string
+          tipo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "admin_followups_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      admin_impersonation_log: {
+        Row: {
+          admin_user_id: string
+          duracao_segundos: number | null
+          encerrado_em: string | null
+          id: string
+          iniciado_em: string
+          tenant_id: string
+        }
+        Insert: {
+          admin_user_id: string
+          duracao_segundos?: number | null
+          encerrado_em?: string | null
+          id?: string
+          iniciado_em?: string
+          tenant_id: string
+        }
+        Update: {
+          admin_user_id?: string
+          duracao_segundos?: number | null
+          encerrado_em?: string | null
+          id?: string
+          iniciado_em?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "admin_impersonation_log_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      admin_notas: {
+        Row: {
+          admin_user_id: string
+          criado_em: string
+          id: string
+          tenant_id: string
+          texto: string
+        }
+        Insert: {
+          admin_user_id: string
+          criado_em?: string
+          id?: string
+          tenant_id: string
+          texto: string
+        }
+        Update: {
+          admin_user_id?: string
+          criado_em?: string
+          id?: string
+          tenant_id?: string
+          texto?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "admin_notas_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      admin_nudge_log: {
+        Row: {
+          admin_user_id: string
+          enviado_em: string
+          id: string
+          mensagem: string
+          tenant_id: string
+        }
+        Insert: {
+          admin_user_id: string
+          enviado_em?: string
+          id?: string
+          mensagem: string
+          tenant_id: string
+        }
+        Update: {
+          admin_user_id?: string
+          enviado_em?: string
+          id?: string
+          mensagem?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "admin_nudge_log_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      admin_tenant_tags: {
+        Row: {
+          created_at: string
+          tag: string
+          tenant_id: string
+        }
+        Insert: {
+          created_at?: string
+          tag: string
+          tenant_id: string
+        }
+        Update: {
+          created_at?: string
+          tag?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "admin_tenant_tags_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       alertas_cliente: {
         Row: {
           cliente_id: string
@@ -6445,33 +6703,50 @@ export type Database = {
       }
       waitlist: {
         Row: {
+          convertido_em: string | null
           created_at: string
           email: string
           id: string
           nome: string
           notificado: boolean | null
+          origem: string | null
           segmento: string | null
+          tenant_id: string | null
           whatsapp: string | null
         }
         Insert: {
+          convertido_em?: string | null
           created_at?: string
           email: string
           id?: string
           nome: string
           notificado?: boolean | null
+          origem?: string | null
           segmento?: string | null
+          tenant_id?: string | null
           whatsapp?: string | null
         }
         Update: {
+          convertido_em?: string | null
           created_at?: string
           email?: string
           id?: string
           nome?: string
           notificado?: boolean | null
+          origem?: string | null
           segmento?: string | null
+          tenant_id?: string | null
           whatsapp?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "waitlist_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       whatsapp_envio_logs: {
         Row: {
@@ -6574,6 +6849,14 @@ export type Database = {
     }
     Functions: {
       _get_encryption_key: { Args: never; Returns: string }
+      admin_get_tenant_owners: {
+        Args: { p_tenant_ids: string[] }
+        Returns: {
+          email: string
+          last_sign_in_at: string
+          tenant_id: string
+        }[]
+      }
       assert_tenant_member: { Args: { _tenant_id: string }; Returns: undefined }
       atualizar_segmento_cliente: {
         Args: { p_cliente_id: string }
