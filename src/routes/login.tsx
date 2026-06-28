@@ -153,7 +153,7 @@ function Login() {
         {/* RIGHT PANEL */}
         <div className="p-12 flex flex-col justify-center bg-white">
           {/* Mobile Logo */}
-          <div className="flex md:hidden items-center gap-2 mb-8">
+          <div className="flex md:hidden items-center justify-center mb-8">
             <Logo height={108} variant="default" />
           </div>
 
