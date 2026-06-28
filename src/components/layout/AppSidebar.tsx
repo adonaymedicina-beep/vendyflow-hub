@@ -208,7 +208,11 @@ const groups: NavGroup[] = [
   }
 ];
 
-export function AppSidebar() {
+interface AppSidebarProps {
+  onNavigate?: () => void;
+}
+
+export function AppSidebar({ onNavigate }: AppSidebarProps = {}) {
   const location = useLocation();
   const navigate = useNavigate();
   const { signOut, user } = useAuth();
@@ -219,15 +223,26 @@ export function AppSidebar() {
     navigate({ to: "/", replace: true });
   };
 
-
-
-
   return (
-    <div className="flex flex-col h-screen w-64 bg-white dark:bg-[#0F172A] border-r border-slate-200 dark:border-slate-800 transition-all">
+    <div className="flex flex-col h-screen w-[17rem] max-w-[85vw] bg-white dark:bg-[#0F172A] border-r border-slate-200 dark:border-slate-800 transition-all">
+      {/* Close button (mobile) */}
+      {onNavigate && (
+        <div className="lg:hidden flex justify-end px-2 pt-2">
+          <button
+            onClick={onNavigate}
+            className="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500"
+            aria-label="Fechar menu"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+      )}
+
       {/* Header & Loja Selector */}
       <LojaSelector />
 
       <Separator className="opacity-50 mt-2" />
+
 
 
 
