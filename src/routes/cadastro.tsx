@@ -315,8 +315,8 @@ function Cadastro() {
                 ))}
               </div>
 
-              <div className="bg-[#FFFBEB] border border-[#FDE68A] rounded-lg p-3 text-xs font-bold text-[#92400E] mb-8 flex items-center gap-2 whitespace-nowrap overflow-x-auto">
-                <span>🔥</span><span>Pare de perder vendas — <strong>7 dias grátis</strong> para ver o sistema funcionando na sua loja</span>
+              <div className="bg-[#FFFBEB] border border-[#FDE68A] rounded-lg p-3 text-[11px] sm:text-xs font-bold text-[#92400E] mb-8 text-center">
+                🔥 Pare de perder vendas, 7 dias grátis para ver o sistema funcionando na sua loja
               </div>
             </>
           )}
