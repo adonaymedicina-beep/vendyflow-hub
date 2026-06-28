@@ -6926,6 +6926,7 @@ export type Database = {
         Args: { payload: Json; queue_name: string }
         Returns: number
       }
+      expire_overdue_trials: { Args: never; Returns: number }
       finalizar_inventario: { Args: { _contagem_id: string }; Returns: Json }
       finalizar_venda: { Args: { _payload: Json }; Returns: Json }
       fn_processar_aniversariantes_dia: { Args: never; Returns: undefined }
