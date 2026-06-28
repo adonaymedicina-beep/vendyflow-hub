@@ -6,7 +6,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { IconPlus, IconUsers, IconCash, IconCrown, IconAlertTriangle } from "@tabler/icons-react";
+import { IconPlus, IconUsers, IconCoins, IconCrown, IconAlertTriangle } from "@tabler/icons-react";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -156,7 +156,7 @@ function CrmFunilPage() {
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <KpiCard label="Total de clientes" value={String(total)} icon={<IconUsers size={18} />} color="text-slate-900" />
-        <KpiCard label="Receita total" value={fmtBRL(receita)} icon={<IconCash size={18} />} color="text-emerald-600" />
+        <KpiCard label="Receita total" value={fmtBRL(receita)} icon={<IconCoins size={18} />} color="text-emerald-600" />
         <KpiCard label="VIPs ativos" value={String(vips)} icon={<IconCrown size={18} />} color="text-amber-600" />
         <KpiCard label="Em risco (inativas)" value={String(emRisco)} icon={<IconAlertTriangle size={18} />} color="text-orange-600" />
       </div>

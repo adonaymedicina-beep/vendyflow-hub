@@ -28,7 +28,7 @@ import {
   format,
 } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { IconCurrencyDollar, IconTrendingDown, IconTrendingUp, IconTag, IconCalendarDue, IconAlertCircle } from "@tabler/icons-react";
+import { IconCurrencyDollar, IconTrendingDown, IconTrendingUp, IconTag, IconCalendarTime, IconAlertCircle } from "@tabler/icons-react";
 
 export const Route = createFileRoute("/app/financeiro/")({
   component: FinanceiroDashboard,
@@ -241,7 +241,7 @@ function FinanceiroDashboard() {
           label="A receber"
           value={brl(aReceber?.total ?? 0)}
           sub={`${aReceber?.count ?? 0} parcelas em 30 dias`}
-          icon={<IconCalendarDue size={18} className="text-slate-400" />}
+          icon={<IconCalendarTime size={18} className="text-slate-400" />}
           isLoading={lAReceber}
         />
         <KpiCard
