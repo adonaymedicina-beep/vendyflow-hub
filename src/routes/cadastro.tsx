@@ -278,12 +278,12 @@ function Cadastro() {
             <>
               <div className="cad-stepper">
                 {[1, 2, 3].map((s, i) => (
-                  <>
-                    <div key={`s-${s}`} className={`cad-step ${currentStep === s ? "active" : currentStep > s ? "done" : ""}`}>
+                  <React.Fragment key={s}>
+                    <div className={`cad-step ${currentStep === s ? "active" : currentStep > s ? "done" : ""}`}>
                       {currentStep > s ? <IconCheck size={14} /> : s}
                     </div>
-                    {i < 2 && <div key={`l-${s}`} className="cad-step-line" />}
-                  </>
+                    {i < 2 && <div className="cad-step-line" />}
+                  </React.Fragment>
                 ))}
               </div>
 
