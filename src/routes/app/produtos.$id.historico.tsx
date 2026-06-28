@@ -22,7 +22,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
-import { IconArrowLeft, IconPackage, IconBarcode, IconTag, IconBuilding, IconTruck, IconActivity, IconCalendar, IconShoppingCart, IconRotate, IconBoxMultiple, IconCurrencyDollar, IconTrendingUp, IconClock, IconAward, IconPrinter, IconFileDownload, IconFileSpreadsheet, IconShare, IconSearch, IconPlus, IconMinus, IconArrowsLeftRight, IconEdit, IconAlertTriangle, IconClipboardCheck, IconCircleX, IconHistory, IconPhoto, IconChevronRight, IconInfoCircle } from "@tabler/icons-react";
+import { IconArrowLeft, IconPackage, IconBarcode, IconTag, IconBuilding, IconTruck, IconActivity, IconCalendar, IconShoppingCart, IconRotate, IconBoxMultiple, IconCurrencyDollar, IconTrendingUp, IconClock, IconAward, IconPrinter, IconFileDownload, IconFileSpreadsheet, IconShare, IconSearch, IconPlus, IconMinus, IconArrowsLeftRight, IconEdit, IconAlertTriangle, IconClipboardCheck, IconCircleX, IconHistory, IconPhoto, IconChevronRight } from "@tabler/icons-react";
 import {
   LineChart, Line, BarChart, Bar, AreaChart, Area,
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend
@@ -210,14 +210,14 @@ function HistoricoProduto() {
             <h1 className="text-2xl lg:text-3xl font-semibold tracking-tight text-slate-900 mb-1">{produto.nome}</h1>
             {produto.descricao && <p className="text-sm text-slate-500 mb-4 line-clamp-2">{produto.descricao}</p>}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-4">
-              <IconInfoCircle icon={IconTag} label="SKU" value={produto.sku || "—"} />
-              <IconInfoCircle icon={IconBarcode} label="Cód. de barras" value={produto.codigo_barras || produto.ean || "—"} />
-              <IconInfoCircle icon={IconBuilding} label="Categoria" value={produto.categorias?.nome || "Sem categoria"} />
-              <IconInfoCircle icon={IconAward} label="NCM" value={produto.ncm || "—"} />
-              <IconInfoCircle icon={IconBoxMultiple} label="Estoque atual" value={`${estoqueAtual} un`} />
-              <IconInfoCircle icon={IconCurrencyDollar} label="Preço de venda" value={brl(produto.preco_venda || 0)} />
-              <IconInfoCircle icon={IconCalendar} label="Cadastrado em" value={dtShort(produto.created_at)} />
-              <IconInfoCircle icon={IconClock} label="Última venda" value={dtShort(stats.ultimaVenda)} />
+              <Info icon={IconTag} label="SKU" value={produto.sku || "—"} />
+              <Info icon={IconBarcode} label="Cód. de barras" value={produto.codigo_barras || produto.ean || "—"} />
+              <Info icon={IconBuilding} label="Categoria" value={produto.categorias?.nome || "Sem categoria"} />
+              <Info icon={IconAward} label="NCM" value={produto.ncm || "—"} />
+              <Info icon={IconBoxMultiple} label="Estoque atual" value={`${estoqueAtual} un`} />
+              <Info icon={IconCurrencyDollar} label="Preço de venda" value={brl(produto.preco_venda || 0)} />
+              <Info icon={IconCalendar} label="Cadastrado em" value={dtShort(produto.created_at)} />
+              <Info icon={IconClock} label="Última venda" value={dtShort(stats.ultimaVenda)} />
             </div>
           </div>
         </div>

@@ -251,7 +251,7 @@ function EtiquetaCard({ p, compact }: { p: Produto; compact?: boolean }) {
       <div className="text-[8px] font-semibold uppercase tracking-widest text-slate-400 self-start">Vendy360</div>
       <h4 className="font-semibold text-xs text-slate-900 text-center leading-tight line-clamp-2">{p.nome}</h4>
       <p className="text-xs font-semibold text-slate-500 uppercase tracking-widest">{p.sku || ""}</p>
-      {p.ean && <IconBarcode value={p.ean} className="w-full" />}
+      {p.ean && <Barcode value={p.ean} className="w-full" />}
       <div className="text-base font-semibold text-slate-900">
         {new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" })
           .format((p.preco_venda || 0) / 100)}
