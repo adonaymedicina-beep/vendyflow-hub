@@ -12,17 +12,18 @@
 
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
-import { 
-  Eye, 
-  EyeOff, 
-  Mail, 
-  Lock, 
-  Shield, 
-  LayoutDashboard, 
-  Package, 
-  Users, 
-  Clock, 
-  DollarSign, 
+import {
+  Eye,
+  EyeOff,
+  Mail,
+  Lock,
+  Shield,
+  LayoutDashboard,
+  Monitor,
+  Package,
+  Users,
+  Target,
+  DollarSign,
   Bot,
   ArrowRight,
   Check
@@ -131,19 +132,13 @@ function Login() {
             </p>
           </div>
 
-          <div className="flex flex-col gap-2.5 mt-auto relative z-10">
-            <div className="grid grid-cols-2 gap-2.5">
-              <FeatureItem icon={<Package className="w-[15px] h-[15px] text-[#93C5FD]" />} title="PDV Inteligente" desc="Vendas rápidas" />
-              <FeatureItem icon={<LayoutDashboard className="w-[15px] h-[15px] text-[#93C5FD]" />} title="Estoque" desc="Sempre atualizado" />
-            </div>
-            <div className="grid grid-cols-2 gap-2.5">
-              <FeatureItem icon={<Users className="w-[15px] h-[15px] text-[#93C5FD]" />} title="CRM de Clientes" desc="Relacionamento" />
-              <FeatureItem icon={<Clock className="w-[15px] h-[15px] text-[#93C5FD]" />} title="Metas" desc="Acompanhe metas" />
-            </div>
-            <div className="grid grid-cols-2 gap-2.5">
-              <FeatureItem icon={<DollarSign className="w-[15px] h-[15px] text-[#93C5FD]" />} title="Financeiro" desc="Gestão completa" />
-              <FeatureItem icon={<Bot className="w-[15px] h-[15px] text-[#93C5FD]" />} title="Lu-Bot IA" desc="Assistente" />
-            </div>
+          <div className="grid grid-cols-2 gap-2.5 mt-auto relative z-10">
+            <FeatureItem icon={<Monitor className="w-4 h-4 text-white/85" />} title="PDV Inteligente" desc="Vendas rápidas" />
+            <FeatureItem icon={<Package className="w-4 h-4 text-white/85" />} title="Estoque" desc="Sempre atualizado" />
+            <FeatureItem icon={<Users className="w-4 h-4 text-white/85" />} title="CRM de Clientes" desc="Relacionamento" />
+            <FeatureItem icon={<Target className="w-4 h-4 text-white/85" />} title="Metas" desc="Acompanhe metas" />
+            <FeatureItem icon={<DollarSign className="w-4 h-4 text-white/85" />} title="Financeiro" desc="Gestão completa" />
+            <FeatureItem icon={<Bot className="w-4 h-4 text-white/85" />} title="Lu-Bot IA" desc="Assistente" />
           </div>
 
         </div>
@@ -251,13 +246,13 @@ function Login() {
 
 function FeatureItem({ icon, title, desc }: { icon: React.ReactNode; title: string; desc: string }) {
   return (
-    <div className="flex items-start gap-2.5 bg-white/6 border border-white/9 rounded-xl p-3 backdrop-blur-[4px] hover:bg-white/10 transition-colors cursor-default">
-      <div className="w-8 h-8 rounded-lg bg-[#60A5FA]/20 border border-[#60A5FA]/25 flex items-center justify-center shrink-0">
+    <div className="flex items-center gap-2.5 bg-white/[0.06] border-[0.5px] border-white/10 rounded-xl px-3.5 py-[13px] hover:bg-white/10 transition-colors cursor-default">
+      <div className="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center shrink-0">
         {icon}
       </div>
-      <div>
-        <div className="text-[12px] font-bold text-white mb-0.5">{title}</div>
-        <div className="text-[10.5px] text-white/45 leading-[1.4]">{desc}</div>
+      <div className="min-w-0">
+        <div className="text-[13px] font-semibold text-white leading-tight">{title}</div>
+        <div className="text-[11px] text-white/[0.38] leading-tight mt-0.5">{desc}</div>
       </div>
     </div>
   );
