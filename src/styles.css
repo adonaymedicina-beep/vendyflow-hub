@@ -399,3 +399,27 @@ html, body {
   display: none !important;
 }
 
+/*
+ * Mobile safety: prevent horizontal page scroll caused by wide tables /
+ * grids in legacy pages. Tables inside the app shell get an automatic
+ * horizontal scroll wrapper on small screens.
+ */
+@media (max-width: 1023px) {
+  .app-typography table {
+    display: block;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    max-width: 100%;
+  }
+  .app-typography {
+    overflow-x: hidden;
+  }
+}
+
+/* Honor safe-area on iOS PWAs/notches */
+@supports (padding: max(0px)) {
+  main {
+    padding-bottom: max(env(safe-area-inset-bottom), 0px);
+  }
+}
+
