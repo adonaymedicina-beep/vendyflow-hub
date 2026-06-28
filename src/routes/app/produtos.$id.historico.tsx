@@ -22,13 +22,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
-import {
-  ArrowLeft, Package, Barcode, Tag, Building2, Truck, Activity,
-  Calendar, ShoppingCart, RotateCcw, Boxes, DollarSign, TrendingUp,
-  Clock, Award, Printer, FileDown, FileSpreadsheet, Share2, Search,
-  Plus, Minus, ArrowLeftRight, Edit, AlertTriangle, ClipboardCheck,
-  XCircle, History, Image as ImageIcon, ChevronRight
-} from "lucide-react";
+import { IconArrowLeft, IconPackage, IconBarcode, IconTag, IconBuilding, IconTruck, IconActivity, IconCalendar, IconShoppingCart, IconRotate, IconBoxMultiple, IconCurrencyDollar, IconTrendingUp, IconClock, IconAward, IconPrinter, IconFileDownload, IconFileSpreadsheet, IconShare, IconSearch, IconPlus, IconMinus, IconArrowsLeftRight, IconEdit, IconAlertTriangle, IconClipboardCheck, IconCircleX, IconHistory, Image as ImageIcon, IconChevronRight } from "@tabler/icons-react";
 import {
   LineChart, Line, BarChart, Bar, AreaChart, Area,
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend
@@ -173,7 +167,7 @@ function HistoricoProduto() {
   if (isLoading) return <div className="p-8 text-slate-500">Carregando dossiê do produto...</div>;
   if (!produto) return (
     <div className="p-8">
-      <Link to="/app/produtos"><Button variant="ghost"><ArrowLeft className="w-4 h-4 mr-2" />Voltar</Button></Link>
+      <IconLink to="/app/produtos"><Button variant="ghost"><IconArrowLeft className="mr-2" size={16} />Voltar</Button></IconLink>
       <Card className="mt-6 p-12 text-center"><p className="text-slate-500">Produto não encontrado</p></Card>
     </div>
   );
@@ -188,16 +182,16 @@ function HistoricoProduto() {
       {/* Breadcrumb / actions */}
       <div className="flex items-center justify-between flex-wrap gap-4">
         <div className="flex items-center gap-2 text-sm text-slate-500">
-          <Link to="/app/produtos" className="hover:text-slate-900 font-medium flex items-center gap-1">
-            <ArrowLeft className="w-4 h-4" /> Produtos
-          </Link>
-          <ChevronRight className="w-4 h-4" />
+          <IconLink to="/app/produtos" className="hover:text-slate-900 font-medium flex items-center gap-1">
+            <IconArrowLeft size={16} /> Produtos
+          </IconLink>
+          <IconChevronRight size={16} />
           <span className="font-semibold text-slate-900">Histórico completo</span>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" size="sm" className="h-9 rounded-lg gap-2"><Printer className="w-4 h-4" /> Imprimir</Button>
-          <Button variant="outline" size="sm" className="h-9 rounded-lg gap-2"><FileSpreadsheet className="w-4 h-4" /> Excel</Button>
-          <Button variant="outline" size="sm" className="h-9 rounded-lg gap-2"><FileDown className="w-4 h-4" /> PDF</Button>
+          <Button variant="outline" size="sm" className="h-9 rounded-lg gap-2"><IconPrinter size={16} /> Imprimir</Button>
+          <Button variant="outline" size="sm" className="h-9 rounded-lg gap-2"><IconFileSpreadsheet size={16} /> Excel</Button>
+          <Button variant="outline" size="sm" className="h-9 rounded-lg gap-2"><IconFileDownload size={16} /> PDF</Button>
         </div>
       </div>
 
@@ -206,24 +200,24 @@ function HistoricoProduto() {
         <div className="flex flex-col lg:flex-row gap-5">
           <div className="w-28 h-28 lg:w-32 lg:h-32 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center shrink-0 overflow-hidden">
             {fotoUrl ? <img src={fotoUrl} alt={produto.nome} className="w-full h-full object-cover" />
-              : <ImageIcon className="w-12 h-12 text-slate-300" />}
+              : <IconPhoto className="text-slate-300" size={48} />}
           </div>
           <div className="flex-1 min-w-0">
             <div className="flex flex-wrap items-center gap-2 mb-2">
               {statusBadge}
               <Badge variant="outline" className="font-medium text-slate-600">Dossiê completo</Badge>
             </div>
-            <h1 className="text-2xl lg:text-3xl font-bold tracking-tight text-slate-900 mb-1">{produto.nome}</h1>
+            <h1 className="text-2xl lg:text-3xl font-semibold tracking-tight text-slate-900 mb-1">{produto.nome}</h1>
             {produto.descricao && <p className="text-sm text-slate-500 mb-4 line-clamp-2">{produto.descricao}</p>}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-4">
-              <Info icon={Tag} label="SKU" value={produto.sku || "—"} />
-              <Info icon={Barcode} label="Cód. de barras" value={produto.codigo_barras || produto.ean || "—"} />
-              <Info icon={Building2} label="Categoria" value={produto.categorias?.nome || "Sem categoria"} />
-              <Info icon={Award} label="NCM" value={produto.ncm || "—"} />
-              <Info icon={Boxes} label="Estoque atual" value={`${estoqueAtual} un`} />
-              <Info icon={DollarSign} label="Preço de venda" value={brl(produto.preco_venda || 0)} />
-              <Info icon={Calendar} label="Cadastrado em" value={dtShort(produto.created_at)} />
-              <Info icon={Clock} label="Última venda" value={dtShort(stats.ultimaVenda)} />
+              <IconInfoCircle icon={Tag} label="SKU" value={produto.sku || "—"} />
+              <IconInfoCircle icon={Barcode} label="Cód. de barras" value={produto.codigo_barras || produto.ean || "—"} />
+              <IconInfoCircle icon={Building2} label="Categoria" value={produto.categorias?.nome || "Sem categoria"} />
+              <IconInfoCircle icon={Award} label="NCM" value={produto.ncm || "—"} />
+              <IconInfoCircle icon={Boxes} label="Estoque atual" value={`${estoqueAtual} un`} />
+              <IconInfoCircle icon={DollarSign} label="Preço de venda" value={brl(produto.preco_venda || 0)} />
+              <IconInfoCircle icon={Calendar} label="Cadastrado em" value={dtShort(produto.created_at)} />
+              <IconInfoCircle icon={Clock} label="Última venda" value={dtShort(stats.ultimaVenda)} />
             </div>
           </div>
         </div>
@@ -244,13 +238,13 @@ function HistoricoProduto() {
       {/* Tabs */}
       <Tabs value={tab} onValueChange={setTab} className="space-y-4">
         <TabsList className="bg-white border border-slate-200 p-1 h-11 rounded-xl flex-wrap justify-start">
-          <TabsTrigger value="timeline" className="rounded-lg font-medium gap-2"><History className="w-4 h-4" />Timeline</TabsTrigger>
-          <TabsTrigger value="vendas" className="rounded-lg font-medium gap-2"><ShoppingCart className="w-4 h-4" />Vendas</TabsTrigger>
-          <TabsTrigger value="devolucoes" className="rounded-lg font-medium gap-2"><RotateCcw className="w-4 h-4" />Devoluções</TabsTrigger>
-          <TabsTrigger value="estoque" className="rounded-lg font-medium gap-2"><Boxes className="w-4 h-4" />Estoque</TabsTrigger>
-          <TabsTrigger value="precos" className="rounded-lg font-medium gap-2"><DollarSign className="w-4 h-4" />Preços</TabsTrigger>
-          <TabsTrigger value="auditoria" className="rounded-lg font-medium gap-2"><ClipboardCheck className="w-4 h-4" />Auditoria</TabsTrigger>
-          <TabsTrigger value="graficos" className="rounded-lg font-medium gap-2"><TrendingUp className="w-4 h-4" />Indicadores</TabsTrigger>
+          <TabsTrigger value="timeline" className="rounded-lg font-medium gap-2"><IconHistory size={16} />Timeline</TabsTrigger>
+          <TabsTrigger value="vendas" className="rounded-lg font-medium gap-2"><IconShoppingCart size={16} />Vendas</TabsTrigger>
+          <TabsTrigger value="devolucoes" className="rounded-lg font-medium gap-2"><IconRotate size={16} />Devoluções</TabsTrigger>
+          <TabsTrigger value="estoque" className="rounded-lg font-medium gap-2"><IconBoxMultiple size={16} />Estoque</TabsTrigger>
+          <TabsTrigger value="precos" className="rounded-lg font-medium gap-2"><IconCurrencyDollar size={16} />Preços</TabsTrigger>
+          <TabsTrigger value="auditoria" className="rounded-lg font-medium gap-2"><IconClipboardCheck size={16} />Auditoria</TabsTrigger>
+          <TabsTrigger value="graficos" className="rounded-lg font-medium gap-2"><IconTrendingUp size={16} />Indicadores</TabsTrigger>
         </TabsList>
 
         {/* Timeline */}
@@ -259,11 +253,11 @@ function HistoricoProduto() {
             <CardHeader className="flex flex-row items-center justify-between gap-4 flex-wrap">
               <div>
                 <CardTitle className="text-lg font-semibold text-slate-900">Linha do tempo</CardTitle>
-                <p className="text-sm text-slate-500 font-bold">{timelineFiltrada.length} eventos encontrados</p>
+                <p className="text-sm text-slate-500 font-semibold">{timelineFiltrada.length} eventos encontrados</p>
               </div>
               <div className="flex gap-2 flex-wrap">
                 <div className="relative">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                  <IconSearch className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                   <Input placeholder="Buscar evento..." value={search} onChange={e => setSearch(e.target.value)}
                     className="pl-9 w-64 rounded-xl" />
                 </div>
@@ -295,14 +289,14 @@ function HistoricoProduto() {
                           <div className="flex items-start justify-between gap-4 flex-wrap">
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center gap-2 flex-wrap">
-                                <span className={`font-black text-sm ${meta.color}`}>{meta.label}</span>
-                                {e.qtd != null && <Badge variant="outline" className="font-bold">{e.qtd > 0 ? `+${e.qtd}` : e.qtd} un</Badge>}
-                                {e.saldo != null && <Badge variant="secondary" className="font-bold">Saldo: {e.saldo}</Badge>}
+                                <span className={`font-semibold text-sm ${meta.color}`}>{meta.label}</span>
+                                {e.qtd != null && <Badge variant="outline" className="font-semibold">{e.qtd > 0 ? `+${e.qtd}` : e.qtd} un</Badge>}
+                                {e.saldo != null && <Badge variant="secondary" className="font-semibold">Saldo: {e.saldo}</Badge>}
                               </div>
                               {e.obs && <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">{e.obs}</p>}
-                              <p className="text-xs text-slate-400 mt-2 font-bold">por {e.usuario}</p>
+                              <p className="text-xs text-slate-400 mt-2 font-semibold">por {e.usuario}</p>
                             </div>
-                            <span className="text-xs font-bold text-slate-500 whitespace-nowrap">{dt(e.data)}</span>
+                            <span className="text-xs font-semibold text-slate-500 whitespace-nowrap">{dt(e.data)}</span>
                           </div>
                         </div>
                       </div>
@@ -319,7 +313,7 @@ function HistoricoProduto() {
           <Card className="border border-slate-200 shadow-none rounded-xl">
             <CardHeader><CardTitle className="text-lg font-semibold text-slate-900">Histórico de vendas</CardTitle></CardHeader>
             <CardContent>
-              <Table>
+              <IconTable>
                 <TableHeader><TableRow>
                   <TableHead>Data</TableHead><TableHead>Pedido</TableHead><TableHead>Cliente</TableHead>
                   <TableHead>Qtd</TableHead><TableHead>Vlr unit</TableHead><TableHead>Total</TableHead><TableHead>Status</TableHead>
@@ -333,12 +327,12 @@ function HistoricoProduto() {
                       <TableCell className="font-semibold">{i.vendas?.clientes?.nome || "Venda balcão"}</TableCell>
                       <TableCell>{i.quantidade}</TableCell>
                       <TableCell>{brl(i.preco_unitario || 0)}</TableCell>
-                      <TableCell className="font-bold">{brl((i.preco_unitario || 0) * (i.quantidade || 0))}</TableCell>
+                      <TableCell className="font-semibold">{brl((i.preco_unitario || 0) * (i.quantidade || 0))}</TableCell>
                       <TableCell><Badge variant={i.vendas?.status === "finalizada" ? "default" : "secondary"}>{i.vendas?.status || "—"}</Badge></TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
-              </Table>
+              </IconTable>
             </CardContent>
           </Card>
         </TabsContent>
@@ -348,7 +342,7 @@ function HistoricoProduto() {
           <Card className="border border-slate-200 shadow-none rounded-xl">
             <CardHeader><CardTitle className="text-lg font-semibold text-slate-900">Devoluções e cancelamentos</CardTitle></CardHeader>
             <CardContent>
-              <Table>
+              <IconTable>
                 <TableHeader><TableRow>
                   <TableHead>Data</TableHead><TableHead>Pedido</TableHead><TableHead>Cliente</TableHead>
                   <TableHead>Qtd</TableHead><TableHead>Motivo</TableHead><TableHead>Status</TableHead>
@@ -366,7 +360,7 @@ function HistoricoProduto() {
                     </TableRow>
                   ))}
                 </TableBody>
-              </Table>
+              </IconTable>
             </CardContent>
           </Card>
         </TabsContent>
@@ -376,7 +370,7 @@ function HistoricoProduto() {
           <Card className="border border-slate-200 shadow-none rounded-xl">
             <CardHeader><CardTitle className="text-lg font-semibold text-slate-900">Movimentações de estoque</CardTitle></CardHeader>
             <CardContent>
-              <Table>
+              <IconTable>
                 <TableHeader><TableRow>
                   <TableHead>Data/Hora</TableHead><TableHead>Tipo</TableHead><TableHead>Quantidade</TableHead>
                   <TableHead>Saldo anterior</TableHead><TableHead>Saldo atual</TableHead><TableHead>Observação</TableHead>
@@ -387,14 +381,14 @@ function HistoricoProduto() {
                     <TableRow key={m.id}>
                       <TableCell>{dt(m.created_at)}</TableCell>
                       <TableCell><Badge variant="outline" className="capitalize">{m.tipo}</Badge></TableCell>
-                      <TableCell className="font-bold">{m.quantidade}</TableCell>
+                      <TableCell className="font-semibold">{m.quantidade}</TableCell>
                       <TableCell>{m.saldo_anterior ?? "—"}</TableCell>
-                      <TableCell className="font-bold">{m.saldo_apos ?? "—"}</TableCell>
+                      <TableCell className="font-semibold">{m.saldo_apos ?? "—"}</TableCell>
                       <TableCell className="text-slate-500 text-sm">{m.observacao || "—"}</TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
-              </Table>
+              </IconTable>
             </CardContent>
           </Card>
         </TabsContent>
@@ -404,7 +398,7 @@ function HistoricoProduto() {
           <Card className="border border-slate-200 shadow-none rounded-xl">
             <CardHeader><CardTitle className="text-lg font-semibold text-slate-900">Histórico de preços</CardTitle></CardHeader>
             <CardContent>
-              <Table>
+              <IconTable>
                 <TableHeader><TableRow>
                   <TableHead>Data</TableHead><TableHead>Preço anterior</TableHead><TableHead>Novo preço</TableHead>
                   <TableHead>Diferença</TableHead><TableHead>Usuário</TableHead><TableHead>Motivo</TableHead>
@@ -413,13 +407,13 @@ function HistoricoProduto() {
                   <TableRow>
                     <TableCell>{dtShort(produto.created_at)}</TableCell>
                     <TableCell>—</TableCell>
-                    <TableCell className="font-bold">{brl(produto.preco_venda || 0)}</TableCell>
+                    <TableCell className="font-semibold">{brl(produto.preco_venda || 0)}</TableCell>
                     <TableCell><Badge className="bg-emerald-500">Preço inicial</Badge></TableCell>
                     <TableCell>Sistema</TableCell>
                     <TableCell className="text-slate-500">Cadastro do produto</TableCell>
                   </TableRow>
                 </TableBody>
-              </Table>
+              </IconTable>
               <p className="text-xs text-slate-400 mt-4 text-center">Alterações futuras de preço serão registradas automaticamente.</p>
             </CardContent>
           </Card>
@@ -430,7 +424,7 @@ function HistoricoProduto() {
           <Card className="border border-slate-200 shadow-none rounded-xl">
             <CardHeader><CardTitle className="text-lg font-semibold text-slate-900">Auditoria completa</CardTitle></CardHeader>
             <CardContent>
-              <Table>
+              <IconTable>
                 <TableHeader><TableRow>
                   <TableHead>Data/Hora</TableHead><TableHead>Usuário</TableHead><TableHead>Campo</TableHead>
                   <TableHead>Valor anterior</TableHead><TableHead>Novo valor</TableHead><TableHead>IP</TableHead>
@@ -455,7 +449,7 @@ function HistoricoProduto() {
                     </TableRow>
                   )}
                 </TableBody>
-              </Table>
+              </IconTable>
             </CardContent>
           </Card>
         </TabsContent>
@@ -536,7 +530,7 @@ function Info({ icon: Icon, label, value }: any) {
     <div className="flex items-start gap-2.5">
       <Icon className="w-4 h-4 text-slate-400 mt-0.5 shrink-0" />
       <div className="min-w-0">
-        <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">{label}</p>
+        <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">{label}</p>
         <p className="text-sm font-semibold text-slate-900 truncate">{value}</p>
       </div>
     </div>

@@ -18,10 +18,7 @@ import {
   SelectTrigger, SelectValue,
 } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import {
-  IconListDetails, IconPlus, IconPencil, IconTrash, IconFilter,
-  IconEye, IconSend, IconTicket, IconX, IconDeviceFloppy,
-} from "@tabler/icons-react";
+import { IconListDetails, IconPlus, IconPencil, IconTrash, IconFilter, IconEye, IconSend, IconTicket, IconX, IconDeviceFloppy } from "@tabler/icons-react";
 
 export const Route = createFileRoute("/app/crm/segmentos")({ component: SegmentosPage });
 
@@ -272,8 +269,8 @@ function SegmentosPage() {
     <div className="p-6 max-w-7xl mx-auto">
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2 text-slate-900">
-            <IconListDetails className="w-6 h-6 text-[#4F3EF5]" />
+          <h1 className="text-2xl font-semibold flex items-center gap-2 text-slate-900">
+            <IconListDetails className="text-[#4F3EF5]" size={24} />
             Segmentos
           </h1>
           <p className="text-sm text-slate-500 mt-1">
@@ -281,7 +278,7 @@ function SegmentosPage() {
           </p>
         </div>
         <Button onClick={abrirNovo} className="gap-2 bg-[#4F3EF5] hover:bg-[#3C3489] text-white border-0">
-          <IconPlus className="w-4 h-4" /> Novo segmento
+          <IconPlus size={16} /> Novo segmento
         </Button>
       </div>
 
@@ -327,13 +324,13 @@ function SegmentosPage() {
 
             <div className="flex gap-2 mt-3 pt-3 border-t border-slate-100">
               <Button variant="outline" size="sm" className="flex-1 text-xs h-7 gap-1" onClick={() => verLista(seg)}>
-                <IconEye className="w-3 h-3" /> Ver lista
+                <IconEye size={12} /> Ver lista
               </Button>
               <Button variant="outline" size="sm" className="flex-1 text-xs h-7 gap-1" onClick={() => irParaCampanha(seg)}>
-                <IconSend className="w-3 h-3" /> Campanha
+                <IconSend size={12} /> Campanha
               </Button>
               <Button variant="outline" size="sm" className="flex-1 text-xs h-7 gap-1" onClick={() => irParaCupom(seg)}>
-                <IconTicket className="w-3 h-3" /> Cupom
+                <IconTicket size={12} /> Cupom
               </Button>
             </div>
           </div>
@@ -341,13 +338,13 @@ function SegmentosPage() {
 
         {!isLoading && segmentos.length === 0 && (
           <div className="col-span-full text-center py-16 text-slate-400">
-            <IconListDetails className="w-12 h-12 mx-auto mb-3 text-slate-200" />
+            <IconListDetails className="mx-auto mb-3 text-slate-200" size={48} />
             <p className="font-medium text-slate-500">Nenhum segmento criado ainda</p>
             <p className="text-sm mt-1">
               Crie grupos de clientes por comportamento de compra para campanhas direcionadas.
             </p>
             <Button onClick={abrirNovo} className="mt-4 gap-2" variant="outline">
-              <IconPlus className="w-4 h-4" /> Criar primeiro segmento
+              <IconPlus size={16} /> Criar primeiro segmento
             </Button>
           </div>
         )}
@@ -357,7 +354,7 @@ function SegmentosPage() {
         <div className="bg-white border border-slate-200 rounded-xl p-5">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-base font-semibold flex items-center gap-2 text-slate-900">
-              <IconFilter className="w-4 h-4 text-[#4F3EF5]" />
+              <IconFilter className="text-[#4F3EF5]" size={16} />
               {editando.id ? "Editar segmento" : "Novo segmento"}
             </h2>
             {preview && (
@@ -548,7 +545,7 @@ function SegmentosPage() {
                       className="text-slate-300 hover:text-red-400 p-1 rounded ml-auto"
                       aria-label="Remover regra"
                     >
-                      <IconX className="w-4 h-4" />
+                      <IconX size={16} />
                     </button>
                   </div>
                 </div>
@@ -560,7 +557,7 @@ function SegmentosPage() {
             onClick={adicionarRegra}
             className="flex items-center gap-2 text-sm text-[#4F3EF5] hover:text-[#3C3489] font-medium py-1"
           >
-            <IconPlus className="w-4 h-4" /> Adicionar regra
+            <IconPlus size={16} /> Adicionar regra
           </button>
 
           <div className="flex items-center gap-4 mt-4 p-3 bg-[#EEEDFE] rounded-lg border border-[#AFA9EC]/40">
@@ -688,7 +685,7 @@ function ClientesDoSegmento({
       </div>
       <div className="pt-3 border-t border-slate-100 mt-3">
         <Button onClick={onCampanha} className="w-full gap-2 bg-[#4F3EF5] hover:bg-[#3C3489] text-white border-0">
-          <IconSend className="w-4 h-4" /> Criar campanha para este segmento
+          <IconSend size={16} /> Criar campanha para este segmento
         </Button>
       </div>
     </div>

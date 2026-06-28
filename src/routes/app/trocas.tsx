@@ -13,7 +13,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { RefreshCw, Plus, Check, X } from "lucide-react";
+import { IconRefresh, IconPlus, IconCheck, IconX } from "@tabler/icons-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/hooks/use-tenant";
@@ -223,15 +223,15 @@ function TrocasPage() {
     <div className="p-6 max-w-5xl mx-auto space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-black text-slate-900">Trocas & Devoluções</h1>
-          <p className="text-slate-500 font-bold text-sm mt-1">
+          <h1 className="text-3xl font-semibold text-slate-900">Trocas & Devoluções</h1>
+          <p className="text-slate-500 font-semibold text-sm mt-1">
             Aprove ou rejeite solicitações de troca
           </p>
         </div>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
-            <Button className="rounded-full font-black">
-              <Plus className="w-4 h-4 mr-1" /> Nova solicitação
+            <Button className="rounded-full font-semibold">
+              <IconPlus className="mr-1" size={16} /> Nova solicitação
             </Button>
           </DialogTrigger>
           <NovaTrocaDialog
@@ -248,7 +248,7 @@ function TrocasPage() {
       <Tabs value={filtro} onValueChange={(v) => setFiltro(v as Status)}>
         <TabsList className="bg-white border rounded-full">
           {STATUS_OPTIONS.map((s) => (
-            <TabsTrigger key={s} value={s} className="rounded-full font-black">
+            <TabsTrigger key={s} value={s} className="rounded-full font-semibold">
               {STATUS_LABEL[s]}
             </TabsTrigger>
           ))}
@@ -256,11 +256,11 @@ function TrocasPage() {
       </Tabs>
 
       {trocas.isLoading ? (
-        <p className="text-slate-400 font-bold">Carregando...</p>
+        <p className="text-slate-400 font-semibold">Carregando...</p>
       ) : filtradas.length === 0 ? (
         <div className="bg-white p-12 rounded-2xl border border-dashed text-center">
-          <RefreshCw className="w-12 h-12 mx-auto text-slate-300 mb-2" />
-          <p className="font-black text-slate-500">Nenhuma troca {STATUS_LABEL[filtro].toLowerCase()}</p>
+          <IconRefresh className="mx-auto text-slate-300 mb-2" size={48} />
+          <p className="font-semibold text-slate-500">Nenhuma troca {STATUS_LABEL[filtro].toLowerCase()}</p>
         </div>
       ) : (
         <div className="space-y-3">
@@ -268,25 +268,25 @@ function TrocasPage() {
             <div key={t.id} className="bg-white p-4 rounded-2xl border flex items-center justify-between gap-4">
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
-                  <span className="font-black truncate">{t.clientes?.nome ?? "Cliente"}</span>
-                  <Badge variant="outline" className="font-bold text-xs">
+                  <span className="font-semibold truncate">{t.clientes?.nome ?? "Cliente"}</span>
+                  <Badge variant="outline" className="font-semibold text-xs">
                     {t.tipo === "troca" ? "Troca" : "Devolução"}
                   </Badge>
                 </div>
-                <div className="text-xs font-bold text-slate-500 mt-1 line-clamp-2">{t.motivo}</div>
-                <div className="text-[10px] font-bold text-slate-400 mt-1">
+                <div className="text-xs font-semibold text-slate-500 mt-1 line-clamp-2">{t.motivo}</div>
+                <div className="text-xs font-semibold text-slate-400 mt-1">
                   {new Date(t.created_at).toLocaleString("pt-BR")}
                 </div>
               </div>
               <div className="flex items-center gap-2 shrink-0">
-                <Badge className={`${STATUS_CLASS[t.status]} font-black`}>{STATUS_LABEL[t.status]}</Badge>
+                <Badge className={`${STATUS_CLASS[t.status]} font-semibold`}>{STATUS_LABEL[t.status]}</Badge>
                 {t.status === "pendente" && (
                   <>
                     <Button size="sm" variant="outline" onClick={() => rejeitar.mutate(t.id)}>
-                      <X className="w-4 h-4" />
+                      <IconX size={16} />
                     </Button>
                     <Button size="sm" onClick={() => aprovar.mutate(t.id)}>
-                      <Check className="w-4 h-4 mr-1" /> Aprovar
+                      <IconCheck className="mr-1" size={16} /> Aprovar
                     </Button>
                   </>
                 )}
@@ -365,11 +365,11 @@ function NovaTrocaDialog({
   return (
     <DialogContent className="max-w-lg">
       <DialogHeader>
-        <DialogTitle className="font-black text-2xl">Nova troca / devolução</DialogTitle>
+        <DialogTitle className="font-semibold text-2xl">Nova troca / devolução</DialogTitle>
       </DialogHeader>
       <div className="space-y-3 pt-2">
         <div>
-          <Label className="font-bold">Cliente</Label>
+          <Label className="font-semibold">Cliente</Label>
           <Select value={clienteId} onValueChange={setClienteId}>
             <SelectTrigger>
               <SelectValue placeholder="Selecionar cliente" />
@@ -385,7 +385,7 @@ function NovaTrocaDialog({
         </div>
         {clienteId && (vendasCliente.data?.length ?? 0) > 0 && (
           <div>
-            <Label className="font-bold">Venda original (opcional)</Label>
+            <Label className="font-semibold">Venda original (opcional)</Label>
             <Select value={vendaId} onValueChange={setVendaId}>
               <SelectTrigger>
                 <SelectValue placeholder="Sem venda vinculada" />
@@ -401,7 +401,7 @@ function NovaTrocaDialog({
           </div>
         )}
         <div>
-          <Label className="font-bold">Tipo</Label>
+          <Label className="font-semibold">Tipo</Label>
           <Select value={tipo} onValueChange={(v) => setTipo(v as "troca" | "devolucao")}>
             <SelectTrigger>
               <SelectValue />
@@ -413,7 +413,7 @@ function NovaTrocaDialog({
           </Select>
         </div>
         <div>
-          <Label className="font-bold">Motivo</Label>
+          <Label className="font-semibold">Motivo</Label>
           <Textarea
             value={motivo}
             onChange={(e) => setMotivo(e.target.value.slice(0, 1000))}
@@ -421,7 +421,7 @@ function NovaTrocaDialog({
             maxLength={1000}
           />
         </div>
-        <Button onClick={salvar} disabled={saving} className="w-full font-black rounded-full">
+        <Button onClick={salvar} disabled={saving} className="w-full font-semibold rounded-full">
           {saving ? "Salvando..." : "Registrar solicitação"}
         </Button>
       </div>

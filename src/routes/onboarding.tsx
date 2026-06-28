@@ -13,7 +13,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Store, Package, MessageCircle, Users, LayoutDashboard, CreditCard, Check } from "lucide-react";
+import { IconBuildingStore, IconPackage, IconMessageCircle, IconUsers, IconLayoutDashboard, IconCreditCard, IconCheck } from "@tabler/icons-react";
 import { toast } from "sonner";
 import { motion, AnimatePresence } from "framer-motion";
 import confetti from "canvas-confetti";
@@ -47,12 +47,12 @@ export const Route = createFileRoute("/onboarding")({
 type StepKey = OnboardingStepKey;
 
 const STEPS: { id: number; key: StepKey; title: string; icon: ReactNode; desc: string }[] = [
-  { id: 1, key: "store_data",   title: "Dados da loja",        icon: <Store className="w-5 h-5" />,          desc: "Configure nome e informações" },
-  { id: 2, key: "first_product",title: "Primeiros produtos",   icon: <Package className="w-5 h-5" />,        desc: "Cadastre 3 itens" },
-  { id: 3, key: "payment",      title: "Formas de pagamento",  icon: <CreditCard className="w-5 h-5" />,     desc: "Selecione métodos" },
-  { id: 4, key: "pdv_tour",     title: "Aprenda o PDV",        icon: <LayoutDashboard className="w-5 h-5" />,desc: "Primeira venda" },
-  { id: 5, key: "team",         title: "Adicione sua equipe",  icon: <Users className="w-5 h-5" />,          desc: "Convide vendedores" },
-  { id: 6, key: "whatsapp",     title: "Conectar WhatsApp",    icon: <MessageCircle className="w-5 h-5" />,  desc: "Ative automações" },
+  { id: 1, key: "store_data",   title: "Dados da loja",        icon: <IconBuildingStore size={20} />,          desc: "Configure nome e informações" },
+  { id: 2, key: "first_product",title: "Primeiros produtos",   icon: <IconPackage size={20} />,        desc: "Cadastre 3 itens" },
+  { id: 3, key: "payment",      title: "Formas de pagamento",  icon: <IconCreditCard size={20} />,     desc: "Selecione métodos" },
+  { id: 4, key: "pdv_tour",     title: "Aprenda o PDV",        icon: <IconLayoutDashboard size={20} />,desc: "Primeira venda" },
+  { id: 5, key: "team",         title: "Adicione sua equipe",  icon: <IconUsers size={20} />,          desc: "Convide vendedores" },
+  { id: 6, key: "whatsapp",     title: "Conectar WhatsApp",    icon: <IconMessageCircle size={20} />,  desc: "Ative automações" },
 ];
 
 function Onboarding() {
@@ -184,7 +184,7 @@ function Onboarding() {
   }
 
   if (loading) {
-    return <div className="min-h-screen bg-[#F7F8FA] flex items-center justify-center font-black text-slate-400">Carregando onboarding...</div>;
+    return <div className="min-h-screen bg-[#F7F8FA] flex items-center justify-center font-semibold text-slate-400">Carregando onboarding...</div>;
   }
 
   return (
@@ -192,10 +192,10 @@ function Onboarding() {
       <header className="h-20 bg-white border-b border-slate-200 flex items-center justify-between px-6">
         <Logo height={40} />
         <div className="flex items-center gap-4">
-          <Badge className="bg-amber-100 text-amber-800 font-bold px-3 py-1 rounded-full">
+          <Badge className="bg-amber-100 text-amber-800 font-semibold px-3 py-1 rounded-full">
             ⏱️ {tenant?.trial_ends_at ? Math.max(0, Math.ceil((new Date(tenant.trial_ends_at).getTime() - Date.now()) / 86400000)) : 7} dias restantes
           </Badge>
-          <Button onClick={() => navigate({ to: "/app" })} className="bg-blue-600 text-white rounded-full px-6 font-bold">
+          <Button onClick={() => navigate({ to: "/app" })} className="bg-blue-600 text-white rounded-full px-6 font-semibold">
             Ir para o app →
           </Button>
         </div>
@@ -203,30 +203,30 @@ function Onboarding() {
 
       <div className="flex flex-1 overflow-hidden">
         <main className="flex-1 p-8 overflow-y-auto">
-          <h1 className="text-3xl font-black text-slate-900 mb-2">
+          <h1 className="text-3xl font-semibold text-slate-900 mb-2">
             Bem-vinda, {tenant?.store_name || "Loja"}! 👋
           </h1>
-          <p className="text-slate-500 font-bold mb-8">
+          <p className="text-slate-500 font-semibold mb-8">
             Complete o onboarding ao lado para liberar todas as funcionalidades.
           </p>
 
           <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm mb-8">
             <div className="flex justify-between items-center mb-4">
-              <h3 className="font-black text-lg">🚀 Configure sua loja em poucos minutos</h3>
-              <span className="font-black text-2xl text-blue-600">{progress}%</span>
+              <h3 className="font-semibold text-lg">🚀 Configure sua loja em poucos minutos</h3>
+              <span className="font-semibold text-2xl text-blue-600">{progress}%</span>
             </div>
             <Progress value={progress} className="h-2" />
-            <p className="text-slate-400 text-sm font-bold mt-2">
+            <p className="text-slate-400 text-sm font-semibold mt-2">
               {completed.length} de 6 etapas concluídas{skipped.length ? ` · ${skipped.length} pulada(s)` : ""}
             </p>
           </div>
 
           <div className="mt-8 bg-white rounded-3xl border border-slate-200 p-12 flex flex-col items-center text-center">
             <div className="w-20 h-20 bg-slate-100 rounded-full flex items-center justify-center text-slate-400 mb-6">
-              <Store className="w-10 h-10" />
+              <IconBuildingStore size={40} />
             </div>
-            <h2 className="text-2xl font-black">Sua loja está quase pronta!</h2>
-            <p className="text-slate-500 font-bold mt-2 mb-8">
+            <h2 className="text-2xl font-semibold">Sua loja está quase pronta!</h2>
+            <p className="text-slate-500 font-semibold mt-2 mb-8">
               Clique em uma das etapas ao lado para começar.
             </p>
             <Button
@@ -235,7 +235,7 @@ function Onboarding() {
                 if (next) setActiveStep(next.id);
                 else navigate({ to: "/app" });
               }}
-              className="bg-blue-600 text-white px-8 py-6 rounded-xl font-black"
+              className="bg-blue-600 text-white px-8 py-6 rounded-xl font-semibold"
             >
               {effectiveDone.size === 6 ? "Ir para o app →" : "Continuar próxima etapa →"}
             </Button>
@@ -243,8 +243,8 @@ function Onboarding() {
         </main>
 
         <aside className="w-[320px] bg-white border-l border-slate-200 p-6 overflow-y-auto">
-          <h2 className="font-black text-lg mb-1">🎯 Configuração inicial</h2>
-          <div className="text-blue-600 font-black text-sm mb-4">{completed.length}/6</div>
+          <h2 className="font-semibold text-lg mb-1">🎯 Configuração inicial</h2>
+          <div className="text-blue-600 font-semibold text-sm mb-4">{completed.length}/6</div>
           <Progress value={progress} className="h-1 mb-8" />
 
           <div className="space-y-3">
@@ -280,7 +280,7 @@ function Onboarding() {
                   >
                     <div
                       className={cn(
-                        "w-8 h-8 rounded-full flex items-center justify-center font-black shrink-0",
+                        "w-8 h-8 rounded-full flex items-center justify-center font-semibold shrink-0",
                         isDone
                           ? "bg-green-500 text-white"
                           : isSkipped
@@ -290,14 +290,14 @@ function Onboarding() {
                           : "border-2 border-slate-300 text-slate-400"
                       )}
                     >
-                      {isDone ? <Check className="w-4 h-4" /> : isSkipped ? "↷" : s.id}
+                      {isDone ? <IconCheck size={16} /> : isSkipped ? "↷" : s.id}
                     </div>
                     <div className="min-w-0">
-                      <div className="font-black text-sm flex items-center gap-2">
+                      <div className="font-semibold text-sm flex items-center gap-2">
                         {s.title}
-                        {hasDraft && !isDone && <span className="text-[9px] text-blue-600">rascunho</span>}
+                        {hasDraft && !isDone && <span className="text-xs text-blue-600">rascunho</span>}
                       </div>
-                      <div className="text-[10px] font-bold text-slate-400">{isSkipped ? "Pulada — retome quando quiser" : s.desc}</div>
+                      <div className="text-xs font-semibold text-slate-400">{isSkipped ? "Pulada — retome quando quiser" : s.desc}</div>
                     </div>
                   </motion.button>
                 );
@@ -321,16 +321,16 @@ function Onboarding() {
           <DialogContent className="max-w-2xl rounded-3xl p-0 max-h-[90vh] overflow-hidden flex flex-col">
             <DialogHeader className="px-8 pt-8 pb-2">
               <div className="flex items-center justify-between gap-3">
-                <Badge className="bg-blue-50 text-blue-700 font-black uppercase tracking-widest w-fit">
+                <Badge className="bg-blue-50 text-blue-700 font-semibold uppercase tracking-widest w-fit">
                   {`Passo ${activeStepConfig.id} de 6`}
                 </Badge>
                 {!completed.includes(activeStepConfig.key) && (
-                  <Button variant="ghost" size="sm" onClick={() => handleStepSkip(activeStepConfig.key)} className="text-xs font-bold text-slate-500">
+                  <Button variant="ghost" size="sm" onClick={() => handleStepSkip(activeStepConfig.key)} className="text-xs font-semibold text-slate-500">
                     Pular etapa
                   </Button>
                 )}
               </div>
-              <DialogTitle className="font-black text-2xl mt-2">{activeStepConfig.title}</DialogTitle>
+              <DialogTitle className="font-semibold text-2xl mt-2">{activeStepConfig.title}</DialogTitle>
               <DialogDescription className="text-slate-500 font-medium">
                 {activeStepConfig.desc}
               </DialogDescription>

@@ -11,7 +11,7 @@
  */
 
 import React, { useState, useEffect } from 'react';
-import { QrCode, Banknote, CreditCard, Store, Repeat, Layers, ChevronRight, ChevronLeft, Check, ShieldCheck, Receipt, MessageSquare, Plus, Trash2 } from 'lucide-react';
+import { IconQrcode, IconCash, IconCreditCard, IconBuildingStore, IconRepeat, IconStack2, IconChevronRight, IconChevronLeft, IconCheck, IconShieldCheck, IconReceipt, IconMessage, IconPlus, IconTrash } from "@tabler/icons-react";
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
@@ -97,12 +97,12 @@ export const PagamentoStage: React.FC<PagamentoStageProps> = ({
         {/* LEFT - Métodos */}
         <div className="bg-white rounded-3xl border border-slate-100 p-6 flex flex-col">
           <div className="flex items-center gap-3 mb-1">
-            <div className="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-black text-sm">4</div>
-            <h2 className="text-xl font-black text-slate-900">Pagamento</h2>
+            <div className="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-semibold text-sm">4</div>
+            <h2 className="text-xl font-semibold text-slate-900">Pagamento</h2>
           </div>
           <p className="text-sm font-semibold text-slate-400 ml-11 mb-6">Escolha a forma de pagamento e finalize sua compra.</p>
 
-          <p className="text-sm font-black text-slate-700 mb-3">Formas de pagamento</p>
+          <p className="text-sm font-semibold text-slate-700 mb-3">Formas de pagamento</p>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
             {formas.slice(0, 4).map(o => (
               <FormaCard key={o.key} active={forma === o.key} onClick={() => setarFormaUnica(o.key)} icon={o.icon} label={o.label} />
@@ -117,9 +117,9 @@ export const PagamentoStage: React.FC<PagamentoStageProps> = ({
           {forma === 'multiplas' && (
             <div className="border border-slate-100 rounded-2xl p-4 bg-slate-50/50">
               <div className="flex items-center justify-between mb-3">
-                <p className="text-sm font-black text-slate-700">Dividir pagamento</p>
-                <Button size="sm" onClick={addLinha} className="h-8 rounded-lg bg-blue-600 hover:bg-blue-700 text-xs font-black gap-1">
-                  <Plus className="w-3.5 h-3.5" /> Adicionar
+                <p className="text-sm font-semibold text-slate-700">Dividir pagamento</p>
+                <Button size="sm" onClick={addLinha} className="h-8 rounded-lg bg-blue-600 hover:bg-blue-700 text-xs font-semibold gap-1">
+                  <IconPlus className="w-3.5 h-3.5" /> Adicionar
                 </Button>
               </div>
 
@@ -129,7 +129,7 @@ export const PagamentoStage: React.FC<PagamentoStageProps> = ({
                     <select
                       value={p.forma_pagamento}
                       onChange={(e) => alterarLinha(idx, { forma_pagamento: e.target.value })}
-                      className="h-10 rounded-lg border border-slate-100 bg-white text-xs font-bold text-slate-700 px-2"
+                      className="h-10 rounded-lg border border-slate-100 bg-white text-xs font-semibold text-slate-700 px-2"
                     >
                       {formasSimples.map(f => (
                         <option key={f.key} value={f.key}>{f.label}</option>
@@ -141,25 +141,25 @@ export const PagamentoStage: React.FC<PagamentoStageProps> = ({
                       min="0"
                       value={(Number(p.valor) || 0) / 100}
                       onChange={(e) => alterarLinha(idx, { valor: Math.round(parseFloat(e.target.value || '0') * 100) })}
-                      className="h-10 rounded-lg text-xs font-bold text-right"
+                      className="h-10 rounded-lg text-xs font-semibold text-right"
                     />
                     <button
                       onClick={() => removerLinha(idx)}
                       disabled={multi.length === 1}
                       className="w-10 h-10 rounded-lg flex items-center justify-center text-slate-400 hover:text-red-600 hover:bg-red-50 disabled:opacity-30"
                     >
-                      <Trash2 className="w-4 h-4" />
+                      <IconTrash size={16} />
                     </button>
                   </div>
                 ))}
               </div>
 
-              <div className="mt-3 flex items-center justify-between text-xs font-black">
+              <div className="mt-3 flex items-center justify-between text-xs font-semibold">
                 <span className="text-slate-500">Total informado</span>
                 <span className="text-slate-900">{brl(totalPago)}</span>
               </div>
               <div className={cn(
-                "flex items-center justify-between text-xs font-black mt-1",
+                "flex items-center justify-between text-xs font-semibold mt-1",
                 diferenca === 0 ? "text-emerald-600" : "text-amber-600"
               )}>
                 <span>{diferenca === 0 ? "Pagamento completo" : diferenca > 0 ? "Falta" : "Excedente"}</span>
@@ -170,9 +170,9 @@ export const PagamentoStage: React.FC<PagamentoStageProps> = ({
 
           <button
             onClick={() => setObsOpen(!obsOpen)}
-            className="mt-4 inline-flex items-center gap-2 text-xs font-black text-blue-600 hover:text-blue-700 w-fit"
+            className="mt-4 inline-flex items-center gap-2 text-xs font-semibold text-blue-600 hover:text-blue-700 w-fit"
           >
-            <MessageSquare className="w-4 h-4" /> Adicionar observação (opcional)
+            <IconMessage size={16} /> Adicionar observação (opcional)
           </button>
           {obsOpen && (
             <Input
@@ -188,22 +188,22 @@ export const PagamentoStage: React.FC<PagamentoStageProps> = ({
         <div className="flex flex-col gap-4">
           <div className="bg-white rounded-3xl border border-slate-100 p-6">
             <div className="flex items-center gap-2 mb-5">
-              <Receipt className="w-5 h-5 text-blue-600" />
-              <h3 className="font-black text-slate-900">Resumo da venda</h3>
+              <IconReceipt className="text-blue-600" size={20} />
+              <h3 className="font-semibold text-slate-900">Resumo da venda</h3>
             </div>
 
             <div className="bg-blue-50 rounded-2xl p-5 text-center mb-5">
-              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 mb-1">Total a pagar</p>
-              <p className="text-4xl font-black text-blue-600">{brl(totalVenda)}</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500 mb-1">Total a pagar</p>
+              <p className="text-4xl font-semibold text-blue-600">{brl(totalVenda)}</p>
             </div>
 
-            <p className="text-xs font-black text-slate-700 border-b border-slate-100 pb-2 mb-3">Detalhes do pagamento</p>
+            <p className="text-xs font-semibold text-slate-700 border-b border-slate-100 pb-2 mb-3">Detalhes do pagamento</p>
             <div className="space-y-2 mb-5">
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Forma selecionada</p>
+                <p className="text-xs font-semibold uppercase tracking-widest text-slate-400">Forma selecionada</p>
                 <div className="flex items-center gap-2 mt-1">
                   <span className="w-2 h-2 rounded-full bg-blue-600"></span>
-                  <span className="text-sm font-black text-slate-900">{formaSelecionada.label}</span>
+                  <span className="text-sm font-semibold text-slate-900">{formaSelecionada.label}</span>
                 </div>
               </div>
               {forma === 'multiplas' && (
@@ -212,8 +212,8 @@ export const PagamentoStage: React.FC<PagamentoStageProps> = ({
                     const f = formasSimples.find(x => x.key === p.forma_pagamento);
                     return (
                       <div key={i} className="flex items-center justify-between text-xs">
-                        <span className="text-slate-500 font-bold">{f?.label}</span>
-                        <span className="text-slate-900 font-black">{brl(Number(p.valor) || 0)}</span>
+                        <span className="text-slate-500 font-semibold">{f?.label}</span>
+                        <span className="text-slate-900 font-semibold">{brl(Number(p.valor) || 0)}</span>
                       </div>
                     );
                   })}
@@ -224,13 +224,13 @@ export const PagamentoStage: React.FC<PagamentoStageProps> = ({
             <Button
               disabled={loading || (forma === 'multiplas' && diferenca !== 0)}
               onClick={onContinue}
-              className="w-full h-14 rounded-xl bg-blue-600 hover:bg-blue-700 font-black text-sm shadow-lg shadow-blue-600/20 gap-2"
+              className="w-full h-14 rounded-xl bg-blue-600 hover:bg-blue-700 font-semibold text-sm shadow-lg shadow-blue-600/20 gap-2"
             >
-              {loading ? 'Processando...' : <>Finalizar venda <ChevronRight className="w-4 h-4" /></>}
+              {loading ? 'Processando...' : <>Finalizar venda <IconChevronRight size={16} /></>}
             </Button>
 
-            <div className="flex items-center justify-center gap-2 mt-3 text-xs text-slate-400 font-bold">
-              <ShieldCheck className="w-4 h-4 text-emerald-500" /> Ambiente 100% seguro
+            <div className="flex items-center justify-center gap-2 mt-3 text-xs text-slate-400 font-semibold">
+              <IconShieldCheck className="text-emerald-500" size={16} /> Ambiente 100% seguro
             </div>
           </div>
         </div>
@@ -239,20 +239,20 @@ export const PagamentoStage: React.FC<PagamentoStageProps> = ({
       {/* Footer */}
       <div className="flex items-center justify-between bg-white rounded-3xl border border-slate-100 p-4">
         <div className="flex items-center gap-4">
-          <Button variant="outline" onClick={onBack} className="h-12 rounded-xl font-black text-xs gap-2">
-            <ChevronLeft className="w-4 h-4" /> Voltar
+          <Button variant="outline" onClick={onBack} className="h-12 rounded-xl font-semibold text-xs gap-2">
+            <IconChevronLeft size={16} /> Voltar
           </Button>
           <div>
-            <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Total</p>
-            <p className="text-lg font-black text-blue-600">{brl(totalVenda)}</p>
+            <p className="text-xs font-semibold uppercase tracking-widest text-slate-400">Total</p>
+            <p className="text-lg font-semibold text-blue-600">{brl(totalVenda)}</p>
           </div>
         </div>
         <Button
           onClick={onContinue}
           disabled={loading || (forma === 'multiplas' && diferenca !== 0)}
-          className="h-12 px-8 rounded-xl bg-blue-600 hover:bg-blue-700 font-black text-xs uppercase tracking-widest gap-2 shadow-lg shadow-blue-600/20"
+          className="h-12 px-8 rounded-xl bg-blue-600 hover:bg-blue-700 font-semibold text-xs uppercase tracking-widest gap-2 shadow-lg shadow-blue-600/20"
         >
-          <Check className="w-4 h-4" /> Finalizar venda · {brl(totalVenda)} <ChevronRight className="w-4 h-4" />
+          <IconCheck size={16} /> Finalizar venda · {brl(totalVenda)} <IconChevronRight size={16} />
         </Button>
       </div>
     </div>
@@ -270,10 +270,10 @@ const FormaCard: React.FC<{ active: boolean; onClick: () => void; icon: any; lab
     )}
   >
     <Icon className={cn("w-6 h-6", active ? "text-blue-600" : "text-slate-500")} />
-    <span className={cn("text-xs font-black", active ? "text-blue-600" : "text-slate-700")}>{label}</span>
+    <span className={cn("text-xs font-semibold", active ? "text-blue-600" : "text-slate-700")}>{label}</span>
     {active && (
       <span className="absolute top-2 right-2 w-5 h-5 rounded-full bg-blue-600 text-white flex items-center justify-center">
-        <Check className="w-3 h-3" />
+        <IconCheck size={12} />
       </span>
     )}
   </button>

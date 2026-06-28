@@ -34,12 +34,12 @@ function Privacidade() {
     <div className="min-h-screen bg-white">
       <header className="border-b border-slate-100 px-6 py-4">
         <div className="max-w-4xl mx-auto flex items-center justify-between">
-          <Link to="/"><Logo /></Link>
-          <Link to="/" className="text-sm font-bold text-slate-600 hover:text-slate-900">← Voltar</Link>
+          <IconLink to="/"><Logo /></IconLink>
+          <IconLink to="/" className="text-sm font-semibold text-slate-600 hover:text-slate-900">← Voltar</IconLink>
         </div>
       </header>
       <main className="max-w-3xl mx-auto px-6 py-12 prose prose-slate">
-        <h1 className="text-4xl font-black text-slate-900 mb-2">Política de Privacidade</h1>
+        <h1 className="text-4xl font-semibold text-slate-900 mb-2">Política de Privacidade</h1>
         <p className="text-sm text-slate-500 mb-8">Última atualização: 21 de junho de 2026</p>
 
         <p>O Vendy360 ("nós", "Vendy360" ou "Plataforma") respeita sua privacidade e está comprometido com a proteção dos seus dados pessoais, em conformidade com a <strong>Lei Geral de Proteção de Dados (Lei nº 13.709/2018 — LGPD)</strong>.</p>

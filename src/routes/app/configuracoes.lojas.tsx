@@ -28,7 +28,7 @@ import {
   DialogFooter,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Building2, Plus, Pencil, Trash2, Star, Lock } from "lucide-react";
+import { IconBuilding, IconPlus, IconPencil, IconTrash, IconStar, IconLock } from "@tabler/icons-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/app/configuracoes/lojas")({
@@ -156,7 +156,7 @@ function LojasPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-black tracking-tight">Minhas Lojas</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">Minhas Lojas</h1>
           <p className="text-sm text-muted-foreground font-medium">
             Gerencie suas unidades, estoques e configurações por loja.
           </p>
@@ -170,7 +170,7 @@ function LojasPage() {
         >
           <DialogTrigger asChild>
             <Button disabled={!canCreateMore} className="gap-2">
-              <Plus className="w-4 h-4" />
+              <IconPlus size={16} />
               Nova Loja
             </Button>
           </DialogTrigger>
@@ -185,7 +185,7 @@ function LojasPage() {
       {!isMultiLoja && lojasList.length >= 1 && (
         <Card className="border-amber-200 bg-amber-50 dark:bg-amber-950/20">
           <CardContent className="p-4 flex items-center gap-3">
-            <Lock className="w-5 h-5 text-amber-600 shrink-0" />
+            <IconLock className="text-amber-600 shrink-0" size={20} />
             <div className="text-sm">
               <strong>Multi-loja é exclusivo do plano Empresarial.</strong>{" "}
               Faça upgrade para cadastrar mais unidades.
@@ -201,13 +201,13 @@ function LojasPage() {
         {!isLoading && lojasList.length === 0 && (
           <Card className="col-span-full">
             <CardContent className="p-12 text-center">
-              <Building2 className="w-12 h-12 mx-auto text-muted-foreground mb-3" />
-              <p className="font-bold mb-1">Nenhuma loja cadastrada</p>
+              <IconBuilding className="mx-auto text-muted-foreground mb-3" size={48} />
+              <p className="font-semibold mb-1">Nenhuma loja cadastrada</p>
               <p className="text-sm text-muted-foreground mb-4">
                 Cadastre sua primeira loja para começar.
               </p>
               <Button onClick={() => setDialogOpen(true)}>
-                <Plus className="w-4 h-4 mr-2" />
+                <IconPlus className="mr-2" size={16} />
                 Cadastrar loja
               </Button>
             </CardContent>
@@ -219,7 +219,7 @@ function LojasPage() {
               <div className="flex items-start justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
-                    <Building2 className="w-5 h-5 text-primary" />
+                    <IconBuilding className="text-primary" size={20} />
                   </div>
                   <div>
                     <CardTitle className="text-base">{loja.nome}</CardTitle>
@@ -230,7 +230,7 @@ function LojasPage() {
                 </div>
                 {loja.is_principal && (
                   <Badge variant="secondary" className="gap-1">
-                    <Star className="w-3 h-3" /> Principal
+                    <IconStar size={12} /> Principal
                   </Badge>
                 )}
               </div>
@@ -250,7 +250,7 @@ function LojasPage() {
               )}
               <Badge
                 variant={loja.ativa ? "default" : "outline"}
-                className="text-[10px]"
+                className="text-xs"
               >
                 {loja.ativa ? "Ativa" : "Inativa"}
               </Badge>
@@ -264,7 +264,7 @@ function LojasPage() {
                     setDialogOpen(true);
                   }}
                 >
-                  <Pencil className="w-3 h-3 mr-1" /> Editar
+                  <IconPencil className="mr-1" size={12} /> Editar
                 </Button>
                 {!loja.is_principal && (
                   <Button
@@ -272,7 +272,7 @@ function LojasPage() {
                     variant="outline"
                     onClick={() => setPrincipalMut.mutate(loja.id)}
                   >
-                    <Star className="w-3 h-3 mr-1" /> Principal
+                    <IconStar className="mr-1" size={12} /> Principal
                   </Button>
                 )}
                 {!loja.is_principal && (
@@ -285,7 +285,7 @@ function LojasPage() {
                         deleteMut.mutate(loja.id);
                     }}
                   >
-                    <Trash2 className="w-3 h-3" />
+                    <IconTrash size={12} />
                   </Button>
                 )}
               </div>

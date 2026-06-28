@@ -23,7 +23,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, Dialog
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { AlertTriangle, Plus, FileText } from "lucide-react";
+import { IconAlertTriangle, IconPlus, IconFileText } from "@tabler/icons-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/app/rh/advertencias")({ component: AdvertenciasPage });
@@ -34,7 +34,7 @@ function AdvertenciasPage() {
   const [funcs, setFuncs] = useState<any[]>([]);
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({ funcionario_id: "", tipo: "verbal", motivo: "", descricao: "", data_ocorrencia: "", suspensao_dias: 0 });
-  const [file, setFile] = useState<File | null>(null);
+  const [file, setFile] = useState<IconFile | null>(null);
 
   async function load() {
     if (!tenantId) return;
@@ -90,11 +90,11 @@ function AdvertenciasPage() {
     <div className="p-8 space-y-6">
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
-          <h1 className="text-3xl font-black flex items-center gap-3"><AlertTriangle className="w-8 h-8 text-rose-600" /> Advertências</h1>
+          <h1 className="text-3xl font-semibold flex items-center gap-3"><IconAlertTriangle className="text-rose-600" size={32} /> Advertências</h1>
           <p className="text-slate-500 text-sm">Registro formal de ocorrências disciplinares — anexe o documento assinado</p>
         </div>
         <Dialog open={open} onOpenChange={setOpen}>
-          <DialogTrigger asChild><Button className="gap-2"><Plus className="w-4 h-4" /> Nova Advertência</Button></DialogTrigger>
+          <DialogTrigger asChild><Button className="gap-2"><IconPlus size={16} /> Nova Advertência</Button></DialogTrigger>
           <DialogContent className="max-w-2xl">
             <DialogHeader><DialogTitle>Registrar advertência</DialogTitle></DialogHeader>
             <div className="space-y-4">
@@ -138,7 +138,7 @@ function AdvertenciasPage() {
       <Card>
         <CardHeader><CardTitle>Histórico</CardTitle></CardHeader>
         <CardContent>
-          <Table>
+          <IconTable>
             <TableHeader>
               <TableRow>
                 <TableHead>Data</TableHead>
@@ -157,7 +157,7 @@ function AdvertenciasPage() {
                   <TableCell className="font-medium">{r.funcionarios?.nome ?? "—"}</TableCell>
                   <TableCell><Badge variant="secondary" className={tipoCor[r.tipo] || ""}>{r.tipo}{r.suspensao_dias ? ` (${r.suspensao_dias}d)` : ""}</Badge></TableCell>
                   <TableCell className="text-sm">{r.motivo}</TableCell>
-                  <TableCell>{r.documento_url ? <FileText className="w-4 h-4 text-indigo-500" /> : "—"}</TableCell>
+                  <TableCell>{r.documento_url ? <IconFileText className="text-indigo-500" size={16} /> : "—"}</TableCell>
                   <TableCell>{r.ciencia_funcionario
                     ? <Badge className="bg-emerald-100 text-emerald-700" variant="secondary">Sim</Badge>
                     : <Button size="sm" variant="ghost" onClick={() => marcarCiencia(r.id)}>Marcar</Button>}
@@ -165,7 +165,7 @@ function AdvertenciasPage() {
                 </TableRow>
               ))}
             </TableBody>
-          </Table>
+          </IconTable>
         </CardContent>
       </Card>
     </div>

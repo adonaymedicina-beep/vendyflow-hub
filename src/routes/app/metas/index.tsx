@@ -18,7 +18,7 @@ import { Progress } from "@/components/ui/progress";
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { Slider } from "@/components/ui/slider";
-import { Target, Plus, RefreshCw, Settings2, Calendar, Trash2, Calculator, TrendingUp, Trophy, Sparkles } from "lucide-react";
+import { IconTarget, IconPlus, IconRefresh, IconSettings2, IconCalendar, IconTrash, IconCalculator, IconTrendingUp, IconTrophy, IconSparkles } from "@tabler/icons-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/app/metas/")({ component: MetasPage });
@@ -300,21 +300,21 @@ function MetasPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-[22px] font-semibold tracking-tight text-[#0D1117] flex items-center gap-2">
-            <Target className="w-5 h-5 text-[#4F3EF5]" /> Metas
+            <IconTarget className="text-[#4F3EF5]" size={20} /> Metas
           </h1>
           <p className="text-[12px] text-slate-500 mt-0.5">Pace, calculadora e ranking — {meses[mes - 1]}/{ano}</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" size="sm" onClick={() => setOpenCustos(true)} className="h-9 text-[12px]">
-            <Calculator className="w-3.5 h-3.5 mr-1.5" />Configurar custos
+            <IconCalculator className="w-3.5 h-3.5 mr-1.5" />Configurar custos
           </Button>
           <Button variant="outline" size="sm" onClick={load} className="h-9 text-[12px]">
-            <RefreshCw className="w-3.5 h-3.5 mr-1.5" />Recalcular
+            <IconRefresh className="w-3.5 h-3.5 mr-1.5" />Recalcular
           </Button>
           <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
               <Button size="sm" className="h-9 text-[12px] bg-[#4F3EF5] hover:bg-[#3F31D6]">
-                <Plus className="w-3.5 h-3.5 mr-1.5" />Nova meta
+                <IconPlus className="w-3.5 h-3.5 mr-1.5" />Nova meta
               </Button>
             </DialogTrigger>
             <DialogContent>
@@ -368,7 +368,7 @@ function MetasPage() {
       {/* Banner pace */}
       <div className={`rounded-xl border ${paceStatus.border} ${paceStatus.bg} px-4 py-3 flex items-center gap-3 flex-wrap`}>
         <div className="h-8 w-8 rounded-lg bg-white/70 flex items-center justify-center">
-          <Sparkles className="w-4 h-4" style={{ color: paceStatus.color }} />
+          <IconSparkles size={16} style={{ color: paceStatus.color }} />
         </div>
         <div className="flex-1 min-w-[220px]">
           <p className="text-[13px] font-semibold" style={{ color: paceStatus.color }}>{paceStatus.label}</p>
@@ -380,7 +380,7 @@ function MetasPage() {
         </div>
         {faltaHojeFecharSemana > 0 && (
           <div className="text-right">
-            <p className="text-[10px] uppercase tracking-wider text-slate-500 font-semibold">Faltam esta semana</p>
+            <p className="text-xs uppercase tracking-wider text-slate-500 font-semibold">Faltam esta semana</p>
             <p className="text-[14px] font-semibold text-[#4F3EF5]">{fmtR(faltaHojeFecharSemana)}</p>
           </div>
         )}
@@ -396,13 +396,13 @@ function MetasPage() {
           <Card key={k.label} className="border border-slate-100 shadow-none rounded-xl">
             <CardContent className="p-4">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-[10px] font-semibold uppercase tracking-widest text-slate-500">{k.label}</span>
-                <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full" style={{ background: `${k.color}15`, color: k.color }}>
+                <span className="text-xs font-semibold uppercase tracking-widest text-slate-500">{k.label}</span>
+                <span className="text-xs font-semibold px-2 py-0.5 rounded-full" style={{ background: `${k.color}15`, color: k.color }}>
                   {k.pct.toFixed(0)}%
                 </span>
               </div>
               <p className="text-[20px] font-semibold text-[#0D1117] leading-none">{fmtR(k.real)}</p>
-              <p className="text-[11px] text-slate-500 mt-1">de {fmtR(k.meta)}</p>
+              <p className="text-xs text-slate-500 mt-1">de {fmtR(k.meta)}</p>
               <div className="h-1.5 mt-3 rounded-full bg-slate-100 overflow-hidden">
                 <div className={`h-full ${k.bar}`} style={{ width: `${Math.min(100, k.pct)}%` }} />
               </div>
@@ -419,7 +419,7 @@ function MetasPage() {
             <CardContent className="p-4">
               <div className="flex items-center justify-between mb-3">
                 <h3 className="text-[13px] font-semibold text-[#0D1117]">Semanas do mês</h3>
-                <span className="text-[11px] text-slate-500">{meses[mes - 1]} {ano}</span>
+                <span className="text-xs text-slate-500">{meses[mes - 1]} {ano}</span>
               </div>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
                 {semanas.map((s, i) => {
@@ -434,7 +434,7 @@ function MetasPage() {
                       key={i}
                       className={`rounded-xl border p-3 ${atual ? "border-[#4F3EF5] bg-[#EEEDFE]" : "border-slate-100"} ${futura ? "opacity-50" : ""}`}
                     >
-                      <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                      <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
                         S{i + 1} · {primeiroDia}–{ultimoDia} {meses[mes - 1].toLowerCase()}
                       </p>
                       <p className="text-[15px] font-semibold text-[#0D1117] mt-1.5">{fmtR(real)}</p>
@@ -457,10 +457,10 @@ function MetasPage() {
             <CardContent className="p-4">
               <div className="flex items-center justify-between mb-3">
                 <h3 className="text-[13px] font-semibold text-[#0D1117] flex items-center gap-1.5">
-                  <Calendar className="w-3.5 h-3.5 text-[#4F3EF5]" /> Funcionamento da loja
+                  <IconCalendar className="w-3.5 h-3.5 text-[#4F3EF5]" /> Funcionamento da loja
                 </h3>
                 <Button variant="outline" size="sm" className="h-8 text-[11.5px]" onClick={() => setOpenFuncionamento(true)}>
-                  <Settings2 className="w-3 h-3 mr-1" />Editar
+                  <IconSettings2 className="mr-1" size={12} />Editar
                 </Button>
               </div>
               <div className="grid grid-cols-7 gap-1.5">
@@ -470,7 +470,7 @@ function MetasPage() {
                   return (
                     <div key={d} className={`rounded-lg border p-2 text-center ${pesoCor(peso)}`}>
                       <p className="text-[10.5px] font-semibold">{diasSemanaCurto[d]}</p>
-                      <p className="text-[11px] font-semibold mt-0.5">{peso === 0 ? "—" : `${peso.toLocaleString("pt-BR")}×`}</p>
+                      <p className="text-xs font-semibold mt-0.5">{peso === 0 ? "—" : `${peso.toLocaleString("pt-BR")}×`}</p>
                     </div>
                   );
                 })}
@@ -482,7 +482,7 @@ function MetasPage() {
           <Card className="border border-slate-100 shadow-none rounded-xl">
             <CardContent className="p-4">
               <h3 className="text-[13px] font-semibold text-[#0D1117] flex items-center gap-1.5 mb-3">
-                <Trophy className="w-3.5 h-3.5 text-[#4F3EF5]" /> Ranking de vendedores
+                <IconTrophy className="w-3.5 h-3.5 text-[#4F3EF5]" /> Ranking de vendedores
               </h3>
               {rankingVend.length === 0 ? (
                 <p className="text-[12px] text-slate-400 text-center py-6">Sem metas de vendedores neste mês</p>
@@ -495,16 +495,16 @@ function MetasPage() {
                     const corPos = i === 0 ? "bg-amber-100 text-amber-700" : "bg-slate-100 text-slate-600";
                     return (
                       <li key={v.id} className="flex items-center gap-3 p-2 rounded-lg hover:bg-slate-50">
-                        <div className={`w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-semibold ${corPos}`}>{i + 1}</div>
-                        <div className="w-8 h-8 rounded-full bg-[#EEEDFE] text-[#3C3489] flex items-center justify-center text-[11px] font-semibold">
+                        <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-semibold ${corPos}`}>{i + 1}</div>
+                        <div className="w-8 h-8 rounded-full bg-[#EEEDFE] text-[#3C3489] flex items-center justify-center text-xs font-semibold">
                           {iniciais}
                         </div>
                         <div className="flex-1 min-w-0">
                           <p className="text-[12.5px] font-semibold text-[#0D1117] truncate">{nome}</p>
-                          <p className="text-[11px] text-slate-500">{fmt(v.valor_realizado || 0)} de {fmt(v.valor_meta || 0)}</p>
+                          <p className="text-xs text-slate-500">{fmt(v.valor_realizado || 0)} de {fmt(v.valor_meta || 0)}</p>
                         </div>
                         <span
-                          className="text-[11px] font-semibold px-2 py-0.5 rounded-full"
+                          className="text-xs font-semibold px-2 py-0.5 rounded-full"
                           style={{
                             background: pct >= 100 ? "#E1F5EE" : pct >= 70 ? "#EEEDFE" : "#FAEEDA",
                             color: pct >= 100 ? "#0F6E56" : pct >= 70 ? "#3C3489" : "#B45309",
@@ -527,7 +527,7 @@ function MetasPage() {
           <Card className="border border-slate-100 shadow-none rounded-xl">
             <CardContent className="p-4">
               <h3 className="text-[13px] font-semibold text-[#0D1117] flex items-center gap-1.5 mb-3">
-                <Calculator className="w-3.5 h-3.5 text-[#4F3EF5]" /> Calculadora de meta
+                <IconCalculator className="w-3.5 h-3.5 text-[#4F3EF5]" /> Calculadora de meta
               </h3>
               {custos.length === 0 ? (
                 <p className="text-[11.5px] text-slate-400 text-center py-3">
@@ -550,15 +550,15 @@ function MetasPage() {
               </div>
               <div className="mt-3">
                 <div className="flex items-center justify-between mb-1.5">
-                  <span className="text-[11px] text-slate-500">Margem desejada</span>
+                  <span className="text-xs text-slate-500">Margem desejada</span>
                   <span className="text-[12px] font-semibold text-[#3C3489]">{margem}%</span>
                 </div>
                 <Slider value={[margem]} min={5} max={60} step={1} onValueChange={(v) => setMargem(v[0])} />
               </div>
               <div className="mt-3 rounded-lg bg-[#EEEDFE] border border-[#AFA9EC] p-3 text-center">
-                <p className="text-[10px] uppercase tracking-wider text-[#3C3489] font-semibold">Meta sugerida</p>
+                <p className="text-xs uppercase tracking-wider text-[#3C3489] font-semibold">Meta sugerida</p>
                 <p className="text-[18px] font-semibold text-[#4F3EF5] mt-0.5">{fmtR(metaCalculadora)}</p>
-                <p className="text-[10px] text-slate-500">Total ÷ (1 − {margem}%)</p>
+                <p className="text-xs text-slate-500">Total ÷ (1 − {margem}%)</p>
               </div>
               <Button className="w-full mt-3 h-9 text-[12px] bg-[#4F3EF5] hover:bg-[#3F31D6]" onClick={aplicarMetaCalculada}>
                 Aplicar como meta mensal
@@ -570,7 +570,7 @@ function MetasPage() {
           <Card className="border border-slate-100 shadow-none rounded-xl">
             <CardContent className="p-4">
               <h3 className="text-[13px] font-semibold text-[#0D1117] flex items-center gap-1.5 mb-3">
-                <TrendingUp className="w-3.5 h-3.5 text-[#4F3EF5]" /> Pace do mês
+                <IconTrendingUp className="w-3.5 h-3.5 text-[#4F3EF5]" /> Pace do mês
               </h3>
               <dl className="space-y-2 text-[11.5px]">
                 <div className="flex justify-between"><dt className="text-slate-500">Dias ponderados</dt><dd className="font-semibold">{totalPeso.toFixed(1)}</dd></div>
@@ -603,10 +603,10 @@ function MetasPage() {
                   <li key={c.id} className="flex items-center gap-2 p-2 rounded-lg border border-slate-100">
                     <div className="flex-1">
                       <p className="text-[12.5px] font-semibold">{c.nome}</p>
-                      <p className="text-[11px] text-slate-500">{fmtR(c.valor / 100)}</p>
+                      <p className="text-xs text-slate-500">{fmtR(c.valor / 100)}</p>
                     </div>
                     <Button variant="ghost" size="sm" className="h-7 w-7 p-0 text-rose-600" onClick={() => removerCusto(c.id)}>
-                      <Trash2 className="w-3.5 h-3.5" />
+                      <IconTrash className="w-3.5 h-3.5" />
                     </Button>
                   </li>
                 ))}
@@ -615,7 +615,7 @@ function MetasPage() {
             <div className="border-t border-slate-100 pt-3 grid grid-cols-[1fr_120px_auto] gap-2">
               <Input placeholder="Aluguel, luz..." value={novoCusto.nome} onChange={(e) => setNovoCusto({ ...novoCusto, nome: e.target.value })} />
               <Input type="number" placeholder="R$" value={novoCusto.valor} onChange={(e) => setNovoCusto({ ...novoCusto, valor: e.target.value })} />
-              <Button onClick={addCusto} className="bg-[#4F3EF5]"><Plus className="w-3.5 h-3.5" /></Button>
+              <Button onClick={addCusto} className="bg-[#4F3EF5]"><IconPlus className="w-3.5 h-3.5" /></Button>
             </div>
           </div>
         </DialogContent>

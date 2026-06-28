@@ -21,8 +21,8 @@ function AdminDashboard() {
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="text-2xl md:text-3xl font-black text-slate-900">Dashboard</h1>
-        <p className="text-xs md:text-sm font-bold text-slate-500 mt-1">
+        <h1 className="text-2xl md:text-3xl font-semibold text-slate-900">Dashboard</h1>
+        <p className="text-xs md:text-sm font-semibold text-slate-500 mt-1">
           Visão consolidada da plataforma em tempo real.
         </p>
       </header>

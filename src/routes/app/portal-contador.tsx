@@ -12,23 +12,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/hooks/use-tenant";
 import { toast } from "sonner";
-import {
-  Building2,
-  BarChart3,
-  FileText,
-  DollarSign,
-  Database,
-  Receipt,
-  Download,
-  AlertCircle,
-  Archive,
-  TrendingUp,
-  TrendingDown,
-  Calendar,
-  Shield,
-  Plus,
-  ExternalLink,
-} from "lucide-react";
+import { IconBuilding, IconChartBar, IconFileText, IconCurrencyDollar, IconDatabase, IconReceipt, IconDownload, IconAlertCircle, IconArchive, IconTrendingUp, IconTrendingDown, IconCalendar, IconShield, IconPlus, IconExternalLink } from "@tabler/icons-react";
 import {
   BarChart,
   Bar,
@@ -200,16 +184,16 @@ function PortalContador() {
   function statusBadge(v: { status: string | null; data_vencimento: string }) {
     const status = v.status ?? "pendente";
     if (status === "pago") {
-      return <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">Pago</span>;
+      return <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">Pago</span>;
     }
     const dias = diasAteHoje(v.data_vencimento);
     if (status === "atrasado" || dias < 0) {
-      return <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-red-50 text-red-700">Atrasado</span>;
+      return <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-red-50 text-red-700">Atrasado</span>;
     }
     if (dias <= 7) {
-      return <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700">Urgente</span>;
+      return <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700">Urgente</span>;
     }
-    return <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">Pendente</span>;
+    return <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">Pendente</span>;
   }
 
   async function revogarAcesso() {
@@ -251,7 +235,7 @@ function PortalContador() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <div className="w-11 h-11 bg-slate-900 rounded-xl flex items-center justify-center text-white">
-            <Building2 className="w-5 h-5" />
+            <IconBuilding size={20} />
           </div>
           <div>
             <h1 className="text-xl font-semibold tracking-tight text-slate-900">Portal do Contador</h1>
@@ -263,7 +247,7 @@ function PortalContador() {
             className="h-10 px-4 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 flex items-center gap-2 hover:bg-slate-50"
             onClick={() => toast.info("Exportação de XML NFe será disponibilizada em breve")}
           >
-            <Archive className="w-4 h-4" /> Exportar XML (NFe)
+            <IconArchive size={16} /> Exportar XML (NFe)
           </button>
           <button
             className="h-10 px-4 rounded-xl bg-slate-900 text-white text-xs font-semibold flex items-center gap-2 hover:bg-slate-800"
@@ -272,7 +256,7 @@ function PortalContador() {
               toast.info(`Gerando relatório anual ${ano}...`);
             }}
           >
-            <Download className="w-4 h-4" /> Relatório anual
+            <IconDownload size={16} /> Relatório anual
           </button>
         </div>
       </div>
@@ -282,50 +266,50 @@ function PortalContador() {
         <div className="rounded-xl border border-slate-100 bg-white p-4">
           <div className="flex items-center gap-2 mb-3">
             <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: "#EEF2FF" }}>
-              <TrendingUp className="w-3.5 h-3.5" style={{ color: COLOR_PRIMARY }} />
+              <IconTrendingUp className="w-3.5 h-3.5" style={{ color: COLOR_PRIMARY }} />
             </div>
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Faturamento bruto</span>
+            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Faturamento bruto</span>
           </div>
           <div className="text-2xl font-semibold text-slate-900">{brl(faturamentoBruto)}</div>
-          <div className="text-[11px] text-slate-500 mt-1">{MESES_LONGO[mesAtual - 1]} / {anoAtual}</div>
+          <div className="text-xs text-slate-500 mt-1">{MESES_LONGO[mesAtual - 1]} / {anoAtual}</div>
         </div>
 
         <div className="rounded-xl border border-slate-100 bg-white p-4">
           <div className="flex items-center gap-2 mb-3">
             <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: "#FFFBEB" }}>
-              <BarChart3 className="w-3.5 h-3.5" style={{ color: COLOR_AMBER }} />
+              <IconChartBar className="w-3.5 h-3.5" style={{ color: COLOR_AMBER }} />
             </div>
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Carga tributária</span>
+            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Carga tributária</span>
           </div>
           <div className="text-2xl font-semibold" style={{ color: COLOR_AMBER }}>{brl(cargaTributaria)}</div>
-          <div className="text-[11px] text-slate-500 mt-1">≈ 6,2% do faturamento</div>
+          <div className="text-xs text-slate-500 mt-1">≈ 6,2% do faturamento</div>
         </div>
 
         <div className="rounded-xl border border-slate-100 bg-white p-4">
           <div className="flex items-center gap-2 mb-3">
             <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: "#ECFDF5" }}>
-              <TrendingDown className="w-3.5 h-3.5" style={{ color: COLOR_SUCCESS }} />
+              <IconTrendingDown className="w-3.5 h-3.5" style={{ color: COLOR_SUCCESS }} />
             </div>
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Margem líquida</span>
+            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Margem líquida</span>
           </div>
           <div className="text-2xl font-semibold" style={{ color: COLOR_SUCCESS }}>{margemLiquida.toFixed(1)}%</div>
-          <div className="text-[11px] text-slate-500 mt-1">Após impostos e custos est.</div>
+          <div className="text-xs text-slate-500 mt-1">Após impostos e custos est.</div>
         </div>
 
         <div className="rounded-xl border border-slate-100 bg-white p-4">
           <div className="flex items-center gap-2 mb-3">
             <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: "#FEF2F2" }}>
-              <AlertCircle className="w-3.5 h-3.5" style={{ color: COLOR_DANGER }} />
+              <IconAlertCircle className="w-3.5 h-3.5" style={{ color: COLOR_DANGER }} />
             </div>
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Impostos vencidos</span>
+            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Impostos vencidos</span>
           </div>
           <div className="text-2xl font-semibold" style={{ color: impostosVencidos > 0 ? COLOR_DANGER : "#0F172A" }}>
             {impostosVencidos}
           </div>
           {impostosVencidos > 0 ? (
-            <div className="text-[11px] mt-1" style={{ color: COLOR_DANGER }}>{brl(valorVencido)} em atraso</div>
+            <div className="text-xs mt-1" style={{ color: COLOR_DANGER }}>{brl(valorVencido)} em atraso</div>
           ) : (
-            <div className="text-[11px] text-slate-500 mt-1">Tudo em dia</div>
+            <div className="text-xs text-slate-500 mt-1">Tudo em dia</div>
           )}
         </div>
       </div>
@@ -337,7 +321,7 @@ function PortalContador() {
           <div className="rounded-xl border border-slate-100 bg-white p-5">
             <div className="mb-4">
               <h3 className="text-sm font-semibold text-slate-900">Desempenho fiscal — {anoAtual}</h3>
-              <p className="text-[11px] text-slate-500">Faturamento bruto vs impostos estimados</p>
+              <p className="text-xs text-slate-500">Faturamento bruto vs impostos estimados</p>
             </div>
             <div className="h-[200px]">
               <ResponsiveContainer width="100%" height="100%">
@@ -358,7 +342,7 @@ function PortalContador() {
           <div className="rounded-xl border border-slate-100 bg-white p-5">
             <div className="mb-4">
               <h3 className="text-sm font-semibold text-slate-900">Documentos do mês — {MESES_LONGO[mesAtual - 1]} {anoAtual}</h3>
-              <p className="text-[11px] text-slate-500">Arquivos disponíveis para download</p>
+              <p className="text-xs text-slate-500">Arquivos disponíveis para download</p>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {documentos.map((doc) => {
@@ -370,14 +354,14 @@ function PortalContador() {
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="text-xs font-semibold text-slate-900 truncate">{doc.t}</div>
-                      <div className="text-[11px] text-slate-500 truncate">{doc.d}</div>
+                      <div className="text-xs text-slate-500 truncate">{doc.d}</div>
                     </div>
                     <button
                       className="w-8 h-8 rounded-lg hover:bg-slate-50 flex items-center justify-center text-slate-400"
                       onClick={() => toast.info("Download de documentos será disponibilizado em breve")}
                       aria-label="Download do documento"
                     >
-                      <Download className="w-4 h-4" />
+                      <IconDownload size={16} />
                     </button>
                   </div>
                 );
@@ -391,7 +375,7 @@ function PortalContador() {
           {/* Vencimentos */}
           <div className="rounded-xl border border-slate-100 bg-white p-5">
             <div className="flex items-center gap-2 mb-4">
-              <Calendar className="w-4 h-4 text-slate-700" />
+              <IconCalendar className="text-slate-700" size={16} />
               <h3 className="text-sm font-semibold text-slate-900">Vencimentos fiscais</h3>
             </div>
             {vencimentosOrdenados.length === 0 ? (
@@ -422,7 +406,7 @@ function PortalContador() {
                         {statusBadge(v)}
                       </div>
                       <div className="flex items-center justify-between">
-                        <span className="text-[11px] text-slate-500">{dataFmt} · {infoDias}</span>
+                        <span className="text-xs text-slate-500">{dataFmt} · {infoDias}</span>
                         <span className="text-xs font-semibold text-slate-900">
                           {v.valor != null ? brl(Number(v.valor)) : "—"}
                         </span>
@@ -437,7 +421,7 @@ function PortalContador() {
           {/* Contador */}
           <div className="rounded-xl border border-slate-100 bg-white p-5">
             <div className="flex items-center gap-2 mb-4">
-              <Shield className="w-4 h-4 text-slate-700" />
+              <IconShield className="text-slate-700" size={16} />
               <h3 className="text-sm font-semibold text-slate-900">Contador vinculado</h3>
             </div>
 
@@ -449,7 +433,7 @@ function PortalContador() {
                   style={{ background: COLOR_PRIMARY }}
                   onClick={() => toast.info("Configure o acesso do contador em Configurações → Portal do Contador")}
                 >
-                  <Plus className="w-3.5 h-3.5" /> Configurar acesso
+                  <IconPlus className="w-3.5 h-3.5" /> Configurar acesso
                 </button>
               </div>
             ) : (
@@ -460,14 +444,14 @@ function PortalContador() {
                   </div>
                   <div className="min-w-0">
                     <div className="text-xs font-semibold text-slate-900 truncate">{contadorData.nome_contador}</div>
-                    <div className="text-[11px] text-slate-500 truncate">
+                    <div className="text-xs text-slate-500 truncate">
                       {contadorData.cpf_contador ? `CRC/CPF: ${contadorData.cpf_contador}` : contadorData.email_contador}
                     </div>
                   </div>
                 </div>
 
                 <div className="space-y-2 mb-4">
-                  <div className="flex items-center justify-between text-[11px]">
+                  <div className="flex items-center justify-between text-xs">
                     <span className="text-slate-500">Último acesso</span>
                     <span className="text-slate-900 font-semibold">
                       {contadorData.ultimo_acesso
@@ -477,10 +461,10 @@ function PortalContador() {
                         : "—"}
                     </span>
                   </div>
-                  <div className="flex items-center justify-between text-[11px]">
+                  <div className="flex items-center justify-between text-xs">
                     <span className="text-slate-500">Status</span>
                     <span
-                      className="text-[10px] font-semibold px-2 py-0.5 rounded-full"
+                      className="text-xs font-semibold px-2 py-0.5 rounded-full"
                       style={{
                         background: contadorData.ativo ? "#ECFDF5" : "#F1F5F9",
                         color: contadorData.ativo ? COLOR_SUCCESS : "#64748B",
@@ -496,18 +480,18 @@ function PortalContador() {
                     onClick={copiarLink}
                     className="w-full h-9 mb-2 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 inline-flex items-center justify-center gap-1.5"
                   >
-                    <ExternalLink className="w-3.5 h-3.5" /> Copiar link do portal
+                    <IconExternalLink className="w-3.5 h-3.5" /> Copiar link do portal
                   </button>
                 )}
 
                 {(logAcessos ?? []).length > 0 && (
                   <div className="mb-4 pt-3 border-t border-slate-100">
-                    <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-2">Log de acessos</div>
+                    <div className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Log de acessos</div>
                     <div className="space-y-1.5">
                       {(logAcessos ?? []).map((log, i) => (
                         <div key={i} className="flex items-center gap-2">
                           <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: COLOR_SUCCESS }} />
-                          <span className="text-[11px] text-slate-600 truncate">
+                          <span className="text-xs text-slate-600 truncate">
                             Acessou o portal · {log.ultimo_acesso ? new Date(log.ultimo_acesso).toLocaleDateString("pt-BR") : "—"}
                           </span>
                         </div>

@@ -16,7 +16,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Star, CheckCircle2 } from "lucide-react";
+import { IconStar, IconCircleCheck } from "@tabler/icons-react";
 
 export const Route = createFileRoute("/csat/$token")({ component: CsatPage });
 
@@ -60,24 +60,24 @@ function CsatPage() {
           {erro && <div className="text-center py-8"><p className="text-slate-600">{erro}</p></div>}
           {!erro && enviado && (
             <div className="text-center py-8 space-y-3">
-              <CheckCircle2 className="w-16 h-16 text-emerald-500 mx-auto" />
-              <h2 className="text-2xl font-black">Obrigado! 💚</h2>
+              <IconCircleCheck className="text-emerald-500 mx-auto" size={64} />
+              <h2 className="text-2xl font-semibold">Obrigado! 💚</h2>
               <p className="text-slate-500">Sua avaliação foi registrada.</p>
             </div>
           )}
           {!erro && !enviado && (
             <>
-              <h1 className="text-2xl font-black text-center mb-2">Como foi seu atendimento?</h1>
+              <h1 className="text-2xl font-semibold text-center mb-2">Como foi seu atendimento?</h1>
               <p className="text-sm text-slate-500 text-center mb-6">{info?.contexto || "Sua opinião é muito importante para nós."}</p>
               <div className="flex justify-center gap-2 mb-6">
                 {[1, 2, 3, 4, 5].map(n => (
                   <button key={n} onClick={() => setNota(n)} className="transition transform hover:scale-110">
-                    <Star className={`w-12 h-12 ${nota >= n ? "fill-amber-400 text-amber-400" : "text-slate-200"}`} />
+                    <IconStar className={`w-12 h-12 ${nota >= n ? "fill-amber-400 text-amber-400" : "text-slate-200"}`} />
                   </button>
                 ))}
               </div>
               <Textarea placeholder="Deixe um comentário (opcional)" value={comentario} onChange={e => setComentario(e.target.value)} className="mb-4" rows={3} />
-              <Button className="w-full font-black" size="lg" disabled={nota === 0} onClick={enviar}>Enviar avaliação</Button>
+              <Button className="w-full font-semibold" size="lg" disabled={nota === 0} onClick={enviar}>Enviar avaliação</Button>
             </>
           )}
         </CardContent>

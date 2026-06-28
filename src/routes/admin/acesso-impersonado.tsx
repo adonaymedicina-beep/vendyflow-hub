@@ -61,7 +61,7 @@ function AcessoImpersonadoPage() {
           ) : (data?.length ?? 0) === 0 ? (
             <p className="text-sm text-muted-foreground py-8 text-center">Nenhum acesso registrado ainda.</p>
           ) : (
-            <Table>
+            <IconTable>
               <TableHeader>
                 <TableRow>
                   <TableHead>Admin</TableHead>
@@ -91,7 +91,7 @@ function AcessoImpersonadoPage() {
                   );
                 })}
               </TableBody>
-            </Table>
+            </IconTable>
           )}
         </CardContent>
       </Card>

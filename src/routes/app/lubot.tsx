@@ -11,15 +11,7 @@
  */
 
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import {
-  Bot,
-  User,
-  Send,
-  CheckCheck,
-  Search,
-  Phone,
-  MoreVertical,
-} from "lucide-react";
+import { IconRobot, IconUser, IconSend, IconChecks, IconSearch, IconPhone, IconDotsVertical } from "@tabler/icons-react";
 import { useEffect, useRef, useState } from "react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -145,11 +137,11 @@ function LuBot() {
     <div className="h-[calc(100vh-120px)] flex flex-col gap-6 animate-in fade-in duration-500">
       <div className="flex items-center gap-4">
         <div className="w-12 h-12 bg-blue-100 rounded-2xl flex items-center justify-center text-blue-600">
-          <Bot className="w-6 h-6" />
+          <IconRobot size={24} />
         </div>
         <div>
-          <h1 className="text-3xl font-black tracking-tight text-slate-900">Lu-Bot WhatsApp</h1>
-          <p className="text-slate-500 font-bold text-sm">Conversas em tempo real · IA de atendimento</p>
+          <h1 className="text-3xl font-semibold tracking-tight text-slate-900">Lu-Bot WhatsApp</h1>
+          <p className="text-slate-500 font-semibold text-sm">Conversas em tempo real · IA de atendimento</p>
         </div>
       </div>
 
@@ -157,19 +149,19 @@ function LuBot() {
         <Card className="w-[380px] border-none shadow-sm bg-white rounded-[32px] overflow-hidden flex flex-col">
           <CardHeader className="p-6 border-b border-slate-50">
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+              <IconSearch className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
               <Input
                 placeholder="Buscar conversa..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="pl-9 h-11 bg-slate-50 border-none font-bold rounded-xl"
+                className="pl-9 h-11 bg-slate-50 border-none font-semibold rounded-xl"
               />
             </div>
           </CardHeader>
           <CardContent className="p-0 flex-1">
             <ScrollArea className="h-full">
               {filtered.length === 0 ? (
-                <div className="p-12 text-center text-slate-400 font-bold uppercase text-xs">Nenhuma conversa</div>
+                <div className="p-12 text-center text-slate-400 font-semibold uppercase text-xs">Nenhuma conversa</div>
               ) : (
                 <div className="divide-y divide-slate-50">
                   {filtered.map((c) => (
@@ -182,7 +174,7 @@ function LuBot() {
                       )}
                     >
                       <div className="relative">
-                        <div className="w-12 h-12 bg-slate-100 rounded-2xl flex items-center justify-center text-slate-400 font-black">
+                        <div className="w-12 h-12 bg-slate-100 rounded-2xl flex items-center justify-center text-slate-400 font-semibold">
                           {(c.nome_contato || c.telefone)[0]}
                         </div>
                         <div
@@ -191,12 +183,12 @@ function LuBot() {
                             c.status === "humano" ? "bg-purple-500 text-white" : c.status === "encerrada" ? "bg-slate-400 text-white" : "bg-blue-600 text-white",
                           )}
                         >
-                          {c.status === "humano" ? <User className="w-3 h-3" /> : <Bot className="w-3 h-3" />}
+                          {c.status === "humano" ? <IconUser size={12} /> : <IconRobot size={12} />}
                         </div>
                       </div>
                       <div className="flex-1 min-w-0">
-                        <h4 className="font-black text-slate-900 truncate">{c.nome_contato || c.telefone}</h4>
-                        <p className="text-xs font-bold text-slate-400 truncate">{c.telefone}</p>
+                        <h4 className="font-semibold text-slate-900 truncate">{c.nome_contato || c.telefone}</h4>
+                        <p className="text-xs font-semibold text-slate-400 truncate">{c.telefone}</p>
                       </div>
                     </div>
                   ))}
@@ -211,18 +203,18 @@ function LuBot() {
             <>
               <CardHeader className="p-6 border-b border-slate-50 flex flex-row items-center justify-between">
                 <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 bg-slate-100 rounded-2xl flex items-center justify-center text-slate-400 font-black">
+                  <div className="w-12 h-12 bg-slate-100 rounded-2xl flex items-center justify-center text-slate-400 font-semibold">
                     {(selected.nome_contato || selected.telefone)[0]}
                   </div>
                   <div>
-                    <h3 className="font-black text-slate-900">{selected.nome_contato || selected.telefone}</h3>
+                    <h3 className="font-semibold text-slate-900">{selected.nome_contato || selected.telefone}</h3>
                     <div className="flex items-center gap-2">
-                      <Badge className={cn("font-black text-[9px] uppercase tracking-widest border-none px-2",
+                      <Badge className={cn("font-semibold text-xs uppercase tracking-widest border-none px-2",
                         selected.status === "humano" ? "bg-purple-100 text-purple-600" : "bg-blue-100 text-blue-600")}>
                         {selected.status === "humano" ? "👤 Humano" : selected.status === "encerrada" ? "Encerrada" : "🤖 IA"}
                       </Badge>
-                      <span className="text-[10px] font-bold text-slate-300 uppercase flex items-center gap-1">
-                        <Phone className="w-3 h-3" /> {selected.telefone}
+                      <span className="text-xs font-semibold text-slate-300 uppercase flex items-center gap-1">
+                        <IconPhone size={12} /> {selected.telefone}
                       </span>
                     </div>
                   </div>
@@ -230,7 +222,7 @@ function LuBot() {
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button variant="ghost" size="icon" className="h-10 w-10 text-slate-300">
-                      <MoreVertical className="w-5 h-5" />
+                      <IconDotsVertical size={20} />
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
@@ -247,7 +239,7 @@ function LuBot() {
                 <ScrollArea className="h-full pr-4" ref={scrollerRef as any}>
                   <div className="space-y-4">
                     {mensagens.length === 0 ? (
-                      <div className="text-center text-slate-300 font-bold uppercase text-xs py-12">Sem mensagens ainda</div>
+                      <div className="text-center text-slate-300 font-semibold uppercase text-xs py-12">Sem mensagens ainda</div>
                     ) : (
                       mensagens.map((m) => {
                         const mine = m.role === "assistant";
@@ -261,12 +253,12 @@ function LuBot() {
                                   : "bg-slate-100 text-slate-700 rounded-tl-none",
                               )}
                             >
-                              <p className="text-sm font-bold whitespace-pre-wrap">{m.content}</p>
+                              <p className="text-sm font-semibold whitespace-pre-wrap">{m.content}</p>
                               <div className={cn("flex items-center justify-end gap-1 mt-1", mine ? "text-blue-200" : "text-slate-400")}>
-                                <p className="text-[10px] font-black uppercase">
+                                <p className="text-xs font-semibold uppercase">
                                   {format(new Date(m.created_at), "HH:mm")}
                                 </p>
-                                {mine && <CheckCheck className="w-3 h-3" />}
+                                {mine && <IconChecks size={12} />}
                               </div>
                             </div>
                           </div>
@@ -283,18 +275,18 @@ function LuBot() {
                     value={draft}
                     onChange={(e) => setDraft(e.target.value)}
                     onKeyDown={(e) => e.key === "Enter" && enviar()}
-                    className="h-14 bg-slate-50 border-none font-bold rounded-2xl flex-1"
+                    className="h-14 bg-slate-50 border-none font-semibold rounded-2xl flex-1"
                   />
                   <Button onClick={enviar} disabled={!draft.trim()} className="h-14 w-14 bg-blue-600 rounded-2xl shadow-lg shadow-blue-100">
-                    <Send className="w-6 h-6" />
+                    <IconSend size={24} />
                   </Button>
                 </div>
               </div>
             </>
           ) : (
             <div className="flex-1 flex flex-col items-center justify-center text-slate-300 gap-4">
-              <Bot className="w-16 h-16 opacity-20" />
-              <p className="font-black text-sm uppercase tracking-widest italic">Selecione uma conversa</p>
+              <IconRobot className="opacity-20" size={64} />
+              <p className="font-semibold text-sm uppercase tracking-widest italic">Selecione uma conversa</p>
             </div>
           )}
         </Card>

@@ -23,7 +23,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, Dialog
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Wallet, Plus, ArrowUpRight, ArrowDownRight } from "lucide-react";
+import { IconWallet, IconPlus, IconArrowUpRight, IconArrowDownRight } from "@tabler/icons-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/app/financeiro/carteira")({ component: CarteiraPage });
@@ -78,11 +78,11 @@ function CarteiraPage() {
     <div className="p-8 space-y-6">
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
-          <h1 className="text-3xl font-black flex items-center gap-3"><Wallet className="w-8 h-8 text-emerald-600" /> Carteira de Crédito</h1>
+          <h1 className="text-3xl font-semibold flex items-center gap-3"><IconWallet className="text-emerald-600" size={32} /> Carteira de Crédito</h1>
           <p className="text-slate-500 text-sm">Saldo a favor dos clientes — gerado por trocas, devoluções e ajustes manuais</p>
         </div>
         <Dialog open={open} onOpenChange={setOpen}>
-          <DialogTrigger asChild><Button className="gap-2"><Plus className="w-4 h-4" /> Lançar Movimento</Button></DialogTrigger>
+          <DialogTrigger asChild><Button className="gap-2"><IconPlus size={16} /> Lançar Movimento</Button></DialogTrigger>
           <DialogContent>
             <DialogHeader><DialogTitle>Novo movimento</DialogTitle></DialogHeader>
             <div className="space-y-4">
@@ -114,9 +114,9 @@ function CarteiraPage() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card><CardContent className="pt-6"><div className="text-sm text-slate-500">Total em carteira</div><div className="text-3xl font-black text-emerald-600">R$ {totalCarteira.toFixed(2)}</div></CardContent></Card>
-        <Card><CardContent className="pt-6"><div className="text-sm text-slate-500">Clientes com saldo</div><div className="text-3xl font-black">{ativos.length}</div></CardContent></Card>
-        <Card><CardContent className="pt-6"><div className="text-sm text-slate-500">Movimentos (últimos 50)</div><div className="text-3xl font-black">{movs.length}</div></CardContent></Card>
+        <Card><CardContent className="pt-6"><div className="text-sm text-slate-500">Total em carteira</div><div className="text-3xl font-semibold text-emerald-600">R$ {totalCarteira.toFixed(2)}</div></CardContent></Card>
+        <Card><CardContent className="pt-6"><div className="text-sm text-slate-500">Clientes com saldo</div><div className="text-3xl font-semibold">{ativos.length}</div></CardContent></Card>
+        <Card><CardContent className="pt-6"><div className="text-sm text-slate-500">Movimentos (últimos 50)</div><div className="text-3xl font-semibold">{movs.length}</div></CardContent></Card>
       </div>
 
       <Card>
@@ -127,7 +127,7 @@ function CarteiraPage() {
           </div>
         </CardHeader>
         <CardContent>
-          <Table>
+          <IconTable>
             <TableHeader><TableRow><TableHead>Cliente</TableHead><TableHead>Telefone</TableHead><TableHead className="text-right">Saldo</TableHead><TableHead>Atualizado</TableHead></TableRow></TableHeader>
             <TableBody>
               {filtrados.length === 0 && <TableRow><TableCell colSpan={4} className="text-center text-slate-400 py-8">Nenhum cliente com saldo.</TableCell></TableRow>}
@@ -135,19 +135,19 @@ function CarteiraPage() {
                 <TableRow key={s.id}>
                   <TableCell className="font-medium">{s.clientes?.nome ?? "—"}</TableCell>
                   <TableCell className="text-sm text-slate-500">{s.clientes?.telefone ?? "—"}</TableCell>
-                  <TableCell className="text-right font-bold text-emerald-700">R$ {Number(s.saldo).toFixed(2)}</TableCell>
+                  <TableCell className="text-right font-semibold text-emerald-700">R$ {Number(s.saldo).toFixed(2)}</TableCell>
                   <TableCell className="text-sm text-slate-500">{new Date(s.updated_at).toLocaleDateString("pt-BR")}</TableCell>
                 </TableRow>
               ))}
             </TableBody>
-          </Table>
+          </IconTable>
         </CardContent>
       </Card>
 
       <Card>
         <CardHeader><CardTitle>Últimos movimentos</CardTitle></CardHeader>
         <CardContent>
-          <Table>
+          <IconTable>
             <TableHeader><TableRow><TableHead>Data</TableHead><TableHead>Cliente</TableHead><TableHead>Tipo</TableHead><TableHead className="text-right">Valor</TableHead><TableHead>Motivo</TableHead></TableRow></TableHeader>
             <TableBody>
               {movs.length === 0 && <TableRow><TableCell colSpan={5} className="text-center text-slate-400 py-8">Sem movimentos.</TableCell></TableRow>}
@@ -157,8 +157,8 @@ function CarteiraPage() {
                   <TableCell className="font-medium">{m.clientes?.nome ?? "—"}</TableCell>
                   <TableCell>
                     {m.tipo === "credito"
-                      ? <Badge variant="secondary" className="bg-emerald-100 text-emerald-700 gap-1"><ArrowUpRight className="w-3 h-3" />Crédito</Badge>
-                      : <Badge variant="secondary" className="bg-rose-100 text-rose-700 gap-1"><ArrowDownRight className="w-3 h-3" />Débito</Badge>}
+                      ? <Badge variant="secondary" className="bg-emerald-100 text-emerald-700 gap-1"><IconArrowUpRight size={12} />Crédito</Badge>
+                      : <Badge variant="secondary" className="bg-rose-100 text-rose-700 gap-1"><IconArrowDownRight size={12} />Débito</Badge>}
                   </TableCell>
                   <TableCell className={`text-right font-semibold ${m.tipo === "credito" ? "text-emerald-700" : "text-rose-700"}`}>
                     {m.tipo === "credito" ? "+" : "−"} R$ {Number(m.valor).toFixed(2)}
@@ -167,7 +167,7 @@ function CarteiraPage() {
                 </TableRow>
               ))}
             </TableBody>
-          </Table>
+          </IconTable>
         </CardContent>
       </Card>
     </div>

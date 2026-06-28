@@ -11,7 +11,7 @@
  */
 
 import { createFileRoute } from "@tanstack/react-router";
-import { TrendingUp, TrendingDown, DollarSign, Calendar, ChevronDown } from "lucide-react";
+import { IconTrendingUp, IconTrendingDown, IconCurrencyDollar, IconCalendar, IconChevronDown } from "@tabler/icons-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
@@ -165,17 +165,17 @@ function DREView() {
     <div className="space-y-8 animate-in fade-in duration-500">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-black tracking-tight text-slate-900">DRE</h1>
-          <p className="text-slate-500 font-bold text-sm">Demonstrativo de Resultado do Exercício</p>
+          <h1 className="text-3xl font-semibold tracking-tight text-slate-900">DRE</h1>
+          <p className="text-slate-500 font-semibold text-sm">Demonstrativo de Resultado do Exercício</p>
         </div>
 
         <div className="flex items-center gap-2">
           <Popover>
             <PopoverTrigger asChild>
-              <Button variant="outline" className="bg-white border-slate-200 font-bold text-slate-700">
-                <Calendar className="w-4 h-4 mr-2 text-slate-400" />
+              <Button variant="outline" className="bg-white border-slate-200 font-semibold text-slate-700">
+                <IconCalendar className="mr-2 text-slate-400" size={16} />
                 {format(dateRange.from, "dd/MM/yyyy", { locale: ptBR })} - {format(dateRange.to, "dd/MM/yyyy", { locale: ptBR })}
-                <ChevronDown className="w-4 h-4 ml-2 text-slate-400" />
+                <IconChevronDown className="ml-2 text-slate-400" size={16} />
               </Button>
             </PopoverTrigger>
             <PopoverContent className="w-auto p-0" align="end">
@@ -183,7 +183,7 @@ function DREView() {
                 <Button 
                   variant="ghost" 
                   size="sm" 
-                  className="text-[10px] font-black uppercase"
+                  className="text-xs font-semibold uppercase"
                   onClick={() => setDateRange({ from: startOfMonth(new Date()), to: endOfMonth(new Date()) })}
                 >
                   Este Mês
@@ -191,7 +191,7 @@ function DREView() {
                 <Button 
                   variant="ghost" 
                   size="sm" 
-                  className="text-[10px] font-black uppercase"
+                  className="text-xs font-semibold uppercase"
                   onClick={() => setDateRange({ from: startOfMonth(subMonths(new Date(), 1)), to: endOfMonth(subMonths(new Date(), 1)) })}
                 >
                   Mês Passado
@@ -218,32 +218,32 @@ function DREView() {
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <Card className="border-none shadow-sm bg-emerald-50 border border-emerald-100">
           <CardContent className="pt-6">
-            <span className="text-[10px] font-black uppercase tracking-widest text-emerald-600">Receita Bruta</span>
-            <div className="text-2xl font-black text-emerald-700 mt-1">
+            <span className="text-xs font-semibold uppercase tracking-widest text-emerald-600">Receita Bruta</span>
+            <div className="text-2xl font-semibold text-emerald-700 mt-1">
               {isLoading ? "..." : formatCurrency(stats?.receitaBruta || 0)}
             </div>
           </CardContent>
         </Card>
         <Card className="border-none shadow-sm bg-red-50 border border-red-100">
           <CardContent className="pt-6">
-            <span className="text-[10px] font-black uppercase tracking-widest text-red-600">Despesas</span>
-            <div className="text-2xl font-black text-red-700 mt-1">
+            <span className="text-xs font-semibold uppercase tracking-widest text-red-600">Despesas</span>
+            <div className="text-2xl font-semibold text-red-700 mt-1">
               {isLoading ? "..." : formatCurrency((stats?.deducoes || 0) + (stats?.cmv || 0) + (stats?.despesasOperacionais || 0))}
             </div>
           </CardContent>
         </Card>
         <Card className="border-none shadow-sm bg-blue-50 border border-blue-100">
           <CardContent className="pt-6">
-            <span className="text-[10px] font-black uppercase tracking-widest text-blue-600">Lucro Operacional</span>
-            <div className="text-2xl font-black text-blue-700 mt-1">
+            <span className="text-xs font-semibold uppercase tracking-widest text-blue-600">Lucro Operacional</span>
+            <div className="text-2xl font-semibold text-blue-700 mt-1">
               {isLoading ? "..." : formatCurrency(stats?.lucroOperacional || 0)}
             </div>
           </CardContent>
         </Card>
         <Card className="border-none shadow-sm bg-slate-900 text-white">
           <CardContent className="pt-6">
-            <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Margem %</span>
-            <div className="text-2xl font-black text-white mt-1">
+            <span className="text-xs font-semibold uppercase tracking-widest text-slate-400">Margem %</span>
+            <div className="text-2xl font-semibold text-white mt-1">
               {isLoading ? "..." : `${stats?.margem.toFixed(2)}%`}
             </div>
           </CardContent>
@@ -252,14 +252,14 @@ function DREView() {
 
       <Card className="border-none shadow-sm bg-white rounded-[32px] overflow-hidden">
         <CardHeader className="p-8 pb-4">
-          <CardTitle className="text-sm font-black uppercase tracking-widest text-slate-400">Estrutura de Resultados</CardTitle>
+          <CardTitle className="text-sm font-semibold uppercase tracking-widest text-slate-400">Estrutura de Resultados</CardTitle>
         </CardHeader>
         <CardContent className="p-0">
-          <Table>
+          <IconTable>
             <TableHeader className="bg-slate-50/50">
               <TableRow className="hover:bg-transparent border-slate-50">
-                <TableHead className="px-8 h-12 font-black text-[10px] uppercase text-slate-400">Descrição da Linha</TableHead>
-                <TableHead className="px-8 h-12 font-black text-[10px] uppercase text-slate-400 text-right">Valor</TableHead>
+                <TableHead className="px-8 h-12 font-semibold text-xs uppercase text-slate-400">Descrição da Linha</TableHead>
+                <TableHead className="px-8 h-12 font-semibold text-xs uppercase text-slate-400 text-right">Valor</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -271,14 +271,14 @@ function DREView() {
                 )}>
                   <TableCell className={cn(
                     "px-8 py-4 text-slate-900",
-                    row.negrito ? "font-black" : "font-medium text-slate-600",
+                    row.negrito ? "font-semibold" : "font-medium text-slate-600",
                     row.tipo === "subtotal" && "pl-12",
                     row.tipo === "total" && "text-lg"
                   )}>
                     {row.label}
                   </TableCell>
                   <TableCell className={cn(
-                    "px-8 py-4 text-right font-black",
+                    "px-8 py-4 text-right font-semibold",
                     row.valor < 0 ? "text-red-500" : "text-emerald-500",
                     row.tipo === "total" && "text-blue-600 text-xl",
                     row.valor === 0 && "text-slate-300"
@@ -288,12 +288,12 @@ function DREView() {
                 </TableRow>
               ))}
               <TableRow className="hover:bg-transparent border-none">
-                 <TableCell className="px-8 py-8 font-black text-sm uppercase text-slate-400">
+                 <TableCell className="px-8 py-8 font-semibold text-sm uppercase text-slate-400">
                     Margem Operacional Final
                  </TableCell>
                  <TableCell className="px-8 py-8 text-right">
                     <span className={cn(
-                      "px-4 py-2 rounded-full text-lg font-black",
+                      "px-4 py-2 rounded-full text-lg font-semibold",
                       (stats?.margem || 0) > 0 ? "bg-emerald-100 text-emerald-700" : "bg-red-100 text-red-700"
                     )}>
                       {stats?.margem.toFixed(2)}%
@@ -301,7 +301,7 @@ function DREView() {
                  </TableCell>
               </TableRow>
             </TableBody>
-          </Table>
+          </IconTable>
         </CardContent>
       </Card>
     </div>

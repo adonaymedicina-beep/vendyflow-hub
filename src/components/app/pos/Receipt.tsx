@@ -13,18 +13,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import {
-  IconCalendar,
-  IconUser,
-  IconUserCircle,
-  IconDeviceDesktop,
-  IconQrcode,
-  IconCreditCard,
-  IconCash,
-  IconPrinter,
-  IconFileTypePdf,
-  IconBrandWhatsapp,
-} from '@tabler/icons-react';
+import { IconCalendar, IconUser, IconUserCircle, IconDeviceDesktop, IconQrcode, IconCreditCard, IconCash, IconPrinter, IconFileTypePdf, IconBrandWhatsapp } from "@tabler/icons-react";
 import { supabase } from '@/integrations/supabase/client';
 import { useTenant } from '@/hooks/use-tenant';
 import { toast } from 'sonner';
@@ -209,7 +198,7 @@ export const Receipt: React.FC<ReceiptProps> = ({ open, onOpenChange, venda }) =
               </div>
               <div className="text-[16px] font-medium">{nomeLoja}</div>
               <div
-                className="text-[11px] mt-1"
+                className="text-xs mt-1"
                 style={{ color: 'rgba(255,255,255,0.7)', lineHeight: 1.6 }}
               >
                 {endereco && <div>{endereco}</div>}
@@ -222,12 +211,12 @@ export const Receipt: React.FC<ReceiptProps> = ({ open, onOpenChange, venda }) =
             <div className="p-5 space-y-4">
               <div className="flex items-center justify-between">
                 <span
-                  className="rounded-full px-3 py-1 text-[11px] font-medium"
+                  className="rounded-full px-3 py-1 text-xs font-medium"
                   style={{ background: '#EEEDFE', color: '#3C3489' }}
                 >
                   Venda concluída
                 </span>
-                <span className="text-[11px] text-muted-foreground">Nº {numero}</span>
+                <span className="text-xs text-muted-foreground">Nº {numero}</span>
               </div>
 
               <div className="space-y-2 text-[13px]">
@@ -242,7 +231,7 @@ export const Receipt: React.FC<ReceiptProps> = ({ open, onOpenChange, venda }) =
               <div style={{ borderTop: '1.5px dashed #E5E7EB' }} />
 
               <div>
-                <div className="text-[11px] uppercase text-muted-foreground mb-2">Itens</div>
+                <div className="text-xs uppercase text-muted-foreground mb-2">Itens</div>
                 <div className="space-y-3">
                   {venda.cart.map((i: any, idx: number) => (
                     <div key={idx} className="flex items-start justify-between gap-3">
@@ -250,7 +239,7 @@ export const Receipt: React.FC<ReceiptProps> = ({ open, onOpenChange, venda }) =
                         <div className="text-[13px] text-slate-900">
                           {i.nome ?? i.produto?.nome ?? 'Item'}
                         </div>
-                        <div className="text-[11px] text-muted-foreground">
+                        <div className="text-xs text-muted-foreground">
                           {i.quantidade} × {brl(i.preco_unitario)}
                         </div>
                       </div>
@@ -276,7 +265,7 @@ export const Receipt: React.FC<ReceiptProps> = ({ open, onOpenChange, venda }) =
                   </div>
                 )}
                 <div className="flex justify-between items-baseline pt-1">
-                  <span className="text-[14px] font-bold text-slate-900">Total</span>
+                  <span className="text-[14px] font-semibold text-slate-900">Total</span>
                   <span style={{ color: '#4F3EF5', fontSize: 20, fontWeight: 500 }}>
                     {brl(venda.total)}
                   </span>
@@ -297,7 +286,7 @@ export const Receipt: React.FC<ReceiptProps> = ({ open, onOpenChange, venda }) =
                   <meta.Icon size={14} />
                   {meta.label}
                 </span>
-                <span className="text-[11px] text-muted-foreground">— pagamento confirmado</span>
+                <span className="text-xs text-muted-foreground">— pagamento confirmado</span>
               </div>
             </div>
 
@@ -307,8 +296,8 @@ export const Receipt: React.FC<ReceiptProps> = ({ open, onOpenChange, venda }) =
               style={{ borderTop: '0.5px solid #E5E7EB' }}
             >
               <div className="text-[12px] text-slate-700">{receiptMessage}</div>
-              <div className="text-[11px] text-muted-foreground">{exchangePolicy}</div>
-              <div className="text-[11px] text-muted-foreground pt-2">
+              <div className="text-xs text-muted-foreground">{exchangePolicy}</div>
+              <div className="text-xs text-muted-foreground pt-2">
                 Gerado por <span style={{ color: '#4F3EF5', fontWeight: 600 }}>Vendy360</span>
               </div>
             </div>

@@ -11,7 +11,7 @@
  */
 
 import React, { useState } from 'react';
-import { Search, Scan, ShoppingBag, Plus, Heart, ChevronRight, ChevronLeft, Shirt, Sparkles, Package, Tag, Star, LayoutGrid } from 'lucide-react';
+import { IconSearch, IconScan, IconShoppingBag, IconPlus, IconHeart, IconChevronRight, IconChevronLeft, IconShirt, IconSparkles, IconPackage, IconTag, IconStar, IconLayoutGrid } from "@tabler/icons-react";
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -82,14 +82,14 @@ export const ProdutosStage: React.FC<ProdutosStageProps> = ({ produtos, cart, se
         {/* LEFT - Catálogo */}
         <div className="bg-white rounded-3xl border border-slate-100 p-6 flex flex-col min-h-0">
           <div className="flex items-center gap-3 mb-1">
-            <div className="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-black text-sm">2</div>
-            <h2 className="text-xl font-black text-slate-900">Produtos</h2>
+            <div className="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-semibold text-sm">2</div>
+            <h2 className="text-xl font-semibold text-slate-900">Produtos</h2>
           </div>
           <p className="text-sm font-semibold text-slate-400 ml-11 mb-5">Selecione os produtos para adicionar ao carrinho</p>
 
           <div className="flex gap-3 mb-4">
             <div className="relative flex-1">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+              <IconSearch className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
               <Input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
@@ -98,7 +98,7 @@ export const ProdutosStage: React.FC<ProdutosStageProps> = ({ produtos, cart, se
               />
             </div>
             <Button variant="outline" className="h-12 w-12 rounded-xl bg-slate-50 border-none text-blue-600">
-              <Scan className="w-5 h-5" />
+              <IconScan size={20} />
             </Button>
           </div>
 
@@ -111,7 +111,7 @@ export const ProdutosStage: React.FC<ProdutosStageProps> = ({ produtos, cart, se
                   key={cat.label}
                   onClick={() => setCategoryFilter(cat.key)}
                   className={cn(
-                    "shrink-0 inline-flex items-center gap-2 px-4 h-10 rounded-xl font-black text-xs transition-all",
+                    "shrink-0 inline-flex items-center gap-2 px-4 h-10 rounded-xl font-semibold text-xs transition-all",
                     active
                       ? "bg-blue-600 text-white shadow-md shadow-blue-600/20"
                       : "bg-slate-50 text-slate-600 hover:bg-slate-100"
@@ -137,27 +137,27 @@ export const ProdutosStage: React.FC<ProdutosStageProps> = ({ produtos, cart, se
                     )}
                   >
                     <div className="aspect-square bg-gradient-to-br from-slate-50 to-slate-100 flex items-center justify-center text-slate-300 relative">
-                      <Package className="w-12 h-12" />
+                      <IconPackage size={48} />
                       <button
                         onClick={(e) => e.stopPropagation()}
                         className="absolute top-2 right-2 w-8 h-8 rounded-full bg-white shadow-sm flex items-center justify-center text-blue-600 hover:bg-blue-50"
                       >
-                        <Heart className="w-4 h-4" />
+                        <IconHeart size={16} />
                       </button>
                     </div>
                     <div className="p-3">
 
                       <div className="flex gap-1 flex-wrap mb-1.5">
-                        <Badge className="bg-blue-50 text-blue-600 border-none font-black text-[9px] rounded-md">{p.categoria || 'Geral'}</Badge>
-                        {estoqueTotal > 5 && <Badge className="bg-emerald-50 text-emerald-600 border-none font-black text-[9px] rounded-md">Mais vendidos</Badge>}
+                        <Badge className="bg-blue-50 text-blue-600 border-none font-semibold text-xs rounded-md">{p.categoria || 'Geral'}</Badge>
+                        {estoqueTotal > 5 && <Badge className="bg-emerald-50 text-emerald-600 border-none font-semibold text-xs rounded-md">Mais vendidos</Badge>}
                       </div>
-                      <h4 className="font-black text-sm text-slate-900 uppercase line-clamp-1">{p.nome}</h4>
-                      <p className="text-[10px] font-bold text-slate-400 mb-2">SKU: {p.sku || '—'}</p>
-                      <p className="text-base font-black text-blue-600 mb-2">{brl(p.preco_venda)}</p>
+                      <h4 className="font-semibold text-sm text-slate-900 uppercase line-clamp-1">{p.nome}</h4>
+                      <p className="text-xs font-semibold text-slate-400 mb-2">SKU: {p.sku || '—'}</p>
+                      <p className="text-base font-semibold text-blue-600 mb-2">{brl(p.preco_venda)}</p>
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2 bg-slate-50 rounded-lg px-2 py-1.5 flex-1">
-                          <span className="text-[9px] font-black uppercase text-slate-400 tracking-wider">Estoque</span>
-                          <span className="text-xs font-black text-slate-900">{estoqueTotal}</span>
+                          <span className="text-xs font-semibold uppercase text-slate-400 tracking-wider">Estoque</span>
+                          <span className="text-xs font-semibold text-slate-900">{estoqueTotal}</span>
                         </div>
                         <Button
                           size="icon"
@@ -165,7 +165,7 @@ export const ProdutosStage: React.FC<ProdutosStageProps> = ({ produtos, cart, se
                           onClick={(e) => { e.stopPropagation(); adicionarItem(p); }}
                           className="h-9 w-9 rounded-lg bg-blue-600 hover:bg-blue-700 shadow-md shadow-blue-600/20"
                         >
-                          <ShoppingBag className="w-4 h-4" />
+                          <IconShoppingBag size={16} />
                         </Button>
                       </div>
                     </div>
@@ -179,28 +179,28 @@ export const ProdutosStage: React.FC<ProdutosStageProps> = ({ produtos, cart, se
         {/* RIGHT - Itens adicionados */}
         <div className="bg-white rounded-3xl border border-slate-100 p-6 flex flex-col min-h-0">
           <div className="flex items-center gap-2 mb-5">
-            <ShoppingBag className="w-5 h-5 text-blue-600" />
-            <h3 className="font-black text-slate-900">Itens adicionados</h3>
+            <IconShoppingBag className="text-blue-600" size={20} />
+            <h3 className="font-semibold text-slate-900">Itens adicionados</h3>
           </div>
 
           <ScrollArea className="flex-1 -mr-2 pr-2">
             {cart.length === 0 ? (
               <div className="border-2 border-dashed border-slate-100 rounded-2xl p-8 flex flex-col items-center justify-center text-center text-slate-300 min-h-[160px]">
-                <ShoppingBag className="w-10 h-10 mb-3" />
-                <p className="text-sm font-bold text-slate-400">Nenhum item no carrinho.</p>
+                <IconShoppingBag className="mb-3" size={40} />
+                <p className="text-sm font-semibold text-slate-400">Nenhum item no carrinho.</p>
               </div>
             ) : (
               <div className="space-y-2">
                 {cart.map(item => (
                   <div key={item.variante_id} className="flex items-center gap-3 p-3 rounded-xl border border-slate-100">
                     <div className="w-10 h-10 rounded-lg bg-slate-50 flex items-center justify-center text-slate-300">
-                      <Package className="w-5 h-5" />
+                      <IconPackage size={20} />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-xs font-black text-slate-900 truncate">{item.nome}</p>
-                      <p className="text-[10px] font-bold text-slate-400">{item.quantidade}x {brl(item.preco_unitario)}</p>
+                      <p className="text-xs font-semibold text-slate-900 truncate">{item.nome}</p>
+                      <p className="text-xs font-semibold text-slate-400">{item.quantidade}x {brl(item.preco_unitario)}</p>
                     </div>
-                    <p className="text-xs font-black text-blue-600">{brl(item.preco_unitario * item.quantidade)}</p>
+                    <p className="text-xs font-semibold text-blue-600">{brl(item.preco_unitario * item.quantidade)}</p>
                   </div>
                 ))}
               </div>
@@ -209,8 +209,8 @@ export const ProdutosStage: React.FC<ProdutosStageProps> = ({ produtos, cart, se
 
           <div className="border-t border-slate-100 pt-4 mt-4">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-slate-400">Subtotal ({cart.length} itens)</span>
-              <span className="text-2xl font-black text-blue-600">{brl(subtotal)}</span>
+              <span className="text-xs font-semibold text-slate-400">Subtotal ({cart.length} itens)</span>
+              <span className="text-2xl font-semibold text-blue-600">{brl(subtotal)}</span>
             </div>
           </div>
         </div>
@@ -218,15 +218,15 @@ export const ProdutosStage: React.FC<ProdutosStageProps> = ({ produtos, cart, se
 
       {/* Footer */}
       <div className="flex items-center justify-between bg-white rounded-3xl border border-slate-100 p-4">
-        <Button variant="outline" onClick={onBack} className="h-12 rounded-xl font-black text-xs gap-2">
-          <ChevronLeft className="w-4 h-4" /> Voltar
+        <Button variant="outline" onClick={onBack} className="h-12 rounded-xl font-semibold text-xs gap-2">
+          <IconChevronLeft size={16} /> Voltar
         </Button>
         <Button
           disabled={cart.length === 0}
           onClick={onContinue}
-          className="h-12 px-8 rounded-xl bg-blue-600 hover:bg-blue-700 font-black text-xs uppercase tracking-widest gap-2 shadow-lg shadow-blue-600/20"
+          className="h-12 px-8 rounded-xl bg-blue-600 hover:bg-blue-700 font-semibold text-xs uppercase tracking-widest gap-2 shadow-lg shadow-blue-600/20"
         >
-          Continuar <ChevronRight className="w-4 h-4" />
+          Continuar <IconChevronRight size={16} />
         </Button>
       </div>
     </div>

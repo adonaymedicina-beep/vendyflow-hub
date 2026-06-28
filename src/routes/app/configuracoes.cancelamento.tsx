@@ -22,7 +22,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
-import { AlertTriangle, XCircle } from "lucide-react";
+import { IconAlertTriangle, IconCircleX } from "@tabler/icons-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/app/configuracoes/cancelamento")({ component: CancelamentoPage });
@@ -56,12 +56,12 @@ function CancelamentoPage() {
   return (
     <div className="p-8 space-y-6 max-w-3xl">
       <div>
-        <h1 className="text-3xl font-black flex items-center gap-3"><XCircle className="w-8 h-8 text-red-500" /> Cancelar Assinatura</h1>
+        <h1 className="text-3xl font-semibold flex items-center gap-3"><IconCircleX className="text-red-500" size={32} /> Cancelar Assinatura</h1>
         <p className="text-slate-500 text-sm">Sentimos muito que esteja pensando em sair. Conte o motivo para podermos melhorar.</p>
       </div>
 
       <Alert>
-        <AlertTriangle className="w-4 h-4" />
+        <IconAlertTriangle size={16} />
         <AlertTitle>Antes de cancelar</AlertTitle>
         <AlertDescription>
           Ao cancelar, seus dados ficam disponíveis por 30 dias para exportação. Após esse período, são apagados em definitivo.
@@ -94,7 +94,7 @@ function CancelamentoPage() {
           {pedidos.map(p => (
             <div key={p.id} className="flex items-start justify-between border-b pb-3 last:border-0">
               <div>
-                <p className="font-bold">{p.motivo}</p>
+                <p className="font-semibold">{p.motivo}</p>
                 {p.feedback && <p className="text-sm text-slate-500 mt-1">{p.feedback}</p>}
                 <p className="text-xs text-slate-400 mt-1">{new Date(p.created_at).toLocaleString("pt-BR")}</p>
               </div>

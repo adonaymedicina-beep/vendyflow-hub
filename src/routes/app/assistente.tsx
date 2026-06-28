@@ -18,7 +18,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
-import { Bot, Send, Sparkles, Wrench, User } from "lucide-react";
+import { IconRobot, IconSend, IconSparkles, IconTool, IconUser } from "@tabler/icons-react";
 import { assistenteChat } from "@/lib/lubot/assistente.functions";
 import { useMultiLojaStore } from "@/hooks/use-multi-loja";
 import { toast } from "sonner";
@@ -92,8 +92,8 @@ function AssistentePage() {
     <div className="p-6 max-w-4xl mx-auto h-[calc(100vh-4rem)] flex flex-col gap-4">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-black flex items-center gap-2">
-            <Sparkles className="w-6 h-6 text-violet-600" /> Lu — Assistente Operacional
+          <h1 className="text-2xl font-semibold flex items-center gap-2">
+            <IconSparkles className="text-violet-600" size={24} /> Lu — Assistente Operacional
           </h1>
           <p className="text-sm text-slate-500">
             Lance despesas, consulte caixa e vendas conversando. Sem precisar abrir telas.
@@ -153,7 +153,7 @@ function AssistentePage() {
             disabled={loading}
           />
           <Button onClick={() => enviar()} disabled={loading || !input.trim()} size="icon" className="h-11 w-11 shrink-0">
-            <Send className="w-4 h-4" />
+            <IconSend size={16} />
           </Button>
         </div>
       </Card>
@@ -165,13 +165,13 @@ function Avatar({ role }: { role: "user" | "assistant" }) {
   if (role === "user") {
     return (
       <div className="w-9 h-9 rounded-full bg-slate-200 dark:bg-slate-700 flex items-center justify-center shrink-0">
-        <User className="w-4 h-4 text-slate-600 dark:text-slate-300" />
+        <IconUser className="text-slate-600 dark:text-slate-300" size={16} />
       </div>
     );
   }
   return (
     <div className="w-9 h-9 rounded-full bg-gradient-to-br from-violet-500 to-fuchsia-500 flex items-center justify-center shrink-0 shadow">
-      <Bot className="w-4 h-4 text-white" />
+      <IconRobot className="text-white" size={16} />
     </div>
   );
 }
@@ -193,8 +193,8 @@ function MessageBubble({ msg }: { msg: Msg }) {
         {msg.tools && msg.tools.length > 0 && (
           <div className="flex flex-wrap gap-1">
             {msg.tools.map((t, i) => (
-              <Badge key={i} variant="outline" className="text-[10px] gap-1 font-mono">
-                <Wrench className="w-3 h-3" /> {t.name}
+              <Badge key={i} variant="outline" className="text-xs gap-1 font-mono">
+                <IconTool size={12} /> {t.name}
               </Badge>
             ))}
           </div>

@@ -27,16 +27,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import {
-  Activity,
-  AlertTriangle,
-  Ban,
-  Coins,
-  MessageSquare,
-  Pause,
-  Play,
-  TrendingUp,
-} from "lucide-react";
+import { IconActivity, IconAlertTriangle, IconBan, IconCoins, IconMessage, IconPlayerPause, IconPlayerPlay, IconTrendingUp } from "@tabler/icons-react";
 import { toast } from "sonner";
 import { useState } from "react";
 
@@ -63,15 +54,15 @@ type Cota = {
 function statusBadge(status: string) {
   switch (status) {
     case "bloqueada":
-      return <Badge variant="destructive" className="gap-1"><Ban className="w-3 h-3" />Bloqueada</Badge>;
+      return <Badge variant="destructive" className="gap-1"><IconBan size={12} />Bloqueada</Badge>;
     case "pausada_manual":
-      return <Badge variant="outline" className="gap-1 border-orange-500 text-orange-600"><Pause className="w-3 h-3" />Pausada</Badge>;
+      return <Badge variant="outline" className="gap-1 border-orange-500 text-orange-600"><IconPlayerPause size={12} />Pausada</Badge>;
     case "aviso_95":
-      return <Badge className="gap-1 bg-red-100 text-red-700 hover:bg-red-100"><AlertTriangle className="w-3 h-3" />95%</Badge>;
+      return <Badge className="gap-1 bg-red-100 text-red-700 hover:bg-red-100"><IconAlertTriangle size={12} />95%</Badge>;
     case "aviso_80":
-      return <Badge className="gap-1 bg-amber-100 text-amber-700 hover:bg-amber-100"><AlertTriangle className="w-3 h-3" />80%</Badge>;
+      return <Badge className="gap-1 bg-amber-100 text-amber-700 hover:bg-amber-100"><IconAlertTriangle size={12} />80%</Badge>;
     default:
-      return <Badge variant="secondary" className="gap-1"><Activity className="w-3 h-3" />Ativa</Badge>;
+      return <Badge variant="secondary" className="gap-1"><IconActivity size={12} />Ativa</Badge>;
   }
 }
 
@@ -117,7 +108,7 @@ function ConsumoIaPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-black tracking-tight">Consumo de IA</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Consumo de IA</h1>
         <p className="text-sm text-muted-foreground font-medium">
           Monitore o gasto da Lu-Bot por loja e configure limites para não ter prejuízo.
         </p>
@@ -126,34 +117,34 @@ function ConsumoIaPage() {
       <div className="grid gap-4 md:grid-cols-3">
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-bold flex items-center gap-2">
-              <MessageSquare className="w-4 h-4 text-primary" /> Mensagens (mês)
+            <CardTitle className="text-sm font-semibold flex items-center gap-2">
+              <IconMessage className="text-primary" size={16} /> Mensagens (mês)
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-black">{totalMsgs.toLocaleString("pt-BR")}</div>
+            <div className="text-3xl font-semibold">{totalMsgs.toLocaleString("pt-BR")}</div>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-bold flex items-center gap-2">
-              <Coins className="w-4 h-4 text-primary" /> Custo Total
+            <CardTitle className="text-sm font-semibold flex items-center gap-2">
+              <IconCoins className="text-primary" size={16} /> Custo Total
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-black">
+            <div className="text-3xl font-semibold">
               R$ {totalCusto.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </div>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-bold flex items-center gap-2">
-              <Ban className="w-4 h-4 text-destructive" /> Lojas Bloqueadas
+            <CardTitle className="text-sm font-semibold flex items-center gap-2">
+              <IconBan className="text-destructive" size={16} /> Lojas Bloqueadas
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-black">{totalLojasBloqueadas}</div>
+            <div className="text-3xl font-semibold">{totalLojasBloqueadas}</div>
           </CardContent>
         </Card>
       </div>
@@ -161,7 +152,7 @@ function ConsumoIaPage() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <TrendingUp className="w-5 h-5" /> Consumo por Loja
+            <IconTrendingUp size={20} /> Consumo por Loja
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -172,7 +163,7 @@ function ConsumoIaPage() {
               Nenhuma loja consumiu IA este mês.
             </p>
           ) : (
-            <Table>
+            <IconTable>
               <TableHeader>
                 <TableRow>
                   <TableHead>Loja</TableHead>
@@ -190,7 +181,7 @@ function ConsumoIaPage() {
                   const pct = Math.max(pctMsgs, pctCusto);
                   return (
                     <TableRow key={c.id}>
-                      <TableCell className="font-bold">{c.lojas?.nome ?? "—"}</TableCell>
+                      <TableCell className="font-semibold">{c.lojas?.nome ?? "—"}</TableCell>
                       <TableCell>{statusBadge(c.status)}</TableCell>
                       <TableCell>
                         <div className="text-sm">
@@ -219,7 +210,7 @@ function ConsumoIaPage() {
                               })
                             }
                           >
-                            <Play className="w-3 h-3 mr-1" /> Reativar
+                            <IconPlayerPlay className="mr-1" size={12} /> Reativar
                           </Button>
                         ) : (
                           <Button
@@ -236,7 +227,7 @@ function ConsumoIaPage() {
                               })
                             }
                           >
-                            <Pause className="w-3 h-3 mr-1" /> Pausar
+                            <IconPlayerPause className="mr-1" size={12} /> Pausar
                           </Button>
                         )}
                       </TableCell>
@@ -244,7 +235,7 @@ function ConsumoIaPage() {
                   );
                 })}
               </TableBody>
-            </Table>
+            </IconTable>
           )}
         </CardContent>
       </Card>

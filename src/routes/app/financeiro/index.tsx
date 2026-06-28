@@ -28,14 +28,7 @@ import {
   format,
 } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import {
-  IconCurrencyDollar,
-  IconTrendingDown,
-  IconTrendingUp,
-  IconTag,
-  IconCalendarDue,
-  IconAlertCircle,
-} from "@tabler/icons-react";
+import { IconCurrencyDollar, IconTrendingDown, IconTrendingUp, IconTag, IconCalendarDue, IconAlertCircle } from "@tabler/icons-react";
 
 export const Route = createFileRoute("/app/financeiro/")({
   component: FinanceiroDashboard,
@@ -364,7 +357,7 @@ function KpiCard({
   return (
     <div className="border border-slate-200 rounded-xl bg-white p-5">
       <div className="flex items-center justify-between">
-        <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+        <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
           {label}
         </span>
         {icon}

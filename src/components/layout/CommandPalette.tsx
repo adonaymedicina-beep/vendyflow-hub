@@ -12,7 +12,7 @@
 
 import * as React from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { Search } from "lucide-react";
+import { IconSearch } from "@tabler/icons-react";
 import {
   CommandDialog,
   CommandEmpty,
@@ -72,10 +72,10 @@ export function CommandPalette({ items }: CommandPaletteProps) {
         )}
       >
         <span className="flex items-center gap-2">
-          <Search className="w-3.5 h-3.5" />
+          <IconSearch className="w-3.5 h-3.5" />
           Buscar página…
         </span>
-        <kbd className="pointer-events-none inline-flex h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium text-muted-foreground">
+        <kbd className="pointer-events-none inline-flex h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-xs font-medium text-muted-foreground">
           ⌘K
         </kbd>
       </Button>
@@ -100,7 +100,7 @@ export function CommandPalette({ items }: CommandPaletteProps) {
                   >
                     {it.icon}
                     <span>{it.title}</span>
-                    <span className="ml-auto text-[10px] uppercase tracking-wider text-muted-foreground">
+                    <span className="ml-auto text-xs uppercase tracking-wider text-muted-foreground">
                       {it.href}
                     </span>
                   </CommandItem>

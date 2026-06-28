@@ -23,7 +23,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
-import { Star, Plus, Trash2 } from "lucide-react";
+import { IconStar, IconPlus, IconTrash } from "@tabler/icons-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/app/nps/templates")({ component: NpsTemplatesPage });
@@ -54,11 +54,11 @@ function NpsTemplatesPage() {
     <div className="p-8 space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-black flex items-center gap-3"><Star className="w-8 h-8 text-amber-500" /> Templates de NPS</h1>
+          <h1 className="text-3xl font-semibold flex items-center gap-3"><IconStar className="text-amber-500" size={32} /> Templates de NPS</h1>
           <p className="text-slate-500 text-sm">Personalize as pesquisas de satisfação enviadas aos clientes</p>
         </div>
         <Dialog open={open} onOpenChange={setOpen}>
-          <DialogTrigger asChild><Button className="gap-2"><Plus className="w-4 h-4" /> Novo Template</Button></DialogTrigger>
+          <DialogTrigger asChild><Button className="gap-2"><IconPlus size={16} /> Novo Template</Button></DialogTrigger>
           <DialogContent className="max-w-lg">
             <DialogHeader><DialogTitle>Novo template NPS</DialogTitle></DialogHeader>
             <div className="space-y-3">
@@ -93,7 +93,7 @@ function NpsTemplatesPage() {
               </div>
               <div className="flex items-center gap-2">
                 <Switch checked={t.ativo} onCheckedChange={() => toggle(t.id, t.ativo)} />
-                <Button variant="ghost" size="icon" onClick={() => remover(t.id)}><Trash2 className="w-4 h-4 text-red-500" /></Button>
+                <Button variant="ghost" size="icon" onClick={() => remover(t.id)}><IconTrash className="text-red-500" size={16} /></Button>
               </div>
             </CardHeader>
             <CardContent className="space-y-2">

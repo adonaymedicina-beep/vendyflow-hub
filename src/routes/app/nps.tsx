@@ -10,11 +10,7 @@ import { useTenant } from "@/hooks/use-tenant";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
-import {
-  IconMessage2Star, IconMoodSmile, IconMoodNeutral, IconMoodSad,
-  IconArrowUpRight, IconArrowDownRight, IconSend, IconSettings,
-  IconFilter, IconDownload,
-} from "@tabler/icons-react";
+import { IconMessage2Star, IconMoodSmile, IconMoodNeutral, IconMoodSad, IconArrowUpRight, IconArrowDownRight, IconSend, IconSettings, IconFilter, IconDownload } from "@tabler/icons-react";
 
 export const Route = createFileRoute("/app/nps")({ component: NpsPage });
 
@@ -117,7 +113,7 @@ function NpsPage() {
       <div className="flex items-center justify-between mb-6">
         <div>
           <h1 className="text-xl font-semibold flex items-center gap-2">
-            <IconMessage2Star className="w-5 h-5 text-[#4F3EF5]" />
+            <IconMessage2Star className="text-[#4F3EF5]" size={20} />
             NPS
           </h1>
           <p className="text-sm text-slate-500 mt-1">
@@ -145,16 +141,16 @@ function NpsPage() {
             <IconSend className="w-3.5 h-3.5" /> Enviar pesquisa
           </Button>
           <Button asChild variant="outline" size="sm" className="gap-1.5 text-xs">
-            <Link to="/app/nps/templates">
+            <IconLink to="/app/nps/templates">
               <IconSettings className="w-3.5 h-3.5" /> Templates
-            </Link>
+            </IconLink>
           </Button>
         </div>
       </div>
 
       <div className="grid grid-cols-[280px_1fr_1fr_1fr] gap-3 mb-3">
         <div className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col items-center">
-          <span className="text-[10px] font-medium text-slate-400 uppercase tracking-widest self-start mb-3">
+          <span className="text-xs font-medium text-slate-400 uppercase tracking-widest self-start mb-3">
             Score NPS
           </span>
           <GaugeNPS score={stats.nps} />
@@ -183,7 +179,7 @@ function NpsPage() {
 
         <KpiNps
           label="Promotores"
-          icon={<IconMoodSmile className="w-4 h-4 text-[#0F6E56]" />}
+          icon={<IconMoodSmile className="text-[#0F6E56]" size={16} />}
           value={stats.promoters}
           pct={stats.total > 0 ? Math.round(stats.promoters / stats.total * 100) : 0}
           barColor="#0F6E56"
@@ -194,7 +190,7 @@ function NpsPage() {
 
         <KpiNps
           label="Neutros"
-          icon={<IconMoodNeutral className="w-4 h-4 text-[#BA7517]" />}
+          icon={<IconMoodNeutral className="text-[#BA7517]" size={16} />}
           value={stats.passives}
           pct={stats.total > 0 ? Math.round(stats.passives / stats.total * 100) : 0}
           barColor="#BA7517"
@@ -205,7 +201,7 @@ function NpsPage() {
 
         <KpiNps
           label="Detratores"
-          icon={<IconMoodSad className="w-4 h-4 text-[#A32D2D]" />}
+          icon={<IconMoodSad className="text-[#A32D2D]" size={16} />}
           value={stats.detractors}
           pct={stats.total > 0 ? Math.round(stats.detractors / stats.total * 100) : 0}
           barColor="#A32D2D"
@@ -234,10 +230,10 @@ function NpsPage() {
                       opacity: isAtual ? 1 : 0.35 + (i * 0.1),
                     }}
                   />
-                  <span className={cn('text-[11px] font-medium', isAtual ? 'text-[#4F3EF5]' : 'text-slate-400')}>
+                  <span className={cn('text-xs font-medium', isAtual ? 'text-[#4F3EF5]' : 'text-slate-400')}>
                     {t.total > 0 ? t.nps : '—'}
                   </span>
-                  <span className={cn('text-[11px]', isAtual ? 'text-[#4F3EF5] font-medium' : 'text-slate-400')}>
+                  <span className={cn('text-xs', isAtual ? 'text-[#4F3EF5] font-medium' : 'text-slate-400')}>
                     {t.mes}
                   </span>
                 </div>
@@ -252,9 +248,9 @@ function NpsPage() {
           </div>
           <div className="px-5 py-3 space-y-3">
             {[
-              { label: 'Promotores', range: '9–10', v: stats.promoters, color: '#0F6E56', icon: <IconMoodSmile className="w-4 h-4 text-[#0F6E56]" /> },
-              { label: 'Neutros', range: '7–8', v: stats.passives, color: '#BA7517', icon: <IconMoodNeutral className="w-4 h-4 text-[#BA7517]" /> },
-              { label: 'Detratores', range: '0–6', v: stats.detractors, color: '#A32D2D', icon: <IconMoodSad className="w-4 h-4 text-[#A32D2D]" /> },
+              { label: 'Promotores', range: '9–10', v: stats.promoters, color: '#0F6E56', icon: <IconMoodSmile className="text-[#0F6E56]" size={16} /> },
+              { label: 'Neutros', range: '7–8', v: stats.passives, color: '#BA7517', icon: <IconMoodNeutral className="text-[#BA7517]" size={16} /> },
+              { label: 'Detratores', range: '0–6', v: stats.detractors, color: '#A32D2D', icon: <IconMoodSad className="text-[#A32D2D]" size={16} /> },
             ].map(r => {
               const pct = stats.total > 0 ? (r.v / stats.total) * 100 : 0;
               return (
@@ -291,10 +287,10 @@ function NpsPage() {
           <span className="text-sm font-medium">Respostas recentes</span>
           <div className="flex gap-2">
             <Button variant="outline" size="sm" className="text-xs gap-1 h-7" onClick={() => toast.info("Use os filtros de período acima para filtrar as respostas")}>
-              <IconFilter className="w-3 h-3" /> Filtrar
+              <IconFilter size={12} /> Filtrar
             </Button>
             <Button variant="outline" size="sm" className="text-xs gap-1 h-7" onClick={exportarNPS}>
-              <IconDownload className="w-3 h-3" /> Exportar CSV
+              <IconDownload size={12} /> Exportar CSV
             </Button>
           </div>
         </div>
@@ -302,11 +298,11 @@ function NpsPage() {
           <table className="w-full">
             <thead>
               <tr className="border-b border-slate-100">
-                <th className="text-left text-[11px] font-medium text-slate-400 uppercase tracking-wider px-5 py-2.5">Data</th>
-                <th className="text-left text-[11px] font-medium text-slate-400 uppercase tracking-wider px-5 py-2.5">Cliente</th>
-                <th className="text-left text-[11px] font-medium text-slate-400 uppercase tracking-wider px-5 py-2.5">Nota</th>
-                <th className="text-left text-[11px] font-medium text-slate-400 uppercase tracking-wider px-5 py-2.5">Categoria</th>
-                <th className="text-left text-[11px] font-medium text-slate-400 uppercase tracking-wider px-5 py-2.5">Comentário</th>
+                <th className="text-left text-xs font-medium text-slate-400 uppercase tracking-wider px-5 py-2.5">Data</th>
+                <th className="text-left text-xs font-medium text-slate-400 uppercase tracking-wider px-5 py-2.5">Cliente</th>
+                <th className="text-left text-xs font-medium text-slate-400 uppercase tracking-wider px-5 py-2.5">Nota</th>
+                <th className="text-left text-xs font-medium text-slate-400 uppercase tracking-wider px-5 py-2.5">Categoria</th>
+                <th className="text-left text-xs font-medium text-slate-400 uppercase tracking-wider px-5 py-2.5">Comentário</th>
                 <th className="px-5 py-2.5"></th>
               </tr>
             </thead>
@@ -317,7 +313,7 @@ function NpsPage() {
               {!loading && respostas.length === 0 && (
                 <tr>
                   <td colSpan={6} className="text-center py-10">
-                    <IconMessage2Star className="w-8 h-8 mx-auto mb-2 text-slate-200" />
+                    <IconMessage2Star className="mx-auto mb-2 text-slate-200" size={32} />
                     <p className="text-sm text-slate-400">Nenhuma resposta no período</p>
                     <p className="text-xs text-slate-300 mt-1">Envie uma pesquisa NPS para seus clientes</p>
                   </td>
@@ -344,14 +340,14 @@ function NpsPage() {
                     <td className="px-5 py-3">
                       <div className="flex items-center gap-2">
                         <div
-                          className="w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-medium flex-shrink-0"
+                          className="w-7 h-7 rounded-full flex items-center justify-center text-xs font-medium flex-shrink-0"
                           style={{ background: avatarBg, color: avatarColor }}
                         >
                           {iniciais || '?'}
                         </div>
                         <div>
                           <div className="text-sm font-medium">{nomeCliente}</div>
-                          <div className="text-[11px] text-slate-400">
+                          <div className="text-xs text-slate-400">
                             {segmento} · score {r.clientes?.score_rfv ?? '—'}
                           </div>
                         </div>
@@ -447,7 +443,7 @@ interface KpiNpsProps {
 function KpiNps({ label, icon, value, pct, barColor, barBg, valueColor, sub }: KpiNpsProps) {
   return (
     <div className="bg-white border border-slate-200 rounded-xl p-4">
-      <div className="flex items-center gap-2 mb-2 text-[11px] font-medium text-slate-400 uppercase tracking-widest">
+      <div className="flex items-center gap-2 mb-2 text-xs font-medium text-slate-400 uppercase tracking-widest">
         {icon} {label}
       </div>
       <div className={cn('text-3xl font-semibold', valueColor)}>{value}</div>
@@ -455,7 +451,7 @@ function KpiNps({ label, icon, value, pct, barColor, barBg, valueColor, sub }: K
       <div className="h-1.5 rounded-full mt-3 overflow-hidden" style={{ background: barBg }}>
         <div className="h-full rounded-full transition-all duration-700" style={{ width: `${pct}%`, background: barColor }} />
       </div>
-      <div className="text-[11px] text-slate-400 mt-1.5">{sub}</div>
+      <div className="text-xs text-slate-400 mt-1.5">{sub}</div>
     </div>
   );
 }

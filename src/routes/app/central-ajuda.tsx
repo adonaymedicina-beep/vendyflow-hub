@@ -12,7 +12,7 @@
 
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { SupportChat } from "@/components/support/SupportChat";
-import { LifeBuoy, MessageSquare, Clock, CheckCircle2, ArrowRight } from "lucide-react";
+import { IconLifebuoy, IconMessage, IconClock, IconCircleCheck, IconArrowRight } from "@tabler/icons-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 
@@ -33,21 +33,21 @@ function CentralAjudaPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center">
-            <LifeBuoy className="w-5 h-5 text-blue-600" />
+            <IconLifebuoy className="text-blue-600" size={20} />
           </div>
           <div>
-            <h1 className="text-3xl font-black text-slate-900 dark:text-white">Central de Ajuda</h1>
-            <p className="text-sm font-bold text-slate-400 mt-0.5">
+            <h1 className="text-3xl font-semibold text-slate-900 dark:text-white">Central de Ajuda</h1>
+            <p className="text-sm font-semibold text-slate-400 mt-0.5">
               Suporte rápido e acompanhamento dos seus chamados em um só lugar.
             </p>
           </div>
         </div>
 
         <Button asChild className="bg-blue-600 hover:bg-blue-700 gap-2">
-          <Link to="/app/chamados/novo">
-            <MessageSquare className="w-4 h-4" />
+          <IconLink to="/app/chamados/novo">
+            <IconMessage size={16} />
             Abrir chamado formal
-          </Link>
+          </IconLink>
         </Button>
       </div>
 
@@ -56,10 +56,10 @@ function CentralAjudaPage() {
         <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
           <CardContent className="p-4 flex items-start gap-3">
             <div className="w-9 h-9 rounded-lg bg-blue-100 flex items-center justify-center shrink-0">
-              <MessageSquare className="w-4 h-4 text-blue-600" />
+              <IconMessage className="text-blue-600" size={16} />
             </div>
             <div>
-              <p className="font-bold text-slate-900 dark:text-white text-sm">Chat com o suporte</p>
+              <p className="font-semibold text-slate-900 dark:text-white text-sm">Chat com o suporte</p>
               <p className="text-xs text-slate-500 mt-1">Tire dúvidas rápidas e acompanhe respostas em tempo real.</p>
             </div>
           </CardContent>
@@ -68,10 +68,10 @@ function CentralAjudaPage() {
         <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
           <CardContent className="p-4 flex items-start gap-3">
             <div className="w-9 h-9 rounded-lg bg-emerald-100 flex items-center justify-center shrink-0">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+              <IconCircleCheck className="text-emerald-600" size={16} />
             </div>
             <div>
-              <p className="font-bold text-slate-900 dark:text-white text-sm">Chamados formais</p>
+              <p className="font-semibold text-slate-900 dark:text-white text-sm">Chamados formais</p>
               <p className="text-xs text-slate-500 mt-1">Registre bugs, erros ou solicitações com anexos e categorias.</p>
             </div>
           </CardContent>
@@ -80,10 +80,10 @@ function CentralAjudaPage() {
         <Card className="border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
           <CardContent className="p-4 flex items-start gap-3">
             <div className="w-9 h-9 rounded-lg bg-amber-100 flex items-center justify-center shrink-0">
-              <Clock className="w-4 h-4 text-amber-600" />
+              <IconClock className="text-amber-600" size={16} />
             </div>
             <div>
-              <p className="font-bold text-slate-900 dark:text-white text-sm">Tempo de resposta</p>
+              <p className="font-semibold text-slate-900 dark:text-white text-sm">Tempo de resposta</p>
               <p className="text-xs text-slate-500 mt-1">Nossa equipe responde em até 4h úteis em dias úteis.</p>
             </div>
           </CardContent>

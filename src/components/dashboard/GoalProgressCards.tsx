@@ -8,7 +8,7 @@
  */
 
 import { useQuery } from "@tanstack/react-query";
-import { Sun, CalendarDays, CalendarRange } from "lucide-react";
+import { IconSun, IconCalendarEvent, IconCalendar } from "@tabler/icons-react";
 import { supabase } from "@/integrations/supabase/client";
 import { PerfCard } from "./PerfCard";
 
@@ -103,7 +103,7 @@ export function GoalProgressCards({ tenantId, lojaId }: Props) {
   return (
     <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
       <PerfCard
-        icon={<Sun className="h-3.5 w-3.5 text-white" />}
+        icon={<IconSun className="h-3.5 w-3.5 text-white" />}
         title="Meta do dia"
         meta={fmtBRL(data.metaDia)}
         realizado={fmtBRL(data.totalDia)}
@@ -111,7 +111,7 @@ export function GoalProgressCards({ tenantId, lojaId }: Props) {
         falta={fmtBRL(Math.max(0, data.metaDia - data.totalDia))}
       />
       <PerfCard
-        icon={<CalendarDays className="h-3.5 w-3.5 text-white" />}
+        icon={<IconCalendarEvent className="h-3.5 w-3.5 text-white" />}
         title="Meta da semana"
         meta={fmtBRL(data.metaSemana)}
         realizado={fmtBRL(data.totalSemana)}
@@ -119,7 +119,7 @@ export function GoalProgressCards({ tenantId, lojaId }: Props) {
         falta={fmtBRL(Math.max(0, data.metaSemana - data.totalSemana))}
       />
       <PerfCard
-        icon={<CalendarRange className="h-3.5 w-3.5 text-white" />}
+        icon={<IconCalendar className="h-3.5 w-3.5 text-white" />}
         title="Meta do mês"
         meta={fmtBRL(data.metaMes)}
         realizado={fmtBRL(data.totalMes)}

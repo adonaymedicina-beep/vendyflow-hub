@@ -12,7 +12,7 @@
 
 import { createFileRoute, Outlet, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Lock } from "lucide-react";
+import { IconLock } from "@tabler/icons-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
@@ -64,16 +64,16 @@ function AdminLayout() {
       <div className="min-h-screen flex items-center justify-center bg-slate-50 p-4">
         <Card className="max-w-md w-full border-none shadow-2xl p-8 text-center space-y-6">
           <div className="w-20 h-20 bg-red-100 rounded-full flex items-center justify-center mx-auto">
-            <Lock className="w-10 h-10 text-red-600" />
+            <IconLock className="text-red-600" size={40} />
           </div>
           <div>
-            <h2 className="text-2xl font-black text-slate-900">Acesso Negado</h2>
-            <p className="text-slate-500 font-bold mt-2">
+            <h2 className="text-2xl font-semibold text-slate-900">Acesso Negado</h2>
+            <p className="text-slate-500 font-semibold mt-2">
               Esta área é restrita ao login administrador autorizado.
             </p>
           </div>
           <Button
-            className="w-full h-12 bg-slate-900 font-black rounded-xl"
+            className="w-full h-12 bg-slate-900 font-semibold rounded-xl"
             onClick={() => (window.location.href = "/")}
           >
             Voltar para o Sistema
@@ -88,7 +88,7 @@ function AdminLayout() {
       <div className="min-h-screen flex items-center justify-center bg-slate-50">
         <div className="flex flex-col items-center gap-4">
           <div className="w-12 h-12 border-4 border-[#3C3489] border-t-transparent rounded-full animate-spin" />
-          <p className="text-slate-500 font-black animate-pulse uppercase tracking-widest text-xs">
+          <p className="text-slate-500 font-semibold animate-pulse uppercase tracking-widest text-xs">
             Validando Credenciais Admin...
           </p>
         </div>

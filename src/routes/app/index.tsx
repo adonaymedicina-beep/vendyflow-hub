@@ -16,16 +16,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTenant } from "@/hooks/use-tenant";
 import { supabase } from "@/integrations/supabase/client";
-import {
-  Calendar as CalendarIcon,
-  ChevronDown,
-  ArrowRight,
-  Sparkles,
-  HelpCircle,
-  Store,
-  UserCircle2,
-  LayoutDashboard,
-} from "lucide-react";
+import { IconCalendar, IconChevronDown, IconArrowRight, IconSparkles, IconHelp, IconBuildingStore, IconUserCircle, IconLayoutDashboard } from "@tabler/icons-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import type { DateRange } from "react-day-picker";
@@ -176,7 +167,7 @@ function Dashboard() {
             onClick={() => setCustomizeOpen(true)}
             className="flex items-center gap-2 border border-[#E5E7EB] bg-white rounded-full px-3 h-9 text-[12px] font-semibold text-[#0D1117] hover:bg-[#F9FAFB]"
           >
-            <LayoutDashboard className="h-3.5 w-3.5 text-[#4F3EF5]" />
+            <IconLayoutDashboard className="h-3.5 w-3.5 text-[#4F3EF5]" />
             Personalizar
           </button>
           {/* Filtro de Data */}
@@ -188,13 +179,13 @@ function Dashboard() {
                   "flex items-center gap-2 border border-[#E5E7EB] bg-white rounded-full px-3 h-9 text-[12px] font-semibold text-[#0D1117] hover:bg-[#F9FAFB]",
                 )}
               >
-                <CalendarIcon className="h-3.5 w-3.5 text-[#1A56DB]" />
+                <IconCalendar className="h-3.5 w-3.5 text-[#1A56DB]" />
                 {rangeLabel}
-                <ChevronDown className="h-3.5 w-3.5 text-[#6B7280]" />
+                <IconChevronDown className="h-3.5 w-3.5 text-[#6B7280]" />
               </button>
             </PopoverTrigger>
             <PopoverContent className="w-auto p-0" align="end">
-              <Calendar
+              <IconCalendar
                 mode="range"
                 selected={range}
                 onSelect={setRange}
@@ -209,7 +200,7 @@ function Dashboard() {
           {/* Vendedoras */}
           <Select value={vendedora} onValueChange={setVendedora}>
             <SelectTrigger className="h-9 rounded-full border-[#E5E7EB] bg-white text-[12px] font-semibold text-[#0D1117] px-3 gap-2 w-auto">
-              <UserCircle2 className="h-3.5 w-3.5 text-[#1A56DB]" />
+              <IconUserCircle className="h-3.5 w-3.5 text-[#1A56DB]" />
               <SelectValue placeholder="Vendedoras" />
             </SelectTrigger>
             <SelectContent>
@@ -225,7 +216,7 @@ function Dashboard() {
           {/* Loja */}
           <Select value={loja} onValueChange={setLoja}>
             <SelectTrigger className="h-9 rounded-full border-[#E5E7EB] bg-white text-[12px] font-semibold text-[#0D1117] px-3 gap-2 w-auto">
-              <Store className="h-3.5 w-3.5 text-[#1A56DB]" />
+              <IconBuildingStore className="h-3.5 w-3.5 text-[#1A56DB]" />
               <SelectValue placeholder="Loja" />
             </SelectTrigger>
             <SelectContent>
@@ -272,10 +263,10 @@ function Dashboard() {
           {/* Card azul de metas */}
           <div className="rounded-[14px] p-5" style={{ background: "#1A56DB" }}>
             <div className="flex items-center gap-2 mb-4">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-white/70">
+              <span className="text-xs font-semibold uppercase tracking-wider text-white/70">
                 Desempenho de metas
               </span>
-              <HelpCircle className="h-3.5 w-3.5 text-white/70" />
+              <IconHelp className="h-3.5 w-3.5 text-white/70" />
             </div>
             <GoalProgressCards tenantId={tenant?.id} lojaId={lojaIdParam} />
           </div>
@@ -286,11 +277,11 @@ function Dashboard() {
             <div className="grid grid-cols-[1fr_auto] gap-3 items-start">
               <div className="flex flex-col gap-3">
                 <div className="flex items-center gap-2">
-                  <Sparkles className="h-[22px] w-[22px] text-[#1A56DB]" />
-                  <span className="text-[15px] font-bold text-[#0D1117]">
+                  <IconSparkles className="h-[22px] w-[22px] text-[#1A56DB]" />
+                  <span className="text-[15px] font-semibold text-[#0D1117]">
                     Assistente Vendy IA
                   </span>
-                  <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#EBF5FF] text-[#1A56DB]">
+                  <span className="text-xs font-semibold px-1.5 py-0.5 rounded bg-[#EBF5FF] text-[#1A56DB]">
                     BETA
                   </span>
                 </div>
@@ -314,10 +305,10 @@ function Dashboard() {
                 <button
                   type="button"
                   onClick={() => navigate({ to: "/app/assistente" })}
-                  className="flex items-center justify-center gap-2 bg-[#1A56DB] hover:bg-[#0C3BAA] text-white font-bold text-[13px] rounded-[10px] px-4 py-3 transition-colors"
+                  className="flex items-center justify-center gap-2 bg-[#1A56DB] hover:bg-[#0C3BAA] text-white font-semibold text-[13px] rounded-[10px] px-4 py-3 transition-colors"
                 >
                   Ver sugestões da IA
-                  <ArrowRight className="h-4 w-4" />
+                  <IconArrowRight size={16} />
                 </button>
               </div>
 
@@ -331,11 +322,11 @@ function Dashboard() {
           {/* Evolução de vendas */}
           <div className="rounded-[14px] border border-[#E5E7EB] bg-white p-[18px]">
             <div className="flex items-center justify-between mb-3">
-              <span className="text-[12px] font-bold uppercase tracking-wider text-[#6B7280]">
+              <span className="text-[12px] font-semibold uppercase tracking-wider text-[#6B7280]">
                 Evolução de vendas
               </span>
               <Select value={chartPeriod} onValueChange={(v) => setChartPeriod(v as "7d" | "14d" | "30d")}>
-                <SelectTrigger className="bg-[#F9FAFB] border border-[#E5E7EB] rounded-[7px] px-2.5 py-1 text-[11px] font-semibold text-[#374151] h-auto w-auto">
+                <SelectTrigger className="bg-[#F9FAFB] border border-[#E5E7EB] rounded-[7px] px-2.5 py-1 text-xs font-semibold text-[#374151] h-auto w-auto">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -352,7 +343,7 @@ function Dashboard() {
               dateTo={range?.to}
               period={chartPeriod}
             />
-            <div className="flex items-center justify-center gap-4 mt-2 text-[11px] text-[#6B7280]">
+            <div className="flex items-center justify-center gap-4 mt-2 text-xs text-[#6B7280]">
               <span className="flex items-center gap-1.5">
                 <span className="inline-block w-4 h-[2px] bg-[#1A56DB] rounded-full" />
                 Vendas
@@ -369,9 +360,9 @@ function Dashboard() {
               </span>
             </div>
             <div className="text-center mt-3">
-              <Link to="/app/vendas" className="text-[12px] font-bold text-[#1A56DB] hover:underline">
+              <IconLink to="/app/vendas" className="text-[12px] font-semibold text-[#1A56DB] hover:underline">
                 Ver relatório completo →
-              </Link>
+              </IconLink>
             </div>
           </div>
 
