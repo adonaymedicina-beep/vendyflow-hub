@@ -52,7 +52,7 @@ function iniciais(nome: string) {
 }
 
 function DashboardContador() {
-  const { tenantSlug } = useParams({ from: "/portal-contador/$tenantSlug/" });
+  const { tenantSlug } = useParams({ from: "/portal-contador/$tenantSlug" });
   const navigate = useNavigate();
   const [tenantId, setTenantId] = useState<string | null>(null);
 
