@@ -276,7 +276,10 @@ function Cadastro() {
       <style>{CSS}</style>
       
       {/* LEFT PANEL */}
-      <div className="hidden md:flex md:w-[45%] bg-gradient-to-br from-[#0D1B3E] via-[#1a2f5e] to-[#2a1040] p-12 flex-col justify-between relative overflow-hidden">
+      <div
+        className="hidden md:flex md:w-[45%] p-12 flex-col justify-between relative overflow-hidden"
+        style={{ background: "linear-gradient(135deg, #0D1B3E 0%, #1a2f5e 50%, #2a1040 100%)" }}
+      >
         {/* Grid Overlay */}
         <div
           className="absolute inset-0 pointer-events-none"
@@ -288,13 +291,43 @@ function Cadastro() {
           }}
         />
 
+        {/* Glow 1 — topo esquerdo */}
+        <div
+          className="absolute pointer-events-none"
+          style={{
+            top: -120,
+            left: -120,
+            width: 400,
+            height: 400,
+            zIndex: 0,
+            background: "radial-gradient(circle, rgba(26,86,219,.25) 0%, transparent 65%)",
+          }}
+        />
+        {/* Glow 2 — base direita */}
+        <div
+          className="absolute pointer-events-none"
+          style={{
+            bottom: -80,
+            right: -80,
+            width: 280,
+            height: 280,
+            zIndex: 0,
+            background: "radial-gradient(circle, rgba(93,202,165,.12) 0%, transparent 65%)",
+          }}
+        />
+
         <Link to="/" className="flex items-center mb-12 self-start" style={{ position: "relative", zIndex: 1 }}>
           <Logo height={108} variant="white" />
         </Link>
 
         <div className="-mt-4" style={{ position: "relative", zIndex: 1 }}>
-          <h2 className="text-4xl font-black text-white leading-tight mb-5">Sua loja merece uma<br/><em className="text-[#1A56DB] not-italic">gestão inteligente.</em></h2>
-          <p className="text-white/65 text-lg mb-10">Cadastre-se agora e tenha acesso completo ao sistema por 7 dias, sem precisar de cartão de crédito.</p>
+          <h2 className="text-4xl font-black leading-tight mb-5" style={{ color: "rgba(255,255,255,.95)" }}>
+            Sua loja merece uma<br/>
+            <em className="text-[#1A56DB] not-italic">gestão inteligente.</em>
+          </h2>
+          <p className="text-lg mb-10" style={{ color: "rgba(255,255,255,.5)" }}>
+            Cadastre-se agora e tenha acesso completo ao sistema por 7 dias, sem precisar de cartão de crédito.
+          </p>
 
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
             {[
@@ -309,8 +342,8 @@ function Cadastro() {
                 key={title}
                 className="flex items-center"
                 style={{
-                  background: "rgba(255,255,255,.1)",
-                  border: "none",
+                  background: "rgba(255,255,255,.08)",
+                  border: "1px solid rgba(255,255,255,.1)",
                   borderRadius: "12px",
                   padding: "14px 16px",
                   gap: "12px",
@@ -318,7 +351,7 @@ function Cadastro() {
               >
                 <Icon size={20} color="rgba(255,255,255,0.85)" style={{ flexShrink: 0 }} />
                 <div className="min-w-0">
-                  <div style={{ fontSize: "14px", fontWeight: 600, color: "#fff", lineHeight: 1.2 }}>{title}</div>
+                  <div style={{ fontSize: "14px", fontWeight: 600, color: "rgba(255,255,255,.85)", lineHeight: 1.2 }}>{title}</div>
                   <div style={{ fontSize: "12px", color: "rgba(255,255,255,.5)", lineHeight: 1.2, marginTop: 2 }}>{desc}</div>
                 </div>
               </div>
