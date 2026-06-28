@@ -2,53 +2,42 @@
  * VENDY360-DOC — Layout autenticado /app
  * Arquivo: src/routes/app.tsx
  *
- * Shell do app: sidebar, topbar com TrialBanner fixo, paywall por trial/assinatura, CommandPalette (Ctrl+K) e <Outlet/> para subrotas.
- *
- * Convenções deste arquivo:
- *  - Cada função handler/hook abaixo possui comentário explicando seu papel.
- *  - Chamadas a supabase.* representam acesso ao backend (Lovable Cloud).
- *  - Botões/ícones sem ação implementada são marcados com "SEM FUNÇÃO".
+ * Shell do app: sidebar (drawer no mobile), topbar mobile com hambúrguer,
+ * TrialBanner, paywall por trial/assinatura e <Outlet/> para subrotas.
  */
 
+import { useState } from "react";
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { AppSidebar } from "@/components/layout/AppSidebar";
-
 import { TrialBanner } from "@/components/TrialBanner";
 import { supabase } from "@/integrations/supabase/client";
+import { Menu, X } from "lucide-react";
+import { Logo } from "@/components/Logo";
 
 export const Route = createFileRoute("/app")({
   beforeLoad: async ({ location }) => {
-    // Skip auth checks during SSR — browser APIs aren't available
     if (typeof window === "undefined") return;
 
     const sessionResult = await supabase.auth.getSession();
     const session = sessionResult?.data?.session ?? null;
 
     if (!session) {
-      throw redirect({
-        to: "/",
-        search: {
-          redirect: location.href,
-        },
-      });
+      throw redirect({ to: "/", search: { redirect: location.href } });
     }
 
-    // MFA check
     const { data: member } = await supabase
       .from("tenant_members")
       .select("tenant_id, role")
       .eq("user_id", session.user.id)
       .maybeSingle();
 
-    if (member?.role === 'admin' || member?.role === 'owner') {
+    if (member?.role === "admin" || member?.role === "owner") {
       const { data: mfa } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-      if (mfa && mfa.nextLevel === 'aal2' && mfa.currentLevel !== 'aal2') {
+      if (mfa && mfa.nextLevel === "aal2" && mfa.currentLevel !== "aal2") {
         throw redirect({ to: "/login", search: { mfa_required: "true" } });
       }
     }
 
-    // Paywall: bloqueia o /app se o usuário não tiver assinatura ativa/trial.
-    // Admins da plataforma têm bypass.
     const { data: isPlatformAdmin } = await supabase
       .from("platform_admins")
       .select("user_id")
@@ -57,7 +46,6 @@ export const Route = createFileRoute("/app")({
 
     if (!isPlatformAdmin) {
       const now = Date.now();
-
       const { data: sub } = await supabase
         .from("subscriptions")
         .select("status, current_period_end")
@@ -71,7 +59,6 @@ export const Route = createFileRoute("/app")({
         (sub.status === "canceling" && sub.current_period_end && new Date(sub.current_period_end).getTime() > now)
       );
 
-      // Trial do tenant (usuário recém-cadastrado ainda não tem subscription).
       let trialAtivo = false;
       if (!subAtiva && member?.tenant_id) {
         const { data: t } = await supabase
@@ -86,23 +73,55 @@ export const Route = createFileRoute("/app")({
         throw redirect({ to: "/checkout" });
       }
     }
-
-    // Onboarding é opcional — o usuário pode pular e usar o sistema normalmente.
-    // O banner OnboardingResumeBanner lembra de retomar quando quiser.
   },
   component: AppLayout,
 });
 
 function AppLayout() {
+  const [mobileOpen, setMobileOpen] = useState(false);
+
   return (
     <div className="flex h-screen bg-slate-50 dark:bg-[#020617] overflow-hidden">
-      <AppSidebar />
+      {/* Sidebar Desktop (>= lg) */}
+      <div className="hidden lg:flex shrink-0">
+        <AppSidebar />
+      </div>
+
+      {/* Sidebar Mobile - Drawer */}
+      {mobileOpen && (
+        <>
+          <div
+            className="lg:hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 animate-in fade-in"
+            onClick={() => setMobileOpen(false)}
+            aria-label="Fechar menu"
+          />
+          <div className="lg:hidden fixed inset-y-0 left-0 z-50 animate-in slide-in-from-left duration-200">
+            <AppSidebar onNavigate={() => setMobileOpen(false)} />
+          </div>
+        </>
+      )}
+
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
-        <div className="shrink-0 px-8 pt-4 max-w-[1600px] w-full mx-auto">
+        {/* Topbar Mobile (< lg) */}
+        <header className="lg:hidden shrink-0 flex items-center justify-between gap-3 px-4 h-14 bg-white dark:bg-[#0F172A] border-b border-slate-200 dark:border-slate-800">
+          <button
+            onClick={() => setMobileOpen(true)}
+            className="p-2 -ml-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200"
+            aria-label="Abrir menu"
+          >
+            <Menu className="w-5 h-5" />
+          </button>
+          <div className="flex items-center gap-2 min-w-0">
+            <Logo className="h-7 w-auto" />
+          </div>
+          <div className="w-9" />
+        </header>
+
+        <div className="shrink-0 px-4 sm:px-6 lg:px-8 pt-3 max-w-[1600px] w-full mx-auto">
           <TrialBanner />
         </div>
         <main className="flex-1 overflow-y-auto">
-          <div className="app-typography p-8 pt-4 max-w-[1600px] mx-auto">
+          <div className="app-typography p-4 sm:p-6 lg:p-8 lg:pt-4 max-w-[1600px] mx-auto">
             <Outlet />
           </div>
         </main>

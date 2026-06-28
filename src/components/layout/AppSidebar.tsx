@@ -53,7 +53,9 @@ import {
   Lock,
   CreditCard,
   HardDrive,
-  Zap
+  Zap,
+  X
+
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -208,7 +210,11 @@ const groups: NavGroup[] = [
   }
 ];
 
-export function AppSidebar() {
+interface AppSidebarProps {
+  onNavigate?: () => void;
+}
+
+export function AppSidebar({ onNavigate }: AppSidebarProps = {}) {
   const location = useLocation();
   const navigate = useNavigate();
   const { signOut, user } = useAuth();
@@ -219,15 +225,26 @@ export function AppSidebar() {
     navigate({ to: "/", replace: true });
   };
 
-
-
-
   return (
-    <div className="flex flex-col h-screen w-64 bg-white dark:bg-[#0F172A] border-r border-slate-200 dark:border-slate-800 transition-all">
+    <div className="flex flex-col h-screen w-[17rem] max-w-[85vw] bg-white dark:bg-[#0F172A] border-r border-slate-200 dark:border-slate-800 transition-all">
+      {/* Close button (mobile) */}
+      {onNavigate && (
+        <div className="lg:hidden flex justify-end px-2 pt-2">
+          <button
+            onClick={onNavigate}
+            className="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500"
+            aria-label="Fechar menu"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+      )}
+
       {/* Header & Loja Selector */}
       <LojaSelector />
 
       <Separator className="opacity-50 mt-2" />
+
 
 
 
@@ -261,8 +278,9 @@ export function AppSidebar() {
                   <Link
                     key={item.href}
                     to={item.href}
+                    onClick={() => onNavigate?.()}
                     className={cn(
-                      "flex items-center justify-between pl-3 pr-2 py-1.5 text-[13px] font-medium rounded-md transition-all",
+                      "flex items-center justify-between pl-3 pr-2 py-2 text-[13px] font-medium rounded-md transition-all",
                       location.pathname === item.href
                         ? "bg-blue-50 dark:bg-blue-900/15 text-blue-600 font-semibold"
                         : "text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-white"
@@ -279,6 +297,7 @@ export function AppSidebar() {
                     )}
                   </Link>
                 ))}
+
               </CollapsibleContent>
             </Collapsible>
           ))}

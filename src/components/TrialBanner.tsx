@@ -54,37 +54,38 @@ export function TrialBanner() {
   return (
     <div
       className={cn(
-        "flex items-center gap-3 px-4 py-3 rounded-2xl border",
+        "grid grid-cols-[auto_minmax(0,1fr)_auto] sm:flex sm:items-center items-start gap-2 sm:gap-3 px-3 sm:px-4 py-2.5 sm:py-3 rounded-2xl border",
         critical
           ? "bg-red-50 border-red-200 text-red-900"
           : "bg-amber-50 border-amber-200 text-amber-900"
       )}
     >
-      <AlertTriangle className={cn("w-5 h-5 shrink-0", critical ? "text-red-600" : "text-amber-600")} />
-      <div className="flex-1 text-sm font-bold">
+      <AlertTriangle className={cn("w-5 h-5 shrink-0 mt-0.5 sm:mt-0", critical ? "text-red-600" : "text-amber-600")} />
+      <div className="min-w-0 flex-1 text-xs sm:text-sm font-bold">
         {daysLeft === 0
           ? "Seu teste grátis termina hoje."
           : daysLeft === 1
           ? "Seu teste grátis termina amanhã."
           : `Seu teste grátis termina em ${daysLeft} dias.`}{" "}
-        <span className="font-normal opacity-90">Assine para não perder o acesso aos seus dados.</span>
+        <span className="font-normal opacity-90 hidden sm:inline">Assine para não perder o acesso aos seus dados.</span>
       </div>
+      <button
+        onClick={() => setDismissed(true)}
+        className="p-1 rounded-lg hover:bg-black/5 sm:order-last"
+        aria-label="Dispensar"
+      >
+        <X className="w-4 h-4" />
+      </button>
       <Link
         to="/checkout"
         className={cn(
-          "px-4 py-2 rounded-xl text-xs font-black text-white shadow-sm whitespace-nowrap",
+          "col-span-3 sm:col-span-1 text-center px-4 py-2 rounded-xl text-xs font-black text-white shadow-sm whitespace-nowrap",
           critical ? "bg-red-600 hover:bg-red-700" : "bg-amber-600 hover:bg-amber-700"
         )}
       >
         Assinar agora
       </Link>
-      <button
-        onClick={() => setDismissed(true)}
-        className="p-1 rounded-lg hover:bg-black/5"
-        aria-label="Dispensar"
-      >
-        <X className="w-4 h-4" />
-      </button>
     </div>
   );
 }
+
