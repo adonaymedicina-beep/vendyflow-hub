@@ -22,7 +22,7 @@ import {
   Legend,
 } from "recharts";
 
-export const Route = createFileRoute("/portal-contador/$tenantSlug")({
+export const Route = createFileRoute("/portal-contador/$tenantSlug/")({
   component: DashboardContador,
 });
 
