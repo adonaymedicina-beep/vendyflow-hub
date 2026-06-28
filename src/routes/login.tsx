@@ -143,11 +143,6 @@ function Login() {
             </div>
           </div>
 
-          <div className="flex mt-5 relative z-10 border border-white/10 rounded-3.5 overflow-hidden backdrop-blur-md">
-            <StatItem value="60+" label="Lojistas ativos" />
-            <StatItem value="99,9%" label="Disponibilidade" />
-            <StatItem value="100" label="NPS Score" />
-          </div>
         </div>
 
         {/* RIGHT PANEL */}
