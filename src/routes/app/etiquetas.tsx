@@ -11,7 +11,7 @@
  */
 
 import { createFileRoute } from "@tanstack/react-router";
-import { IconTag, IconSearch, IconPrinter, IconPackage, IconCircleCheck, IconX } from "@tabler/icons-react";
+import { IconTag, IconSearch, IconPrinter, IconPackage, IconCircleCheck, IconX, IconBarcode } from "@tabler/icons-react";
 import { useEffect, useRef, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";

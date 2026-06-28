@@ -22,7 +22,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
-import { IconArrowLeft, IconPackage, IconBarcode, IconTag, IconBuilding, IconTruck, IconActivity, IconCalendar, IconShoppingCart, IconRotate, IconBoxMultiple, IconCurrencyDollar, IconTrendingUp, IconClock, IconAward, IconPrinter, IconFileDownload, IconFileSpreadsheet, IconShare, IconSearch, IconPlus, IconMinus, IconArrowsLeftRight, IconEdit, IconAlertTriangle, IconClipboardCheck, IconCircleX, IconHistory, IconPhoto, IconChevronRight } from "@tabler/icons-react";
+import { IconArrowLeft, IconPackage, IconBarcode, IconTag, IconBuilding, IconTruck, IconActivity, IconCalendar, IconShoppingCart, IconRotate, IconBoxMultiple, IconCurrencyDollar, IconTrendingUp, IconClock, IconAward, IconPrinter, IconFileDownload, IconFileSpreadsheet, IconShare, IconSearch, IconPlus, IconMinus, IconArrowsLeftRight, IconEdit, IconAlertTriangle, IconClipboardCheck, IconCircleX, IconHistory, IconPhoto, IconChevronRight, IconInfoCircle } from "@tabler/icons-react";
 import {
   LineChart, Line, BarChart, Bar, AreaChart, Area,
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend

@@ -69,7 +69,7 @@ function Importacao() {
   const { tenantId } = useTenant();
   const [step, setStep] = useState<Step>("type");
   const [importType, setImportType] = useState<string | null>(null);
-  const [file, setFile] = useState<IconFile | null>(null);
+  const [file, setFile] = useState<File | null>(null);
   const [jobId, setJobId] = useState<string | null>(null);
   const [columns, setColumns] = useState<string[]>([]);
   const [previewRows, setPreviewRows] = useState<any[]>([]);
