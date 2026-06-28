@@ -354,8 +354,8 @@ const CSS = `
 
 @media (max-width:768px){
   .vendy-landing .nav{padding:8px 0}
-  .vendy-landing .nav-inner img.logo-img{height:56px !important}
-  .vendy-landing .vfooter img{height:96px !important}
+  .vendy-landing .nav-inner .logo-img{height:38px !important}
+  .vendy-landing .vfooter .footer-logo{height:42px !important}
   .vendy-landing .nav-links,.vendy-landing .nav-actions{display:none}
   .vendy-landing .hamburger{display:flex}
   .vendy-landing .section{padding:64px 0}
@@ -552,7 +552,7 @@ function Landing() {
       {/* Navbar */}
       <nav className="nav">
         <div className="container nav-inner">
-          <Logo height={108} className="logo-img" />
+          <Logo height={42} className="logo-img" />
           <div className="nav-links">
             <a href="#features">Funcionalidades</a>
             <a href="#how">Como funciona</a>
@@ -965,7 +965,7 @@ function Landing() {
         <div className="container">
           <div className="footer-grid">
             <div>
-              <Logo height={160} className="brightness-0 invert mb-3" />
+              <Logo height={48} variant="white" className="footer-logo mb-3" />
               <p className="f-desc">Sistema de gestão completo para lojas de moda, calçados e cosméticos. Tudo o que você precisa para vender mais, em um só lugar.</p>
               <p className="f-cnpj">CNPJ: 00.000.000/0001-00</p>
             </div>
