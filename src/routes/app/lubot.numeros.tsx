@@ -90,7 +90,7 @@ function NumerosPage() {
           <Card key={inst.id} className="border-slate-100">
             <CardHeader className="flex flex-row items-center justify-between pb-3">
               <CardTitle className="text-base flex items-center gap-2">
-                <Store className="w-4 h-4 text-blue-600" />
+                <IconBuildingStore className="text-blue-600" size={16} />
                 {inst.loja_nome || "Sem loja vinculada"}
               </CardTitle>
               <Badge variant={inst.is_active ? "default" : "secondary"}>

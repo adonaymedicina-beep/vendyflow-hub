@@ -234,7 +234,7 @@ function Caixa() {
         </div>
         <div className="flex items-center gap-3">
           <Button variant="outline" className="font-bold gap-2 h-11 px-5 rounded-xl border-slate-200 bg-white" onClick={() => navigate({ to: "/app/conferencia" })}>
-            <History className="w-4 h-4" /> Histórico
+            <IconHistory size={16} /> Histórico
           </Button>
           <Button onClick={() => closeMutation.mutate()}
             className="font-bold gap-2 h-11 px-5 rounded-xl bg-red-500 hover:bg-red-600 text-white shadow-lg shadow-red-100">
@@ -306,8 +306,8 @@ function Caixa() {
           <ResumoItem color="teal" icon={<Link2 className="w-5 h-5" />} label="Pix" value="R$ 0,00" />
           <ResumoItem color="blue" icon={<CreditCard className="w-5 h-5" />} label="Cartão" value="R$ 0,00" />
           <ResumoItem color="amber" icon={<Banknote className="w-5 h-5" />} label="Dinheiro" value="R$ 0,00" />
-          <ResumoItem color="violet" icon={<Receipt className="w-5 h-5" />} label="Ticket médio" value={`R$ ${formatBRL(ticketMedio)}`} />
-          <ResumoItem color="sky" icon={<ShoppingCart className="w-5 h-5" />} label="Qtd. vendas" value={String(qtdVendas)} />
+          <ResumoItem color="violet" icon={<IconReceipt size={20} />} label="Ticket médio" value={`R$ ${formatBRL(ticketMedio)}`} />
+          <ResumoItem color="sky" icon={<IconShoppingCart size={20} />} label="Qtd. vendas" value={String(qtdVendas)} />
         </div>
       </Card>
 
@@ -320,7 +320,7 @@ function Caixa() {
               <span className="text-[11px] font-bold uppercase tracking-[0.15em] text-slate-400">Movimentações do Turno</span>
             </div>
             <button className="flex items-center gap-1.5 text-blue-600 font-bold text-sm hover:underline">
-              <Download className="w-4 h-4" /> Exportar log
+              <IconDownload size={16} /> Exportar log
             </button>
           </div>
 
@@ -395,7 +395,7 @@ function Caixa() {
           <div className="text-[11px] font-bold uppercase tracking-[0.15em] text-slate-400 mb-3 px-1">Atalhos</div>
           <div className="space-y-2.5">
             <ShortcutRow icon={<Calendar className="w-5 h-5" />} title="Histórico de Caixas" desc="Ver todos os caixas abertos e fechados" />
-            <ShortcutRow icon={<UserCog className="w-5 h-5" />} title="Trocar Operador" desc="Alterar operador do caixa atual" />
+            <ShortcutRow icon={<IconUserCog size={20} />} title="Trocar Operador" desc="Alterar operador do caixa atual" />
             <ShortcutRow icon={<Settings className="w-5 h-5" />} title="Configurações do Caixa" desc="Preferências e configurações" />
           </div>
         </Card>
@@ -460,7 +460,7 @@ function ActionRow({ color, icon, title, desc, onClick }: {
         <div className={cn("text-sm font-black", map.title)}>{title}</div>
         <div className="text-xs text-slate-500 font-medium truncate">{desc}</div>
       </div>
-      <ChevronRight className="w-4 h-4 text-slate-300 shrink-0" />
+      <IconChevronRight className="text-slate-300 shrink-0" size={16} />
     </button>
   );
 }
@@ -473,7 +473,7 @@ function ShortcutRow({ icon, title, desc }: { icon: React.ReactNode; title: stri
         <div className="text-sm font-black text-slate-900">{title}</div>
         <div className="text-xs text-slate-400 font-medium truncate">{desc}</div>
       </div>
-      <ChevronRight className="w-4 h-4 text-slate-300 shrink-0" />
+      <IconChevronRight className="text-slate-300 shrink-0" size={16} />
     </button>
   );
 }

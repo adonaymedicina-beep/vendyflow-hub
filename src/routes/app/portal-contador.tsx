@@ -12,7 +12,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/hooks/use-tenant";
 import { toast } from "sonner";
-import { IconBuilding, BarChart3, IconFileText, IconCurrencyDollar, Database, Receipt, Download, IconAlertCircle, Archive, IconTrendingUp, IconTrendingDown, IconCalendar, Shield, IconPlus, IconExternalLink } from "@tabler/icons-react";
+import { IconBuilding, IconChartBar, IconFileText, IconCurrencyDollar, IconDatabase, IconReceipt, IconDownload, IconAlertCircle, IconArchive, IconTrendingUp, IconTrendingDown, IconCalendar, IconShield, IconPlus, IconExternalLink } from "@tabler/icons-react";
 import {
   BarChart,
   Bar,
@@ -247,7 +247,7 @@ function PortalContador() {
             className="h-10 px-4 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 flex items-center gap-2 hover:bg-slate-50"
             onClick={() => toast.info("Exportação de XML NFe será disponibilizada em breve")}
           >
-            <Archive className="w-4 h-4" /> Exportar XML (NFe)
+            <IconArchive size={16} /> Exportar XML (NFe)
           </button>
           <button
             className="h-10 px-4 rounded-xl bg-slate-900 text-white text-xs font-semibold flex items-center gap-2 hover:bg-slate-800"
@@ -256,7 +256,7 @@ function PortalContador() {
               toast.info(`Gerando relatório anual ${ano}...`);
             }}
           >
-            <Download className="w-4 h-4" /> Relatório anual
+            <IconDownload size={16} /> Relatório anual
           </button>
         </div>
       </div>
@@ -277,7 +277,7 @@ function PortalContador() {
         <div className="rounded-xl border border-slate-100 bg-white p-4">
           <div className="flex items-center gap-2 mb-3">
             <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: "#FFFBEB" }}>
-              <BarChart3 className="w-3.5 h-3.5" style={{ color: COLOR_AMBER }} />
+              <IconChartBar className="w-3.5 h-3.5" style={{ color: COLOR_AMBER }} />
             </div>
             <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Carga tributária</span>
           </div>
@@ -361,7 +361,7 @@ function PortalContador() {
                       onClick={() => toast.info("Download de documentos será disponibilizado em breve")}
                       aria-label="Download do documento"
                     >
-                      <Download className="w-4 h-4" />
+                      <IconDownload size={16} />
                     </button>
                   </div>
                 );
@@ -421,7 +421,7 @@ function PortalContador() {
           {/* Contador */}
           <div className="rounded-xl border border-slate-100 bg-white p-5">
             <div className="flex items-center gap-2 mb-4">
-              <Shield className="w-4 h-4 text-slate-700" />
+              <IconShield className="text-slate-700" size={16} />
               <h3 className="text-sm font-semibold text-slate-900">Contador vinculado</h3>
             </div>
 

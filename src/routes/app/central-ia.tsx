@@ -146,7 +146,7 @@ function CentralIA() {
         : "Nenhum produto em nível crítico de estoque.",
       cat: "Estoque",
       status: produtosRuptura > 3 ? "crítico" : produtosRuptura > 0 ? "alerta" : "oportunidade",
-      icon: <Box className="w-5 h-5 text-red-500" />,
+      icon: <IconBox className="text-red-500" size={20} />,
       link: "/app/estoque-inteligente",
     },
     {
@@ -275,7 +275,7 @@ function CentralIA() {
                 <Separator className="bg-white/10" />
                 <div className="flex items-center gap-3 p-3 bg-white/5 rounded-2xl border border-white/10">
                   <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
-                    <BarChart3 className="w-4 h-4" />
+                    <IconChartBar size={16} />
                   </div>
                   <div>
                     <p className="text-[10px] font-black uppercase text-white/50">Ticket Médio</p>
@@ -321,7 +321,7 @@ function CentralIA() {
               </p>
               <Link to="/app/assistente">
                 <Button variant="link" className="text-emerald-600 font-black text-xs uppercase tracking-widest p-0 mt-4 h-auto">
-                  Abrir Assistente <ChevronRight className="w-4 h-4 inline" />
+                  Abrir Assistente <IconChevronRight className="inline" size={16} />
                 </Button>
               </Link>
             </Card>

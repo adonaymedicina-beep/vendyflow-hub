@@ -18,7 +18,7 @@ import { Switch } from "@/components/ui/switch";
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table";
-import { CalendarClock, IconPlus, IconCircleCheck, IconAlertTriangle, IconSparkles, IconAlertCircle, IconClock, IconWallet, CheckCheck } from "@tabler/icons-react";
+import { IconCalendarTime, IconPlus, IconCircleCheck, IconAlertTriangle, IconSparkles, IconAlertCircle, IconClock, IconWallet, IconChecks } from "@tabler/icons-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
@@ -109,7 +109,7 @@ function CalendarioFiscal() {
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
           <h1 className="text-2xl font-semibold text-slate-900 flex items-center gap-2">
-            <CalendarClock className="w-6 h-6 text-[#4F3EF5]" /> Calendário fiscal
+            <IconCalendarTime className="text-[#4F3EF5]" size={24} /> Calendário fiscal
           </h1>
           <p className="text-sm text-slate-500 mt-1">DAS, DARF, SIMPLES e demais vencimentos com alertas automáticos</p>
         </div>
@@ -149,7 +149,7 @@ function CalendarioFiscal() {
         <KpiCard icon={<IconAlertCircle size={20} />} bg="bg-rose-50" iconColor="text-rose-600" label="Vencidos" value={agrupado.vencidos.length} valueColor="text-rose-600" />
         <KpiCard icon={<IconClock size={20} />} bg="bg-amber-50" iconColor="text-amber-600" label="Próximos 7 dias" value={proximos7.length} valueColor="text-amber-600" />
         <KpiCard icon={<IconWallet size={20} />} bg="bg-[#EEEDFE]" iconColor="text-[#4F3EF5]" label="Total pendente" value={`R$ ${agrupado.totalPend.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`} valueColor="text-[#4F3EF5]" />
-        <KpiCard icon={<CheckCheck className="w-5 h-5" />} bg="bg-emerald-50" iconColor="text-emerald-600" label="Pagos este mês" value={pagosMesCount} valueColor="text-emerald-600" />
+        <KpiCard icon={<IconChecks size={20} />} bg="bg-emerald-50" iconColor="text-emerald-600" label="Pagos este mês" value={pagosMesCount} valueColor="text-emerald-600" />
       </div>
 
       {/* Progresso fiscal */}

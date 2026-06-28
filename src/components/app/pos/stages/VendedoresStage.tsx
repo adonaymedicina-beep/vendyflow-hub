@@ -126,7 +126,7 @@ export const VendedoresStage: React.FC<VendedoresStageProps> = ({
                           </div>
                           {isSelected && (
                              <div className="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center">
-                                <ChevronRight className="w-4 h-4 rotate-90" />
+                                <IconChevronRight className="rotate-90" size={16} />
                              </div>
                           )}
                        </CardContent>
@@ -194,7 +194,7 @@ export const VendedoresStage: React.FC<VendedoresStageProps> = ({
                     onClick={handleContinue}
                     className="bg-blue-600 hover:bg-blue-700 text-white font-black text-[10px] uppercase tracking-widest gap-2 shadow-xl shadow-blue-600/20"
                   >
-                     Continuar <ChevronRight className="w-4 h-4" />
+                     Continuar <IconChevronRight size={16} />
                   </Button>
                </div>
             </div>

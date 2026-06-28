@@ -146,7 +146,7 @@ function Backups() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
           <div className="w-12 h-12 bg-indigo-100 rounded-2xl flex items-center justify-center text-indigo-600">
-            <Database className="w-6 h-6" />
+            <IconDatabase size={24} />
           </div>
           <div>
             <h1 className="text-3xl font-black tracking-tight text-slate-900">Backup & Recuperação</h1>
@@ -217,7 +217,7 @@ function Backups() {
                                      className="h-10 w-10 text-slate-300 hover:text-blue-600"
                                      onClick={() => b.arquivo_url && getBackupUrl(b.arquivo_url)}
                                    >
-                                     <Download className="w-4 h-4" />
+                                     <IconDownload size={16} />
                                    </Button>
                                    
                                    <Dialog open={restoringId === b.id} onOpenChange={(open) => !open && setRestoringId(null)}>

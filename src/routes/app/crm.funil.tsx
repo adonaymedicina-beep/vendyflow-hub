@@ -6,13 +6,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import {
-  IconPlus,
-  IconUsers,
-  IconCash,
-  IconCrown,
-  IconAlertTriangle,
-} from "@tabler/icons-react";
+import { IconPlus, IconUsers, IconCash, IconCrown, IconAlertTriangle } from "@tabler/icons-react";
 import { Button } from "@/components/ui/button";
 import {
   Select,

@@ -13,7 +13,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Store, IconPackage, IconMessageCircle, IconUsers, LayoutDashboard, IconCreditCard, IconCheck } from "@tabler/icons-react";
+import { IconBuildingStore, IconPackage, IconMessageCircle, IconUsers, IconLayoutDashboard, IconCreditCard, IconCheck } from "@tabler/icons-react";
 import { toast } from "sonner";
 import { motion, AnimatePresence } from "framer-motion";
 import confetti from "canvas-confetti";
@@ -47,10 +47,10 @@ export const Route = createFileRoute("/onboarding")({
 type StepKey = OnboardingStepKey;
 
 const STEPS: { id: number; key: StepKey; title: string; icon: ReactNode; desc: string }[] = [
-  { id: 1, key: "store_data",   title: "Dados da loja",        icon: <Store className="w-5 h-5" />,          desc: "Configure nome e informações" },
+  { id: 1, key: "store_data",   title: "Dados da loja",        icon: <IconBuildingStore size={20} />,          desc: "Configure nome e informações" },
   { id: 2, key: "first_product",title: "Primeiros produtos",   icon: <IconPackage size={20} />,        desc: "Cadastre 3 itens" },
   { id: 3, key: "payment",      title: "Formas de pagamento",  icon: <IconCreditCard size={20} />,     desc: "Selecione métodos" },
-  { id: 4, key: "pdv_tour",     title: "Aprenda o PDV",        icon: <LayoutDashboard className="w-5 h-5" />,desc: "Primeira venda" },
+  { id: 4, key: "pdv_tour",     title: "Aprenda o PDV",        icon: <IconLayoutDashboard size={20} />,desc: "Primeira venda" },
   { id: 5, key: "team",         title: "Adicione sua equipe",  icon: <IconUsers size={20} />,          desc: "Convide vendedores" },
   { id: 6, key: "whatsapp",     title: "Conectar WhatsApp",    icon: <IconMessageCircle size={20} />,  desc: "Ative automações" },
 ];
@@ -223,7 +223,7 @@ function Onboarding() {
 
           <div className="mt-8 bg-white rounded-3xl border border-slate-200 p-12 flex flex-col items-center text-center">
             <div className="w-20 h-20 bg-slate-100 rounded-full flex items-center justify-center text-slate-400 mb-6">
-              <Store className="w-10 h-10" />
+              <IconBuildingStore size={40} />
             </div>
             <h2 className="text-2xl font-semibold">Sua loja está quase pronta!</h2>
             <p className="text-slate-500 font-semibold mt-2 mb-8">

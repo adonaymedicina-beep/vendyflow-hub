@@ -13,18 +13,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import {
-  IconCalendar,
-  IconUser,
-  IconUserCircle,
-  IconDeviceDesktop,
-  IconQrcode,
-  IconCreditCard,
-  IconCash,
-  IconPrinter,
-  IconFileTypePdf,
-  IconBrandWhatsapp,
-} from '@tabler/icons-react';
+import { IconCalendar, IconUser, IconUserCircle, IconDeviceDesktop, IconQrcode, IconCreditCard, IconCash, IconPrinter, IconFileTypePdf, IconBrandWhatsapp } from "@tabler/icons-react";
 import { supabase } from '@/integrations/supabase/client';
 import { useTenant } from '@/hooks/use-tenant';
 import { toast } from 'sonner';

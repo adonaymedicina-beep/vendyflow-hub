@@ -222,7 +222,7 @@ function AbrirChamadoPage() {
         <Link to="/app" className="hover:underline">
           Chamados
         </Link>
-        <ChevronRight className="w-3.5 h-3.5" />
+        <IconChevronRight className="w-3.5 h-3.5" />
         <span style={{ color: "#111318" }} className="font-medium">
           Abrir chamado
         </span>
@@ -393,7 +393,7 @@ function AbrirChamadoPage() {
                 padding: 28,
               }}
             >
-              <Upload className="w-6 h-6 mb-2" style={{ color: "#6B7280" }} />
+              <IconUpload className="mb-2" size={24} style={{ color: "#6B7280" }} />
               <span className="text-sm" style={{ color: "#111318", fontWeight: 500 }}>
                 Arraste o print aqui ou clique para selecionar
               </span>

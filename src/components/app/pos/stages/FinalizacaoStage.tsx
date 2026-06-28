@@ -123,7 +123,7 @@ const ActionButton: React.FC<{ variant: 'primary' | 'success' | 'ghost'; icon: a
     <button onClick={onClick} className={`w-full flex items-center gap-3 p-4 rounded-2xl font-black text-sm transition-all ${styles[variant]}`}>
       <Icon className="w-5 h-5" />
       <span className="flex-1 text-left">{label}</span>
-      <ChevronRight className="w-4 h-4 opacity-70" />
+      <IconChevronRight className="opacity-70" size={16} />
     </button>
   );
 };

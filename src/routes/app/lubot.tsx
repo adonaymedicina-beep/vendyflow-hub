@@ -230,7 +230,7 @@ function LuBot() {
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button variant="ghost" size="icon" className="h-10 w-10 text-slate-300">
-                      <MoreVertical className="w-5 h-5" />
+                      <IconDotsVertical size={20} />
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
@@ -266,7 +266,7 @@ function LuBot() {
                                 <p className="text-[10px] font-black uppercase">
                                   {format(new Date(m.created_at), "HH:mm")}
                                 </p>
-                                {mine && <CheckCheck className="w-3 h-3" />}
+                                {mine && <IconChecks size={12} />}
                               </div>
                             </div>
                           </div>

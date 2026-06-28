@@ -14,19 +14,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import {
-  IconDownload,
-  IconSearch,
-  IconX,
-  IconReceipt,
-  IconBan,
-  IconQrcode,
-  IconCreditCard,
-  IconCash,
-  IconHanger,
-  IconPrinter,
-  IconBrandWhatsapp,
-} from "@tabler/icons-react";
+import { IconDownload, IconSearch, IconX, IconReceipt, IconBan, IconQrcode, IconCreditCard, IconCash, IconHanger, IconPrinter, IconBrandWhatsapp } from "@tabler/icons-react";
 
 import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/hooks/use-tenant";

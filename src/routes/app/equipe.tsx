@@ -167,7 +167,7 @@ function Equipe() {
           onClick={() => setOpen(true)}
           className="bg-slate-900 hover:bg-slate-800 text-white font-black gap-2 h-12 rounded-xl shadow-lg shadow-slate-200"
         >
-          <UserPlus className="w-5 h-5" /> Convidar Membro
+          <IconUserPlus size={20} /> Convidar Membro
         </Button>
       </div>
 
@@ -229,7 +229,7 @@ function Equipe() {
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
                             <Button variant="ghost" size="icon" className="h-10 w-10 text-slate-400">
-                              <MoreVertical className="w-4 h-4" />
+                              <IconDotsVertical size={16} />
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">

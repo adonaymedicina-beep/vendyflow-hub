@@ -78,7 +78,7 @@ export const CARDS_REGISTRY: CardDef[] = [
   // Adicionais — Vendas
   { key: "numero_vendas", label: "Número de vendas", section: "Vendas", icon: <ShoppingBag className="h-4 w-4" />, iconBg: "#DBEAFE", iconStroke: "#1D4ED8" },
   // Clientes
-  { key: "novos_clientes", label: "Novos clientes cadastrados", section: "Clientes", icon: <UserPlus className="h-4 w-4" />, iconBg: "#DCFCE7", iconStroke: "#16A34A" },
+  { key: "novos_clientes", label: "Novos clientes cadastrados", section: "Clientes", icon: <IconUserPlus size={16} />, iconBg: "#DCFCE7", iconStroke: "#16A34A" },
   { key: "taxa_retorno", label: "Taxa de retorno", section: "Clientes", icon: <RefreshCw className="h-4 w-4" />, iconBg: "#E0E7FF", iconStroke: "#4F3EF5" },
   { key: "csat", label: "CSAT", section: "Clientes", icon: <Smile className="h-4 w-4" />, iconBg: "#FEF3C7", iconStroke: "#D97706" },
   { key: "clientes_aniversario", label: "Aniversariantes da semana", section: "Clientes", icon: <Cake className="h-4 w-4" />, iconBg: "#FCE7F3", iconStroke: "#DB2777" },
@@ -90,7 +90,7 @@ export const CARDS_REGISTRY: CardDef[] = [
   { key: "contas_receber", label: "Contas a receber (7d)", section: "Financeiro", icon: <ArrowDownCircle className="h-4 w-4" />, iconBg: "#DBEAFE", iconStroke: "#1D4ED8" },
   { key: "contas_pagar", label: "Contas a pagar (7d)", section: "Financeiro", icon: <ArrowUpCircle className="h-4 w-4" />, iconBg: "#FEF3C7", iconStroke: "#D97706" },
   { key: "inadimplencia", label: "Inadimplência (em aberto)", section: "Financeiro", icon: <AlertOctagon className="h-4 w-4" />, iconBg: "#FEE2E2", iconStroke: "#DC2626" },
-  { key: "despesas", label: "Despesas", section: "Financeiro", icon: <Receipt className="h-4 w-4" />, iconBg: "#F3F4F6", iconStroke: "#6B7280" },
+  { key: "despesas", label: "Despesas", section: "Financeiro", icon: <IconReceipt size={16} />, iconBg: "#F3F4F6", iconStroke: "#6B7280" },
 ];
 
 export const CARDS_MAP: Record<CardKey, CardDef> = CARDS_REGISTRY.reduce(

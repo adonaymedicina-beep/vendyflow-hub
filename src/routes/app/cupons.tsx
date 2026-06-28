@@ -17,11 +17,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/hooks/use-tenant";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
-import {
-  IconTicket, IconPlus, IconPercentage, IconCurrencyDollar, IconCalendar,
-  IconBrandWhatsapp, IconMail, IconDevices, IconUsers, IconCake, IconUserPlus,
-  IconClockOff, IconStar, IconCalendarEvent, IconHandStop, IconRefresh, IconCheck,
-} from "@tabler/icons-react";
+import { IconTicket, IconPlus, IconPercentage, IconCurrencyDollar, IconCalendar, IconBrandWhatsapp, IconMail, IconDevices, IconUsers, IconCake, IconUserPlus, IconClockOff, IconStar, IconCalendarEvent, IconHandStop, IconRefresh, IconCheck } from "@tabler/icons-react";
 
 export const Route = createFileRoute("/app/cupons")({
   component: CuponsPage,

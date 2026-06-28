@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Megaphone, IconBolt, History, IconSettings, IconPlus, IconSend, Wand2 } from "@tabler/icons-react";
+import { IconSpeakerphone, IconBolt, IconHistory, IconSettings, IconPlus, IconSend, IconWand } from "@tabler/icons-react";
 
 export default function MarketingPage() {
   const [activeTab, setActiveTab] = useState("campanhas");
@@ -26,13 +26,13 @@ export default function MarketingPage() {
       <Tabs value={activeTab} onValueChange={setActiveTab}>
         <TabsList className="grid w-full grid-cols-4 max-w-2xl">
           <TabsTrigger value="campanhas">
-            <Megaphone className="mr-2 h-4 w-4" /> Campanhas
+            <IconSpeakerphone className="mr-2" size={16} /> Campanhas
           </TabsTrigger>
           <TabsTrigger value="automacoes">
             <IconBolt className="mr-2" size={16} /> Automações
           </TabsTrigger>
           <TabsTrigger value="historico">
-            <History className="mr-2 h-4 w-4" /> Histórico
+            <IconHistory className="mr-2" size={16} /> Histórico
           </TabsTrigger>
           <TabsTrigger value="configuracoes">
             <IconSettings className="mr-2" size={16} /> Z-API

@@ -21,7 +21,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { IconStar, IconTrendingUp, History, IconSettings, IconAward, IconCalendar, RefreshCcw } from "@tabler/icons-react";
+import { IconStar, IconTrendingUp, IconHistory, IconSettings, IconAward, IconCalendar, IconRefresh } from "@tabler/icons-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { PlanGate } from "@/components/PlanGate";
@@ -149,7 +149,7 @@ function FidelidadePage() {
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <History className="h-5 w-5" />
+                  <IconHistory size={20} />
                   Atividade Recente
                 </CardTitle>
               </CardHeader>
@@ -214,7 +214,7 @@ function FidelidadePage() {
                           onChange={(e) => setConfig({ ...config, pontos_por_real: parseFloat(e.target.value) })}
                         />
                         <Button variant="outline" size="icon" onClick={() => handleUpdateConfig({ pontos_por_real: config.pontos_por_real })}>
-                          <RefreshCcw className="h-4 w-4" />
+                          <IconRefresh size={16} />
                         </Button>
                       </div>
                     </div>
@@ -228,7 +228,7 @@ function FidelidadePage() {
                           onChange={(e) => setConfig({ ...config, cashback_percentual: parseFloat(e.target.value) })}
                         />
                         <Button variant="outline" size="icon" onClick={() => handleUpdateConfig({ cashback_percentual: config.cashback_percentual })}>
-                          <RefreshCcw className="h-4 w-4" />
+                          <IconRefresh size={16} />
                         </Button>
                       </div>
                     </div>

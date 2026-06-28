@@ -11,7 +11,7 @@
  */
 
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { IconUser, IconFileText, IconCalendar, IconAlertTriangle, Fingerprint, IconArrowLeft, Upload, Download, IconPlus, IconTrash, IconCircleCheck, IconAlertCircle, IconClock, Briefcase, MapPin, IconPhone, Mail, IconLoader2, Camera } from "@tabler/icons-react";
+import { IconUser, IconFileText, IconCalendar, IconAlertTriangle, IconFingerprint, IconArrowLeft, IconUpload, IconDownload, IconPlus, IconTrash, IconCircleCheck, IconAlertCircle, IconClock, IconBriefcase, IconMapPin, IconPhone, IconMail, IconLoader2, IconCamera } from "@tabler/icons-react";
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -165,7 +165,7 @@ function FuncionarioPerfil() {
                     )}
                  </div>
                  <label className="absolute bottom-0 right-0 w-10 h-10 bg-indigo-600 text-white rounded-2xl flex items-center justify-center cursor-pointer shadow-lg hover:scale-110 transition-transform">
-                    <Camera className="w-5 h-5" />
+                    <IconCamera size={20} />
                     <input type="file" className="hidden" accept="image/*" onChange={handlePhotoUpload} />
                  </label>
               </div>
@@ -177,7 +177,7 @@ function FuncionarioPerfil() {
                        <Badge className="bg-emerald-100 text-emerald-600 font-semibold border-none px-3 py-1 uppercase text-xs tracking-widest">{funcionario.status}</Badge>
                     </div>
                     <p className="text-slate-400 font-semibold flex items-center gap-2">
-                       <Briefcase className="w-4 h-4" /> {funcionario.cargo} · {funcionario.departamento}
+                       <IconBriefcase size={16} /> {funcionario.cargo} · {funcionario.departamento}
                     </p>
                  </div>
 
@@ -297,7 +297,7 @@ function FuncionarioPerfil() {
                          </div>
                          <div className="flex items-center gap-2">
                             <Button variant="ghost" size="icon" className="h-10 w-10 text-slate-400 hover:text-indigo-600" onClick={() => window.open(doc.url, '_blank')}>
-                               <Download className="w-4 h-4" />
+                               <IconDownload size={16} />
                             </Button>
                             <Button variant="ghost" size="icon" className="h-10 w-10 text-slate-400 hover:text-red-500">
                                <IconTrash size={16} />
@@ -424,13 +424,13 @@ function FuncionarioPerfil() {
                        <CardDescription className="text-xs font-semibold uppercase tracking-widest">Registros de jornada deste mês</CardDescription>
                     </div>
                     <Button variant="outline" className="rounded-xl border-slate-200 font-semibold gap-2 h-11 px-6">
-                       <Download className="w-4 h-4" /> Exportar Espelho
+                       <IconDownload size={16} /> Exportar Espelho
                     </Button>
                  </div>
               </CardHeader>
               <CardContent className="p-0">
                  <div className="p-12 text-center text-slate-400 font-semibold italic">
-                    <Fingerprint className="w-12 h-12 mx-auto mb-4 opacity-10" />
+                    <IconFingerprint className="mx-auto mb-4 opacity-10" size={48} />
                     <p>Funcionalidade em desenvolvimento para visualização individual.</p>
                  </div>
               </CardContent>

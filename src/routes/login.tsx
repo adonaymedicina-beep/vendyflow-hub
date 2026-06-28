@@ -12,7 +12,7 @@
 
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
-import { IconEye, EyeOff, Mail, IconLock, Shield, LayoutDashboard, IconPackage, IconUsers, IconClock, IconCurrencyDollar, IconRobot, IconArrowRight, IconCheck } from "@tabler/icons-react";
+import { IconEye, IconEyeOff, IconMail, IconLock, IconShield, IconLayoutDashboard, IconPackage, IconUsers, IconClock, IconCurrencyDollar, IconRobot, IconArrowRight, IconCheck } from "@tabler/icons-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Logo } from "@/components/Logo";
@@ -117,7 +117,7 @@ function Login() {
           <div className="flex flex-col gap-2.5 mt-auto relative z-10">
             <div className="grid grid-cols-2 gap-2.5">
               <FeatureItem icon={<IconPackage className="w-[15px] h-[15px] text-[#93C5FD]" />} title="PDV Inteligente" desc="Vendas rápidas" />
-              <FeatureItem icon={<LayoutDashboard className="w-[15px] h-[15px] text-[#93C5FD]" />} title="Estoque" desc="Sempre atualizado" />
+              <FeatureItem icon={<IconLayoutDashboard className="w-[15px] h-[15px] text-[#93C5FD]" />} title="Estoque" desc="Sempre atualizado" />
             </div>
             <div className="grid grid-cols-2 gap-2.5">
               <FeatureItem icon={<IconUsers className="w-[15px] h-[15px] text-[#93C5FD]" />} title="CRM de Clientes" desc="Relacionamento" />
@@ -145,7 +145,7 @@ function Login() {
 
           <div className="mb-7">
             <div className="w-11 h-11 bg-[#EBF5FF] rounded-xl flex items-center justify-center mb-4">
-              <LayoutDashboard className="w-5.5 h-5.5 text-[#1A56DB]" />
+              <IconLayoutDashboard className="w-5.5 h-5.5 text-[#1A56DB]" />
             </div>
             <h2 className="text-[24px] font-extrabold text-[#0D1117] tracking-[-0.4px] mb-1.5">Bem-vindo de volta!</h2>
             <p className="text-[14px] text-[#94A3B8]">Faça login para acessar sua conta</p>
@@ -177,7 +177,7 @@ function Login() {
             <div className="flex flex-col gap-1.5">
               <label className="text-[13px] font-semibold text-[#0D1117]" htmlFor="email">E-mail</label>
               <div className="relative flex items-center group">
-                <Mail className="absolute left-3.5 w-4 h-4 text-[#94A3B8] group-focus-within:text-[#1A56DB] transition-colors" />
+                <IconMail className="absolute left-3.5  text-[#94A3B8] group-focus-within:text-[#1A56DB] transition-colors" size={16} />
                 <input 
                   type="email" 
                   id="email" 
@@ -209,7 +209,7 @@ function Login() {
                   onClick={() => setShowPassword(!showPassword)}
                   className="absolute right-3.5 text-[#94A3B8] hover:text-[#475569] p-1 rounded-md transition-colors"
                 >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <IconEye size={16} />}
+                  {showPassword ? <IconEyeOff size={16} /> : <IconEye size={16} />}
                 </button>
               </div>
             </div>
@@ -239,7 +239,7 @@ function Login() {
 
           <div className="flex items-start gap-2.75 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-3.5 mt-4.5">
             <div className="w-8 h-8 bg-[#EBF5FF] rounded-lg flex items-center justify-center shrink-0">
-              <Shield className="w-3.75 h-3.75 text-[#1A56DB]" />
+              <IconShield className="w-3.75 h-3.75 text-[#1A56DB]" />
             </div>
             <div>
               <div className="text-[12px] font-semibold text-[#0D1117] mb-0.5">Segurança e Privacidade</div>

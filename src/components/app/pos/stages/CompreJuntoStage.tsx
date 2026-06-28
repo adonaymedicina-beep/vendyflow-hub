@@ -46,7 +46,7 @@ export const CompreJuntoStage: React.FC<CompreJuntoStageProps> = ({
             <ChevronLeft className="w-4 h-4" /> Voltar
           </Button>
           <Button onClick={onContinue} className="h-12 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-black text-xs uppercase tracking-widest gap-2 shadow-lg shadow-blue-600/20">
-            Pular Etapa <ChevronRight className="w-4 h-4" />
+            Pular Etapa <IconChevronRight size={16} />
           </Button>
         </div>
       </div>

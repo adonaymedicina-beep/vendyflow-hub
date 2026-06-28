@@ -46,7 +46,7 @@ export function ContadorLayout() {
 
             <div className="rounded-3xl bg-white border border-slate-100 p-6 shadow-sm">
               <div className="flex items-center gap-2 mb-4">
-                <CalendarClock className="w-4 h-4 text-blue-600" />
+                <IconCalendarTime className="text-blue-600" size={16} />
                 <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">
                   Próximas Obrigações
                 </p>

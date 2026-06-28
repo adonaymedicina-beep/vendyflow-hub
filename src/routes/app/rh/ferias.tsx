@@ -23,7 +23,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, Dialog
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Palmtree, IconPlus } from "@tabler/icons-react";
+import { IconBeach, IconPlus } from "@tabler/icons-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/app/rh/ferias")({ component: FeriasPage });
@@ -83,7 +83,7 @@ function FeriasPage() {
     <div className="p-8 space-y-6">
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
-          <h1 className="text-3xl font-semibold flex items-center gap-3"><Palmtree className="w-8 h-8 text-emerald-600" /> Férias</h1>
+          <h1 className="text-3xl font-semibold flex items-center gap-3"><IconBeach className="text-emerald-600" size={32} /> Férias</h1>
           <p className="text-slate-500 text-sm">Controle de período aquisitivo, programação e gozo</p>
         </div>
         <Dialog open={open} onOpenChange={setOpen}>

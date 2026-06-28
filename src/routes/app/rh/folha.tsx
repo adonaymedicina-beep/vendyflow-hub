@@ -22,7 +22,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { IconWallet, IconCalculator, FileDown, IconCircleCheck, IconClock } from "@tabler/icons-react";
+import { IconWallet, IconCalculator, IconFileDownload, IconCircleCheck, IconClock } from "@tabler/icons-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/app/rh/folha")({ component: FolhaPage });
@@ -163,7 +163,7 @@ function FolhaPage() {
                     <TableCell className="text-right">
                       <div className="flex justify-end gap-1">
                         {!folha && <Button size="sm" variant="outline" onClick={() => gerarFolha(f.id)} disabled={loading}>Gerar</Button>}
-                        {folha && <Button size="sm" variant="ghost" onClick={() => verHolerite(folha)}><FileDown className="w-4 h-4" /></Button>}
+                        {folha && <Button size="sm" variant="ghost" onClick={() => verHolerite(folha)}><IconFileDownload size={16} /></Button>}
                         {folha?.status === "rascunho" && <Button size="sm" onClick={() => aprovar(folha.id)}>Aprovar</Button>}
                         {folha?.status === "aprovada" && <Button size="sm" variant="default" onClick={() => pagar(folha.id)}>Pagar</Button>}
                       </div>
@@ -219,7 +219,7 @@ function FolhaPage() {
             </div>
           )}
           <DialogFooter>
-            <Button variant="outline" onClick={() => window.print()}><FileDown className="w-4 h-4 mr-2" /> Imprimir / PDF</Button>
+            <Button variant="outline" onClick={() => window.print()}><IconFileDownload className="mr-2" size={16} /> Imprimir / PDF</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

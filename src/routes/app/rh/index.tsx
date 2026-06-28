@@ -11,7 +11,7 @@
  */
 
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { IconUsers, UserCog, Fingerprint, IconFileText, IconCalendar, IconAlertCircle, IconTrendingUp, IconClock, IconArrowRight, UserPlus, ShieldAlert } from "@tabler/icons-react";
+import { IconUsers, IconUserCog, IconFingerprint, IconFileText, IconCalendar, IconAlertCircle, IconTrendingUp, IconClock, IconArrowRight, IconUserPlus, IconShieldX } from "@tabler/icons-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -101,7 +101,7 @@ function RHDashboard() {
             onClick={() => navigate({ to: '/app/rh/funcionarios' })}
             className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold gap-2 h-12 rounded-xl shadow-lg shadow-indigo-100"
           >
-            <UserPlus className="w-5 h-5" /> Nova Admissão
+            <IconUserPlus size={20} /> Nova Admissão
           </Button>
         </div>
       </div>
@@ -146,7 +146,7 @@ function RHDashboard() {
                <div className="flex items-center justify-between p-4 bg-red-50 rounded-2xl border border-red-100">
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 bg-red-100 rounded-xl flex items-center justify-center text-red-600">
-                      <ShieldAlert className="w-5 h-5" />
+                      <IconShieldX size={20} />
                     </div>
                     <div>
                       <p className="text-sm font-semibold text-red-900">Férias Vencendo</p>
@@ -194,7 +194,7 @@ function RHDashboard() {
                <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 bg-white/10 rounded-xl flex items-center justify-center text-indigo-300">
-                      <Fingerprint className="w-5 h-5" />
+                      <IconFingerprint size={20} />
                     </div>
                     <div>
                       <p className="text-2xl font-semibold">66%</p>

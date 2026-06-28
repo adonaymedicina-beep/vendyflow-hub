@@ -176,7 +176,7 @@ function Dashboard() {
             onClick={() => setCustomizeOpen(true)}
             className="flex items-center gap-2 border border-[#E5E7EB] bg-white rounded-full px-3 h-9 text-[12px] font-semibold text-[#0D1117] hover:bg-[#F9FAFB]"
           >
-            <LayoutDashboard className="h-3.5 w-3.5 text-[#4F3EF5]" />
+            <IconLayoutDashboard className="h-3.5 w-3.5 text-[#4F3EF5]" />
             Personalizar
           </button>
           {/* Filtro de Data */}
@@ -225,7 +225,7 @@ function Dashboard() {
           {/* Loja */}
           <Select value={loja} onValueChange={setLoja}>
             <SelectTrigger className="h-9 rounded-full border-[#E5E7EB] bg-white text-[12px] font-semibold text-[#0D1117] px-3 gap-2 w-auto">
-              <Store className="h-3.5 w-3.5 text-[#1A56DB]" />
+              <IconBuildingStore className="h-3.5 w-3.5 text-[#1A56DB]" />
               <SelectValue placeholder="Loja" />
             </SelectTrigger>
             <SelectContent>

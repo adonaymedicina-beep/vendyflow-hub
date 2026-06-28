@@ -19,7 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { IconClock, Fingerprint, IconSearch, IconCalendar } from "@tabler/icons-react";
+import { IconClock, IconFingerprint, IconSearch, IconCalendar } from "@tabler/icons-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/app/rh/ponto")({ component: PontoPage });
@@ -141,7 +141,7 @@ function PontoPage() {
                     <TableCell className="font-semibold">{totalHoras(r)}</TableCell>
                     <TableCell>
                       <Button size="sm" disabled={loading === f.id || data !== new Date().toISOString().slice(0,10)} onClick={() => bater(f.id)}>
-                        <Fingerprint className="w-3 h-3 mr-1" /> Bater ponto
+                        <IconFingerprint className="mr-1" size={12} /> Bater ponto
                       </Button>
                     </TableCell>
                   </TableRow>

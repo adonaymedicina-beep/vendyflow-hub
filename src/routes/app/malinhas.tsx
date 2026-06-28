@@ -256,7 +256,7 @@ function MalinhaFashion() {
         <Card className="border-none shadow-sm bg-blue-50">
           <CardContent className="pt-6">
             <div className="flex items-center gap-3 text-blue-600 mb-2">
-              <Truck className="w-5 h-5" />
+              <IconTruck size={20} />
               <span className="font-bold uppercase text-xs tracking-wider">Enviadas</span>
             </div>
             <p className="text-2xl font-black">{malinhas.filter(m => m.status === 'Enviada').length}</p>
@@ -356,18 +356,18 @@ function MalinhaFashion() {
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
                             <Button variant="ghost" size="icon" className="h-8 w-8 text-slate-400">
-                              <MoreVertical className="w-4 h-4" />
+                              <IconDotsVertical size={16} />
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end" className="w-48 rounded-xl p-2">
                             <DropdownMenuItem className="rounded-lg font-bold text-xs gap-2" onClick={() => updateStatus(m.id, 'Enviada')}>
-                              <Truck className="w-3.5 h-3.5" /> Marcar Enviada
+                              <IconTruck className="w-3.5 h-3.5" /> Marcar Enviada
                             </DropdownMenuItem>
                             <DropdownMenuItem className="rounded-lg font-bold text-xs gap-2" onClick={() => updateStatus(m.id, 'Com Cliente')}>
                               <User className="w-3.5 h-3.5" /> Marcar Com Cliente
                             </DropdownMenuItem>
                             <DropdownMenuItem className="rounded-lg font-bold text-xs gap-2" onClick={() => updateStatus(m.id, 'Devolvida')}>
-                              <ArrowLeftRight className="w-3.5 h-3.5" /> Devolvida Integral
+                              <IconArrowsLeftRight className="w-3.5 h-3.5" /> Devolvida Integral
                             </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>

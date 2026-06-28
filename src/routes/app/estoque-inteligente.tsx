@@ -136,7 +136,7 @@ function EstoqueInteligente() {
         </div>
         <div className="flex items-center gap-3">
           <Button onClick={exportar} variant="outline" className="font-black gap-2 h-12 rounded-xl border-slate-200">
-            <Download className="w-5 h-5" /> Exportar Lista
+            <IconDownload size={20} /> Exportar Lista
           </Button>
           <Button
             onClick={() => recalcular.mutate()}

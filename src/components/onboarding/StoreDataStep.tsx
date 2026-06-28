@@ -11,7 +11,7 @@
  */
 
 import { useEffect, useRef, useState } from "react";
-import { Camera, IconLoader2, IconX } from "@tabler/icons-react";
+import { IconCamera, IconLoader2, IconX } from "@tabler/icons-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -225,7 +225,7 @@ export function StoreDataStep({ tenantId, initial, onComplete }: Props) {
             <img src={logoPreview} alt="Logo" className="w-full h-full object-cover" />
           ) : (
             <>
-              <Camera className="w-6 h-6 text-slate-400" />
+              <IconCamera className="text-slate-400" size={24} />
               <span className="text-xs text-slate-400 font-medium mt-1">Clique para enviar</span>
             </>
           )}

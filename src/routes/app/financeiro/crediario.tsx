@@ -238,7 +238,7 @@ function CrediarioPage() {
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
                         <Button variant="outline" size="sm" className="font-black text-[10px] uppercase rounded-xl border-slate-100 h-11 px-4">
-                          <Filter className="w-3 h-3 mr-2" />
+                          <IconFilter className="mr-2" size={12} />
                           {statusFilter ? statusMap[statusFilter as keyof typeof statusMap].label : "Status"}
                         </Button>
                       </DropdownMenuTrigger>
@@ -285,7 +285,7 @@ function CrediarioPage() {
                                 <DropdownMenu>
                                   <DropdownMenuTrigger asChild>
                                     <Button variant="ghost" size="icon" className="h-10 w-10 text-slate-300 hover:text-blue-600">
-                                      <MoreVertical className="w-4 h-4" />
+                                      <IconDotsVertical size={16} />
                                     </Button>
                                   </DropdownMenuTrigger>
                                   <DropdownMenuContent align="end" className="w-56 font-bold">

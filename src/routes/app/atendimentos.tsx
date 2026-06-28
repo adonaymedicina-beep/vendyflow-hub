@@ -172,14 +172,14 @@ function Atendimentos() {
           onClick={() => setOpen(true)}
           className="bg-blue-600 hover:bg-blue-700 text-white font-black gap-2 h-12 rounded-xl shadow-lg shadow-blue-100"
         >
-          <UserPlus className="w-5 h-5" /> Novo Atendimento
+          <IconUserPlus size={20} /> Novo Atendimento
         </Button>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
         {[
           { label: "Atendimentos Hoje", value: String(hoje.length), icon: <Users className="w-4 h-4" /> },
-          { label: "Conversão", value: `${conversao}%`, icon: <BarChart3 className="w-4 h-4" /> },
+          { label: "Conversão", value: `${conversao}%`, icon: <IconChartBar size={16} /> },
           { label: "Vendas Hoje", value: String(vendasHoje), icon: <ShoppingBag className="w-4 h-4" /> },
           { label: "Total Registros", value: String(interacoes?.length ?? 0), icon: <Clock className="w-4 h-4" /> },
         ].map((s, i) => (

@@ -179,7 +179,7 @@ function Conferencia() {
             onClick={() => { setScannerActive(false); setStep("init"); }}
             className="h-12 w-12 rounded-xl text-slate-400"
           >
-            <RotateCcw className="w-6 h-6" />
+            <IconRotate size={24} />
           </Button>
           <div>
             <h1 className="text-3xl font-black tracking-tight text-slate-900">Sessão Ativa</h1>
@@ -207,7 +207,7 @@ function Conferencia() {
             </div>
             <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between">
               <div className="flex items-center gap-2 bg-black/40 backdrop-blur px-3 py-2 rounded-xl">
-                <Camera className="w-4 h-4 text-blue-400" />
+                <IconCamera className="text-blue-400" size={16} />
                 <span className="text-[10px] font-black uppercase tracking-widest text-white">
                   {scannerActive ? "Lendo códigos..." : "Câmera pausada"}
                 </span>

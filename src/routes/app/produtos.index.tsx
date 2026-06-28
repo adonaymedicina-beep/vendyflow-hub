@@ -11,7 +11,7 @@
  */
 
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { IconPackage, IconPlus, IconSearch, Filter, MoreVertical, IconTag, IconAlertTriangle, Grid, List, Upload, BarChart3, Layers, Box, IconLoader2, IconTrash, History as HistoryIcon, IconAlertCircle } from "@tabler/icons-react";
+import { IconPackage, IconPlus, IconSearch, IconFilter, IconDotsVertical, IconTag, IconAlertTriangle, IconLayoutGrid, IconList, IconUpload, IconChartBar, IconStack2, IconBox, IconLoader2, IconTrash, IconHistory, IconAlertCircle } from "@tabler/icons-react";
 import { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -117,7 +117,7 @@ function Produtos() {
         </div>
         <div className="flex items-center gap-3">
           <Button variant="outline" className="font-semibold gap-2 h-12 rounded-xl border-slate-200" onClick={() => navigate({ to: "/app/importacao" })}>
-            <Upload className="w-5 h-5" /> Importar
+            <IconUpload size={20} /> Importar
           </Button>
           <Button 
             onClick={() => { setEditProduto(null); setIsFormOpen(true); }}
@@ -131,10 +131,10 @@ function Produtos() {
       {/* Summary Row */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
         {[
-          { label: "Total em Estoque", value: totalEstoque.toString(), sub: "Unidades totais", icon: <Box className="w-4 h-4" /> },
-          { label: "Itens Cadastrados", value: filteredProdutos?.length.toString() || "0", sub: "No catálogo", icon: <Layers className="w-4 h-4" /> },
+          { label: "Total em Estoque", value: totalEstoque.toString(), sub: "Unidades totais", icon: <IconBox size={16} /> },
+          { label: "Itens Cadastrados", value: filteredProdutos?.length.toString() || "0", sub: "No catálogo", icon: <IconStack2 size={16} /> },
           { label: "Em Ruptura", value: produtosComRuptura.toString(), sub: "Ação necessária", icon: <IconAlertTriangle className={cn("w-4 h-4", produtosComRuptura > 0 ? "text-red-500" : "text-slate-300")} /> },
-          { label: "Valor em Gôndola", value: `R$ ${(totalValor / 100).toLocaleString('pt-BR')}`, sub: "Preço de Venda", icon: <BarChart3 className="w-4 h-4" /> },
+          { label: "Valor em Gôndola", value: `R$ ${(totalValor / 100).toLocaleString('pt-BR')}`, sub: "Preço de Venda", icon: <IconChartBar size={16} /> },
         ].map((s, i) => (
           <Card key={i} className="border-none shadow-sm bg-white">
             <CardContent className="pt-6">
@@ -164,7 +164,7 @@ function Produtos() {
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" className="h-11 px-4 rounded-xl gap-2 font-semibold text-slate-500 hover:bg-slate-50">
-                <Filter className="w-4 h-4" /> {categoriaFiltro === "todas" ? "Categorias" : categoriaFiltro}
+                <IconFilter size={16} /> {categoriaFiltro === "todas" ? "Categorias" : categoriaFiltro}
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start" className="w-48">
@@ -183,7 +183,7 @@ function Produtos() {
               onClick={() => setView("grid")}
               className={cn("h-9 w-9 rounded-lg shadow-sm transition-all", view === "grid" ? "bg-white text-indigo-600" : "text-slate-400")}
             >
-              <Grid className="w-4 h-4" />
+              <IconLayoutGrid size={16} />
             </Button>
             <Button 
               variant={view === "list" ? "outline" : "ghost"} 
@@ -191,7 +191,7 @@ function Produtos() {
               onClick={() => setView("list")}
               className={cn("h-9 w-9 rounded-lg shadow-sm transition-all", view === "list" ? "bg-white text-indigo-600" : "text-slate-400")}
             >
-              <List className="w-4 h-4" />
+              <IconList size={16} />
             </Button>
           </div>
         </div>
@@ -233,7 +233,7 @@ function Produtos() {
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
                         <Button variant="outline" size="icon" className="h-8 w-8 rounded-lg shadow-sm text-slate-400 hover:text-slate-900 bg-white">
-                          <MoreVertical className="w-4 h-4" />
+                          <IconDotsVertical size={16} />
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end" className="rounded-xl font-semibold">
@@ -241,7 +241,7 @@ function Produtos() {
                           className="gap-2 cursor-pointer"
                           onSelect={() => navigate({ to: "/app/produtos/$id/historico", params: { id: p.id } })}
                         >
-                          <HistoryIcon className="w-4 h-4" /> Ver histórico completo
+                          <IconHistory size={16} /> Ver histórico completo
                         </DropdownMenuItem>
                         <DropdownMenuItem className="gap-2 cursor-pointer" onClick={() => { setEditProduto(p); setIsFormOpen(true); }}>
                           Editar Produto

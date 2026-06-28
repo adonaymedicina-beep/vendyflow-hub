@@ -142,7 +142,7 @@ export const ProdutosStage: React.FC<ProdutosStageProps> = ({ produtos, cart, se
                         onClick={(e) => e.stopPropagation()}
                         className="absolute top-2 right-2 w-8 h-8 rounded-full bg-white shadow-sm flex items-center justify-center text-blue-600 hover:bg-blue-50"
                       >
-                        <Heart className="w-4 h-4" />
+                        <IconHeart size={16} />
                       </button>
                     </div>
                     <div className="p-3">
@@ -226,7 +226,7 @@ export const ProdutosStage: React.FC<ProdutosStageProps> = ({ produtos, cart, se
           onClick={onContinue}
           className="h-12 px-8 rounded-xl bg-blue-600 hover:bg-blue-700 font-black text-xs uppercase tracking-widest gap-2 shadow-lg shadow-blue-600/20"
         >
-          Continuar <ChevronRight className="w-4 h-4" />
+          Continuar <IconChevronRight size={16} />
         </Button>
       </div>
     </div>

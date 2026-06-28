@@ -16,7 +16,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { IconCircleCheck, Heart } from "@tabler/icons-react";
+import { IconCircleCheck, IconHeart } from "@tabler/icons-react";
 
 export const Route = createFileRoute("/nps/$token")({ component: NpsPage });
 
@@ -73,7 +73,7 @@ function NpsPage() {
         <CardContent className="p-8 sm:p-10">
           {erro && (
             <div className="text-center py-8 space-y-2">
-              <Heart className="w-12 h-12 text-rose-400 mx-auto" />
+              <IconHeart className="text-rose-400 mx-auto" size={48} />
               <p className="text-slate-600">{erro}</p>
             </div>
           )}
@@ -90,7 +90,7 @@ function NpsPage() {
             <>
               <div className="text-center mb-6">
                 <div className="inline-flex w-12 h-12 rounded-2xl bg-blue-100 items-center justify-center mb-3">
-                  <Heart className="w-6 h-6 text-blue-600" />
+                  <IconHeart className="text-blue-600" size={24} />
                 </div>
                 <h1 className="text-2xl sm:text-3xl font-semibold text-slate-900 leading-tight">
                   Em uma escala de 0 a 10,

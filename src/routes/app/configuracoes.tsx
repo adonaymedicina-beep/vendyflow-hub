@@ -55,12 +55,12 @@ function Configuracoes() {
         <TabsContent value="geral" className="space-y-6 animate-in fade-in duration-300">
           <Card className="border-none shadow-sm bg-white rounded-[32px] p-8">
             <h3 className="text-lg font-black mb-8 flex items-center gap-2">
-              <Store className="w-5 h-5 text-blue-600" /> Perfil da Loja
+              <IconBuildingStore className="text-blue-600" size={20} /> Perfil da Loja
             </h3>
             <div className="space-y-6">
               <div className="flex items-center gap-6">
                 <div className="w-24 h-24 bg-slate-100 rounded-[24px] border-2 border-dashed border-slate-200 flex flex-col items-center justify-center text-slate-400 gap-1 cursor-pointer hover:bg-slate-50 transition-all">
-                  <ImageIcon className="w-6 h-6" />
+                  <IconPhoto size={24} />
                   <span className="text-[10px] font-black uppercase">Logo</span>
                 </div>
                 <div className="flex-1">
@@ -137,7 +137,7 @@ function Configuracoes() {
                         <h4 className="font-black text-slate-900 mb-1 group-hover:text-blue-600 transition">{s.titulo}</h4>
                         <p className="text-xs font-bold text-slate-500">{s.desc}</p>
                       </div>
-                      <ChevronRight className="w-5 h-5 text-slate-300 group-hover:text-blue-600 group-hover:translate-x-1 transition" />
+                      <IconChevronRight className="text-slate-300 group-hover:text-blue-600 group-hover:translate-x-1 transition" size={20} />
                     </div>
                   </Card>
                 </Link>

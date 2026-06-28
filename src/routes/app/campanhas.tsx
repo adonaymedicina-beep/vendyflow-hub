@@ -200,7 +200,7 @@ function MarketingPage() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
           <div className="w-12 h-12 bg-blue-100 rounded-2xl flex items-center justify-center text-blue-600">
-            <Megaphone className="w-6 h-6" />
+            <IconSpeakerphone size={24} />
           </div>
           <div>
             <h1 className="text-3xl font-black tracking-tight text-slate-900">Marketing & Automações</h1>
@@ -218,7 +218,7 @@ function MarketingPage() {
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
         <TabsList className="bg-slate-100 p-1 rounded-2xl w-fit">
           <TabsTrigger value="campanhas" className="rounded-xl font-bold px-6 py-2.5 data-[state=active]:bg-white data-[state=active]:text-blue-600 data-[state=active]:shadow-sm">
-            <Megaphone className="w-4 h-4 mr-2" /> Campanhas
+            <IconSpeakerphone className="mr-2" size={16} /> Campanhas
           </TabsTrigger>
           <TabsTrigger value="automacoes" className="rounded-xl font-bold px-6 py-2.5 data-[state=active]:bg-white data-[state=active]:text-blue-600 data-[state=active]:shadow-sm">
             <Zap className="w-4 h-4 mr-2" /> Automações

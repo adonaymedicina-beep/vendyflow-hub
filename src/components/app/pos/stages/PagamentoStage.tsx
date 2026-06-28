@@ -188,7 +188,7 @@ export const PagamentoStage: React.FC<PagamentoStageProps> = ({
         <div className="flex flex-col gap-4">
           <div className="bg-white rounded-3xl border border-slate-100 p-6">
             <div className="flex items-center gap-2 mb-5">
-              <Receipt className="w-5 h-5 text-blue-600" />
+              <IconReceipt className="text-blue-600" size={20} />
               <h3 className="font-black text-slate-900">Resumo da venda</h3>
             </div>
 
@@ -226,7 +226,7 @@ export const PagamentoStage: React.FC<PagamentoStageProps> = ({
               onClick={onContinue}
               className="w-full h-14 rounded-xl bg-blue-600 hover:bg-blue-700 font-black text-sm shadow-lg shadow-blue-600/20 gap-2"
             >
-              {loading ? 'Processando...' : <>Finalizar venda <ChevronRight className="w-4 h-4" /></>}
+              {loading ? 'Processando...' : <>Finalizar venda <IconChevronRight size={16} /></>}
             </Button>
 
             <div className="flex items-center justify-center gap-2 mt-3 text-xs text-slate-400 font-bold">
@@ -252,7 +252,7 @@ export const PagamentoStage: React.FC<PagamentoStageProps> = ({
           disabled={loading || (forma === 'multiplas' && diferenca !== 0)}
           className="h-12 px-8 rounded-xl bg-blue-600 hover:bg-blue-700 font-black text-xs uppercase tracking-widest gap-2 shadow-lg shadow-blue-600/20"
         >
-          <Check className="w-4 h-4" /> Finalizar venda · {brl(totalVenda)} <ChevronRight className="w-4 h-4" />
+          <Check className="w-4 h-4" /> Finalizar venda · {brl(totalVenda)} <IconChevronRight size={16} />
         </Button>
       </div>
     </div>

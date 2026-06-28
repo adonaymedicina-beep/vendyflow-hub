@@ -230,7 +230,7 @@ export const CarrinhoStage: React.FC<CarrinhoStageProps> = ({
         <div className="flex flex-col gap-3 min-h-0">
           <div className="bg-white rounded-3xl border border-slate-100 p-4">
             <div className="flex items-center gap-2 mb-3">
-              <Receipt className="w-4 h-4 text-blue-600" />
+              <IconReceipt className="text-blue-600" size={16} />
               <h3 className="font-black text-sm text-slate-900">Resumo financeiro</h3>
             </div>
 
@@ -304,7 +304,7 @@ export const CarrinhoStage: React.FC<CarrinhoStageProps> = ({
           onClick={onContinue}
           className="h-9 px-6 rounded-xl bg-blue-600 hover:bg-blue-700 font-black text-[11px] uppercase tracking-widest gap-2 shadow-lg shadow-blue-600/20"
         >
-          Avançar <ChevronRight className="w-3.5 h-3.5" />
+          Avançar <IconChevronRight className="w-3.5 h-3.5" />
         </Button>
       </div>
     </div>

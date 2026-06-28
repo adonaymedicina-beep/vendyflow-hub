@@ -201,14 +201,14 @@ function CRMContent() {
         </div>
         <div className="flex items-center gap-2 flex-wrap">
           <Button variant="outline" className="h-10 rounded-xl gap-2" onClick={exportarClientes}>
-            <Download size={16} /> Exportar
+            <IconDownload size={16} /> Exportar
           </Button>
           <Button
             onClick={() => { setPreCliente(null); setFormOpen(true); }}
             className="h-10 rounded-xl gap-2 text-white"
             style={{ background: BRAND }}
           >
-            <UserPlus size={16} /> Nova cliente
+            <IconUserPlus size={16} /> Nova cliente
           </Button>
         </div>
       </div>

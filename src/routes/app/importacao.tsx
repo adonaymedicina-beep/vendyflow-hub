@@ -233,7 +233,7 @@ function Importacao() {
 
   const types = [
     { id: "clientes", title: "Clientes", icon: <Users className="w-6 h-6" />, desc: "Nome, CPF, WhatsApp e Email" },
-    { id: "produtos", title: "Produtos", icon: <Box className="w-6 h-6" />, desc: "Nome, SKU, Preço e Categoria" },
+    { id: "produtos", title: "Produtos", icon: <IconBox size={24} />, desc: "Nome, SKU, Preço e Categoria" },
     { id: "estoque", title: "Estoque", icon: <Table className="w-6 h-6" />, desc: "Quantidade por Variante" },
     { id: "funcionarios", title: "Funcionários", icon: <Users className="w-6 h-6" />, desc: "Dados cadastrais e contrato" },
   ];
@@ -244,7 +244,7 @@ function Importacao() {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
           <div className="w-12 h-12 bg-blue-100 rounded-2xl flex items-center justify-center text-blue-600">
-            <Upload className="w-6 h-6" />
+            <IconUpload size={24} />
           </div>
           <div>
             <h1 className="text-3xl font-black tracking-tight text-slate-900 uppercase">Importação de Dados</h1>
@@ -272,7 +272,7 @@ function Importacao() {
                 <h3 className="text-xl font-black text-slate-900 mb-2">{t.title}</h3>
                 <p className="text-sm font-bold text-slate-500 leading-relaxed">{t.desc}</p>
                 <div className="mt-6 flex items-center text-blue-600 font-black text-xs uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-all">
-                  Selecionar <ChevronRight className="w-4 h-4 ml-1" />
+                  Selecionar <IconChevronRight className="ml-1" size={16} />
                 </div>
              </Card>
            ))}
@@ -287,7 +287,7 @@ function Importacao() {
                 className="w-full max-w-xl mx-auto border-4 border-dashed border-slate-100 rounded-[40px] p-16 hover:border-blue-200 hover:bg-blue-50/30 transition-all cursor-pointer group"
               >
                 <div className="w-20 h-20 bg-blue-50 rounded-full flex items-center justify-center mx-auto mb-8 text-blue-600 group-hover:scale-110 transition-transform">
-                    {loading ? <Loader2 className="w-10 h-10 animate-spin" /> : <Upload className="w-10 h-10" />}
+                    {loading ? <Loader2 className="w-10 h-10 animate-spin" /> : <IconUpload size={40} />}
                 </div>
                 <h2 className="text-2xl font-black text-slate-900 mb-2">Clique para carregar o arquivo de {importType}</h2>
                 <p className="text-slate-500 font-bold mb-8 italic">Arraste um arquivo .xlsx ou .csv (Máx 10MB)</p>
@@ -469,7 +469,7 @@ function Importacao() {
 
               <Card className="border-none shadow-sm bg-slate-900 rounded-[32px] p-10 text-white relative overflow-hidden">
                  <div className="absolute top-0 right-0 p-4 opacity-10">
-                    <History className="w-24 h-24" />
+                    <IconHistory size={96} />
                  </div>
                  <h3 className="text-xl font-black mb-8 relative z-10 uppercase tracking-tighter">Relatório Final</h3>
                  <Button
@@ -500,7 +500,7 @@ function Importacao() {
                      toast.success("Relatório de erros baixado");
                    }}
                  >
-                    <Download className="w-4 h-4 mr-2" /> Baixar Log de Erros
+                    <IconDownload className="mr-2" size={16} /> Baixar Log de Erros
                  </Button>
                  <p className="text-[10px] text-slate-400 text-center font-bold">Arquivo .xlsx com detalhes de cada falha</p>
               </Card>

@@ -11,7 +11,7 @@
  */
 
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { IconUsers, UserPlus, IconSearch, Filter, IconFileText, IconCalendar, IconAlertCircle, MoreVertical, IconCircleX, Mail, IconDeviceMobile, Briefcase, IconClock, IconShieldCheck, ChevronRight, UserCog, IconLoader2, IconPlus } from "@tabler/icons-react";
+import { IconUsers, IconUserPlus, IconSearch, IconFilter, IconFileText, IconCalendar, IconAlertCircle, IconDotsVertical, IconCircleX, IconMail, IconDeviceMobile, IconBriefcase, IconClock, IconShieldCheck, IconChevronRight, IconUserCog, IconLoader2, IconPlus } from "@tabler/icons-react";
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -156,7 +156,7 @@ function FuncionariosRH() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
           <div className="w-12 h-12 bg-blue-100 rounded-2xl flex items-center justify-center text-blue-600">
-            <UserCog className="w-6 h-6" />
+            <IconUserCog size={24} />
           </div>
           <div>
             <h1 className="text-3xl font-semibold tracking-tight text-slate-900">Funcionários</h1>
@@ -170,7 +170,7 @@ function FuncionariosRH() {
           <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
             <DialogTrigger asChild>
               <Button className="bg-blue-600 hover:bg-blue-700 text-white font-semibold gap-2 h-12 rounded-xl shadow-lg shadow-blue-100">
-                <UserPlus className="w-5 h-5" /> Admitir Funcionário
+                <IconUserPlus size={20} /> Admitir Funcionário
               </Button>
             </DialogTrigger>
             <DialogContent className="rounded-[32px] border-none shadow-2xl p-8 max-w-2xl">

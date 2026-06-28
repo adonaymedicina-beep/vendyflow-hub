@@ -10,11 +10,7 @@ import { useTenant } from "@/hooks/use-tenant";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
-import {
-  IconMessage2Star, IconMoodSmile, IconMoodNeutral, IconMoodSad,
-  IconArrowUpRight, IconArrowDownRight, IconSend, IconSettings,
-  IconFilter, IconDownload,
-} from "@tabler/icons-react";
+import { IconMessage2Star, IconMoodSmile, IconMoodNeutral, IconMoodSad, IconArrowUpRight, IconArrowDownRight, IconSend, IconSettings, IconFilter, IconDownload } from "@tabler/icons-react";
 
 export const Route = createFileRoute("/app/nps")({ component: NpsPage });
 
@@ -117,7 +113,7 @@ function NpsPage() {
       <div className="flex items-center justify-between mb-6">
         <div>
           <h1 className="text-xl font-semibold flex items-center gap-2">
-            <IconMessage2Star className="w-5 h-5 text-[#4F3EF5]" />
+            <IconMessage2Star className="text-[#4F3EF5]" size={20} />
             NPS
           </h1>
           <p className="text-sm text-slate-500 mt-1">
@@ -183,7 +179,7 @@ function NpsPage() {
 
         <KpiNps
           label="Promotores"
-          icon={<IconMoodSmile className="w-4 h-4 text-[#0F6E56]" />}
+          icon={<IconMoodSmile className="text-[#0F6E56]" size={16} />}
           value={stats.promoters}
           pct={stats.total > 0 ? Math.round(stats.promoters / stats.total * 100) : 0}
           barColor="#0F6E56"
@@ -194,7 +190,7 @@ function NpsPage() {
 
         <KpiNps
           label="Neutros"
-          icon={<IconMoodNeutral className="w-4 h-4 text-[#BA7517]" />}
+          icon={<IconMoodNeutral className="text-[#BA7517]" size={16} />}
           value={stats.passives}
           pct={stats.total > 0 ? Math.round(stats.passives / stats.total * 100) : 0}
           barColor="#BA7517"
@@ -205,7 +201,7 @@ function NpsPage() {
 
         <KpiNps
           label="Detratores"
-          icon={<IconMoodSad className="w-4 h-4 text-[#A32D2D]" />}
+          icon={<IconMoodSad className="text-[#A32D2D]" size={16} />}
           value={stats.detractors}
           pct={stats.total > 0 ? Math.round(stats.detractors / stats.total * 100) : 0}
           barColor="#A32D2D"
@@ -252,9 +248,9 @@ function NpsPage() {
           </div>
           <div className="px-5 py-3 space-y-3">
             {[
-              { label: 'Promotores', range: '9–10', v: stats.promoters, color: '#0F6E56', icon: <IconMoodSmile className="w-4 h-4 text-[#0F6E56]" /> },
-              { label: 'Neutros', range: '7–8', v: stats.passives, color: '#BA7517', icon: <IconMoodNeutral className="w-4 h-4 text-[#BA7517]" /> },
-              { label: 'Detratores', range: '0–6', v: stats.detractors, color: '#A32D2D', icon: <IconMoodSad className="w-4 h-4 text-[#A32D2D]" /> },
+              { label: 'Promotores', range: '9–10', v: stats.promoters, color: '#0F6E56', icon: <IconMoodSmile className="text-[#0F6E56]" size={16} /> },
+              { label: 'Neutros', range: '7–8', v: stats.passives, color: '#BA7517', icon: <IconMoodNeutral className="text-[#BA7517]" size={16} /> },
+              { label: 'Detratores', range: '0–6', v: stats.detractors, color: '#A32D2D', icon: <IconMoodSad className="text-[#A32D2D]" size={16} /> },
             ].map(r => {
               const pct = stats.total > 0 ? (r.v / stats.total) * 100 : 0;
               return (
@@ -291,10 +287,10 @@ function NpsPage() {
           <span className="text-sm font-medium">Respostas recentes</span>
           <div className="flex gap-2">
             <Button variant="outline" size="sm" className="text-xs gap-1 h-7" onClick={() => toast.info("Use os filtros de período acima para filtrar as respostas")}>
-              <IconFilter className="w-3 h-3" /> Filtrar
+              <IconFilter size={12} /> Filtrar
             </Button>
             <Button variant="outline" size="sm" className="text-xs gap-1 h-7" onClick={exportarNPS}>
-              <IconDownload className="w-3 h-3" /> Exportar CSV
+              <IconDownload size={12} /> Exportar CSV
             </Button>
           </div>
         </div>
@@ -317,7 +313,7 @@ function NpsPage() {
               {!loading && respostas.length === 0 && (
                 <tr>
                   <td colSpan={6} className="text-center py-10">
-                    <IconMessage2Star className="w-8 h-8 mx-auto mb-2 text-slate-200" />
+                    <IconMessage2Star className="mx-auto mb-2 text-slate-200" size={32} />
                     <p className="text-sm text-slate-400">Nenhuma resposta no período</p>
                     <p className="text-xs text-slate-300 mt-1">Envie uma pesquisa NPS para seus clientes</p>
                   </td>

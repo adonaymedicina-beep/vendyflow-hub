@@ -71,7 +71,7 @@ function statusBadge(status: string) {
     case "aviso_80":
       return <Badge className="gap-1 bg-amber-100 text-amber-700 hover:bg-amber-100"><AlertTriangle className="w-3 h-3" />80%</Badge>;
     default:
-      return <Badge variant="secondary" className="gap-1"><Activity className="w-3 h-3" />Ativa</Badge>;
+      return <Badge variant="secondary" className="gap-1"><IconActivity size={12} />Ativa</Badge>;
   }
 }
 

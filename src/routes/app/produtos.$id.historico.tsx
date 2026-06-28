@@ -22,7 +22,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
-import { IconArrowLeft, IconPackage, Barcode, IconTag, IconBuilding, Truck, Activity, IconCalendar, ShoppingCart, RotateCcw, Boxes, IconCurrencyDollar, IconTrendingUp, IconClock, IconAward, IconPrinter, FileDown, FileSpreadsheet, IconShare, IconSearch, IconPlus, IconMinus, ArrowLeftRight, Edit, IconAlertTriangle, ClipboardCheck, IconCircleX, History, Image as ImageIcon, ChevronRight } from "@tabler/icons-react";
+import { IconArrowLeft, IconPackage, IconBarcode, IconTag, IconBuilding, IconTruck, IconActivity, IconCalendar, IconShoppingCart, IconRotate, IconBoxMultiple, IconCurrencyDollar, IconTrendingUp, IconClock, IconAward, IconPrinter, IconFileDownload, IconFileSpreadsheet, IconShare, IconSearch, IconPlus, IconMinus, IconArrowsLeftRight, IconEdit, IconAlertTriangle, IconClipboardCheck, IconCircleX, IconHistory, Image as ImageIcon, IconChevronRight } from "@tabler/icons-react";
 import {
   LineChart, Line, BarChart, Bar, AreaChart, Area,
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend
@@ -185,13 +185,13 @@ function HistoricoProduto() {
           <Link to="/app/produtos" className="hover:text-slate-900 font-medium flex items-center gap-1">
             <IconArrowLeft size={16} /> Produtos
           </Link>
-          <ChevronRight className="w-4 h-4" />
+          <IconChevronRight size={16} />
           <span className="font-semibold text-slate-900">Histórico completo</span>
         </div>
         <div className="flex gap-2">
           <Button variant="outline" size="sm" className="h-9 rounded-lg gap-2"><IconPrinter size={16} /> Imprimir</Button>
-          <Button variant="outline" size="sm" className="h-9 rounded-lg gap-2"><FileSpreadsheet className="w-4 h-4" /> Excel</Button>
-          <Button variant="outline" size="sm" className="h-9 rounded-lg gap-2"><FileDown className="w-4 h-4" /> PDF</Button>
+          <Button variant="outline" size="sm" className="h-9 rounded-lg gap-2"><IconFileSpreadsheet size={16} /> Excel</Button>
+          <Button variant="outline" size="sm" className="h-9 rounded-lg gap-2"><IconFileDownload size={16} /> PDF</Button>
         </div>
       </div>
 
@@ -200,7 +200,7 @@ function HistoricoProduto() {
         <div className="flex flex-col lg:flex-row gap-5">
           <div className="w-28 h-28 lg:w-32 lg:h-32 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center shrink-0 overflow-hidden">
             {fotoUrl ? <img src={fotoUrl} alt={produto.nome} className="w-full h-full object-cover" />
-              : <ImageIcon className="w-12 h-12 text-slate-300" />}
+              : <IconPhoto className="text-slate-300" size={48} />}
           </div>
           <div className="flex-1 min-w-0">
             <div className="flex flex-wrap items-center gap-2 mb-2">
@@ -238,12 +238,12 @@ function HistoricoProduto() {
       {/* Tabs */}
       <Tabs value={tab} onValueChange={setTab} className="space-y-4">
         <TabsList className="bg-white border border-slate-200 p-1 h-11 rounded-xl flex-wrap justify-start">
-          <TabsTrigger value="timeline" className="rounded-lg font-medium gap-2"><History className="w-4 h-4" />Timeline</TabsTrigger>
-          <TabsTrigger value="vendas" className="rounded-lg font-medium gap-2"><ShoppingCart className="w-4 h-4" />Vendas</TabsTrigger>
-          <TabsTrigger value="devolucoes" className="rounded-lg font-medium gap-2"><RotateCcw className="w-4 h-4" />Devoluções</TabsTrigger>
-          <TabsTrigger value="estoque" className="rounded-lg font-medium gap-2"><Boxes className="w-4 h-4" />Estoque</TabsTrigger>
+          <TabsTrigger value="timeline" className="rounded-lg font-medium gap-2"><IconHistory size={16} />Timeline</TabsTrigger>
+          <TabsTrigger value="vendas" className="rounded-lg font-medium gap-2"><IconShoppingCart size={16} />Vendas</TabsTrigger>
+          <TabsTrigger value="devolucoes" className="rounded-lg font-medium gap-2"><IconRotate size={16} />Devoluções</TabsTrigger>
+          <TabsTrigger value="estoque" className="rounded-lg font-medium gap-2"><IconBoxMultiple size={16} />Estoque</TabsTrigger>
           <TabsTrigger value="precos" className="rounded-lg font-medium gap-2"><IconCurrencyDollar size={16} />Preços</TabsTrigger>
-          <TabsTrigger value="auditoria" className="rounded-lg font-medium gap-2"><ClipboardCheck className="w-4 h-4" />Auditoria</TabsTrigger>
+          <TabsTrigger value="auditoria" className="rounded-lg font-medium gap-2"><IconClipboardCheck size={16} />Auditoria</TabsTrigger>
           <TabsTrigger value="graficos" className="rounded-lg font-medium gap-2"><IconTrendingUp size={16} />Indicadores</TabsTrigger>
         </TabsList>
 

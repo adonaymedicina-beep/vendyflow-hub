@@ -348,7 +348,7 @@ export const SupportChat: React.FC<Props> = ({ role, compact }) => {
                                   mine ? "text-blue-100" : "text-blue-600",
                                 )}
                               >
-                                <Download className="w-3 h-3" />
+                                <IconDownload size={12} />
                                 {a.name}
                               </button>
                             ))}

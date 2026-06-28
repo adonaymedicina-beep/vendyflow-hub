@@ -103,15 +103,15 @@ interface NavGroup {
 const groups: NavGroup[] = [
   {
     title: "OPERAÇÃO",
-    icon: <LayoutDashboard className="w-4 h-4" />,
+    icon: <IconLayoutDashboard size={16} />,
     defaultOpen: true,
     items: [
-      { title: "Dashboard", href: "/app", icon: <LayoutDashboard className="w-4 h-4" /> },
-      { title: "PDV", href: "/app/pdv", icon: <ShoppingCart className="w-4 h-4" />, feature: "pdv" },
+      { title: "Dashboard", href: "/app", icon: <IconLayoutDashboard size={16} /> },
+      { title: "PDV", href: "/app/pdv", icon: <IconShoppingCart size={16} />, feature: "pdv" },
       { title: "Caixa / Z", href: "/app/caixa", icon: <Calculator className="w-4 h-4" /> },
       { title: "Atendimentos", href: "/app/atendimentos", icon: <MessageSquare className="w-4 h-4" /> },
       { title: "Malinha Fashion", href: "/app/malinhas", icon: <ShoppingBag className="w-4 h-4" />, feature: "malinha" },
-      { title: "Histórico de Vendas", href: "/app/vendas", icon: <HistoryIcon className="w-4 h-4" /> },
+      { title: "Histórico de Vendas", href: "/app/vendas", icon: <IconHistory size={16} /> },
     ]
   },
   {
@@ -127,7 +127,7 @@ const groups: NavGroup[] = [
       
       { title: "Templates NPS", href: "/app/nps/templates", icon: <Star className="w-4 h-4" /> },
       { title: "Fidelidade", href: "/app/fidelidade", icon: <Gift className="w-4 h-4" /> },
-      { title: "Campanhas", href: "/app/campanhas", icon: <Megaphone className="w-4 h-4" /> },
+      { title: "Campanhas", href: "/app/campanhas", icon: <IconSpeakerphone size={16} /> },
       { title: "Cupons", href: "/app/cupons", icon: <Tag className="w-4 h-4" /> },
       { title: "Automações de mensagens", href: "/app/automacoes", icon: <Zap className="w-4 h-4" /> },
       { title: "Indicações", href: "/app/indicacoes", icon: <Share2 className="w-4 h-4" /> },
@@ -142,8 +142,8 @@ const groups: NavGroup[] = [
       { title: "Estoque Inteligente", href: "/app/estoque-inteligente", icon: <BrainCircuit className="w-4 h-4" />, feature: "estoque" },
       { title: "Lotes & Validade", href: "/app/estoque/lotes", icon: <Package className="w-4 h-4" /> },
       { title: "Compre Junto", href: "/app/upsell", icon: <Sparkles className="w-4 h-4" /> },
-      { title: "Encomendas", href: "/app/encomendas", icon: <Truck className="w-4 h-4" /> },
-      { title: "Trocas e Devoluções", href: "/app/trocas", icon: <RefreshCcw className="w-4 h-4" /> },
+      { title: "Encomendas", href: "/app/encomendas", icon: <IconTruck size={16} /> },
+      { title: "Trocas e Devoluções", href: "/app/trocas", icon: <IconRefresh size={16} /> },
       { title: "Conferência", href: "/app/conferencia", icon: <Scan className="w-4 h-4" /> },
       { title: "Etiquetas", href: "/app/etiquetas", icon: <Tag className="w-4 h-4" /> },
       { title: "Transferências", href: "/app/estoque/transferencias", icon: <ArrowRightLeft className="w-4 h-4" />, feature: "multi_loja" },
@@ -155,7 +155,7 @@ const groups: NavGroup[] = [
     title: "FINANCEIRO",
     icon: <DollarSign className="w-4 h-4" />,
     items: [
-      { title: "Painel", href: "/app/financeiro", icon: <LayoutDashboard className="w-4 h-4" /> },
+      { title: "Painel", href: "/app/financeiro", icon: <IconLayoutDashboard size={16} /> },
       { title: "Contas a Receber", href: "/app/financeiro/contas-receber", icon: <FileText className="w-4 h-4" /> },
       { title: "Crediário", href: "/app/financeiro/crediario", icon: <CreditCard className="w-4 h-4" /> },
       { title: "Carteira do Cliente", href: "/app/financeiro/carteira", icon: <DollarSign className="w-4 h-4" /> },
@@ -164,7 +164,7 @@ const groups: NavGroup[] = [
       { title: "Calendário Fiscal", href: "/app/fiscal/calendario", icon: <Calendar className="w-4 h-4" /> },
       { title: "Metas", href: "/app/metas", icon: <Target className="w-4 h-4" /> },
       { title: "Taxas", href: "/app/financeiro/taxas", icon: <Settings className="w-4 h-4" /> },
-      { title: "Portal do Contador", href: "/app/portal-contador", icon: <Briefcase className="w-4 h-4" /> },
+      { title: "Portal do Contador", href: "/app/portal-contador", icon: <IconBriefcase size={16} /> },
     ]
   },
   {

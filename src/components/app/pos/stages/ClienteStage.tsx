@@ -141,7 +141,7 @@ export const ClienteStage: React.FC<ClienteStageProps> = ({
                       <p className="font-black text-sm text-slate-900 truncate">{cli.nome}</p>
                       <p className="text-xs font-semibold text-slate-400">{cli.whatsapp || 'Sem telefone'}</p>
                     </div>
-                    <ChevronRight className="w-4 h-4 text-slate-300" />
+                    <IconChevronRight className="text-slate-300" size={16} />
                   </button>
                 );
               })}
@@ -159,7 +159,7 @@ export const ClienteStage: React.FC<ClienteStageProps> = ({
             className="mt-4 h-14 rounded-2xl border-2 border-dashed border-blue-200 bg-blue-50/30 hover:bg-blue-50 text-blue-600 font-black text-sm gap-2"
             onClick={() => setNovoOpen(true)}
           >
-            <UserPlus className="w-4 h-4" /> Novo cliente
+            <IconUserPlus size={16} /> Novo cliente
           </Button>
         </div>
 
@@ -199,7 +199,7 @@ export const ClienteStage: React.FC<ClienteStageProps> = ({
 
               <div className="rounded-2xl border border-slate-100 p-5">
                 <div className="flex items-center gap-2 mb-3">
-                  <Heart className="w-4 h-4 text-blue-600" />
+                  <IconHeart className="text-blue-600" size={16} />
                   <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">CSAT (satisfação)</p>
                 </div>
                 <div className="flex items-center justify-between">
@@ -217,7 +217,7 @@ export const ClienteStage: React.FC<ClienteStageProps> = ({
           ) : (
             <div className="flex-1 flex flex-col items-center justify-center text-center text-slate-300">
               <div className="w-20 h-20 rounded-3xl bg-slate-50 flex items-center justify-center mb-4">
-                <UserPlus className="w-10 h-10" />
+                <IconUserPlus size={40} />
               </div>
               <p className="text-sm font-black uppercase tracking-widest text-slate-400">Selecione um cliente</p>
               <p className="text-xs font-semibold text-slate-300 mt-1">Ou avance como consumidor final</p>
@@ -232,7 +232,7 @@ export const ClienteStage: React.FC<ClienteStageProps> = ({
           <ChevronLeft className="w-4 h-4" /> Voltar
         </Button>
         <Button onClick={onContinue} className="h-12 px-8 rounded-xl bg-blue-600 hover:bg-blue-700 font-black text-xs uppercase tracking-widest gap-2 shadow-lg shadow-blue-600/20">
-          Continuar <ChevronRight className="w-4 h-4" />
+          Continuar <IconChevronRight size={16} />
         </Button>
       </div>
 

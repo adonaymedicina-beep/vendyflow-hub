@@ -18,7 +18,7 @@ import { Progress } from "@/components/ui/progress";
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { Slider } from "@/components/ui/slider";
-import { IconTarget, IconPlus, IconRefresh, Settings2, IconCalendar, IconTrash, IconCalculator, IconTrendingUp, IconTrophy, IconSparkles } from "@tabler/icons-react";
+import { IconTarget, IconPlus, IconRefresh, IconSettings2, IconCalendar, IconTrash, IconCalculator, IconTrendingUp, IconTrophy, IconSparkles } from "@tabler/icons-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/app/metas/")({ component: MetasPage });
@@ -460,7 +460,7 @@ function MetasPage() {
                   <IconCalendar className="w-3.5 h-3.5 text-[#4F3EF5]" /> Funcionamento da loja
                 </h3>
                 <Button variant="outline" size="sm" className="h-8 text-[11.5px]" onClick={() => setOpenFuncionamento(true)}>
-                  <Settings2 className="w-3 h-3 mr-1" />Editar
+                  <IconSettings2 className="mr-1" size={12} />Editar
                 </Button>
               </div>
               <div className="grid grid-cols-7 gap-1.5">
