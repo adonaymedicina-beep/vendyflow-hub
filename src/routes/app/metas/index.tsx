@@ -21,7 +21,7 @@ import { Slider } from "@/components/ui/slider";
 import { IconTarget, IconPlus, IconRefresh, IconSettings2, IconCalendar, IconTrash, IconCalculator, IconTrendingUp, IconTrophy, IconSparkles } from "@tabler/icons-react";
 import { toast } from "sonner";
 
-export const Route = createFileRoute("/app/metas/")({ component: MetasPage });
+export const Route = createFileRoute("/app/metas")({ component: MetasPage });
 
 const fmt = (c: number) => `R$ ${((c || 0) / 100).toLocaleString("pt-BR", { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
 const fmtR = (r: number) => `R$ ${(r || 0).toLocaleString("pt-BR", { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;

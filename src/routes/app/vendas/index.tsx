@@ -38,7 +38,7 @@ import {
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 
-export const Route = createFileRoute("/app/vendas/")({
+export const Route = createFileRoute("/app/vendas")({
   component: HistoricoVendas,
 });
 

@@ -22,7 +22,7 @@ import {
   Legend,
 } from "recharts";
 
-export const Route = createFileRoute("/portal-contador/$tenantSlug/")({
+export const Route = createFileRoute("/portal-contador/$tenantSlug")({
   component: DashboardContador,
 });
 
@@ -52,7 +52,7 @@ function iniciais(nome: string) {
 }
 
 function DashboardContador() {
-  const { tenantSlug } = useParams({ from: "/portal-contador/$tenantSlug/" });
+  const { tenantSlug } = useParams({ from: "/portal-contador/$tenantSlug" });
   const navigate = useNavigate();
   const [tenantId, setTenantId] = useState<string | null>(null);
 
