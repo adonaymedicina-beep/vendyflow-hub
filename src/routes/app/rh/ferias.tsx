@@ -120,7 +120,7 @@ function FeriasPage() {
       <Card>
         <CardHeader><CardTitle>Registros</CardTitle></CardHeader>
         <CardContent>
-          <IconTable>
+          <Table>
             <TableHeader>
               <TableRow>
                 <TableHead>Funcionário</TableHead>
@@ -144,7 +144,7 @@ function FeriasPage() {
                 </TableRow>
               ))}
             </TableBody>
-          </IconTable>
+          </Table>
         </CardContent>
       </Card>
     </div>

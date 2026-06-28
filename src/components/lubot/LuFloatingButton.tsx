@@ -65,18 +65,18 @@ export const LuFloatingButton: React.FC = () => {
 
             <div className="grid grid-cols-2 gap-1.5">
               {["Vendas de hoje", "Saldo do caixa", "Lançar despesa", "Contas pendentes"].map((s) => (
-                <IconLink
+                <Link
                   key={s}
                   to="/app/assistente"
                   onClick={() => setOpen(false)}
                   className="text-xs font-semibold text-slate-700 dark:text-slate-200 px-2 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-primary hover:text-primary hover:bg-primary/5 transition text-left"
                 >
                   {s}
-                </IconLink>
+                </Link>
               ))}
             </div>
 
-            <IconLink
+            <Link
               to="/app/assistente"
               onClick={() => setOpen(false)}
               className="group flex items-center justify-center gap-1.5 w-full py-2 rounded-xl bg-gradient-to-r from-primary to-[oklch(0.55_0.22_263)] text-primary-foreground font-semibold text-xs uppercase tracking-[0.14em] shadow-md shadow-primary/30 hover:shadow-lg hover:shadow-primary/40 transition-all hover:-translate-y-0.5"
@@ -84,7 +84,7 @@ export const LuFloatingButton: React.FC = () => {
               <IconSparkles className="w-2.5 h-2.5" />
               Conversar com a Lu
               <IconSend className="w-2.5 h-2.5 -rotate-45 group-hover:translate-x-0.5 transition" />
-            </IconLink>
+            </Link>
           </div>
         </div>
       )}

@@ -125,7 +125,7 @@ function ComissoesPage() {
           </Tabs>
         </CardHeader>
         <CardContent>
-          <IconTable>
+          <Table>
             <TableHeader><TableRow>
               <TableHead>Data</TableHead><TableHead>Vendedor</TableHead><TableHead>%</TableHead><TableHead>Venda</TableHead><TableHead>Comissão</TableHead><TableHead>Status</TableHead><TableHead></TableHead>
             </TableRow></TableHeader>
@@ -144,7 +144,7 @@ function ComissoesPage() {
                 </TableRow>
               ))}
             </TableBody>
-          </IconTable>
+          </Table>
         </CardContent>
       </Card>
     </div>

@@ -215,7 +215,7 @@ export function AppSidebar() {
               </CollapsibleTrigger>
               <CollapsibleContent className="space-y-0.5 pt-1 ml-3.5 border-l border-slate-100 dark:border-slate-800">
                 {group.items.map((item) => (
-                  <IconLink
+                  <Link
                     key={item.href}
                     to={item.href}
                     className={cn(
@@ -234,7 +234,7 @@ export function AppSidebar() {
                         {item.badge}
                       </Badge>
                     )}
-                  </IconLink>
+                  </Link>
                 ))}
               </CollapsibleContent>
             </Collapsible>

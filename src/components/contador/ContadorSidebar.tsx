@@ -25,7 +25,7 @@ interface SidebarItemProps {
 }
 
 const SidebarItem = ({ icon: Icon, label, href, active }: SidebarItemProps) => (
-  <IconLink
+  <Link
     to={href}
     className={cn(
       "flex items-center gap-3 px-4 py-3 rounded-2xl transition-all duration-300 group",
@@ -36,7 +36,7 @@ const SidebarItem = ({ icon: Icon, label, href, active }: SidebarItemProps) => (
   >
     <Icon className={cn("w-5 h-5", active ? "text-white" : "group-hover:text-blue-600")} />
     <span className="font-semibold text-sm tracking-tight">{label}</span>
-  </IconLink>
+  </Link>
 );
 
 export function ContadorSidebar({ tenantSlug }: { tenantSlug: string }) {

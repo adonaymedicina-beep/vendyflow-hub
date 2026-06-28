@@ -209,11 +209,11 @@ function CentralIA() {
                     <p className="text-sm font-semibold text-slate-500 leading-relaxed mb-6">
                       {insight.d}
                     </p>
-                    <IconLink to={insight.link}>
+                    <Link to={insight.link}>
                       <Button variant="ghost" className="w-full justify-between h-10 rounded-xl text-xs font-semibold uppercase text-purple-600 hover:bg-purple-50 px-4">
                         Ver detalhes <IconArrowRight size={16} />
                       </Button>
-                    </IconLink>
+                    </Link>
                   </CardContent>
                 </Card>
               ))}
@@ -316,11 +316,11 @@ function CentralIA() {
               <p className="text-xs font-semibold text-emerald-700 leading-relaxed">
                 Use o Assistente Lu para consultar dados em linguagem natural: "quanto vendi hoje?", "quais clientes estão inativos?".
               </p>
-              <IconLink to="/app/assistente">
+              <Link to="/app/assistente">
                 <Button variant="link" className="text-emerald-600 font-semibold text-xs uppercase tracking-widest p-0 mt-4 h-auto">
                   Abrir Assistente <IconChevronRight className="inline" size={16} />
                 </Button>
-              </IconLink>
+              </Link>
             </Card>
           </div>
         </div>

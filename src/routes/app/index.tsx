@@ -360,9 +360,9 @@ function Dashboard() {
               </span>
             </div>
             <div className="text-center mt-3">
-              <IconLink to="/app/vendas" className="text-[12px] font-semibold text-[#1A56DB] hover:underline">
+              <Link to="/app/vendas" className="text-[12px] font-semibold text-[#1A56DB] hover:underline">
                 Ver relatório completo →
-              </IconLink>
+              </Link>
             </div>
           </div>
 

@@ -130,7 +130,7 @@ function FolhaPage() {
       <Card>
         <CardHeader><CardTitle>Funcionários · {mesNomes[mes - 1]}/{ano}</CardTitle></CardHeader>
         <CardContent>
-          <IconTable>
+          <Table>
             <TableHeader>
               <TableRow>
                 <TableHead>Funcionário</TableHead>
@@ -175,7 +175,7 @@ function FolhaPage() {
                 <TableRow><TableCell colSpan={8} className="text-center text-muted-foreground py-6">Nenhum funcionário ativo.</TableCell></TableRow>
               )}
             </TableBody>
-          </IconTable>
+          </Table>
         </CardContent>
       </Card>
 

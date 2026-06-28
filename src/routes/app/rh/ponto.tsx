@@ -111,7 +111,7 @@ function PontoPage() {
           </div>
         </CardHeader>
         <CardContent>
-          <IconTable>
+          <Table>
             <TableHeader><TableRow>
               <TableHead>Funcionário</TableHead><TableHead>Cargo</TableHead>
               <TableHead>Entrada 1</TableHead><TableHead>Saída 1</TableHead>
@@ -148,7 +148,7 @@ function PontoPage() {
                 );
               })}
             </TableBody>
-          </IconTable>
+          </Table>
         </CardContent>
       </Card>
     </div>

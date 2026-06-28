@@ -167,7 +167,7 @@ function HistoricoProduto() {
   if (isLoading) return <div className="p-8 text-slate-500">Carregando dossiê do produto...</div>;
   if (!produto) return (
     <div className="p-8">
-      <IconLink to="/app/produtos"><Button variant="ghost"><IconArrowLeft className="mr-2" size={16} />Voltar</Button></IconLink>
+      <Link to="/app/produtos"><Button variant="ghost"><IconArrowLeft className="mr-2" size={16} />Voltar</Button></Link>
       <Card className="mt-6 p-12 text-center"><p className="text-slate-500">Produto não encontrado</p></Card>
     </div>
   );
@@ -182,9 +182,9 @@ function HistoricoProduto() {
       {/* Breadcrumb / actions */}
       <div className="flex items-center justify-between flex-wrap gap-4">
         <div className="flex items-center gap-2 text-sm text-slate-500">
-          <IconLink to="/app/produtos" className="hover:text-slate-900 font-medium flex items-center gap-1">
+          <Link to="/app/produtos" className="hover:text-slate-900 font-medium flex items-center gap-1">
             <IconArrowLeft size={16} /> Produtos
-          </IconLink>
+          </Link>
           <IconChevronRight size={16} />
           <span className="font-semibold text-slate-900">Histórico completo</span>
         </div>
@@ -313,7 +313,7 @@ function HistoricoProduto() {
           <Card className="border border-slate-200 shadow-none rounded-xl">
             <CardHeader><CardTitle className="text-lg font-semibold text-slate-900">Histórico de vendas</CardTitle></CardHeader>
             <CardContent>
-              <IconTable>
+              <Table>
                 <TableHeader><TableRow>
                   <TableHead>Data</TableHead><TableHead>Pedido</TableHead><TableHead>Cliente</TableHead>
                   <TableHead>Qtd</TableHead><TableHead>Vlr unit</TableHead><TableHead>Total</TableHead><TableHead>Status</TableHead>
@@ -332,7 +332,7 @@ function HistoricoProduto() {
                     </TableRow>
                   ))}
                 </TableBody>
-              </IconTable>
+              </Table>
             </CardContent>
           </Card>
         </TabsContent>
@@ -342,7 +342,7 @@ function HistoricoProduto() {
           <Card className="border border-slate-200 shadow-none rounded-xl">
             <CardHeader><CardTitle className="text-lg font-semibold text-slate-900">Devoluções e cancelamentos</CardTitle></CardHeader>
             <CardContent>
-              <IconTable>
+              <Table>
                 <TableHeader><TableRow>
                   <TableHead>Data</TableHead><TableHead>Pedido</TableHead><TableHead>Cliente</TableHead>
                   <TableHead>Qtd</TableHead><TableHead>Motivo</TableHead><TableHead>Status</TableHead>
@@ -360,7 +360,7 @@ function HistoricoProduto() {
                     </TableRow>
                   ))}
                 </TableBody>
-              </IconTable>
+              </Table>
             </CardContent>
           </Card>
         </TabsContent>
@@ -370,7 +370,7 @@ function HistoricoProduto() {
           <Card className="border border-slate-200 shadow-none rounded-xl">
             <CardHeader><CardTitle className="text-lg font-semibold text-slate-900">Movimentações de estoque</CardTitle></CardHeader>
             <CardContent>
-              <IconTable>
+              <Table>
                 <TableHeader><TableRow>
                   <TableHead>Data/Hora</TableHead><TableHead>Tipo</TableHead><TableHead>Quantidade</TableHead>
                   <TableHead>Saldo anterior</TableHead><TableHead>Saldo atual</TableHead><TableHead>Observação</TableHead>
@@ -388,7 +388,7 @@ function HistoricoProduto() {
                     </TableRow>
                   ))}
                 </TableBody>
-              </IconTable>
+              </Table>
             </CardContent>
           </Card>
         </TabsContent>
@@ -398,7 +398,7 @@ function HistoricoProduto() {
           <Card className="border border-slate-200 shadow-none rounded-xl">
             <CardHeader><CardTitle className="text-lg font-semibold text-slate-900">Histórico de preços</CardTitle></CardHeader>
             <CardContent>
-              <IconTable>
+              <Table>
                 <TableHeader><TableRow>
                   <TableHead>Data</TableHead><TableHead>Preço anterior</TableHead><TableHead>Novo preço</TableHead>
                   <TableHead>Diferença</TableHead><TableHead>Usuário</TableHead><TableHead>Motivo</TableHead>
@@ -413,7 +413,7 @@ function HistoricoProduto() {
                     <TableCell className="text-slate-500">Cadastro do produto</TableCell>
                   </TableRow>
                 </TableBody>
-              </IconTable>
+              </Table>
               <p className="text-xs text-slate-400 mt-4 text-center">Alterações futuras de preço serão registradas automaticamente.</p>
             </CardContent>
           </Card>
@@ -424,7 +424,7 @@ function HistoricoProduto() {
           <Card className="border border-slate-200 shadow-none rounded-xl">
             <CardHeader><CardTitle className="text-lg font-semibold text-slate-900">Auditoria completa</CardTitle></CardHeader>
             <CardContent>
-              <IconTable>
+              <Table>
                 <TableHeader><TableRow>
                   <TableHead>Data/Hora</TableHead><TableHead>Usuário</TableHead><TableHead>Campo</TableHead>
                   <TableHead>Valor anterior</TableHead><TableHead>Novo valor</TableHead><TableHead>IP</TableHead>
@@ -449,7 +449,7 @@ function HistoricoProduto() {
                     </TableRow>
                   )}
                 </TableBody>
-              </IconTable>
+              </Table>
             </CardContent>
           </Card>
         </TabsContent>

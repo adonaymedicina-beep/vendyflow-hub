@@ -127,7 +127,7 @@ function CarteiraPage() {
           </div>
         </CardHeader>
         <CardContent>
-          <IconTable>
+          <Table>
             <TableHeader><TableRow><TableHead>Cliente</TableHead><TableHead>Telefone</TableHead><TableHead className="text-right">Saldo</TableHead><TableHead>Atualizado</TableHead></TableRow></TableHeader>
             <TableBody>
               {filtrados.length === 0 && <TableRow><TableCell colSpan={4} className="text-center text-slate-400 py-8">Nenhum cliente com saldo.</TableCell></TableRow>}
@@ -140,14 +140,14 @@ function CarteiraPage() {
                 </TableRow>
               ))}
             </TableBody>
-          </IconTable>
+          </Table>
         </CardContent>
       </Card>
 
       <Card>
         <CardHeader><CardTitle>Últimos movimentos</CardTitle></CardHeader>
         <CardContent>
-          <IconTable>
+          <Table>
             <TableHeader><TableRow><TableHead>Data</TableHead><TableHead>Cliente</TableHead><TableHead>Tipo</TableHead><TableHead className="text-right">Valor</TableHead><TableHead>Motivo</TableHead></TableRow></TableHeader>
             <TableBody>
               {movs.length === 0 && <TableRow><TableCell colSpan={5} className="text-center text-slate-400 py-8">Sem movimentos.</TableCell></TableRow>}
@@ -167,7 +167,7 @@ function CarteiraPage() {
                 </TableRow>
               ))}
             </TableBody>
-          </IconTable>
+          </Table>
         </CardContent>
       </Card>
     </div>

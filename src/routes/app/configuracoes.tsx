@@ -111,9 +111,9 @@ function Configuracoes() {
             </h3>
             <p className="text-sm font-semibold text-slate-500 mb-6">Gerencie seu plano, veja faturas e antecipe pagamentos.</p>
             <div className="flex flex-wrap gap-3">
-              <IconLink to="/app/configuracoes/cancelamento">
+              <Link to="/app/configuracoes/cancelamento">
                 <Button variant="ghost" className="h-12 rounded-xl font-semibold text-xs uppercase tracking-widest text-red-500 hover:bg-red-50">Cancelar Assinatura</Button>
-              </IconLink>
+              </Link>
             </div>
           </Card>
         </TabsContent>
@@ -124,7 +124,7 @@ function Configuracoes() {
             {SECOES.map((s) => {
               const Icon = s.icon;
               return (
-                <IconLink key={s.key} to={s.href}>
+                <Link key={s.key} to={s.href}>
                   <Card className="border border-slate-100 shadow-sm bg-white rounded-2xl p-6 hover:shadow-md hover:border-blue-200 transition-all cursor-pointer group">
                     <div className="flex items-start gap-4">
                       <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${s.cor}`}>
@@ -137,7 +137,7 @@ function Configuracoes() {
                       <IconChevronRight className="text-slate-300 group-hover:text-blue-600 group-hover:translate-x-1 transition" size={20} />
                     </div>
                   </Card>
-                </IconLink>
+                </Link>
               );
             })}
           </div>

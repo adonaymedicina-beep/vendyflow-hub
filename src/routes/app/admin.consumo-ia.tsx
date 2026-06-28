@@ -163,7 +163,7 @@ function ConsumoIaPage() {
               Nenhuma loja consumiu IA este mês.
             </p>
           ) : (
-            <IconTable>
+            <Table>
               <TableHeader>
                 <TableRow>
                   <TableHead>Loja</TableHead>
@@ -235,7 +235,7 @@ function ConsumoIaPage() {
                   );
                 })}
               </TableBody>
-            </IconTable>
+            </Table>
           )}
         </CardContent>
       </Card>

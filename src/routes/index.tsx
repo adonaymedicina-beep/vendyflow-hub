@@ -556,8 +556,8 @@ function Landing() {
             <a href="#depo">Depoimentos</a>
           </div>
           <div className="nav-actions">
-            <IconLink to="/login" className="btn-outline">Entrar</IconLink>
-            <IconLink to="/cadastro" className="btn-pink">Teste grátis →</IconLink>
+            <Link to="/login" className="btn-outline">Entrar</Link>
+            <Link to="/cadastro" className="btn-pink">Teste grátis →</Link>
           </div>
           <div className="hamburger" onClick={() => setMenuOpen(!menuOpen)}>
             <span></span><span></span><span></span>
@@ -569,8 +569,8 @@ function Landing() {
         <a href="#how" onClick={() => setMenuOpen(false)}>Como funciona</a>
         <a href="#planos" onClick={() => setMenuOpen(false)}>Planos</a>
         <a href="#depo" onClick={() => setMenuOpen(false)}>Depoimentos</a>
-        <IconLink to="/login" className="btn-outline" onClick={() => setMenuOpen(false)}>Entrar</IconLink>
-        <IconLink to="/cadastro" className="btn-pink" onClick={() => setMenuOpen(false)}>Teste grátis →</IconLink>
+        <Link to="/login" className="btn-outline" onClick={() => setMenuOpen(false)}>Entrar</Link>
+        <Link to="/cadastro" className="btn-pink" onClick={() => setMenuOpen(false)}>Teste grátis →</Link>
       </div>
 
       {/* Hero */}
@@ -587,7 +587,7 @@ function Landing() {
                 <li><span className="check-circle">✓</span>Relatórios automáticos que mostram onde crescer</li>
               </ul>
               <div className="hero-cta">
-                <IconLink to="/cadastro" className="btn-hero">Começar teste grátis de 7 dias →</IconLink>
+                <Link to="/cadastro" className="btn-hero">Começar teste grátis de 7 dias →</Link>
                 <a href="#how" className="btn-hero-ghost">Ver demonstração ▶</a>
               </div>
               <div className="hero-trust">
@@ -651,7 +651,7 @@ function Landing() {
               <h3>Com o Vendy360 você ganha controle de tudo isso em um só lugar</h3>
               <div className="price">A partir de <strong>R$129,90/mês</strong> · sem fidelidade · setup em 24h</div>
             </div>
-            <IconLink to="/cadastro" className="btn-pink">Testar grátis por 7 dias →</IconLink>
+            <Link to="/cadastro" className="btn-pink">Testar grátis por 7 dias →</Link>
           </div>
         </div>
       </section>
@@ -841,7 +841,7 @@ function Landing() {
                 <li>PDV completo</li><li>Estoque básico</li><li>Relatórios essenciais</li>
                 <li>Suporte por chat</li><li>1 loja</li><li>Até 500 produtos</li>
               </ul>
-              <IconLink to="/cadastro" className="btn-outline">Testar grátis</IconLink>
+              <Link to="/cadastro" className="btn-outline">Testar grátis</Link>
             </div>
             <div className="plan featured reveal reveal-delay-1">
               <div className="plan-pop">⭐ Mais Popular</div>
@@ -855,7 +855,7 @@ function Landing() {
                 <li>Metas e comissões</li><li>Financeiro completo</li>
                 <li>Multi-caixa</li><li>Produtos ilimitados</li>
               </ul>
-              <IconLink to="/cadastro" className="btn-pink">Começar agora →</IconLink>
+              <Link to="/cadastro" className="btn-pink">Começar agora →</Link>
             </div>
             <div className="plan reveal reveal-delay-2">
               <div className="plan-icon">🏢</div>
@@ -891,7 +891,7 @@ function Landing() {
               <li>Reembolso 100% garantido</li>
               <li>Sem perguntas, sem burocracia</li>
             </ul>
-            <IconLink to="/cadastro" className="btn-pink">Quero testar sem risco →</IconLink>
+            <Link to="/cadastro" className="btn-pink">Quero testar sem risco →</Link>
           </div>
         </div>
       </section>
@@ -934,7 +934,7 @@ function Landing() {
               <div className="urg-pl"><h4>Empresarial</h4><div className="pr">{isAnnual ? "R$ 319,90" : "R$ 399,90"}<small style={{fontSize:13,color:"#cfd4dc",fontWeight:600}}>/mês</small></div></div>
             </div>
 
-            <IconLink to="/cadastro" className="btn-hero">Aproveitar oferta agora →</IconLink>
+            <Link to="/cadastro" className="btn-hero">Aproveitar oferta agora →</Link>
           </div>
         </div>
       </section>

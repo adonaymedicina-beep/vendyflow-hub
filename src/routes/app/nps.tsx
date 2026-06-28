@@ -141,9 +141,9 @@ function NpsPage() {
             <IconSend className="w-3.5 h-3.5" /> Enviar pesquisa
           </Button>
           <Button asChild variant="outline" size="sm" className="gap-1.5 text-xs">
-            <IconLink to="/app/nps/templates">
+            <Link to="/app/nps/templates">
               <IconSettings className="w-3.5 h-3.5" /> Templates
-            </IconLink>
+            </Link>
           </Button>
         </div>
       </div>

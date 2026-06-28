@@ -44,10 +44,10 @@ function CentralAjudaPage() {
         </div>
 
         <Button asChild className="bg-blue-600 hover:bg-blue-700 gap-2">
-          <IconLink to="/app/chamados/novo">
+          <Link to="/app/chamados/novo">
             <IconMessage size={16} />
             Abrir chamado formal
-          </IconLink>
+          </Link>
         </Button>
       </div>
 

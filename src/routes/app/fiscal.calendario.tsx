@@ -208,7 +208,7 @@ function CalendarioFiscal() {
 
           {/* Tabela */}
           <Card className="border border-slate-200 shadow-none rounded-xl overflow-hidden">
-            <IconTable>
+            <Table>
               <TableHeader>
                 <TableRow className="bg-slate-50">
                   <TableHead>Imposto</TableHead>
@@ -264,7 +264,7 @@ function CalendarioFiscal() {
                   );
                 })}
               </TableBody>
-            </IconTable>
+            </Table>
           </Card>
 
           {/* Chips atalhos */}
