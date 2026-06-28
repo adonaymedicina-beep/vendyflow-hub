@@ -278,7 +278,7 @@ function Cadastro() {
       {/* LEFT PANEL */}
       <div
         className="hidden md:flex md:w-[45%] p-12 flex-col justify-between relative overflow-hidden"
-        style={{ background: "linear-gradient(135deg, #0D1B3E 0%, #1a2f5e 50%, #2a1040 100%)" }}
+        style={{ background: "linear-gradient(160deg, #0D2563 0%, #1A3FA8 55%, #1746C0 100%)" }}
       >
         {/* Grid Overlay */}
         <div
@@ -286,8 +286,8 @@ function Cadastro() {
           style={{
             zIndex: 0,
             backgroundImage:
-              "linear-gradient(rgba(255,255,255,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.07) 1px, transparent 1px)",
-            backgroundSize: "40px 40px",
+              "linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px)",
+            backgroundSize: "32px 32px",
           }}
         />
 
@@ -300,7 +300,7 @@ function Cadastro() {
             width: 400,
             height: 400,
             zIndex: 0,
-            background: "radial-gradient(circle, rgba(26,86,219,.25) 0%, transparent 65%)",
+            background: "radial-gradient(circle, rgba(255,255,255,.12) 0%, transparent 65%)",
           }}
         />
         {/* Glow 2 — base direita */}
@@ -312,7 +312,7 @@ function Cadastro() {
             width: 280,
             height: 280,
             zIndex: 0,
-            background: "radial-gradient(circle, rgba(93,202,165,.12) 0%, transparent 65%)",
+            background: "radial-gradient(circle, rgba(93,202,165,.15) 0%, transparent 65%)",
           }}
         />
 
@@ -323,7 +323,7 @@ function Cadastro() {
         <div className="-mt-4" style={{ position: "relative", zIndex: 1 }}>
           <h2 className="text-4xl font-black leading-tight mb-5" style={{ color: "rgba(255,255,255,.95)" }}>
             Sua loja merece uma<br/>
-            <em className="text-[#1A56DB] not-italic">gestão inteligente.</em>
+            <em className="not-italic bg-clip-text text-transparent bg-gradient-to-r from-[#93C5FD] to-[#60A5FA]">gestão inteligente.</em>
           </h2>
           <p className="text-lg mb-10" style={{ color: "rgba(255,255,255,.5)" }}>
             Cadastre-se agora e tenha acesso completo ao sistema por 7 dias, sem precisar de cartão de crédito.
