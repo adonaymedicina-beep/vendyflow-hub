@@ -2,540 +2,441 @@
  * VENDY360-DOC — Cadastro de nova conta
  * Arquivo: src/routes/cadastro.tsx
  *
- * Cria usuário no Supabase Auth, dispara RPC create_tenant_for_signup (provisiona tenant + 7 dias de trial) e redireciona para onboarding.
+ * Fluxo de 3 etapas: dados da loja → segmento → plano + senha.
+ * Após finalizar, cria usuário Supabase Auth + tenant via RPC e redireciona.
  *
- * Convenções deste arquivo:
- *  - Cada função handler/hook abaixo possui comentário explicando seu papel.
- *  - Chamadas a supabase.* representam acesso ao backend (Lovable Cloud).
- *  - Botões/ícones sem ação implementada são marcados com "SEM FUNÇÃO".
+ * Layout: split de 2 colunas. Coluna esquerda com gradiente azul + grid de
+ * features (oculta em mobile). Coluna direita com formulário em etapas.
  */
 
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-// navigate is used after signup to send the user to /checkout
-import { useState, useEffect } from "react";
-import { ArrowRight, Check, Lock, Loader2 } from "lucide-react";
+import React, { useState, useEffect } from "react";
+import {
+  IconLayoutGrid,
+  IconDeviceDesktop,
+  IconPackage,
+  IconUsers,
+  IconTarget,
+  IconCurrencyDollar,
+  IconRobot,
+  IconMail,
+  IconArrowRight,
+  IconFlame,
+  IconLoader2,
+  IconCheck,
+} from "@tabler/icons-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { checkRateLimit } from "@/lib/security";
 import { traduzirErro } from "@/lib/erros-pt";
-import { Logo } from "@/components/Logo";
 
 export const Route = createFileRoute("/cadastro")({
   component: Cadastro,
 });
 
+const UF_LIST = [
+  "AC","AL","AP","AM","BA","CE","DF","ES","GO","MA","MT","MS","MG","PA","PB",
+  "PR","PE","PI","RJ","RN","RS","RO","RR","SC","SP","SE","TO",
+];
+
+function maskCNPJ(v: string) {
+  const d = v.replace(/\D/g, "").slice(0, 14);
+  return d
+    .replace(/^(\d{2})(\d)/, "$1.$2")
+    .replace(/^(\d{2})\.(\d{3})(\d)/, "$1.$2.$3")
+    .replace(/\.(\d{3})(\d)/, ".$1/$2")
+    .replace(/(\d{4})(\d)/, "$1-$2");
+}
+
 const CSS = `
-.reg-page{
-  --pink:#1A56DB;
-  --pink2:#0EA5E9;
-  --pink-bg:#EFF6FF;
-  --navy:#0D1B3E;
-  --text:#101828;
-  --muted:#667085;
-  --border:#E4E7EC;
-  --white:#fff;
-  --success:#16A34A;
-  --success-bg:#F0FFF4;
-  --error:#DC2626;
-  --r-sm:8px;
-  --r-md:12px;
-  --r-lg:20px;
-  --r-xl:28px;
-}
-.reg-page .btn-next{
-  width:100%;
-  padding:15px;
-  background:var(--pink);
-  color:#fff;
-  border:none;
-  border-radius:var(--r-sm);
-  font-size:15px;font-weight:700;
-  cursor:pointer;
-  display:flex;align-items:center;justify-content:center;gap:8px;
-  transition:all .2s;
-  box-shadow:0 4px 20px rgba(26,86,219,.3);
-  margin-top:8px;
-}
-.reg-page .btn-next:hover{background:#1e429f;transform:translateY(-1px);box-shadow:0 8px 28px rgba(26,86,219,.4)}
-.reg-page .seg-card{
-  border:1.5px solid var(--border);
-  border-radius:var(--r-md);
-  padding:16px 12px;
-  text-align:center;
-  cursor:pointer;
-  transition:all .2s;
-  background:#fff;
-}
-.reg-page .seg-card:hover{border-color:var(--pink2);background:var(--pink-bg)}
-.reg-page .seg-card.selected{
-  border-color:var(--pink);
-  background:var(--pink-bg);
-  box-shadow:0 0 0 3px rgba(26,86,219,.12);
-}
-.reg-page .plan-opt{
-  display:flex;align-items:center;gap:16px;
-  padding:18px 20px;
-  border:1.5px solid var(--border);
-  border-radius:var(--r-md);
-  cursor:pointer;
-  transition:all .2s;
-  background:#fff;
-  position:relative;
-}
-.reg-page .plan-opt.selected{
-  border-color:var(--pink);
-  background:var(--pink-bg);
+.cad{font-family:'Inter',sans-serif;height:100vh;width:100vw;display:flex;overflow:hidden;color:#0F0E2A}
+.cad *,.cad{font-weight:400}
+.cad .semi{font-weight:600}
+.cad .med{font-weight:500}
+
+/* LEFT */
+.cad-left{width:44%;position:relative;overflow:hidden;background:linear-gradient(160deg,#0d2563 0%,#1a3fa8 55%,#1746c0 100%);padding:44px 40px;display:flex;flex-direction:column;justify-content:space-between;color:#fff}
+.cad-left::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);background-size:32px 32px;pointer-events:none}
+.cad-glow1{position:absolute;top:-120px;left:-120px;width:400px;height:400px;background:radial-gradient(circle,rgba(255,255,255,.12) 0%,transparent 65%);pointer-events:none}
+.cad-glow2{position:absolute;bottom:-80px;right:-80px;width:280px;height:280px;background:radial-gradient(circle,rgba(93,202,165,.15) 0%,transparent 65%);pointer-events:none}
+.cad-left > *{position:relative;z-index:1}
+
+.cad-logo{display:flex;align-items:center;gap:10px;font-size:17px}
+.cad-logo-mark{width:34px;height:34px;border-radius:9px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.3);display:grid;place-items:center;color:#fff}
+
+.cad-title{font-size:28px;line-height:1.22;letter-spacing:-0.6px;font-weight:600;color:#fff;margin-bottom:14px}
+.cad-title em{font-style:normal;color:#93C5FD}
+.cad-sub{font-size:13px;color:rgba(255,255,255,.42);max-width:290px;margin-bottom:28px}
+
+.cad-feat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cad-feat{background:rgba(255,255,255,.06);border:0.5px solid rgba(255,255,255,.1);border-radius:12px;padding:13px 14px;display:flex;gap:10px;align-items:center;transition:background .2s}
+.cad-feat:hover{background:rgba(255,255,255,.10)}
+.cad-feat-ic{width:32px;height:32px;border-radius:8px;background:rgba(255,255,255,.15);display:grid;place-items:center;color:rgba(255,255,255,.85);flex-shrink:0}
+.cad-feat-t{font-size:13px;color:#fff;font-weight:600;line-height:1.2}
+.cad-feat-s{font-size:11px;color:rgba(255,255,255,.38);margin-top:2px}
+
+.cad-foot{font-size:11px;color:rgba(255,255,255,.22)}
+
+/* RIGHT */
+.cad-right{flex:1;background:#fff;padding:48px 52px;display:flex;flex-direction:column;justify-content:center;overflow-y:auto}
+.cad-right-inner{width:100%;max-width:460px;margin:0 auto}
+
+.cad-stepper{display:flex;align-items:center;margin-bottom:24px}
+.cad-step{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:600;background:#fff;border:1.5px solid #E8E7E3;color:#C4C3BE;flex-shrink:0}
+.cad-step.active{background:#4F3EF5;border-color:#4F3EF5;color:#fff}
+.cad-step.done{background:#4F3EF5;border-color:#4F3EF5;color:#fff}
+.cad-step-line{height:1.5px;background:#E8E7E3;flex:1;min-width:56px;margin:0 6px}
+
+.cad-offer{background:#FFFBEB;border:1px solid #FDE68A;border-radius:10px;padding:10px 14px;margin-bottom:22px;font-size:13px;color:#92400E;display:flex;align-items:center;gap:8px}
+.cad-offer .semi{color:#B45309}
+
+.cad-h1{font-size:22px;font-weight:600;color:#0F0E2A;letter-spacing:-0.5px;margin-bottom:4px}
+.cad-h1-sub{font-size:13px;color:#9B9A96;margin-bottom:24px}
+
+.cad-label{font-size:12px;font-weight:500;color:#3C3B37;margin-bottom:6px;display:block}
+.cad-label .req{color:#E24B4A;margin-left:2px}
+
+.cad-input,.cad-select{width:100%;height:44px;border:1px solid #E8E7E3;border-radius:11px;background:#FAFAF8;font-size:14px;padding:0 14px;font-family:inherit;color:#0F0E2A;outline:none;transition:all .15s}
+.cad-input:focus,.cad-select:focus{border-color:#4F3EF5;background:#fff;box-shadow:0 0 0 3px rgba(79,62,245,.1)}
+.cad-input::placeholder{color:#B5B4AF}
+.cad-select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239B9A96' stroke-width='2'><polyline points='6 9 12 15 18 9'/></svg>");background-repeat:no-repeat;background-position:right 14px center;padding-right:38px}
+
+.cad-input-icon{position:relative}
+.cad-input-icon svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#9B9A96;pointer-events:none}
+.cad-input-icon .cad-input{padding-left:40px}
+
+.cad-grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cad-field{margin-bottom:16px}
+
+.cad-btn{width:100%;height:46px;background:#4F3EF5;color:#fff;border:none;border-radius:11px;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:background .15s;margin-top:8px}
+.cad-btn:hover{background:#3C3489}
+.cad-btn:disabled{opacity:.6;cursor:not-allowed}
+.cad-btn-ghost{width:100%;height:42px;background:transparent;border:none;color:#9B9A96;font-size:13px;font-family:inherit;font-weight:500;cursor:pointer;margin-top:4px}
+
+.cad-bottom-link{margin-top:18px;font-size:13px;color:#9B9A96;text-align:center}
+.cad-bottom-link a{color:#4F3EF5;text-decoration:none;font-weight:500}
+
+/* segment cards */
+.cad-seg-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:18px}
+.cad-seg{border:1px solid #E8E7E3;border-radius:11px;padding:14px 10px;text-align:center;cursor:pointer;background:#FAFAF8;transition:all .15s}
+.cad-seg:hover{border-color:#4F3EF5}
+.cad-seg.on{border-color:#4F3EF5;background:#F3F1FF}
+.cad-seg-emoji{font-size:22px;margin-bottom:4px}
+.cad-seg-l{font-size:12px;font-weight:600;color:#0F0E2A}
+
+/* plan options */
+.cad-plan{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid #E8E7E3;border-radius:11px;cursor:pointer;background:#FAFAF8;margin-bottom:10px;transition:all .15s}
+.cad-plan.on{border-color:#4F3EF5;background:#F3F1FF}
+.cad-radio{width:18px;height:18px;border-radius:50%;border:1.5px solid #E8E7E3;display:grid;place-items:center;flex-shrink:0}
+.cad-radio.on{border-color:#4F3EF5;background:#4F3EF5}
+.cad-radio.on::after{content:"";width:6px;height:6px;border-radius:50%;background:#fff}
+
+/* responsive */
+@media (max-width: 768px){
+  .cad{height:auto;min-height:100vh;width:100%;flex-direction:column;overflow:auto}
+  .cad-left{display:none}
+  .cad-right{padding:32px 20px;min-height:100vh}
 }
 `;
 
 function Cadastro() {
   const navigate = useNavigate();
-  useEffect(() => {
-    localStorage.removeItem("onboarding_completed");
-  }, []);
+  useEffect(() => { localStorage.removeItem("onboarding_completed"); }, []);
 
   const [currentStep, setCurrentStep] = useState(1);
   const [loading, setLoading] = useState(false);
   const [selectedSegs, setSelectedSegs] = useState<string[]>(["moda"]);
   const [selectedPlan, setSelectedPlan] = useState("profissional");
   const [modoContratacao, setModoContratacao] = useState<"trial" | "pagar">("trial");
-  const [ufs, setUfs] = useState<{ sigla: string; nome: string }[]>([]);
   const [cities, setCities] = useState<string[]>([]);
   const [loadingCities, setLoadingCities] = useState(false);
   const [formData, setFormData] = useState({
-    nomeLoja: "",
-    cnpj: "",
-    cidade: "",
-    estado: "",
-    telefone: "",
-    email: "",
-    senha: "",
-    confirmaSenha: "",
-    funcionarios: "",
-    faturamento: "",
-    filiais: "1 loja"
+    nomeLoja: "", cnpj: "", cidade: "", estado: "", telefone: "",
+    email: "", senha: "", confirmaSenha: "", faturamento: "",
   });
 
   useEffect(() => {
-    fetch("https://servicodados.ibge.gov.br/api/v1/localidades/estados?orderBy=nome")
-      .then(res => res.json())
-      .then(data => setUfs(Array.isArray(data) ? data : []))
-      .catch(err => {
-        console.error("Erro ao buscar UFs:", err);
-        setUfs([]);
-      });
-  }, []);
-
-  useEffect(() => {
-    if (formData.estado) {
-      setLoadingCities(true);
-      setCities([]);
-      fetch(`https://servicodados.ibge.gov.br/api/v1/localidades/estados/${formData.estado}/municipios?orderBy=nome`)
-        .then(res => res.json())
-        .then(data => {
-          setCities(Array.isArray(data) ? data.map((c: any) => c.nome) : []);
-          setLoadingCities(false);
-        })
-        .catch(err => {
-          console.error("Erro ao buscar cidades:", err);
-          setCities([]);
-          setLoadingCities(false);
-        });
-    }
+    if (!formData.estado) return;
+    setLoadingCities(true);
+    setCities([]);
+    fetch(`https://servicodados.ibge.gov.br/api/v1/localidades/estados/${formData.estado}/municipios?orderBy=nome`)
+      .then(r => r.json())
+      .then(d => setCities(Array.isArray(d) ? d.map((c: any) => c.nome) : []))
+      .catch(() => setCities([]))
+      .finally(() => setLoadingCities(false));
   }, [formData.estado]);
 
-
-  const toggleSeg = (id: string) => {
-    setSelectedSegs(prev =>
-      prev.includes(id) ? prev.filter(i => i !== id) : [...prev, id]
-    );
-  };
-
-  const segLabels: any = {moda:'Moda & Roupas',calcados:'Calçados',cosmeticos:'Cosméticos',acessorios:'Acessórios',infantil:'Moda Infantil',outros:'Outros'};
-  const planLabels: any = {starter:'Starter — R$129,90/mês',profissional:'Profissional — R$249,90/mês',empresarial:'Empresarial — R$399,90/mês'};
-
-  const goStep = (n: number) => {
-    if (n > currentStep && !validateStep(currentStep)) return;
-    setCurrentStep(n);
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
+  const update = (f: string, v: string) => setFormData(p => ({ ...p, [f]: v }));
+  const toggleSeg = (id: string) => setSelectedSegs(p => p.includes(id) ? p.filter(i => i !== id) : [...p, id]);
+  const planLabels: any = { starter: "Starter", profissional: "Profissional", empresarial: "Empresarial" };
 
   const validateStep = (s: number) => {
     if (s === 1) {
-      if (!formData.nomeLoja.trim() || !formData.email.includes("@")) {
-        toast.error("Por favor, preencha os campos obrigatórios.");
-        return false;
-      }
+      if (!formData.nomeLoja.trim()) { toast.error("Informe o nome da loja."); return false; }
+      if (!formData.estado || !formData.cidade) { toast.error("Selecione estado e cidade."); return false; }
+      if (!formData.email.includes("@")) { toast.error("Informe um e-mail válido."); return false; }
     }
     return true;
   };
 
-  const updateFormData = (field: string, value: string) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
+  const goStep = (n: number) => {
+    if (n > currentStep && !validateStep(currentStep)) return;
+    setCurrentStep(n);
   };
 
   const finalizar = async () => {
-    if (!formData.cidade || !formData.estado) {
-      toast.error("Por favor, selecione seu estado e cidade.");
-      return;
-    }
-    if (!formData.senha || formData.senha.length < 6) {
-      toast.error("Crie uma senha com pelo menos 6 caracteres.");
-      return;
-    }
-    if (formData.senha !== formData.confirmaSenha) {
-      toast.error("As senhas não coincidem.");
-      return;
-    }
-
+    if (!formData.senha || formData.senha.length < 6) { toast.error("Senha mínima de 6 caracteres."); return; }
+    if (formData.senha !== formData.confirmaSenha) { toast.error("As senhas não coincidem."); return; }
     setLoading(true);
     try {
-      // 1. Rate Limiting check
       const canProceed = await checkRateLimit("signup", 20, 60);
-      if (!canProceed) {
-        toast.error("Muitas tentativas de cadastro. Por favor, aguarde uma hora.");
-        setLoading(false);
-        return;
-      }
+      if (!canProceed) { toast.error("Muitas tentativas. Aguarde uma hora."); setLoading(false); return; }
 
-      // 2. Criar usuário no Auth
       const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
-        email: formData.email,
-        password: formData.senha,
-        options: {
-          emailRedirectTo: `${window.location.origin}/onboarding`,
-          data: { store_name: formData.nomeLoja },
-        },
+        email: formData.email, password: formData.senha,
+        options: { emailRedirectTo: `${window.location.origin}/onboarding`, data: { store_name: formData.nomeLoja } },
       });
       if (signUpError) throw signUpError;
       if (!signUpData.user) throw new Error("Falha ao criar conta.");
 
-      // 3. Se a sessão não veio (confirmação de e-mail obrigatória), tenta logar
       if (!signUpData.session) {
-        const { error: signInError } = await supabase.auth.signInWithPassword({
-          email: formData.email,
-          password: formData.senha,
-        });
-        if (signInError) {
-          toast.success("Cadastro realizado! Confirme seu e-mail para entrar.");
-          setLoading(false);
-          setCurrentStep(4);
-          return;
-        }
+        const { error: e } = await supabase.auth.signInWithPassword({ email: formData.email, password: formData.senha });
+        if (e) { toast.success("Cadastro realizado! Confirme seu e-mail."); setLoading(false); return; }
       }
 
-      // 4. Criar tenant + vínculo via RPC SECURITY DEFINER
       const { error: rpcError } = await supabase.rpc("create_tenant_for_signup", {
-        _store_name: formData.nomeLoja,
-        _document: formData.cnpj,
-        _plan: selectedPlan,
+        _store_name: formData.nomeLoja, _document: formData.cnpj, _plan: selectedPlan,
         _segments: selectedSegs,
-        _address: {
-          cidade: formData.cidade,
-          estado: formData.estado,
-          telefone: formData.telefone,
-        },
+        _address: { cidade: formData.cidade, estado: formData.estado, telefone: formData.telefone },
         _email: formData.email,
       });
       if (rpcError) throw rpcError;
 
-      // 5. E-mail de boas-vindas (não bloqueia)
-      const startDate = new Date().toLocaleDateString('pt-BR');
-      const endDate = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toLocaleDateString('pt-BR');
+      const startDate = new Date().toLocaleDateString("pt-BR");
+      const endDate = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toLocaleDateString("pt-BR");
       supabase.functions.invoke("welcome-email", {
-        body: {
-          email: formData.email,
-          name: formData.nomeLoja,
-          planName: planLabels[selectedPlan],
-          startDate,
-          endDate,
-          accessLink: window.location.origin,
-          supportInfo: "suporte@vendy360.com.br"
-        }
-      }).catch((err) => console.error("welcome-email:", err));
+        body: { email: formData.email, name: formData.nomeLoja, planName: planLabels[selectedPlan], startDate, endDate, accessLink: window.location.origin, supportInfo: "suporte@vendy360.com.br" },
+      }).catch(() => {});
 
       setLoading(false);
       toast.success("Cadastro realizado!");
-      // Trial gratuito vai direto para onboarding; "pagar agora" vai para checkout
-      if (modoContratacao === "trial") {
-        navigate({ to: "/onboarding" });
-      } else {
-        navigate({ to: "/checkout", search: { plano: selectedPlan } });
-      }
-      return;
-    } catch (error) {
-      console.error(error);
-      toast.error(traduzirErro(error));
+      if (modoContratacao === "trial") navigate({ to: "/onboarding" });
+      else navigate({ to: "/checkout", search: { plano: selectedPlan } });
+    } catch (e) {
+      console.error(e);
+      toast.error(traduzirErro(e));
       setLoading(false);
     }
   };
 
+  const features = [
+    { Icon: IconDeviceDesktop, t: "PDV Inteligente", s: "Vendas rápidas" },
+    { Icon: IconPackage, t: "Estoque", s: "Sempre atualizado" },
+    { Icon: IconUsers, t: "CRM de Clientes", s: "Relacionamento" },
+    { Icon: IconTarget, t: "Metas", s: "Acompanhe metas" },
+    { Icon: IconCurrencyDollar, t: "Financeiro", s: "Gestão completa" },
+    { Icon: IconRobot, t: "Lu-Bot IA", s: "Assistente" },
+  ];
+
   return (
-    <div className="reg-page min-h-screen bg-[#F7F8FA] flex flex-col md:flex-row font-['Plus_Jakarta_Sans',sans-serif]">
+    <div className="cad">
       <style>{CSS}</style>
-      
-      {/* LEFT PANEL */}
-      <div className="hidden md:flex md:w-[45%] bg-gradient-to-br from-[#0D1B3E] via-[#1a2f5e] to-[#2a1040] p-12 flex-col relative overflow-hidden">
-        <Link to="/" className="flex items-center mb-16 relative z-10 self-start">
-          <Logo height={108} variant="white" />
+
+      {/* LEFT */}
+      <aside className="cad-left">
+        <div className="cad-glow1" />
+        <div className="cad-glow2" />
+
+        <Link to="/" className="cad-logo semi" style={{ color: "#fff", textDecoration: "none" }}>
+          <span className="cad-logo-mark"><IconLayoutGrid size={18} /></span>
+          <span>Vendy<span style={{ color: "#93C5FD" }}>360</span></span>
         </Link>
-        <div className="relative z-10">
-          <h2 className="text-4xl font-black text-white leading-tight mb-5">Sua loja merece uma<br/><em className="text-[#1A56DB] not-italic">gestão inteligente.</em></h2>
-          <p className="text-white/65 text-lg mb-12">Cadastre-se agora e tenha acesso completo ao sistema por 7 dias, sem precisar de cartão de crédito.</p>
-          <div className="space-y-4">
-            {[
-              { icon: "🛒", label: "PDV completo com múltiplas formas de pagamento" },
-              { icon: "📦", label: "Estoque em tempo real com alertas de ruptura" },
-              { icon: "👥", label: "CRM + Fidelidade com WhatsApp automático" },
-              { icon: "📊", label: "Relatórios e BI com dashboards visuais" },
-              { icon: "💰", label: "Financeiro completo: caixa, DRE e fluxo" }
-            ].map((b, i) => (
-              <div key={i} className="flex items-center gap-4 text-white/85 font-medium">
-                <div className="w-9 h-9 bg-blue-600/20 border border-blue-600/35 rounded-lg flex items-center justify-center text-lg">{b.icon}</div>
-                {b.label}
+
+        <div>
+          <h2 className="cad-title">Sua loja merece uma<br /><em>gestão inteligente.</em></h2>
+          <p className="cad-sub">Cadastre-se agora e tenha acesso completo ao sistema por 7 dias, sem precisar de cartão de crédito.</p>
+          <div className="cad-feat-grid">
+            {features.map((f, i) => (
+              <div key={i} className="cad-feat">
+                <span className="cad-feat-ic"><f.Icon size={16} /></span>
+                <div>
+                  <div className="cad-feat-t">{f.t}</div>
+                  <div className="cad-feat-s">{f.s}</div>
+                </div>
               </div>
             ))}
           </div>
         </div>
-      </div>
 
-      {/* RIGHT PANEL */}
-      <div className="flex-1 bg-white flex items-center justify-center p-6 md:p-12 overflow-y-auto">
-        <div className="max-w-md w-full">
+        <div className="cad-foot">vendy360.com.br · Proteção LGPD · SSL 256-bit</div>
+      </aside>
+
+      {/* RIGHT */}
+      <main className="cad-right">
+        <div className="cad-right-inner">
           {currentStep <= 3 && (
             <>
-              <div className="flex items-center justify-between mb-10">
-                {[1, 2, 3].map(s => (
-                  <div key={s} className="flex items-center flex-1 last:flex-none">
-                    <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm transition-all ${currentStep >= s ? "bg-blue-600 text-white" : "bg-white border-2 border-[#E4E7EC] text-[#667085]"}`}>
-                      {currentStep > s ? "✓" : s}
+              <div className="cad-stepper">
+                {[1, 2, 3].map((s, i) => (
+                  <React.Fragment key={s}>
+                    <div className={`cad-step ${currentStep === s ? "active" : currentStep > s ? "done" : ""}`}>
+                      {currentStep > s ? <IconCheck size={14} /> : s}
                     </div>
-                    {s < 3 && <div className={`flex-1 h-0.5 mx-2 ${currentStep > s ? "bg-green-500" : "bg-[#E4E7EC]"}`} />}
-                  </div>
+                    {i < 2 && <div className="cad-step-line" />}
+                  </React.Fragment>
                 ))}
               </div>
 
-              <div className="bg-[#FFFBEB] border border-[#FDE68A] rounded-lg p-3 text-xs font-bold text-[#92400E] mb-8 flex items-center gap-2">
-                <span>🔥</span> Oferta especial ativa — <strong>7 dias grátis</strong> sem cartão de crédito
+              <div className="cad-offer">
+                <IconFlame size={16} style={{ color: "#B45309", flexShrink: 0 }} />
+                <span>Pare de perder vendas — <span className="semi">7 dias grátis</span> para ver o sistema funcionando na sua loja</span>
               </div>
             </>
           )}
 
           {currentStep === 1 && (
-            <div className="animate-in fade-in slide-in-from-right-4 duration-300">
-              <div className="mb-8">
-                <span className="inline-block bg-blue-50 border border-blue-600/20 text-blue-600 text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full mb-3">Etapa 1 de 3</span>
-                <h1 className="text-2xl font-black text-[#101828]">Dados da sua loja</h1>
-                <p className="text-[#667085] text-sm mt-1">Precisamos de algumas informações básicas.</p>
+            <>
+              <h1 className="cad-h1">Dados da sua loja</h1>
+              <p className="cad-h1-sub">Precisamos de algumas informações básicas.</p>
+
+              <div className="cad-field">
+                <label className="cad-label">Nome da loja<span className="req">*</span></label>
+                <input className="cad-input" placeholder="Ex: Boutique Elegance" value={formData.nomeLoja} onChange={e => update("nomeLoja", e.target.value)} />
               </div>
 
-              <div className="space-y-4">
-                <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-[#101828]">Nome da loja <span className="text-blue-600">*</span></label>
-                  <input className="w-full p-3.5 border border-[#E4E7EC] rounded-lg text-sm focus:border-blue-600 outline-none" placeholder="Ex: Boutique Elegance" value={formData.nomeLoja} onChange={e => updateFormData("nomeLoja", e.target.value)} />
-                </div>
-                <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-[#101828]">CNPJ <span className="text-blue-600">*</span></label>
-                  <input className="w-full p-3.5 border border-[#E4E7EC] rounded-lg text-sm focus:border-blue-600 outline-none" placeholder="00.000.000/0001-00" value={formData.cnpj} onChange={e => updateFormData("cnpj", e.target.value)} />
-                </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-[#101828]">Estado <span className="text-blue-600">*</span></label>
-                    <select 
-                      className="w-full p-3.5 border border-[#E4E7EC] rounded-lg text-sm focus:border-blue-600 outline-none bg-white" 
-                      value={formData.estado} 
-                      onChange={e => {
-                        updateFormData("estado", e.target.value);
-                        updateFormData("cidade", "");
-                      }}
-                    >
-                      <option value="">Selecione</option>
-                      {ufs.map(uf => (
-                        <option key={uf.sigla} value={uf.sigla}>{uf.nome} ({uf.sigla})</option>
-                      ))}
-                    </select>
-                  </div>
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-[#101828]">Cidade <span className="text-blue-600">*</span></label>
-                    <select 
-                      className="w-full p-3.5 border border-[#E4E7EC] rounded-lg text-sm focus:border-blue-600 outline-none bg-white disabled:bg-gray-50" 
-                      value={formData.cidade} 
-                      onChange={e => updateFormData("cidade", e.target.value)}
-                      disabled={!formData.estado || loadingCities}
-                    >
-                      <option value="">{loadingCities ? "Carregando..." : "Selecione"}</option>
-                      {cities.map(city => (
-                        <option key={city} value={city}>{city}</option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-                <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-[#101828]">E-mail da loja <span className="text-blue-600">*</span></label>
-                  <input className="w-full p-3.5 border border-[#E4E7EC] rounded-lg text-sm focus:border-blue-600 outline-none" placeholder="contato@minhaloja.com.br" value={formData.email} onChange={e => updateFormData("email", e.target.value)} />
-                </div>
-                <button className="btn-next" onClick={() => goStep(2)}>Continuar para Segmento →</button>
+              <div className="cad-field">
+                <label className="cad-label">CNPJ<span className="req">*</span></label>
+                <input className="cad-input" placeholder="00.000.000/0001-00" maxLength={18} value={formData.cnpj} onChange={e => update("cnpj", maskCNPJ(e.target.value))} />
               </div>
-            </div>
+
+              <div className="cad-field cad-grid2">
+                <div>
+                  <label className="cad-label">Estado<span className="req">*</span></label>
+                  <select className="cad-select" value={formData.estado} onChange={e => { update("estado", e.target.value); update("cidade", ""); }}>
+                    <option value="">Selecione</option>
+                    {UF_LIST.map(uf => <option key={uf} value={uf}>{uf}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label className="cad-label">Cidade<span className="req">*</span></label>
+                  <select className="cad-select" value={formData.cidade} onChange={e => update("cidade", e.target.value)} disabled={!formData.estado || loadingCities}>
+                    <option value="">{loadingCities ? "Carregando..." : "Selecione"}</option>
+                    {cities.map(c => <option key={c} value={c}>{c}</option>)}
+                  </select>
+                </div>
+              </div>
+
+              <div className="cad-field">
+                <label className="cad-label">E-mail da loja<span className="req">*</span></label>
+                <div className="cad-input-icon">
+                  <IconMail size={16} />
+                  <input className="cad-input" type="email" placeholder="contato@minhaloja.com.br" value={formData.email} onChange={e => update("email", e.target.value)} />
+                </div>
+              </div>
+
+              <button className="cad-btn" onClick={() => goStep(2)}>
+                Continuar para Segmento <IconArrowRight size={16} />
+              </button>
+
+              <div className="cad-bottom-link">
+                Já tem uma conta? <Link to="/login">Entrar</Link>
+              </div>
+            </>
           )}
 
           {currentStep === 2 && (
-            <div className="animate-in fade-in slide-in-from-right-4 duration-300">
-              <div className="mb-8">
-                <span className="inline-block bg-blue-50 border border-blue-600/20 text-blue-600 text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full mb-3">Etapa 2 de 3</span>
-                <h1 className="text-2xl font-black text-[#101828]">Qual é o segmento?</h1>
-                <p className="text-[#667085] text-sm mt-1">Vamos personalizar o sistema para você.</p>
-              </div>
+            <>
+              <h1 className="cad-h1">Qual é o segmento?</h1>
+              <p className="cad-h1-sub">Vamos personalizar o sistema para você.</p>
 
-              <div className="grid grid-cols-3 gap-2.5 mb-6">
+              <div className="cad-seg-grid">
                 {[
-                  { id: "moda", icon: "👗", label: "Moda" },
-                  { id: "calcados", icon: "👟", label: "Calçados" },
-                  { id: "cosmeticos", icon: "💄", label: "Cosméticos" },
-                  { id: "acessorios", icon: "👜", label: "Acessórios" },
-                  { id: "infantil", icon: "🧸", label: "Infantil" },
-                  { id: "outros", icon: "🏪", label: "Outros" }
+                  { id: "moda", e: "👗", l: "Moda" },
+                  { id: "calcados", e: "👟", l: "Calçados" },
+                  { id: "cosmeticos", e: "💄", l: "Cosméticos" },
+                  { id: "acessorios", e: "👜", l: "Acessórios" },
+                  { id: "infantil", e: "🧸", l: "Infantil" },
+                  { id: "outros", e: "🏪", l: "Outros" },
                 ].map(s => (
-                  <div key={s.id} className={`seg-card ${selectedSegs.includes(s.id) ? "selected" : ""}`} onClick={() => toggleSeg(s.id)}>
-                    <div className="text-2xl mb-1">{s.icon}</div>
-                    <div className={`text-[10px] font-bold ${selectedSegs.includes(s.id) ? "text-blue-600" : "text-[#101828]"}`}>{s.label}</div>
+                  <div key={s.id} className={`cad-seg ${selectedSegs.includes(s.id) ? "on" : ""}`} onClick={() => toggleSeg(s.id)}>
+                    <div className="cad-seg-emoji">{s.e}</div>
+                    <div className="cad-seg-l">{s.l}</div>
                   </div>
                 ))}
               </div>
 
-              <div className="space-y-4">
-                <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-[#101828]">Faturamento mensal estimado <span className="text-blue-600">*</span></label>
-                  <select className="w-full p-3.5 border border-[#E4E7EC] rounded-lg text-sm bg-white" value={formData.faturamento} onChange={e => updateFormData("faturamento", e.target.value)}>
-                    <option value="">Selecione</option>
-                    <option>Até R$10.000</option>
-                    <option>R$10.001 a R$30.000</option>
-                    <option>R$30.001 a R$80.000</option>
-                  </select>
-                </div>
-                <button className="btn-next" onClick={() => goStep(3)}>Continuar para Plano →</button>
-                <button className="w-full p-3 text-sm font-bold text-[#667085]" onClick={() => goStep(1)}>← Voltar</button>
+              <div className="cad-field">
+                <label className="cad-label">Faturamento mensal estimado</label>
+                <select className="cad-select" value={formData.faturamento} onChange={e => update("faturamento", e.target.value)}>
+                  <option value="">Selecione</option>
+                  <option>Até R$10.000</option>
+                  <option>R$10.001 a R$30.000</option>
+                  <option>R$30.001 a R$80.000</option>
+                  <option>Acima de R$80.000</option>
+                </select>
               </div>
-            </div>
+
+              <button className="cad-btn" onClick={() => goStep(3)}>
+                Continuar para Plano <IconArrowRight size={16} />
+              </button>
+              <button className="cad-btn-ghost" onClick={() => goStep(1)}>← Voltar</button>
+            </>
           )}
 
           {currentStep === 3 && (
-            <div className="animate-in fade-in slide-in-from-right-4 duration-300">
-              <div className="mb-8">
-                <span className="inline-block bg-blue-50 border border-blue-600/20 text-blue-600 text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full mb-3">Etapa 3 de 3</span>
-                <h1 className="text-2xl font-black text-[#101828]">Escolha seu plano</h1>
-                <p className="text-[#667085] text-sm mt-1">Todos incluem 7 dias grátis.</p>
+            <>
+              <h1 className="cad-h1">Escolha seu plano</h1>
+              <p className="cad-h1-sub">Todos incluem 7 dias grátis.</p>
+
+              {[
+                { id: "starter", n: "Starter", d: "1 loja · Até 2 usuários", p: "R$ 129,90" },
+                { id: "profissional", n: "Profissional", d: "1 loja · Até 5 usuários", p: "R$ 249,90" },
+                { id: "empresarial", n: "Empresarial", d: "Multi-loja · Ilimitado", p: "R$ 399,90" },
+              ].map(p => (
+                <div key={p.id} className={`cad-plan ${selectedPlan === p.id ? "on" : ""}`} onClick={() => setSelectedPlan(p.id)}>
+                  <span className={`cad-radio ${selectedPlan === p.id ? "on" : ""}`} />
+                  <div style={{ flex: 1 }}>
+                    <div className="semi" style={{ fontSize: 14 }}>{p.n}</div>
+                    <div style={{ fontSize: 12, color: "#9B9A96" }}>{p.d}</div>
+                  </div>
+                  <div className="semi" style={{ fontSize: 14, color: "#4F3EF5" }}>{p.p}</div>
+                </div>
+              ))}
+
+              <div className="cad-field" style={{ marginTop: 18 }}>
+                <label className="cad-label">Senha<span className="req">*</span></label>
+                <input type="password" autoComplete="new-password" className="cad-input" placeholder="Mínimo 6 caracteres" value={formData.senha} onChange={e => update("senha", e.target.value)} />
+              </div>
+              <div className="cad-field">
+                <label className="cad-label">Confirmar senha<span className="req">*</span></label>
+                <input type="password" autoComplete="new-password" className="cad-input" placeholder="Repita a senha" value={formData.confirmaSenha} onChange={e => update("confirmaSenha", e.target.value)} />
               </div>
 
-              <div className="space-y-4 mb-6 p-4 border border-[#E4E7EC] rounded-xl bg-[#F9FAFB]">
-                <div className="text-xs font-black uppercase tracking-wider text-[#667085]">🔐 Crie sua senha de acesso</div>
-                <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-[#101828]">Senha <span className="text-blue-600">*</span></label>
-                  <input type="password" autoComplete="new-password" className="w-full p-3.5 border border-[#E4E7EC] rounded-lg text-sm focus:border-blue-600 outline-none bg-white" placeholder="Mínimo 6 caracteres" value={formData.senha} onChange={e => updateFormData("senha", e.target.value)} />
-                </div>
-                <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-[#101828]">Confirmar senha <span className="text-blue-600">*</span></label>
-                  <input type="password" autoComplete="new-password" className="w-full p-3.5 border border-[#E4E7EC] rounded-lg text-sm focus:border-blue-600 outline-none bg-white" placeholder="Repita a senha" value={formData.confirmaSenha} onChange={e => updateFormData("confirmaSenha", e.target.value)} />
+              <div className={`cad-plan ${modoContratacao === "trial" ? "on" : ""}`} onClick={() => setModoContratacao("trial")}>
+                <span className={`cad-radio ${modoContratacao === "trial" ? "on" : ""}`} />
+                <div style={{ flex: 1 }}>
+                  <div className="semi" style={{ fontSize: 14 }}>Testar 7 dias grátis</div>
+                  <div style={{ fontSize: 12, color: "#9B9A96" }}>Sem cartão de crédito</div>
                 </div>
               </div>
-
-
-              <div className="space-y-3 mb-6">
-                {[
-                  { id: "starter", name: "Starter", desc: "1 loja · Até 2 usuários", price: "R$129,90" },
-                  { id: "profissional", name: "Profissional", desc: "1 loja · Até 5 usuários", price: "R$249,90", feat: true },
-                  { id: "empresarial", name: "Empresarial", desc: "Multi-loja · Ilimitado", price: "R$399,90" }
-                ].map(p => (
-                  <div key={p.id} className={`plan-opt ${selectedPlan === p.id ? "selected" : ""}`} onClick={() => setSelectedPlan(p.id)}>
-                    <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${selectedPlan === p.id ? "border-blue-600 bg-blue-600" : "border-[#E4E7EC]"}`}>
-                      {selectedPlan === p.id && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
-                    </div>
-                    <div className="flex-1">
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm font-bold text-[#101828]">{p.name}</span>
-                        {p.feat && <span className="bg-blue-600 text-white text-[8px] font-black px-2 py-0.5 rounded-full uppercase">Mais popular</span>}
-                      </div>
-                      <div className="text-xs text-[#667085]">{p.desc}</div>
-                    </div>
-                    <div className="text-right">
-                      <div className={`text-base font-black ${selectedPlan === p.id ? "text-blue-600" : "text-[#101828]"}`}>{p.price}</div>
-                      <div className="text-[10px] text-[#667085]">/mês</div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <div className="space-y-3 mb-4">
-                <div className="text-xs font-black uppercase tracking-wider text-[#667085] mb-2">Como quer começar?</div>
-                <div
-                  className={`plan-opt ${modoContratacao === "trial" ? "selected" : ""}`}
-                  onClick={() => setModoContratacao("trial")}
-                >
-                  <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${modoContratacao === "trial" ? "border-blue-600 bg-blue-600" : "border-[#E4E7EC]"}`}>
-                    {modoContratacao === "trial" && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
-                  </div>
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm font-bold text-[#101828]">Testar 7 dias grátis</span>
-                      <span className="bg-green-600 text-white text-[8px] font-black px-2 py-0.5 rounded-full uppercase">Sem cartão</span>
-                    </div>
-                    <div className="text-xs text-[#667085]">Acesso completo sem cobrança agora</div>
-                  </div>
-                </div>
-                <div
-                  className={`plan-opt ${modoContratacao === "pagar" ? "selected" : ""}`}
-                  onClick={() => setModoContratacao("pagar")}
-                >
-                  <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${modoContratacao === "pagar" ? "border-blue-600 bg-blue-600" : "border-[#E4E7EC]"}`}>
-                    {modoContratacao === "pagar" && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
-                  </div>
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm font-bold text-[#101828]">Pagar plano agora</span>
-                      <span className="bg-blue-600 text-white text-[8px] font-black px-2 py-0.5 rounded-full uppercase">Via Pix</span>
-                    </div>
-                    <div className="text-xs text-[#667085]">Ativar acesso imediato após pagamento</div>
-                  </div>
+              <div className={`cad-plan ${modoContratacao === "pagar" ? "on" : ""}`} onClick={() => setModoContratacao("pagar")}>
+                <span className={`cad-radio ${modoContratacao === "pagar" ? "on" : ""}`} />
+                <div style={{ flex: 1 }}>
+                  <div className="semi" style={{ fontSize: 14 }}>Pagar plano agora</div>
+                  <div style={{ fontSize: 12, color: "#9B9A96" }}>Ativar acesso imediato via Pix</div>
                 </div>
               </div>
 
-              <button className="btn-next" onClick={finalizar} disabled={loading}>
-                {loading ? <Loader2 className="animate-spin" /> : modoContratacao === "trial" ? "🚀 Ativar meus 7 dias grátis" : "💳 Continuar para pagamento"}
+              <button className="cad-btn" onClick={finalizar} disabled={loading}>
+                {loading ? <IconLoader2 size={18} className="animate-spin" /> : (
+                  <>{modoContratacao === "trial" ? "Ativar meus 7 dias grátis" : "Continuar para pagamento"} <IconArrowRight size={16} /></>
+                )}
               </button>
-              <button className="w-full p-3 text-sm font-bold text-[#667085]" onClick={() => goStep(2)}>← Voltar</button>
-            </div>
-          )}
-
-          {currentStep === 4 && (
-            <div className="text-center animate-in zoom-in duration-500">
-              <div className="w-20 h-20 bg-[#F0FFF4] border-4 border-[#BBF7D0] rounded-full flex items-center justify-center mx-auto mb-6 text-4xl">🎉</div>
-              <h1 className="text-2xl font-black text-[#101828]">Conta criada com sucesso!</h1>
-              <p className="text-[#667085] mt-2 mb-8">Seu período de teste de 7 dias foi ativado. Você já pode acessar o painel.</p>
-
-              <div className="bg-[#F9FAFB] border border-[#E4E7EC] rounded-xl p-6 text-left space-y-3 mb-8">
-                <div className="flex justify-between items-center text-sm border-b border-[#E4E7EC] pb-2">
-                  <span className="text-[#667085] font-medium">Loja</span>
-                  <span className="text-[#101828] font-bold">{formData.nomeLoja}</span>
-                </div>
-                <div className="flex justify-between items-center text-sm border-b border-[#E4E7EC] pb-2">
-                  <span className="text-[#667085] font-medium">Segmentos</span>
-                  <span className="text-[#101828] font-bold">{selectedSegs.map(s => segLabels[s]).join(", ")}</span>
-                </div>
-                <div className="flex justify-between items-center text-sm border-b border-[#E4E7EC] pb-2">
-                  <span className="text-[#667085] font-medium">Plano</span>
-                  <span className="text-[#101828] font-bold">{selectedPlan.charAt(0).toUpperCase() + selectedPlan.slice(1)}</span>
-                </div>
-                <div className="flex justify-between items-center text-sm">
-                  <span className="text-[#667085] font-medium">E-mail</span>
-                  <span className="text-[#101828] font-bold">{formData.email}</span>
-                </div>
-              </div>
-
-              <Link to="/onboarding" className="btn-next no-underline">Configurar minha loja agora →</Link>
-            </div>
+              <button className="cad-btn-ghost" onClick={() => goStep(2)}>← Voltar</button>
+            </>
           )}
         </div>
-      </div>
+      </main>
     </div>
   );
 }
