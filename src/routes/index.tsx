@@ -617,17 +617,6 @@ function Landing() {
         </div>
       </section>
 
-      {/* Social proof */}
-      <section className="social-proof">
-        <div className="container">
-          <div className="sp-grid">
-            <div className="sp-item"><span className="sp-i">🛒</span>+500.000 vendas registradas</div>
-            <div className="sp-item"><span className="sp-i">🏪</span>+1.200 lojistas atendidos</div>
-            <div className="sp-item"><span className="sp-i">💰</span>R$50M+ movimentados</div>
-            <div className="sp-item"><span className="sp-i">⭐</span>★★★★★ · 4.9/5 · 98% de satisfação</div>
-          </div>
-        </div>
-      </section>
 
       {/* Problems */}
       <section className="section problems" id="how">
