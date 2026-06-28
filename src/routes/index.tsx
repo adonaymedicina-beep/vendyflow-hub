@@ -599,7 +599,7 @@ function Landing() {
             <div className="hero-visual reveal reveal-delay-2">
               <div className="hero-screen" style={{ padding: 0, overflow: 'hidden', background: '#fff' }}>
                 <img 
-                  src="https://placehold.co/1200x800/EEEDFE/4F3EF5?text=Vendy360"
+                  src="/__l5e/assets-v1/63225c5a-0a33-4a62-b84f-60b3010e9c70/dashboard-preview.png"
                   alt="Dashboard Vendy360 — Preview do Sistema" 
                   className="w-full h-full object-contain"
                 />

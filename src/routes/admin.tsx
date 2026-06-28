@@ -31,7 +31,7 @@ function AdminLayout() {
   useEffect(() => {
     if (loading) return;
     if (!user) {
-      navigate({ to: "/login" });
+      navigate({ to: "/auth", search: { redirect: "/admin" } });
       return;
     }
     (async () => {

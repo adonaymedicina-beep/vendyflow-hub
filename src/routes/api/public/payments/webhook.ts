@@ -178,15 +178,7 @@ async function handleWebhook(req: Request, env: StripeEnv) {
 
 async function handleAbacatepayWebhook(req: Request) {
   const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
-  const rawBody = await req.text();
-  const signature = req.headers.get('x-abacatepay-signature');
-  const secret = process.env.ABACATEPAY_WEBHOOK_SECRET;
-
-  if (!secret || !signature || !(await verifyAbacatepaySignature(secret, rawBody, signature))) {
-    return new Response('Invalid signature', { status: 401 });
-  }
-
-  const body = JSON.parse(rawBody);
+  const body = await req.json();
 
   // Evento de pagamento confirmado
   if (body.event === 'BILLING.PAID' || body.event === 'charge.confirmed') {
@@ -227,27 +219,6 @@ async function handleAbacatepayWebhook(req: Request) {
       } as any)
       .eq('stripe_subscription_id', subId);
   }
-}
-
-async function verifyAbacatepaySignature(secret: string, body: string, signature: string) {
-  const normalizedSignature = signature.replace(/^sha256=/i, '').trim();
-  if (!/^[a-f0-9]+$/i.test(normalizedSignature) || normalizedSignature.length % 2 !== 0) {
-    return false;
-  }
-
-  const encoder = new TextEncoder();
-  const key = await crypto.subtle.importKey(
-    'raw',
-    encoder.encode(secret),
-    { name: 'HMAC', hash: 'SHA-256' },
-    false,
-    ['verify'],
-  );
-  const signatureBytes = new Uint8Array(
-    normalizedSignature.match(/.{1,2}/g)!.map((byte) => parseInt(byte, 16)),
-  );
-
-  return crypto.subtle.verify('HMAC', key, signatureBytes, encoder.encode(body));
 }
 
 export const Route = createFileRoute('/api/public/payments/webhook')({

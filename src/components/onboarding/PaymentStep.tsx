@@ -11,7 +11,7 @@
  */
 
 import { useEffect, useState } from "react";
-import { IconLoader2, IconCoins, IconQrcode, IconCreditCard, IconFileText, IconGift, IconWallet } from "@tabler/icons-react";
+import { IconLoader2, IconCash, IconQrcode, IconCreditCard, IconFileText, IconGift, IconWallet } from "@tabler/icons-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -133,7 +133,7 @@ export function PaymentStep({ tenantId, onComplete }: Props) {
 
   return (
     <div className="space-y-4">
-      <Card icon={IconCoins} title="Dinheiro" desc="Troco calculado automaticamente" value={t.dinheiro} onChange={(v: boolean) => set("dinheiro", v)} />
+      <Card icon={IconCash} title="Dinheiro" desc="Troco calculado automaticamente" value={t.dinheiro} onChange={(v: boolean) => set("dinheiro", v)} />
       <Card icon={IconQrcode} title="PIX" desc="Chave Pix configurada automaticamente" value={t.pix} onChange={(v: boolean) => set("pix", v)}>
         <div>
           <Label>Chave Pix</Label>

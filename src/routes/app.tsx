@@ -84,7 +84,7 @@ export const Route = createFileRoute("/app")({
       }
 
       if (!subAtiva && !trialAtivo) {
-        throw redirect({ to: "/checkout", search: { plano: undefined, ciclo: undefined } });
+        throw redirect({ to: "/checkout" });
       }
     }
 

@@ -11,7 +11,7 @@
  */
 
 import React, { useState, useEffect } from 'react';
-import { IconQrcode, IconCoins, IconCreditCard, IconBuildingStore, IconRepeat, IconStack2, IconChevronRight, IconChevronLeft, IconCheck, IconShieldCheck, IconReceipt, IconMessage, IconPlus, IconTrash } from "@tabler/icons-react";
+import { IconQrcode, IconCash, IconCreditCard, IconBuildingStore, IconRepeat, IconStack2, IconChevronRight, IconChevronLeft, IconCheck, IconShieldCheck, IconReceipt, IconMessage, IconPlus, IconTrash } from "@tabler/icons-react";
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
@@ -31,7 +31,7 @@ const brl = (cents: number) => `R$ ${(cents / 100).toLocaleString('pt-BR', { min
 
 const formas = [
   { key: 'pix', label: 'PIX', icon: IconQrcode },
-  { key: 'dinheiro', label: 'Dinheiro', icon: IconCoins },
+  { key: 'dinheiro', label: 'Dinheiro', icon: IconCash },
   { key: 'credito', label: 'Cartão Crédito', icon: IconCreditCard },
   { key: 'debito', label: 'Cartão Débito', icon: IconCreditCard },
   { key: 'credito_loja', label: 'Crédito Loja', icon: IconBuildingStore },

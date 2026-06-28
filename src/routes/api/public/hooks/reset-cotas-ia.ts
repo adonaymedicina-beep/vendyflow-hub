@@ -18,10 +18,9 @@ export const Route = createFileRoute("/api/public/hooks/reset-cotas-ia")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const cronSecret = process.env.CRON_SECRET;
-        const authHeader = request.headers.get("Authorization");
-        if (!cronSecret || authHeader !== `Bearer ${cronSecret}`) {
-          return Response.json({ error: "Unauthorized" }, { status: 401 });
+        const apiKey = request.headers.get("apikey");
+        if (!apiKey || apiKey !== process.env.SUPABASE_PUBLISHABLE_KEY) {
+          return new Response("Unauthorized", { status: 401 });
         }
 
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
