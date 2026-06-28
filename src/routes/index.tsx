@@ -147,6 +147,10 @@ const CSS = `
 
 .vendy-landing .nav{position:sticky;top:0;z-index:100;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);background:rgba(255,255,255,.95);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:12px 0}
 .vendy-landing .nav-inner{display:flex;justify-content:space-between;align-items:center;width:100%}
+.vendy-landing .brand-logo{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;color:var(--text);font-weight:900;line-height:1;letter-spacing:0}
+.vendy-landing .brand-logo-mark{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--pink);color:#fff;font-size:16px;font-weight:900;box-shadow:var(--shadow-sm)}
+.vendy-landing .brand-logo-word{font-size:16px;font-weight:900;color:var(--text)}
+.vendy-landing .brand-logo-word span{color:var(--pink)}
 .vendy-landing .logo{font-size:24px;font-weight:900;letter-spacing:-1px}
 .vendy-landing .logo span{color:var(--pink);font-weight:900}
 .vendy-landing .nav-links{display:flex;gap:32px;font-size:14px;font-weight:600}
@@ -354,7 +358,9 @@ const CSS = `
 
 @media (max-width:768px){
   .vendy-landing .nav{padding:8px 0}
-  .vendy-landing .nav-inner .logo-img{height:38px !important}
+  .vendy-landing .brand-logo{gap:7px;min-width:0}
+  .vendy-landing .brand-logo-mark{width:28px;height:28px;border-radius:8px;font-size:15px}
+  .vendy-landing .brand-logo-word{font-size:15px}
   .vendy-landing .vfooter .footer-logo{height:42px !important}
   .vendy-landing .nav-links,.vendy-landing .nav-actions{display:none}
   .vendy-landing .hamburger{display:flex}
@@ -552,7 +558,10 @@ function Landing() {
       {/* Navbar */}
       <nav className="nav">
         <div className="container nav-inner">
-          <Logo height={42} className="logo-img" />
+          <Link to="/" className="brand-logo" aria-label="Vendy360 — página inicial">
+            <span className="brand-logo-mark" aria-hidden="true">V</span>
+            <span className="brand-logo-word" aria-hidden="true">Vendy<span>360</span></span>
+          </Link>
           <div className="nav-links">
             <a href="#features">Funcionalidades</a>
             <a href="#how">Como funciona</a>
