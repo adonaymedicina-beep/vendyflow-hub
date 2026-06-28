@@ -30,7 +30,7 @@ import {
 import { ptBR } from "date-fns/locale";
 import { IconCurrencyDollar, IconTrendingDown, IconTrendingUp, IconTag, IconCalendarDue, IconAlertCircle } from "@tabler/icons-react";
 
-export const Route = createFileRoute("/app/financeiro")({
+export const Route = createFileRoute("/app/financeiro/")({
   component: FinanceiroDashboard,
 });
 

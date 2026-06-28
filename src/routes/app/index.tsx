@@ -44,7 +44,7 @@ import {
 } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 
-export const Route = createFileRoute("/app")({
+export const Route = createFileRoute("/app/")({
   component: Dashboard,
   head: () => ({ meta: [{ title: "Dashboard — Vendy360" }] }),
 });

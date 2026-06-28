@@ -13,7 +13,7 @@ import { MrrChart } from "@/components/admin/dashboard/MrrChart";
 import { RecentTenants } from "@/components/admin/dashboard/RecentTenants";
 import { AlertsList } from "@/components/admin/dashboard/AlertsList";
 
-export const Route = createFileRoute("/admin")({
+export const Route = createFileRoute("/admin/")({
   component: AdminDashboard,
 });
 
