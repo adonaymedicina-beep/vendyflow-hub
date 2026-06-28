@@ -133,15 +133,15 @@ export function PaymentStep({ tenantId, onComplete }: Props) {
 
   return (
     <div className="space-y-4">
-      <Card icon={Banknote} title="Dinheiro" desc="Troco calculado automaticamente" value={t.dinheiro} onChange={(v: boolean) => set("dinheiro", v)} />
-      <Card icon={QrCode} title="PIX" desc="Chave Pix configurada automaticamente" value={t.pix} onChange={(v: boolean) => set("pix", v)}>
+      <Card icon={IconCash} title="Dinheiro" desc="Troco calculado automaticamente" value={t.dinheiro} onChange={(v: boolean) => set("dinheiro", v)} />
+      <Card icon={IconQrcode} title="PIX" desc="Chave Pix configurada automaticamente" value={t.pix} onChange={(v: boolean) => set("pix", v)}>
         <div>
           <Label>Chave Pix</Label>
           <Input value={t.chave_pix} onChange={(e) => set("chave_pix", e.target.value)} placeholder="CPF, CNPJ, e-mail ou telefone" className="h-11 mt-1" />
         </div>
       </Card>
-      <Card icon={CreditCard} title="Cartão de Débito" desc="Integrado com suas maquininhas" value={t.debito} onChange={(v: boolean) => set("debito", v)} />
-      <Card icon={CreditCard} title="Cartão de Crédito" desc="Parcelamento em até 12x" value={t.credito} onChange={(v: boolean) => set("credito", v)}>
+      <Card icon={IconCreditCard} title="Cartão de Débito" desc="Integrado com suas maquininhas" value={t.debito} onChange={(v: boolean) => set("debito", v)} />
+      <Card icon={IconCreditCard} title="Cartão de Crédito" desc="Parcelamento em até 12x" value={t.credito} onChange={(v: boolean) => set("credito", v)}>
         <div>
           <Label>Máximo de parcelas</Label>
           <Select value={String(t.max_parcelas)} onValueChange={(v) => set("max_parcelas", Number(v))}>
@@ -152,8 +152,8 @@ export function PaymentStep({ tenantId, onComplete }: Props) {
           </Select>
         </div>
       </Card>
-      <Card icon={FileText} title="Crediário" desc="Boletos automáticos via Asaas" value={t.crediario} onChange={(v: boolean) => set("crediario", v)} />
-      <Card icon={Gift} title="Vale-presente" desc="Gerado pelo sistema" value={t.vale_presente} onChange={(v: boolean) => set("vale_presente", v)} />
+      <Card icon={IconFileText} title="Crediário" desc="Boletos automáticos via Asaas" value={t.crediario} onChange={(v: boolean) => set("crediario", v)} />
+      <Card icon={IconGift} title="Vale-presente" desc="Gerado pelo sistema" value={t.vale_presente} onChange={(v: boolean) => set("vale_presente", v)} />
 
       {(t.debito || t.credito) && (
         <div className="border rounded-2xl p-4 space-y-3">

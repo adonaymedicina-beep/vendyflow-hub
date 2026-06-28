@@ -20,7 +20,7 @@ import { supabase } from "@/integrations/supabase/client";
 
 export const LuBotAssistant = () => {
   const [messages, setMessages] = useState<{ role: 'bot' | 'user', content: string }[]>([
-    { role: 'bot', content: 'Olá! Eu sou o Lu-Bot. Como posso ajudar com sua loja hoje?' }
+    { role: 'bot', content: 'Olá! Eu sou o Lu-IconRobot. Como posso ajudar com sua loja hoje?' }
   ]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
@@ -63,7 +63,7 @@ export const LuBotAssistant = () => {
               <IconRobot size={16} />
             </div>
             <div className="flex flex-col">
-              <span className="text-sm uppercase tracking-widest">Lu-Bot</span>
+              <span className="text-sm uppercase tracking-widest">Lu-IconRobot</span>
               <span className="text-xs font-semibold text-blue-400 uppercase tracking-tighter">Inteligência de Vendas</span>
             </div>
           </div>

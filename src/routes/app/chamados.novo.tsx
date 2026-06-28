@@ -165,7 +165,7 @@ function AbrirChamadoPage() {
 
     setSaving(true);
     try {
-      // 1. Upload dos anexos (cada usuário só pode escrever em sua própria pasta)
+      // 1. IconUpload dos anexos (cada usuário só pode escrever em sua própria pasta)
       const anexos: { name: string; path: string; type: string; size: number }[] = [];
       for (const file of files) {
         const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");

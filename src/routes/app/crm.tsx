@@ -179,11 +179,11 @@ function CRMContent() {
   }
 
   const kpis = [
-    { icon: Users, label: "Total de clientes", value: stats.total, valColor: BRAND, sub: `${stats.ativasMes} ativas este mês` },
-    { icon: Crown, label: "VIPs", value: stats.vips, sub: "Acima de R$ 1.500 no ano" },
-    { icon: UserPlus, label: "Novas no mês", value: stats.novasMes, valColor: "#0F6E56", sub: `${stats.deltaNovas >= 0 ? "+" : ""}${stats.deltaNovas}% vs mês anterior`, badge: stats.deltaNovas !== 0 ? { text: `${stats.deltaNovas >= 0 ? "+" : ""}${stats.deltaNovas}%`, bg: stats.deltaNovas >= 0 ? "#E1F5EE" : "#FCEBEB", fg: stats.deltaNovas >= 0 ? "#085041" : "#791F1F" } : null },
-    { icon: Repeat, label: "Taxa de recompra", value: `${stats.taxaRecompra}%`, sub: "Meta: 35%", badge: { text: `${stats.taxaRecompra - 35 >= 0 ? "+" : ""}${stats.taxaRecompra - 35}pp`, bg: stats.taxaRecompra - 35 >= 0 ? "#E1F5EE" : "#FCEBEB", fg: stats.taxaRecompra - 35 >= 0 ? "#085041" : "#791F1F" } },
-    { icon: Clock, label: "Inativas", value: stats.inativas, valColor: "#A32D2D", sub: "Sem compra há +45 dias" },
+    { icon: IconUsers, label: "Total de clientes", value: stats.total, valColor: BRAND, sub: `${stats.ativasMes} ativas este mês` },
+    { icon: IconCrown, label: "VIPs", value: stats.vips, sub: "Acima de R$ 1.500 no ano" },
+    { icon: IconUserPlus, label: "Novas no mês", value: stats.novasMes, valColor: "#0F6E56", sub: `${stats.deltaNovas >= 0 ? "+" : ""}${stats.deltaNovas}% vs mês anterior`, badge: stats.deltaNovas !== 0 ? { text: `${stats.deltaNovas >= 0 ? "+" : ""}${stats.deltaNovas}%`, bg: stats.deltaNovas >= 0 ? "#E1F5EE" : "#FCEBEB", fg: stats.deltaNovas >= 0 ? "#085041" : "#791F1F" } : null },
+    { icon: IconRepeat, label: "Taxa de recompra", value: `${stats.taxaRecompra}%`, sub: "Meta: 35%", badge: { text: `${stats.taxaRecompra - 35 >= 0 ? "+" : ""}${stats.taxaRecompra - 35}pp`, bg: stats.taxaRecompra - 35 >= 0 ? "#E1F5EE" : "#FCEBEB", fg: stats.taxaRecompra - 35 >= 0 ? "#085041" : "#791F1F" } },
+    { icon: IconClock, label: "Inativas", value: stats.inativas, valColor: "#A32D2D", sub: "Sem compra há +45 dias" },
   ];
 
   return (
@@ -275,7 +275,7 @@ function CRMContent() {
             <AlertCard
               bg="#E1F5EE" border="#5DCAA5"
               icon={<IconTrendingUp size={16} style={{ color: "#0F6E56" }} />}
-              title="Ticket médio saudável" titleColor="#085041"
+              title="IconTicket médio saudável" titleColor="#085041"
               desc="Acima da média dos últimos 30 dias" descColor="#0F6E56"
             />
           </div>

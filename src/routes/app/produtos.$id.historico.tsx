@@ -22,7 +22,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
-import { IconArrowLeft, IconPackage, IconBarcode, IconTag, IconBuilding, IconTruck, IconActivity, IconCalendar, IconShoppingCart, IconRotate, IconBoxMultiple, IconCurrencyDollar, IconTrendingUp, IconClock, IconAward, IconPrinter, IconFileDownload, IconFileSpreadsheet, IconShare, IconSearch, IconPlus, IconMinus, IconArrowsLeftRight, IconEdit, IconAlertTriangle, IconClipboardCheck, IconCircleX, IconHistory, Image as ImageIcon, IconChevronRight } from "@tabler/icons-react";
+import { IconArrowLeft, IconPackage, IconBarcode, IconTag, IconBuilding, IconTruck, IconActivity, IconCalendar, IconShoppingCart, IconRotate, IconBoxMultiple, IconCurrencyDollar, IconTrendingUp, IconClock, IconAward, IconPrinter, IconFileDownload, IconFileSpreadsheet, IconShare, IconSearch, IconPlus, IconMinus, IconArrowsLeftRight, IconEdit, IconAlertTriangle, IconClipboardCheck, IconCircleX, IconHistory, IconPhoto, IconChevronRight } from "@tabler/icons-react";
 import {
   LineChart, Line, BarChart, Bar, AreaChart, Area,
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend
@@ -42,20 +42,20 @@ type EventoTipo =
   | "cancelamento" | "baixa" | "inventario";
 
 const eventoMeta: Record<EventoTipo, { label: string; icon: any; color: string; bg: string }> = {
-  cadastro:      { label: "Produto cadastrado",  icon: Plus,           color: "text-blue-600",    bg: "bg-blue-50 border-blue-200" },
-  entrada:       { label: "Entrada de estoque",  icon: Boxes,          color: "text-emerald-600", bg: "bg-emerald-50 border-emerald-200" },
-  compra:        { label: "Compra fornecedor",   icon: Truck,          color: "text-emerald-700", bg: "bg-emerald-50 border-emerald-200" },
-  venda:         { label: "Venda realizada",     icon: ShoppingCart,   color: "text-indigo-600",  bg: "bg-indigo-50 border-indigo-200" },
-  devolucao:     { label: "Devolução",           icon: RotateCcw,      color: "text-amber-600",   bg: "bg-amber-50 border-amber-200" },
-  troca:         { label: "Troca de produto",    icon: ArrowLeftRight, color: "text-purple-600",  bg: "bg-purple-50 border-purple-200" },
-  transferencia: { label: "Transferência",       icon: ArrowLeftRight, color: "text-cyan-600",    bg: "bg-cyan-50 border-cyan-200" },
-  ajuste:        { label: "Ajuste manual",       icon: Edit,           color: "text-slate-600",   bg: "bg-slate-50 border-slate-200" },
-  perda:         { label: "Perda / avaria",      icon: AlertTriangle,  color: "text-red-600",     bg: "bg-red-50 border-red-200" },
-  preco:         { label: "Alteração de preço",  icon: DollarSign,     color: "text-yellow-600",  bg: "bg-yellow-50 border-yellow-200" },
-  alteracao:     { label: "Cadastro alterado",   icon: Edit,           color: "text-slate-600",   bg: "bg-slate-50 border-slate-200" },
-  cancelamento:  { label: "Venda cancelada",     icon: XCircle,        color: "text-rose-600",    bg: "bg-rose-50 border-rose-200" },
-  baixa:         { label: "Baixa de estoque",    icon: Minus,          color: "text-orange-600",  bg: "bg-orange-50 border-orange-200" },
-  inventario:    { label: "Inventário",          icon: ClipboardCheck, color: "text-teal-600",    bg: "bg-teal-50 border-teal-200" },
+  cadastro:      { label: "Produto cadastrado",  icon: IconPlus,           color: "text-blue-600",    bg: "bg-blue-50 border-blue-200" },
+  entrada:       { label: "Entrada de estoque",  icon: IconBoxMultiple,          color: "text-emerald-600", bg: "bg-emerald-50 border-emerald-200" },
+  compra:        { label: "Compra fornecedor",   icon: IconTruck,          color: "text-emerald-700", bg: "bg-emerald-50 border-emerald-200" },
+  venda:         { label: "Venda realizada",     icon: IconShoppingCart,   color: "text-indigo-600",  bg: "bg-indigo-50 border-indigo-200" },
+  devolucao:     { label: "Devolução",           icon: IconRotate,      color: "text-amber-600",   bg: "bg-amber-50 border-amber-200" },
+  troca:         { label: "Troca de produto",    icon: IconArrowsLeftRight, color: "text-purple-600",  bg: "bg-purple-50 border-purple-200" },
+  transferencia: { label: "Transferência",       icon: IconArrowsLeftRight, color: "text-cyan-600",    bg: "bg-cyan-50 border-cyan-200" },
+  ajuste:        { label: "Ajuste manual",       icon: IconEdit,           color: "text-slate-600",   bg: "bg-slate-50 border-slate-200" },
+  perda:         { label: "Perda / avaria",      icon: IconAlertTriangle,  color: "text-red-600",     bg: "bg-red-50 border-red-200" },
+  preco:         { label: "Alteração de preço",  icon: IconCurrencyDollar,     color: "text-yellow-600",  bg: "bg-yellow-50 border-yellow-200" },
+  alteracao:     { label: "Cadastro alterado",   icon: IconEdit,           color: "text-slate-600",   bg: "bg-slate-50 border-slate-200" },
+  cancelamento:  { label: "Venda cancelada",     icon: IconCircleX,        color: "text-rose-600",    bg: "bg-rose-50 border-rose-200" },
+  baixa:         { label: "Baixa de estoque",    icon: IconMinus,          color: "text-orange-600",  bg: "bg-orange-50 border-orange-200" },
+  inventario:    { label: "Inventário",          icon: IconClipboardCheck, color: "text-teal-600",    bg: "bg-teal-50 border-teal-200" },
 };
 
 function HistoricoProduto() {
@@ -210,14 +210,14 @@ function HistoricoProduto() {
             <h1 className="text-2xl lg:text-3xl font-semibold tracking-tight text-slate-900 mb-1">{produto.nome}</h1>
             {produto.descricao && <p className="text-sm text-slate-500 mb-4 line-clamp-2">{produto.descricao}</p>}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-4">
-              <IconInfoCircle icon={Tag} label="SKU" value={produto.sku || "—"} />
-              <IconInfoCircle icon={Barcode} label="Cód. de barras" value={produto.codigo_barras || produto.ean || "—"} />
-              <IconInfoCircle icon={Building2} label="Categoria" value={produto.categorias?.nome || "Sem categoria"} />
-              <IconInfoCircle icon={Award} label="NCM" value={produto.ncm || "—"} />
-              <IconInfoCircle icon={Boxes} label="Estoque atual" value={`${estoqueAtual} un`} />
-              <IconInfoCircle icon={DollarSign} label="Preço de venda" value={brl(produto.preco_venda || 0)} />
-              <IconInfoCircle icon={Calendar} label="Cadastrado em" value={dtShort(produto.created_at)} />
-              <IconInfoCircle icon={Clock} label="Última venda" value={dtShort(stats.ultimaVenda)} />
+              <IconInfoCircle icon={IconTag} label="SKU" value={produto.sku || "—"} />
+              <IconInfoCircle icon={IconBarcode} label="Cód. de barras" value={produto.codigo_barras || produto.ean || "—"} />
+              <IconInfoCircle icon={IconBuilding} label="Categoria" value={produto.categorias?.nome || "Sem categoria"} />
+              <IconInfoCircle icon={IconAward} label="NCM" value={produto.ncm || "—"} />
+              <IconInfoCircle icon={IconBoxMultiple} label="Estoque atual" value={`${estoqueAtual} un`} />
+              <IconInfoCircle icon={IconCurrencyDollar} label="Preço de venda" value={brl(produto.preco_venda || 0)} />
+              <IconInfoCircle icon={IconCalendar} label="Cadastrado em" value={dtShort(produto.created_at)} />
+              <IconInfoCircle icon={IconClock} label="Última venda" value={dtShort(stats.ultimaVenda)} />
             </div>
           </div>
         </div>
@@ -225,14 +225,14 @@ function HistoricoProduto() {
 
       {/* Cards de resumo */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <Kpi icon={ShoppingCart} label="Qtd vendida" value={`${stats.vendidas}`} color="text-indigo-600" />
-        <Kpi icon={DollarSign} label="Faturado" value={brl(stats.faturado)} color="text-slate-900" />
-        <Kpi icon={TrendingUp} label="Lucro estimado" value={brl(stats.lucro)} color="text-emerald-600" />
-        <Kpi icon={RotateCcw} label="Devoluções" value={`${devolucoes.length}`} color="text-amber-600" />
-        <Kpi icon={Boxes} label="Estoque atual" value={`${estoqueAtual}`} color="text-slate-900" />
-        <Kpi icon={Activity} label="Movimentações" value={`${movs.length}`} color="text-slate-900" />
-        <Kpi icon={TrendingUp} label="Giro" value={estoqueAtual > 0 ? `${(stats.vendidas / estoqueAtual).toFixed(2)}x` : "—"} color="text-slate-900" />
-        <Kpi icon={Clock} label="Última mov." value={dtShort(stats.ultimaMov)} color="text-slate-900" />
+        <Kpi icon={IconShoppingCart} label="Qtd vendida" value={`${stats.vendidas}`} color="text-indigo-600" />
+        <Kpi icon={IconCurrencyDollar} label="Faturado" value={brl(stats.faturado)} color="text-slate-900" />
+        <Kpi icon={IconTrendingUp} label="Lucro estimado" value={brl(stats.lucro)} color="text-emerald-600" />
+        <Kpi icon={IconRotate} label="Devoluções" value={`${devolucoes.length}`} color="text-amber-600" />
+        <Kpi icon={IconBoxMultiple} label="Estoque atual" value={`${estoqueAtual}`} color="text-slate-900" />
+        <Kpi icon={IconActivity} label="Movimentações" value={`${movs.length}`} color="text-slate-900" />
+        <Kpi icon={IconTrendingUp} label="Giro" value={estoqueAtual > 0 ? `${(stats.vendidas / estoqueAtual).toFixed(2)}x` : "—"} color="text-slate-900" />
+        <Kpi icon={IconClock} label="Última mov." value={dtShort(stats.ultimaMov)} color="text-slate-900" />
       </div>
 
       {/* Tabs */}
@@ -515,9 +515,9 @@ function HistoricoProduto() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <Kpi icon={TrendingUp} label="Giro de estoque" value={estoqueAtual > 0 ? `${(stats.vendidas / estoqueAtual).toFixed(2)}x` : "—"} tone="emerald" />
-            <Kpi icon={RotateCcw} label="Taxa de devolução" value={stats.vendidas > 0 ? `${((devolucoes.length / stats.vendidas) * 100).toFixed(1)}%` : "0%"} tone="amber" />
-            <Kpi icon={DollarSign} label="Ticket médio" value={itensVenda.length > 0 ? brl(stats.faturado / itensVenda.length) : brl(0)} tone="purple" />
+            <Kpi icon={IconTrendingUp} label="Giro de estoque" value={estoqueAtual > 0 ? `${(stats.vendidas / estoqueAtual).toFixed(2)}x` : "—"} tone="emerald" />
+            <Kpi icon={IconRotate} label="Taxa de devolução" value={stats.vendidas > 0 ? `${((devolucoes.length / stats.vendidas) * 100).toFixed(1)}%` : "0%"} tone="amber" />
+            <Kpi icon={IconCurrencyDollar} label="Ticket médio" value={itensVenda.length > 0 ? brl(stats.faturado / itensVenda.length) : brl(0)} tone="purple" />
           </div>
         </TabsContent>
       </Tabs>

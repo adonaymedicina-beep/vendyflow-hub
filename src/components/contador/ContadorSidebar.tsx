@@ -44,12 +44,12 @@ export function ContadorSidebar({ tenantSlug }: { tenantSlug: string }) {
   const { signOut } = useAuth();
 
   const menuItems = [
-    { icon: LayoutDashboard, label: "Dashboard Fiscal", href: `/portal-contador/${tenantSlug}` },
-    { icon: ClipboardList, label: "Folhas de Pagamento", href: `/portal-contador/${tenantSlug}/folhas` },
-    { icon: BarChart3, label: "DRE & Fluxo", href: `/portal-contador/${tenantSlug}/dre` },
-    { icon: DollarSign, label: "Histórico de Vendas", href: `/portal-contador/${tenantSlug}/vendas` },
-    { icon: AlertCircle, label: "Alertas de Impostos", href: `/portal-contador/${tenantSlug}/impostos` },
-    { icon: FileText, label: "Documentos Fiscais", href: `/portal-contador/${tenantSlug}/documentos` },
+    { icon: IconLayoutDashboard, label: "Dashboard Fiscal", href: `/portal-contador/${tenantSlug}` },
+    { icon: IconClipboardList, label: "Folhas de Pagamento", href: `/portal-contador/${tenantSlug}/folhas` },
+    { icon: IconChartBar, label: "DRE & Fluxo", href: `/portal-contador/${tenantSlug}/dre` },
+    { icon: IconCurrencyDollar, label: "Histórico de Vendas", href: `/portal-contador/${tenantSlug}/vendas` },
+    { icon: IconAlertCircle, label: "Alertas de Impostos", href: `/portal-contador/${tenantSlug}/impostos` },
+    { icon: IconFileText, label: "Documentos Fiscais", href: `/portal-contador/${tenantSlug}/documentos` },
   ];
 
   return (

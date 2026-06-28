@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { fetchVencimentos } from "@/hooks/use-impostos";
 import { format, isBefore, parseISO } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { Bell, IconCalendar, IconCurrencyDollar } from "@tabler/icons-react";
+import { IconBell, IconCalendar, IconCurrencyDollar } from "@tabler/icons-react";
 
 export default function ContadorImpostos() {
   const { data: vencimentos, isLoading } = useQuery({

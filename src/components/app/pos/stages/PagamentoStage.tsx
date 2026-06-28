@@ -30,13 +30,13 @@ interface PagamentoStageProps {
 const brl = (cents: number) => `R$ ${(cents / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
 
 const formas = [
-  { key: 'pix', label: 'PIX', icon: QrCode },
-  { key: 'dinheiro', label: 'Dinheiro', icon: Banknote },
-  { key: 'credito', label: 'Cartão Crédito', icon: CreditCard },
-  { key: 'debito', label: 'Cartão Débito', icon: CreditCard },
-  { key: 'credito_loja', label: 'Crédito Loja', icon: Store },
-  { key: 'saldo_troca', label: 'Saldo (Troca)', icon: Repeat },
-  { key: 'multiplas', label: 'Múltiplas Formas', icon: Layers },
+  { key: 'pix', label: 'PIX', icon: IconQrcode },
+  { key: 'dinheiro', label: 'Dinheiro', icon: IconCash },
+  { key: 'credito', label: 'Cartão Crédito', icon: IconCreditCard },
+  { key: 'debito', label: 'Cartão Débito', icon: IconCreditCard },
+  { key: 'credito_loja', label: 'Crédito Loja', icon: IconBuildingStore },
+  { key: 'saldo_troca', label: 'Saldo (Troca)', icon: IconRepeat },
+  { key: 'multiplas', label: 'Múltiplas Formas', icon: IconStack2 },
 ];
 
 const formasSimples = formas.filter(f => f.key !== 'multiplas');

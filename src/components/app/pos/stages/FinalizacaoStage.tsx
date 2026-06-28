@@ -61,10 +61,10 @@ export const FinalizacaoStage: React.FC<FinalizacaoStageProps> = ({ venda, onNov
           <p className="text-sm font-semibold text-slate-400 mb-8">Comprovante gerado e estoque atualizado.</p>
 
           <div className="grid grid-cols-2 gap-3 w-full max-w-md mb-3">
-            <InfoCard icon={Receipt} label="Nº da venda" value={venda.numero || '#0000000'} />
-            <InfoCard icon={Calendar} label="Data" value={dataFmt} />
-            <InfoCard icon={User} label="Cliente" value={venda.cliente?.nome || 'Consumidor Final'} />
-            <InfoCard icon={DollarSign} label="Total" value={brl(venda.total)} valueClass="text-emerald-500" />
+            <InfoCard icon={IconReceipt} label="Nº da venda" value={venda.numero || '#0000000'} />
+            <InfoCard icon={IconCalendar} label="Data" value={dataFmt} />
+            <InfoCard icon={IconUser} label="Cliente" value={venda.cliente?.nome || 'Consumidor Final'} />
+            <InfoCard icon={IconCurrencyDollar} label="Total" value={brl(venda.total)} valueClass="text-emerald-500" />
           </div>
 
           <div className="w-full max-w-md rounded-2xl border border-slate-100 p-4 flex items-center gap-3">
@@ -87,10 +87,10 @@ export const FinalizacaoStage: React.FC<FinalizacaoStageProps> = ({ venda, onNov
         <div className="bg-white rounded-3xl border border-slate-100 p-6">
           <h3 className="text-lg font-semibold text-slate-900 mb-5">Próximas ações</h3>
           <div className="space-y-3">
-            <ActionButton variant="primary" icon={Receipt} label="Ver comprovante" onClick={() => setReceiptOpen(true)} />
-            <ActionButton variant="success" icon={MessageCircle} label="Enviar por WhatsApp" onClick={() => setReceiptOpen(true)} />
-            <ActionButton variant="ghost" icon={Plus} label="Nova venda" onClick={onNovaVenda} />
-            <ActionButton variant="ghost" icon={Eye} label="Ver detalhes da venda" onClick={() => setReceiptOpen(true)} />
+            <ActionButton variant="primary" icon={IconReceipt} label="Ver comprovante" onClick={() => setReceiptOpen(true)} />
+            <ActionButton variant="success" icon={IconMessageCircle} label="Enviar por WhatsApp" onClick={() => setReceiptOpen(true)} />
+            <ActionButton variant="ghost" icon={IconPlus} label="Nova venda" onClick={onNovaVenda} />
+            <ActionButton variant="ghost" icon={IconEye} label="Ver detalhes da venda" onClick={() => setReceiptOpen(true)} />
           </div>
         </div>
       </div>

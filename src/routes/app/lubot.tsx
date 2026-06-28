@@ -1,5 +1,5 @@
 /**
- * VENDY360-DOC — Lu Bot WhatsApp
+ * VENDY360-DOC — Lu IconRobot WhatsApp
  * Arquivo: src/routes/app/lubot.tsx
  *
  * Configuração do bot WhatsApp (prompt, comportamento).
@@ -140,7 +140,7 @@ function LuBot() {
           <IconRobot size={24} />
         </div>
         <div>
-          <h1 className="text-3xl font-semibold tracking-tight text-slate-900">Lu-Bot WhatsApp</h1>
+          <h1 className="text-3xl font-semibold tracking-tight text-slate-900">Lu-IconRobot WhatsApp</h1>
           <p className="text-slate-500 font-semibold text-sm">Conversas em tempo real · IA de atendimento</p>
         </div>
       </div>

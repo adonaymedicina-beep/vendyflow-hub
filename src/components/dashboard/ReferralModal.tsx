@@ -142,9 +142,9 @@ export function ReferralModal() {
 
         <div className="grid grid-cols-3 gap-2 py-2">
           {[
-            { icon: Share2, label: "Compartilhe seu link" },
-            { icon: UserCheck, label: "Amigo assina qualquer plano" },
-            { icon: Gift, label: "Você ganha 1 mês grátis" },
+            { icon: IconShare, label: "Compartilhe seu link" },
+            { icon: IconUserCheck, label: "Amigo assina qualquer plano" },
+            { icon: IconGift, label: "Você ganha 1 mês grátis" },
           ].map(({ icon: Icon, label }, i) => (
             <div key={i} className="flex flex-col items-center text-center gap-2">
               <div className="h-9 w-9 rounded-full bg-purple-50 flex items-center justify-center">

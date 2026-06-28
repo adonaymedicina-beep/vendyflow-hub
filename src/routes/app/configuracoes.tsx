@@ -17,11 +17,11 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 export const Route = createFileRoute("/app/configuracoes")({ component: Configuracoes });
 
 const SECOES = [
-  { key: "equipe", titulo: "Equipe", desc: "Usuários, cargos e permissões", href: "/app/equipe", icon: Users, cor: "bg-blue-50 text-blue-600" },
-  { key: "lojas", titulo: "Lojas", desc: "Filiais, endereços e multi-loja", href: "/app/configuracoes/lojas", icon: Store, cor: "bg-purple-50 text-purple-600" },
-  { key: "importacao", titulo: "Importação", desc: "Migrar clientes, produtos e estoque via planilha", href: "/app/importacao", icon: Database, cor: "bg-emerald-50 text-emerald-600" },
-  { key: "descontos", titulo: "Limites de Desconto", desc: "Teto de desconto por cargo no PDV", href: "/app/configuracoes/descontos", icon: Percent, cor: "bg-amber-50 text-amber-600" },
-  { key: "cancelamento", titulo: "Cancelar Assinatura", desc: "Encerrar plano com feedback", href: "/app/configuracoes/cancelamento", icon: XCircle, cor: "bg-red-50 text-red-600" },
+  { key: "equipe", titulo: "Equipe", desc: "Usuários, cargos e permissões", href: "/app/equipe", icon: IconUsers, cor: "bg-blue-50 text-blue-600" },
+  { key: "lojas", titulo: "Lojas", desc: "Filiais, endereços e multi-loja", href: "/app/configuracoes/lojas", icon: IconBuildingStore, cor: "bg-purple-50 text-purple-600" },
+  { key: "importacao", titulo: "Importação", desc: "Migrar clientes, produtos e estoque via planilha", href: "/app/importacao", icon: IconDatabase, cor: "bg-emerald-50 text-emerald-600" },
+  { key: "descontos", titulo: "Limites de Desconto", desc: "Teto de desconto por cargo no PDV", href: "/app/configuracoes/descontos", icon: IconPercentage, cor: "bg-amber-50 text-amber-600" },
+  { key: "cancelamento", titulo: "Cancelar Assinatura", desc: "Encerrar plano com feedback", href: "/app/configuracoes/cancelamento", icon: IconCircleX, cor: "bg-red-50 text-red-600" },
 ] as const;
 
 function Configuracoes() {

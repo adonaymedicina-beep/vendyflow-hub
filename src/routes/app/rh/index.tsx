@@ -132,7 +132,7 @@ function RHDashboard() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Vacation Calendar / List */}
+        {/* Vacation IconCalendar / List */}
         <Card className="lg:col-span-2 border-none shadow-sm bg-white rounded-[32px] overflow-hidden">
           <CardHeader className="p-6 border-b border-slate-50 flex flex-row items-center justify-between">
             <div>

@@ -52,10 +52,10 @@ export const Route = createFileRoute("/app/equipe")({
 });
 
 const ROLE_MAP: Record<string, { label: string; color: string; Icon: any }> = {
-  admin: { label: "Administrador", color: "bg-red-100 text-red-600", Icon: Shield },
-  gerente: { label: "Gerente", color: "bg-blue-100 text-blue-600", Icon: UserCog },
-  vendedor: { label: "Vendedor", color: "bg-emerald-100 text-emerald-600", Icon: ShieldCheck },
-  caixa: { label: "Caixa", color: "bg-amber-100 text-amber-600", Icon: Lock },
+  admin: { label: "Administrador", color: "bg-red-100 text-red-600", Icon: IconShield },
+  gerente: { label: "Gerente", color: "bg-blue-100 text-blue-600", Icon: IconUserCog },
+  vendedor: { label: "Vendedor", color: "bg-emerald-100 text-emerald-600", Icon: IconShieldCheck },
+  caixa: { label: "Caixa", color: "bg-amber-100 text-amber-600", Icon: IconLock },
 };
 
 function Equipe() {

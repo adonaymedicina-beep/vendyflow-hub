@@ -2,7 +2,7 @@
  * VENDY360-DOC — Importação em massa
  * Arquivo: src/routes/app/importacao.tsx
  *
- * Upload de planilhas para importar produtos, clientes e fornecedores.
+ * IconUpload de planilhas para importar produtos, clientes e fornecedores.
  *
  * Convenções deste arquivo:
  *  - Cada função handler/hook abaixo possui comentário explicando seu papel.

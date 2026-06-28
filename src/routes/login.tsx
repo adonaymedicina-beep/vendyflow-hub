@@ -125,7 +125,7 @@ function Login() {
             </div>
             <div className="grid grid-cols-2 gap-2.5">
               <FeatureItem icon={<IconCurrencyDollar className="w-[15px] h-[15px] text-[#93C5FD]" />} title="Financeiro" desc="Gestão completa" />
-              <FeatureItem icon={<IconRobot className="w-[15px] h-[15px] text-[#93C5FD]" />} title="Lu-Bot IA" desc="Assistente" />
+              <FeatureItem icon={<IconRobot className="w-[15px] h-[15px] text-[#93C5FD]" />} title="Lu-IconRobot IA" desc="Assistente" />
             </div>
           </div>
 

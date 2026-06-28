@@ -11,7 +11,7 @@
  */
 
 import { createFileRoute } from "@tanstack/react-router";
-import { IconDatabase, IconDownload, IconRefresh, IconHistory, IconClock, IconShieldCheck, IconAlertCircle, IconCircleCheck, IconDotsVertical, IconTrash, IconLock, IconArrowRight, IconDeviceHardDrive, IconJson } from "@tabler/icons-react";
+import { IconDatabase, IconDownload, IconRefresh, IconHistory, IconClock, IconShieldCheck, IconAlertCircle, IconCircleCheck, IconDotsVertical, IconTrash, IconLock, IconArrowRight, IconServer, IconJson } from "@tabler/icons-react";
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -144,7 +144,7 @@ function Backups() {
             onClick={handleManualBackup}
             className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold gap-2 h-12 rounded-xl shadow-lg shadow-indigo-100"
           >
-            {loading ? <IconRefresh className="animate-spin" size={20} /> : <IconDeviceHardDrive size={20} />}
+            {loading ? <IconRefresh className="animate-spin" size={20} /> : <IconServer size={20} />}
             Fazer Backup Agora
           </Button>
         </div>
@@ -175,7 +175,7 @@ function Backups() {
                                )}>
                                  {b.tipo === 'automatico' ? <IconClock size={20} /> : 
                                   b.tipo === 'seguranca' ? <IconShieldCheck size={20} /> :
-                                  <IconDeviceHardDrive size={20} />}
+                                  <IconServer size={20} />}
                                </div>
                                <div>
                                   <h4 className="font-semibold text-slate-900 capitalize">{b.tipo}</h4>

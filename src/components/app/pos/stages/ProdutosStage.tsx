@@ -30,12 +30,12 @@ interface ProdutosStageProps {
 const brl = (cents: number) => `R$ ${(cents / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
 
 const categorias = [
-  { key: null, label: 'Todos', icon: LayoutGrid },
-  { key: 'Roupas', label: 'Roupas', icon: Shirt },
-  { key: 'Skin Care', label: 'Skin Care', icon: Sparkles },
-  { key: 'Acessórios', label: 'Acessórios', icon: Package },
-  { key: 'Promoções', label: 'Promoções', icon: Tag },
-  { key: 'Lançamentos', label: 'Lançamentos', icon: Star },
+  { key: null, label: 'Todos', icon: IconLayoutGrid },
+  { key: 'Roupas', label: 'Roupas', icon: IconShirt },
+  { key: 'Skin Care', label: 'Skin Care', icon: IconSparkles },
+  { key: 'Acessórios', label: 'Acessórios', icon: IconPackage },
+  { key: 'Promoções', label: 'Promoções', icon: IconTag },
+  { key: 'Lançamentos', label: 'Lançamentos', icon: IconStar },
 ];
 
 export const ProdutosStage: React.FC<ProdutosStageProps> = ({ produtos, cart, setCart, onContinue, onBack }) => {

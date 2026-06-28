@@ -93,10 +93,10 @@ export function PdvTourStep({ tenantId, onComplete }: Props) {
           <div className="space-y-3">
             <div className="grid grid-cols-2 gap-2">
               {[
-                { i: QrCode, l: "PIX", active: true },
-                { i: CreditCard, l: "Crédito", active: false },
-                { i: CreditCard, l: "Débito", active: false },
-                { i: QrCode, l: "Dinheiro", active: false },
+                { i: IconQrcode, l: "PIX", active: true },
+                { i: IconCreditCard, l: "Crédito", active: false },
+                { i: IconCreditCard, l: "Débito", active: false },
+                { i: IconQrcode, l: "Dinheiro", active: false },
               ].map(({ i: Ic, l, active }) => (
                 <div key={l} className={cn("bg-white rounded-xl p-4 border flex flex-col items-center gap-1", active && "border-blue-600 bg-blue-50")}>
                   <Ic className={cn("w-5 h-5", active ? "text-blue-600" : "text-slate-400")} />
