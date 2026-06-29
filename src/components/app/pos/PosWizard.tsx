@@ -15,9 +15,10 @@ import { WizardProgress } from './WizardProgress';
 import { ClienteStage } from './stages/ClienteStage';
 import { ProdutosStage } from './stages/ProdutosStage';
 import { CarrinhoStage } from './stages/CarrinhoStage';
+import { PagamentoStage } from './stages/PagamentoStage';
 import { FinalizacaoStage } from './stages/FinalizacaoStage';
 
-const steps = ['Cliente', 'Produtos', 'Carrinho', 'Finalização'];
+const steps = ['Cliente', 'Produtos', 'Carrinho', 'Pagamento', 'Finalização'];
 
 export interface CupomAplicado {
   id: string;
@@ -39,6 +40,8 @@ export const PosWizard = () => {
   const [descontoVenda, setDescontoVenda] = useState<{ tipo: 'percent' | 'reais'; valor: number }>({ tipo: 'percent', valor: 0 });
   const [observacao, setObservacao] = useState('');
   const [cupomAplicado, setCupomAplicado] = useState<CupomAplicado | null>(null);
+  const [pagamentos, setPagamentos] = useState<any[]>([]);
+  const [taxas, setTaxas] = useState<any[]>([]);
 
   const [clientes, setClientes] = useState<any[]>([]);
   const [produtos, setProdutos] = useState<any[]>([]);
@@ -191,7 +194,9 @@ export const PosWizard = () => {
         sessao = novaSessao;
       }
 
-      const pagamentos = [{ forma_pagamento: 'dinheiro', valor: totalVenda, parcelas: 1 }];
+      const pagamentosFinal = pagamentos.length > 0
+        ? pagamentos
+        : [{ forma_pagamento: 'dinheiro', valor: totalVenda, parcelas: 1 }];
 
       const payload = {
         tenant_id: tenantId,
@@ -212,7 +217,7 @@ export const PosWizard = () => {
           subtotal: i.preco_unitario * i.quantidade,
           total: i.preco_unitario * i.quantidade,
         })),
-        pagamentos,
+        pagamentos: pagamentosFinal,
       };
 
       const { data, error } = await supabase.rpc('finalizar_venda' as any, { _payload: payload });
@@ -312,15 +317,28 @@ export const PosWizard = () => {
             cupomAplicado={cupomAplicado}
             setCupomAplicado={setCupomAplicado}
             descontoCupomCents={descontoCupomCents}
-            onContinue={finalizarVenda}
+            onContinue={handleNext}
             onBack={handleBack}
             loading={loading}
           />
         )}
 
         {currentStep === 4 && (
+          <PagamentoStage
+            totalVenda={totalVenda}
+            pagamentos={pagamentos}
+            setPagamentos={setPagamentos}
+            onContinue={finalizarVenda}
+            onBack={handleBack}
+            cliente={clienteSelecionado}
+            taxas={taxas}
+            loading={loading}
+          />
+        )}
+
+        {currentStep === 5 && (
           <FinalizacaoStage
-            venda={{ cart, pagamentos: [{ forma_pagamento: 'dinheiro', valor: totalVenda, parcelas: 1 }], vendedores: vendedoresSelecionados, total: totalVenda, subtotal: subtotalBruto, desconto: descontoTotalCents, cliente: clienteSelecionado, numero: vendaNumero }}
+            venda={{ cart, pagamentos: pagamentos.length > 0 ? pagamentos : [{ forma_pagamento: 'dinheiro', valor: totalVenda, parcelas: 1 }], vendedores: vendedoresSelecionados, total: totalVenda, subtotal: subtotalBruto, desconto: descontoTotalCents, cliente: clienteSelecionado, numero: vendaNumero }}
             onNovaVenda={resetVenda}
             loading={loading}
           />
