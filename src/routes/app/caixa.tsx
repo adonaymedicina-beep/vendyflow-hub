@@ -125,7 +125,7 @@ function Caixa() {
       if (!sessao?.id) return [];
       const { data, error } = await supabase
         .from("vendas")
-        .select("id, total, subtotal, desconto, status, created_at, cliente_id, clientes(nome)")
+        .select("id, total, subtotal, desconto, status, created_at, cliente_id, clientes(nome), pagamentos_venda(forma, valor)")
         .eq("sessao_id", sessao.id)
         .order("created_at", { ascending: false });
       if (error) throw error;
@@ -133,6 +133,7 @@ function Caixa() {
     },
     enabled: !!sessao?.id,
   });
+
 
   async function handleCancelarVenda() {
     if (!cancelVendaId || !tenantId) return;
