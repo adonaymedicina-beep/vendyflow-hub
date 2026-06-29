@@ -217,7 +217,7 @@ export const PosWizard = () => {
           subtotal: i.preco_unitario * i.quantidade,
           total: i.preco_unitario * i.quantidade,
         })),
-        pagamentos,
+        pagamentos: pagamentosFinal,
       };
 
       const { data, error } = await supabase.rpc('finalizar_venda' as any, { _payload: payload });
