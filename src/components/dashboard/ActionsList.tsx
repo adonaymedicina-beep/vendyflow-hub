@@ -11,7 +11,7 @@ export function ActionsList() {
     enabled: !!tenantId,
     staleTime: 5 * 60 * 1000,
     queryFn: async () => {
-      const resultado: { emoji: string; bg: string; title: string; desc: string; link: string; href: string }[] = [];
+      const resultado: { emoji: string; bg: string; title: string; desc: string; link: string; href: string; isEmpty?: boolean }[] = [];
 
       const corte45 = new Date(Date.now() - 45 * 86400000).toISOString();
       const { count: inativos } = await supabase
@@ -69,12 +69,13 @@ export function ActionsList() {
 
       if (resultado.length === 0) {
         resultado.push({
-          emoji: "✅",
-          bg: "#F0FDF4",
+          emoji: "",
+          bg: "transparent",
           title: "Tudo em ordem",
           desc: "Nenhuma ação urgente no momento",
           link: "Ver CRM →",
           href: "/app/crm",
+          isEmpty: true,
         });
       }
 
@@ -93,12 +94,14 @@ export function ActionsList() {
         ) : (
           acoes.map((it, i) => (
             <div key={i} className="flex items-start gap-2.5">
-              <div
-                className="h-8 w-8 rounded-lg flex items-center justify-center text-[14px] shrink-0"
-                style={{ background: it.bg }}
-              >
-                {it.emoji}
-              </div>
+              {!it.isEmpty && (
+                <div
+                  className="h-8 w-8 rounded-lg flex items-center justify-center text-[14px] shrink-0"
+                  style={{ background: it.bg }}
+                >
+                  {it.emoji}
+                </div>
+              )}
               <div className="min-w-0">
                 <div className="text-[12px] font-bold text-[#0D1117]">{it.title}</div>
                 <div className="text-[10.5px] text-[#6B7280]">{it.desc}</div>

@@ -25,7 +25,7 @@ import {
 } from "@/components/ui/sheet";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+
 import {
   CARDS_REGISTRY,
   DEFAULT_CARDS,
@@ -54,8 +54,8 @@ export function CustomizeDashboardSheet({ open, onOpenChange, selected, lojaId }
   }, [open, selected]);
 
   const toggle = (key: CardKey, on: boolean) => {
-    if (DEFAULT_CARDS.includes(key)) return;
     if (on) {
+      if (local.includes(key)) return;
       if (local.length >= MAX_CARDS) {
         toast.error(`Limite de ${MAX_CARDS} indicadores atingido`);
         return;
@@ -70,17 +70,18 @@ export function CustomizeDashboardSheet({ open, onOpenChange, selected, lojaId }
     if (!user) return;
     setSaving(true);
     try {
-      const ordered = [
-        ...DEFAULT_CARDS,
-        ...local.filter((k) => !DEFAULT_CARDS.includes(k)),
-      ];
+      if (local.length === 0) {
+        toast.error("Selecione ao menos 1 indicador");
+        setSaving(false);
+        return;
+      }
       const { error } = await supabase
         .from("dashboard_preferences" as any)
         .upsert(
           {
             user_id: user.id,
             loja_id: lojaId ?? null,
-            selected_cards: ordered,
+            selected_cards: local,
             updated_at: new Date().toISOString(),
           },
           { onConflict: "user_id,loja_id" },
@@ -118,42 +119,31 @@ export function CustomizeDashboardSheet({ open, onOpenChange, selected, lojaId }
                   {section}
                 </h3>
                 <div className="space-y-2">
-                  {items
-                    .sort((a, b) => Number(!!b.isDefault) - Number(!!a.isDefault))
-                    .map((card) => {
-                      const isOn = local.includes(card.key) || !!card.isDefault;
-                      const locked = !!card.isDefault;
-                      return (
+                  {items.map((card) => {
+                    const isOn = local.includes(card.key);
+                    return (
+                      <div
+                        key={card.key}
+                        className="flex items-center gap-3 p-3 rounded-[10px] border border-[#E5E7EB] hover:bg-[#F9FAFB]"
+                      >
                         <div
-                          key={card.key}
-                          className="flex items-center gap-3 p-3 rounded-[10px] border border-[#E5E7EB] hover:bg-[#F9FAFB]"
+                          className="h-8 w-8 rounded-[8px] flex items-center justify-center shrink-0"
+                          style={{ background: card.iconBg, color: card.iconStroke }}
                         >
-                          <div
-                            className="h-8 w-8 rounded-[8px] flex items-center justify-center shrink-0"
-                            style={{ background: card.iconBg, color: card.iconStroke }}
-                          >
-                            {card.icon}
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <div className="flex items-center gap-2">
-                              <span className="text-[13px] font-semibold text-[#0D1117] truncate">
-                                {card.label}
-                              </span>
-                              {locked && (
-                                <Badge className="bg-[#EEF2FF] text-[#4F3EF5] hover:bg-[#EEF2FF] border-0 text-[9px] font-bold px-1.5 py-0">
-                                  Padrão
-                                </Badge>
-                              )}
-                            </div>
-                          </div>
-                          <Switch
-                            checked={isOn}
-                            disabled={locked}
-                            onCheckedChange={(v) => toggle(card.key, v)}
-                          />
+                          {card.icon}
                         </div>
-                      );
-                    })}
+                        <div className="flex-1 min-w-0">
+                          <span className="text-[13px] font-semibold text-[#0D1117] truncate">
+                            {card.label}
+                          </span>
+                        </div>
+                        <Switch
+                          checked={isOn}
+                          onCheckedChange={(v) => toggle(card.key, v)}
+                        />
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             );
@@ -193,9 +183,7 @@ export function useDashboardPreferences(lojaId?: string | null) {
         : await q.is("loja_id", null).maybeSingle();
       const cards = (data as any)?.selected_cards as CardKey[] | undefined;
       if (!cards || cards.length === 0) return DEFAULT_CARDS;
-      // Garantir que os padrão estão sempre primeiro
-      const extras = cards.filter((k) => !DEFAULT_CARDS.includes(k));
-      return [...DEFAULT_CARDS, ...extras].slice(0, MAX_CARDS);
+      return cards.slice(0, MAX_CARDS);
     },
     enabled: !!user,
   });
