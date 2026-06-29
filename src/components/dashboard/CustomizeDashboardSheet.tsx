@@ -70,17 +70,18 @@ export function CustomizeDashboardSheet({ open, onOpenChange, selected, lojaId }
     if (!user) return;
     setSaving(true);
     try {
-      const ordered = [
-        ...DEFAULT_CARDS,
-        ...local.filter((k) => !DEFAULT_CARDS.includes(k)),
-      ];
+      if (local.length === 0) {
+        toast.error("Selecione ao menos 1 indicador");
+        setSaving(false);
+        return;
+      }
       const { error } = await supabase
         .from("dashboard_preferences" as any)
         .upsert(
           {
             user_id: user.id,
             loja_id: lojaId ?? null,
-            selected_cards: ordered,
+            selected_cards: local,
             updated_at: new Date().toISOString(),
           },
           { onConflict: "user_id,loja_id" },
