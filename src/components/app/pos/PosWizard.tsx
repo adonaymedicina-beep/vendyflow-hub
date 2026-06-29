@@ -171,7 +171,7 @@ export const PosWizard = () => {
           .insert({
             tenant_id: tenantId,
             loja_id: loja!.id,
-            usuario_id: currentUserId,
+            usuario_id: currentUserId ?? vendedorId,
             saldo_inicial: 0,
             status: 'aberto',
             aberto_em: new Date().toISOString(),
