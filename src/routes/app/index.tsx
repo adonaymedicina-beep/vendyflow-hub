@@ -238,7 +238,7 @@ function Dashboard() {
                 <UserCircle2 className="h-3.5 w-3.5 text-[#1A56DB]" />
                 <SelectValue placeholder="Vendedoras" />
               </SelectTrigger>
-                  <SelectContent>
+              <SelectContent>
                 <SelectItem value="todas">Todas as vendedoras</SelectItem>
                 {(membros ?? []).filter((m: any) => !!m.user_id).map((m: any) => (
                   <SelectItem key={m.id} value={m.user_id}>
