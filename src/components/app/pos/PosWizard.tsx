@@ -40,6 +40,8 @@ export const PosWizard = () => {
   const [descontoVenda, setDescontoVenda] = useState<{ tipo: 'percent' | 'reais'; valor: number }>({ tipo: 'percent', valor: 0 });
   const [observacao, setObservacao] = useState('');
   const [cupomAplicado, setCupomAplicado] = useState<CupomAplicado | null>(null);
+  const [pagamentos, setPagamentos] = useState<any[]>([]);
+  const [taxas, setTaxas] = useState<any[]>([]);
 
   const [clientes, setClientes] = useState<any[]>([]);
   const [produtos, setProdutos] = useState<any[]>([]);
