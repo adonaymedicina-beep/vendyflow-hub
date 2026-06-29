@@ -258,6 +258,7 @@ export function DynamicKpiCard({ cardKey, tenantId, lojaId, vendedorId, dateFrom
             .select("valor")
             .eq("tenant_id", tenantId)
             .eq("tipo", "receita")
+            .neq("status", "cancelado")
             .is("data_pagamento", null)
             .lte("data_vencimento", in7.toISOString().slice(0, 10));
           const total = (data ?? []).reduce((s, r: any) => s + (r.valor ?? 0), 0);

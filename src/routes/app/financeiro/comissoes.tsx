@@ -37,7 +37,7 @@ function ComissoesPage() {
     setLoading(true);
     const { data } = await supabase
       .from("comissoes")
-      .select("id, valor, status, paga, data_pagamento, created_at, vendedor_id, venda_id, funcionarios:vendedor_id(nome,comissao_percentual), vendas:venda_id(total,created_at)")
+      .select("id, valor, status, paga, data_pagamento, created_at, vendedor_id, venda_id, funcionarios:vendedor_id(nome,comissao_percentual), vendas:venda_id(total,created_at,status)")
       .eq("tenant_id", tenantId)
       .order("created_at", { ascending: false })
       .limit(500);
