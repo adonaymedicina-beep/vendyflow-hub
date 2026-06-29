@@ -303,24 +303,11 @@ function Caixa() {
   const cancelledIds = new Set(
     (vendasSessao ?? []).filter((v: any) => v.status === "cancelada").map((v: any) => v.id as string),
   );
-  const estornoVendaIds = new Set(
-    movimentos.filter(isCancelamentoMovimento).map((m: any) => extractVendaIdFromDescricao(m.descricao)).filter(Boolean) as string[],
-  );
-  const shouldCountVendaMovimento = (m: any) => {
-    if (m.tipo !== "venda") return false;
-    const vendaId = extractVendaIdFromDescricao(m.descricao);
-    if (!vendaId) return true;
-    if (!cancelledIds.has(vendaId)) return true;
-    return estornoVendaIds.has(vendaId);
-  };
-
-  const entradasHistoricas = movimentos.filter((m: any) => shouldCountVendaMovimento(m) || m.tipo === "suprimento" || m.tipo === "entrada");
   const suprimentos = movimentos.filter((m: any) => m.tipo === "suprimento" || m.tipo === "entrada");
   const sangriasManuais = movimentos.filter((m: any) => m.tipo === "sangria");
   const estornosCancelamento = movimentos.filter(isCancelamentoMovimento);
   const outrasSaidas = movimentos.filter((m: any) => ["saida", "estorno"].includes(m.tipo) && !isCancelamentoMovimento(m));
 
-  const totalEntradasHistoricas = entradasHistoricas.reduce((acc: number, m: any) => acc + Math.abs(Number(m.valor) || 0), 0);
   const totalSuprimentos = suprimentos.reduce((acc: number, m: any) => acc + Math.abs(Number(m.valor) || 0), 0);
   const totalSangrias = sangriasManuais.reduce((acc: number, m: any) => acc + Math.abs(Number(m.valor) || 0), 0);
   const totalEstornosCancelamento = estornosCancelamento.reduce((acc: number, m: any) => acc + Math.abs(Number(m.valor) || 0), 0);
