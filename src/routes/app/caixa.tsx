@@ -277,18 +277,35 @@ function Caixa() {
     );
   }
 
-  const totalEntradas = movimentacoes?.filter((m) => m.tipo === "venda" || m.tipo === "suprimento")
-    .reduce((acc, m) => acc + (m.valor || 0), 0) || 0;
-  const totalSaidas = Math.abs(movimentacoes?.filter((m) => m.tipo === "sangria")
-    .reduce((acc, m) => acc + (m.valor || 0), 0) || 0);
-  const saldoAtual = (sessao.saldo_inicial || 0) + (movimentacoes?.reduce((acc, m) => acc + (m.valor || 0), 0) || 0);
+  // IDs de vendas canceladas — para excluir movimentações órfãs dos totais
+  const cancelledIds = new Set(
+    (vendasSessao ?? []).filter((v: any) => v.status === "cancelada").map((v: any) => v.id as string),
+  );
+  const isCancelledVendaMov = (m: any) =>
+    m.tipo === "venda" && typeof m.descricao === "string" &&
+    [...cancelledIds].some((id) => m.descricao.includes(id));
 
-  const vendas = movimentacoes?.filter((m) => m.tipo === "venda") || [];
-  const totalVendas = vendas.reduce((acc, m) => acc + (m.valor || 0), 0);
-  const qtdVendas = vendas.length;
+  const entradas = movimentacoes?.filter((m) => (m.tipo === "venda" || m.tipo === "suprimento") && !isCancelledVendaMov(m)) || [];
+  const saidas = movimentacoes?.filter((m) => m.tipo === "sangria" || m.tipo === "saida" || m.tipo === "estorno_cancelamento") || [];
+  const totalEntradas = entradas.reduce((acc, m) => acc + (m.valor || 0), 0);
+  const totalSaidas = saidas.reduce((acc, m) => acc + Math.abs(m.valor || 0), 0);
+  const saldoAtual = (sessao.saldo_inicial || 0) + totalEntradas - totalSaidas;
+
+  const vendasAtivas = (vendasSessao ?? []).filter((v: any) => v.status !== "cancelada");
+  const totalVendas = vendasAtivas.reduce((acc: number, v: any) => acc + (v.total || 0), 0);
+  const qtdVendas = vendasAtivas.length;
   const ticketMedio = qtdVendas > 0 ? Math.round(totalVendas / qtdVendas) : 0;
+  const sumForma = (formas: string[]) =>
+    vendasAtivas.reduce((acc: number, v: any) =>
+      acc + ((v.pagamentos_venda ?? [])
+        .filter((p: any) => formas.includes((p.forma || "").toLowerCase()))
+        .reduce((s: number, p: any) => s + (p.valor || 0), 0)), 0);
+  const totalPix = sumForma(["pix"]);
+  const totalCartao = sumForma(["cartao", "cartão", "credito", "crédito", "debito", "débito", "cartao_credito", "cartao_debito"]);
+  const totalDinheiro = sumForma(["dinheiro", "cash"]);
 
   const visibleMovs = showAll ? movimentacoes : movimentacoes?.slice(0, 4);
+
 
   return (
     <div className="space-y-5 animate-in fade-in duration-500 pb-8">
