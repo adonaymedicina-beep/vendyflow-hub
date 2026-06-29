@@ -69,12 +69,13 @@ export function ActionsList() {
 
       if (resultado.length === 0) {
         resultado.push({
-          emoji: "✅",
-          bg: "#F0FDF4",
+          emoji: "",
+          bg: "transparent",
           title: "Tudo em ordem",
           desc: "Nenhuma ação urgente no momento",
           link: "Ver CRM →",
           href: "/app/crm",
+          isEmpty: true,
         });
       }
 
