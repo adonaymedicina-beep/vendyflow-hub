@@ -84,6 +84,63 @@ function getMovimentoSignedValue(movimento: any) {
   return valor;
 }
 
+function imprimirRelatorioZ(d: {
+  loja: any; sessao: any;
+  qtdVendas: number; totalVendas: number; ticketMedio: number;
+  totalDinheiro: number; totalPix: number; totalCartao: number;
+  totalSuprimentos: number; totalSangrias: number; totalEstornosCancelamento: number; totalOutrasSaidas: number;
+  saldoAtual: number; operador: string;
+}) {
+  const brl = (c: number) => `R$ ${formatBRL(c)}`;
+  const agora = new Date().toLocaleString("pt-BR");
+  const aberto = d.sessao?.aberto_em ? new Date(d.sessao.aberto_em).toLocaleString("pt-BR") : "—";
+  const html = `<!doctype html><html><head><meta charset="utf-8"><title>Relatório Z</title>
+<style>
+@page { size: 80mm auto; margin: 0; }
+* { box-sizing: border-box; }
+body { font-family: 'Inter', system-ui, sans-serif; width: 80mm; padding: 6mm 5mm; color: #000; font-size: 11px; line-height: 1.35; margin: 0; }
+h1 { font-size: 14px; text-align: center; margin: 0 0 2px; letter-spacing: 1px; }
+.sub { text-align: center; font-size: 10px; margin-bottom: 8px; }
+hr { border: 0; border-top: 1px dashed #000; margin: 6px 0; }
+.row { display: flex; justify-content: space-between; gap: 8px; }
+.row b { font-weight: 700; }
+.section-title { font-weight: 800; text-transform: uppercase; letter-spacing: 1px; font-size: 10px; margin: 4px 0 2px; }
+.total { font-weight: 800; font-size: 13px; }
+.footer { text-align: center; font-size: 9px; margin-top: 10px; }
+@media print { body { width: 80mm; } }
+</style></head><body>
+<h1>RELATÓRIO Z</h1>
+<div class="sub">${d.loja?.nome ?? "Vendy360"} · Fechamento parcial</div>
+<hr>
+<div class="row"><span>Emitido</span><b>${agora}</b></div>
+<div class="row"><span>Sessão aberta</span><b>${aberto}</b></div>
+<div class="row"><span>Operador</span><b>${d.operador}</b></div>
+<hr>
+<div class="section-title">Vendas</div>
+<div class="row"><span>Qtd. vendas</span><b>${d.qtdVendas}</b></div>
+<div class="row"><span>Ticket médio</span><b>${brl(d.ticketMedio)}</b></div>
+<div class="row total"><span>Total vendido</span><b>${brl(d.totalVendas)}</b></div>
+<hr>
+<div class="section-title">Pagamentos recebidos</div>
+<div class="row"><span>Dinheiro</span><b>${brl(d.totalDinheiro)}</b></div>
+<div class="row"><span>Pix</span><b>${brl(d.totalPix)}</b></div>
+<div class="row"><span>Cartão</span><b>${brl(d.totalCartao)}</b></div>
+<hr>
+<div class="section-title">Movimentações</div>
+<div class="row"><span>Saldo inicial</span><b>${brl(d.sessao?.saldo_inicial ?? 0)}</b></div>
+<div class="row"><span>Suprimentos</span><b>+ ${brl(d.totalSuprimentos)}</b></div>
+<div class="row"><span>Sangrias</span><b>- ${brl(d.totalSangrias)}</b></div>
+<div class="row"><span>Outras saídas</span><b>- ${brl(d.totalOutrasSaidas)}</b></div>
+<div class="row"><span>Estornos/cancel.</span><b>- ${brl(d.totalEstornosCancelamento)}</b></div>
+<hr>
+<div class="row total"><span>SALDO EM CAIXA</span><b>${brl(d.saldoAtual)}</b></div>
+<div class="footer">*** Documento sem valor fiscal ***<br>Vendy360 · Relatório Z parcial</div>
+<script>window.onload=()=>{setTimeout(()=>{window.print();},250);};</script>
+</body></html>`;
+  const w = window.open("", "_blank", "width=420,height=720");
+  if (!w) { return; }
+  w.document.open(); w.document.write(html); w.document.close();
+
 function Caixa() {
   const { tenantId } = useTenant();
   const { user } = useAuth();
