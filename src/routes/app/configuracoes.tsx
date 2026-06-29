@@ -132,17 +132,17 @@ function Configuracoes() {
                 </div>
                 <div className="flex-1">
                   <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-2">Nome Comercial</label>
-                  <Input placeholder="Minha Loja" className="h-12 bg-slate-50 border-none font-bold rounded-xl" />
+                  <Input placeholder="Minha Loja" value={form.store_name} onChange={(e) => set("store_name", e.target.value)} className="h-12 bg-slate-50 border-none font-bold rounded-xl" />
                 </div>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
                   <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-2">CNPJ / CPF</label>
-                  <Input placeholder="00.000.000/0000-00" className="h-12 bg-slate-50 border-none font-bold rounded-xl" />
+                  <Input placeholder="00.000.000/0000-00" value={form.document} onChange={(e) => set("document", e.target.value)} className="h-12 bg-slate-50 border-none font-bold rounded-xl" />
                 </div>
                 <div>
                   <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-2">WhatsApp de Contato</label>
-                  <Input placeholder="(11) 99999-9999" className="h-12 bg-slate-50 border-none font-bold rounded-xl" />
+                  <Input placeholder="(11) 99999-9999" value={form.whatsapp_phone} onChange={(e) => set("whatsapp_phone", e.target.value)} className="h-12 bg-slate-50 border-none font-bold rounded-xl" />
                 </div>
               </div>
             </div>
@@ -153,14 +153,21 @@ function Configuracoes() {
               <Globe className="w-5 h-5 text-blue-600" /> Endereço
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div className="md:col-span-2"><label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-2">Rua</label><Input className="h-12 bg-slate-50 border-none font-bold rounded-xl" /></div>
-              <div><label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-2">Número</label><Input className="h-12 bg-slate-50 border-none font-bold rounded-xl" /></div>
-              <div><label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-2">Bairro</label><Input className="h-12 bg-slate-50 border-none font-bold rounded-xl" /></div>
-              <div><label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-2">Cidade</label><Input className="h-12 bg-slate-50 border-none font-bold rounded-xl" /></div>
-              <div><label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-2">CEP</label><Input className="h-12 bg-slate-50 border-none font-bold rounded-xl" /></div>
+              <div className="md:col-span-2"><label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-2">Rua</label><Input value={form.rua} onChange={(e) => set("rua", e.target.value)} className="h-12 bg-slate-50 border-none font-bold rounded-xl" /></div>
+              <div><label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-2">Número</label><Input value={form.numero} onChange={(e) => set("numero", e.target.value)} className="h-12 bg-slate-50 border-none font-bold rounded-xl" /></div>
+              <div><label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-2">Bairro</label><Input value={form.bairro} onChange={(e) => set("bairro", e.target.value)} className="h-12 bg-slate-50 border-none font-bold rounded-xl" /></div>
+              <div><label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-2">Cidade</label><Input value={form.cidade} onChange={(e) => set("cidade", e.target.value)} className="h-12 bg-slate-50 border-none font-bold rounded-xl" /></div>
+              <div><label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-2">CEP</label><Input value={form.cep} onChange={(e) => set("cep", e.target.value)} className="h-12 bg-slate-50 border-none font-bold rounded-xl" /></div>
             </div>
-            <Button className="mt-6 bg-blue-600 hover:bg-blue-700 text-white font-black h-12 rounded-xl">Salvar Alterações</Button>
+            <Button
+              onClick={() => save.mutate()}
+              disabled={save.isPending || isLoading || !tenantId}
+              className="mt-6 bg-blue-600 hover:bg-blue-700 text-white font-black h-12 rounded-xl"
+            >
+              {save.isPending ? (<><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Salvando...</>) : "Salvar Alterações"}
+            </Button>
           </Card>
+
 
           <Card className="border-none shadow-sm bg-[#0D1B3E] text-white rounded-[32px] p-8">
             <h3 className="text-lg font-black mb-6 flex items-center gap-2">
