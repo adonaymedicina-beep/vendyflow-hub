@@ -194,7 +194,9 @@ export const PosWizard = () => {
         sessao = novaSessao;
       }
 
-      const pagamentos = [{ forma_pagamento: 'dinheiro', valor: totalVenda, parcelas: 1 }];
+      const pagamentosFinal = pagamentos.length > 0
+        ? pagamentos
+        : [{ forma_pagamento: 'dinheiro', valor: totalVenda, parcelas: 1 }];
 
       const payload = {
         tenant_id: tenantId,
