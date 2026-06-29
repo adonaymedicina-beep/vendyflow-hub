@@ -203,6 +203,9 @@ export const Receipt: React.FC<ReceiptProps> = ({ open, onOpenChange, venda }) =
               {telefone && (
                 <div style={{ fontSize: 11, color: '#666', marginTop: 2 }}>{telefone}</div>
               )}
+              {documento && (
+                <div style={{ fontSize: 11, color: '#666', marginTop: 2 }}>CNPJ/CPF: {documento}</div>
+              )}
             </div>
 
             <div style={{ ...dash, marginTop: 12, paddingTop: 12 }}>
