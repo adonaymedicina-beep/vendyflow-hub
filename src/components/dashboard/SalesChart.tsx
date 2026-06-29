@@ -71,7 +71,7 @@ export function SalesChart({ tenantId, lojaId, vendedorId, dateFrom, dateTo, per
     : dateFrom
       ? startOfDay(dateFrom)
       : undefined;
-  const effectiveTo = period ? new Date() : dateTo ? endOfDay(dateTo) : undefined;
+  const effectiveTo = period ? endOfDay(new Date()) : dateTo ? endOfDay(dateTo) : undefined;
   const { data: rawData = [] } = useQuery({
     queryKey: [
       "sales-chart",
