@@ -370,6 +370,61 @@ function Caixa() {
         </div>
       </Card>
 
+      {/* Vendas da Sessão (com cancelamento) */}
+      <Card className="border-none shadow-sm bg-white rounded-[28px] p-5">
+        <div className="flex items-center justify-between mb-4 px-1">
+          <div className="flex items-center gap-2">
+            <Receipt className="w-4 h-4 text-slate-400" />
+            <span className="text-[11px] font-bold uppercase tracking-[0.15em] text-slate-400">Vendas da Sessão</span>
+          </div>
+          <span className="text-xs font-bold text-slate-400">{vendasSessao?.length || 0} venda(s)</span>
+        </div>
+        {vendasSessao && vendasSessao.length > 0 ? (
+          <div className="divide-y divide-slate-100">
+            {vendasSessao.map((v: any) => {
+              const cancelada = v.status === "cancelada";
+              return (
+                <div key={v.id} className="flex items-center gap-4 py-3 px-1">
+                  <div className="w-14 text-[11px] font-bold text-slate-400 tabular-nums">
+                    {new Date(v.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                  </div>
+                  <div className={cn("w-9 h-9 rounded-full flex items-center justify-center shrink-0",
+                    cancelada ? "bg-red-50 text-red-500" : "bg-emerald-50 text-emerald-600")}>
+                    {cancelada ? <Ban className="w-4 h-4" /> : <DollarSign className="w-4 h-4" />}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-black text-slate-900 truncate">
+                      Venda #{v.id.substring(0, 8)} {cancelada && <span className="text-red-500 text-xs ml-2">CANCELADA</span>}
+                    </p>
+                    <p className="text-xs text-slate-400 font-medium truncate">
+                      {v.clientes?.nome || "Cliente avulso"}
+                      {v.desconto > 0 && ` · desconto R$ ${formatBRL(v.desconto)}`}
+                    </p>
+                  </div>
+                  <p className={cn("text-sm font-black tabular-nums shrink-0",
+                    cancelada ? "text-slate-400 line-through" : "text-emerald-600")}>
+                    R$ {formatBRL(v.total)}
+                  </p>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    disabled={cancelada}
+                    onClick={() => setCancelVendaId(v.id)}
+                    className="font-bold gap-1.5 text-red-600 hover:bg-red-50 hover:text-red-700 disabled:opacity-30"
+                  >
+                    <XCircle className="w-4 h-4" /> Cancelar
+                  </Button>
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="py-10 text-center text-slate-400 font-bold text-sm">
+            Nenhuma venda registrada nesta sessão.
+          </div>
+        )}
+      </Card>
+
       {/* Bottom row: Movimentações + Atalhos */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         <Card className="lg:col-span-2 border-none shadow-sm bg-white rounded-[28px] p-5">
