@@ -89,6 +89,11 @@ export const PosWizard = () => {
   const handleNext = () => setCurrentStep(prev => Math.min(prev + 1, steps.length));
   const handleBack = () => setCurrentStep(prev => Math.max(prev - 1, 1));
 
+  const subtotalBruto = cart.reduce(
+    (acc, i) => acc + i.preco_unitario * i.quantidade,
+    0,
+  );
+
   const subtotal = cart.reduce((acc, i) => {
     const bruto = i.preco_unitario * i.quantidade;
     const desc = i.desconto_tipo === 'percent'
@@ -109,6 +114,8 @@ export const PosWizard = () => {
 
   const descontoVendaCents = descontoManualCents + descontoCupomCents;
   const totalVenda = Math.max(0, subtotal - descontoVendaCents);
+  const descontoTotalCents = Math.max(0, subtotalBruto - totalVenda);
+
 
   const resetVenda = () => {
     setCurrentStep(1);
@@ -312,7 +319,7 @@ export const PosWizard = () => {
 
         {currentStep === 4 && (
           <FinalizacaoStage
-            venda={{ cart, pagamentos: [{ forma_pagamento: 'dinheiro', valor: totalVenda, parcelas: 1 }], vendedores: vendedoresSelecionados, total: totalVenda, subtotal, desconto: descontoVendaCents, cliente: clienteSelecionado, numero: vendaNumero }}
+            venda={{ cart, pagamentos: [{ forma_pagamento: 'dinheiro', valor: totalVenda, parcelas: 1 }], vendedores: vendedoresSelecionados, total: totalVenda, subtotal: subtotalBruto, desconto: descontoTotalCents, cliente: clienteSelecionado, numero: vendaNumero }}
             onNovaVenda={resetVenda}
             loading={loading}
           />
