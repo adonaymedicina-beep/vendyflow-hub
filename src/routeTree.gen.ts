@@ -69,6 +69,7 @@ import { Route as AppNpsTemplatesRouteImport } from './routes/app/nps.templates'
 import { Route as AppLubotNumerosRouteImport } from './routes/app/lubot.numeros'
 import { Route as AppFiscalCalendarioRouteImport } from './routes/app/fiscal.calendario'
 import { Route as AppFinanceiroTaxasRouteImport } from './routes/app/financeiro/taxas'
+import { Route as AppFinanceiroRecebimentosRouteImport } from './routes/app/financeiro/recebimentos'
 import { Route as AppFinanceiroDreRouteImport } from './routes/app/financeiro/dre'
 import { Route as AppFinanceiroCrediarioRouteImport } from './routes/app/financeiro/crediario'
 import { Route as AppFinanceiroContasReceberRouteImport } from './routes/app/financeiro/contas-receber'
@@ -409,6 +410,12 @@ const AppFinanceiroTaxasRoute = AppFinanceiroTaxasRouteImport.update({
   path: '/taxas',
   getParentRoute: () => AppFinanceiroRoute,
 } as any)
+const AppFinanceiroRecebimentosRoute =
+  AppFinanceiroRecebimentosRouteImport.update({
+    id: '/recebimentos',
+    path: '/recebimentos',
+    getParentRoute: () => AppFinanceiroRoute,
+  } as any)
 const AppFinanceiroDreRoute = AppFinanceiroDreRouteImport.update({
   id: '/dre',
   path: '/dre',
@@ -676,6 +683,7 @@ export interface FileRoutesByFullPath {
   '/app/financeiro/contas-receber': typeof AppFinanceiroContasReceberRoute
   '/app/financeiro/crediario': typeof AppFinanceiroCrediarioRoute
   '/app/financeiro/dre': typeof AppFinanceiroDreRoute
+  '/app/financeiro/recebimentos': typeof AppFinanceiroRecebimentosRoute
   '/app/financeiro/taxas': typeof AppFinanceiroTaxasRoute
   '/app/fiscal/calendario': typeof AppFiscalCalendarioRoute
   '/app/lubot/numeros': typeof AppLubotNumerosRoute
@@ -771,6 +779,7 @@ export interface FileRoutesByTo {
   '/app/financeiro/contas-receber': typeof AppFinanceiroContasReceberRoute
   '/app/financeiro/crediario': typeof AppFinanceiroCrediarioRoute
   '/app/financeiro/dre': typeof AppFinanceiroDreRoute
+  '/app/financeiro/recebimentos': typeof AppFinanceiroRecebimentosRoute
   '/app/financeiro/taxas': typeof AppFinanceiroTaxasRoute
   '/app/fiscal/calendario': typeof AppFiscalCalendarioRoute
   '/app/lubot/numeros': typeof AppLubotNumerosRoute
@@ -871,6 +880,7 @@ export interface FileRoutesById {
   '/app/financeiro/contas-receber': typeof AppFinanceiroContasReceberRoute
   '/app/financeiro/crediario': typeof AppFinanceiroCrediarioRoute
   '/app/financeiro/dre': typeof AppFinanceiroDreRoute
+  '/app/financeiro/recebimentos': typeof AppFinanceiroRecebimentosRoute
   '/app/financeiro/taxas': typeof AppFinanceiroTaxasRoute
   '/app/fiscal/calendario': typeof AppFiscalCalendarioRoute
   '/app/lubot/numeros': typeof AppLubotNumerosRoute
@@ -972,6 +982,7 @@ export interface FileRouteTypes {
     | '/app/financeiro/contas-receber'
     | '/app/financeiro/crediario'
     | '/app/financeiro/dre'
+    | '/app/financeiro/recebimentos'
     | '/app/financeiro/taxas'
     | '/app/fiscal/calendario'
     | '/app/lubot/numeros'
@@ -1067,6 +1078,7 @@ export interface FileRouteTypes {
     | '/app/financeiro/contas-receber'
     | '/app/financeiro/crediario'
     | '/app/financeiro/dre'
+    | '/app/financeiro/recebimentos'
     | '/app/financeiro/taxas'
     | '/app/fiscal/calendario'
     | '/app/lubot/numeros'
@@ -1166,6 +1178,7 @@ export interface FileRouteTypes {
     | '/app/financeiro/contas-receber'
     | '/app/financeiro/crediario'
     | '/app/financeiro/dre'
+    | '/app/financeiro/recebimentos'
     | '/app/financeiro/taxas'
     | '/app/fiscal/calendario'
     | '/app/lubot/numeros'
@@ -1663,6 +1676,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppFinanceiroTaxasRouteImport
       parentRoute: typeof AppFinanceiroRoute
     }
+    '/app/financeiro/recebimentos': {
+      id: '/app/financeiro/recebimentos'
+      path: '/recebimentos'
+      fullPath: '/app/financeiro/recebimentos'
+      preLoaderRoute: typeof AppFinanceiroRecebimentosRouteImport
+      parentRoute: typeof AppFinanceiroRoute
+    }
     '/app/financeiro/dre': {
       id: '/app/financeiro/dre'
       path: '/dre'
@@ -1963,6 +1983,7 @@ interface AppFinanceiroRouteChildren {
   AppFinanceiroContasReceberRoute: typeof AppFinanceiroContasReceberRoute
   AppFinanceiroCrediarioRoute: typeof AppFinanceiroCrediarioRoute
   AppFinanceiroDreRoute: typeof AppFinanceiroDreRoute
+  AppFinanceiroRecebimentosRoute: typeof AppFinanceiroRecebimentosRoute
   AppFinanceiroTaxasRoute: typeof AppFinanceiroTaxasRoute
   AppFinanceiroIndexRoute: typeof AppFinanceiroIndexRoute
 }
@@ -1973,6 +1994,7 @@ const AppFinanceiroRouteChildren: AppFinanceiroRouteChildren = {
   AppFinanceiroContasReceberRoute: AppFinanceiroContasReceberRoute,
   AppFinanceiroCrediarioRoute: AppFinanceiroCrediarioRoute,
   AppFinanceiroDreRoute: AppFinanceiroDreRoute,
+  AppFinanceiroRecebimentosRoute: AppFinanceiroRecebimentosRoute,
   AppFinanceiroTaxasRoute: AppFinanceiroTaxasRoute,
   AppFinanceiroIndexRoute: AppFinanceiroIndexRoute,
 }
@@ -2169,13 +2191,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

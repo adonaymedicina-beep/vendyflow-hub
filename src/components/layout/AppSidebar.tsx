@@ -159,8 +159,7 @@ const groups: NavGroup[] = [
     icon: <DollarSign className="w-4 h-4" />,
     items: [
       { title: "Painel", href: "/app/financeiro", icon: <LayoutDashboard className="w-4 h-4" /> },
-      { title: "Contas a Receber", href: "/app/financeiro/contas-receber", icon: <FileText className="w-4 h-4" /> },
-      { title: "Crediário", href: "/app/financeiro/crediario", icon: <CreditCard className="w-4 h-4" /> },
+      { title: "Recebimentos", href: "/app/financeiro/recebimentos", icon: <CreditCard className="w-4 h-4" /> },
       { title: "Carteira do Cliente", href: "/app/financeiro/carteira", icon: <DollarSign className="w-4 h-4" /> },
       { title: "DRE & Fluxo", href: "/app/financeiro/dre", icon: <TrendingUp className="w-4 h-4" /> },
       { title: "Comissões", href: "/app/financeiro/comissoes", icon: <Award className="w-4 h-4" /> },
