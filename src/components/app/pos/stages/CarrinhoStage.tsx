@@ -11,12 +11,15 @@
  */
 
 import React, { useState } from 'react';
-import { ShoppingCart, Plus, Minus, Trash2, ChevronRight, ChevronLeft, Receipt, Ticket, ShieldCheck, Users, X, Package } from 'lucide-react';
+import { Plus, Minus, Trash2, ChevronRight, ChevronLeft, Receipt, Ticket, Users, X, Package, Check, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
+import { supabase } from '@/integrations/supabase/client';
+import { useTenant } from '@/hooks/use-tenant';
+import { toast } from 'sonner';
+import type { CupomAplicado } from '../PosWizard';
 
 interface CarrinhoStageProps {
   cart: any[];
@@ -31,8 +34,12 @@ interface CarrinhoStageProps {
   subtotal: number;
   totalVenda: number;
   descontoVendaCents: number;
+  cupomAplicado: CupomAplicado | null;
+  setCupomAplicado: (c: CupomAplicado | null) => void;
+  descontoCupomCents: number;
   onContinue: () => void;
   onBack: () => void;
+  loading?: boolean;
 }
 
 const brl = (cents: number) => `R$ ${(cents / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
@@ -40,10 +47,63 @@ const brl = (cents: number) => `R$ ${(cents / 100).toLocaleString('pt-BR', { min
 export const CarrinhoStage: React.FC<CarrinhoStageProps> = ({
   cart, setCart, descontoVenda, setDescontoVenda, observacao, setObservacao,
   vendedoresSelecionados, setVendedoresSelecionados, vendedoresDisponiveis,
-  subtotal, totalVenda, descontoVendaCents, onContinue, onBack,
+  subtotal, totalVenda, descontoVendaCents, cupomAplicado, setCupomAplicado,
+  descontoCupomCents, onContinue, onBack, loading,
 }) => {
+  const { tenantId } = useTenant();
   const [cupom, setCupom] = useState('');
+  const [aplicandoCupom, setAplicandoCupom] = useState(false);
   const [showVendedorPicker, setShowVendedorPicker] = useState(false);
+
+  const aplicarCupom = async () => {
+    const code = cupom.trim().toUpperCase();
+    if (!code) { toast.error('Informe o código do cupom'); return; }
+    if (!tenantId) return;
+    setAplicandoCupom(true);
+    try {
+      const { data, error } = await supabase
+        .from('cupons')
+        .select('id, codigo, discount_type, discount_value, validity_date, usage_limit, usage_count, status, min_purchase')
+        .eq('tenant_id', tenantId)
+        .eq('codigo', code)
+        .maybeSingle();
+      if (error) throw error;
+      if (!data) { toast.error('Cupom inválido'); return; }
+      if ((data as any).status !== 'ativo') { toast.error('Cupom inválido'); return; }
+      const validade = (data as any).validity_date;
+      if (validade && new Date(validade) < new Date(new Date().toDateString())) {
+        toast.error('Cupom expirado'); return;
+      }
+      const limite = (data as any).usage_limit;
+      const usos = (data as any).usage_count ?? 0;
+      if (limite != null && usos >= limite) {
+        toast.error('Limite de uso atingido'); return;
+      }
+      const min = (data as any).min_purchase;
+      if (min && subtotal < Number(min) * 100) {
+        toast.error(`Compra mínima de R$ ${Number(min).toFixed(2)} para usar este cupom`);
+        return;
+      }
+      setCupomAplicado({
+        id: (data as any).id,
+        codigo: (data as any).codigo,
+        discount_type: (data as any).discount_type,
+        discount_value: Number((data as any).discount_value),
+      });
+      toast.success(`Cupom ${code} aplicado!`);
+    } catch (e: any) {
+      console.error(e);
+      toast.error('Erro ao validar cupom');
+    } finally {
+      setAplicandoCupom(false);
+    }
+  };
+
+  const removerCupom = () => {
+    setCupomAplicado(null);
+    setCupom('');
+  };
+
 
   // Cálculo local para refletir desconto em tempo real
   const subtotalLocal = cart.reduce((acc, i) => {
