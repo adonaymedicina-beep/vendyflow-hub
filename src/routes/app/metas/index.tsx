@@ -104,7 +104,7 @@ function MetasPage() {
       supabase.from("loja_funcionamento" as any).select("*").eq("tenant_id", tenantId).order("dia_semana"),
       supabase
         .from("vendas")
-        .select("total_centavos,created_at,status")
+        .select("total,created_at,status")
         .eq("tenant_id", tenantId)
         .eq("status", "finalizada")
         .neq("status", "cancelada")
@@ -153,12 +153,12 @@ function MetasPage() {
   );
   const metaMensal = metaMensalCentavos / 100;
 
-  const realizadoMes = useMemo(() => vendasMes.reduce((s, v) => s + (v.total_centavos || 0), 0) / 100, [vendasMes]);
+  const realizadoMes = useMemo(() => vendasMes.reduce((s, v) => s + (v.total || 0), 0) / 100, [vendasMes]);
   const realizadoHoje = useMemo(
     () =>
       vendasMes
         .filter((v) => new Date(v.created_at).getDate() === hoje.getDate())
-        .reduce((s, v) => s + (v.total_centavos || 0), 0) / 100,
+        .reduce((s, v) => s + (v.total || 0), 0) / 100,
     [vendasMes],
   );
 
@@ -169,7 +169,7 @@ function MetasPage() {
     const diasSemana = semanas[semanaAtualIdx]?.dias.map((d) => d.dia) || [];
     return vendasMes
       .filter((v) => diasSemana.includes(new Date(v.created_at).getDate()))
-      .reduce((s, v) => s + (v.total_centavos || 0), 0) / 100;
+      .reduce((s, v) => s + (v.total || 0), 0) / 100;
   }, [vendasMes, semanas, semanaAtualIdx]);
 
   const realizadoPorSemana = useMemo(
@@ -179,7 +179,7 @@ function MetasPage() {
         return (
           vendasMes
             .filter((v) => ds.includes(new Date(v.created_at).getDate()))
-            .reduce((acc, v) => acc + (v.total_centavos || 0), 0) / 100
+            .reduce((acc, v) => acc + (v.total || 0), 0) / 100
         );
       }),
     [semanas, vendasMes],
