@@ -57,6 +57,7 @@ function Financeiro() {
         .select("total")
         .eq("tenant_id", tenantId!)
         .eq("status", "finalizada")
+        .neq("status", "cancelada")
         .gte("created_at", inicioMes)
         .lte("created_at", fimMes);
       return (data ?? []).reduce((s: number, v: any) => s + (v.total ?? 0), 0);

@@ -95,6 +95,7 @@ function DashboardContador() {
         .select("total")
         .eq("tenant_id", tenantId!)
         .in("status", ["finalizada", "concluida", "paga"])
+        .neq("status", "cancelada")
         .gte("created_at", inicioMes);
       return data ?? [];
     },
@@ -110,6 +111,7 @@ function DashboardContador() {
         .select("total, created_at")
         .eq("tenant_id", tenantId!)
         .in("status", ["finalizada", "concluida", "paga"])
+        .neq("status", "cancelada")
         .gte("created_at", inicioAno);
       return data ?? [];
     },

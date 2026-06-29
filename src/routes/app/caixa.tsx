@@ -135,38 +135,46 @@ function Caixa() {
   });
 
   async function handleCancelarVenda() {
-    if (!cancelVendaId) return;
+    if (!cancelVendaId || !tenantId) return;
     setCancelando(true);
     try {
-      const venda = vendasSessao?.find((v) => v.id === cancelVendaId);
-      const { error } = await supabase.rpc("cancelar_venda_completo", { p_venda_id: cancelVendaId });
+      const { error } = await supabase.rpc("cancelar_venda_completo", {
+        p_venda_id: cancelVendaId,
+        p_tenant_id: tenantId,
+      });
       if (error) throw error;
 
-      if (venda?.cliente_id) {
-        try {
-          await supabase.rpc("atualizar_segmento_cliente" as any, { p_cliente_id: venda.cliente_id });
-        } catch {}
-      }
-
-      toast.success("Venda cancelada — estoque, financeiro e caixa estornados");
+      toast.success("Venda cancelada com sucesso");
       setCancelVendaId(null);
 
-      // Invalida tudo que depende da venda
-      queryClient.invalidateQueries({ queryKey: ["caixa_vendas_sessao"] });
-      queryClient.invalidateQueries({ queryKey: ["caixa_movimentacoes"] });
-      queryClient.invalidateQueries({ queryKey: ["caixa_sessao"] });
-      queryClient.invalidateQueries({ queryKey: ["historico-vendas"] });
-      queryClient.invalidateQueries({ queryKey: ["kpi-card"] });
-      queryClient.invalidateQueries({ queryKey: ["sales-chart"] });
-      queryClient.invalidateQueries({ queryKey: ["fin-receita"] });
-      queryClient.invalidateQueries({ queryKey: ["fin-despesas"] });
-      queryClient.invalidateQueries({ queryKey: ["fin-ticket"] });
-      queryClient.invalidateQueries({ queryKey: ["estoque-classificacao"] });
-      queryClient.invalidateQueries({ queryKey: ["produtos"] });
-      queryClient.invalidateQueries({ queryKey: ["clientes"] });
-      queryClient.invalidateQueries({ queryKey: ["crm-funil-clientes"] });
-      queryClient.invalidateQueries({ queryKey: ["lancamentos_financeiros"] });
-      queryClient.invalidateQueries({ queryKey: ["comissoes"] });
+      [
+        "dashboard",
+        "vendas",
+        "historico-vendas",
+        "estoque",
+        "estoque-classificacao",
+        "produtos",
+        "financeiro",
+        "fin-receita",
+        "fin-despesas",
+        "fin-ticket",
+        "lancamentos_financeiros",
+        "caixa",
+        "caixa_vendas_sessao",
+        "caixa_movimentacoes",
+        "caixa_sessao",
+        "metas",
+        "goal-progress",
+        "clientes",
+        "crm-funil-clientes",
+        "comissoes",
+        "fidelidade",
+        "cupons",
+        "kpi-card",
+        "sales-chart",
+        "vendas-dre",
+        "itens-venda-dre",
+      ].forEach((key) => queryClient.invalidateQueries({ queryKey: [key] }));
     } catch (e: any) {
       toast.error(e?.message || "Erro ao cancelar venda");
     } finally {

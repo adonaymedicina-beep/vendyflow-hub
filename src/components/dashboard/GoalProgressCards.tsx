@@ -68,6 +68,7 @@ export function GoalProgressCards({ tenantId, lojaId, vendedorId }: Props) {
         .select("total, created_at")
         .eq("tenant_id", tenantId)
         .eq("status", "finalizada")
+        .neq("status", "cancelada")
         .gte("created_at", startOfMonth.toISOString());
       if (lojaId) vq = vq.eq("loja_id", lojaId);
       if (vendedorId) vq = vq.eq("vendedor_id", vendedorId);

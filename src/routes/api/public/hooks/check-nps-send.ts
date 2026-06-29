@@ -33,6 +33,7 @@ export const Route = createFileRoute('/api/public/hooks/check-nps-send')({
           .from('vendas')
           .select('id, tenant_id, cliente_id, clientes(nome, whatsapp)')
           .eq('status', 'finalizada')
+          .neq('status', 'cancelada')
           .gte('created_at', start.toISOString())
           .lte('created_at', end.toISOString())
           .not('cliente_id', 'is', null);

@@ -37,7 +37,7 @@ function ComissoesPage() {
     setLoading(true);
     const { data } = await supabase
       .from("comissoes")
-      .select("id, valor, status, paga, data_pagamento, created_at, vendedor_id, venda_id, funcionarios:vendedor_id(nome,comissao_percentual), vendas:venda_id(total,created_at)")
+      .select("id, valor, status, paga, data_pagamento, created_at, vendedor_id, venda_id, funcionarios:vendedor_id(nome,comissao_percentual), vendas:venda_id(total,created_at,status)")
       .eq("tenant_id", tenantId)
       .order("created_at", { ascending: false })
       .limit(500);
@@ -55,16 +55,17 @@ function ComissoesPage() {
     else { toast.success("Comissão paga!"); load(); }
   };
 
-  const filtered = rows.filter(r => tab === "todas" ? true : tab === "pago" ? r.paga : !r.paga);
+  const filtered = rows.filter(r => tab === "todas" ? true : tab === "pago" ? r.status === "pago" || r.paga : r.status === "pendente");
 
-  const totalPendente = rows.filter(r => !r.paga).reduce((s, r) => s + (r.valor || 0), 0);
-  const totalPago = rows.filter(r => r.paga).reduce((s, r) => s + (r.valor || 0), 0);
+  const rowsAtivas = rows.filter(r => r.status !== "cancelada" && r.vendas?.status !== "cancelada");
+  const totalPendente = rowsAtivas.filter(r => r.status === "pendente").reduce((s, r) => s + (r.valor || 0), 0);
+  const totalPago = rowsAtivas.filter(r => r.status === "pago" || r.paga).reduce((s, r) => s + (r.valor || 0), 0);
   const porVendedor: Record<string, { nome: string; total: number; pendente: number }> = {};
-  rows.forEach(r => {
+  rowsAtivas.forEach(r => {
     const nome = r.funcionarios?.nome || "—";
     if (!porVendedor[r.vendedor_id]) porVendedor[r.vendedor_id] = { nome, total: 0, pendente: 0 };
     porVendedor[r.vendedor_id].total += r.valor || 0;
-    if (!r.paga) porVendedor[r.vendedor_id].pendente += r.valor || 0;
+    if (r.status === "pendente") porVendedor[r.vendedor_id].pendente += r.valor || 0;
   });
 
   return (
@@ -139,8 +140,16 @@ function ComissoesPage() {
                   <TableCell>{r.funcionarios?.comissao_percentual || 0}%</TableCell>
                   <TableCell className="text-xs">{fmt(r.vendas?.total || 0)}</TableCell>
                   <TableCell className="font-black text-emerald-600">{fmt(r.valor)}</TableCell>
-                  <TableCell>{r.paga ? <Badge className="bg-emerald-100 text-emerald-700">Paga</Badge> : <Badge className="bg-amber-100 text-amber-700">Pendente</Badge>}</TableCell>
-                  <TableCell>{!r.paga && <Button size="sm" variant="outline" onClick={() => marcarPaga(r.id)}><Wallet className="w-3 h-3 mr-1" />Pagar</Button>}</TableCell>
+                  <TableCell>
+                    {r.status === "cancelada" ? (
+                      <Badge className="bg-red-100 text-red-700">Cancelada</Badge>
+                    ) : r.paga || r.status === "pago" ? (
+                      <Badge className="bg-emerald-100 text-emerald-700">Paga</Badge>
+                    ) : (
+                      <Badge className="bg-amber-100 text-amber-700">Pendente</Badge>
+                    )}
+                  </TableCell>
+                  <TableCell>{r.status === "pendente" && <Button size="sm" variant="outline" onClick={() => marcarPaga(r.id)}><Wallet className="w-3 h-3 mr-1" />Pagar</Button>}</TableCell>
                 </TableRow>
               ))}
             </TableBody>

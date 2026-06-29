@@ -106,7 +106,7 @@ export function buildLuBotOperacionalTools(supabase: SupabaseClient, ctx: Operac
       inputSchema: z.object({}),
       execute: async () => {
         const inicio = new Date(); inicio.setHours(0, 0, 0, 0);
-        let q = supabase.from("vendas").select("total").eq("tenant_id", ctx.tenantId).eq("status", "finalizada").gte("created_at", inicio.toISOString());
+        let q = supabase.from("vendas").select("total").eq("tenant_id", ctx.tenantId).eq("status", "finalizada").neq("status", "cancelada").gte("created_at", inicio.toISOString());
         if (ctx.lojaId) q = q.eq("loja_id", ctx.lojaId);
         const { data, error } = await q;
         if (error) return { erro: error.message };
@@ -320,6 +320,7 @@ export function buildLuBotOperacionalTools(supabase: SupabaseClient, ctx: Operac
             .select("total")
             .eq("tenant_id", ctx.tenantId)
             .eq("status", "finalizada")
+            .neq("status", "cancelada")
             .gte("created_at", corte),
           supabase
             .from("lancamentos_financeiros")

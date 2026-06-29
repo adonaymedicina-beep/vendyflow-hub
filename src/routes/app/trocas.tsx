@@ -167,6 +167,8 @@ function TrocasPage() {
           .from("vendas")
           .select("total")
           .eq("id", troca.venda_id)
+          .eq("tenant_id", tenantId!)
+          .neq("status", "cancelada")
           .single();
 
         if (venda && venda.total > 0) {
@@ -328,6 +330,7 @@ function NovaTrocaDialog({
         .select("id, total, created_at")
         .eq("tenant_id", tenantId)
         .eq("cliente_id", clienteId)
+        .neq("status", "cancelada")
         .order("created_at", { ascending: false })
         .limit(20);
       return data ?? [];

@@ -232,8 +232,8 @@ function ClienteProfilePage() {
       list.push({
         id: `v-${v.id}`,
         type: cancelada ? "cancelamento" : "compra",
-        title: cancelada ? `Venda cancelada #${v.id.slice(0, 6)}` : `Venda #${v.id.slice(0, 6)}`,
-        detail: cancelada ? "Cancelada" : "Venda finalizada",
+        title: cancelada ? "Venda cancelada" : `Venda #${v.id.slice(0, 6)}`,
+        detail: cancelada ? `Venda #${v.id.slice(0, 6)}` : "Venda finalizada",
         date: v.created_at,
         value: brl(v.total),
       });
@@ -476,7 +476,14 @@ function ClienteProfilePage() {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-3 flex-wrap">
                       <p className="text-[13px] font-semibold text-foreground">{e.title}</p>
-                      {e.value && <p className="text-[13px] font-semibold text-foreground">{e.value}</p>}
+                      {e.value && (
+                        <p
+                          className="text-[13px] font-semibold"
+                          style={e.type === "cancelamento" ? { color: "#aaa", textDecoration: "line-through" } : undefined}
+                        >
+                          {e.value}
+                        </p>
+                      )}
                     </div>
                     {e.detail && <p className="text-[12px] text-muted-foreground mt-0.5">{e.detail}</p>}
                     <p className="text-[12px] text-muted-foreground mt-0.5">{fmtDateTime(e.date)}</p>

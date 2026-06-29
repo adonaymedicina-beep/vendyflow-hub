@@ -92,7 +92,8 @@ export function SalesChart({ tenantId, lojaId, vendedorId, dateFrom, dateTo, per
         .from("vendas")
         .select("created_at, total")
         .eq("tenant_id", tenantId)
-        .eq("status", "finalizada");
+        .eq("status", "finalizada")
+        .neq("status", "cancelada");
       if (lojaId) q = q.eq("loja_id", lojaId);
       if (vendedorId) q = q.eq("vendedor_id", vendedorId);
       if (effectiveFrom) q = q.gte("created_at", effectiveFrom.toISOString());
