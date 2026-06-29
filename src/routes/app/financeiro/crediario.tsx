@@ -149,6 +149,7 @@ function CrediarioPage() {
     enviado: { label: "Enviado", color: "bg-amber-100 text-amber-600" },
     pago: { label: "Pago", color: "bg-emerald-100 text-emerald-600" },
     vencido: { label: "Vencido", color: "bg-red-100 text-red-600" },
+    cancelado: { label: "Cancelado", color: "bg-slate-100 text-slate-500" },
   };
 
   const filteredParcelas = parcelas?.filter(p => {
@@ -161,7 +162,7 @@ function CrediarioPage() {
     const valor = Number(curr.valor);
     if (curr.status === 'pago') acc.recebido += valor;
     else if (curr.status === 'vencido') acc.vencido += valor;
-    else acc.aReceber += valor;
+    else if (curr.status !== 'cancelado') acc.aReceber += valor;
     return acc;
   }, { aReceber: 0, recebido: 0, vencido: 0 }) || { aReceber: 0, recebido: 0, vencido: 0 };
 
@@ -248,6 +249,7 @@ function CrediarioPage() {
                         <DropdownMenuItem onClick={() => setStatusFilter('enviado')}>Enviado</DropdownMenuItem>
                         <DropdownMenuItem onClick={() => setStatusFilter('pago')}>Pago</DropdownMenuItem>
                         <DropdownMenuItem onClick={() => setStatusFilter('vencido')}>Vencido</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => setStatusFilter('cancelado')}>Cancelado</DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
                  </div>
@@ -278,8 +280,8 @@ function CrediarioPage() {
                                      {new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(Number(p.valor))}
                                    </span>
                                 </div>
-                                <Badge className={cn("font-black text-[9px] uppercase tracking-widest px-3 py-1 border-none", statusMap[p.status as keyof typeof statusMap].color)}>
-                                   {statusMap[p.status as keyof typeof statusMap].label}
+                                <Badge className={cn("font-black text-[9px] uppercase tracking-widest px-3 py-1 border-none", statusMap[p.status as keyof typeof statusMap]?.color || "bg-slate-100 text-slate-500")}>
+                                   {statusMap[p.status as keyof typeof statusMap]?.label || p.status}
                                 </Badge>
                                 
                                 <DropdownMenu>
@@ -295,7 +297,7 @@ function CrediarioPage() {
                                     <DropdownMenuItem className="gap-2" onClick={() => p.link_boleto && window.open(p.link_boleto, '_blank')}>
                                       <ExternalLink className="w-4 h-4 text-blue-500" /> Gerar 2ª Via
                                     </DropdownMenuItem>
-                                    <DropdownMenuItem className="gap-2 text-emerald-600" onClick={() => updateStatusMutation.mutate({ id: p.id, status: 'pago' })}>
+                                    <DropdownMenuItem className="gap-2 text-emerald-600" disabled={p.status === 'cancelado' || p.status === 'pago'} onClick={() => updateStatusMutation.mutate({ id: p.id, status: 'pago' })}>
                                       <Check className="w-4 h-4" /> Marcar como Pago
                                     </DropdownMenuItem>
                                   </DropdownMenuContent>

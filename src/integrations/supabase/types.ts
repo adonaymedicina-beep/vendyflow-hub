@@ -7144,7 +7144,7 @@ export type Database = {
         | "Aprovada"
         | "Venda Gerada"
         | "Devolvida"
-      status_parcela: "pendente" | "enviado" | "pago" | "vencido"
+      status_parcela: "pendente" | "enviado" | "pago" | "vencido" | "cancelado"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -7281,7 +7281,7 @@ export const Constants = {
         "Venda Gerada",
         "Devolvida",
       ],
-      status_parcela: ["pendente", "enviado", "pago", "vencido"],
+      status_parcela: ["pendente", "enviado", "pago", "vencido", "cancelado"],
     },
   },
 } as const
