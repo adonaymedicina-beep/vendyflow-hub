@@ -383,6 +383,3 @@ export const CarrinhoStage: React.FC<CarrinhoStageProps> = ({
     </div>
   );
 };
-    </div>
-  );
-};
