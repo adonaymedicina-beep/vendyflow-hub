@@ -59,6 +59,7 @@ interface ReceiptProps {
 export const Receipt: React.FC<ReceiptProps> = ({ open, onOpenChange, venda }) => {
   const { tenantId } = useTenant();
   const [loja, setLoja] = useState<any>(null);
+  const [tenant, setTenant] = useState<any>(null);
   const cardRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -70,6 +71,12 @@ export const Receipt: React.FC<ReceiptProps> = ({ open, onOpenChange, venda }) =
       .eq('is_principal', true)
       .maybeSingle()
       .then(({ data }) => setLoja(data));
+    supabase
+      .from('tenants')
+      .select('store_name, address, whatsapp_phone, document')
+      .eq('id', tenantId)
+      .maybeSingle()
+      .then(({ data }) => setTenant(data));
   }, [tenantId, open]);
 
   const subtotal =
@@ -77,9 +84,10 @@ export const Receipt: React.FC<ReceiptProps> = ({ open, onOpenChange, venda }) =
     venda.cart.reduce((acc, i) => acc + i.preco_unitario * i.quantidade, 0);
   const desconto = venda.desconto ?? Math.max(0, subtotal - venda.total);
 
-  const nomeLoja = (loja?.nome ?? 'Minha Loja').toUpperCase();
-  const endereco = formatEndereco(loja?.endereco);
-  const telefone = loja?.telefone_contato ?? '';
+  const nomeLoja = (loja?.nome ?? tenant?.store_name ?? 'Minha Loja').toUpperCase();
+  const endereco = formatEndereco(loja?.endereco ?? tenant?.address);
+  const telefone = loja?.telefone_contato ?? tenant?.whatsapp_phone ?? '';
+  const documento = tenant?.document ?? '';
 
   const dataFmt = new Date().toLocaleString('pt-BR', {
     day: '2-digit',
