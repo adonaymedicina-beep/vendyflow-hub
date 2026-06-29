@@ -125,7 +125,7 @@ function Caixa() {
       if (!sessao?.id) return [];
       const { data, error } = await supabase
         .from("vendas")
-        .select("id, total, subtotal, desconto, status, created_at, cliente_id, clientes(nome)")
+        .select("id, total, subtotal, desconto, status, created_at, cliente_id, clientes(nome), pagamentos_venda(forma, valor)")
         .eq("sessao_id", sessao.id)
         .order("created_at", { ascending: false });
       if (error) throw error;
@@ -133,6 +133,7 @@ function Caixa() {
     },
     enabled: !!sessao?.id,
   });
+
 
   async function handleCancelarVenda() {
     if (!cancelVendaId || !tenantId) return;
@@ -276,18 +277,35 @@ function Caixa() {
     );
   }
 
-  const totalEntradas = movimentacoes?.filter((m) => m.tipo === "venda" || m.tipo === "suprimento")
-    .reduce((acc, m) => acc + (m.valor || 0), 0) || 0;
-  const totalSaidas = Math.abs(movimentacoes?.filter((m) => m.tipo === "sangria")
-    .reduce((acc, m) => acc + (m.valor || 0), 0) || 0);
-  const saldoAtual = (sessao.saldo_inicial || 0) + (movimentacoes?.reduce((acc, m) => acc + (m.valor || 0), 0) || 0);
+  // IDs de vendas canceladas — para excluir movimentações órfãs dos totais
+  const cancelledIds = new Set(
+    (vendasSessao ?? []).filter((v: any) => v.status === "cancelada").map((v: any) => v.id as string),
+  );
+  const isCancelledVendaMov = (m: any) =>
+    m.tipo === "venda" && typeof m.descricao === "string" &&
+    [...cancelledIds].some((id) => m.descricao.includes(id));
 
-  const vendas = movimentacoes?.filter((m) => m.tipo === "venda") || [];
-  const totalVendas = vendas.reduce((acc, m) => acc + (m.valor || 0), 0);
-  const qtdVendas = vendas.length;
+  const entradas = movimentacoes?.filter((m) => (m.tipo === "venda" || m.tipo === "suprimento") && !isCancelledVendaMov(m)) || [];
+  const saidas = movimentacoes?.filter((m) => m.tipo === "sangria" || m.tipo === "saida" || m.tipo === "estorno_cancelamento") || [];
+  const totalEntradas = entradas.reduce((acc, m) => acc + (m.valor || 0), 0);
+  const totalSaidas = saidas.reduce((acc, m) => acc + Math.abs(m.valor || 0), 0);
+  const saldoAtual = (sessao.saldo_inicial || 0) + totalEntradas - totalSaidas;
+
+  const vendasAtivas = (vendasSessao ?? []).filter((v: any) => v.status !== "cancelada");
+  const totalVendas = vendasAtivas.reduce((acc: number, v: any) => acc + (v.total || 0), 0);
+  const qtdVendas = vendasAtivas.length;
   const ticketMedio = qtdVendas > 0 ? Math.round(totalVendas / qtdVendas) : 0;
+  const sumForma = (formas: string[]) =>
+    vendasAtivas.reduce((acc: number, v: any) =>
+      acc + ((v.pagamentos_venda ?? [])
+        .filter((p: any) => formas.includes((p.forma || "").toLowerCase()))
+        .reduce((s: number, p: any) => s + (p.valor || 0), 0)), 0);
+  const totalPix = sumForma(["pix"]);
+  const totalCartao = sumForma(["cartao", "cartão", "credito", "crédito", "debito", "débito", "cartao_credito", "cartao_debito"]);
+  const totalDinheiro = sumForma(["dinheiro", "cash"]);
 
   const visibleMovs = showAll ? movimentacoes : movimentacoes?.slice(0, 4);
+
 
   return (
     <div className="space-y-5 animate-in fade-in duration-500 pb-8">
@@ -370,11 +388,12 @@ function Caixa() {
         </div>
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
           <ResumoItem color="emerald" icon={<Wallet className="w-5 h-5" />} label="Vendas" value={`R$ ${formatBRL(totalVendas)}`} />
-          <ResumoItem color="teal" icon={<Link2 className="w-5 h-5" />} label="Pix" value="R$ 0,00" />
-          <ResumoItem color="blue" icon={<CreditCard className="w-5 h-5" />} label="Cartão" value="R$ 0,00" />
-          <ResumoItem color="amber" icon={<Banknote className="w-5 h-5" />} label="Dinheiro" value="R$ 0,00" />
+          <ResumoItem color="teal" icon={<Link2 className="w-5 h-5" />} label="Pix" value={`R$ ${formatBRL(totalPix)}`} />
+          <ResumoItem color="blue" icon={<CreditCard className="w-5 h-5" />} label="Cartão" value={`R$ ${formatBRL(totalCartao)}`} />
+          <ResumoItem color="amber" icon={<Banknote className="w-5 h-5" />} label="Dinheiro" value={`R$ ${formatBRL(totalDinheiro)}`} />
           <ResumoItem color="violet" icon={<Receipt className="w-5 h-5" />} label="Ticket médio" value={`R$ ${formatBRL(ticketMedio)}`} />
           <ResumoItem color="sky" icon={<ShoppingCart className="w-5 h-5" />} label="Qtd. vendas" value={String(qtdVendas)} />
+
         </div>
       </Card>
 
