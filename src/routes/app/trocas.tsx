@@ -167,6 +167,8 @@ function TrocasPage() {
           .from("vendas")
           .select("total")
           .eq("id", troca.venda_id)
+          .eq("tenant_id", tenantId!)
+          .neq("status", "cancelada")
           .single();
 
         if (venda && venda.total > 0) {
