@@ -141,9 +141,6 @@ export function VisaoGeralPanel({ onGoToTab }: { onGoToTab?: (tab: "crediario" |
             </div>
             <Badge className="bg-emerald-100 text-emerald-700 font-black text-[9px] uppercase tracking-widest border-none">Geral</Badge>
           </div>
-          <p className="text-xs font-bold text-slate-500 leading-relaxed mb-4">
-            Cartão, Pix, boletos e outras entradas previstas — visão financeira do caixa.
-          </p>
           <div className="grid grid-cols-3 gap-2 text-center pt-4 border-t border-slate-100">
             <div>
               <div className="text-[9px] font-black uppercase text-slate-400 tracking-widest">A Vencer</div>
