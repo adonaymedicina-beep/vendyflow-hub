@@ -37,7 +37,7 @@ import {
   IconTruck,
   IconDiscount,
   IconCalendarHeart,
-  IconRingsWedding,
+  IconHeartHandshake,
   IconConfetti,
   IconSparkles,
   IconTag,
