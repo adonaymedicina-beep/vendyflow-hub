@@ -36,6 +36,8 @@ import {
   Settings,
   ChevronRight,
   ChevronDown,
+  Ban,
+  XCircle,
 } from "lucide-react";
 import { useState } from "react";
 import { Card } from "@/components/ui/card";
@@ -76,6 +78,8 @@ function Caixa() {
   const [movDesc, setMovDesc] = useState("");
   const [saldoInicial, setSaldoInicial] = useState("0,00");
   const [showAll, setShowAll] = useState(false);
+  const [cancelVendaId, setCancelVendaId] = useState<string | null>(null);
+  const [cancelando, setCancelando] = useState(false);
 
   const { data: loja } = useQuery({
     queryKey: ["loja_principal", tenantId],
@@ -114,6 +118,61 @@ function Caixa() {
     },
     enabled: !!sessao?.id,
   });
+
+  const { data: vendasSessao } = useQuery({
+    queryKey: ["caixa_vendas_sessao", sessao?.id],
+    queryFn: async () => {
+      if (!sessao?.id) return [];
+      const { data, error } = await supabase
+        .from("vendas")
+        .select("id, total, subtotal, desconto, status, created_at, cliente_id, clientes(nome)")
+        .eq("sessao_id", sessao.id)
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!sessao?.id,
+  });
+
+  async function handleCancelarVenda() {
+    if (!cancelVendaId) return;
+    setCancelando(true);
+    try {
+      const venda = vendasSessao?.find((v) => v.id === cancelVendaId);
+      const { error } = await supabase.rpc("cancelar_venda_completo", { p_venda_id: cancelVendaId });
+      if (error) throw error;
+
+      if (venda?.cliente_id) {
+        try {
+          await supabase.rpc("atualizar_segmento_cliente" as any, { p_cliente_id: venda.cliente_id });
+        } catch {}
+      }
+
+      toast.success("Venda cancelada — estoque, financeiro e caixa estornados");
+      setCancelVendaId(null);
+
+      // Invalida tudo que depende da venda
+      queryClient.invalidateQueries({ queryKey: ["caixa_vendas_sessao"] });
+      queryClient.invalidateQueries({ queryKey: ["caixa_movimentacoes"] });
+      queryClient.invalidateQueries({ queryKey: ["caixa_sessao"] });
+      queryClient.invalidateQueries({ queryKey: ["historico-vendas"] });
+      queryClient.invalidateQueries({ queryKey: ["kpi-card"] });
+      queryClient.invalidateQueries({ queryKey: ["sales-chart"] });
+      queryClient.invalidateQueries({ queryKey: ["fin-receita"] });
+      queryClient.invalidateQueries({ queryKey: ["fin-despesas"] });
+      queryClient.invalidateQueries({ queryKey: ["fin-ticket"] });
+      queryClient.invalidateQueries({ queryKey: ["estoque-classificacao"] });
+      queryClient.invalidateQueries({ queryKey: ["produtos"] });
+      queryClient.invalidateQueries({ queryKey: ["clientes"] });
+      queryClient.invalidateQueries({ queryKey: ["crm-funil-clientes"] });
+      queryClient.invalidateQueries({ queryKey: ["lancamentos_financeiros"] });
+      queryClient.invalidateQueries({ queryKey: ["comissoes"] });
+    } catch (e: any) {
+      toast.error(e?.message || "Erro ao cancelar venda");
+    } finally {
+      setCancelando(false);
+    }
+  }
 
   const openMutation = useMutation({
     mutationFn: async (valor: number) => {
@@ -311,6 +370,61 @@ function Caixa() {
         </div>
       </Card>
 
+      {/* Vendas da Sessão (com cancelamento) */}
+      <Card className="border-none shadow-sm bg-white rounded-[28px] p-5">
+        <div className="flex items-center justify-between mb-4 px-1">
+          <div className="flex items-center gap-2">
+            <Receipt className="w-4 h-4 text-slate-400" />
+            <span className="text-[11px] font-bold uppercase tracking-[0.15em] text-slate-400">Vendas da Sessão</span>
+          </div>
+          <span className="text-xs font-bold text-slate-400">{vendasSessao?.length || 0} venda(s)</span>
+        </div>
+        {vendasSessao && vendasSessao.length > 0 ? (
+          <div className="divide-y divide-slate-100">
+            {vendasSessao.map((v: any) => {
+              const cancelada = v.status === "cancelada";
+              return (
+                <div key={v.id} className="flex items-center gap-4 py-3 px-1">
+                  <div className="w-14 text-[11px] font-bold text-slate-400 tabular-nums">
+                    {new Date(v.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                  </div>
+                  <div className={cn("w-9 h-9 rounded-full flex items-center justify-center shrink-0",
+                    cancelada ? "bg-red-50 text-red-500" : "bg-emerald-50 text-emerald-600")}>
+                    {cancelada ? <Ban className="w-4 h-4" /> : <DollarSign className="w-4 h-4" />}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-black text-slate-900 truncate">
+                      Venda #{v.id.substring(0, 8)} {cancelada && <span className="text-red-500 text-xs ml-2">CANCELADA</span>}
+                    </p>
+                    <p className="text-xs text-slate-400 font-medium truncate">
+                      {v.clientes?.nome || "Cliente avulso"}
+                      {v.desconto > 0 && ` · desconto R$ ${formatBRL(v.desconto)}`}
+                    </p>
+                  </div>
+                  <p className={cn("text-sm font-black tabular-nums shrink-0",
+                    cancelada ? "text-slate-400 line-through" : "text-emerald-600")}>
+                    R$ {formatBRL(v.total)}
+                  </p>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    disabled={cancelada}
+                    onClick={() => setCancelVendaId(v.id)}
+                    className="font-bold gap-1.5 text-red-600 hover:bg-red-50 hover:text-red-700 disabled:opacity-30"
+                  >
+                    <XCircle className="w-4 h-4" /> Cancelar
+                  </Button>
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="py-10 text-center text-slate-400 font-bold text-sm">
+            Nenhuma venda registrada nesta sessão.
+          </div>
+        )}
+      </Card>
+
       {/* Bottom row: Movimentações + Atalhos */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         <Card className="lg:col-span-2 border-none shadow-sm bg-white rounded-[28px] p-5">
@@ -400,6 +514,33 @@ function Caixa() {
           </div>
         </Card>
       </div>
+
+      {/* Confirmação de cancelamento de venda */}
+      <Dialog open={!!cancelVendaId} onOpenChange={(o) => !o && setCancelVendaId(null)}>
+        <DialogContent className="max-w-md rounded-[32px] border-none shadow-2xl">
+          <DialogHeader>
+            <DialogTitle className="text-2xl font-black text-slate-900 flex items-center gap-2">
+              <Ban className="w-6 h-6 text-red-500" /> Cancelar venda?
+            </DialogTitle>
+            <DialogDescription className="font-bold text-slate-500">
+              Esta ação estornará o estoque, removerá os lançamentos financeiros, devolverá crédito/fidelidade ao cliente e registrará estorno no caixa. Não pode ser desfeita.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="mt-4 gap-2">
+            <Button variant="outline" onClick={() => setCancelVendaId(null)} className="font-black">
+              Voltar
+            </Button>
+            <Button
+              onClick={handleCancelarVenda}
+              disabled={cancelando}
+              className="font-black bg-red-500 hover:bg-red-600 text-white px-6 gap-2"
+            >
+              {cancelando ? <Loader2 className="w-4 h-4 animate-spin" /> : <Ban className="w-4 h-4" />}
+              Confirmar cancelamento
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={isMovimentacaoOpen} onOpenChange={setIsMovimentacaoOpen}>
         <DialogContent className="max-w-md rounded-[32px] border-none shadow-2xl p-0 overflow-hidden">
