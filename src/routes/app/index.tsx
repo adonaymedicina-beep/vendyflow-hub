@@ -41,6 +41,7 @@ import { ActionsList } from "@/components/dashboard/ActionsList";
 import { InactiveClients } from "@/components/dashboard/InactiveClients";
 import { OnboardingResumeBanner } from "@/components/dashboard/OnboardingResumeBanner";
 import { ReferralModal } from "@/components/dashboard/ReferralModal";
+import { useDashboardRealtime } from "@/hooks/use-dashboard-realtime";
 
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -72,6 +73,8 @@ function Dashboard() {
   const [chartPeriod, setChartPeriod] = useState<"7d" | "14d" | "30d">("7d");
   const lojaIdParam = loja === "todas" ? null : loja;
   const { data: selectedCards = [] } = useDashboardPreferences(lojaIdParam);
+
+  useDashboardRealtime(tenant?.id);
 
   const { data: insights = [] } = useQuery({
     queryKey: ["dashboard-insights-widget", tenantId],

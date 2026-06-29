@@ -10,6 +10,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { useTenant } from '@/hooks/use-tenant';
+import { invalidateDashboardQueries } from '@/hooks/use-dashboard-realtime';
 import { WizardProgress } from './WizardProgress';
 import { ClienteStage } from './stages/ClienteStage';
 import { ProdutosStage } from './stages/ProdutosStage';
@@ -121,9 +122,10 @@ export const PosWizard = () => {
   };
 
   const invalidarTudo = () => {
+    invalidateDashboardQueries(queryClient);
     ['dashboard', 'vendas', 'estoque', 'financeiro', 'caixa', 'metas', 'clientes',
-     'kpi-card', 'sales-chart', 'historico-vendas', 'fin-receita', 'fin-despesas',
-     'fin-ticket', 'estoque-classificacao', 'crm-funil-clientes', 'cupons']
+     'historico-vendas', 'fin-receita', 'fin-despesas', 'fin-ticket',
+     'estoque-classificacao', 'crm-funil-clientes', 'cupons']
       .forEach((key) => queryClient.invalidateQueries({ queryKey: [key] }));
   };
 
