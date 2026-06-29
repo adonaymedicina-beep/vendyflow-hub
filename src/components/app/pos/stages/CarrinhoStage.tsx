@@ -320,15 +320,36 @@ export const CarrinhoStage: React.FC<CarrinhoStageProps> = ({
                 <Ticket className="w-3.5 h-3.5 text-blue-600" />
                 <span className="text-[11px] font-black text-slate-600">Cupom de desconto</span>
               </div>
-              <div className="flex gap-2">
-                <Input
-                  value={cupom}
-                  onChange={(e) => setCupom(e.target.value)}
-                  placeholder="Código do cupom (opcional)"
-                  className="h-8 bg-slate-50 border-none rounded-lg text-[11px] font-semibold"
-                />
-                <Button className="h-8 px-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-black text-[11px]">Aplicar</Button>
-              </div>
+              {cupomAplicado ? (
+                <div className="flex items-center justify-between gap-2 bg-emerald-50 border border-emerald-100 rounded-lg px-2.5 py-1.5">
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                    <span className="text-[11px] font-black text-emerald-700 truncate">
+                      {cupomAplicado.codigo} · −{brl(descontoCupomCents)}
+                    </span>
+                  </div>
+                  <button onClick={removerCupom} className="text-emerald-600 hover:text-emerald-800">
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              ) : (
+                <div className="flex gap-2">
+                  <Input
+                    value={cupom}
+                    onChange={(e) => setCupom(e.target.value.toUpperCase())}
+                    onKeyDown={(e) => { if (e.key === 'Enter') aplicarCupom(); }}
+                    placeholder="Código do cupom (opcional)"
+                    className="h-8 bg-slate-50 border-none rounded-lg text-[11px] font-semibold"
+                  />
+                  <Button
+                    onClick={aplicarCupom}
+                    disabled={aplicandoCupom}
+                    className="h-8 px-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-black text-[11px]"
+                  >
+                    {aplicandoCupom ? <Loader2 className="w-3 h-3 animate-spin" /> : 'Aplicar'}
+                  </Button>
+                </div>
+              )}
             </div>
 
             <div className="border-t border-slate-100 pt-3 flex items-center justify-between">
@@ -352,13 +373,16 @@ export const CarrinhoStage: React.FC<CarrinhoStageProps> = ({
           </div>
         </div>
         <Button
-          disabled={cart.length === 0}
+          disabled={cart.length === 0 || loading}
           onClick={onContinue}
           className="h-9 px-6 rounded-xl bg-blue-600 hover:bg-blue-700 font-black text-[11px] uppercase tracking-widest gap-2 shadow-lg shadow-blue-600/20"
         >
-          Avançar <ChevronRight className="w-3.5 h-3.5" />
+          {loading ? <><Loader2 className="w-3.5 h-3.5 animate-spin" /> Finalizando...</> : <>Finalizar venda · {brl(totalLocal)} <ChevronRight className="w-3.5 h-3.5" /></>}
         </Button>
       </div>
+    </div>
+  );
+};
     </div>
   );
 };
