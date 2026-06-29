@@ -299,7 +299,7 @@ function Caixa() {
 
   const movimentos = movimentacoes ?? [];
 
-  // IDs de vendas canceladas — no saldo do caixa, a entrada original e o estorno precisam se anular.
+  // IDs de vendas canceladas — separa vendas ativas, estornos e sangrias reais do operador.
   const cancelledIds = new Set(
     (vendasSessao ?? []).filter((v: any) => v.status === "cancelada").map((v: any) => v.id as string),
   );
@@ -312,7 +312,6 @@ function Caixa() {
   const totalSangrias = sangriasManuais.reduce((acc: number, m: any) => acc + Math.abs(Number(m.valor) || 0), 0);
   const totalEstornosCancelamento = estornosCancelamento.reduce((acc: number, m: any) => acc + Math.abs(Number(m.valor) || 0), 0);
   const totalOutrasSaidas = outrasSaidas.reduce((acc: number, m: any) => acc + Math.abs(Number(m.valor) || 0), 0);
-  const totalSaidas = totalSangrias + totalEstornosCancelamento + totalOutrasSaidas;
 
   const vendasAtivas = (vendasSessao ?? []).filter((v: any) => v.status !== "cancelada");
   const totalVendas = vendasAtivas.reduce((acc: number, v: any) => acc + (v.total || 0), 0);
