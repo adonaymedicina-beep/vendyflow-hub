@@ -11,7 +11,7 @@ export function ActionsList() {
     enabled: !!tenantId,
     staleTime: 5 * 60 * 1000,
     queryFn: async () => {
-      const resultado: { emoji: string; bg: string; title: string; desc: string; link: string; href: string }[] = [];
+      const resultado: { emoji: string; bg: string; title: string; desc: string; link: string; href: string; isEmpty?: boolean }[] = [];
 
       const corte45 = new Date(Date.now() - 45 * 86400000).toISOString();
       const { count: inativos } = await supabase
