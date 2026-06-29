@@ -112,9 +112,6 @@ export function VisaoGeralPanel({ onGoToTab }: { onGoToTab?: (tab: "crediario" |
             </div>
             <Badge className="bg-blue-100 text-blue-700 font-black text-[9px] uppercase tracking-widest border-none">Interno</Badge>
           </div>
-          <p className="text-xs font-bold text-slate-500 leading-relaxed mb-4">
-            Vendas parceladas pela própria loja, com carnê e cobrança automatizada.
-          </p>
           <div className="grid grid-cols-3 gap-2 text-center pt-4 border-t border-slate-100">
             <div>
               <div className="text-[9px] font-black uppercase text-slate-400 tracking-widest">A Receber</div>
