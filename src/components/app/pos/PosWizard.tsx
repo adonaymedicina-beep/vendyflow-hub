@@ -15,9 +15,10 @@ import { WizardProgress } from './WizardProgress';
 import { ClienteStage } from './stages/ClienteStage';
 import { ProdutosStage } from './stages/ProdutosStage';
 import { CarrinhoStage } from './stages/CarrinhoStage';
+import { PagamentoStage } from './stages/PagamentoStage';
 import { FinalizacaoStage } from './stages/FinalizacaoStage';
 
-const steps = ['Cliente', 'Produtos', 'Carrinho', 'Finalização'];
+const steps = ['Cliente', 'Produtos', 'Carrinho', 'Pagamento', 'Finalização'];
 
 export interface CupomAplicado {
   id: string;
