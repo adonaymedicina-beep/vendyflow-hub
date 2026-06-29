@@ -133,20 +133,62 @@ export const PosWizard = () => {
 
     setLoading(true);
     try {
-      const { data: loja } = await supabase
-        .from('lojas').select('id').eq('tenant_id', tenantId).eq('is_principal', true).maybeSingle();
-      const { data: sessao } = await supabase
-        .from('caixa_sessoes').select('id').eq('tenant_id', tenantId).eq('status', 'aberto').maybeSingle();
+      // 1) Vendedor obrigatório — usa o selecionado ou o usuário logado
+      const { data: userData } = await supabase.auth.getUser();
+      const currentUserId = userData?.user?.id ?? null;
+      const vendedorId = vendedoresSelecionados[0]?.id ?? currentUserId;
+      if (!vendedorId) {
+        throw new Error('Selecione ao menos uma vendedora antes de finalizar a venda.');
+      }
 
-      // Pagamento padrão: dinheiro à vista cobrindo o total
+      // 2) Itens precisam de variante_id
+      const itemSemVariante = cart.find((i: any) => !i.variante_id);
+      if (itemSemVariante) {
+        throw new Error(`O produto "${itemSemVariante.nome ?? 'sem nome'}" não tem variante de estoque cadastrada.`);
+      }
+
+      // 3) Loja principal — cria automaticamente se não existir
+      let { data: loja } = await supabase
+        .from('lojas').select('id, nome').eq('tenant_id', tenantId).eq('is_principal', true).maybeSingle();
+      if (!loja) {
+        const { data: t } = await supabase.from('tenants').select('store_name, slug').eq('id', tenantId).maybeSingle();
+        const nome = (t as any)?.store_name ?? 'Loja principal';
+        const slug = (t as any)?.slug ?? `loja-${Date.now()}`;
+        const { data: novaLoja, error: lojaErr } = await supabase
+          .from('lojas')
+          .insert({ tenant_id: tenantId, nome, slug, is_principal: true, ativa: true })
+          .select('id, nome').maybeSingle();
+        if (lojaErr) throw new Error(`Não foi possível criar a loja principal: ${lojaErr.message}`);
+        loja = novaLoja;
+      }
+
+      // 4) Caixa aberto — abre automaticamente se não houver
+      let { data: sessao } = await supabase
+        .from('caixa_sessoes').select('id').eq('tenant_id', tenantId).eq('status', 'aberto').maybeSingle();
+      if (!sessao) {
+        const { data: novaSessao, error: sessErr } = await supabase
+          .from('caixa_sessoes')
+          .insert({
+            tenant_id: tenantId,
+            loja_id: loja!.id,
+            usuario_id: currentUserId,
+            saldo_inicial: 0,
+            status: 'aberto',
+            aberto_em: new Date().toISOString(),
+          })
+          .select('id').maybeSingle();
+        if (sessErr) throw new Error(`Não foi possível abrir o caixa: ${sessErr.message}`);
+        sessao = novaSessao;
+      }
+
       const pagamentos = [{ forma_pagamento: 'dinheiro', valor: totalVenda, parcelas: 1 }];
 
       const payload = {
         tenant_id: tenantId,
-        loja_id: loja?.id ?? null,
+        loja_id: loja!.id,
         sessao_id: sessao?.id ?? null,
         cliente_id: clienteSelecionado?.id ?? null,
-        vendedor_id: vendedoresSelecionados[0]?.id ?? null,
+        vendedor_id: vendedorId,
         subtotal: subtotal,
         desconto: descontoVendaCents,
         total: totalVenda,
@@ -169,33 +211,23 @@ export const PosWizard = () => {
       setVendaNumero((data as any)?.numero || `#${Math.floor(Math.random() * 99999).toString().padStart(7, '0')}`);
       toast.success("Venda finalizada com sucesso! 🎉");
 
-      // Incrementa uso do cupom
       if (cupomAplicado) {
         try {
           const { data: c } = await supabase
-            .from('cupons')
-            .select('usage_count')
-            .eq('id', cupomAplicado.id)
-            .maybeSingle();
+            .from('cupons').select('usage_count').eq('id', cupomAplicado.id).maybeSingle();
           await supabase
             .from('cupons')
             .update({ usage_count: ((c as any)?.usage_count ?? 0) + 1 })
             .eq('id', cupomAplicado.id);
-        } catch (e) {
-          console.warn('Falha ao incrementar cupom:', e);
-        }
+        } catch (e) { console.warn('Falha ao incrementar cupom:', e); }
       }
 
       invalidarTudo();
 
       if (clienteSelecionado?.id) {
         try {
-          await supabase.rpc('atualizar_segmento_cliente' as any, {
-            p_cliente_id: clienteSelecionado.id,
-          });
-        } catch (e) {
-          console.warn('Segmento não atualizado:', e);
-        }
+          await supabase.rpc('atualizar_segmento_cliente' as any, { p_cliente_id: clienteSelecionado.id });
+        } catch (e) { console.warn('Segmento não atualizado:', e); }
       }
 
       if (clienteSelecionado?.id && clienteSelecionado?.whatsapp) {
@@ -203,26 +235,26 @@ export const PosWizard = () => {
           const token = crypto.randomUUID().replace(/-/g, '').slice(0, 16);
           await supabase.from('csat_tokens').insert({
             tenant_id: tenantId,
-            loja_id: loja?.id ?? null,
+            loja_id: loja!.id,
             cliente_id: clienteSelecionado.id,
-            atendente_id: vendedoresSelecionados[0]?.id ?? null,
+            atendente_id: vendedorId,
             token,
             canal: 'whatsapp',
             contexto: 'pos_venda',
             expira_em: new Date(Date.now() + 7 * 86400000).toISOString(),
           });
-        } catch (e) {
-          console.warn('CSAT token não gerado:', e);
-        }
+        } catch (e) { console.warn('CSAT token não gerado:', e); }
       }
 
       handleNext();
     } catch (err: any) {
       console.error('Erro ao finalizar venda:', err);
-      setVendaNumero(`#${Math.floor(Math.random() * 99999).toString().padStart(7, '0')}`);
-      toast.error(err?.message?.includes('Feature PDV')
-        ? 'PDV não habilitado para este plano'
-        : 'Venda registrada localmente.');
+      const msg = err?.message || err?.hint || err?.details || 'Erro desconhecido ao finalizar a venda.';
+      if (msg.includes('Feature PDV')) {
+        toast.error('PDV não habilitado para este plano.');
+      } else {
+        toast.error(`Erro ao finalizar venda: ${msg}`);
+      }
     } finally {
       setLoading(false);
     }
