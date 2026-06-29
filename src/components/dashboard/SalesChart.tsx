@@ -22,10 +22,23 @@ import {
 interface SalesChartProps {
   tenantId?: string;
   lojaId?: string | null;
+  vendedorId?: string | null;
   dateFrom?: Date;
   dateTo?: Date;
   period?: "7d" | "14d" | "30d";
 }
+
+const startOfDay = (date: Date) => {
+  const d = new Date(date);
+  d.setHours(0, 0, 0, 0);
+  return d;
+};
+
+const endOfDay = (date: Date) => {
+  const d = new Date(date);
+  d.setHours(23, 59, 59, 999);
+  return d;
+};
 
 const CustomTooltip = ({ active, payload, label, media }: any) => {
   if (!active || !payload?.length) return null;
@@ -45,7 +58,7 @@ const CustomTooltip = ({ active, payload, label, media }: any) => {
   );
 };
 
-export function SalesChart({ tenantId, lojaId, dateFrom, dateTo, period }: SalesChartProps) {
+export function SalesChart({ tenantId, lojaId, vendedorId, dateFrom, dateTo, period }: SalesChartProps) {
   // Se `period` for definido, ele tem precedência sobre dateFrom/dateTo.
   const effectiveFrom = period
     ? (() => {
@@ -55,18 +68,23 @@ export function SalesChart({ tenantId, lojaId, dateFrom, dateTo, period }: Sales
         d.setHours(0, 0, 0, 0);
         return d;
       })()
-    : dateFrom;
-  const effectiveTo = period ? new Date() : dateTo;
+    : dateFrom
+      ? startOfDay(dateFrom)
+      : undefined;
+  const effectiveTo = period ? new Date() : dateTo ? endOfDay(dateTo) : undefined;
   const { data: rawData = [] } = useQuery({
     queryKey: [
       "sales-chart",
       tenantId,
       lojaId,
+      vendedorId,
       effectiveFrom?.toISOString(),
       effectiveTo?.toISOString(),
     ],
     enabled: !!tenantId,
-    staleTime: 2 * 60 * 1000,
+    staleTime: 0,
+    refetchOnMount: "always",
+    refetchOnWindowFocus: true,
     queryFn: async () => {
       if (!tenantId) return [] as { d: string; v: number }[];
       let q = supabase
@@ -75,12 +93,9 @@ export function SalesChart({ tenantId, lojaId, dateFrom, dateTo, period }: Sales
         .eq("tenant_id", tenantId)
         .eq("status", "finalizada");
       if (lojaId) q = q.eq("loja_id", lojaId);
+      if (vendedorId) q = q.eq("vendedor_id", vendedorId);
       if (effectiveFrom) q = q.gte("created_at", effectiveFrom.toISOString());
-      if (effectiveTo) {
-        const end = new Date(effectiveTo);
-        end.setHours(23, 59, 59, 999);
-        q = q.lte("created_at", end.toISOString());
-      }
+      if (effectiveTo) q = q.lte("created_at", effectiveTo.toISOString());
       const { data, error } = await q.order("created_at", { ascending: true });
       if (error) return [];
       // `total` é armazenado em centavos.

@@ -54,6 +54,14 @@ import {
 } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 
+const todayRange = (): DateRange => {
+  const from = new Date();
+  from.setHours(0, 0, 0, 0);
+  const to = new Date();
+  to.setHours(23, 59, 59, 999);
+  return { from, to };
+};
+
 export const Route = createFileRoute("/app/")({
   component: Dashboard,
   head: () => ({ meta: [{ title: "Dashboard — Vendy360" }] }),
@@ -63,34 +71,38 @@ function Dashboard() {
   const { user } = useAuth();
   const { tenant, tenantId } = useTenant();
   const navigate = useNavigate();
-  const [range, setRange] = useState<DateRange | undefined>({
-    from: new Date(),
-    to: new Date(),
-  });
+  const [range, setRange] = useState<DateRange | undefined>(() => todayRange());
   const [vendedora, setVendedora] = useState("todas");
   const [loja, setLoja] = useState("todas");
   const [customizeOpen, setCustomizeOpen] = useState(false);
   const [chartPeriod, setChartPeriod] = useState<"7d" | "14d" | "30d">("7d");
   const lojaIdParam = loja === "todas" ? null : loja;
+  const vendedorIdParam = vendedora === "todas" ? null : vendedora;
   const { data: selectedCards = [] } = useDashboardPreferences(lojaIdParam);
 
   useDashboardRealtime(tenant?.id);
 
   const { data: insights = [] } = useQuery({
-    queryKey: ["dashboard-insights-widget", tenantId],
+    queryKey: ["dashboard-insights-widget", tenantId, lojaIdParam, vendedorIdParam],
     enabled: !!tenantId,
-    staleTime: 5 * 60 * 1000,
+    staleTime: 0,
+    refetchOnMount: "always",
+    refetchOnWindowFocus: true,
+    refetchInterval: 20 * 1000,
     queryFn: async () => {
       const msgs: string[] = [];
       const now = new Date();
       const inicioMes = new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
 
-      const { data: vendas } = await supabase
+      let vendasQuery = supabase
         .from("vendas")
         .select("total")
         .eq("tenant_id", tenantId!)
         .eq("status", "finalizada")
         .gte("created_at", inicioMes);
+      if (lojaIdParam) vendasQuery = vendasQuery.eq("loja_id", lojaIdParam);
+      if (vendedorIdParam) vendasQuery = vendasQuery.eq("vendedor_id", vendedorIdParam);
+      const { data: vendas } = await vendasQuery;
 
       const totalMes = (vendas ?? []).reduce((s: number, v: any) => s + (v.total ?? 0), 0);
       const qtd = vendas?.length ?? 0;
@@ -200,7 +212,17 @@ function Dashboard() {
               <Calendar
                 mode="range"
                 selected={range}
-                onSelect={setRange}
+                onSelect={(nextRange) => {
+                  if (!nextRange?.from) {
+                    setRange(undefined);
+                    return;
+                  }
+                  const from = new Date(nextRange.from);
+                  from.setHours(0, 0, 0, 0);
+                  const to = new Date(nextRange.to ?? nextRange.from);
+                  to.setHours(23, 59, 59, 999);
+                  setRange({ from, to });
+                }}
                 numberOfMonths={typeof window !== 'undefined' && window.innerWidth < 768 ? 1 : 2}
                 locale={ptBR}
                 initialFocus
@@ -216,10 +238,10 @@ function Dashboard() {
                 <UserCircle2 className="h-3.5 w-3.5 text-[#1A56DB]" />
                 <SelectValue placeholder="Vendedoras" />
               </SelectTrigger>
-              <SelectContent>
+                  <SelectContent>
                 <SelectItem value="todas">Todas as vendedoras</SelectItem>
-                {(membros ?? []).map((m: any) => (
-                  <SelectItem key={m.id} value={m.id}>
+                {(membros ?? []).filter((m: any) => !!m.user_id).map((m: any) => (
+                  <SelectItem key={m.id} value={m.user_id}>
                     {m.nome ?? m.role ?? m.user_id?.slice(0, 8) ?? "Usuário"}
                   </SelectItem>
                 ))}
@@ -260,6 +282,7 @@ function Dashboard() {
               cardKey={key}
               tenantId={tenant?.id}
               lojaId={lojaIdParam}
+              vendedorId={vendedorIdParam}
               dateFrom={range?.from}
               dateTo={range?.to}
             />
@@ -285,7 +308,7 @@ function Dashboard() {
               </span>
               <HelpCircle className="h-3.5 w-3.5 text-white/70" />
             </div>
-            <GoalProgressCards tenantId={tenant?.id} lojaId={lojaIdParam} />
+            <GoalProgressCards tenantId={tenant?.id} lojaId={lojaIdParam} vendedorId={vendedorIdParam} />
           </div>
 
 
@@ -356,6 +379,7 @@ function Dashboard() {
             <SalesChart
               tenantId={tenant?.id}
               lojaId={lojaIdParam}
+              vendedorId={vendedorIdParam}
               dateFrom={range?.from}
               dateTo={range?.to}
               period={chartPeriod}

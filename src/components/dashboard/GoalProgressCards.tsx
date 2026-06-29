@@ -29,7 +29,10 @@ export function GoalProgressCards({ tenantId, lojaId }: Props) {
   const { data } = useQuery({
     queryKey: ["goal-progress", tenantId, lojaId, today.toDateString()],
     enabled: !!tenantId,
-    staleTime: 60 * 1000,
+    staleTime: 0,
+    refetchOnMount: "always",
+    refetchOnWindowFocus: true,
+    refetchInterval: 15 * 1000,
     queryFn: async () => {
       if (!tenantId) return null;
 

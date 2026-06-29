@@ -9,7 +9,10 @@ export function ActionsList() {
   const { data: acoes = [], isLoading } = useQuery({
     queryKey: ["dashboard-acoes", tenantId],
     enabled: !!tenantId,
-    staleTime: 5 * 60 * 1000,
+    staleTime: 0,
+    refetchOnMount: "always",
+    refetchOnWindowFocus: true,
+    refetchInterval: 20 * 1000,
     queryFn: async () => {
       const resultado: { emoji: string; bg: string; title: string; desc: string; link: string; href: string; isEmpty?: boolean }[] = [];
 
@@ -34,6 +37,7 @@ export function ActionsList() {
       const { count: ruptura } = await supabase
         .from("produto_variantes")
         .select("id", { count: "exact", head: true })
+        .eq("tenant_id", tenantId!)
         .lte("estoque", 3)
         .gte("estoque", 0);
 

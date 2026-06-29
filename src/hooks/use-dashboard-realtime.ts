@@ -1,8 +1,8 @@
 import { useEffect } from "react";
-import { useQueryClient } from "@tanstack/react-query";
+import { type QueryClient, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
-const DASHBOARD_QUERY_KEYS = [
+export const DASHBOARD_QUERY_KEYS = [
   "kpi-card",
   "sales-chart",
   "goal-progress",
@@ -32,6 +32,7 @@ const TABLES_WITH_TENANT = [
   "caixa_sessoes",
   "clientes",
   "produto_variantes",
+  "movimentacoes_estoque",
   "lancamentos_financeiros",
   "crediario_parcelas",
   "parcelas_crediario",
@@ -41,9 +42,14 @@ const TABLES_WITH_TENANT = [
   "cupons",
 ] as const;
 
-export function invalidateDashboardQueries(queryClient: ReturnType<typeof useQueryClient>) {
-  DASHBOARD_QUERY_KEYS.forEach((key) => {
-    queryClient.invalidateQueries({ queryKey: [key] });
+export function invalidateDashboardQueries(queryClient: QueryClient) {
+  queryClient.invalidateQueries({
+    predicate: (query) => DASHBOARD_QUERY_KEYS.includes(query.queryKey[0] as any),
+  });
+
+  queryClient.refetchQueries({
+    type: "active",
+    predicate: (query) => DASHBOARD_QUERY_KEYS.includes(query.queryKey[0] as any),
   });
 }
 

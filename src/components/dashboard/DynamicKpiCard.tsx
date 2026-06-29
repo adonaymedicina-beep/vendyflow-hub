@@ -26,24 +26,39 @@ interface Props {
   cardKey: CardKey;
   tenantId?: string;
   lojaId?: string | null;
+  vendedorId?: string | null;
   dateFrom?: Date;
   dateTo?: Date;
 }
 
-export function DynamicKpiCard({ cardKey, tenantId, lojaId, dateFrom, dateTo }: Props) {
+const startOfDayIso = (date: Date) => {
+  const d = new Date(date);
+  d.setHours(0, 0, 0, 0);
+  return d.toISOString();
+};
+
+const endOfDayIso = (date: Date) => {
+  const d = new Date(date);
+  d.setHours(23, 59, 59, 999);
+  return d.toISOString();
+};
+
+export function DynamicKpiCard({ cardKey, tenantId, lojaId, vendedorId, dateFrom, dateTo }: Props) {
   const def = CARDS_MAP[cardKey];
 
   const { data, isLoading } = useQuery({
-    queryKey: ["kpi-card", cardKey, tenantId, lojaId, dateFrom?.toISOString(), dateTo?.toISOString()],
+    queryKey: ["kpi-card", cardKey, tenantId, lojaId, vendedorId, dateFrom?.toISOString(), dateTo?.toISOString()],
     enabled: !!tenantId,
+    staleTime: 0,
+    refetchOnMount: "always",
+    refetchOnWindowFocus: true,
+    refetchInterval: 10 * 1000,
     queryFn: async () => {
       if (!tenantId) return null;
       const todayStart = new Date();
       todayStart.setHours(0, 0, 0, 0);
-      const isoFrom = dateFrom ? dateFrom.toISOString() : todayStart.toISOString();
-      const endDate = dateTo ? new Date(dateTo) : null;
-      if (endDate) endDate.setHours(23, 59, 59, 999);
-      const isoTo = endDate ? endDate.toISOString() : null;
+      const isoFrom = dateFrom ? startOfDayIso(dateFrom) : todayStart.toISOString();
+      const isoTo = dateTo ? endOfDayIso(dateTo) : null;
       const metaLabel = dateFrom || dateTo ? "No período" : "Hoje";
 
 
@@ -57,6 +72,7 @@ export function DynamicKpiCard({ cardKey, tenantId, lojaId, dateFrom, dateTo }: 
             .gte("created_at", isoFrom);
           if (isoTo) q = q.lte("created_at", isoTo);
           if (lojaId) q = q.eq("loja_id", lojaId);
+          if (vendedorId) q = q.eq("vendedor_id", vendedorId);
           const { data } = await q;
           const total = (data ?? []).reduce((s, v: any) => s + (v.total ?? 0), 0);
           return { value: fmtBRL(total), meta: metaLabel };
@@ -70,6 +86,7 @@ export function DynamicKpiCard({ cardKey, tenantId, lojaId, dateFrom, dateTo }: 
             .gte("created_at", isoFrom);
           if (isoTo) q = q.lte("created_at", isoTo);
           if (lojaId) q = q.eq("loja_id", lojaId);
+          if (vendedorId) q = q.eq("vendedor_id", vendedorId);
           const { data } = await q;
           const arr = data ?? [];
           const total = arr.reduce((s, v: any) => s + (v.total ?? 0), 0);
@@ -85,6 +102,7 @@ export function DynamicKpiCard({ cardKey, tenantId, lojaId, dateFrom, dateTo }: 
             .gte("created_at", isoFrom);
           if (isoTo) q = q.lte("created_at", isoTo);
           if (lojaId) q = q.eq("loja_id", lojaId);
+          if (vendedorId) q = q.eq("vendedor_id", vendedorId);
           const { data } = await q;
           const unique = new Set((data ?? []).map((v: any) => v.cliente_id).filter(Boolean));
           return { value: String(unique.size), meta: metaLabel };
@@ -115,6 +133,7 @@ export function DynamicKpiCard({ cardKey, tenantId, lojaId, dateFrom, dateTo }: 
             .gte("created_at", isoFrom);
           if (isoTo) q = q.lte("created_at", isoTo);
           if (lojaId) q = q.eq("loja_id", lojaId);
+          if (vendedorId) q = q.eq("vendedor_id", vendedorId);
           const { count } = await q;
           return { value: String(count ?? 0), meta: metaLabel };
 
@@ -179,21 +198,53 @@ export function DynamicKpiCard({ cardKey, tenantId, lojaId, dateFrom, dateTo }: 
           return { value: String(count ?? 0), meta: "≤ 3 unidades" };
         }
         case "sem_movimento": {
-          return { value: "—", meta: "Calculando…" };
+          const since = new Date();
+          since.setDate(since.getDate() - 30);
+
+          const { data: variantes } = await supabase
+            .from("produto_variantes")
+            .select("id")
+            .eq("tenant_id", tenantId);
+
+          let movQuery = supabase
+            .from("movimentacoes_estoque")
+            .select("variante_id")
+            .eq("tenant_id", tenantId)
+            .eq("tipo", "saida")
+            .gte("created_at", since.toISOString());
+          if (lojaId) movQuery = movQuery.eq("loja_id", lojaId);
+          const { data: movimentos } = await movQuery;
+
+          const movimentadas = new Set((movimentos ?? []).map((m: any) => m.variante_id));
+          const semMovimento = (variantes ?? []).filter((v: any) => !movimentadas.has(v.id)).length;
+          return { value: String(semMovimento), meta: "Últimos 30 dias" };
         }
         case "saldo_caixa": {
           let q = supabase
             .from("caixa_sessoes")
-            .select("saldo_atual,valor_final,valor_inicial")
+            .select("id, saldo_inicial")
             .eq("tenant_id", tenantId)
             .eq("status", "aberto");
           if (lojaId) q = q.eq("loja_id", lojaId);
-          const { data } = await q;
-          const total = (data ?? []).reduce(
-            (s, c: any) => s + (c.saldo_atual ?? c.valor_inicial ?? 0),
-            0,
-          );
-          return { value: fmtBRL(total), meta: `${(data ?? []).length} caixas abertos` };
+          const { data: sessoes } = await q;
+          const sessaoIds = (sessoes ?? []).map((c: any) => c.id);
+          let movimentos: any[] = [];
+          if (sessaoIds.length) {
+            const { data } = await supabase
+              .from("caixa_movimentacoes")
+              .select("tipo, valor")
+              .eq("tenant_id", tenantId)
+              .in("sessao_id", sessaoIds);
+            movimentos = data ?? [];
+          }
+
+          const saldoInicial = (sessoes ?? []).reduce((s, c: any) => s + (c.saldo_inicial ?? 0), 0);
+          const saldoMovimentos = movimentos.reduce((s, m: any) => {
+            const valor = m.valor ?? 0;
+            return ["saida", "sangria", "estorno"].includes(m.tipo) ? s - valor : s + valor;
+          }, 0);
+
+          return { value: fmtBRL(saldoInicial + saldoMovimentos), meta: `${(sessoes ?? []).length} caixas abertos` };
         }
         case "contas_receber": {
           const in7 = new Date();

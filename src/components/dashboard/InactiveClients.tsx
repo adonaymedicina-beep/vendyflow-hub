@@ -10,7 +10,10 @@ export function InactiveClients() {
   const { data: inativos = [], isLoading } = useQuery({
     queryKey: ["dashboard-clientes-inativos", tenantId],
     enabled: !!tenantId,
-    staleTime: 5 * 60 * 1000,
+    staleTime: 0,
+    refetchOnMount: "always",
+    refetchOnWindowFocus: true,
+    refetchInterval: 20 * 1000,
     queryFn: async () => {
       const corte = new Date(Date.now() - 45 * 86400000).toISOString();
       const { data } = await supabase
