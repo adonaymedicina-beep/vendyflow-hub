@@ -50,6 +50,7 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
+import { Receipt as ReceiptDialog } from "@/components/app/pos/Receipt";
 
 export const Route = createFileRoute("/app/vendas/")({
   component: HistoricoVendas,
