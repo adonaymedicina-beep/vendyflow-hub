@@ -3775,6 +3775,7 @@ export type Database = {
           status: string | null
           tenant_id: string
           tipo: string
+          updated_at: string
           valor: number
           venda_id: string | null
         }
@@ -3790,6 +3791,7 @@ export type Database = {
           status?: string | null
           tenant_id: string
           tipo: string
+          updated_at?: string
           valor: number
           venda_id?: string | null
         }
@@ -3805,6 +3807,7 @@ export type Database = {
           status?: string | null
           tenant_id?: string
           tipo?: string
+          updated_at?: string
           valor?: number
           venda_id?: string | null
         }
