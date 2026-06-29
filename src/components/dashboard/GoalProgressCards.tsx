@@ -15,6 +15,7 @@ import { PerfCard } from "./PerfCard";
 interface Props {
   tenantId?: string;
   lojaId?: string | null;
+  vendedorId?: string | null;
 }
 
 const fmtBRL = (v: number) =>
@@ -23,13 +24,16 @@ const fmtBRL = (v: number) =>
 const pct = (real: number, meta: number) =>
   meta > 0 ? Math.min((real / meta) * 100, 100) : 0;
 
-export function GoalProgressCards({ tenantId, lojaId }: Props) {
+export function GoalProgressCards({ tenantId, lojaId, vendedorId }: Props) {
   const today = new Date();
 
   const { data } = useQuery({
-    queryKey: ["goal-progress", tenantId, lojaId, today.toDateString()],
+    queryKey: ["goal-progress", tenantId, lojaId, vendedorId, today.toDateString()],
     enabled: !!tenantId,
-    staleTime: 60 * 1000,
+    staleTime: 0,
+    refetchOnMount: "always",
+    refetchOnWindowFocus: true,
+    refetchInterval: 15 * 1000,
     queryFn: async () => {
       if (!tenantId) return null;
 
@@ -66,6 +70,7 @@ export function GoalProgressCards({ tenantId, lojaId }: Props) {
         .eq("status", "finalizada")
         .gte("created_at", startOfMonth.toISOString());
       if (lojaId) vq = vq.eq("loja_id", lojaId);
+      if (vendedorId) vq = vq.eq("vendedor_id", vendedorId);
       const { data: vendas } = await vq;
 
       const sumCentavos = (rows: any[]) =>
