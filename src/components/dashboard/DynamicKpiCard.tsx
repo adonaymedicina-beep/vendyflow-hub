@@ -43,6 +43,14 @@ const endOfDayIso = (date: Date) => {
   return d.toISOString();
 };
 
+function getCashMoveValue(movimento: any) {
+  const valor = Math.abs(Number(movimento?.valor) || 0);
+  if (["saida", "sangria", "estorno", "estorno_cancelamento"].includes(movimento?.tipo)) {
+    return -valor;
+  }
+  return valor;
+}
+
 export function DynamicKpiCard({ cardKey, tenantId, lojaId, vendedorId, dateFrom, dateTo }: Props) {
   const def = CARDS_MAP[cardKey];
 
@@ -243,10 +251,7 @@ export function DynamicKpiCard({ cardKey, tenantId, lojaId, vendedorId, dateFrom
           }
 
           const saldoInicial = (sessoes ?? []).reduce((s, c: any) => s + (c.saldo_inicial ?? 0), 0);
-          const saldoMovimentos = movimentos.reduce((s, m: any) => {
-            const valor = m.valor ?? 0;
-            return ["saida", "sangria", "estorno"].includes(m.tipo) ? s - valor : s + valor;
-          }, 0);
+          const saldoMovimentos = movimentos.reduce((s, m: any) => s + getCashMoveValue(m), 0);
 
           return { value: fmtBRL(saldoInicial + saldoMovimentos), meta: `${(sessoes ?? []).length} caixas abertos` };
         }
