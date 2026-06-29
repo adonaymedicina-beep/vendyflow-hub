@@ -849,12 +849,16 @@ function DetailDrawer({
       </div>
 
       <div className="p-5 space-y-2 border-t" style={{ borderTopWidth: "0.5px" }}>
-        <Button className="w-full gap-2 bg-green-500 hover:bg-green-600 text-white" onClick={enviarWhatsApp}>
-          <IconBrandWhatsapp size={16} /> Enviar comprovante
+        <Button className="w-full gap-2" style={{ background: BRAND, color: "#fff" }} onClick={() => setReceiptOpen(true)}>
+          <IconReceipt size={16} /> Ver comprovante
         </Button>
-        <Button variant="outline" className="w-full gap-2" style={{ borderWidth: "0.5px" }} onClick={imprimirComprovante}>
+        <Button variant="outline" className="w-full gap-2 bg-green-500 hover:bg-green-600 text-white border-none" onClick={() => setReceiptOpen(true)}>
+          <IconBrandWhatsapp size={16} /> Enviar por WhatsApp
+        </Button>
+        <Button variant="outline" className="w-full gap-2" style={{ borderWidth: "0.5px" }} onClick={() => setReceiptOpen(true)}>
           <IconPrinter size={16} /> Imprimir comprovante
         </Button>
+        <ReceiptDialog open={receiptOpen} onOpenChange={setReceiptOpen} venda={receiptVenda} />
         {cancelada ? (
           <p className="text-xs text-muted-foreground text-center">
             Esta venda foi cancelada
