@@ -159,29 +159,41 @@ export const Receipt: React.FC<ReceiptProps> = ({ open, onOpenChange, venda }) =
       <DialogContent className="max-w-[420px] p-0 bg-transparent border-none shadow-none">
         <style>{`
           @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-          #receipt-printable, #receipt-printable * {
+          #comprovante-impressao, #comprovante-impressao * {
             font-family: 'Inter', sans-serif !important;
           }
           @media print {
-            body * { visibility: hidden; }
-            #receipt-printable, #receipt-printable * { visibility: visible; }
-            #receipt-printable {
-              position: absolute; left: 0; top: 0;
-              width: 80mm; max-width: 80mm;
+            @page { size: 80mm auto; margin: 0; }
+            html, body { margin: 0 !important; padding: 0 !important; background: #fff !important; }
+            body * { visibility: hidden !important; }
+            nav, aside, header, footer, button, .sidebar, .navbar, .topbar { display: none !important; }
+            #comprovante-impressao, #comprovante-impressao * { visibility: visible !important; }
+            #comprovante-impressao {
+              position: fixed !important;
+              top: 0 !important;
+              left: 0 !important;
+              width: 80mm !important;
+              max-width: 80mm !important;
+              margin: 0 !important;
+              padding: 4mm !important;
               background: #fff !important;
               color: #000 !important;
               box-shadow: none !important;
+              border: none !important;
               border-radius: 0 !important;
-              padding: 4mm !important;
+              font-family: 'Inter', sans-serif !important;
             }
-            #receipt-printable .item-row { page-break-inside: avoid; }
+            #comprovante-impressao .item-row,
+            #comprovante-impressao .rec-item,
+            #comprovante-impressao .rec-row,
+            #comprovante-impressao .rec-footer { page-break-inside: avoid; }
             .no-print { display: none !important; }
           }
         `}</style>
 
         <div className="max-w-[380px] mx-auto w-full">
           <div
-            id="receipt-printable"
+            id="comprovante-impressao"
             ref={cardRef}
             style={{
               background: '#fff',
