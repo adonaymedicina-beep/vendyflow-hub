@@ -55,7 +55,7 @@ function ComissoesPage() {
     else { toast.success("Comissão paga!"); load(); }
   };
 
-  const filtered = rows.filter(r => tab === "todas" ? true : tab === "pago" ? r.status === "pago" : r.status === "pendente");
+  const filtered = rows.filter(r => tab === "todas" ? true : tab === "pago" ? r.status === "pago" || r.paga : r.status === "pendente");
 
   const rowsAtivas = rows.filter(r => r.status !== "cancelada" && r.vendas?.status !== "cancelada");
   const totalPendente = rowsAtivas.filter(r => r.status === "pendente").reduce((s, r) => s + (r.valor || 0), 0);
