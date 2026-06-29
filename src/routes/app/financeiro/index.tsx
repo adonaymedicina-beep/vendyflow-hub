@@ -66,6 +66,7 @@ function FinanceiroDashboard() {
         .select("total")
         .eq("tenant_id", tenantId!)
         .eq("status", "finalizada")
+        .neq("status", "cancelada")
         .gte("created_at", inicioMes)
         .lte("created_at", fimMes);
       return data?.reduce((acc, v: any) => acc + (v.total || 0), 0) ?? 0;
@@ -96,6 +97,7 @@ function FinanceiroDashboard() {
         .select("total")
         .eq("tenant_id", tenantId!)
         .eq("status", "finalizada")
+        .neq("status", "cancelada")
         .gte("created_at", inicioMes)
         .lte("created_at", fimMes);
       if (!data || data.length === 0) return { ticket: 0, count: 0 };
@@ -174,6 +176,7 @@ function FinanceiroDashboard() {
               .select("total")
               .eq("tenant_id", tenantId!)
               .eq("status", "finalizada")
+              .neq("status", "cancelada")
               .gte("created_at", m.inicio)
               .lte("created_at", m.fim),
             supabase

@@ -48,6 +48,7 @@ function CentralIA() {
         .select("total, created_at, cliente_id")
         .eq("tenant_id", tenantId!)
         .eq("status", "finalizada")
+        .neq("status", "cancelada")
         .gte("created_at", inicioMes)
         .lte("created_at", fimMes);
       return data ?? [];
@@ -63,6 +64,7 @@ function CentralIA() {
         .select("total")
         .eq("tenant_id", tenantId!)
         .eq("status", "finalizada")
+        .neq("status", "cancelada")
         .gte("created_at", inicioMesAnt)
         .lte("created_at", fimMesAnt);
       return data ?? [];

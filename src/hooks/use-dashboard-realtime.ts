@@ -21,6 +21,8 @@ export const DASHBOARD_QUERY_KEYS = [
   "fin-ticket",
   "caixa",
   "metas",
+  "comissoes",
+  "fidelidade",
   "cupons",
 ] as const;
 
@@ -40,6 +42,9 @@ const TABLES_WITH_TENANT = [
   "nps_respostas",
   "csat_respostas",
   "cupons",
+  "comissoes",
+  "fidelidade_movimentos",
+  "credito_movimentos",
 ] as const;
 
 export function invalidateDashboardQueries(queryClient: QueryClient) {

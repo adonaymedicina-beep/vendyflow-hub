@@ -24,6 +24,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Button } from "@/components/ui/button";
 import { Calendar as CalendarComponent } from "@/components/ui/calendar";
 import { useMultiLojaStore } from "@/hooks/use-multi-loja";
+import { useTenant } from "@/hooks/use-tenant";
 
 
 export const Route = createFileRoute("/app/financeiro/dre")({
@@ -31,6 +32,7 @@ export const Route = createFileRoute("/app/financeiro/dre")({
 });
 
 function DREView() {
+  const { tenantId } = useTenant();
   const [dateRange, setDateRange] = useState<{ from: Date; to: Date }>({
     from: startOfMonth(new Date()),
     to: endOfMonth(new Date()),
@@ -40,10 +42,14 @@ function DREView() {
   // Fetch data
   const { data: vendas, isLoading: loadingVendas } = useQuery({
     queryKey: ["vendas-dre", dateRange.from, dateRange.to, selectedLojaId],
+    enabled: !!tenantId,
     queryFn: async () => {
       let query = supabase
         .from("vendas")
         .select("*")
+        .eq("tenant_id", tenantId!)
+        .eq("status", "finalizada")
+        .neq("status", "cancelada")
         .gte("created_at", dateRange.from.toISOString())
         .lte("created_at", dateRange.to.toISOString());
       
@@ -59,10 +65,15 @@ function DREView() {
 
   const { data: itensVenda, isLoading: loadingItens } = useQuery({
     queryKey: ["itens-venda-dre", dateRange.from, dateRange.to, selectedLojaId],
+    enabled: !!tenantId,
     queryFn: async () => {
       let query = supabase
         .from("itens_venda")
-        .select("*, produto:produtos(preco_custo), venda:vendas!inner(loja_id)")
+        .select("*, produto:produtos(preco_custo), venda:vendas!inner(loja_id,tenant_id,status)")
+        .eq("tenant_id", tenantId!)
+        .eq("venda.tenant_id", tenantId!)
+        .eq("venda.status", "finalizada")
+        .neq("venda.status", "cancelada")
         .gte("created_at", dateRange.from.toISOString())
         .lte("created_at", dateRange.to.toISOString());
       
@@ -79,10 +90,13 @@ function DREView() {
 
   const { data: lancamentos, isLoading: loadingLancamentos } = useQuery({
     queryKey: ["lancamentos-dre", dateRange.from, dateRange.to, selectedLojaId],
+    enabled: !!tenantId,
     queryFn: async () => {
       let query = supabase
         .from("lancamentos_financeiros")
         .select("*")
+        .eq("tenant_id", tenantId!)
+        .neq("status", "cancelado")
         .gte("data_pagamento", dateRange.from.toISOString())
         .lte("data_pagamento", dateRange.to.toISOString());
       
@@ -100,14 +114,14 @@ function DREView() {
   const stats = useMemo(() => {
     if (!vendas || !itensVenda || !lancamentos) return null;
 
-    // Receita Bruta: SUM(vendas.total) where status is 'concluida'
+    // Receita Bruta: somente vendas ativas/finalizadas, nunca canceladas.
     const receitaBruta = vendas
-      .filter(v => v.status === "concluida" || v.status === "pago")
+      .filter(v => v.status !== "cancelada")
       .reduce((acc, v) => acc + (v.total || 0), 0);
 
-    // Deduções: Devoluções e cancelamentos
+    // Deduções: cancelamentos não entram na DRE como receita nem como dedução duplicada.
     const deducoes = vendas
-      .filter(v => v.status === "cancelada" || v.status === "devolvida")
+      .filter(v => v.status === "devolvida")
       .reduce((acc, v) => acc + (v.total || 0), 0);
 
     // Receita Líquida
@@ -115,6 +129,7 @@ function DREView() {
 
     // CMV: preco_custo * qtd
     const cmv = itensVenda.reduce((acc, item) => {
+      if ((item.venda as any)?.status === "cancelada") return acc;
       const precoCusto = (item.produto as any)?.preco_custo || 0;
       return acc + (precoCusto * (item.quantidade || 0));
     }, 0);
@@ -124,7 +139,7 @@ function DREView() {
 
     // Despesas Operacionais: Manually inserted expenses (tipo 'saida')
     const despesasOperacionais = lancamentos
-      .filter(l => l.tipo === "saida" && l.status === "pago")
+      .filter(l => ["despesa", "saida"].includes(l.tipo) && l.status === "pago")
       .reduce((acc, l) => acc + (l.valor || 0), 0);
 
     // Lucro Operacional

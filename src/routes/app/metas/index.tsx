@@ -102,7 +102,14 @@ function MetasPage() {
       supabase.from("funcionarios").select("id,nome").eq("tenant_id", tenantId).eq("status", "ativo"),
       supabase.from("loja_custos_fixos" as any).select("*").eq("tenant_id", tenantId).order("created_at"),
       supabase.from("loja_funcionamento" as any).select("*").eq("tenant_id", tenantId).order("dia_semana"),
-      supabase.from("vendas").select("total_centavos,created_at").eq("tenant_id", tenantId).gte("created_at", inicioMes).lte("created_at", fimMes),
+      supabase
+        .from("vendas")
+        .select("total_centavos,created_at,status")
+        .eq("tenant_id", tenantId)
+        .eq("status", "finalizada")
+        .neq("status", "cancelada")
+        .gte("created_at", inicioMes)
+        .lte("created_at", fimMes),
     ]);
 
     setMetasLojas(ml || []);
