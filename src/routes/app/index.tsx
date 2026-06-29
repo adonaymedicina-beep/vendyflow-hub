@@ -206,38 +206,41 @@ function Dashboard() {
             </PopoverContent>
           </Popover>
 
-          {/* Vendedoras */}
-          <Select value={vendedora} onValueChange={setVendedora}>
-            <SelectTrigger className="h-9 rounded-full border-[#E5E7EB] bg-white text-[12px] font-semibold text-[#0D1117] px-3 gap-2 w-auto">
-              <UserCircle2 className="h-3.5 w-3.5 text-[#1A56DB]" />
-              <SelectValue placeholder="Vendedoras" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="todas">Todas as vendedoras</SelectItem>
-              {(membros ?? []).map((m: any) => (
-                <SelectItem key={m.id} value={m.id}>
-                  {m.nome ?? m.role ?? m.user_id?.slice(0, 8) ?? "Usuário"}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          {/* Vendedoras (apenas se houver mais de 1) */}
+          {(membros?.length ?? 0) > 1 && (
+            <Select value={vendedora} onValueChange={setVendedora}>
+              <SelectTrigger className="h-9 rounded-full border-[#E5E7EB] bg-white text-[12px] font-semibold text-[#0D1117] px-3 gap-2 w-auto">
+                <UserCircle2 className="h-3.5 w-3.5 text-[#1A56DB]" />
+                <SelectValue placeholder="Vendedoras" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="todas">Todas as vendedoras</SelectItem>
+                {(membros ?? []).map((m: any) => (
+                  <SelectItem key={m.id} value={m.id}>
+                    {m.nome ?? m.role ?? m.user_id?.slice(0, 8) ?? "Usuário"}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
 
-          {/* Loja */}
-          <Select value={loja} onValueChange={setLoja}>
-            <SelectTrigger className="h-9 rounded-full border-[#E5E7EB] bg-white text-[12px] font-semibold text-[#0D1117] px-3 gap-2 w-auto">
-              <Store className="h-3.5 w-3.5 text-[#1A56DB]" />
-              <SelectValue placeholder="Loja" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="todas">Todas as lojas</SelectItem>
-              {(lojas ?? []).map((l: any) => (
-                <SelectItem key={l.id} value={l.id}>
-                  {l.nome}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
+          {/* Loja (apenas se houver mais de 1) */}
+          {(lojas?.length ?? 0) > 1 && (
+            <Select value={loja} onValueChange={setLoja}>
+              <SelectTrigger className="h-9 rounded-full border-[#E5E7EB] bg-white text-[12px] font-semibold text-[#0D1117] px-3 gap-2 w-auto">
+                <Store className="h-3.5 w-3.5 text-[#1A56DB]" />
+                <SelectValue placeholder="Loja" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="todas">Todas as lojas</SelectItem>
+                {(lojas ?? []).map((l: any) => (
+                  <SelectItem key={l.id} value={l.id}>
+                    {l.nome}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
       </div>
 
 
