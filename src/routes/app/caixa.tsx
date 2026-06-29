@@ -408,7 +408,12 @@ function Caixa() {
               onClick={() => { setMovType("sangria"); setIsMovimentacaoOpen(true); }} />
             <ActionRow color="blue" icon={<FileText className="w-5 h-5" />}
               title="Relatório Z" desc="Imprimir fechamento parcial"
-              onClick={() => toast.info("Em breve")} />
+              onClick={() => imprimirRelatorioZ({
+                loja, sessao, qtdVendas, totalVendas, ticketMedio,
+                totalDinheiro, totalPix, totalCartao,
+                totalSuprimentos, totalSangrias, totalEstornosCancelamento, totalOutrasSaidas,
+                saldoAtual, operador: user?.email ?? "—",
+              })} />
           </div>
         </Card>
       </div>
