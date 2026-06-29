@@ -317,15 +317,28 @@ export const PosWizard = () => {
             cupomAplicado={cupomAplicado}
             setCupomAplicado={setCupomAplicado}
             descontoCupomCents={descontoCupomCents}
-            onContinue={finalizarVenda}
+            onContinue={handleNext}
             onBack={handleBack}
             loading={loading}
           />
         )}
 
         {currentStep === 4 && (
+          <PagamentoStage
+            totalVenda={totalVenda}
+            pagamentos={pagamentos}
+            setPagamentos={setPagamentos}
+            onContinue={finalizarVenda}
+            onBack={handleBack}
+            cliente={clienteSelecionado}
+            taxas={taxas}
+            loading={loading}
+          />
+        )}
+
+        {currentStep === 5 && (
           <FinalizacaoStage
-            venda={{ cart, pagamentos: [{ forma_pagamento: 'dinheiro', valor: totalVenda, parcelas: 1 }], vendedores: vendedoresSelecionados, total: totalVenda, subtotal: subtotalBruto, desconto: descontoTotalCents, cliente: clienteSelecionado, numero: vendaNumero }}
+            venda={{ cart, pagamentos: pagamentos.length > 0 ? pagamentos : [{ forma_pagamento: 'dinheiro', valor: totalVenda, parcelas: 1 }], vendedores: vendedoresSelecionados, total: totalVenda, subtotal: subtotalBruto, desconto: descontoTotalCents, cliente: clienteSelecionado, numero: vendaNumero }}
             onNovaVenda={resetVenda}
             loading={loading}
           />
