@@ -140,6 +140,8 @@ hr { border: 0; border-top: 1px dashed #000; margin: 6px 0; }
   const w = window.open("", "_blank", "width=420,height=720");
   if (!w) { return; }
   w.document.open(); w.document.write(html); w.document.close();
+}
+
 
 function Caixa() {
   const { tenantId } = useTenant();
