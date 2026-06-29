@@ -29,7 +29,7 @@ const fmt = (c: number) => `R$ ${((c || 0) / 100).toLocaleString("pt-BR", { mini
 function ComissoesPage() {
   const { tenantId } = useTenant();
   const [rows, setRows] = useState<any[]>([]);
-  const [tab, setTab] = useState<"pendente" | "paga" | "todas">("pendente");
+  const [tab, setTab] = useState<"pendente" | "pago" | "todas">("pendente");
   const [loading, setLoading] = useState(false);
 
   const load = async () => {
@@ -49,13 +49,13 @@ function ComissoesPage() {
 
   const marcarPaga = async (id: string) => {
     const { error } = await supabase.from("comissoes")
-      .update({ paga: true, status: "paga", data_pagamento: new Date().toISOString() })
+      .update({ paga: true, status: "pago", data_pagamento: new Date().toISOString() })
       .eq("id", id);
     if (error) toast.error(error.message);
     else { toast.success("Comissão paga!"); load(); }
   };
 
-  const filtered = rows.filter(r => tab === "todas" ? true : tab === "paga" ? r.paga : !r.paga);
+  const filtered = rows.filter(r => tab === "todas" ? true : tab === "pago" ? r.paga : !r.paga);
 
   const totalPendente = rows.filter(r => !r.paga).reduce((s, r) => s + (r.valor || 0), 0);
   const totalPago = rows.filter(r => r.paga).reduce((s, r) => s + (r.valor || 0), 0);
@@ -121,7 +121,7 @@ function ComissoesPage() {
         <CardHeader className="flex flex-row items-center justify-between">
           <CardTitle className="text-lg font-black">Movimentações</CardTitle>
           <Tabs value={tab} onValueChange={(v) => setTab(v as any)}>
-            <TabsList><TabsTrigger value="pendente">Pendentes</TabsTrigger><TabsTrigger value="paga">Pagas</TabsTrigger><TabsTrigger value="todas">Todas</TabsTrigger></TabsList>
+            <TabsList><TabsTrigger value="pendente">Pendentes</TabsTrigger><TabsTrigger value="pago">Pagas</TabsTrigger><TabsTrigger value="todas">Todas</TabsTrigger></TabsList>
           </Tabs>
         </CardHeader>
         <CardContent>
