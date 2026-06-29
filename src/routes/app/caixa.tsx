@@ -36,6 +36,8 @@ import {
   Settings,
   ChevronRight,
   ChevronDown,
+  Ban,
+  XCircle,
 } from "lucide-react";
 import { useState } from "react";
 import { Card } from "@/components/ui/card";
