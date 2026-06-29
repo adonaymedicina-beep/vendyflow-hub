@@ -119,42 +119,31 @@ export function CustomizeDashboardSheet({ open, onOpenChange, selected, lojaId }
                   {section}
                 </h3>
                 <div className="space-y-2">
-                  {items
-                    .sort((a, b) => Number(!!b.isDefault) - Number(!!a.isDefault))
-                    .map((card) => {
-                      const isOn = local.includes(card.key) || !!card.isDefault;
-                      const locked = !!card.isDefault;
-                      return (
+                  {items.map((card) => {
+                    const isOn = local.includes(card.key);
+                    return (
+                      <div
+                        key={card.key}
+                        className="flex items-center gap-3 p-3 rounded-[10px] border border-[#E5E7EB] hover:bg-[#F9FAFB]"
+                      >
                         <div
-                          key={card.key}
-                          className="flex items-center gap-3 p-3 rounded-[10px] border border-[#E5E7EB] hover:bg-[#F9FAFB]"
+                          className="h-8 w-8 rounded-[8px] flex items-center justify-center shrink-0"
+                          style={{ background: card.iconBg, color: card.iconStroke }}
                         >
-                          <div
-                            className="h-8 w-8 rounded-[8px] flex items-center justify-center shrink-0"
-                            style={{ background: card.iconBg, color: card.iconStroke }}
-                          >
-                            {card.icon}
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <div className="flex items-center gap-2">
-                              <span className="text-[13px] font-semibold text-[#0D1117] truncate">
-                                {card.label}
-                              </span>
-                              {locked && (
-                                <Badge className="bg-[#EEF2FF] text-[#4F3EF5] hover:bg-[#EEF2FF] border-0 text-[9px] font-bold px-1.5 py-0">
-                                  Padrão
-                                </Badge>
-                              )}
-                            </div>
-                          </div>
-                          <Switch
-                            checked={isOn}
-                            disabled={locked}
-                            onCheckedChange={(v) => toggle(card.key, v)}
-                          />
+                          {card.icon}
                         </div>
-                      );
-                    })}
+                        <div className="flex-1 min-w-0">
+                          <span className="text-[13px] font-semibold text-[#0D1117] truncate">
+                            {card.label}
+                          </span>
+                        </div>
+                        <Switch
+                          checked={isOn}
+                          onCheckedChange={(v) => toggle(card.key, v)}
+                        />
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             );
