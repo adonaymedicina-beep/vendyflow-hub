@@ -54,8 +54,8 @@ export function CustomizeDashboardSheet({ open, onOpenChange, selected, lojaId }
   }, [open, selected]);
 
   const toggle = (key: CardKey, on: boolean) => {
-    if (DEFAULT_CARDS.includes(key)) return;
     if (on) {
+      if (local.includes(key)) return;
       if (local.length >= MAX_CARDS) {
         toast.error(`Limite de ${MAX_CARDS} indicadores atingido`);
         return;
