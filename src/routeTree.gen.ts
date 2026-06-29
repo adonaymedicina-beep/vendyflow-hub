@@ -92,6 +92,7 @@ import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/em
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
 import { Route as AppRhFuncionarioIdRouteImport } from './routes/app/rh/funcionario.$id'
 import { Route as AppProdutosIdHistoricoRouteImport } from './routes/app/produtos.$id.historico'
+import { Route as AppCrmClienteIdRouteImport } from './routes/app/crm.cliente.$id'
 import { Route as ApiPublicWhatsappWebhookRouteImport } from './routes/api/public/whatsapp/webhook'
 import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
 import { Route as ApiPublicHooksResetCotasIaRouteImport } from './routes/api/public/hooks/reset-cotas-ia'
@@ -530,6 +531,11 @@ const AppProdutosIdHistoricoRoute = AppProdutosIdHistoricoRouteImport.update({
   path: '/$id/historico',
   getParentRoute: () => AppProdutosRoute,
 } as any)
+const AppCrmClienteIdRoute = AppCrmClienteIdRouteImport.update({
+  id: '/cliente/$id',
+  path: '/cliente/$id',
+  getParentRoute: () => AppCrmRoute,
+} as any)
 const ApiPublicWhatsappWebhookRoute =
   ApiPublicWhatsappWebhookRouteImport.update({
     id: '/api/public/whatsapp/webhook',
@@ -699,6 +705,7 @@ export interface FileRoutesByFullPath {
   '/api/public/hooks/reset-cotas-ia': typeof ApiPublicHooksResetCotasIaRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
+  '/app/crm/cliente/$id': typeof AppCrmClienteIdRoute
   '/app/produtos/$id/historico': typeof AppProdutosIdHistoricoRoute
   '/app/rh/funcionario/$id': typeof AppRhFuncionarioIdRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -793,6 +800,7 @@ export interface FileRoutesByTo {
   '/api/public/hooks/reset-cotas-ia': typeof ApiPublicHooksResetCotasIaRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
+  '/app/crm/cliente/$id': typeof AppCrmClienteIdRoute
   '/app/produtos/$id/historico': typeof AppProdutosIdHistoricoRoute
   '/app/rh/funcionario/$id': typeof AppRhFuncionarioIdRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -892,6 +900,7 @@ export interface FileRoutesById {
   '/api/public/hooks/reset-cotas-ia': typeof ApiPublicHooksResetCotasIaRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
+  '/app/crm/cliente/$id': typeof AppCrmClienteIdRoute
   '/app/produtos/$id/historico': typeof AppProdutosIdHistoricoRoute
   '/app/rh/funcionario/$id': typeof AppRhFuncionarioIdRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -992,6 +1001,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/reset-cotas-ia'
     | '/api/public/payments/webhook'
     | '/api/public/whatsapp/webhook'
+    | '/app/crm/cliente/$id'
     | '/app/produtos/$id/historico'
     | '/app/rh/funcionario/$id'
     | '/lovable/email/auth/preview'
@@ -1086,6 +1096,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/reset-cotas-ia'
     | '/api/public/payments/webhook'
     | '/api/public/whatsapp/webhook'
+    | '/app/crm/cliente/$id'
     | '/app/produtos/$id/historico'
     | '/app/rh/funcionario/$id'
     | '/lovable/email/auth/preview'
@@ -1184,6 +1195,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/reset-cotas-ia'
     | '/api/public/payments/webhook'
     | '/api/public/whatsapp/webhook'
+    | '/app/crm/cliente/$id'
     | '/app/produtos/$id/historico'
     | '/app/rh/funcionario/$id'
     | '/lovable/email/auth/preview'
@@ -1812,6 +1824,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppProdutosIdHistoricoRouteImport
       parentRoute: typeof AppProdutosRoute
     }
+    '/app/crm/cliente/$id': {
+      id: '/app/crm/cliente/$id'
+      path: '/cliente/$id'
+      fullPath: '/app/crm/cliente/$id'
+      preLoaderRoute: typeof AppCrmClienteIdRouteImport
+      parentRoute: typeof AppCrmRoute
+    }
     '/api/public/whatsapp/webhook': {
       id: '/api/public/whatsapp/webhook'
       path: '/api/public/whatsapp/webhook'
@@ -1924,11 +1943,13 @@ const AppConfiguracoesRouteWithChildren =
 interface AppCrmRouteChildren {
   AppCrmFunilRoute: typeof AppCrmFunilRoute
   AppCrmSegmentosRoute: typeof AppCrmSegmentosRoute
+  AppCrmClienteIdRoute: typeof AppCrmClienteIdRoute
 }
 
 const AppCrmRouteChildren: AppCrmRouteChildren = {
   AppCrmFunilRoute: AppCrmFunilRoute,
   AppCrmSegmentosRoute: AppCrmSegmentosRoute,
+  AppCrmClienteIdRoute: AppCrmClienteIdRoute,
 }
 
 const AppCrmRouteWithChildren =
