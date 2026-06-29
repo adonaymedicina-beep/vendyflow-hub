@@ -11,9 +11,8 @@
  */
 
 import { createFileRoute } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useDashboardRealtime } from "@/hooks/use-dashboard-realtime";
 import { toast } from "sonner";
 import {
   IconDownload,
@@ -82,6 +81,11 @@ type VendaRow = {
   }[];
 };
 
+type VendedorOption = {
+  id: string;
+  nome: string;
+};
+
 function fmtBRL(cents: number) {
   return (cents / 100).toLocaleString("pt-BR", {
     style: "currency",
@@ -128,7 +132,33 @@ function statusLabel(s: string) {
 function HistoricoVendas() {
   const { tenantId } = useTenant();
   const qc = useQueryClient();
-  useDashboardRealtime(tenantId);
+
+  useEffect(() => {
+    if (!tenantId) return;
+
+    const atualizarHistorico = () => {
+      qc.invalidateQueries({ queryKey: ["historico-vendas"] });
+      qc.invalidateQueries({ queryKey: ["vendas"] });
+      qc.invalidateQueries({ queryKey: ["caixa_vendas_sessao"] });
+      qc.refetchQueries({ type: "active", queryKey: ["historico-vendas"] });
+    };
+
+    const channel = supabase.channel(`historico-vendas-live-${tenantId}`);
+
+    (["vendas", "itens_venda", "pagamentos_venda"] as const).forEach((table) => {
+      channel.on(
+        "postgres_changes",
+        { event: "*", schema: "public", table, filter: `tenant_id=eq.${tenantId}` },
+        atualizarHistorico,
+      );
+    });
+
+    channel.subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [qc, tenantId]);
 
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("todos");
@@ -150,7 +180,6 @@ function HistoricoVendas() {
         .select(
           `id, created_at, status, subtotal, desconto, total, cliente_id, vendedor_id,
            clientes(nome),
-           funcionarios:vendedor_id(nome),
            pagamentos_venda(forma_pagamento, valor),
            itens_venda(quantidade, preco_unitario, total,
              produtos(nome),
@@ -177,6 +206,30 @@ function HistoricoVendas() {
       if (error) throw error;
 
       let rows = (data ?? []) as unknown as VendaRow[];
+
+      const vendedorIds = Array.from(
+        new Set(rows.map((r) => r.vendedor_id).filter(Boolean)),
+      );
+
+      if (vendedorIds.length > 0) {
+        const { data: membros, error: membrosError } = await supabase
+          .from("tenant_members")
+          .select("user_id, nome")
+          .eq("tenant_id", tenantId!)
+          .in("user_id", vendedorIds);
+
+        if (membrosError) throw membrosError;
+
+        const nomesPorUsuario = new Map(
+          (membros ?? []).map((m: any) => [m.user_id, m.nome ?? "Usuário"]),
+        );
+
+        rows = rows.map((r) => ({
+          ...r,
+          funcionarios: { nome: nomesPorUsuario.get(r.vendedor_id) ?? "Usuário" },
+        }));
+      }
+
       if (pagFilter !== "todas") {
         rows = rows.filter((r) =>
           r.pagamentos_venda?.some((p) => {
@@ -191,18 +244,27 @@ function HistoricoVendas() {
       }
       return { rows, count: count ?? 0 };
     },
+    staleTime: 0,
+    refetchInterval: 3000,
+    refetchOnWindowFocus: true,
   });
 
   const vendedorasQuery = useQuery({
     queryKey: ["historico-vendedoras", tenantId],
     enabled: !!tenantId,
     queryFn: async () => {
-      const { data } = await supabase
-        .from("funcionarios")
-        .select("id, nome")
+      const { data, error } = await supabase
+        .from("tenant_members")
+        .select("user_id, nome")
         .eq("tenant_id", tenantId!)
+        .in("role", ["vendedor", "gerente", "admin", "owner"])
+        .eq("ativo", true)
         .order("nome");
-      return data ?? [];
+      if (error) throw error;
+      return (data ?? []).map((v: any): VendedorOption => ({
+        id: v.user_id,
+        nome: v.nome ?? "Usuário",
+      }));
     },
   });
 
