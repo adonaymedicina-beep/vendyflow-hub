@@ -132,7 +132,8 @@ export const PosWizard = () => {
     invalidateDashboardQueries(queryClient);
     ['dashboard', 'vendas', 'estoque', 'financeiro', 'caixa', 'metas', 'clientes',
      'historico-vendas', 'fin-receita', 'fin-despesas', 'fin-ticket',
-     'estoque-classificacao', 'crm-funil-clientes', 'cupons']
+     'estoque-classificacao', 'crm-funil-clientes', 'cupons',
+     'caixa_vendas_sessao', 'caixa_movimentacoes', 'caixa_sessao']
       .forEach((key) => queryClient.invalidateQueries({ queryKey: [key] }));
   };
 
