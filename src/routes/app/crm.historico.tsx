@@ -43,7 +43,7 @@ function HistoricoClientesPage() {
         .from("clientes")
         .select("id, nome, whatsapp, documento, segmento")
         .eq("tenant_id", tenantId!)
-        .eq("is_demo", false)
+        
         .order("nome", { ascending: true });
       if (error) throw error;
 
@@ -54,7 +54,7 @@ function HistoricoClientesPage() {
         .from("vendas")
         .select("cliente_id, total, created_at, status")
         .eq("tenant_id", tenantId!)
-        .eq("is_demo", false)
+        
         .in("cliente_id", ids);
       if (ve) throw ve;
 
