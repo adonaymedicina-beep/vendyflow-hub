@@ -183,9 +183,7 @@ export function useDashboardPreferences(lojaId?: string | null) {
         : await q.is("loja_id", null).maybeSingle();
       const cards = (data as any)?.selected_cards as CardKey[] | undefined;
       if (!cards || cards.length === 0) return DEFAULT_CARDS;
-      // Garantir que os padrão estão sempre primeiro
-      const extras = cards.filter((k) => !DEFAULT_CARDS.includes(k));
-      return [...DEFAULT_CARDS, ...extras].slice(0, MAX_CARDS);
+      return cards.slice(0, MAX_CARDS);
     },
     enabled: !!user,
   });
