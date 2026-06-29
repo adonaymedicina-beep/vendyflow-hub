@@ -298,7 +298,7 @@ function Caixa() {
   const sumForma = (formas: string[]) =>
     vendasAtivas.reduce((acc: number, v: any) =>
       acc + ((v.pagamentos_venda ?? [])
-        .filter((p: any) => formas.includes((p.forma || "").toLowerCase()))
+        .filter((p: any) => formas.includes((p.forma_pagamento || "").toLowerCase()))
         .reduce((s: number, p: any) => s + (p.valor || 0), 0)), 0);
   const totalPix = sumForma(["pix"]);
   const totalCartao = sumForma(["cartao", "cartão", "credito", "crédito", "debito", "débito", "cartao_credito", "cartao_debito"]);
