@@ -50,6 +50,7 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
+import { Receipt as ReceiptDialog } from "@/components/app/pos/Receipt";
 
 export const Route = createFileRoute("/app/vendas/")({
   component: HistoricoVendas,
@@ -748,65 +749,27 @@ function DetailDrawer({
   const pag = venda.pagamentos_venda?.[0];
   const dt = new Date(venda.created_at);
   const cancelada = venda.status === "cancelada";
+  const [receiptOpen, setReceiptOpen] = useState(false);
 
-  function enviarWhatsApp() {
-    const itensTexto = (venda.itens_venda ?? [])
-      .map(
-        (i) =>
-          `• ${i.quantidade}x ${i.produtos?.nome ?? "Item"} — ${(i.total / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}`
-      )
-      .join("\n");
-    const texto = encodeURIComponent(
-      `*Comprovante Vendy360*\n\n` +
-      `Venda: #${venda.id.slice(0, 8)}\n` +
-      `Data: ${dt.toLocaleString("pt-BR")}\n` +
-      `Cliente: ${venda.clientes?.nome ?? "Cliente final"}\n\n` +
-      `*Itens:*\n${itensTexto}\n\n` +
-      `*Total pago: ${(venda.total / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}*`
-    );
-    window.open(`https://wa.me/?text=${texto}`, "_blank");
-  }
+  // Adapta o registro da venda para o formato esperado pelo Receipt do PDV
+  const receiptVenda = useMemo(
+    () => ({
+      numero: venda.id.slice(0, 8),
+      cart: (venda.itens_venda ?? []).map((i) => ({
+        nome: i.produtos?.nome ?? "Item",
+        quantidade: i.quantidade,
+        preco_unitario: i.preco_unitario,
+      })),
+      pagamentos: venda.pagamentos_venda ?? [],
+      vendedores: venda.funcionarios?.nome ? [{ nome: venda.funcionarios.nome }] : [],
+      cliente: venda.clientes ? { nome: venda.clientes.nome } : null,
+      total: venda.total,
+      subtotal: venda.subtotal,
+      desconto: venda.desconto,
+    }),
+    [venda],
+  );
 
-  function imprimirComprovante() {
-    const itensHtml = (venda.itens_venda ?? [])
-      .map(
-        (i) =>
-          `<li>${i.quantidade}x ${i.produtos?.nome ?? "Item"} — ${(i.total / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</li>`
-      )
-      .join("");
-    const conteudo = `
-      <html>
-        <head>
-          <title>Comprovante #${venda.id.slice(0, 8)}</title>
-          <style>
-            body { font-family: Arial, sans-serif; padding: 24px; max-width: 380px; }
-            h2 { font-size: 16px; margin-bottom: 8px; }
-            p { font-size: 13px; margin: 4px 0; color: #374151; }
-            ul { padding-left: 16px; margin: 8px 0; }
-            li { font-size: 13px; margin: 2px 0; }
-            .total { font-size: 15px; font-weight: bold; border-top: 1px solid #e5e7eb; padding-top: 8px; margin-top: 8px; }
-            .rodape { font-size: 11px; color: #9ca3af; margin-top: 16px; }
-          </style>
-        </head>
-        <body>
-          <h2>Vendy360 — Comprovante</h2>
-          <p><strong>Venda:</strong> #${venda.id.slice(0, 8)}</p>
-          <p><strong>Data:</strong> ${dt.toLocaleString("pt-BR")}</p>
-          <p><strong>Cliente:</strong> ${venda.clientes?.nome ?? "Cliente final"}</p>
-          <p><strong>Vendedora:</strong> ${venda.funcionarios?.nome ?? "—"}</p>
-          <ul>${itensHtml}</ul>
-          <p class="total">Total pago: ${(venda.total / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</p>
-          <p class="rodape">Obrigada pela preferência!</p>
-        </body>
-      </html>
-    `;
-    const janela = window.open("", "_blank");
-    if (janela) {
-      janela.document.write(conteudo);
-      janela.document.close();
-      janela.print();
-    }
-  }
 
   return (
     <div className="flex flex-col h-full">
@@ -886,12 +849,16 @@ function DetailDrawer({
       </div>
 
       <div className="p-5 space-y-2 border-t" style={{ borderTopWidth: "0.5px" }}>
-        <Button className="w-full gap-2 bg-green-500 hover:bg-green-600 text-white" onClick={enviarWhatsApp}>
-          <IconBrandWhatsapp size={16} /> Enviar comprovante
+        <Button className="w-full gap-2" style={{ background: BRAND, color: "#fff" }} onClick={() => setReceiptOpen(true)}>
+          <IconReceipt size={16} /> Ver comprovante
         </Button>
-        <Button variant="outline" className="w-full gap-2" style={{ borderWidth: "0.5px" }} onClick={imprimirComprovante}>
+        <Button variant="outline" className="w-full gap-2 bg-green-500 hover:bg-green-600 text-white border-none" onClick={() => setReceiptOpen(true)}>
+          <IconBrandWhatsapp size={16} /> Enviar por WhatsApp
+        </Button>
+        <Button variant="outline" className="w-full gap-2" style={{ borderWidth: "0.5px" }} onClick={() => setReceiptOpen(true)}>
           <IconPrinter size={16} /> Imprimir comprovante
         </Button>
+        <ReceiptDialog open={receiptOpen} onOpenChange={setReceiptOpen} venda={receiptVenda} />
         {cancelada ? (
           <p className="text-xs text-muted-foreground text-center">
             Esta venda foi cancelada
