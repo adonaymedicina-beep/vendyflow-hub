@@ -119,6 +119,61 @@ function Caixa() {
     enabled: !!sessao?.id,
   });
 
+  const { data: vendasSessao } = useQuery({
+    queryKey: ["caixa_vendas_sessao", sessao?.id],
+    queryFn: async () => {
+      if (!sessao?.id) return [];
+      const { data, error } = await supabase
+        .from("vendas")
+        .select("id, total, subtotal, desconto, status, created_at, cliente_id, clientes(nome)")
+        .eq("sessao_id", sessao.id)
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!sessao?.id,
+  });
+
+  async function handleCancelarVenda() {
+    if (!cancelVendaId) return;
+    setCancelando(true);
+    try {
+      const venda = vendasSessao?.find((v) => v.id === cancelVendaId);
+      const { error } = await supabase.rpc("cancelar_venda_completo", { p_venda_id: cancelVendaId });
+      if (error) throw error;
+
+      if (venda?.cliente_id) {
+        try {
+          await supabase.rpc("atualizar_segmento_cliente" as any, { p_cliente_id: venda.cliente_id });
+        } catch {}
+      }
+
+      toast.success("Venda cancelada — estoque, financeiro e caixa estornados");
+      setCancelVendaId(null);
+
+      // Invalida tudo que depende da venda
+      queryClient.invalidateQueries({ queryKey: ["caixa_vendas_sessao"] });
+      queryClient.invalidateQueries({ queryKey: ["caixa_movimentacoes"] });
+      queryClient.invalidateQueries({ queryKey: ["caixa_sessao"] });
+      queryClient.invalidateQueries({ queryKey: ["historico-vendas"] });
+      queryClient.invalidateQueries({ queryKey: ["kpi-card"] });
+      queryClient.invalidateQueries({ queryKey: ["sales-chart"] });
+      queryClient.invalidateQueries({ queryKey: ["fin-receita"] });
+      queryClient.invalidateQueries({ queryKey: ["fin-despesas"] });
+      queryClient.invalidateQueries({ queryKey: ["fin-ticket"] });
+      queryClient.invalidateQueries({ queryKey: ["estoque-classificacao"] });
+      queryClient.invalidateQueries({ queryKey: ["produtos"] });
+      queryClient.invalidateQueries({ queryKey: ["clientes"] });
+      queryClient.invalidateQueries({ queryKey: ["crm-funil-clientes"] });
+      queryClient.invalidateQueries({ queryKey: ["lancamentos_financeiros"] });
+      queryClient.invalidateQueries({ queryKey: ["comissoes"] });
+    } catch (e: any) {
+      toast.error(e?.message || "Erro ao cancelar venda");
+    } finally {
+      setCancelando(false);
+    }
+  }
+
   const openMutation = useMutation({
     mutationFn: async (valor: number) => {
       if (!tenantId || !loja || !user) throw new Error("Dados incompletos");
