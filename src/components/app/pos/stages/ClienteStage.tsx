@@ -181,8 +181,14 @@ export const ClienteStage: React.FC<ClienteStageProps> = ({
                     {typeof c.documento === 'string' && c.documento ? <> • CPF {c.documento}</> : null}
                   </p>
                 </div>
-                <Button variant="outline" className="rounded-xl font-black text-xs text-blue-600 border-blue-200 gap-2">
-                  Ver perfil completo <ExternalLink className="w-3 h-3" />
+                <Button
+                  asChild
+                  variant="outline"
+                  className="rounded-xl font-black text-xs text-blue-600 border-blue-200 gap-2"
+                >
+                  <a href={`/app/crm/cliente/${c.id}`} target="_blank" rel="noreferrer">
+                    Ver perfil completo <ExternalLink className="w-3 h-3" />
+                  </a>
                 </Button>
               </div>
 
