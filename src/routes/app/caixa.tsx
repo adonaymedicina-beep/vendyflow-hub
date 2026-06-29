@@ -66,6 +66,24 @@ function formatBRL(cents: number) {
   return (cents / 100).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
+function extractVendaIdFromDescricao(descricao?: string | null) {
+  return descricao?.match(/Venda #([0-9a-f-]{36})/i)?.[1] ?? null;
+}
+
+function isCancelamentoMovimento(movimento: any) {
+  const descricao = String(movimento?.descricao ?? "");
+  return movimento?.tipo === "estorno_cancelamento"
+    || ((movimento?.tipo === "saida" || movimento?.tipo === "estorno") && /estorno|cancelamento/i.test(descricao));
+}
+
+function getMovimentoSignedValue(movimento: any) {
+  const valor = Math.abs(Number(movimento?.valor) || 0);
+  if (["sangria", "saida", "estorno", "estorno_cancelamento"].includes(movimento?.tipo) || isCancelamentoMovimento(movimento)) {
+    return -valor;
+  }
+  return valor;
+}
+
 function Caixa() {
   const { tenantId } = useTenant();
   const { user } = useAuth();
@@ -125,13 +143,15 @@ function Caixa() {
       if (!sessao?.id) return [];
       const { data, error } = await supabase
         .from("vendas")
-        .select("id, total, subtotal, desconto, status, created_at, cliente_id, clientes(nome), pagamentos_venda(forma_pagamento, valor)")
+        .select("id, total, subtotal, desconto, status, created_at, cliente_id, clientes(nome), pagamentos_venda(forma_pagamento, valor, status)")
         .eq("sessao_id", sessao.id)
         .order("created_at", { ascending: false });
       if (error) throw error;
       return data;
     },
     enabled: !!sessao?.id,
+    refetchInterval: 3000,
+    refetchOnWindowFocus: true,
   });
 
 
@@ -277,18 +297,33 @@ function Caixa() {
     );
   }
 
-  // IDs de vendas canceladas — para excluir movimentações órfãs dos totais
+  const movimentos = movimentacoes ?? [];
+
+  // IDs de vendas canceladas — no saldo do caixa, a entrada original e o estorno precisam se anular.
   const cancelledIds = new Set(
     (vendasSessao ?? []).filter((v: any) => v.status === "cancelada").map((v: any) => v.id as string),
   );
-  const isCancelledVendaMov = (m: any) =>
-    m.tipo === "venda" && typeof m.descricao === "string" &&
-    [...cancelledIds].some((id) => m.descricao.includes(id));
+  const estornoVendaIds = new Set(
+    movimentos.filter(isCancelamentoMovimento).map((m: any) => extractVendaIdFromDescricao(m.descricao)).filter(Boolean) as string[],
+  );
+  const shouldCountVendaMovimento = (m: any) => {
+    if (m.tipo !== "venda") return false;
+    const vendaId = extractVendaIdFromDescricao(m.descricao);
+    if (!vendaId) return true;
+    if (!cancelledIds.has(vendaId)) return true;
+    return estornoVendaIds.has(vendaId);
+  };
 
-  const entradas = movimentacoes?.filter((m) => (m.tipo === "venda" || m.tipo === "suprimento") && !isCancelledVendaMov(m)) || [];
-  const saidas = movimentacoes?.filter((m) => m.tipo === "sangria" || m.tipo === "saida" || m.tipo === "estorno_cancelamento") || [];
-  const totalEntradas = entradas.reduce((acc, m) => acc + (m.valor || 0), 0);
-  const totalSaidas = saidas.reduce((acc, m) => acc + Math.abs(m.valor || 0), 0);
+  const entradasCaixa = movimentos.filter((m: any) => shouldCountVendaMovimento(m) || m.tipo === "suprimento" || m.tipo === "entrada");
+  const sangriasManuais = movimentos.filter((m: any) => m.tipo === "sangria");
+  const estornosCancelamento = movimentos.filter(isCancelamentoMovimento);
+  const outrasSaidas = movimentos.filter((m: any) => ["saida", "estorno"].includes(m.tipo) && !isCancelamentoMovimento(m));
+
+  const totalEntradas = entradasCaixa.reduce((acc: number, m: any) => acc + Math.abs(Number(m.valor) || 0), 0);
+  const totalSangrias = sangriasManuais.reduce((acc: number, m: any) => acc + Math.abs(Number(m.valor) || 0), 0);
+  const totalEstornosCancelamento = estornosCancelamento.reduce((acc: number, m: any) => acc + Math.abs(Number(m.valor) || 0), 0);
+  const totalOutrasSaidas = outrasSaidas.reduce((acc: number, m: any) => acc + Math.abs(Number(m.valor) || 0), 0);
+  const totalSaidas = totalSangrias + totalEstornosCancelamento + totalOutrasSaidas;
   const saldoAtual = (sessao.saldo_inicial || 0) + totalEntradas - totalSaidas;
 
   const vendasAtivas = (vendasSessao ?? []).filter((v: any) => v.status !== "cancelada");
@@ -298,7 +333,7 @@ function Caixa() {
   const sumForma = (formas: string[]) =>
     vendasAtivas.reduce((acc: number, v: any) =>
       acc + ((v.pagamentos_venda ?? [])
-        .filter((p: any) => formas.includes((p.forma_pagamento || "").toLowerCase()))
+        .filter((p: any) => p.status !== "cancelado" && formas.includes((p.forma_pagamento || "").toLowerCase()))
         .reduce((s: number, p: any) => s + (p.valor || 0), 0)), 0);
   const totalPix = sumForma(["pix"]);
   const totalCartao = sumForma(["cartao", "cartão", "credito", "crédito", "debito", "débito", "cartao_credito", "cartao_debito"]);
@@ -340,23 +375,32 @@ function Caixa() {
             <div className="text-5xl font-black mt-2">R$ {formatBRL(saldoAtual)}</div>
             <p className="text-sm text-white/50 font-medium mt-2">Este é o valor disponível no momento em dinheiro no caixa.</p>
 
-            <div className="border-t border-white/10 mt-6 pt-5 grid grid-cols-2 gap-6">
+            <div className="border-t border-white/10 mt-6 pt-5 grid grid-cols-1 sm:grid-cols-3 gap-6">
               <div className="flex items-center gap-3">
                 <div className="w-11 h-11 rounded-full bg-emerald-500/15 flex items-center justify-center text-emerald-400">
                   <ArrowDownRight className="w-5 h-5" />
                 </div>
                 <div>
-                  <div className="text-[10px] font-bold uppercase tracking-widest text-white/50">Total de entradas</div>
+                  <div className="text-[10px] font-bold uppercase tracking-widest text-white/50">Entradas no caixa</div>
                   <div className="text-xl font-black text-emerald-400 mt-0.5">R$ {formatBRL(totalEntradas)}</div>
                 </div>
               </div>
               <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-full bg-red-500/15 flex items-center justify-center text-red-400">
+                <div className="w-11 h-11 rounded-full bg-amber-500/15 flex items-center justify-center text-amber-300">
+                  <Ban className="w-5 h-5" />
+                </div>
+                <div>
+                  <div className="text-[10px] font-bold uppercase tracking-widest text-white/50">Estornos/cancel.</div>
+                  <div className="text-xl font-black text-amber-300 mt-0.5">R$ {formatBRL(totalEstornosCancelamento)}</div>
+                </div>
+              </div>
+              <div className="flex items-center gap-3">
+                <div className="w-11 h-11 rounded-full bg-red-500/15 flex items-center justify-center text-red-300">
                   <ArrowUpRight className="w-5 h-5" />
                 </div>
                 <div>
-                  <div className="text-[10px] font-bold uppercase tracking-widest text-white/50">Total de sangrias</div>
-                  <div className="text-xl font-black text-red-400 mt-0.5">R$ {formatBRL(totalSaidas)}</div>
+                  <div className="text-[10px] font-bold uppercase tracking-widest text-white/50">Sangrias manuais</div>
+                  <div className="text-xl font-black text-red-300 mt-0.5">R$ {formatBRL(totalSangrias)}</div>
                 </div>
               </div>
             </div>
@@ -404,7 +448,7 @@ function Caixa() {
             <Receipt className="w-4 h-4 text-slate-400" />
             <span className="text-[11px] font-bold uppercase tracking-[0.15em] text-slate-400">Vendas da Sessão</span>
           </div>
-          <span className="text-xs font-bold text-slate-400">{vendasSessao?.length || 0} venda(s)</span>
+          <span className="text-xs font-bold text-slate-400">{vendasAtivas.length} ativa(s) · {cancelledIds.size} cancelada(s)</span>
         </div>
         {vendasSessao && vendasSessao.length > 0 ? (
           <div className="divide-y divide-slate-100">
@@ -472,13 +516,25 @@ function Caixa() {
                 visibleMovs.map((move) => {
                   const isVenda = move.tipo === "venda";
                   const isSangria = move.tipo === "sangria";
-                  const isSupr = move.tipo === "suprimento";
-                  const cfg = isVenda
+                  const isSupr = move.tipo === "suprimento" || move.tipo === "entrada";
+                  const isCancelamento = isCancelamentoMovimento(move);
+                  const vendaMovId = extractVendaIdFromDescricao(move.descricao);
+                  const isVendaCancelada = isVenda && vendaMovId && cancelledIds.has(vendaMovId);
+                  const signedValue = getMovimentoSignedValue(move);
+                  const cfg = isCancelamento
+                    ? { bg: "bg-amber-50", text: "text-amber-600", icon: <Ban className="w-4 h-4" /> }
+                    : isVendaCancelada
+                    ? { bg: "bg-slate-100", text: "text-slate-500", icon: <DollarSign className="w-4 h-4" /> }
+                    : isVenda
                     ? { bg: "bg-emerald-50", text: "text-emerald-600", icon: <DollarSign className="w-4 h-4" /> }
-                    : isSangria
+                    : isSangria || signedValue < 0
                     ? { bg: "bg-red-50", text: "text-red-500", icon: <Minus className="w-4 h-4" /> }
                     : { bg: "bg-emerald-50", text: "text-emerald-600", icon: <Plus className="w-4 h-4" /> };
-                  const title = isVenda
+                  const title = isCancelamento
+                    ? "Estorno de cancelamento"
+                    : isVendaCancelada
+                    ? "Venda cancelada — entrada original"
+                    : isVenda
                     ? `Venda #${move.id.substring(0, 8)}`
                     : isSangria ? "Sangria" : isSupr ? "Suprimento" : move.descricao || move.tipo;
                   return (
@@ -493,8 +549,8 @@ function Caixa() {
                         <p className="text-sm font-black text-slate-900 truncate">{title}</p>
                         <p className="text-xs text-slate-400 font-medium truncate">{move.descricao || (isVenda ? "Crédito" : "—")}</p>
                       </div>
-                      <p className={cn("text-sm font-black tabular-nums shrink-0", move.valor < 0 ? "text-red-500" : "text-emerald-600")}>
-                        {move.valor < 0 ? "- " : "+ "}R$ {formatBRL(Math.abs(move.valor))}
+                      <p className={cn("text-sm font-black tabular-nums shrink-0", signedValue < 0 ? "text-red-500" : "text-emerald-600")}>
+                        {signedValue < 0 ? "- " : "+ "}R$ {formatBRL(Math.abs(signedValue))}
                       </p>
                     </div>
                   );
