@@ -515,6 +515,33 @@ function Caixa() {
         </Card>
       </div>
 
+      {/* Confirmação de cancelamento de venda */}
+      <Dialog open={!!cancelVendaId} onOpenChange={(o) => !o && setCancelVendaId(null)}>
+        <DialogContent className="max-w-md rounded-[32px] border-none shadow-2xl">
+          <DialogHeader>
+            <DialogTitle className="text-2xl font-black text-slate-900 flex items-center gap-2">
+              <Ban className="w-6 h-6 text-red-500" /> Cancelar venda?
+            </DialogTitle>
+            <DialogDescription className="font-bold text-slate-500">
+              Esta ação estornará o estoque, removerá os lançamentos financeiros, devolverá crédito/fidelidade ao cliente e registrará estorno no caixa. Não pode ser desfeita.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="mt-4 gap-2">
+            <Button variant="outline" onClick={() => setCancelVendaId(null)} className="font-black">
+              Voltar
+            </Button>
+            <Button
+              onClick={handleCancelarVenda}
+              disabled={cancelando}
+              className="font-black bg-red-500 hover:bg-red-600 text-white px-6 gap-2"
+            >
+              {cancelando ? <Loader2 className="w-4 h-4 animate-spin" /> : <Ban className="w-4 h-4" />}
+              Confirmar cancelamento
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
       <Dialog open={isMovimentacaoOpen} onOpenChange={setIsMovimentacaoOpen}>
         <DialogContent className="max-w-md rounded-[32px] border-none shadow-2xl p-0 overflow-hidden">
           <form onSubmit={handleMovimentacao}>
