@@ -241,7 +241,9 @@ function Dashboard() {
               </SelectContent>
             </Select>
           )}
+        </div>
       </div>
+
 
 
       {/* Main content */}
