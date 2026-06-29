@@ -94,12 +94,14 @@ export function ActionsList() {
         ) : (
           acoes.map((it, i) => (
             <div key={i} className="flex items-start gap-2.5">
-              <div
-                className="h-8 w-8 rounded-lg flex items-center justify-center text-[14px] shrink-0"
-                style={{ background: it.bg }}
-              >
-                {it.emoji}
-              </div>
+              {!it.isEmpty && (
+                <div
+                  className="h-8 w-8 rounded-lg flex items-center justify-center text-[14px] shrink-0"
+                  style={{ background: it.bg }}
+                >
+                  {it.emoji}
+                </div>
+              )}
               <div className="min-w-0">
                 <div className="text-[12px] font-bold text-[#0D1117]">{it.title}</div>
                 <div className="text-[10.5px] text-[#6B7280]">{it.desc}</div>
