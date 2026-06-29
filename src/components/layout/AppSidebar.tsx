@@ -111,7 +111,7 @@ const groups: NavGroup[] = [
       { title: "Dashboard", href: "/app", icon: <LayoutDashboard className="w-4 h-4" /> },
       { title: "PDV", href: "/app/pdv", icon: <ShoppingCart className="w-4 h-4" />, feature: "pdv" },
       { title: "Caixa / Z", href: "/app/caixa", icon: <Calculator className="w-4 h-4" /> },
-      { title: "Atendimentos", href: "/app/atendimentos", icon: <MessageSquare className="w-4 h-4" /> },
+      
       { title: "Malinha Fashion", href: "/app/malinhas", icon: <ShoppingBag className="w-4 h-4" />, feature: "malinha" },
       { title: "Histórico de Vendas", href: "/app/vendas", icon: <HistoryIcon className="w-4 h-4" /> },
     ]
