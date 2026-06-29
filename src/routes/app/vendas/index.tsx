@@ -221,8 +221,9 @@ function HistoricoVendas() {
   }, [rowsRaw, search]);
 
   const resumo = useMemo(() => {
-    const totalCents = filtered.reduce((a, r) => a + (r.total || 0), 0);
-    const count = filtered.length;
+    const ativos = filtered.filter((r) => r.status !== "cancelada");
+    const totalCents = ativos.reduce((a, r) => a + (r.total || 0), 0);
+    const count = ativos.length;
     const ticket = count ? Math.round(totalCents / count) : 0;
     const cancel = filtered.filter((r) => r.status === "cancelada").length;
     return { totalCents, count, ticket, cancel };
