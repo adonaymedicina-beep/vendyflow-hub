@@ -13,6 +13,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useDashboardRealtime } from "@/hooks/use-dashboard-realtime";
 import { toast } from "sonner";
 import {
   IconDownload,
@@ -127,6 +128,7 @@ function statusLabel(s: string) {
 function HistoricoVendas() {
   const { tenantId } = useTenant();
   const qc = useQueryClient();
+  useDashboardRealtime(tenantId);
 
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("todos");
