@@ -88,7 +88,7 @@ const CATALOGO: TemplateDef[] = [
   {
     gatilho: "aniversario_casamento",
     label: "Aniversário de casamento",
-    icon: IconRingsWedding,
+    icon: IconHeartHandshake,
     vars: ["{nome}", "{parceiro}"],
     mensagem: "Olá {nome}! Parabéns pelo seu aniversário de casamento com {parceiro}! 💍 Temos sugestões especiais te esperando.",
     ativa: true,
