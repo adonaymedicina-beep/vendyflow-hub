@@ -121,6 +121,7 @@ const groups: NavGroup[] = [
     icon: <Users className="w-4 h-4" />,
     items: [
       { title: "CRM", href: "/app/crm", icon: <Users className="w-4 h-4" /> },
+      { title: "Histórico do cliente", href: "/app/crm/historico", icon: <HistoryIcon className="w-4 h-4" /> },
       { title: "Funil (Kanban)", href: "/app/crm/funil", icon: <Users className="w-4 h-4" /> },
       { title: "Segmentos", href: "/app/crm/segmentos", icon: <Users className="w-4 h-4" /> },
       
