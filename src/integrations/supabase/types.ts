@@ -6896,10 +6896,9 @@ export type Database = {
         }
         Returns: Json
       }
-      cancelar_venda_completo: {
-        Args: { p_tenant_id: string; p_venda_id: string }
-        Returns: Json
-      }
+      cancelar_venda_completo:
+        | { Args: { p_venda_id: string }; Returns: undefined }
+        | { Args: { p_tenant_id: string; p_venda_id: string }; Returns: Json }
       check_feature: {
         Args: { _feature: string; _tenant_id: string }
         Returns: boolean
