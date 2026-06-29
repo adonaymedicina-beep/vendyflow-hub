@@ -54,7 +54,7 @@ function HistoricoClientesPage() {
         .from("vendas")
         .select("cliente_id, total, created_at, status")
         .eq("tenant_id", tenantId!)
-        
+        .neq("status", "cancelada")
         .in("cliente_id", ids);
       if (ve) throw ve;
 

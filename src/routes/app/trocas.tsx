@@ -328,6 +328,7 @@ function NovaTrocaDialog({
         .select("id, total, created_at")
         .eq("tenant_id", tenantId)
         .eq("cliente_id", clienteId)
+        .neq("status", "cancelada")
         .order("created_at", { ascending: false })
         .limit(20);
       return data ?? [];
