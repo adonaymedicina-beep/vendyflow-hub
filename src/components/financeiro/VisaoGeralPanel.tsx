@@ -80,9 +80,6 @@ export function VisaoGeralPanel({ onGoToTab }: { onGoToTab?: (tab: "crediario" |
         <h2 className="text-xl font-black tracking-tight text-slate-900 flex items-center gap-2">
           <DollarSign className="w-5 h-5 text-slate-700" /> Visão Geral de Recebimentos
         </h2>
-        <p className="text-slate-500 font-bold text-xs">
-          Soma de tudo que vai entrar — crediário interno + outros recebíveis (cartão, Pix, boleto)
-        </p>
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
