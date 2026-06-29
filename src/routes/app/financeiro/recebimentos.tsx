@@ -40,9 +40,6 @@ function RecebimentosPage() {
         </div>
         <div>
           <h1 className="text-3xl font-black tracking-tight text-slate-900">Recebimentos</h1>
-          <p className="text-slate-500 font-bold text-sm">
-            Tudo que vai entrar no caixa — crediário interno e demais recebíveis em um só lugar
-          </p>
         </div>
       </div>
 
