@@ -69,6 +69,7 @@ export function DynamicKpiCard({ cardKey, tenantId, lojaId, vendedorId, dateFrom
             .select("total")
             .eq("tenant_id", tenantId)
             .eq("status", "finalizada")
+            .neq("status", "cancelada")
             .gte("created_at", isoFrom);
           if (isoTo) q = q.lte("created_at", isoTo);
           if (lojaId) q = q.eq("loja_id", lojaId);
@@ -83,6 +84,7 @@ export function DynamicKpiCard({ cardKey, tenantId, lojaId, vendedorId, dateFrom
             .select("total")
             .eq("tenant_id", tenantId)
             .eq("status", "finalizada")
+            .neq("status", "cancelada")
             .gte("created_at", isoFrom);
           if (isoTo) q = q.lte("created_at", isoTo);
           if (lojaId) q = q.eq("loja_id", lojaId);
@@ -99,6 +101,7 @@ export function DynamicKpiCard({ cardKey, tenantId, lojaId, vendedorId, dateFrom
             .select("cliente_id")
             .eq("tenant_id", tenantId)
             .eq("status", "finalizada")
+            .neq("status", "cancelada")
             .gte("created_at", isoFrom);
           if (isoTo) q = q.lte("created_at", isoTo);
           if (lojaId) q = q.eq("loja_id", lojaId);
@@ -130,6 +133,7 @@ export function DynamicKpiCard({ cardKey, tenantId, lojaId, vendedorId, dateFrom
             .select("id", { count: "exact", head: true })
             .eq("tenant_id", tenantId)
             .eq("status", "finalizada")
+            .neq("status", "cancelada")
             .gte("created_at", isoFrom);
           if (isoTo) q = q.lte("created_at", isoTo);
           if (lojaId) q = q.eq("loja_id", lojaId);

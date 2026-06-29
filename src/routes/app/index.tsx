@@ -99,6 +99,7 @@ function Dashboard() {
         .select("total")
         .eq("tenant_id", tenantId!)
         .eq("status", "finalizada")
+        .neq("status", "cancelada")
         .gte("created_at", inicioMes);
       if (lojaIdParam) vendasQuery = vendasQuery.eq("loja_id", lojaIdParam);
       if (vendedorIdParam) vendasQuery = vendasQuery.eq("vendedor_id", vendedorIdParam);

@@ -16,6 +16,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
   IconDownload,
+  IconLoader2,
   IconSearch,
   IconX,
   IconReceipt,
@@ -135,6 +136,7 @@ function HistoricoVendas() {
 
   const [selected, setSelected] = useState<VendaRow | null>(null);
   const [cancelTarget, setCancelTarget] = useState<VendaRow | null>(null);
+  const [cancelando, setCancelando] = useState(false);
 
   const vendasQuery = useQuery({
     // (error exposto via vendasQuery.error para o boundary inline abaixo)
@@ -263,35 +265,51 @@ function HistoricoVendas() {
   }
 
   async function confirmarCancelamento() {
-    if (!cancelTarget) return;
-    const { error } = await supabase.rpc("cancelar_venda_completo", {
-      p_venda_id: cancelTarget.id,
-    });
-    if (error) {
-      toast.error(error.message);
-      return;
-    }
-    toast.success("Venda cancelada e valores estornados");
-    setCancelTarget(null);
-    setSelected((s) => (s?.id === cancelTarget.id ? { ...s, status: "cancelada" } : s));
-    qc.invalidateQueries({ queryKey: ["historico-vendas"] });
-    qc.invalidateQueries({ queryKey: ["kpi-card"] });
-    qc.invalidateQueries({ queryKey: ["sales-chart"] });
-    qc.invalidateQueries({ queryKey: ["fin-receita"] });
-    qc.invalidateQueries({ queryKey: ["fin-despesas"] });
-    qc.invalidateQueries({ queryKey: ["fin-ticket"] });
-    qc.invalidateQueries({ queryKey: ["estoque-classificacao"] });
+    if (!cancelTarget || !tenantId) return;
+    setCancelando(true);
+    try {
+      const { error } = await supabase.rpc("cancelar_venda_completo", {
+        p_venda_id: cancelTarget.id,
+        p_tenant_id: tenantId,
+      });
+      if (error) throw error;
 
-    // Recalcular segmento do cliente cancelado
-    if (cancelTarget?.cliente_id) {
-      try {
-        await supabase.rpc('atualizar_segmento_cliente' as any, {
-          p_cliente_id: cancelTarget.cliente_id,
-        });
-        qc.invalidateQueries({ queryKey: ['crm-funil-clientes'] });
-      } catch (e) {
-        console.warn('Segmento não atualizado:', e);
-      }
+      toast.success("Venda cancelada com sucesso");
+      setCancelTarget(null);
+      setSelected((s) => (s?.id === cancelTarget.id ? { ...s, status: "cancelada" } : s));
+
+      [
+        "dashboard",
+        "vendas",
+        "historico-vendas",
+        "estoque",
+        "estoque-classificacao",
+        "financeiro",
+        "fin-receita",
+        "fin-despesas",
+        "fin-ticket",
+        "caixa",
+        "caixa_vendas_sessao",
+        "caixa_movimentacoes",
+        "caixa_sessao",
+        "metas",
+        "goal-progress",
+        "clientes",
+        "cliente-profile",
+        "cliente-vendas",
+        "crm-funil-clientes",
+        "comissoes",
+        "fidelidade",
+        "cupons",
+        "kpi-card",
+        "sales-chart",
+        "vendas-dre",
+        "itens-venda-dre",
+      ].forEach((key) => qc.invalidateQueries({ queryKey: [key] }));
+    } catch (e: any) {
+      toast.error(e?.message || "Erro ao cancelar venda");
+    } finally {
+      setCancelando(false);
     }
   }
 
@@ -604,8 +622,10 @@ function HistoricoVendas() {
             </Button>
             <Button
               onClick={confirmarCancelamento}
+              disabled={cancelando}
               className="bg-red-500 hover:bg-red-600 text-white"
             >
+              {cancelando && <IconLoader2 size={16} className="mr-2 animate-spin" />}
               Confirmar cancelamento
             </Button>
           </DialogFooter>
