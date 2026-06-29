@@ -78,6 +78,8 @@ function Caixa() {
   const [movDesc, setMovDesc] = useState("");
   const [saldoInicial, setSaldoInicial] = useState("0,00");
   const [showAll, setShowAll] = useState(false);
+  const [cancelVendaId, setCancelVendaId] = useState<string | null>(null);
+  const [cancelando, setCancelando] = useState(false);
 
   const { data: loja } = useQuery({
     queryKey: ["loja_principal", tenantId],
