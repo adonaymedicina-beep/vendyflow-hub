@@ -7,15 +7,19 @@
  */
 
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Settings, Store, CreditCard, ShieldCheck, Users, Database,
-  Percent, XCircle, ChevronRight, Globe, Image as ImageIcon,
+  Percent, XCircle, ChevronRight, Globe, Image as ImageIcon, Loader2,
 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useTenant } from "@/hooks/use-tenant";
+import { supabase } from "@/integrations/supabase/client";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/app/configuracoes")({ component: Configuracoes });
 
@@ -27,8 +31,71 @@ const SECOES = [
   { key: "cancelamento", titulo: "Cancelar Assinatura", desc: "Encerrar plano com feedback", href: "/app/configuracoes/cancelamento", icon: XCircle, cor: "bg-red-50 text-red-600" },
 ] as const;
 
+type FormState = {
+  store_name: string; document: string; whatsapp_phone: string;
+  rua: string; numero: string; bairro: string; cidade: string; cep: string;
+};
+const EMPTY: FormState = { store_name: "", document: "", whatsapp_phone: "", rua: "", numero: "", bairro: "", cidade: "", cep: "" };
+
 function Configuracoes() {
   const [tab, setTab] = useState("geral");
+  const { tenantId } = useTenant();
+  const qc = useQueryClient();
+  const [form, setForm] = useState<FormState>(EMPTY);
+
+  const { data: tenantFull, isLoading } = useQuery({
+    queryKey: ["tenant-full", tenantId],
+    queryFn: async () => {
+      if (!tenantId) return null;
+      const { data, error } = await supabase
+        .from("tenants")
+        .select("store_name, document, whatsapp_phone, address")
+        .eq("id", tenantId)
+        .maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!tenantId,
+  });
+
+  useEffect(() => {
+    if (!tenantFull) return;
+    const addr = (tenantFull.address ?? {}) as Record<string, string>;
+    setForm({
+      store_name: tenantFull.store_name ?? "",
+      document: tenantFull.document ?? "",
+      whatsapp_phone: tenantFull.whatsapp_phone ?? "",
+      rua: addr.rua ?? "", numero: addr.numero ?? "", bairro: addr.bairro ?? "",
+      cidade: addr.cidade ?? "", cep: addr.cep ?? "",
+    });
+  }, [tenantFull]);
+
+  const save = useMutation({
+    mutationFn: async () => {
+      if (!tenantId) throw new Error("Tenant não encontrado");
+      if (!form.store_name || form.store_name.trim().length < 2) {
+        throw new Error("Nome comercial deve ter ao menos 2 caracteres");
+      }
+      const { error } = await supabase
+        .from("tenants")
+        .update({
+          store_name: form.store_name.trim(),
+          document: form.document || null,
+          whatsapp_phone: form.whatsapp_phone || null,
+          address: { rua: form.rua, numero: form.numero, bairro: form.bairro, cidade: form.cidade, cep: form.cep },
+        })
+        .eq("id", tenantId);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success("Dados da loja salvos com sucesso");
+      qc.invalidateQueries({ queryKey: ["tenant-full", tenantId] });
+      qc.invalidateQueries({ queryKey: ["tenant"] });
+    },
+    onError: (e: any) => toast.error(e?.message ?? "Erro ao salvar"),
+  });
+
+  const set = <K extends keyof FormState>(k: K, v: string) => setForm((f) => ({ ...f, [k]: v }));
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
