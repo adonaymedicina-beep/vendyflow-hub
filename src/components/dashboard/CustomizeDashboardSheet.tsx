@@ -75,17 +75,28 @@ export function CustomizeDashboardSheet({ open, onOpenChange, selected, lojaId }
         setSaving(false);
         return;
       }
-      const { error } = await supabase
+      // Manual upsert: partial unique indexes don't play well with PostgREST onConflict
+      const existingQuery = supabase
         .from("dashboard_preferences" as any)
-        .upsert(
-          {
-            user_id: user.id,
-            loja_id: lojaId ?? null,
-            selected_cards: local,
-            updated_at: new Date().toISOString(),
-          },
-          { onConflict: "user_id,loja_id" },
-        );
+        .select("id")
+        .eq("user_id", user.id);
+      const { data: existing } = lojaId
+        ? await existingQuery.eq("loja_id", lojaId).maybeSingle()
+        : await existingQuery.is("loja_id", null).maybeSingle();
+
+      const payload = {
+        user_id: user.id,
+        loja_id: lojaId ?? null,
+        selected_cards: local,
+        updated_at: new Date().toISOString(),
+      };
+
+      const { error } = (existing as any)?.id
+        ? await supabase
+            .from("dashboard_preferences" as any)
+            .update(payload)
+            .eq("id", (existing as any).id)
+        : await supabase.from("dashboard_preferences" as any).insert(payload);
       if (error) throw error;
       await qc.invalidateQueries({ queryKey: ["dashboard-preferences"] });
       toast.success("Preferências salvas");
