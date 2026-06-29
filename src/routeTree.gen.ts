@@ -65,7 +65,6 @@ import { Route as AppRhFuncionariosRouteImport } from './routes/app/rh/funcionar
 import { Route as AppRhFolhaRouteImport } from './routes/app/rh/folha'
 import { Route as AppRhFeriasRouteImport } from './routes/app/rh/ferias'
 import { Route as AppRhAdvertenciasRouteImport } from './routes/app/rh/advertencias'
-import { Route as AppNpsTemplatesRouteImport } from './routes/app/nps.templates'
 import { Route as AppLubotNumerosRouteImport } from './routes/app/lubot.numeros'
 import { Route as AppFiscalCalendarioRouteImport } from './routes/app/fiscal.calendario'
 import { Route as AppFinanceiroTaxasRouteImport } from './routes/app/financeiro/taxas'
@@ -390,11 +389,6 @@ const AppRhAdvertenciasRoute = AppRhAdvertenciasRouteImport.update({
   path: '/rh/advertencias',
   getParentRoute: () => AppRoute,
 } as any)
-const AppNpsTemplatesRoute = AppNpsTemplatesRouteImport.update({
-  id: '/templates',
-  path: '/templates',
-  getParentRoute: () => AppNpsRoute,
-} as any)
 const AppLubotNumerosRoute = AppLubotNumerosRouteImport.update({
   id: '/numeros',
   path: '/numeros',
@@ -656,7 +650,7 @@ export interface FileRoutesByFullPath {
   '/app/indicacoes': typeof AppIndicacoesRoute
   '/app/lubot': typeof AppLubotRouteWithChildren
   '/app/malinhas': typeof AppMalinhasRoute
-  '/app/nps': typeof AppNpsRouteWithChildren
+  '/app/nps': typeof AppNpsRoute
   '/app/pdv': typeof AppPdvRoute
   '/app/portal-contador': typeof AppPortalContadorRoute
   '/app/produtos': typeof AppProdutosRouteWithChildren
@@ -687,7 +681,6 @@ export interface FileRoutesByFullPath {
   '/app/financeiro/taxas': typeof AppFinanceiroTaxasRoute
   '/app/fiscal/calendario': typeof AppFiscalCalendarioRoute
   '/app/lubot/numeros': typeof AppLubotNumerosRoute
-  '/app/nps/templates': typeof AppNpsTemplatesRoute
   '/app/rh/advertencias': typeof AppRhAdvertenciasRoute
   '/app/rh/ferias': typeof AppRhFeriasRoute
   '/app/rh/folha': typeof AppRhFolhaRoute
@@ -754,7 +747,7 @@ export interface FileRoutesByTo {
   '/app/indicacoes': typeof AppIndicacoesRoute
   '/app/lubot': typeof AppLubotRouteWithChildren
   '/app/malinhas': typeof AppMalinhasRoute
-  '/app/nps': typeof AppNpsRouteWithChildren
+  '/app/nps': typeof AppNpsRoute
   '/app/pdv': typeof AppPdvRoute
   '/app/portal-contador': typeof AppPortalContadorRoute
   '/app/trocas': typeof AppTrocasRoute
@@ -783,7 +776,6 @@ export interface FileRoutesByTo {
   '/app/financeiro/taxas': typeof AppFinanceiroTaxasRoute
   '/app/fiscal/calendario': typeof AppFiscalCalendarioRoute
   '/app/lubot/numeros': typeof AppLubotNumerosRoute
-  '/app/nps/templates': typeof AppNpsTemplatesRoute
   '/app/rh/advertencias': typeof AppRhAdvertenciasRoute
   '/app/rh/ferias': typeof AppRhFeriasRoute
   '/app/rh/folha': typeof AppRhFolhaRoute
@@ -853,7 +845,7 @@ export interface FileRoutesById {
   '/app/indicacoes': typeof AppIndicacoesRoute
   '/app/lubot': typeof AppLubotRouteWithChildren
   '/app/malinhas': typeof AppMalinhasRoute
-  '/app/nps': typeof AppNpsRouteWithChildren
+  '/app/nps': typeof AppNpsRoute
   '/app/pdv': typeof AppPdvRoute
   '/app/portal-contador': typeof AppPortalContadorRoute
   '/app/produtos': typeof AppProdutosRouteWithChildren
@@ -884,7 +876,6 @@ export interface FileRoutesById {
   '/app/financeiro/taxas': typeof AppFinanceiroTaxasRoute
   '/app/fiscal/calendario': typeof AppFiscalCalendarioRoute
   '/app/lubot/numeros': typeof AppLubotNumerosRoute
-  '/app/nps/templates': typeof AppNpsTemplatesRoute
   '/app/rh/advertencias': typeof AppRhAdvertenciasRoute
   '/app/rh/ferias': typeof AppRhFeriasRoute
   '/app/rh/folha': typeof AppRhFolhaRoute
@@ -986,7 +977,6 @@ export interface FileRouteTypes {
     | '/app/financeiro/taxas'
     | '/app/fiscal/calendario'
     | '/app/lubot/numeros'
-    | '/app/nps/templates'
     | '/app/rh/advertencias'
     | '/app/rh/ferias'
     | '/app/rh/folha'
@@ -1082,7 +1072,6 @@ export interface FileRouteTypes {
     | '/app/financeiro/taxas'
     | '/app/fiscal/calendario'
     | '/app/lubot/numeros'
-    | '/app/nps/templates'
     | '/app/rh/advertencias'
     | '/app/rh/ferias'
     | '/app/rh/folha'
@@ -1182,7 +1171,6 @@ export interface FileRouteTypes {
     | '/app/financeiro/taxas'
     | '/app/fiscal/calendario'
     | '/app/lubot/numeros'
-    | '/app/nps/templates'
     | '/app/rh/advertencias'
     | '/app/rh/ferias'
     | '/app/rh/folha'
@@ -1648,13 +1636,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppRhAdvertenciasRouteImport
       parentRoute: typeof AppRoute
     }
-    '/app/nps/templates': {
-      id: '/app/nps/templates'
-      path: '/templates'
-      fullPath: '/app/nps/templates'
-      preLoaderRoute: typeof AppNpsTemplatesRouteImport
-      parentRoute: typeof AppNpsRoute
-    }
     '/app/lubot/numeros': {
       id: '/app/lubot/numeros'
       path: '/numeros'
@@ -2015,17 +1996,6 @@ const AppLubotRouteWithChildren = AppLubotRoute._addFileChildren(
   AppLubotRouteChildren,
 )
 
-interface AppNpsRouteChildren {
-  AppNpsTemplatesRoute: typeof AppNpsTemplatesRoute
-}
-
-const AppNpsRouteChildren: AppNpsRouteChildren = {
-  AppNpsTemplatesRoute: AppNpsTemplatesRoute,
-}
-
-const AppNpsRouteWithChildren =
-  AppNpsRoute._addFileChildren(AppNpsRouteChildren)
-
 interface AppProdutosRouteChildren {
   AppProdutosIndexRoute: typeof AppProdutosIndexRoute
   AppProdutosIdHistoricoRoute: typeof AppProdutosIdHistoricoRoute
@@ -2064,7 +2034,7 @@ interface AppRouteChildren {
   AppIndicacoesRoute: typeof AppIndicacoesRoute
   AppLubotRoute: typeof AppLubotRouteWithChildren
   AppMalinhasRoute: typeof AppMalinhasRoute
-  AppNpsRoute: typeof AppNpsRouteWithChildren
+  AppNpsRoute: typeof AppNpsRoute
   AppPdvRoute: typeof AppPdvRoute
   AppPortalContadorRoute: typeof AppPortalContadorRoute
   AppProdutosRoute: typeof AppProdutosRouteWithChildren
@@ -2112,7 +2082,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppIndicacoesRoute: AppIndicacoesRoute,
   AppLubotRoute: AppLubotRouteWithChildren,
   AppMalinhasRoute: AppMalinhasRoute,
-  AppNpsRoute: AppNpsRouteWithChildren,
+  AppNpsRoute: AppNpsRoute,
   AppPdvRoute: AppPdvRoute,
   AppPortalContadorRoute: AppPortalContadorRoute,
   AppProdutosRoute: AppProdutosRouteWithChildren,
@@ -2191,13 +2161,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

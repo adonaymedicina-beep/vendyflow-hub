@@ -127,8 +127,6 @@ const groups: NavGroup[] = [
       
       { title: "NPS", href: "/app/nps", icon: <Star className="w-4 h-4" /> },
       { title: "CSAT (pós-atendimento)", href: "/app/csat", icon: <Star className="w-4 h-4" /> },
-      
-      { title: "Templates NPS", href: "/app/nps/templates", icon: <Star className="w-4 h-4" /> },
       { title: "Fidelidade", href: "/app/fidelidade", icon: <Gift className="w-4 h-4" /> },
       { title: "Campanhas", href: "/app/campanhas", icon: <Megaphone className="w-4 h-4" /> },
       { title: "Cupons", href: "/app/cupons", icon: <Tag className="w-4 h-4" /> },
