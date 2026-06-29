@@ -6523,8 +6523,10 @@ export type Database = {
       }
       vendas: {
         Row: {
+          cancelada_em: string | null
           cliente_id: string | null
           created_at: string
+          cupom_id: string | null
           desconto: number
           id: string
           loja_id: string
@@ -6536,8 +6538,10 @@ export type Database = {
           vendedor_id: string
         }
         Insert: {
+          cancelada_em?: string | null
           cliente_id?: string | null
           created_at?: string
+          cupom_id?: string | null
           desconto?: number
           id?: string
           loja_id: string
@@ -6549,8 +6553,10 @@ export type Database = {
           vendedor_id: string
         }
         Update: {
+          cancelada_em?: string | null
           cliente_id?: string | null
           created_at?: string
+          cupom_id?: string | null
           desconto?: number
           id?: string
           loja_id?: string
@@ -6567,6 +6573,13 @@ export type Database = {
             columns: ["cliente_id"]
             isOneToOne: false
             referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "vendas_cupom_id_fkey"
+            columns: ["cupom_id"]
+            isOneToOne: false
+            referencedRelation: "cupons"
             referencedColumns: ["id"]
           },
           {
@@ -6883,10 +6896,9 @@ export type Database = {
         }
         Returns: Json
       }
-      cancelar_venda_completo: {
-        Args: { p_venda_id: string }
-        Returns: undefined
-      }
+      cancelar_venda_completo:
+        | { Args: { p_venda_id: string }; Returns: undefined }
+        | { Args: { p_tenant_id: string; p_venda_id: string }; Returns: Json }
       check_feature: {
         Args: { _feature: string; _tenant_id: string }
         Returns: boolean
