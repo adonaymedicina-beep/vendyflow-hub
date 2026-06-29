@@ -229,9 +229,6 @@ export const PagamentoStage: React.FC<PagamentoStageProps> = ({
               {loading ? 'Processando...' : <>Finalizar venda <ChevronRight className="w-4 h-4" /></>}
             </Button>
 
-            <div className="flex items-center justify-center gap-2 mt-3 text-xs text-slate-400 font-bold">
-              <ShieldCheck className="w-4 h-4 text-emerald-500" /> Ambiente 100% seguro
-            </div>
           </div>
         </div>
       </div>

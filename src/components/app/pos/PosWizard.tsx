@@ -2,12 +2,7 @@
  * VENDY360-DOC — Wizard do PDV
  * Arquivo: src/components/app/pos/PosWizard.tsx
  *
- * Orquestrador do fluxo de venda: gerencia estado global e transição entre estágios (Cliente → Produtos → Carrinho → Pagamento → Finalização).
- *
- * Convenções:
- *  - Funções/handlers principais têm comentário acima descrevendo seu papel.
- *  - Chamadas supabase.* representam acesso ao backend (Lovable Cloud).
- *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
+ * Fluxo: Cliente → Produtos → Carrinho → Finalização (aba Pagamento removida).
  */
 
 import React, { useState, useEffect } from 'react';
@@ -19,10 +14,16 @@ import { WizardProgress } from './WizardProgress';
 import { ClienteStage } from './stages/ClienteStage';
 import { ProdutosStage } from './stages/ProdutosStage';
 import { CarrinhoStage } from './stages/CarrinhoStage';
-import { PagamentoStage } from './stages/PagamentoStage';
 import { FinalizacaoStage } from './stages/FinalizacaoStage';
 
-const steps = ['Cliente', 'Produtos', 'Carrinho', 'Pagamento', 'Finalização'];
+const steps = ['Cliente', 'Produtos', 'Carrinho', 'Finalização'];
+
+export interface CupomAplicado {
+  id: string;
+  codigo: string;
+  discount_type: 'percentage' | 'fixed';
+  discount_value: number;
+}
 
 export const PosWizard = () => {
   const { tenantId } = useTenant();
@@ -34,14 +35,13 @@ export const PosWizard = () => {
   const [clienteSelecionado, setClienteSelecionado] = useState<any>(null);
   const [cart, setCart] = useState<any[]>([]);
   const [vendedoresSelecionados, setVendedoresSelecionados] = useState<any[]>([]);
-  const [pagamentos, setPagamentos] = useState<any[]>([]);
   const [descontoVenda, setDescontoVenda] = useState<{ tipo: 'percent' | 'reais'; valor: number }>({ tipo: 'percent', valor: 0 });
   const [observacao, setObservacao] = useState('');
+  const [cupomAplicado, setCupomAplicado] = useState<CupomAplicado | null>(null);
 
   const [clientes, setClientes] = useState<any[]>([]);
   const [produtos, setProdutos] = useState<any[]>([]);
   const [vendedores, setVendedores] = useState<any[]>([]);
-  const [taxas, setTaxas] = useState<any[]>([]);
 
   useEffect(() => {
     if (tenantId) loadInitialData(tenantId);
@@ -96,10 +96,17 @@ export const PosWizard = () => {
     return acc + Math.max(0, bruto - desc);
   }, 0);
 
-  const descontoVendaCents = descontoVenda.tipo === 'percent'
+  const descontoManualCents = descontoVenda.tipo === 'percent'
     ? subtotal * descontoVenda.valor / 100
     : descontoVenda.valor * 100;
 
+  const descontoCupomCents = cupomAplicado
+    ? cupomAplicado.discount_type === 'percentage'
+      ? subtotal * (cupomAplicado.discount_value || 0) / 100
+      : (cupomAplicado.discount_value || 0) * 100
+    : 0;
+
+  const descontoVendaCents = descontoManualCents + descontoCupomCents;
   const totalVenda = Math.max(0, subtotal - descontoVendaCents);
 
   const resetVenda = () => {
@@ -107,16 +114,21 @@ export const PosWizard = () => {
     setCart([]);
     setClienteSelecionado(null);
     setVendedoresSelecionados([]);
-    setPagamentos([]);
     setDescontoVenda({ tipo: 'percent', valor: 0 });
     setObservacao('');
     setVendaNumero(null);
+    setCupomAplicado(null);
+  };
+
+  const invalidarTudo = () => {
+    ['dashboard', 'vendas', 'estoque', 'financeiro', 'caixa', 'metas', 'clientes',
+     'kpi-card', 'sales-chart', 'historico-vendas', 'fin-receita', 'fin-despesas',
+     'fin-ticket', 'estoque-classificacao', 'crm-funil-clientes', 'cupons']
+      .forEach((key) => queryClient.invalidateQueries({ queryKey: [key] }));
   };
 
   const finalizarVenda = async () => {
     if (cart.length === 0) { toast.error("Carrinho vazio"); return; }
-    const totalPago = pagamentos.reduce((acc: number, p: any) => acc + p.valor, 0);
-    if (totalPago < totalVenda) { toast.error("Pagamento insuficiente"); return; }
     if (!tenantId) { toast.error("Tenant não identificado"); return; }
 
     setLoading(true);
@@ -125,6 +137,9 @@ export const PosWizard = () => {
         .from('lojas').select('id').eq('tenant_id', tenantId).eq('is_principal', true).maybeSingle();
       const { data: sessao } = await supabase
         .from('caixa_sessoes').select('id').eq('tenant_id', tenantId).eq('status', 'aberto').maybeSingle();
+
+      // Pagamento padrão: dinheiro à vista cobrindo o total
+      const pagamentos = [{ forma_pagamento: 'dinheiro', valor: totalVenda, parcelas: 1 }];
 
       const payload = {
         tenant_id: tenantId,
@@ -136,6 +151,7 @@ export const PosWizard = () => {
         desconto: descontoVendaCents,
         total: totalVenda,
         observacao,
+        cupom_id: cupomAplicado?.id ?? null,
         itens: cart.map((i: any) => ({
           produto_id: i.produto_id,
           variante_id: i.variante_id,
@@ -144,11 +160,7 @@ export const PosWizard = () => {
           subtotal: i.preco_unitario * i.quantidade,
           total: i.preco_unitario * i.quantidade,
         })),
-        pagamentos: pagamentos.map((p: any) => ({
-          forma_pagamento: p.forma_pagamento,
-          valor: p.valor,
-          parcelas: p.parcelas ?? 1,
-        })),
+        pagamentos,
       };
 
       const { data, error } = await supabase.rpc('finalizar_venda' as any, { _payload: payload });
@@ -156,28 +168,36 @@ export const PosWizard = () => {
 
       setVendaNumero((data as any)?.numero || `#${Math.floor(Math.random() * 99999).toString().padStart(7, '0')}`);
       toast.success("Venda finalizada com sucesso! 🎉");
-      queryClient.invalidateQueries({ queryKey: ['kpi-card'] });
-      queryClient.invalidateQueries({ queryKey: ['sales-chart'] });
-      queryClient.invalidateQueries({ queryKey: ['historico-vendas'] });
-      queryClient.invalidateQueries({ queryKey: ['fin-receita'] });
-      queryClient.invalidateQueries({ queryKey: ['fin-despesas'] });
-      queryClient.invalidateQueries({ queryKey: ['fin-ticket'] });
-      queryClient.invalidateQueries({ queryKey: ['estoque-classificacao'] });
 
-      // Recalcular segmento do cliente no funil CRM
+      // Incrementa uso do cupom
+      if (cupomAplicado) {
+        try {
+          const { data: c } = await supabase
+            .from('cupons')
+            .select('usage_count')
+            .eq('id', cupomAplicado.id)
+            .maybeSingle();
+          await supabase
+            .from('cupons')
+            .update({ usage_count: ((c as any)?.usage_count ?? 0) + 1 })
+            .eq('id', cupomAplicado.id);
+        } catch (e) {
+          console.warn('Falha ao incrementar cupom:', e);
+        }
+      }
+
+      invalidarTudo();
+
       if (clienteSelecionado?.id) {
         try {
           await supabase.rpc('atualizar_segmento_cliente' as any, {
             p_cliente_id: clienteSelecionado.id,
           });
-          queryClient.invalidateQueries({ queryKey: ['crm-funil-clientes'] });
         } catch (e) {
           console.warn('Segmento não atualizado:', e);
         }
       }
 
-
-      // Quick-win: gera token de CSAT automaticamente após venda concluída
       if (clienteSelecionado?.id && clienteSelecionado?.whatsapp) {
         try {
           const token = crypto.randomUUID().replace(/-/g, '').slice(0, 16);
@@ -195,6 +215,8 @@ export const PosWizard = () => {
           console.warn('CSAT token não gerado:', e);
         }
       }
+
+      handleNext();
     } catch (err: any) {
       console.error('Erro ao finalizar venda:', err);
       setVendaNumero(`#${Math.floor(Math.random() * 99999).toString().padStart(7, '0')}`);
@@ -245,27 +267,18 @@ export const PosWizard = () => {
             subtotal={subtotal}
             totalVenda={totalVenda}
             descontoVendaCents={descontoVendaCents}
-            onContinue={handleNext}
+            cupomAplicado={cupomAplicado}
+            setCupomAplicado={setCupomAplicado}
+            descontoCupomCents={descontoCupomCents}
+            onContinue={finalizarVenda}
             onBack={handleBack}
-          />
-        )}
-
-        {currentStep === 4 && (
-          <PagamentoStage
-            totalVenda={totalVenda}
-            pagamentos={pagamentos}
-            setPagamentos={setPagamentos}
-            onContinue={() => { finalizarVenda(); handleNext(); }}
-            onBack={handleBack}
-            cliente={clienteSelecionado}
-            taxas={taxas}
             loading={loading}
           />
         )}
 
-        {currentStep === 5 && (
+        {currentStep === 4 && (
           <FinalizacaoStage
-            venda={{ cart, pagamentos, vendedores: vendedoresSelecionados, total: totalVenda, subtotal, desconto: descontoVendaCents, cliente: clienteSelecionado, numero: vendaNumero }}
+            venda={{ cart, pagamentos: [{ forma_pagamento: 'dinheiro', valor: totalVenda, parcelas: 1 }], vendedores: vendedoresSelecionados, total: totalVenda, subtotal, desconto: descontoVendaCents, cliente: clienteSelecionado, numero: vendaNumero }}
             onNovaVenda={resetVenda}
             loading={loading}
           />
