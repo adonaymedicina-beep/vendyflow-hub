@@ -7,15 +7,19 @@
  */
 
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Settings, Store, CreditCard, ShieldCheck, Users, Database,
-  Percent, XCircle, ChevronRight, Globe, Image as ImageIcon,
+  Percent, XCircle, ChevronRight, Globe, Image as ImageIcon, Loader2,
 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useTenant } from "@/hooks/use-tenant";
+import { supabase } from "@/integrations/supabase/client";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/app/configuracoes")({ component: Configuracoes });
 
@@ -27,8 +31,71 @@ const SECOES = [
   { key: "cancelamento", titulo: "Cancelar Assinatura", desc: "Encerrar plano com feedback", href: "/app/configuracoes/cancelamento", icon: XCircle, cor: "bg-red-50 text-red-600" },
 ] as const;
 
+type FormState = {
+  store_name: string; document: string; whatsapp_phone: string;
+  rua: string; numero: string; bairro: string; cidade: string; cep: string;
+};
+const EMPTY: FormState = { store_name: "", document: "", whatsapp_phone: "", rua: "", numero: "", bairro: "", cidade: "", cep: "" };
+
 function Configuracoes() {
   const [tab, setTab] = useState("geral");
+  const { tenantId } = useTenant();
+  const qc = useQueryClient();
+  const [form, setForm] = useState<FormState>(EMPTY);
+
+  const { data: tenantFull, isLoading } = useQuery({
+    queryKey: ["tenant-full", tenantId],
+    queryFn: async () => {
+      if (!tenantId) return null;
+      const { data, error } = await supabase
+        .from("tenants")
+        .select("store_name, document, whatsapp_phone, address")
+        .eq("id", tenantId)
+        .maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!tenantId,
+  });
+
+  useEffect(() => {
+    if (!tenantFull) return;
+    const addr = (tenantFull.address ?? {}) as Record<string, string>;
+    setForm({
+      store_name: tenantFull.store_name ?? "",
+      document: tenantFull.document ?? "",
+      whatsapp_phone: tenantFull.whatsapp_phone ?? "",
+      rua: addr.rua ?? "", numero: addr.numero ?? "", bairro: addr.bairro ?? "",
+      cidade: addr.cidade ?? "", cep: addr.cep ?? "",
+    });
+  }, [tenantFull]);
+
+  const save = useMutation({
+    mutationFn: async () => {
+      if (!tenantId) throw new Error("Tenant não encontrado");
+      if (!form.store_name || form.store_name.trim().length < 2) {
+        throw new Error("Nome comercial deve ter ao menos 2 caracteres");
+      }
+      const { error } = await supabase
+        .from("tenants")
+        .update({
+          store_name: form.store_name.trim(),
+          document: form.document || null,
+          whatsapp_phone: form.whatsapp_phone || null,
+          address: { rua: form.rua, numero: form.numero, bairro: form.bairro, cidade: form.cidade, cep: form.cep },
+        })
+        .eq("id", tenantId);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success("Dados da loja salvos com sucesso");
+      qc.invalidateQueries({ queryKey: ["tenant-full", tenantId] });
+      qc.invalidateQueries({ queryKey: ["tenant"] });
+    },
+    onError: (e: any) => toast.error(e?.message ?? "Erro ao salvar"),
+  });
+
+  const set = <K extends keyof FormState>(k: K, v: string) => setForm((f) => ({ ...f, [k]: v }));
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
@@ -65,17 +132,17 @@ function Configuracoes() {
                 </div>
                 <div className="flex-1">
                   <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-2">Nome Comercial</label>
-                  <Input placeholder="Minha Loja" className="h-12 bg-slate-50 border-none font-bold rounded-xl" />
+                  <Input placeholder="Minha Loja" value={form.store_name} onChange={(e) => set("store_name", e.target.value)} className="h-12 bg-slate-50 border-none font-bold rounded-xl" />
                 </div>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
                   <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-2">CNPJ / CPF</label>
-                  <Input placeholder="00.000.000/0000-00" className="h-12 bg-slate-50 border-none font-bold rounded-xl" />
+                  <Input placeholder="00.000.000/0000-00" value={form.document} onChange={(e) => set("document", e.target.value)} className="h-12 bg-slate-50 border-none font-bold rounded-xl" />
                 </div>
                 <div>
                   <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-2">WhatsApp de Contato</label>
-                  <Input placeholder="(11) 99999-9999" className="h-12 bg-slate-50 border-none font-bold rounded-xl" />
+                  <Input placeholder="(11) 99999-9999" value={form.whatsapp_phone} onChange={(e) => set("whatsapp_phone", e.target.value)} className="h-12 bg-slate-50 border-none font-bold rounded-xl" />
                 </div>
               </div>
             </div>
@@ -86,14 +153,21 @@ function Configuracoes() {
               <Globe className="w-5 h-5 text-blue-600" /> Endereço
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div className="md:col-span-2"><label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-2">Rua</label><Input className="h-12 bg-slate-50 border-none font-bold rounded-xl" /></div>
-              <div><label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-2">Número</label><Input className="h-12 bg-slate-50 border-none font-bold rounded-xl" /></div>
-              <div><label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-2">Bairro</label><Input className="h-12 bg-slate-50 border-none font-bold rounded-xl" /></div>
-              <div><label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-2">Cidade</label><Input className="h-12 bg-slate-50 border-none font-bold rounded-xl" /></div>
-              <div><label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-2">CEP</label><Input className="h-12 bg-slate-50 border-none font-bold rounded-xl" /></div>
+              <div className="md:col-span-2"><label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-2">Rua</label><Input value={form.rua} onChange={(e) => set("rua", e.target.value)} className="h-12 bg-slate-50 border-none font-bold rounded-xl" /></div>
+              <div><label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-2">Número</label><Input value={form.numero} onChange={(e) => set("numero", e.target.value)} className="h-12 bg-slate-50 border-none font-bold rounded-xl" /></div>
+              <div><label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-2">Bairro</label><Input value={form.bairro} onChange={(e) => set("bairro", e.target.value)} className="h-12 bg-slate-50 border-none font-bold rounded-xl" /></div>
+              <div><label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-2">Cidade</label><Input value={form.cidade} onChange={(e) => set("cidade", e.target.value)} className="h-12 bg-slate-50 border-none font-bold rounded-xl" /></div>
+              <div><label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-2">CEP</label><Input value={form.cep} onChange={(e) => set("cep", e.target.value)} className="h-12 bg-slate-50 border-none font-bold rounded-xl" /></div>
             </div>
-            <Button className="mt-6 bg-blue-600 hover:bg-blue-700 text-white font-black h-12 rounded-xl">Salvar Alterações</Button>
+            <Button
+              onClick={() => save.mutate()}
+              disabled={save.isPending || isLoading || !tenantId}
+              className="mt-6 bg-blue-600 hover:bg-blue-700 text-white font-black h-12 rounded-xl"
+            >
+              {save.isPending ? (<><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Salvando...</>) : "Salvar Alterações"}
+            </Button>
           </Card>
+
 
           <Card className="border-none shadow-sm bg-[#0D1B3E] text-white rounded-[32px] p-8">
             <h3 className="text-lg font-black mb-6 flex items-center gap-2">
