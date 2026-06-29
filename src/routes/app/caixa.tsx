@@ -388,11 +388,12 @@ function Caixa() {
         </div>
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
           <ResumoItem color="emerald" icon={<Wallet className="w-5 h-5" />} label="Vendas" value={`R$ ${formatBRL(totalVendas)}`} />
-          <ResumoItem color="teal" icon={<Link2 className="w-5 h-5" />} label="Pix" value="R$ 0,00" />
-          <ResumoItem color="blue" icon={<CreditCard className="w-5 h-5" />} label="Cartão" value="R$ 0,00" />
-          <ResumoItem color="amber" icon={<Banknote className="w-5 h-5" />} label="Dinheiro" value="R$ 0,00" />
+          <ResumoItem color="teal" icon={<Link2 className="w-5 h-5" />} label="Pix" value={`R$ ${formatBRL(totalPix)}`} />
+          <ResumoItem color="blue" icon={<CreditCard className="w-5 h-5" />} label="Cartão" value={`R$ ${formatBRL(totalCartao)}`} />
+          <ResumoItem color="amber" icon={<Banknote className="w-5 h-5" />} label="Dinheiro" value={`R$ ${formatBRL(totalDinheiro)}`} />
           <ResumoItem color="violet" icon={<Receipt className="w-5 h-5" />} label="Ticket médio" value={`R$ ${formatBRL(ticketMedio)}`} />
           <ResumoItem color="sky" icon={<ShoppingCart className="w-5 h-5" />} label="Qtd. vendas" value={String(qtdVendas)} />
+
         </div>
       </Card>
 
