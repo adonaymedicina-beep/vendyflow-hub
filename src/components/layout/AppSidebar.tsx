@@ -204,6 +204,7 @@ const groups: NavGroup[] = [
     items: [
       { title: "Backups", href: "/app/backups", icon: <HardDrive className="w-4 h-4" /> },
       { title: "Configurações", href: "/app/configuracoes", icon: <Settings className="w-4 h-4" /> },
+      { title: "Fiscal (NFC-e)", href: "/app/configuracoes/fiscal", icon: <FileText className="w-4 h-4" /> },
     ]
   }
 ];
