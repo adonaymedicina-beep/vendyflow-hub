@@ -51,6 +51,7 @@ import {
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import { Receipt as ReceiptDialog } from "@/components/app/pos/Receipt";
+import { NfceBadge } from "@/components/fiscal/NfceBadge";
 
 export const Route = createFileRoute("/app/vendas/")({
   component: HistoricoVendas,
@@ -795,9 +796,12 @@ function DetailDrawer({
           <KV label="Forma de pagamento" value={pagamentoLabel(pag?.forma_pagamento)} />
           <div className="flex items-center justify-between py-2 text-sm" style={{ borderBottomWidth: "0.5px", borderBottomStyle: "solid", borderColor: "hsl(var(--border))" }}>
             <span className="text-muted-foreground">Status</span>
-            <span className={cn("inline-flex items-center rounded-full text-[11px] font-medium px-2 py-1", statusBadgeClass(venda.status))}>
-              {statusLabel(venda.status)}
-            </span>
+            <div className="flex items-center gap-2">
+              <span className={cn("inline-flex items-center rounded-full text-[11px] font-medium px-2 py-1", statusBadgeClass(venda.status))}>
+                {statusLabel(venda.status)}
+              </span>
+              <NfceBadge vendaId={venda.id} />
+            </div>
           </div>
         </section>
 
