@@ -14,6 +14,7 @@ import React, { useEffect, useState } from 'react';
 import { CheckCircle2, Printer, MessageCircle, Plus, Eye, ChevronRight, Receipt, Calendar, User, DollarSign, CreditCard, ShieldCheck } from 'lucide-react';
 import { Receipt as ReceiptDialog } from '../Receipt';
 import { Button } from '@/components/ui/button';
+import { NfceBadge } from '@/components/fiscal/NfceBadge';
 
 interface FinalizacaoStageProps {
   venda: any;
@@ -58,7 +59,12 @@ export const FinalizacaoStage: React.FC<FinalizacaoStageProps> = ({ venda, onNov
           </div>
 
           <h2 className="text-3xl font-black text-slate-900 mb-2">Venda realizada com sucesso!</h2>
-          <p className="text-sm font-bold text-slate-400 mb-8">Comprovante gerado e estoque atualizado.</p>
+          <p className="text-sm font-bold text-slate-400 mb-4">Comprovante gerado e estoque atualizado.</p>
+          {venda.id && (
+            <div className="mb-6">
+              <NfceBadge vendaId={venda.id} size="md" showWhenEmpty />
+            </div>
+          )}
 
           <div className="grid grid-cols-2 gap-3 w-full max-w-md mb-3">
             <InfoCard icon={Receipt} label="Nº da venda" value={venda.numero || '#0000000'} />

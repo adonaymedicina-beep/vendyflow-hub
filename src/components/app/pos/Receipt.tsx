@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
 import { useTenant } from '@/hooks/use-tenant';
 import { toast } from 'sonner';
+import { NfceBadge } from '@/components/fiscal/NfceBadge';
 
 const brl = (cents: number) =>
   `R$ ${(cents / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
@@ -44,6 +45,7 @@ interface ReceiptProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   venda: {
+    id?: string | null;
     numero?: string | null;
     cart: any[];
     pagamentos: any[];
@@ -333,6 +335,13 @@ export const Receipt: React.FC<ReceiptProps> = ({ open, onOpenChange, venda }) =
               </div>
             </div>
           </div>
+
+          {/* STATUS NFC-e (não imprime) */}
+          {venda.id && (
+            <div className="no-print mt-3 flex justify-center">
+              <NfceBadge vendaId={venda.id} size="md" showWhenEmpty />
+            </div>
+          )}
 
           {/* ACTIONS */}
           <div className="no-print grid grid-cols-3 gap-2 mt-4">
