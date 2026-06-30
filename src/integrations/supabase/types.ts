@@ -1397,6 +1397,92 @@ export type Database = {
           },
         ]
       }
+      configuracoes_fiscais: {
+        Row: {
+          ativo: boolean
+          bairro: string | null
+          cep: string | null
+          certificado_status: string
+          certificado_validade: string | null
+          cidade: string | null
+          cnpj: string
+          complemento: string | null
+          created_at: string
+          focus_nfe_empresa_id: string | null
+          ibs_cbs_habilitado: boolean
+          id: string
+          inscricao_estadual: string | null
+          limite_notas_mes: number
+          logradouro: string | null
+          nome_fantasia: string | null
+          notas_emitidas_mes_atual: number
+          numero: string | null
+          razao_social: string
+          regime_tributario: string
+          tenant_id: string
+          uf: string
+          updated_at: string
+        }
+        Insert: {
+          ativo?: boolean
+          bairro?: string | null
+          cep?: string | null
+          certificado_status?: string
+          certificado_validade?: string | null
+          cidade?: string | null
+          cnpj: string
+          complemento?: string | null
+          created_at?: string
+          focus_nfe_empresa_id?: string | null
+          ibs_cbs_habilitado?: boolean
+          id?: string
+          inscricao_estadual?: string | null
+          limite_notas_mes?: number
+          logradouro?: string | null
+          nome_fantasia?: string | null
+          notas_emitidas_mes_atual?: number
+          numero?: string | null
+          razao_social: string
+          regime_tributario: string
+          tenant_id: string
+          uf: string
+          updated_at?: string
+        }
+        Update: {
+          ativo?: boolean
+          bairro?: string | null
+          cep?: string | null
+          certificado_status?: string
+          certificado_validade?: string | null
+          cidade?: string | null
+          cnpj?: string
+          complemento?: string | null
+          created_at?: string
+          focus_nfe_empresa_id?: string | null
+          ibs_cbs_habilitado?: boolean
+          id?: string
+          inscricao_estadual?: string | null
+          limite_notas_mes?: number
+          logradouro?: string | null
+          nome_fantasia?: string | null
+          notas_emitidas_mes_atual?: number
+          numero?: string | null
+          razao_social?: string
+          regime_tributario?: string
+          tenant_id?: string
+          uf?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "configuracoes_fiscais_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: true
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       configuracoes_nps: {
         Row: {
           ativo: boolean | null
@@ -4783,6 +4869,81 @@ export type Database = {
           },
         ]
       }
+      notas_fiscais: {
+        Row: {
+          chave_acesso: string | null
+          created_at: string
+          danfe_url: string | null
+          data_cancelamento: string | null
+          data_emissao: string | null
+          focus_nfe_ref: string | null
+          id: string
+          motivo_rejeicao: string | null
+          numero: string | null
+          serie: string | null
+          status: string
+          tenant_id: string
+          tipo: string
+          updated_at: string
+          valor_total: number
+          venda_id: string | null
+          xml_url: string | null
+        }
+        Insert: {
+          chave_acesso?: string | null
+          created_at?: string
+          danfe_url?: string | null
+          data_cancelamento?: string | null
+          data_emissao?: string | null
+          focus_nfe_ref?: string | null
+          id?: string
+          motivo_rejeicao?: string | null
+          numero?: string | null
+          serie?: string | null
+          status?: string
+          tenant_id: string
+          tipo: string
+          updated_at?: string
+          valor_total: number
+          venda_id?: string | null
+          xml_url?: string | null
+        }
+        Update: {
+          chave_acesso?: string | null
+          created_at?: string
+          danfe_url?: string | null
+          data_cancelamento?: string | null
+          data_emissao?: string | null
+          focus_nfe_ref?: string | null
+          id?: string
+          motivo_rejeicao?: string | null
+          numero?: string | null
+          serie?: string | null
+          status?: string
+          tenant_id?: string
+          tipo?: string
+          updated_at?: string
+          valor_total?: number
+          venda_id?: string | null
+          xml_url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notas_fiscais_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notas_fiscais_venda_id_fkey"
+            columns: ["venda_id"]
+            isOneToOne: false
+            referencedRelation: "vendas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       nps_respostas: {
         Row: {
           categoria: string | null
@@ -5389,52 +5550,67 @@ export type Database = {
         Row: {
           ativo: boolean | null
           categoria_id: string | null
+          cfop: string | null
           codigo_barras: string | null
           created_at: string
+          csosn: string | null
           descricao: string | null
           ean: string | null
+          ibs_cbs: Json | null
           id: string
           loja_id: string | null
           ncm: string | null
           nome: string
+          origem_mercadoria: number | null
           preco_custo: number | null
           preco_venda: number | null
           sku: string | null
           tenant_id: string
+          unidade_medida: string
           updated_at: string
         }
         Insert: {
           ativo?: boolean | null
           categoria_id?: string | null
+          cfop?: string | null
           codigo_barras?: string | null
           created_at?: string
+          csosn?: string | null
           descricao?: string | null
           ean?: string | null
+          ibs_cbs?: Json | null
           id?: string
           loja_id?: string | null
           ncm?: string | null
           nome: string
+          origem_mercadoria?: number | null
           preco_custo?: number | null
           preco_venda?: number | null
           sku?: string | null
           tenant_id: string
+          unidade_medida?: string
           updated_at?: string
         }
         Update: {
           ativo?: boolean | null
           categoria_id?: string | null
+          cfop?: string | null
           codigo_barras?: string | null
           created_at?: string
+          csosn?: string | null
           descricao?: string | null
           ean?: string | null
+          ibs_cbs?: Json | null
           id?: string
           loja_id?: string | null
           ncm?: string | null
           nome?: string
+          origem_mercadoria?: number | null
           preco_custo?: number | null
           preco_venda?: number | null
           sku?: string | null
           tenant_id?: string
+          unidade_medida?: string
           updated_at?: string
         }
         Relationships: [
