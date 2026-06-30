@@ -151,7 +151,7 @@ function TrocasPage() {
             .limit(1)
             .maybeSingle();
 
-          if (notaOriginal) {
+          if (notaOriginal && notaOriginal.data_emissao) {
             const horas = (Date.now() - new Date(notaOriginal.data_emissao).getTime()) / 36e5;
             fiscalInfo.skipped = false;
 
