@@ -5332,6 +5332,7 @@ export type Database = {
           plan: string
           price_cents: number
           provider: string
+          valor_por_nota_excedente_cents: number
         }
         Insert: {
           ativo?: boolean | null
@@ -5342,6 +5343,7 @@ export type Database = {
           plan: string
           price_cents: number
           provider?: string
+          valor_por_nota_excedente_cents?: number
         }
         Update: {
           ativo?: boolean | null
@@ -5352,6 +5354,7 @@ export type Database = {
           plan?: string
           price_cents?: number
           provider?: string
+          valor_por_nota_excedente_cents?: number
         }
         Relationships: []
       }
@@ -7139,6 +7142,7 @@ export type Database = {
       expire_overdue_trials: { Args: never; Returns: number }
       finalizar_inventario: { Args: { _contagem_id: string }; Returns: Json }
       finalizar_venda: { Args: { _payload: Json }; Returns: Json }
+      fn_calcular_excedente_fiscal: { Args: never; Returns: Json }
       fn_processar_aniversariantes_dia: { Args: never; Returns: undefined }
       fn_require_feature: {
         Args: { _feature: string; _tenant_id: string }
