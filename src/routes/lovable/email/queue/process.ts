@@ -1,15 +1,3 @@
-/**
- * VENDY360-DOC — Fila de Emails — Processar
- * Arquivo: src/routes/lovable/email/queue/process.ts
- *
- * Worker que processa fila de envio de emails.
- *
- * Convenções deste arquivo:
- *  - Cada função handler/hook abaixo possui comentário explicando seu papel.
- *  - Chamadas a supabase.* representam acesso ao backend (Lovable Cloud).
- *  - Botões/ícones sem ação implementada são marcados com "SEM FUNÇÃO".
- */
-
 import { sendLovableEmail } from '@lovable.dev/email-js'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { createFileRoute } from '@tanstack/react-router'
