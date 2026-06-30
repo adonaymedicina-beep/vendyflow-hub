@@ -10,10 +10,11 @@
  *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
  */
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTenant } from "@/hooks/use-tenant";
 import { useMultiLojaStore } from "@/hooks/use-multi-loja";
 import { supabase } from "@/integrations/supabase/client";
+import { useQuery } from "@tanstack/react-query";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -26,10 +27,64 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Plus, Trash2, Loader2 } from "lucide-react";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { Plus, Trash2, Loader2, Search, FileText } from "lucide-react";
 import { toast } from "sonner";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
+
+const CSOSN_OPTIONS = [
+  { value: "101", label: "101 - Tributada pelo Simples Nacional com permissão de crédito" },
+  { value: "102", label: "102 - Tributada pelo Simples Nacional sem permissão de crédito" },
+  { value: "103", label: "103 - Isenção do ICMS no Simples Nacional para faixa de receita" },
+  { value: "201", label: "201 - Tributada com permissão de crédito e cobrança de ICMS por ST" },
+  { value: "202", label: "202 - Tributada sem permissão de crédito e com cobrança de ICMS por ST" },
+  { value: "203", label: "203 - Isenção do ICMS no Simples para faixa com cobrança de ICMS por ST" },
+  { value: "300", label: "300 - Imune" },
+  { value: "400", label: "400 - Não tributada pelo Simples Nacional" },
+  { value: "500", label: "500 - ICMS cobrado anteriormente por ST ou por antecipação" },
+  { value: "900", label: "900 - Outros" },
+];
+
+const CST_OPTIONS = [
+  { value: "00", label: "00 - Tributada integralmente" },
+  { value: "10", label: "10 - Tributada e com cobrança de ICMS por ST" },
+  { value: "20", label: "20 - Com redução de base de cálculo" },
+  { value: "30", label: "30 - Isenta/não tributada e com cobrança de ICMS por ST" },
+  { value: "40", label: "40 - Isenta" },
+  { value: "41", label: "41 - Não tributada" },
+  { value: "50", label: "50 - Suspensão" },
+  { value: "51", label: "51 - Diferimento" },
+  { value: "60", label: "60 - ICMS cobrado anteriormente por ST" },
+  { value: "70", label: "70 - Com redução de base de cálculo e cobrança de ICMS por ST" },
+  { value: "90", label: "90 - Outras" },
+];
+
+const ORIGEM_OPTIONS = [
+  { value: "0", label: "0 - Nacional, exceto as indicadas nos códigos 3 a 5" },
+  { value: "1", label: "1 - Estrangeira - Importação direta, exceto a indicada no código 6" },
+  { value: "2", label: "2 - Estrangeira - Adquirida no mercado interno, exceto a indicada no código 7" },
+  { value: "3", label: "3 - Nacional, com conteúdo de importação superior a 40% e inferior ou igual a 70%" },
+  { value: "4", label: "4 - Nacional cuja produção tenha sido feita em conformidade com PPB" },
+  { value: "5", label: "5 - Nacional, com conteúdo de importação inferior ou igual a 40%" },
+  { value: "6", label: "6 - Estrangeira - Importação direta, sem similar nacional, constante na CAMEX" },
+  { value: "7", label: "7 - Estrangeira - Adquirida no mercado interno, sem similar nacional, constante na CAMEX" },
+  { value: "8", label: "8 - Nacional, com conteúdo de importação superior a 70%" },
+];
+
+const UNIDADE_OPTIONS = ["UN", "PC", "KG", "M", "CX", "PAR"];
+
 
 interface Variante {
   nome: string;
