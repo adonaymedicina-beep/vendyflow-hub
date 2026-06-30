@@ -6936,6 +6936,7 @@ export type Database = {
         Args: { _mensagem: string; _segmento: string; _tenant_id: string }
         Returns: Json
       }
+      email_queue_dispatch: { Args: never; Returns: undefined }
       encrypt_sensitive_data: { Args: { plain_text: string }; Returns: string }
       enqueue_email: {
         Args: { payload: Json; queue_name: string }
