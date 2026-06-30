@@ -130,6 +130,62 @@ function TrocasPage() {
         .single();
       if (errTroca || !troca) throw new Error("Troca não encontrada");
 
+      // 1.5 Camada FISCAL (só roda se módulo fiscal estiver ativo)
+      const fiscalInfo: { skipped: boolean; status?: string; motivo?: string } = { skipped: true };
+      if (troca.venda_id && tenantId) {
+        const { data: cfg } = await supabase
+          .from("configuracoes_fiscais")
+          .select("ativo")
+          .eq("tenant_id", tenantId)
+          .maybeSingle();
+
+        if (cfg?.ativo) {
+          // Busca nota original autorizada vinculada à venda
+          const { data: notaOriginal } = await supabase
+            .from("notas_fiscais")
+            .select("id, chave_acesso, data_emissao, status")
+            .eq("venda_id", troca.venda_id)
+            .eq("status", "autorizada")
+            .in("tipo", ["nfce", "nfe"])
+            .order("data_emissao", { ascending: false })
+            .limit(1)
+            .maybeSingle();
+
+          if (notaOriginal) {
+            const horas = (Date.now() - new Date(notaOriginal.data_emissao).getTime()) / 36e5;
+            fiscalInfo.skipped = false;
+
+            if (horas <= 24) {
+              // Dentro de 24h: cancelamento direto na SEFAZ
+              const { data: cancRes, error: cancErr } = await supabase.functions.invoke("cancelar-nfce", {
+                body: { nota_id: notaOriginal.id, justificativa: `Cancelamento por ${troca.tipo} solicitada pelo cliente` },
+              });
+              if (cancErr) throw new Error(`Falha ao cancelar NF: ${cancErr.message}`);
+              fiscalInfo.status = (cancRes as any)?.status;
+              fiscalInfo.motivo = (cancRes as any)?.motivo;
+              if (fiscalInfo.status !== "cancelada") {
+                throw new Error(`Cancelamento fiscal não autorizado: ${fiscalInfo.motivo ?? fiscalInfo.status ?? "erro"}`);
+              }
+            } else {
+              // Após 24h: emite NF-e de devolução referenciando a original
+              const { data: emRes, error: emErr } = await supabase.functions.invoke("emitir-nfce", {
+                body: {
+                  venda_id: troca.venda_id,
+                  tipo: "nfe_devolucao",
+                  nota_referenciada_id: notaOriginal.id,
+                },
+              });
+              if (emErr) throw new Error(`Falha ao emitir NF de devolução: ${emErr.message}`);
+              fiscalInfo.status = (emRes as any)?.status;
+              fiscalInfo.motivo = (emRes as any)?.motivo;
+              if (fiscalInfo.status !== "autorizada" && fiscalInfo.status !== "processando") {
+                throw new Error(`NF de devolução rejeitada: ${fiscalInfo.motivo ?? fiscalInfo.status ?? "erro"}`);
+              }
+            }
+          }
+        }
+      }
+
       // 2. Se há venda vinculada e é devolução, restaura estoque dos itens
       if (troca.venda_id && troca.tipo === "devolucao") {
         const { data: itens } = await supabase
@@ -208,12 +264,25 @@ function TrocasPage() {
         .update({ status: "concluida" })
         .eq("id", id);
       if (error) throw error;
+
+      return fiscalInfo;
     },
-    onSuccess: () => {
-      toast.success("Troca concluída — estoque e crédito atualizados");
+    onSuccess: (fiscalInfo) => {
+      if (fiscalInfo?.skipped) {
+        toast.success("Troca concluída — estoque e crédito atualizados");
+      } else if (fiscalInfo?.status === "cancelada") {
+        toast.success("Troca concluída — NF original cancelada na SEFAZ");
+      } else if (fiscalInfo?.status === "autorizada") {
+        toast.success("Troca concluída — NF de devolução autorizada");
+      } else if (fiscalInfo?.status === "processando") {
+        toast.info("Troca concluída — NF de devolução em processamento na SEFAZ");
+      } else {
+        toast.success("Troca concluída");
+      }
       qc.invalidateQueries({ queryKey: ["trocas", tenantId] });
       qc.invalidateQueries({ queryKey: ["kpi-card"] });
       qc.invalidateQueries({ queryKey: ["estoque-classificacao"] });
+      qc.invalidateQueries({ queryKey: ["notas-fiscais"] });
     },
     onError: (e: any) => toast.error(e?.message ?? "Erro ao concluir troca"),
   });
