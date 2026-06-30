@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
 import { useTenant } from '@/hooks/use-tenant';
 import { toast } from 'sonner';
+import { NfceBadge } from '@/components/fiscal/NfceBadge';
 
 const brl = (cents: number) =>
   `R$ ${(cents / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
@@ -44,6 +45,7 @@ interface ReceiptProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   venda: {
+    id?: string | null;
     numero?: string | null;
     cart: any[];
     pagamentos: any[];
