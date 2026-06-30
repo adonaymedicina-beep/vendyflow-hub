@@ -339,7 +339,149 @@ export function ProdutoForm({ open, onOpenChange, onSuccess, produto }: ProdutoF
                 </div>
               </div>
 
+              {fiscalAtivo && (
+                <>
+                  <Separator className="bg-slate-100" />
+
+                  {/* Seção Fiscal — visível apenas se configuracoes_fiscais.ativo = true */}
+                  <div className="space-y-6">
+                    <div className="flex items-center gap-2">
+                      <FileText className="w-4 h-4 text-indigo-600" />
+                      <h3 className="font-black text-slate-900">Dados Fiscais (NFC-e)</h3>
+                      <span className="text-xs font-bold text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full">
+                        Regime: {isSimples ? "Simples Nacional" : regime === "lucro_presumido" ? "Lucro Presumido" : "Lucro Real"}
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      {/* NCM com autocomplete */}
+                      <div className="space-y-2 md:col-span-2">
+                        <Label className="text-xs font-black uppercase tracking-widest text-slate-400">
+                          NCM {ncmObrigatorio && <span className="text-red-500">*</span>}
+                        </Label>
+                        <Popover open={ncmOpen} onOpenChange={setNcmOpen}>
+                          <PopoverTrigger asChild>
+                            <button
+                              type="button"
+                              className="w-full h-12 bg-slate-50 border-none font-bold rounded-xl px-4 text-left flex items-center justify-between"
+                            >
+                              <span className={ncm ? "text-slate-900" : "text-slate-400"}>
+                                {ncm || "Buscar NCM por código ou descrição..."}
+                              </span>
+                              <Search className="w-4 h-4 text-slate-400" />
+                            </button>
+                          </PopoverTrigger>
+                          <PopoverContent className="w-[--radix-popover-trigger-width] p-0 rounded-xl" align="start">
+                            <div className="p-2 border-b border-slate-100">
+                              <Input
+                                autoFocus
+                                value={ncmSearch}
+                                onChange={(e) => setNcmSearch(e.target.value)}
+                                placeholder="Digite código ou descrição"
+                                className="h-10 border-none bg-slate-50 font-bold text-sm rounded-lg"
+                              />
+                            </div>
+                            <div className="max-h-64 overflow-auto">
+                              {ncmLoading && (
+                                <div className="p-4 text-center text-sm font-bold text-slate-400">
+                                  Buscando...
+                                </div>
+                              )}
+                              {!ncmLoading && ncmResultados.length === 0 && (
+                                <div className="p-4 text-center text-sm font-bold text-slate-400">
+                                  Nenhum resultado. Digite o código NCM manualmente abaixo.
+                                </div>
+                              )}
+                              {ncmResultados.map((r: any) => (
+                                <button
+                                  type="button"
+                                  key={r.codigo}
+                                  onClick={() => {
+                                    setNcm(r.codigo);
+                                    setNcmOpen(false);
+                                  }}
+                                  className="w-full text-left px-4 py-2 hover:bg-slate-50 text-sm font-bold"
+                                >
+                                  <span className="text-slate-900">{r.codigo}</span>
+                                  <span className="text-slate-500 ml-2 font-medium">{r.descricao}</span>
+                                </button>
+                              ))}
+                            </div>
+                            <div className="p-2 border-t border-slate-100">
+                              <Input
+                                value={ncm}
+                                onChange={(e) => setNcm(e.target.value.replace(/\D/g, "").slice(0, 8))}
+                                placeholder="Ou digite o NCM (8 dígitos)"
+                                className="h-10 border-none bg-slate-50 font-mono font-bold text-sm rounded-lg"
+                                maxLength={8}
+                              />
+                            </div>
+                          </PopoverContent>
+                        </Popover>
+                      </div>
+
+                      {/* CSOSN ou CST conforme regime */}
+                      <div className="space-y-2">
+                        <Label className="text-xs font-black uppercase tracking-widest text-slate-400">
+                          {isSimples ? "CSOSN" : "CST"}
+                        </Label>
+                        <Select value={csosn} onValueChange={setCsosn}>
+                          <SelectTrigger className="h-12 bg-slate-50 border-none font-bold rounded-xl">
+                            <SelectValue placeholder={isSimples ? "Selecione o CSOSN" : "Selecione o CST"} />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {(isSimples ? CSOSN_OPTIONS : CST_OPTIONS).map((o) => (
+                              <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+
+                      {/* Origem da mercadoria */}
+                      <div className="space-y-2">
+                        <Label className="text-xs font-black uppercase tracking-widest text-slate-400">Origem da Mercadoria</Label>
+                        <Select value={origemMercadoria} onValueChange={setOrigemMercadoria}>
+                          <SelectTrigger className="h-12 bg-slate-50 border-none font-bold rounded-xl">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {ORIGEM_OPTIONS.map((o) => (
+                              <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+
+                      {/* Unidade de medida */}
+                      <div className="space-y-2">
+                        <Label className="text-xs font-black uppercase tracking-widest text-slate-400">Unidade de Medida</Label>
+                        <Select value={unidadeMedida} onValueChange={setUnidadeMedida}>
+                          <SelectTrigger className="h-12 bg-slate-50 border-none font-bold rounded-xl">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {UNIDADE_OPTIONS.map((u) => (
+                              <SelectItem key={u} value={u}>{u}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+
+                      {/* CFOP informativo */}
+                      <div className="space-y-2">
+                        <Label className="text-xs font-black uppercase tracking-widest text-slate-400">CFOP</Label>
+                        <div className="h-12 bg-slate-100/60 border border-dashed border-slate-200 rounded-xl px-4 flex items-center text-sm font-bold text-slate-500">
+                          5102 <span className="ml-2 font-medium text-slate-400">(ajustado automaticamente por operação)</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </>
+              )}
+
               <Separator className="bg-slate-100" />
+
+
 
               {/* Variantes */}
               <div className="space-y-6">
