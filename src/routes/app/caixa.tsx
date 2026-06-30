@@ -52,6 +52,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
+import { ensureFiscalCancelacaoPermitida } from "@/lib/fiscal-cancel-check";
 import { cn } from "@/lib/utils";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -218,6 +219,7 @@ function Caixa() {
     if (!cancelVendaId || !tenantId) return;
     setCancelando(true);
     try {
+      await ensureFiscalCancelacaoPermitida(cancelVendaId);
       const { error } = await supabase.rpc("cancelar_venda_completo", {
         p_venda_id: cancelVendaId,
         p_tenant_id: tenantId,
