@@ -10,10 +10,11 @@
  *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
  */
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTenant } from "@/hooks/use-tenant";
 import { useMultiLojaStore } from "@/hooks/use-multi-loja";
 import { supabase } from "@/integrations/supabase/client";
+import { useQuery } from "@tanstack/react-query";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -26,10 +27,64 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Plus, Trash2, Loader2 } from "lucide-react";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { Plus, Trash2, Loader2, Search, FileText } from "lucide-react";
 import { toast } from "sonner";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
+
+const CSOSN_OPTIONS = [
+  { value: "101", label: "101 - Tributada pelo Simples Nacional com permissão de crédito" },
+  { value: "102", label: "102 - Tributada pelo Simples Nacional sem permissão de crédito" },
+  { value: "103", label: "103 - Isenção do ICMS no Simples Nacional para faixa de receita" },
+  { value: "201", label: "201 - Tributada com permissão de crédito e cobrança de ICMS por ST" },
+  { value: "202", label: "202 - Tributada sem permissão de crédito e com cobrança de ICMS por ST" },
+  { value: "203", label: "203 - Isenção do ICMS no Simples para faixa com cobrança de ICMS por ST" },
+  { value: "300", label: "300 - Imune" },
+  { value: "400", label: "400 - Não tributada pelo Simples Nacional" },
+  { value: "500", label: "500 - ICMS cobrado anteriormente por ST ou por antecipação" },
+  { value: "900", label: "900 - Outros" },
+];
+
+const CST_OPTIONS = [
+  { value: "00", label: "00 - Tributada integralmente" },
+  { value: "10", label: "10 - Tributada e com cobrança de ICMS por ST" },
+  { value: "20", label: "20 - Com redução de base de cálculo" },
+  { value: "30", label: "30 - Isenta/não tributada e com cobrança de ICMS por ST" },
+  { value: "40", label: "40 - Isenta" },
+  { value: "41", label: "41 - Não tributada" },
+  { value: "50", label: "50 - Suspensão" },
+  { value: "51", label: "51 - Diferimento" },
+  { value: "60", label: "60 - ICMS cobrado anteriormente por ST" },
+  { value: "70", label: "70 - Com redução de base de cálculo e cobrança de ICMS por ST" },
+  { value: "90", label: "90 - Outras" },
+];
+
+const ORIGEM_OPTIONS = [
+  { value: "0", label: "0 - Nacional, exceto as indicadas nos códigos 3 a 5" },
+  { value: "1", label: "1 - Estrangeira - Importação direta, exceto a indicada no código 6" },
+  { value: "2", label: "2 - Estrangeira - Adquirida no mercado interno, exceto a indicada no código 7" },
+  { value: "3", label: "3 - Nacional, com conteúdo de importação superior a 40% e inferior ou igual a 70%" },
+  { value: "4", label: "4 - Nacional cuja produção tenha sido feita em conformidade com PPB" },
+  { value: "5", label: "5 - Nacional, com conteúdo de importação inferior ou igual a 40%" },
+  { value: "6", label: "6 - Estrangeira - Importação direta, sem similar nacional, constante na CAMEX" },
+  { value: "7", label: "7 - Estrangeira - Adquirida no mercado interno, sem similar nacional, constante na CAMEX" },
+  { value: "8", label: "8 - Nacional, com conteúdo de importação superior a 70%" },
+];
+
+const UNIDADE_OPTIONS = ["UN", "PC", "KG", "M", "CX", "PAR"];
+
 
 interface Variante {
   nome: string;
@@ -60,6 +115,54 @@ export function ProdutoForm({ open, onOpenChange, onSuccess, produto }: ProdutoF
     { nome: "Padrão", cor: "", tamanho: "", estoque: 0, estoque_minimo: 0 }
   ]);
 
+  // Campos fiscais
+  const [ncm, setNcm] = useState("");
+  const [csosn, setCsosn] = useState("");
+  const [origemMercadoria, setOrigemMercadoria] = useState("0");
+  const [unidadeMedida, setUnidadeMedida] = useState("UN");
+  const [ncmSearch, setNcmSearch] = useState("");
+  const [ncmOpen, setNcmOpen] = useState(false);
+
+  // Lê configuração fiscal do tenant — define visibilidade da seção e obrigatoriedade do NCM
+  const { data: configFiscal } = useQuery({
+    queryKey: ["configuracoes_fiscais", tenantId],
+    enabled: !!tenantId && open,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("configuracoes_fiscais")
+        .select("ativo, regime_tributario")
+        .eq("tenant_id", tenantId as string)
+        .maybeSingle();
+      return data;
+    },
+  });
+
+  const fiscalAtivo = !!configFiscal?.ativo;
+  const regime = configFiscal?.regime_tributario || "simples_nacional";
+  const isSimples = regime === "simples_nacional";
+  const ncmObrigatorio = fiscalAtivo;
+
+  // Busca NCM via autocomplete (tabela de referência; se vazia, retorna [] sem quebrar)
+  const { data: ncmResultados = [], isFetching: ncmLoading } = useQuery({
+    queryKey: ["ncm_referencia", ncmSearch],
+    enabled: ncmOpen && fiscalAtivo,
+    queryFn: async () => {
+      let q = supabase.from("ncm_referencia" as any).select("codigo, descricao").limit(20);
+      if (ncmSearch.trim()) {
+        const term = ncmSearch.trim();
+        if (/^\d+$/.test(term)) {
+          q = q.ilike("codigo", `${term}%`);
+        } else {
+          q = q.ilike("descricao", `%${term}%`);
+        }
+      }
+      const { data, error } = await q;
+      if (error) return [];
+      return (data as any[]) || [];
+    },
+  });
+
+
   useEffect(() => {
     if (!open) return;
     if (produto) {
@@ -67,6 +170,10 @@ export function ProdutoForm({ open, onOpenChange, onSuccess, produto }: ProdutoF
       setSku(produto.sku || "");
       setPrecoVenda(produto.preco_venda ? (produto.preco_venda / 100).toFixed(2).replace(".", ",") : "");
       setPrecoCusto(produto.preco_custo ? (produto.preco_custo / 100).toFixed(2).replace(".", ",") : "");
+      setNcm(produto.ncm || "");
+      setCsosn(produto.csosn || "");
+      setOrigemMercadoria(produto.origem_mercadoria != null ? String(produto.origem_mercadoria) : "0");
+      setUnidadeMedida(produto.unidade_medida || "UN");
       const vs = produto.produto_variantes || produto.variantes || [];
       setVariantes(vs.length ? vs.map((v: any) => ({
         nome: v.nome || "",
@@ -77,9 +184,11 @@ export function ProdutoForm({ open, onOpenChange, onSuccess, produto }: ProdutoF
       })) : [{ nome: "Padrão", cor: "", tamanho: "", estoque: 0, estoque_minimo: 0 }]);
     } else {
       setNome(""); setSku(""); setPrecoVenda(""); setPrecoCusto("");
+      setNcm(""); setCsosn(""); setOrigemMercadoria("0"); setUnidadeMedida("UN");
       setVariantes([{ nome: "Padrão", cor: "", tamanho: "", estoque: 0, estoque_minimo: 0 }]);
     }
   }, [open, produto]);
+
 
   const addVariante = () => {
     setVariantes([...variantes, { nome: "", cor: "", tamanho: "", estoque: 0, estoque_minimo: 0 }]);
@@ -100,14 +209,27 @@ export function ProdutoForm({ open, onOpenChange, onSuccess, produto }: ProdutoF
     e.preventDefault();
     if (!tenantId) return;
 
+    // Validação fiscal: NCM obrigatório apenas se módulo fiscal ativo
+    if (fiscalAtivo && ncmObrigatorio && !/^\d{8}$/.test(ncm)) {
+      toast.error("NCM é obrigatório e deve ter 8 dígitos quando o módulo fiscal está ativo.");
+      return;
+    }
+
     setLoading(true);
     try {
-      const payload = {
+      const payload: any = {
         nome,
         sku,
         preco_venda: Math.round(parseFloat(precoVenda.replace(",", ".")) * 100) || 0,
         preco_custo: Math.round(parseFloat(precoCusto.replace(",", ".")) * 100) || 0,
+        unidade_medida: unidadeMedida || "UN",
+        origem_mercadoria: parseInt(origemMercadoria, 10) || 0,
       };
+      if (fiscalAtivo) {
+        if (ncm) payload.ncm = ncm;
+        if (csosn) payload.csosn = csosn;
+      }
+
 
       let produtoId: string;
 
@@ -217,7 +339,149 @@ export function ProdutoForm({ open, onOpenChange, onSuccess, produto }: ProdutoF
                 </div>
               </div>
 
+              {fiscalAtivo && (
+                <>
+                  <Separator className="bg-slate-100" />
+
+                  {/* Seção Fiscal — visível apenas se configuracoes_fiscais.ativo = true */}
+                  <div className="space-y-6">
+                    <div className="flex items-center gap-2">
+                      <FileText className="w-4 h-4 text-indigo-600" />
+                      <h3 className="font-black text-slate-900">Dados Fiscais (NFC-e)</h3>
+                      <span className="text-xs font-bold text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full">
+                        Regime: {isSimples ? "Simples Nacional" : regime === "lucro_presumido" ? "Lucro Presumido" : "Lucro Real"}
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      {/* NCM com autocomplete */}
+                      <div className="space-y-2 md:col-span-2">
+                        <Label className="text-xs font-black uppercase tracking-widest text-slate-400">
+                          NCM {ncmObrigatorio && <span className="text-red-500">*</span>}
+                        </Label>
+                        <Popover open={ncmOpen} onOpenChange={setNcmOpen}>
+                          <PopoverTrigger asChild>
+                            <button
+                              type="button"
+                              className="w-full h-12 bg-slate-50 border-none font-bold rounded-xl px-4 text-left flex items-center justify-between"
+                            >
+                              <span className={ncm ? "text-slate-900" : "text-slate-400"}>
+                                {ncm || "Buscar NCM por código ou descrição..."}
+                              </span>
+                              <Search className="w-4 h-4 text-slate-400" />
+                            </button>
+                          </PopoverTrigger>
+                          <PopoverContent className="w-[--radix-popover-trigger-width] p-0 rounded-xl" align="start">
+                            <div className="p-2 border-b border-slate-100">
+                              <Input
+                                autoFocus
+                                value={ncmSearch}
+                                onChange={(e) => setNcmSearch(e.target.value)}
+                                placeholder="Digite código ou descrição"
+                                className="h-10 border-none bg-slate-50 font-bold text-sm rounded-lg"
+                              />
+                            </div>
+                            <div className="max-h-64 overflow-auto">
+                              {ncmLoading && (
+                                <div className="p-4 text-center text-sm font-bold text-slate-400">
+                                  Buscando...
+                                </div>
+                              )}
+                              {!ncmLoading && ncmResultados.length === 0 && (
+                                <div className="p-4 text-center text-sm font-bold text-slate-400">
+                                  Nenhum resultado. Digite o código NCM manualmente abaixo.
+                                </div>
+                              )}
+                              {ncmResultados.map((r: any) => (
+                                <button
+                                  type="button"
+                                  key={r.codigo}
+                                  onClick={() => {
+                                    setNcm(r.codigo);
+                                    setNcmOpen(false);
+                                  }}
+                                  className="w-full text-left px-4 py-2 hover:bg-slate-50 text-sm font-bold"
+                                >
+                                  <span className="text-slate-900">{r.codigo}</span>
+                                  <span className="text-slate-500 ml-2 font-medium">{r.descricao}</span>
+                                </button>
+                              ))}
+                            </div>
+                            <div className="p-2 border-t border-slate-100">
+                              <Input
+                                value={ncm}
+                                onChange={(e) => setNcm(e.target.value.replace(/\D/g, "").slice(0, 8))}
+                                placeholder="Ou digite o NCM (8 dígitos)"
+                                className="h-10 border-none bg-slate-50 font-mono font-bold text-sm rounded-lg"
+                                maxLength={8}
+                              />
+                            </div>
+                          </PopoverContent>
+                        </Popover>
+                      </div>
+
+                      {/* CSOSN ou CST conforme regime */}
+                      <div className="space-y-2">
+                        <Label className="text-xs font-black uppercase tracking-widest text-slate-400">
+                          {isSimples ? "CSOSN" : "CST"}
+                        </Label>
+                        <Select value={csosn} onValueChange={setCsosn}>
+                          <SelectTrigger className="h-12 bg-slate-50 border-none font-bold rounded-xl">
+                            <SelectValue placeholder={isSimples ? "Selecione o CSOSN" : "Selecione o CST"} />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {(isSimples ? CSOSN_OPTIONS : CST_OPTIONS).map((o) => (
+                              <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+
+                      {/* Origem da mercadoria */}
+                      <div className="space-y-2">
+                        <Label className="text-xs font-black uppercase tracking-widest text-slate-400">Origem da Mercadoria</Label>
+                        <Select value={origemMercadoria} onValueChange={setOrigemMercadoria}>
+                          <SelectTrigger className="h-12 bg-slate-50 border-none font-bold rounded-xl">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {ORIGEM_OPTIONS.map((o) => (
+                              <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+
+                      {/* Unidade de medida */}
+                      <div className="space-y-2">
+                        <Label className="text-xs font-black uppercase tracking-widest text-slate-400">Unidade de Medida</Label>
+                        <Select value={unidadeMedida} onValueChange={setUnidadeMedida}>
+                          <SelectTrigger className="h-12 bg-slate-50 border-none font-bold rounded-xl">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {UNIDADE_OPTIONS.map((u) => (
+                              <SelectItem key={u} value={u}>{u}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+
+                      {/* CFOP informativo */}
+                      <div className="space-y-2">
+                        <Label className="text-xs font-black uppercase tracking-widest text-slate-400">CFOP</Label>
+                        <div className="h-12 bg-slate-100/60 border border-dashed border-slate-200 rounded-xl px-4 flex items-center text-sm font-bold text-slate-500">
+                          5102 <span className="ml-2 font-medium text-slate-400">(ajustado automaticamente por operação)</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </>
+              )}
+
               <Separator className="bg-slate-100" />
+
+
 
               {/* Variantes */}
               <div className="space-y-6">
