@@ -281,6 +281,51 @@ function AlertasPage() {
               )}
             </AccordionContent>
           </AccordionItem>
+
+          {fiscalLimite.data && (
+            <AccordionItem value="fiscal" className="border rounded-2xl bg-white px-4">
+              <AccordionTrigger className="hover:no-underline">
+                <div className="flex items-center gap-3">
+                  <FileText className={`w-5 h-5 ${fiscalLimite.data.critico ? "text-red-500" : "text-amber-500"}`} />
+                  <span className="font-black">Limite de Notas Fiscais</span>
+                  <Badge className={`font-black ${fiscalLimite.data.critico ? "bg-red-100 text-red-700" : "bg-amber-100 text-amber-700"}`}>
+                    {fiscalLimite.data.critico ? "CRÍTICO" : "ATENÇÃO"}
+                  </Badge>
+                </div>
+              </AccordionTrigger>
+              <AccordionContent>
+                <div className="p-3 rounded-xl border border-slate-200 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <div className="font-black">
+                      {fiscalLimite.data.usadas} / {fiscalLimite.data.limite} notas emitidas no mês
+                    </div>
+                    <Badge className={`font-black ${fiscalLimite.data.critico ? "bg-red-500 text-white" : "bg-amber-500 text-white"}`}>
+                      {fiscalLimite.data.pct.toFixed(0)}%
+                    </Badge>
+                  </div>
+                  <div className="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+                    <div
+                      className={`h-full ${fiscalLimite.data.critico ? "bg-red-500" : "bg-amber-500"}`}
+                      style={{ width: `${Math.min(100, fiscalLimite.data.pct)}%` }}
+                    />
+                  </div>
+                  <p className="text-xs font-bold text-slate-600">
+                    {fiscalLimite.data.critico
+                      ? "Você atingiu 100% do limite do plano. Notas excedentes serão cobradas no fechamento do mês conforme o valor por nota do seu plano."
+                      : "Você atingiu 80% do limite do plano de notas fiscais do mês. Considere fazer upgrade para evitar cobrança de excedente."}
+                  </p>
+                  <div className="flex gap-2 pt-1">
+                    <Button size="sm" variant="outline" onClick={() => navigate({ to: "/app/configuracoes/fiscal" })}>
+                      Configurações fiscais
+                    </Button>
+                    <Button size="sm" onClick={() => navigate({ to: "/app/configuracoes/planos" as any })}>
+                      Fazer upgrade
+                    </Button>
+                  </div>
+                </div>
+              </AccordionContent>
+            </AccordionItem>
+          )}
         </Accordion>
       )}
     </div>
