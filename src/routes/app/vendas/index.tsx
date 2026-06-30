@@ -335,6 +335,7 @@ function HistoricoVendas() {
     if (!cancelTarget || !tenantId) return;
     setCancelando(true);
     try {
+      await ensureFiscalCancelacaoPermitida(cancelTarget.id);
       const { error } = await supabase.rpc("cancelar_venda_completo", {
         p_venda_id: cancelTarget.id,
         p_tenant_id: tenantId,
