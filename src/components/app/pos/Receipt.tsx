@@ -336,6 +336,13 @@ export const Receipt: React.FC<ReceiptProps> = ({ open, onOpenChange, venda }) =
             </div>
           </div>
 
+          {/* STATUS NFC-e (não imprime) */}
+          {venda.id && (
+            <div className="no-print mt-3 flex justify-center">
+              <NfceBadge vendaId={venda.id} size="md" showWhenEmpty />
+            </div>
+          )}
+
           {/* ACTIONS */}
           <div className="no-print grid grid-cols-3 gap-2 mt-4">
             <Button variant="outline" onClick={handleImprimir}>
