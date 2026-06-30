@@ -603,9 +603,12 @@ function HistoricoVendas() {
                       })}
                     </td>
                     <td className="px-3 py-2.5">
-                      <span className={cn("inline-flex items-center rounded-full text-[11px] font-medium px-2 py-1", statusBadgeClass(r.status))}>
-                        {statusLabel(r.status)}
-                      </span>
+                      <div className="flex flex-col items-start gap-1">
+                        <span className={cn("inline-flex items-center rounded-full text-[11px] font-medium px-2 py-1", statusBadgeClass(r.status))}>
+                          {statusLabel(r.status)}
+                        </span>
+                        <NfceBadge vendaId={r.id} />
+                      </div>
                     </td>
                     <td className="px-3 py-2.5">
                       <div className="flex gap-1" onClick={(e) => e.stopPropagation()}>
