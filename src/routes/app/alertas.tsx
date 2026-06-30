@@ -105,6 +105,26 @@ function AlertasPage() {
     enabled: !!tenantId,
   });
 
+  // Limite de notas fiscais: 80% atenção / 100% crítico
+  const fiscalLimite = useQuery({
+    queryKey: ["alertas-fiscal-limite", tenantId],
+    queryFn: async () => {
+      if (!tenantId) return null;
+      const { data } = await supabase
+        .from("configuracoes_fiscais")
+        .select("ativo, limite_notas_mes, notas_emitidas_mes_atual")
+        .eq("tenant_id", tenantId)
+        .maybeSingle();
+      if (!data || !data.ativo || !data.limite_notas_mes) return null;
+      const usadas = data.notas_emitidas_mes_atual ?? 0;
+      const limite = data.limite_notas_mes;
+      const pct = (usadas / limite) * 100;
+      if (pct < 80) return null;
+      return { usadas, limite, pct, critico: pct >= 100 };
+    },
+    enabled: !!tenantId,
+  });
+
   const resolver = useMutation({
     mutationFn: async (id: string) => {
       const { error } = await supabase
