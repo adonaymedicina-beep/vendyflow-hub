@@ -81,6 +81,7 @@ import { Route as AppCrmSegmentosRouteImport } from './routes/app/crm.segmentos'
 import { Route as AppCrmHistoricoRouteImport } from './routes/app/crm.historico'
 import { Route as AppCrmFunilRouteImport } from './routes/app/crm.funil'
 import { Route as AppConfiguracoesLojasRouteImport } from './routes/app/configuracoes.lojas'
+import { Route as AppConfiguracoesFiscalRouteImport } from './routes/app/configuracoes.fiscal'
 import { Route as AppConfiguracoesDescontosRouteImport } from './routes/app/configuracoes.descontos'
 import { Route as AppConfiguracoesCancelamentoRouteImport } from './routes/app/configuracoes.cancelamento'
 import { Route as AppChamadosNovoRouteImport } from './routes/app/chamados.novo'
@@ -472,6 +473,11 @@ const AppConfiguracoesLojasRoute = AppConfiguracoesLojasRouteImport.update({
   path: '/lojas',
   getParentRoute: () => AppConfiguracoesRoute,
 } as any)
+const AppConfiguracoesFiscalRoute = AppConfiguracoesFiscalRouteImport.update({
+  id: '/fiscal',
+  path: '/fiscal',
+  getParentRoute: () => AppConfiguracoesRoute,
+} as any)
 const AppConfiguracoesDescontosRoute =
   AppConfiguracoesDescontosRouteImport.update({
     id: '/descontos',
@@ -665,6 +671,7 @@ export interface FileRoutesByFullPath {
   '/app/chamados/novo': typeof AppChamadosNovoRoute
   '/app/configuracoes/cancelamento': typeof AppConfiguracoesCancelamentoRoute
   '/app/configuracoes/descontos': typeof AppConfiguracoesDescontosRoute
+  '/app/configuracoes/fiscal': typeof AppConfiguracoesFiscalRoute
   '/app/configuracoes/lojas': typeof AppConfiguracoesLojasRoute
   '/app/crm/funil': typeof AppCrmFunilRoute
   '/app/crm/historico': typeof AppCrmHistoricoRoute
@@ -760,6 +767,7 @@ export interface FileRoutesByTo {
   '/app/chamados/novo': typeof AppChamadosNovoRoute
   '/app/configuracoes/cancelamento': typeof AppConfiguracoesCancelamentoRoute
   '/app/configuracoes/descontos': typeof AppConfiguracoesDescontosRoute
+  '/app/configuracoes/fiscal': typeof AppConfiguracoesFiscalRoute
   '/app/configuracoes/lojas': typeof AppConfiguracoesLojasRoute
   '/app/crm/funil': typeof AppCrmFunilRoute
   '/app/crm/historico': typeof AppCrmHistoricoRoute
@@ -860,6 +868,7 @@ export interface FileRoutesById {
   '/app/chamados/novo': typeof AppChamadosNovoRoute
   '/app/configuracoes/cancelamento': typeof AppConfiguracoesCancelamentoRoute
   '/app/configuracoes/descontos': typeof AppConfiguracoesDescontosRoute
+  '/app/configuracoes/fiscal': typeof AppConfiguracoesFiscalRoute
   '/app/configuracoes/lojas': typeof AppConfiguracoesLojasRoute
   '/app/crm/funil': typeof AppCrmFunilRoute
   '/app/crm/historico': typeof AppCrmHistoricoRoute
@@ -961,6 +970,7 @@ export interface FileRouteTypes {
     | '/app/chamados/novo'
     | '/app/configuracoes/cancelamento'
     | '/app/configuracoes/descontos'
+    | '/app/configuracoes/fiscal'
     | '/app/configuracoes/lojas'
     | '/app/crm/funil'
     | '/app/crm/historico'
@@ -1056,6 +1066,7 @@ export interface FileRouteTypes {
     | '/app/chamados/novo'
     | '/app/configuracoes/cancelamento'
     | '/app/configuracoes/descontos'
+    | '/app/configuracoes/fiscal'
     | '/app/configuracoes/lojas'
     | '/app/crm/funil'
     | '/app/crm/historico'
@@ -1155,6 +1166,7 @@ export interface FileRouteTypes {
     | '/app/chamados/novo'
     | '/app/configuracoes/cancelamento'
     | '/app/configuracoes/descontos'
+    | '/app/configuracoes/fiscal'
     | '/app/configuracoes/lojas'
     | '/app/crm/funil'
     | '/app/crm/historico'
@@ -1748,6 +1760,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppConfiguracoesLojasRouteImport
       parentRoute: typeof AppConfiguracoesRoute
     }
+    '/app/configuracoes/fiscal': {
+      id: '/app/configuracoes/fiscal'
+      path: '/fiscal'
+      fullPath: '/app/configuracoes/fiscal'
+      preLoaderRoute: typeof AppConfiguracoesFiscalRouteImport
+      parentRoute: typeof AppConfiguracoesRoute
+    }
     '/app/configuracoes/descontos': {
       id: '/app/configuracoes/descontos'
       path: '/descontos'
@@ -1929,12 +1948,14 @@ declare module '@tanstack/react-router' {
 interface AppConfiguracoesRouteChildren {
   AppConfiguracoesCancelamentoRoute: typeof AppConfiguracoesCancelamentoRoute
   AppConfiguracoesDescontosRoute: typeof AppConfiguracoesDescontosRoute
+  AppConfiguracoesFiscalRoute: typeof AppConfiguracoesFiscalRoute
   AppConfiguracoesLojasRoute: typeof AppConfiguracoesLojasRoute
 }
 
 const AppConfiguracoesRouteChildren: AppConfiguracoesRouteChildren = {
   AppConfiguracoesCancelamentoRoute: AppConfiguracoesCancelamentoRoute,
   AppConfiguracoesDescontosRoute: AppConfiguracoesDescontosRoute,
+  AppConfiguracoesFiscalRoute: AppConfiguracoesFiscalRoute,
   AppConfiguracoesLojasRoute: AppConfiguracoesLojasRoute,
 }
 
