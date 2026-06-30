@@ -66,6 +66,7 @@ import { Route as AppRhFolhaRouteImport } from './routes/app/rh/folha'
 import { Route as AppRhFeriasRouteImport } from './routes/app/rh/ferias'
 import { Route as AppRhAdvertenciasRouteImport } from './routes/app/rh/advertencias'
 import { Route as AppLubotNumerosRouteImport } from './routes/app/lubot.numeros'
+import { Route as AppFiscalNotasRouteImport } from './routes/app/fiscal.notas'
 import { Route as AppFiscalCalendarioRouteImport } from './routes/app/fiscal.calendario'
 import { Route as AppFinanceiroTaxasRouteImport } from './routes/app/financeiro/taxas'
 import { Route as AppFinanceiroRecebimentosRouteImport } from './routes/app/financeiro/recebimentos'
@@ -395,6 +396,11 @@ const AppLubotNumerosRoute = AppLubotNumerosRouteImport.update({
   path: '/numeros',
   getParentRoute: () => AppLubotRoute,
 } as any)
+const AppFiscalNotasRoute = AppFiscalNotasRouteImport.update({
+  id: '/fiscal/notas',
+  path: '/fiscal/notas',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppFiscalCalendarioRoute = AppFiscalCalendarioRouteImport.update({
   id: '/fiscal/calendario',
   path: '/fiscal/calendario',
@@ -687,6 +693,7 @@ export interface FileRoutesByFullPath {
   '/app/financeiro/recebimentos': typeof AppFinanceiroRecebimentosRoute
   '/app/financeiro/taxas': typeof AppFinanceiroTaxasRoute
   '/app/fiscal/calendario': typeof AppFiscalCalendarioRoute
+  '/app/fiscal/notas': typeof AppFiscalNotasRoute
   '/app/lubot/numeros': typeof AppLubotNumerosRoute
   '/app/rh/advertencias': typeof AppRhAdvertenciasRoute
   '/app/rh/ferias': typeof AppRhFeriasRoute
@@ -783,6 +790,7 @@ export interface FileRoutesByTo {
   '/app/financeiro/recebimentos': typeof AppFinanceiroRecebimentosRoute
   '/app/financeiro/taxas': typeof AppFinanceiroTaxasRoute
   '/app/fiscal/calendario': typeof AppFiscalCalendarioRoute
+  '/app/fiscal/notas': typeof AppFiscalNotasRoute
   '/app/lubot/numeros': typeof AppLubotNumerosRoute
   '/app/rh/advertencias': typeof AppRhAdvertenciasRoute
   '/app/rh/ferias': typeof AppRhFeriasRoute
@@ -884,6 +892,7 @@ export interface FileRoutesById {
   '/app/financeiro/recebimentos': typeof AppFinanceiroRecebimentosRoute
   '/app/financeiro/taxas': typeof AppFinanceiroTaxasRoute
   '/app/fiscal/calendario': typeof AppFiscalCalendarioRoute
+  '/app/fiscal/notas': typeof AppFiscalNotasRoute
   '/app/lubot/numeros': typeof AppLubotNumerosRoute
   '/app/rh/advertencias': typeof AppRhAdvertenciasRoute
   '/app/rh/ferias': typeof AppRhFeriasRoute
@@ -986,6 +995,7 @@ export interface FileRouteTypes {
     | '/app/financeiro/recebimentos'
     | '/app/financeiro/taxas'
     | '/app/fiscal/calendario'
+    | '/app/fiscal/notas'
     | '/app/lubot/numeros'
     | '/app/rh/advertencias'
     | '/app/rh/ferias'
@@ -1082,6 +1092,7 @@ export interface FileRouteTypes {
     | '/app/financeiro/recebimentos'
     | '/app/financeiro/taxas'
     | '/app/fiscal/calendario'
+    | '/app/fiscal/notas'
     | '/app/lubot/numeros'
     | '/app/rh/advertencias'
     | '/app/rh/ferias'
@@ -1182,6 +1193,7 @@ export interface FileRouteTypes {
     | '/app/financeiro/recebimentos'
     | '/app/financeiro/taxas'
     | '/app/fiscal/calendario'
+    | '/app/fiscal/notas'
     | '/app/lubot/numeros'
     | '/app/rh/advertencias'
     | '/app/rh/ferias'
@@ -1655,6 +1667,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppLubotNumerosRouteImport
       parentRoute: typeof AppLubotRoute
     }
+    '/app/fiscal/notas': {
+      id: '/app/fiscal/notas'
+      path: '/fiscal/notas'
+      fullPath: '/app/fiscal/notas'
+      preLoaderRoute: typeof AppFiscalNotasRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/fiscal/calendario': {
       id: '/app/fiscal/calendario'
       path: '/fiscal/calendario'
@@ -2068,6 +2087,7 @@ interface AppRouteChildren {
   AppEstoqueLotesRoute: typeof AppEstoqueLotesRoute
   AppEstoqueTransferenciasRoute: typeof AppEstoqueTransferenciasRoute
   AppFiscalCalendarioRoute: typeof AppFiscalCalendarioRoute
+  AppFiscalNotasRoute: typeof AppFiscalNotasRoute
   AppRhAdvertenciasRoute: typeof AppRhAdvertenciasRoute
   AppRhFeriasRoute: typeof AppRhFeriasRoute
   AppRhFolhaRoute: typeof AppRhFolhaRoute
@@ -2116,6 +2136,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppEstoqueLotesRoute: AppEstoqueLotesRoute,
   AppEstoqueTransferenciasRoute: AppEstoqueTransferenciasRoute,
   AppFiscalCalendarioRoute: AppFiscalCalendarioRoute,
+  AppFiscalNotasRoute: AppFiscalNotasRoute,
   AppRhAdvertenciasRoute: AppRhAdvertenciasRoute,
   AppRhFeriasRoute: AppRhFeriasRoute,
   AppRhFolhaRoute: AppRhFolhaRoute,
