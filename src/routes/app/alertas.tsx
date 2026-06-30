@@ -143,7 +143,8 @@ function AlertasPage() {
   const totalInativos = inativos.data?.length ?? 0;
   const totalRuptura = ruptura.data?.length ?? 0;
   const totalVencidas = vencidas.data?.length ?? 0;
-  const totalAlertas = totalInativos + totalRuptura + totalVencidas;
+  const totalFiscal = fiscalLimite.data ? 1 : 0;
+  const totalAlertas = totalInativos + totalRuptura + totalVencidas + totalFiscal;
 
   function whatsapp(telefone: string | null | undefined) {
     if (!telefone) return toast.error("Cliente sem telefone");
