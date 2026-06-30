@@ -33,6 +33,7 @@ export const PosWizard = () => {
   const [currentStep, setCurrentStep] = useState(1);
   const [loading, setLoading] = useState(false);
   const [vendaNumero, setVendaNumero] = useState<string | null>(null);
+  const [vendaId, setVendaId] = useState<string | null>(null);
 
   const [clienteSelecionado, setClienteSelecionado] = useState<any>(null);
   const [cart, setCart] = useState<any[]>([]);
@@ -128,7 +129,28 @@ export const PosWizard = () => {
     setDescontoVenda({ tipo: 'percent', valor: 0 });
     setObservacao('');
     setVendaNumero(null);
+    setVendaId(null);
     setCupomAplicado(null);
+  };
+
+  // Dispara emissão de NFC-e de forma fire-and-forget (não bloqueia o recibo).
+  // Só chama se o módulo fiscal estiver ATIVO para o tenant — caso contrário
+  // a função silenciaria mesmo, mas evitamos a requisição.
+  const dispararEmissaoNfce = async (vId: string, tId: string) => {
+    try {
+      const { data: cfg } = await supabase
+        .from('configuracoes_fiscais')
+        .select('ativo')
+        .eq('tenant_id', tId)
+        .maybeSingle();
+      if (!cfg?.ativo) return;
+      // Fire-and-forget: NÃO usamos await na resposta para não bloquear a UI.
+      void supabase.functions
+        .invoke('emitir-nfce', { body: { venda_id: vId } })
+        .catch((e) => console.warn('[nfce] falha ao invocar emissão:', e));
+    } catch (e) {
+      console.warn('[nfce] erro ao checar config fiscal:', e);
+    }
   };
 
   const invalidarTudo = () => {
@@ -223,8 +245,15 @@ export const PosWizard = () => {
       const { data, error } = await supabase.rpc('finalizar_venda' as any, { _payload: payload });
       if (error) throw error;
 
+      const novaVendaId: string | null = (data as any)?.venda_id ?? null;
+      setVendaId(novaVendaId);
       setVendaNumero((data as any)?.numero || `#${Math.floor(Math.random() * 99999).toString().padStart(7, '0')}`);
       toast.success("Venda finalizada com sucesso! 🎉");
+
+      // Dispara emissão fiscal em paralelo — não bloqueia o recibo
+      if (novaVendaId && tenantId) {
+        void dispararEmissaoNfce(novaVendaId, tenantId);
+      }
 
       if (cupomAplicado) {
         try {
@@ -338,7 +367,7 @@ export const PosWizard = () => {
 
         {currentStep === 5 && (
           <FinalizacaoStage
-            venda={{ cart, pagamentos: pagamentos.length > 0 ? pagamentos : [{ forma_pagamento: 'dinheiro', valor: totalVenda, parcelas: 1 }], vendedores: vendedoresSelecionados, total: totalVenda, subtotal: subtotalBruto, desconto: descontoTotalCents, cliente: clienteSelecionado, numero: vendaNumero }}
+            venda={{ id: vendaId, cart, pagamentos: pagamentos.length > 0 ? pagamentos : [{ forma_pagamento: 'dinheiro', valor: totalVenda, parcelas: 1 }], vendedores: vendedoresSelecionados, total: totalVenda, subtotal: subtotalBruto, desconto: descontoTotalCents, cliente: clienteSelecionado, numero: vendaNumero }}
             onNovaVenda={resetVenda}
             loading={loading}
           />
