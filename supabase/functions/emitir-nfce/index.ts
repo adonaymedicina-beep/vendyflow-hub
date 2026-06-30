@@ -68,7 +68,7 @@ Deno.serve(async (req) => {
   if (userErr || !userData?.user) return json({ error: "unauthorized" }, 401);
   const userId = userData.user.id;
 
-  let body: { venda_id?: string };
+  let body: { venda_id?: string; tipo?: "nfce" | "nfe_devolucao"; nota_referenciada_id?: string };
   try {
     body = await req.json();
   } catch {
@@ -76,6 +76,20 @@ Deno.serve(async (req) => {
   }
   const vendaId = body.venda_id;
   if (!vendaId) return json({ error: "missing_venda_id" }, 400);
+  const tipoEmissao = body.tipo ?? "nfce";
+  const isDevolucao = tipoEmissao === "nfe_devolucao";
+
+  // Carrega chave_acesso da nota referenciada (devolução)
+  let chaveReferenciada: string | null = null;
+  if (isDevolucao && body.nota_referenciada_id) {
+    const { data: notaRef } = await admin
+      .from("notas_fiscais")
+      .select("chave_acesso")
+      .eq("id", body.nota_referenciada_id)
+      .maybeSingle();
+    chaveReferenciada = notaRef?.chave_acesso ?? null;
+    if (!chaveReferenciada) return json({ error: "nota_referenciada_sem_chave" }, 400);
+  }
 
   // Carrega venda (RLS valida acesso do usuário)
   const { data: venda, error: vendaErr } = await userClient
@@ -146,14 +160,19 @@ Deno.serve(async (req) => {
   const ufDestino = (clienteUF || "").toUpperCase();
   const cfopCalculado = ufDestino && ufDestino !== ufEmissor ? "6102" : "5102";
 
+  // CFOP devolução: 1202 (mesma UF) / 2202 (interestadual)
+  const cfopFinal = isDevolucao
+    ? (ufDestino && ufDestino !== ufEmissor ? "2202" : "1202")
+    : cfopCalculado;
+
   // Cria registro 'processando' ANTES da chamada
-  const refLocal = `vendy360-${venda.id}-${Date.now()}`;
+  const refLocal = `vendy360-${isDevolucao ? "dev-" : ""}${venda.id}-${Date.now()}`;
   const { data: novaNota, error: insErr } = await admin
     .from("notas_fiscais")
     .insert({
       tenant_id: venda.tenant_id,
       venda_id: venda.id,
-      tipo: "nfce",
+      tipo: isDevolucao ? "nfe_devolucao" : "nfce",
       status: "processando",
       valor_total: venda.total,
       focus_nfe_ref: refLocal,
@@ -171,7 +190,7 @@ Deno.serve(async (req) => {
     return json({ ok: false, status: "rejeitada", motivo: "focus_nfe_api_key_nao_configurada", nota_id: novaNota.id });
   }
 
-  // Monta payload Focus NFe (NFC-e)
+  // Monta payload Focus NFe
   const itensTyped = itens as unknown as VendaItemRow[];
   const itensPayload = itensTyped.map((it, idx) => {
     const p = it.produto;
@@ -179,7 +198,7 @@ Deno.serve(async (req) => {
       numero_item: idx + 1,
       codigo_produto: p?.sku || p?.id || `ITEM-${idx + 1}`,
       descricao: p?.nome || "Produto",
-      cfop: cfopCalculado,
+      cfop: cfopFinal,
       unidade_comercial: p?.unidade_medida || "UN",
       quantidade_comercial: it.quantidade,
       valor_unitario_comercial: (Number(it.preco_unitario) / 100).toFixed(2),
@@ -196,10 +215,10 @@ Deno.serve(async (req) => {
   });
 
   const payload: any = {
-    natureza_operacao: "Venda ao consumidor",
+    natureza_operacao: isDevolucao ? "Devolucao de venda" : "Venda ao consumidor",
     data_emissao: new Date().toISOString(),
-    tipo_documento: 1,
-    finalidade_emissao: 1,
+    tipo_documento: isDevolucao ? 1 : 1,
+    finalidade_emissao: isDevolucao ? 4 : 1,
     cnpj_emitente: configFiscal.cnpj,
     presenca_comprador: 1,
     forma_pagamento: 0,
@@ -213,8 +232,13 @@ Deno.serve(async (req) => {
     payload.nome_destinatario = cliente.nome;
   }
 
-  // Chama Focus NFe (com timeout). Em caso de falha de rede, deixa 'processando'.
-  const url = `${FOCUS_NFE_BASE_URL}/v2/nfce?ref=${encodeURIComponent(refLocal)}`;
+  if (isDevolucao && chaveReferenciada) {
+    payload.notas_referenciadas = [{ chave_nfe: chaveReferenciada }];
+  }
+
+  // Endpoint: NFe modelo 55 p/ devolução, NFC-e p/ venda normal
+  const endpoint = isDevolucao ? "nfe" : "nfce";
+  const url = `${FOCUS_NFE_BASE_URL}/v2/${endpoint}?ref=${encodeURIComponent(refLocal)}`;
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 20_000);
 
