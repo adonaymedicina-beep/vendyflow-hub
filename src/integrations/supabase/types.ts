@@ -4831,6 +4831,24 @@ export type Database = {
           },
         ]
       }
+      ncm_referencia: {
+        Row: {
+          codigo: string
+          created_at: string
+          descricao: string
+        }
+        Insert: {
+          codigo: string
+          created_at?: string
+          descricao: string
+        }
+        Update: {
+          codigo?: string
+          created_at?: string
+          descricao?: string
+        }
+        Relationships: []
+      }
       niveis_fidelidade: {
         Row: {
           beneficio_extra_percentual: number | null
