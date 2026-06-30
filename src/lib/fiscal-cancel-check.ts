@@ -32,7 +32,7 @@ export async function ensureFiscalCancelacaoPermitida(vendaId: string): Promise<
 
   // < 24h → cancelar via SEFAZ antes de prosseguir
   const { data, error: fnError } = await supabase.functions.invoke("cancelar-nfce", {
-    body: { nota_fiscal_id: nota.id, justificativa: "Cancelamento da venda no PDV" },
+    body: { nota_id: nota.id, justificativa: "Cancelamento da venda no PDV" },
   });
 
   if (fnError) {
