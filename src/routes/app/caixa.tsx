@@ -218,6 +218,7 @@ function Caixa() {
     if (!cancelVendaId || !tenantId) return;
     setCancelando(true);
     try {
+      await ensureFiscalCancelacaoPermitida(cancelVendaId);
       const { error } = await supabase.rpc("cancelar_venda_completo", {
         p_venda_id: cancelVendaId,
         p_tenant_id: tenantId,
