@@ -68,7 +68,7 @@ Deno.serve(async (req) => {
   if (userErr || !userData?.user) return json({ error: "unauthorized" }, 401);
   const userId = userData.user.id;
 
-  let body: { venda_id?: string };
+  let body: { venda_id?: string; tipo?: "nfce" | "nfe_devolucao"; nota_referenciada_id?: string };
   try {
     body = await req.json();
   } catch {
@@ -76,6 +76,20 @@ Deno.serve(async (req) => {
   }
   const vendaId = body.venda_id;
   if (!vendaId) return json({ error: "missing_venda_id" }, 400);
+  const tipoEmissao = body.tipo ?? "nfce";
+  const isDevolucao = tipoEmissao === "nfe_devolucao";
+
+  // Carrega chave_acesso da nota referenciada (devolução)
+  let chaveReferenciada: string | null = null;
+  if (isDevolucao && body.nota_referenciada_id) {
+    const { data: notaRef } = await admin
+      .from("notas_fiscais")
+      .select("chave_acesso")
+      .eq("id", body.nota_referenciada_id)
+      .maybeSingle();
+    chaveReferenciada = notaRef?.chave_acesso ?? null;
+    if (!chaveReferenciada) return json({ error: "nota_referenciada_sem_chave" }, 400);
+  }
 
   // Carrega venda (RLS valida acesso do usuário)
   const { data: venda, error: vendaErr } = await userClient
