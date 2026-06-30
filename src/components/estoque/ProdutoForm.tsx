@@ -115,6 +115,54 @@ export function ProdutoForm({ open, onOpenChange, onSuccess, produto }: ProdutoF
     { nome: "Padrão", cor: "", tamanho: "", estoque: 0, estoque_minimo: 0 }
   ]);
 
+  // Campos fiscais
+  const [ncm, setNcm] = useState("");
+  const [csosn, setCsosn] = useState("");
+  const [origemMercadoria, setOrigemMercadoria] = useState("0");
+  const [unidadeMedida, setUnidadeMedida] = useState("UN");
+  const [ncmSearch, setNcmSearch] = useState("");
+  const [ncmOpen, setNcmOpen] = useState(false);
+
+  // Lê configuração fiscal do tenant — define visibilidade da seção e obrigatoriedade do NCM
+  const { data: configFiscal } = useQuery({
+    queryKey: ["configuracoes_fiscais", tenantId],
+    enabled: !!tenantId && open,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("configuracoes_fiscais")
+        .select("ativo, regime_tributario")
+        .eq("tenant_id", tenantId as string)
+        .maybeSingle();
+      return data;
+    },
+  });
+
+  const fiscalAtivo = !!configFiscal?.ativo;
+  const regime = configFiscal?.regime_tributario || "simples_nacional";
+  const isSimples = regime === "simples_nacional";
+  const ncmObrigatorio = fiscalAtivo;
+
+  // Busca NCM via autocomplete (tabela de referência; se vazia, retorna [] sem quebrar)
+  const { data: ncmResultados = [], isFetching: ncmLoading } = useQuery({
+    queryKey: ["ncm_referencia", ncmSearch],
+    enabled: ncmOpen && fiscalAtivo,
+    queryFn: async () => {
+      let q = supabase.from("ncm_referencia" as any).select("codigo, descricao").limit(20);
+      if (ncmSearch.trim()) {
+        const term = ncmSearch.trim();
+        if (/^\d+$/.test(term)) {
+          q = q.ilike("codigo", `${term}%`);
+        } else {
+          q = q.ilike("descricao", `%${term}%`);
+        }
+      }
+      const { data, error } = await q;
+      if (error) return [];
+      return (data as any[]) || [];
+    },
+  });
+
+
   useEffect(() => {
     if (!open) return;
     if (produto) {
