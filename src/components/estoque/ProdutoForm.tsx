@@ -209,14 +209,27 @@ export function ProdutoForm({ open, onOpenChange, onSuccess, produto }: ProdutoF
     e.preventDefault();
     if (!tenantId) return;
 
+    // Validação fiscal: NCM obrigatório apenas se módulo fiscal ativo
+    if (fiscalAtivo && ncmObrigatorio && !/^\d{8}$/.test(ncm)) {
+      toast.error("NCM é obrigatório e deve ter 8 dígitos quando o módulo fiscal está ativo.");
+      return;
+    }
+
     setLoading(true);
     try {
-      const payload = {
+      const payload: any = {
         nome,
         sku,
         preco_venda: Math.round(parseFloat(precoVenda.replace(",", ".")) * 100) || 0,
         preco_custo: Math.round(parseFloat(precoCusto.replace(",", ".")) * 100) || 0,
+        unidade_medida: unidadeMedida || "UN",
+        origem_mercadoria: parseInt(origemMercadoria, 10) || 0,
       };
+      if (fiscalAtivo) {
+        if (ncm) payload.ncm = ncm;
+        if (csosn) payload.csosn = csosn;
+      }
+
 
       let produtoId: string;
 
