@@ -12,7 +12,7 @@
 
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, Package, Clock, CheckCircle2, MessageCircle, FileText } from "lucide-react";
+import { IconAlertTriangle, IconPackage, IconClock, IconCircleCheck, IconMessageCircle, IconFileText } from "@tabler/icons-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/hooks/use-tenant";
