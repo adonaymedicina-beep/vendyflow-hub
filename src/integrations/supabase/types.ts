@@ -1346,6 +1346,134 @@ export type Database = {
           },
         ]
       }
+      compras: {
+        Row: {
+          chave_acesso_nota: string | null
+          created_at: string
+          data_compra: string
+          fornecedor_id: string | null
+          id: string
+          loja_id: string | null
+          numero_nota_fiscal: string | null
+          observacoes: string | null
+          possui_documento_fiscal: boolean
+          processada: boolean
+          tenant_id: string
+          updated_at: string
+          usuario_id: string | null
+          valor_total_cents: number
+          xml_url: string | null
+        }
+        Insert: {
+          chave_acesso_nota?: string | null
+          created_at?: string
+          data_compra?: string
+          fornecedor_id?: string | null
+          id?: string
+          loja_id?: string | null
+          numero_nota_fiscal?: string | null
+          observacoes?: string | null
+          possui_documento_fiscal?: boolean
+          processada?: boolean
+          tenant_id: string
+          updated_at?: string
+          usuario_id?: string | null
+          valor_total_cents?: number
+          xml_url?: string | null
+        }
+        Update: {
+          chave_acesso_nota?: string | null
+          created_at?: string
+          data_compra?: string
+          fornecedor_id?: string | null
+          id?: string
+          loja_id?: string | null
+          numero_nota_fiscal?: string | null
+          observacoes?: string | null
+          possui_documento_fiscal?: boolean
+          processada?: boolean
+          tenant_id?: string
+          updated_at?: string
+          usuario_id?: string | null
+          valor_total_cents?: number
+          xml_url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "compras_fornecedor_id_fkey"
+            columns: ["fornecedor_id"]
+            isOneToOne: false
+            referencedRelation: "fornecedores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "compras_loja_id_fkey"
+            columns: ["loja_id"]
+            isOneToOne: false
+            referencedRelation: "lojas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "compras_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      compras_itens: {
+        Row: {
+          compra_id: string
+          created_at: string
+          custo_unitario_cents: number
+          id: string
+          quantidade: number
+          tenant_id: string
+          variante_id: string
+        }
+        Insert: {
+          compra_id: string
+          created_at?: string
+          custo_unitario_cents: number
+          id?: string
+          quantidade: number
+          tenant_id: string
+          variante_id: string
+        }
+        Update: {
+          compra_id?: string
+          created_at?: string
+          custo_unitario_cents?: number
+          id?: string
+          quantidade?: number
+          tenant_id?: string
+          variante_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "compras_itens_compra_id_fkey"
+            columns: ["compra_id"]
+            isOneToOne: false
+            referencedRelation: "compras"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "compras_itens_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "compras_itens_variante_id_fkey"
+            columns: ["variante_id"]
+            isOneToOne: false
+            referencedRelation: "produto_variantes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       configuracoes_fidelidade: {
         Row: {
           cashback_percentual: number | null
@@ -2969,6 +3097,47 @@ export type Database = {
           },
           {
             foreignKeyName: "folhas_pagamento_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fornecedores: {
+        Row: {
+          created_at: string
+          documento: string | null
+          id: string
+          nome: string
+          observacoes: string | null
+          telefone: string | null
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          documento?: string | null
+          id?: string
+          nome: string
+          observacoes?: string | null
+          telefone?: string | null
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          documento?: string | null
+          id?: string
+          nome?: string
+          observacoes?: string | null
+          telefone?: string | null
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fornecedores_tenant_id_fkey"
             columns: ["tenant_id"]
             isOneToOne: false
             referencedRelation: "tenants"
@@ -7144,6 +7313,10 @@ export type Database = {
       finalizar_venda: { Args: { _payload: Json }; Returns: Json }
       fn_calcular_excedente_fiscal: { Args: never; Returns: Json }
       fn_processar_aniversariantes_dia: { Args: never; Returns: undefined }
+      fn_registrar_entrada_compra: {
+        Args: { p_compra_id: string }
+        Returns: Json
+      }
       fn_require_feature: {
         Args: { _feature: string; _tenant_id: string }
         Returns: undefined
