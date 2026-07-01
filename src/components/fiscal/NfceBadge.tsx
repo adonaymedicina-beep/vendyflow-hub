@@ -50,7 +50,7 @@ export const NfceBadge: React.FC<Props> = ({ vendaId, size = "sm", showWhenEmpty
       : status === "cancelada" ? IconBan
       : IconFileText;
 
-  const sizeCls = size === "md" ? "text-xs px-2.5 py-1" : "text-[10px] px-2 py-0.5";
+  const sizeCls = size === "md" ? "text-xs px-2.5 py-1" : "text-xs px-2 py-0.5";
 
   return (
     <span
