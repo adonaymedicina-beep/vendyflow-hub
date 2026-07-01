@@ -7,7 +7,7 @@
  */
 
 import React from "react";
-import { Loader2, CheckCircle2, XCircle, Ban, FileText } from "lucide-react";
+import { IconLoader2, IconCircleCheck, IconX, IconBan, IconFileText } from "@tabler/icons-react";
 import { useFiscalAtivo, useNfceStatus } from "@/hooks/use-nfce-status";
 
 interface Props {
@@ -44,11 +44,11 @@ export const NfceBadge: React.FC<Props> = ({ vendaId, size = "sm", showWhenEmpty
   const cls = styles[status] ?? styles.pendente;
   const label = labels[status] ?? "NFC-e";
   const Icon =
-    status === "processando" ? Loader2
-      : status === "autorizada" ? CheckCircle2
-      : status === "rejeitada" ? XCircle
-      : status === "cancelada" ? Ban
-      : FileText;
+    status === "processando" ? IconLoader2
+      : status === "autorizada" ? IconCircleCheck
+      : status === "rejeitada" ? IconX
+      : status === "cancelada" ? IconBan
+      : IconFileText;
 
   const sizeCls = size === "md" ? "text-xs px-2.5 py-1" : "text-[10px] px-2 py-0.5";
 
