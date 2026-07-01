@@ -103,8 +103,8 @@ function HistoricoProduto() {
       const varianteIds = (produto?.produto_variantes || []).map((v: any) => v.id);
       if (varianteIds.length === 0) return [];
       const { data } = await supabase
-        .from("estoque_movimentacoes")
-        .select("*")
+        .from("movimentacoes_estoque")
+        .select("id, tipo, quantidade, motivo, created_at, variante_id, produto_variantes!inner(id, produto_id, produtos(nome))")
         .in("variante_id", varianteIds)
         .order("created_at", { ascending: false })
         .limit(200);
@@ -132,8 +132,16 @@ function HistoricoProduto() {
     const eventos: Array<{ tipo: EventoTipo; data: string; usuario: string; qtd?: number; saldo?: number; obs?: string }> = [];
     if (produto?.created_at) eventos.push({ tipo: "cadastro", data: produto.created_at, usuario: "Sistema", obs: `Produto "${produto.nome}" cadastrado no catálogo` });
     movs.forEach((m: any) => {
-      const tipo: EventoTipo = m.tipo === "entrada" ? "entrada" : m.tipo === "saida" ? "baixa" : m.tipo === "ajuste" ? "ajuste" : "entrada";
-      eventos.push({ tipo, data: m.created_at, usuario: "Operador", qtd: m.quantidade, saldo: m.saldo_apos, obs: m.observacao });
+      const t = String(m.tipo || "").toLowerCase();
+      const tipo: EventoTipo =
+        t === "entrada" ? "entrada" :
+        t === "saida" ? "baixa" :
+        t === "ajuste" ? "ajuste" :
+        t === "transferencia" ? "transferencia" :
+        t === "perda" ? "perda" :
+        t === "cancelamento" ? "cancelamento" :
+        "entrada";
+      eventos.push({ tipo, data: m.created_at, usuario: "Sistema", qtd: m.quantidade, obs: m.motivo });
     });
     itensVenda.slice(0, 50).forEach((i: any) => {
       eventos.push({
@@ -390,7 +398,7 @@ function HistoricoProduto() {
                       <TableCell className="font-bold">{m.quantidade}</TableCell>
                       <TableCell>{m.saldo_anterior ?? "—"}</TableCell>
                       <TableCell className="font-bold">{m.saldo_apos ?? "—"}</TableCell>
-                      <TableCell className="text-slate-500 text-sm">{m.observacao || "—"}</TableCell>
+                      <TableCell className="text-slate-500 text-sm">{m.motivo || "—"}</TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
