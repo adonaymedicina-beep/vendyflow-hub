@@ -27,7 +27,7 @@ import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/hooks/use-tenant";
-import { useMultiLoja } from "@/hooks/use-multi-loja";
+
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
