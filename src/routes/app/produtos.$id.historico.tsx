@@ -398,7 +398,7 @@ function HistoricoProduto() {
                       <TableCell className="font-bold">{m.quantidade}</TableCell>
                       <TableCell>{m.saldo_anterior ?? "—"}</TableCell>
                       <TableCell className="font-bold">{m.saldo_apos ?? "—"}</TableCell>
-                      <TableCell className="text-slate-500 text-sm">{m.observacao || "—"}</TableCell>
+                      <TableCell className="text-slate-500 text-sm">{m.motivo || "—"}</TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
