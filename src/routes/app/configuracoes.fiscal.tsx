@@ -265,7 +265,7 @@ function ConfiguracoesFiscalPage() {
   const badge = (() => {
     switch (status) {
       case "valido":
-        return { label: "Certificado válido", bg: "bg-[#0F6E56]/10", fg: "text-[#0F6E56]", border: "border-[#0F6E56]/30" };
+        return { label: "Certificado válido", bg: "bg-[#4F3EF5]/10", fg: "text-[#4F3EF5]", border: "border-[#4F3EF5]/30" };
       case "vencido":
         return { label: "Certificado vencido", bg: "bg-red-50", fg: "text-red-700", border: "border-red-200" };
       case "invalido":
@@ -376,7 +376,7 @@ function ConfiguracoesFiscalPage() {
               <Button
                 onClick={() => saveMutation.mutate()}
                 disabled={!obrigatoriosOk || saveMutation.isPending || isLoading}
-                className="bg-[#0F6E56] hover:bg-[#0c5a47] text-white font-semibold h-10 rounded-xl"
+                className="bg-[#4F3EF5] hover:bg-[#3d30d4] text-white font-semibold h-10 rounded-xl"
               >
                 {saveMutation.isPending ? (
                   <><IconLoader2 className="w-4 h-4 mr-2 animate-spin" stroke={1.5} /> Salvando...</>
