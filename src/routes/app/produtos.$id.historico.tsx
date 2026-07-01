@@ -103,8 +103,8 @@ function HistoricoProduto() {
       const varianteIds = (produto?.produto_variantes || []).map((v: any) => v.id);
       if (varianteIds.length === 0) return [];
       const { data } = await supabase
-        .from("estoque_movimentacoes")
-        .select("*")
+        .from("movimentacoes_estoque")
+        .select("id, tipo, quantidade, motivo, created_at, variante_id, produto_variantes!inner(id, produto_id, produtos(nome))")
         .in("variante_id", varianteIds)
         .order("created_at", { ascending: false })
         .limit(200);
