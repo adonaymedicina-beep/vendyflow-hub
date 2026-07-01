@@ -140,6 +140,7 @@ const groups: NavGroup[] = [
     icon: <Package className="w-4 h-4" />,
     items: [
       { title: "Visão Geral", href: "/app/produtos", icon: <Package className="w-4 h-4" /> },
+      { title: "Compras / Entrada", href: "/app/compras", icon: <Truck className="w-4 h-4" /> },
       { title: "Estoque Inteligente", href: "/app/estoque-inteligente", icon: <BrainCircuit className="w-4 h-4" />, feature: "estoque" },
       { title: "Lotes & Validade", href: "/app/estoque/lotes", icon: <Package className="w-4 h-4" /> },
       { title: "Compre Junto", href: "/app/upsell", icon: <Sparkles className="w-4 h-4" /> },

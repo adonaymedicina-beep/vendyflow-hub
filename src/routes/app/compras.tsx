@@ -1,0 +1,832 @@
+/**
+ * VENDY360 — Tela de Compras / Entrada de Mercadoria
+ * Arquivo: src/routes/app/compras.tsx
+ *
+ * Lista compras registradas + formulário de nova compra que insere
+ * `compras` + `compras_itens` e chama a RPC `fn_registrar_entrada_compra`
+ * para efetivar a entrada de estoque e atualização de custo.
+ *
+ * Design system oficial: @tabler/icons-react (outline), font-semibold máx,
+ * mínimo text-xs, sem shadows. Cor primária de referência: #4F3EF5.
+ */
+
+import * as React from "react";
+import { createFileRoute } from "@tanstack/react-router";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+  IconPlus,
+  IconTruckDelivery,
+  IconTrash,
+  IconSearch,
+  IconFileInvoice,
+  IconFileOff,
+  IconUserPlus,
+  IconLoader2,
+} from "@tabler/icons-react";
+import { toast } from "sonner";
+
+import { supabase } from "@/integrations/supabase/client";
+import { useTenant } from "@/hooks/use-tenant";
+
+
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Badge } from "@/components/ui/badge";
+import { Switch } from "@/components/ui/switch";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+
+export const Route = createFileRoute("/app/compras")({
+  component: ComprasPage,
+});
+
+// ---------- helpers ----------
+const brl = (cents: number) =>
+  (cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
+const parseBrlToCents = (raw: string): number => {
+  const clean = raw.replace(/[^\d,.-]/g, "").replace(/\./g, "").replace(",", ".");
+  const n = Number(clean);
+  return Number.isFinite(n) ? Math.round(n * 100) : 0;
+};
+
+interface Fornecedor {
+  id: string;
+  nome: string;
+  documento: string | null;
+  telefone: string | null;
+}
+
+interface CompraItemDraft {
+  variante_id: string;
+  produto_id: string;
+  label: string;
+  quantidade: number;
+  custo_unitario_cents: number;
+}
+
+interface VarianteBusca {
+  id: string;
+  nome: string | null;
+  cor: string | null;
+  tamanho: string | null;
+  produto_id: string;
+  produto_nome: string;
+  produto_sku: string | null;
+}
+
+// ---------- página ----------
+function ComprasPage() {
+  const { tenant } = useTenant();
+  const tenantId = tenant?.id;
+  const [dialogOpen, setDialogOpen] = React.useState(false);
+
+  const { data: compras = [], isLoading } = useQuery({
+    queryKey: ["compras", tenantId],
+    enabled: !!tenantId,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("compras")
+        .select(
+          "id, data_compra, valor_total_cents, possui_documento_fiscal, numero_nota_fiscal, processada, fornecedor:fornecedores(nome)"
+        )
+        .eq("tenant_id", tenantId!)
+        .order("data_compra", { ascending: false })
+        .limit(100);
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+
+  return (
+    <div className="p-6 md:p-8 space-y-6">
+      <header className="flex items-center justify-between gap-4 flex-wrap">
+        <div>
+          <h1 className="text-2xl font-semibold text-slate-900 flex items-center gap-2">
+            <IconTruckDelivery className="w-6 h-6" stroke={1.5} />
+            Compras & Entrada de Mercadoria
+          </h1>
+          <p className="text-xs text-slate-500 mt-1">
+            Registre entradas do fornecedor, com ou sem nota fiscal.
+          </p>
+        </div>
+        <Button
+          onClick={() => setDialogOpen(true)}
+          className="bg-[#4F3EF5] hover:bg-[#4335d1] text-white font-semibold"
+        >
+          <IconPlus className="w-4 h-4 mr-1" stroke={1.5} />
+          Nova Compra
+        </Button>
+      </header>
+
+      <Card className="border border-slate-200 rounded-2xl overflow-hidden">
+        {isLoading ? (
+          <div className="p-10 flex items-center justify-center text-slate-400 text-xs">
+            <IconLoader2 className="w-4 h-4 mr-2 animate-spin" stroke={1.5} />
+            Carregando compras…
+          </div>
+        ) : compras.length === 0 ? (
+          <EmptyState onNew={() => setDialogOpen(true)} />
+        ) : (
+          <div className="divide-y divide-slate-100">
+            <div className="grid grid-cols-12 px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide bg-slate-50">
+              <div className="col-span-4">Fornecedor</div>
+              <div className="col-span-2">Data</div>
+              <div className="col-span-3">Documento</div>
+              <div className="col-span-3 text-right">Valor total</div>
+            </div>
+            {compras.map((c: any) => (
+              <div
+                key={c.id}
+                className="grid grid-cols-12 px-4 py-3 items-center text-sm hover:bg-slate-50"
+              >
+                <div className="col-span-4">
+                  <div className="font-semibold text-slate-800">
+                    {c.fornecedor?.nome ?? "—"}
+                  </div>
+                  {!c.processada && (
+                    <div className="text-xs text-amber-600 mt-0.5">
+                      Pendente de processamento
+                    </div>
+                  )}
+                </div>
+                <div className="col-span-2 text-slate-600 text-xs">
+                  {new Date(c.data_compra).toLocaleDateString("pt-BR")}
+                </div>
+                <div className="col-span-3">
+                  {c.possui_documento_fiscal ? (
+                    <Badge className="bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold text-xs hover:bg-emerald-50">
+                      <IconFileInvoice className="w-3 h-3 mr-1" stroke={1.5} />
+                      Com nota fiscal
+                      {c.numero_nota_fiscal ? ` #${c.numero_nota_fiscal}` : ""}
+                    </Badge>
+                  ) : (
+                    <Badge className="bg-amber-50 text-amber-700 border border-amber-200 font-semibold text-xs hover:bg-amber-50">
+                      <IconFileOff className="w-3 h-3 mr-1" stroke={1.5} />
+                      Sem documento fiscal
+                    </Badge>
+                  )}
+                </div>
+                <div className="col-span-3 text-right font-semibold text-slate-800">
+                  {brl(c.valor_total_cents ?? 0)}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </Card>
+
+      {dialogOpen && (
+        <NovaCompraDialog
+          open={dialogOpen}
+          onOpenChange={setDialogOpen}
+          tenantId={tenantId}
+        />
+      )}
+    </div>
+  );
+}
+
+function EmptyState({ onNew }: { onNew: () => void }) {
+  return (
+    <div className="p-14 flex flex-col items-center text-center gap-3">
+      <div className="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center">
+        <IconTruckDelivery className="w-6 h-6 text-slate-400" stroke={1.5} />
+      </div>
+      <div>
+        <div className="font-semibold text-slate-800">Nenhuma compra registrada</div>
+        <div className="text-xs text-slate-500 mt-1">
+          Comece registrando a primeira entrada de mercadoria do fornecedor.
+        </div>
+      </div>
+      <Button
+        onClick={onNew}
+        className="bg-[#4F3EF5] hover:bg-[#4335d1] text-white font-semibold mt-2"
+      >
+        <IconPlus className="w-4 h-4 mr-1" stroke={1.5} />
+        Nova Compra
+      </Button>
+    </div>
+  );
+}
+
+// ---------- Dialog nova compra ----------
+function NovaCompraDialog({
+  open,
+  onOpenChange,
+  tenantId,
+}: {
+  open: boolean;
+  onOpenChange: (v: boolean) => void;
+  tenantId: string | undefined;
+}) {
+  const qc = useQueryClient();
+  const { data: lojas = [] } = useQuery({
+    queryKey: ["compras-lojas", tenantId],
+    enabled: !!tenantId,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("lojas")
+        .select("id, nome")
+        .eq("tenant_id", tenantId!)
+        .order("nome");
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+
+  const [fornecedorId, setFornecedorId] = React.useState<string | null>(null);
+  const [lojaId, setLojaId] = React.useState<string>("");
+  const [dataCompra, setDataCompra] = React.useState<string>(
+    new Date().toISOString().slice(0, 10)
+  );
+  const [possuiNF, setPossuiNF] = React.useState(false);
+  const [numeroNF, setNumeroNF] = React.useState("");
+  const [chaveAcesso, setChaveAcesso] = React.useState("");
+  const [observacoes, setObservacoes] = React.useState("");
+  const [itens, setItens] = React.useState<CompraItemDraft[]>([]);
+
+  const total = itens.reduce(
+    (s, i) => s + i.quantidade * i.custo_unitario_cents,
+    0
+  );
+
+  const salvar = useMutation({
+    mutationFn: async () => {
+      if (!tenantId) throw new Error("tenant não carregado");
+      if (!fornecedorId) throw new Error("Selecione um fornecedor");
+      if (!lojaId) throw new Error("Selecione a loja de destino");
+      if (itens.length === 0) throw new Error("Adicione ao menos 1 item");
+
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+
+      const { data: compra, error: e1 } = await supabase
+        .from("compras")
+        .insert({
+          tenant_id: tenantId,
+          fornecedor_id: fornecedorId,
+          loja_id: lojaId,
+          data_compra: dataCompra,
+          possui_documento_fiscal: possuiNF,
+          numero_nota_fiscal: possuiNF ? numeroNF || null : null,
+          chave_acesso_nota: possuiNF ? chaveAcesso || null : null,
+          // TODO: upload de XML (aguardando integração de storage)
+          xml_url: null,
+          valor_total_cents: total,
+          observacoes: observacoes || null,
+          usuario_id: user?.id ?? null,
+        })
+        .select("id")
+        .single();
+      if (e1) throw e1;
+
+      const { error: e2 } = await supabase.from("compras_itens").insert(
+        itens.map((it) => ({
+          compra_id: compra.id,
+          tenant_id: tenantId,
+          variante_id: it.variante_id,
+          quantidade: it.quantidade,
+          custo_unitario_cents: it.custo_unitario_cents,
+        }))
+      );
+      if (e2) throw e2;
+
+      const { data: rpcData, error: e3 } = await supabase.rpc(
+        "fn_registrar_entrada_compra",
+        { p_compra_id: compra.id }
+      );
+      if (e3) throw e3;
+      return rpcData;
+    },
+    onSuccess: () => {
+      toast.success("Compra registrada e estoque atualizado.");
+      qc.invalidateQueries({ queryKey: ["compras"] });
+      qc.invalidateQueries({ queryKey: ["produtos"] });
+      onOpenChange(false);
+    },
+    onError: (err: any) => {
+      toast.error(err?.message ?? "Falha ao registrar compra");
+    },
+  });
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle className="font-semibold text-lg">Nova Compra</DialogTitle>
+        </DialogHeader>
+
+        <div className="space-y-5">
+          <FornecedorSelector
+            tenantId={tenantId}
+            value={fornecedorId}
+            onChange={setFornecedorId}
+          />
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <Label className="text-xs font-semibold">Loja de destino</Label>
+              <Select value={lojaId} onValueChange={setLojaId}>
+                <SelectTrigger className="mt-1">
+                  <SelectValue placeholder="Selecione a loja" />
+                </SelectTrigger>
+                <SelectContent>
+                  {lojas.map((l: any) => (
+                    <SelectItem key={l.id} value={l.id}>
+                      {l.nome}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label className="text-xs font-semibold">Data da compra</Label>
+              <Input
+                type="date"
+                value={dataCompra}
+                onChange={(e) => setDataCompra(e.target.value)}
+                className="mt-1"
+              />
+            </div>
+          </div>
+
+          <div className="border border-slate-200 rounded-xl p-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <div>
+                <div className="font-semibold text-sm">
+                  Esta compra possui nota fiscal do fornecedor?
+                </div>
+                <div className="text-xs text-slate-500">
+                  Compras sem documento fiscal são registradas normalmente para
+                  controle interno.
+                </div>
+              </div>
+              <Switch checked={possuiNF} onCheckedChange={setPossuiNF} />
+            </div>
+
+            {possuiNF && (
+              <div className="grid grid-cols-2 gap-3 pt-2">
+                <div>
+                  <Label className="text-xs font-semibold">Número da NF</Label>
+                  <Input
+                    value={numeroNF}
+                    onChange={(e) => setNumeroNF(e.target.value)}
+                    className="mt-1"
+                  />
+                </div>
+                <div>
+                  <Label className="text-xs font-semibold">
+                    Chave de acesso (opcional)
+                  </Label>
+                  <Input
+                    value={chaveAcesso}
+                    onChange={(e) => setChaveAcesso(e.target.value)}
+                    className="mt-1"
+                  />
+                </div>
+                <div className="col-span-2">
+                  <Label className="text-xs font-semibold">
+                    XML da NF (opcional)
+                  </Label>
+                  {/* TODO: upload de XML (aguardando integração de storage) */}
+                  <Input type="file" accept=".xml" disabled className="mt-1" />
+                  <div className="text-xs text-slate-400 mt-1">
+                    Upload de XML será habilitado em breve.
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+
+          <ItensSection
+            tenantId={tenantId}
+            itens={itens}
+            setItens={setItens}
+            total={total}
+          />
+
+          <div>
+            <Label className="text-xs font-semibold">Observações</Label>
+            <Textarea
+              value={observacoes}
+              onChange={(e) => setObservacoes(e.target.value)}
+              rows={2}
+              className="mt-1"
+            />
+          </div>
+        </div>
+
+        <DialogFooter className="mt-6">
+          <Button
+            variant="outline"
+            onClick={() => onOpenChange(false)}
+            className="font-semibold"
+          >
+            Cancelar
+          </Button>
+          <Button
+            onClick={() => salvar.mutate()}
+            disabled={salvar.isPending}
+            className="bg-[#4F3EF5] hover:bg-[#4335d1] text-white font-semibold"
+          >
+            {salvar.isPending && (
+              <IconLoader2 className="w-4 h-4 mr-1 animate-spin" stroke={1.5} />
+            )}
+            Registrar Compra
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+// ---------- Fornecedor selector ----------
+function FornecedorSelector({
+  tenantId,
+  value,
+  onChange,
+}: {
+  tenantId: string | undefined;
+  value: string | null;
+  onChange: (v: string) => void;
+}) {
+  const qc = useQueryClient();
+  const [busca, setBusca] = React.useState("");
+  const [criando, setCriando] = React.useState(false);
+  const [novoNome, setNovoNome] = React.useState("");
+  const [novoDoc, setNovoDoc] = React.useState("");
+  const [novoTel, setNovoTel] = React.useState("");
+
+  const { data: fornecedores = [] } = useQuery({
+    queryKey: ["fornecedores", tenantId, busca],
+    enabled: !!tenantId,
+    queryFn: async () => {
+      let q = supabase
+        .from("fornecedores")
+        .select("id, nome, documento, telefone")
+        .eq("tenant_id", tenantId!)
+        .order("nome")
+        .limit(20);
+      if (busca) q = q.ilike("nome", `%${busca}%`);
+      const { data, error } = await q;
+      if (error) throw error;
+      return data as Fornecedor[];
+    },
+  });
+
+  const selecionado = fornecedores.find((f) => f.id === value);
+
+  const criar = useMutation({
+    mutationFn: async () => {
+      if (!tenantId) throw new Error("tenant");
+      if (!novoNome.trim()) throw new Error("Informe o nome do fornecedor");
+      const { data, error } = await supabase
+        .from("fornecedores")
+        .insert({
+          tenant_id: tenantId,
+          nome: novoNome.trim(),
+          documento: novoDoc.trim() || null,
+          telefone: novoTel.trim() || null,
+        })
+        .select("id")
+        .single();
+      if (error) throw error;
+      return data.id as string;
+    },
+    onSuccess: (id) => {
+      toast.success("Fornecedor cadastrado.");
+      qc.invalidateQueries({ queryKey: ["fornecedores"] });
+      onChange(id);
+      setCriando(false);
+      setNovoNome("");
+      setNovoDoc("");
+      setNovoTel("");
+    },
+    onError: (err: any) => toast.error(err?.message ?? "Erro"),
+  });
+
+  return (
+    <div>
+      <Label className="text-xs font-semibold">Fornecedor</Label>
+      <div className="flex gap-2 mt-1">
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button
+              variant="outline"
+              className="flex-1 justify-start font-normal"
+            >
+              <IconSearch className="w-4 h-4 mr-2" stroke={1.5} />
+              {selecionado ? selecionado.nome : "Buscar fornecedor…"}
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent className="w-[400px] p-2" align="start">
+            <Input
+              placeholder="Digite o nome…"
+              value={busca}
+              onChange={(e) => setBusca(e.target.value)}
+              className="mb-2"
+            />
+            <div className="max-h-60 overflow-y-auto">
+              {fornecedores.length === 0 ? (
+                <div className="text-xs text-slate-400 p-3 text-center">
+                  Nenhum fornecedor encontrado.
+                </div>
+              ) : (
+                fornecedores.map((f) => (
+                  <button
+                    key={f.id}
+                    onClick={() => onChange(f.id)}
+                    className="w-full text-left px-3 py-2 hover:bg-slate-50 rounded-md"
+                  >
+                    <div className="font-semibold text-sm text-slate-800">
+                      {f.nome}
+                    </div>
+                    <div className="text-xs text-slate-500">
+                      {f.documento ?? "sem doc"} · {f.telefone ?? "sem tel"}
+                    </div>
+                  </button>
+                ))
+              )}
+            </div>
+          </PopoverContent>
+        </Popover>
+        <Button
+          variant="outline"
+          onClick={() => setCriando(true)}
+          className="font-semibold"
+        >
+          <IconUserPlus className="w-4 h-4 mr-1" stroke={1.5} />
+          Novo
+        </Button>
+      </div>
+
+      <Dialog open={criando} onOpenChange={setCriando}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="font-semibold">Novo Fornecedor</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3">
+            <div>
+              <Label className="text-xs font-semibold">Nome *</Label>
+              <Input
+                value={novoNome}
+                onChange={(e) => setNovoNome(e.target.value)}
+                className="mt-1"
+              />
+            </div>
+            <div>
+              <Label className="text-xs font-semibold">
+                Documento (CNPJ/CPF)
+              </Label>
+              <Input
+                value={novoDoc}
+                onChange={(e) => setNovoDoc(e.target.value)}
+                className="mt-1"
+              />
+            </div>
+            <div>
+              <Label className="text-xs font-semibold">Telefone</Label>
+              <Input
+                value={novoTel}
+                onChange={(e) => setNovoTel(e.target.value)}
+                className="mt-1"
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setCriando(false)}
+              className="font-semibold"
+            >
+              Cancelar
+            </Button>
+            <Button
+              onClick={() => criar.mutate()}
+              disabled={criar.isPending}
+              className="bg-[#4F3EF5] hover:bg-[#4335d1] text-white font-semibold"
+            >
+              Cadastrar
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
+
+// ---------- Itens ----------
+function ItensSection({
+  tenantId,
+  itens,
+  setItens,
+  total,
+}: {
+  tenantId: string | undefined;
+  itens: CompraItemDraft[];
+  setItens: React.Dispatch<React.SetStateAction<CompraItemDraft[]>>;
+  total: number;
+}) {
+  const [busca, setBusca] = React.useState("");
+  const [popoverOpen, setPopoverOpen] = React.useState(false);
+
+  const { data: variantes = [] } = useQuery({
+    queryKey: ["compras-variantes-busca", tenantId, busca],
+    enabled: !!tenantId && busca.length >= 2,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("produto_variantes")
+        .select(
+          "id, nome, cor, tamanho, produto_id, produto:produtos!inner(nome, sku, tenant_id)"
+        )
+        .eq("tenant_id", tenantId!)
+        .limit(20);
+      if (error) throw error;
+      const termo = busca.toLowerCase();
+      return (data ?? [])
+        .map((v: any) => ({
+          id: v.id,
+          nome: v.nome,
+          cor: v.cor,
+          tamanho: v.tamanho,
+          produto_id: v.produto_id,
+          produto_nome: v.produto?.nome ?? "",
+          produto_sku: v.produto?.sku ?? null,
+        }))
+        .filter(
+          (v: VarianteBusca) =>
+            v.produto_nome.toLowerCase().includes(termo) ||
+            (v.produto_sku ?? "").toLowerCase().includes(termo) ||
+            (v.nome ?? "").toLowerCase().includes(termo)
+        ) as VarianteBusca[];
+    },
+  });
+
+  const addItem = (v: VarianteBusca) => {
+    if (itens.some((i) => i.variante_id === v.id)) {
+      toast.info("Item já adicionado. Edite a quantidade abaixo.");
+      return;
+    }
+    const label = [v.produto_nome, v.cor, v.tamanho, v.nome]
+      .filter(Boolean)
+      .join(" · ");
+    setItens((prev) => [
+      ...prev,
+      {
+        variante_id: v.id,
+        produto_id: v.produto_id,
+        label,
+        quantidade: 1,
+        custo_unitario_cents: 0,
+      },
+    ]);
+    setBusca("");
+    setPopoverOpen(false);
+  };
+
+  const removeItem = (id: string) =>
+    setItens((prev) => prev.filter((i) => i.variante_id !== id));
+
+  const updateItem = (id: string, patch: Partial<CompraItemDraft>) =>
+    setItens((prev) =>
+      prev.map((i) => (i.variante_id === id ? { ...i, ...patch } : i))
+    );
+
+  return (
+    <div className="border border-slate-200 rounded-xl p-4 space-y-3">
+      <div className="flex items-center justify-between">
+        <div className="font-semibold text-sm">Itens da compra</div>
+        <div className="text-xs text-slate-500">
+          Total: <span className="font-semibold text-slate-800">{brl(total)}</span>
+        </div>
+      </div>
+
+      <Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
+        <PopoverTrigger asChild>
+          <Button variant="outline" className="w-full justify-start font-normal">
+            <IconSearch className="w-4 h-4 mr-2" stroke={1.5} />
+            Buscar produto por nome ou SKU…
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent className="w-[500px] p-2" align="start">
+          <Input
+            autoFocus
+            placeholder="Digite ao menos 2 caracteres…"
+            value={busca}
+            onChange={(e) => setBusca(e.target.value)}
+            className="mb-2"
+          />
+          <div className="max-h-64 overflow-y-auto">
+            {busca.length < 2 ? (
+              <div className="text-xs text-slate-400 p-3 text-center">
+                Digite para buscar.
+              </div>
+            ) : variantes.length === 0 ? (
+              <div className="text-xs text-slate-400 p-3 text-center">
+                Nenhuma variante encontrada.
+              </div>
+            ) : (
+              variantes.map((v) => (
+                <button
+                  key={v.id}
+                  onClick={() => addItem(v)}
+                  className="w-full text-left px-3 py-2 hover:bg-slate-50 rounded-md"
+                >
+                  <div className="font-semibold text-sm text-slate-800">
+                    {v.produto_nome}
+                  </div>
+                  <div className="text-xs text-slate-500">
+                    {[v.cor, v.tamanho, v.nome].filter(Boolean).join(" · ") ||
+                      "sem variação"}
+                    {v.produto_sku ? ` · SKU ${v.produto_sku}` : ""}
+                  </div>
+                </button>
+              ))
+            )}
+          </div>
+        </PopoverContent>
+      </Popover>
+
+      {itens.length > 0 && (
+        <div className="space-y-2">
+          {itens.map((it) => (
+            <div
+              key={it.variante_id}
+              className="grid grid-cols-12 gap-2 items-center bg-slate-50 rounded-lg p-2"
+            >
+              <div className="col-span-5 text-sm font-semibold text-slate-800 truncate">
+                {it.label}
+              </div>
+              <div className="col-span-2">
+                <Input
+                  type="number"
+                  min={1}
+                  value={it.quantidade}
+                  onChange={(e) =>
+                    updateItem(it.variante_id, {
+                      quantidade: Math.max(1, Number(e.target.value) || 1),
+                    })
+                  }
+                  className="h-9 text-xs"
+                />
+              </div>
+              <div className="col-span-3">
+                <Input
+                  placeholder="R$ 0,00"
+                  value={
+                    it.custo_unitario_cents
+                      ? (it.custo_unitario_cents / 100).toLocaleString("pt-BR", {
+                          minimumFractionDigits: 2,
+                        })
+                      : ""
+                  }
+                  onChange={(e) =>
+                    updateItem(it.variante_id, {
+                      custo_unitario_cents: parseBrlToCents(e.target.value),
+                    })
+                  }
+                  className="h-9 text-xs"
+                />
+              </div>
+              <div className="col-span-1 text-right text-xs font-semibold text-slate-700">
+                {brl(it.quantidade * it.custo_unitario_cents)}
+              </div>
+              <div className="col-span-1 text-right">
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  onClick={() => removeItem(it.variante_id)}
+                  className="h-8 w-8"
+                >
+                  <IconTrash className="w-4 h-4 text-slate-400" stroke={1.5} />
+                </Button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

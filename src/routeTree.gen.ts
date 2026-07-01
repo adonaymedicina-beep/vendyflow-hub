@@ -45,6 +45,7 @@ import { Route as AppCsatRouteImport } from './routes/app/csat'
 import { Route as AppCrmRouteImport } from './routes/app/crm'
 import { Route as AppConfiguracoesRouteImport } from './routes/app/configuracoes'
 import { Route as AppConferenciaRouteImport } from './routes/app/conferencia'
+import { Route as AppComprasRouteImport } from './routes/app/compras'
 import { Route as AppCentralIaRouteImport } from './routes/app/central-ia'
 import { Route as AppCentralAjudaRouteImport } from './routes/app/central-ajuda'
 import { Route as AppCampanhasRouteImport } from './routes/app/campanhas'
@@ -288,6 +289,11 @@ const AppConfiguracoesRoute = AppConfiguracoesRouteImport.update({
 const AppConferenciaRoute = AppConferenciaRouteImport.update({
   id: '/conferencia',
   path: '/conferencia',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppComprasRoute = AppComprasRouteImport.update({
+  id: '/compras',
+  path: '/compras',
   getParentRoute: () => AppRoute,
 } as any)
 const AppCentralIaRoute = AppCentralIaRouteImport.update({
@@ -647,6 +653,7 @@ export interface FileRoutesByFullPath {
   '/app/campanhas': typeof AppCampanhasRoute
   '/app/central-ajuda': typeof AppCentralAjudaRoute
   '/app/central-ia': typeof AppCentralIaRoute
+  '/app/compras': typeof AppComprasRoute
   '/app/conferencia': typeof AppConferenciaRoute
   '/app/configuracoes': typeof AppConfiguracoesRouteWithChildren
   '/app/crm': typeof AppCrmRouteWithChildren
@@ -747,6 +754,7 @@ export interface FileRoutesByTo {
   '/app/campanhas': typeof AppCampanhasRoute
   '/app/central-ajuda': typeof AppCentralAjudaRoute
   '/app/central-ia': typeof AppCentralIaRoute
+  '/app/compras': typeof AppComprasRoute
   '/app/conferencia': typeof AppConferenciaRoute
   '/app/configuracoes': typeof AppConfiguracoesRouteWithChildren
   '/app/crm': typeof AppCrmRouteWithChildren
@@ -846,6 +854,7 @@ export interface FileRoutesById {
   '/app/campanhas': typeof AppCampanhasRoute
   '/app/central-ajuda': typeof AppCentralAjudaRoute
   '/app/central-ia': typeof AppCentralIaRoute
+  '/app/compras': typeof AppComprasRoute
   '/app/conferencia': typeof AppConferenciaRoute
   '/app/configuracoes': typeof AppConfiguracoesRouteWithChildren
   '/app/crm': typeof AppCrmRouteWithChildren
@@ -949,6 +958,7 @@ export interface FileRouteTypes {
     | '/app/campanhas'
     | '/app/central-ajuda'
     | '/app/central-ia'
+    | '/app/compras'
     | '/app/conferencia'
     | '/app/configuracoes'
     | '/app/crm'
@@ -1049,6 +1059,7 @@ export interface FileRouteTypes {
     | '/app/campanhas'
     | '/app/central-ajuda'
     | '/app/central-ia'
+    | '/app/compras'
     | '/app/conferencia'
     | '/app/configuracoes'
     | '/app/crm'
@@ -1147,6 +1158,7 @@ export interface FileRouteTypes {
     | '/app/campanhas'
     | '/app/central-ajuda'
     | '/app/central-ia'
+    | '/app/compras'
     | '/app/conferencia'
     | '/app/configuracoes'
     | '/app/crm'
@@ -1518,6 +1530,13 @@ declare module '@tanstack/react-router' {
       path: '/conferencia'
       fullPath: '/app/conferencia'
       preLoaderRoute: typeof AppConferenciaRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/compras': {
+      id: '/app/compras'
+      path: '/compras'
+      fullPath: '/app/compras'
+      preLoaderRoute: typeof AppComprasRouteImport
       parentRoute: typeof AppRoute
     }
     '/app/central-ia': {
@@ -2059,6 +2078,7 @@ interface AppRouteChildren {
   AppCampanhasRoute: typeof AppCampanhasRoute
   AppCentralAjudaRoute: typeof AppCentralAjudaRoute
   AppCentralIaRoute: typeof AppCentralIaRoute
+  AppComprasRoute: typeof AppComprasRoute
   AppConferenciaRoute: typeof AppConferenciaRoute
   AppConfiguracoesRoute: typeof AppConfiguracoesRouteWithChildren
   AppCrmRoute: typeof AppCrmRouteWithChildren
@@ -2108,6 +2128,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppCampanhasRoute: AppCampanhasRoute,
   AppCentralAjudaRoute: AppCentralAjudaRoute,
   AppCentralIaRoute: AppCentralIaRoute,
+  AppComprasRoute: AppComprasRoute,
   AppConferenciaRoute: AppConferenciaRoute,
   AppConfiguracoesRoute: AppConfiguracoesRouteWithChildren,
   AppCrmRoute: AppCrmRouteWithChildren,
