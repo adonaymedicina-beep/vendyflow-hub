@@ -241,7 +241,19 @@ function NovaCompraDialog({
   tenantId: string | undefined;
 }) {
   const qc = useQueryClient();
-  const { lojas = [] } = useMultiLoja() as any;
+  const { data: lojas = [] } = useQuery({
+    queryKey: ["compras-lojas", tenantId],
+    enabled: !!tenantId,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("lojas")
+        .select("id, nome")
+        .eq("tenant_id", tenantId!)
+        .order("nome");
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
 
   const [fornecedorId, setFornecedorId] = React.useState<string | null>(null);
   const [lojaId, setLojaId] = React.useState<string>("");
