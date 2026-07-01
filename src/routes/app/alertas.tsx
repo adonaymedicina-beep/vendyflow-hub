@@ -167,7 +167,7 @@ function AlertasPage() {
           </Badge>
         ) : (
           <Badge className="bg-green-100 text-green-700 font-black px-4 py-2">
-            <CheckCircle2 className="w-4 h-4 mr-1" /> Tudo em dia
+            <IconCircleCheck stroke={1.5} className="w-4 h-4 mr-1" /> Tudo em dia
           </Badge>
         )}
       </div>
@@ -175,7 +175,7 @@ function AlertasPage() {
       {totalAlertas === 0 && !inativos.isLoading && !ruptura.isLoading && !vencidas.isLoading ? (
         <Card className="border-green-200 bg-green-50">
           <CardContent className="py-12 text-center">
-            <CheckCircle2 className="w-16 h-16 text-green-500 mx-auto mb-4" />
+            <IconCircleCheck stroke={1.5} className="w-16 h-16 text-green-500 mx-auto mb-4" />
             <h2 className="text-2xl font-black text-green-800">Tudo em dia! ✓</h2>
             <p className="text-green-700 font-bold mt-2">
               Nenhum alerta pendente. Continue assim!
@@ -187,7 +187,7 @@ function AlertasPage() {
           <AccordionItem value="inativos" className="border rounded-2xl bg-white px-4">
             <AccordionTrigger className="hover:no-underline">
               <div className="flex items-center gap-3">
-                <AlertTriangle className="w-5 h-5 text-amber-500" />
+                <IconAlertTriangle stroke={1.5} className="w-5 h-5 text-amber-500" />
                 <span className="font-black">Clientes Inativos</span>
                 <Badge className="bg-amber-100 text-amber-700 font-black">{totalInativos}</Badge>
               </div>
@@ -205,7 +205,7 @@ function AlertasPage() {
                       </div>
                       <div className="flex gap-2 shrink-0">
                         <Button size="sm" variant="outline" onClick={() => whatsapp(a.clientes?.telefone)}>
-                          <MessageCircle className="w-4 h-4" />
+                          <IconMessageCircle stroke={1.5} className="w-4 h-4" />
                         </Button>
                         <Button size="sm" onClick={() => resolver.mutate(a.id)} disabled={resolver.isPending}>
                           Resolver
@@ -221,7 +221,7 @@ function AlertasPage() {
           <AccordionItem value="ruptura" className="border rounded-2xl bg-white px-4">
             <AccordionTrigger className="hover:no-underline">
               <div className="flex items-center gap-3">
-                <Package className="w-5 h-5 text-red-500" />
+                <IconPackage stroke={1.5} className="w-5 h-5 text-red-500" />
                 <span className="font-black">Estoque em Ruptura</span>
                 <Badge className="bg-red-100 text-red-700 font-black">{totalRuptura}</Badge>
               </div>
@@ -253,7 +253,7 @@ function AlertasPage() {
           <AccordionItem value="vencidas" className="border rounded-2xl bg-white px-4">
             <AccordionTrigger className="hover:no-underline">
               <div className="flex items-center gap-3">
-                <Clock className="w-5 h-5 text-rose-500" />
+                <IconClock stroke={1.5} className="w-5 h-5 text-rose-500" />
                 <span className="font-black">Contas Vencidas</span>
                 <Badge className="bg-rose-100 text-rose-700 font-black">{totalVencidas}</Badge>
               </div>
@@ -273,7 +273,7 @@ function AlertasPage() {
                         </div>
                       </div>
                       <Button size="sm" variant="outline" onClick={() => whatsapp(p.clientes?.telefone)}>
-                        <MessageCircle className="w-4 h-4 mr-1" /> Cobrar
+                        <IconMessageCircle stroke={1.5} className="w-4 h-4 mr-1" /> Cobrar
                       </Button>
                     </div>
                   ))}
@@ -286,9 +286,9 @@ function AlertasPage() {
             <AccordionItem value="fiscal" className="border rounded-2xl bg-white px-4">
               <AccordionTrigger className="hover:no-underline">
                 <div className="flex items-center gap-3">
-                  <FileText className={`w-5 h-5 ${fiscalLimite.data.critico ? "text-red-500" : "text-amber-500"}`} />
-                  <span className="font-black">Limite de Notas Fiscais</span>
-                  <Badge className={`font-black ${fiscalLimite.data.critico ? "bg-red-100 text-red-700" : "bg-amber-100 text-amber-700"}`}>
+                  <IconFileText stroke={1.5} className={`w-5 h-5 ${fiscalLimite.data.critico ? "text-red-500" : "text-amber-500"}`} />
+                  <span className="font-semibold">Limite de Notas Fiscais</span>
+                  <Badge className={`font-semibold ${fiscalLimite.data.critico ? "bg-red-100 text-red-700" : "bg-amber-100 text-amber-700"}`}>
                     {fiscalLimite.data.critico ? "CRÍTICO" : "ATENÇÃO"}
                   </Badge>
                 </div>
@@ -296,10 +296,10 @@ function AlertasPage() {
               <AccordionContent>
                 <div className="p-3 rounded-xl border border-slate-200 space-y-2">
                   <div className="flex items-center justify-between">
-                    <div className="font-black">
+                    <div className="font-semibold">
                       {fiscalLimite.data.usadas} / {fiscalLimite.data.limite} notas emitidas no mês
                     </div>
-                    <Badge className={`font-black ${fiscalLimite.data.critico ? "bg-red-500 text-white" : "bg-amber-500 text-white"}`}>
+                    <Badge className={`font-semibold ${fiscalLimite.data.critico ? "bg-red-500 text-white" : "bg-amber-500 text-white"}`}>
                       {fiscalLimite.data.pct.toFixed(0)}%
                     </Badge>
                   </div>
