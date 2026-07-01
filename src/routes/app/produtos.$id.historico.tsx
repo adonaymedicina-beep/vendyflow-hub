@@ -132,8 +132,16 @@ function HistoricoProduto() {
     const eventos: Array<{ tipo: EventoTipo; data: string; usuario: string; qtd?: number; saldo?: number; obs?: string }> = [];
     if (produto?.created_at) eventos.push({ tipo: "cadastro", data: produto.created_at, usuario: "Sistema", obs: `Produto "${produto.nome}" cadastrado no catálogo` });
     movs.forEach((m: any) => {
-      const tipo: EventoTipo = m.tipo === "entrada" ? "entrada" : m.tipo === "saida" ? "baixa" : m.tipo === "ajuste" ? "ajuste" : "entrada";
-      eventos.push({ tipo, data: m.created_at, usuario: "Operador", qtd: m.quantidade, saldo: m.saldo_apos, obs: m.observacao });
+      const t = String(m.tipo || "").toLowerCase();
+      const tipo: EventoTipo =
+        t === "entrada" ? "entrada" :
+        t === "saida" ? "baixa" :
+        t === "ajuste" ? "ajuste" :
+        t === "transferencia" ? "transferencia" :
+        t === "perda" ? "perda" :
+        t === "cancelamento" ? "cancelamento" :
+        "entrada";
+      eventos.push({ tipo, data: m.created_at, usuario: "Sistema", qtd: m.quantidade, obs: m.motivo });
     });
     itensVenda.slice(0, 50).forEach((i: any) => {
       eventos.push({
