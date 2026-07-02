@@ -4700,6 +4700,48 @@ export type Database = {
         }
         Relationships: []
       }
+      metas: {
+        Row: {
+          ativo: boolean
+          created_at: string
+          data_fim: string
+          data_inicio: string
+          id: string
+          loja_id: string | null
+          tenant_id: string
+          tipo_periodo: string
+          updated_at: string
+          valor_meta: number
+          vendedora_id: string | null
+        }
+        Insert: {
+          ativo?: boolean
+          created_at?: string
+          data_fim: string
+          data_inicio: string
+          id?: string
+          loja_id?: string | null
+          tenant_id: string
+          tipo_periodo: string
+          updated_at?: string
+          valor_meta: number
+          vendedora_id?: string | null
+        }
+        Update: {
+          ativo?: boolean
+          created_at?: string
+          data_fim?: string
+          data_inicio?: string
+          id?: string
+          loja_id?: string | null
+          tenant_id?: string
+          tipo_periodo?: string
+          updated_at?: string
+          valor_meta?: number
+          vendedora_id?: string | null
+        }
+        Relationships: []
+      }
       metas_config: {
         Row: {
           ano: number
