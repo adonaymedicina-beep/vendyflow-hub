@@ -155,7 +155,7 @@ export const PosWizard = () => {
 
   const invalidarTudo = () => {
     invalidateDashboardQueries(queryClient);
-    ['dashboard', 'vendas', 'estoque', 'financeiro', 'caixa', 'metas', 'clientes',
+    ['dashboard', 'vendas', 'estoque', 'financeiro', 'caixa', 'metas', 'metas-desempenho', 'clientes',
      'historico-vendas', 'fin-receita', 'fin-despesas', 'fin-ticket',
      'estoque-classificacao', 'crm-funil-clientes', 'cupons',
      'caixa_vendas_sessao', 'caixa_movimentacoes', 'caixa_sessao']
