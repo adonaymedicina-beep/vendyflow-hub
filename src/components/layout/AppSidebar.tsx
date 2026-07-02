@@ -165,6 +165,7 @@ const groups: NavGroup[] = [
       { title: "Calendário Fiscal", href: "/app/fiscal/calendario", icon: <Calendar className="w-4 h-4" /> },
       { title: "Metas", href: "/app/metas", icon: <Target className="w-4 h-4" /> },
       { title: "Taxas", href: "/app/financeiro/taxas", icon: <Settings className="w-4 h-4" /> },
+      { title: "Custos", href: "/app/financeiro/custos", icon: <DollarSign className="w-4 h-4" /> },
       { title: "Portal do Contador", href: "/app/portal-contador", icon: <Briefcase className="w-4 h-4" /> },
     ]
   },
