@@ -1,0 +1,236 @@
+/**
+ * VENDY360 — Hook de desempenho de metas
+ * src/hooks/use-metas-desempenho.ts
+ *
+ * Carrega metas ativas do mês e calcula realizado a partir de `vendas`
+ * (excluindo canceladas/estornadas). Deriva semanas, série diária e ranking.
+ * Filtrado por tenant_id via useTenant().
+ */
+
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { useTenant } from "@/hooks/use-tenant";
+
+export interface MetaRow {
+  id: string;
+  tenant_id: string;
+  loja_id: string | null;
+  vendedora_id: string | null;
+  tipo_periodo: "dia" | "semana" | "mes";
+  valor_meta: number;
+  data_inicio: string;
+  data_fim: string;
+  ativo: boolean;
+}
+
+const toReais = (cents: number | null | undefined) => (cents ?? 0) / 100;
+
+function ymd(d: Date) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const dd = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${dd}`;
+}
+
+export function useMetasDesempenho(mesRef: Date, lojaId?: string | null) {
+  const { tenantId } = useTenant();
+  const ano = mesRef.getFullYear();
+  const mes = mesRef.getMonth();
+  const primeiroDia = new Date(ano, mes, 1);
+  const ultimoDia = new Date(ano, mes + 1, 0);
+  const diasNoMes = ultimoDia.getDate();
+
+  return useQuery({
+    queryKey: ["metas-desempenho", tenantId, ano, mes, lojaId ?? null],
+    enabled: !!tenantId,
+    staleTime: 15_000,
+    refetchOnWindowFocus: true,
+    queryFn: async () => {
+      if (!tenantId) return null;
+
+      // 1) Metas ativas cujos intervalos intersectam o mês
+      let mq = supabase
+        .from("metas" as any)
+        .select("*")
+        .eq("tenant_id", tenantId)
+        .eq("ativo", true)
+        .lte("data_inicio", ymd(ultimoDia))
+        .gte("data_fim", ymd(primeiroDia));
+      const { data: metasData, error: metasErr } = await mq;
+      if (metasErr) throw metasErr;
+      const metas = ((metasData ?? []) as unknown) as MetaRow[];
+      const escopoLoja = (m: MetaRow) =>
+        lojaId ? m.loja_id === lojaId || m.loja_id === null : true;
+      const metasEscopo = metas.filter(escopoLoja);
+
+      // 2) Vendas do mês (não canceladas)
+      let vq = supabase
+        .from("vendas")
+        .select("total, created_at, vendedor_id, loja_id, status")
+        .eq("tenant_id", tenantId)
+        .neq("status", "cancelada")
+        .neq("status", "estornada")
+        .gte("created_at", primeiroDia.toISOString())
+        .lte("created_at", new Date(ano, mes + 1, 0, 23, 59, 59).toISOString());
+      if (lojaId) vq = vq.eq("loja_id", lojaId);
+      const { data: vendas, error: vendasErr } = await vq;
+      if (vendasErr) throw vendasErr;
+
+      const realizadoTotal = (vendas ?? []).reduce(
+        (s, v: any) => s + toReais(v.total),
+        0,
+      );
+
+      // Meta geral (sem vendedora) mensal do mês
+      const metaGeral = metasEscopo.find(
+        (m) =>
+          m.vendedora_id === null &&
+          m.tipo_periodo === "mes" &&
+          new Date(m.data_inicio) <= ultimoDia &&
+          new Date(m.data_fim) >= primeiroDia,
+      );
+      const valorMetaMes = Number(metaGeral?.valor_meta ?? 0);
+
+      const hoje = new Date();
+      const hojeNoMes =
+        hoje.getFullYear() === ano && hoje.getMonth() === mes
+          ? hoje.getDate()
+          : hoje > ultimoDia
+            ? diasNoMes
+            : 0;
+      const diasDecorridos = Math.max(1, hojeNoMes);
+      const diasRestantes = Math.max(0, diasNoMes - hojeNoMes);
+
+      const percentual =
+        valorMetaMes > 0 ? (realizadoTotal / valorMetaMes) * 100 : 0;
+      const faltante = Math.max(0, valorMetaMes - realizadoTotal);
+      const ritmoNecessario =
+        diasRestantes > 0 ? faltante / diasRestantes : 0;
+      const projecao =
+        hojeNoMes > 0 ? (realizadoTotal / diasDecorridos) * diasNoMes : 0;
+      const percentualProjecao =
+        valorMetaMes > 0 ? (projecao / valorMetaMes) * 100 : 0;
+
+      // 3) Série diária
+      const realizadoPorDia = new Map<number, number>();
+      for (const v of vendas ?? []) {
+        const d = new Date((v as any).created_at);
+        if (d.getFullYear() === ano && d.getMonth() === mes) {
+          const dia = d.getDate();
+          realizadoPorDia.set(
+            dia,
+            (realizadoPorDia.get(dia) ?? 0) + toReais((v as any).total),
+          );
+        }
+      }
+      const metaDia = valorMetaMes > 0 ? valorMetaMes / diasNoMes : 0;
+      const serieDiaria = Array.from({ length: diasNoMes }, (_, i) => {
+        const dia = i + 1;
+        return {
+          dia,
+          rotulo: String(dia).padStart(2, "0"),
+          realizado: realizadoPorDia.get(dia) ?? 0,
+          meta_dia: metaDia,
+        };
+      });
+
+      // 4) Semanas ISO-ish (dividindo o mês em blocos de 7 dias)
+      const semanas: {
+        numero: number;
+        data_inicio: Date;
+        data_fim: Date;
+        meta_semana: number;
+        realizado_semana: number;
+        percentual: number;
+        status: "concluida" | "atual" | "futura";
+      }[] = [];
+      let cursor = 1;
+      let idx = 1;
+      while (cursor <= diasNoMes) {
+        const fim = Math.min(cursor + 6, diasNoMes);
+        const inicio = new Date(ano, mes, cursor);
+        const fimD = new Date(ano, mes, fim);
+        const nDias = fim - cursor + 1;
+        const meta_semana = valorMetaMes > 0 ? (valorMetaMes / diasNoMes) * nDias : 0;
+        let realizado_semana = 0;
+        for (let d = cursor; d <= fim; d++) {
+          realizado_semana += realizadoPorDia.get(d) ?? 0;
+        }
+        let status: "concluida" | "atual" | "futura" = "futura";
+        if (hoje > fimD) status = "concluida";
+        else if (hoje >= inicio && hoje <= fimD) status = "atual";
+        else if (hoje < inicio) status = "futura";
+        semanas.push({
+          numero: idx,
+          data_inicio: inicio,
+          data_fim: fimD,
+          meta_semana,
+          realizado_semana,
+          percentual: meta_semana > 0 ? (realizado_semana / meta_semana) * 100 : 0,
+          status,
+        });
+        cursor = fim + 1;
+        idx++;
+      }
+
+      // 5) Ranking de vendedoras
+      const { data: membros } = await supabase
+        .from("tenant_members")
+        .select("user_id, nome")
+        .eq("tenant_id", tenantId);
+      const nomeById = new Map<string, string>();
+      (membros ?? []).forEach((m: any) => {
+        if (m.user_id) nomeById.set(m.user_id, m.nome || "Vendedora");
+      });
+
+      const realizadoPorVendedora = new Map<string, number>();
+      for (const v of vendas ?? []) {
+        const vid = (v as any).vendedor_id as string | null;
+        if (!vid) continue;
+        realizadoPorVendedora.set(
+          vid,
+          (realizadoPorVendedora.get(vid) ?? 0) + toReais((v as any).total),
+        );
+      }
+      const metasVend = metasEscopo.filter(
+        (m) => m.vendedora_id && m.tipo_periodo === "mes",
+      );
+      const ranking = Array.from(realizadoPorVendedora.entries())
+        .map(([vid, realizado]) => {
+          const metaV = metasVend.find((m) => m.vendedora_id === vid);
+          const nome = nomeById.get(vid) ?? "Vendedora";
+          const partes = nome.trim().split(/\s+/);
+          const iniciais =
+            (partes[0]?.[0] ?? "V") + (partes[1]?.[0] ?? "");
+          const valor_meta = Number(metaV?.valor_meta ?? 0);
+          return {
+            vendedora_id: vid,
+            nome,
+            iniciais: iniciais.toUpperCase(),
+            realizado,
+            valor_meta,
+            percentual: valor_meta > 0 ? (realizado / valor_meta) * 100 : 0,
+          };
+        })
+        .sort((a, b) => b.percentual - a.percentual || b.realizado - a.realizado);
+
+      return {
+        metas: metasEscopo,
+        metaGeral: metaGeral ?? null,
+        valorMetaMes,
+        realizadoTotal,
+        percentual,
+        faltante,
+        diasNoMes,
+        diasDecorridos: hojeNoMes,
+        diasRestantes,
+        ritmoNecessario,
+        projecao,
+        percentualProjecao,
+        semanas,
+        serieDiaria,
+        ranking,
+      };
+    },
+  });
+}
