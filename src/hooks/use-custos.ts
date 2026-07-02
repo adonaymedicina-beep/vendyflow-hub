@@ -148,7 +148,7 @@ export function useCustos() {
     ) => {
       await Promise.all(
         itens.map(async (it) => {
-          const patch: Record<string, unknown> = {};
+          const patch: { nome?: string; valor?: number } = {};
           if (it.nome !== undefined) patch.nome = it.nome;
           if (it.valor !== undefined) patch.valor = it.valor;
           if (Object.keys(patch).length === 0) return;
