@@ -125,7 +125,7 @@ export function useCustos() {
 
   const atualizar = useMutation({
     mutationFn: async (input: { id: string; nome?: string; valor?: number }) => {
-      const patch: Record<string, unknown> = {};
+      const patch: { nome?: string; valor?: number } = {};
       if (input.nome !== undefined) patch.nome = input.nome;
       if (input.valor !== undefined) patch.valor = input.valor;
       const { error } = await supabase.from("custos").update(patch).eq("id", input.id);
