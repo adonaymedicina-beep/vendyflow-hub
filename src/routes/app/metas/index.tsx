@@ -1,655 +1,717 @@
 /**
- * VENDY360-DOC — Metas
- * Arquivo: src/routes/app/metas/index.tsx
+ * VENDY360 — Metas de venda
+ * src/routes/app/metas/index.tsx
  *
- * Definição e acompanhamento de metas por vendedor/loja, com pace,
- * funcionamento semanal e calculadora de meta baseada em custos.
+ * Página dedicada exclusivamente a metas de venda, com visão mensal
+ * desdobrada em semanas e dias. Sem custos, sem mocks. Filtrado por
+ * tenant_id via useTenant().
  */
 
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
+import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/hooks/use-tenant";
+import { useMetasDesempenho } from "@/hooks/use-metas-desempenho";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Progress } from "@/components/ui/progress";
-import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
-import { Slider } from "@/components/ui/slider";
-import { Target, Plus, RefreshCw, Settings2, Calendar, Trash2, Calculator, TrendingUp, Trophy, Sparkles } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import {
+  Select,
+  SelectTrigger,
+  SelectValue,
+  SelectContent,
+  SelectItem,
+} from "@/components/ui/select";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import {
+  IconTarget,
+  IconCash,
+  IconPercentage,
+  IconTrendingUp,
+  IconChevronLeft,
+  IconChevronRight,
+  IconPlus,
+  IconBuildingStore,
+  IconUser,
+  IconEdit,
+  IconTrash,
+} from "@tabler/icons-react";
+import {
+  ComposedChart,
+  Bar,
+  Line,
+  XAxis,
+  YAxis,
+  Tooltip,
+  ResponsiveContainer,
+  CartesianGrid,
+} from "recharts";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/app/metas/")({ component: MetasPage });
 
-const fmt = (c: number) => `R$ ${((c || 0) / 100).toLocaleString("pt-BR", { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
-const fmtR = (r: number) => `R$ ${(r || 0).toLocaleString("pt-BR", { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
-const meses = ["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"];
-const diasSemanaCurto = ["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
-const hoje = new Date();
+const MESES = [
+  "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
+  "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro",
+];
 
-// ── Cálculos puros ──────────────────────────────────────────────
-function getDiasPonderados(ano: number, mes: number, funcionamento: { dia_semana: number; peso: number }[]) {
-  const diasNoMes = new Date(ano, mes, 0).getDate();
-  let totalPeso = 0;
-  const dias: { dia: number; diaSemana: number; peso: number }[] = [];
-  for (let d = 1; d <= diasNoMes; d++) {
-    const diaSemana = new Date(ano, mes - 1, d).getDay();
-    const conf = funcionamento.find((f) => f.dia_semana === diaSemana);
-    const peso = conf ? Number(conf.peso) : 1.0;
-    totalPeso += peso;
-    dias.push({ dia: d, diaSemana, peso });
-  }
-  return { dias, totalPeso };
-}
-
-function getMetaPorSemanas(metaMensal: number, dias: { dia: number; peso: number }[]) {
-  const semanas: { dia: number; peso: number }[][] = [[], [], [], []];
-  dias.forEach((d) => {
-    const idx = Math.min(3, Math.floor((d.dia - 1) / 7));
-    semanas[idx].push(d);
+const fmtBRL = (v: number) =>
+  (v || 0).toLocaleString("pt-BR", {
+    style: "currency",
+    currency: "BRL",
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
   });
-  const pesoTotalMes = dias.reduce((a, d) => a + d.peso, 0) || 1;
-  return semanas.map((s) => {
-    const pesoTotal = s.reduce((a, d) => a + d.peso, 0);
-    return {
-      dias: s,
-      pesoTotal,
-      meta: metaMensal > 0 ? (pesoTotal / pesoTotalMes) * metaMensal : 0,
-    };
-  });
-}
 
-function getMetaDeCustos(custos: { valor: number }[], margemPct: number) {
-  const totalCustos = custos.reduce((s, c) => s + (c.valor || 0), 0) / 100;
-  return margemPct < 100 ? totalCustos / (1 - margemPct / 100) : 0;
-}
+const fmtData = (d: Date) =>
+  `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}`;
+
+const toYMD = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 function MetasPage() {
   const { tenantId } = useTenant();
-  const [metasLojas, setMetasLojas] = useState<any[]>([]);
-  const [metasVend, setMetasVend] = useState<any[]>([]);
-  const [lojas, setLojas] = useState<any[]>([]);
-  const [vendedores, setVendedores] = useState<any[]>([]);
-  const [custos, setCustos] = useState<any[]>([]);
-  const [funcionamento, setFuncionamento] = useState<any[]>([]);
-  const [vendasMes, setVendasMes] = useState<any[]>([]);
+  const qc = useQueryClient();
+  const [mesRef, setMesRef] = useState(() => {
+    const d = new Date();
+    return new Date(d.getFullYear(), d.getMonth(), 1);
+  });
+  const [lojaSel, setLojaSel] = useState<string | null>(null);
+  const [dlgOpen, setDlgOpen] = useState(false);
+  const [editing, setEditing] = useState<any>(null);
+  const [delId, setDelId] = useState<string | null>(null);
 
-  const [open, setOpen] = useState(false);
-  const [openCustos, setOpenCustos] = useState(false);
-  const [openFuncionamento, setOpenFuncionamento] = useState(false);
-  const [margem, setMargem] = useState(20);
-  const [novoCusto, setNovoCusto] = useState({ nome: "", valor: "" });
-  const [funcEdit, setFuncEdit] = useState<Record<number, number>>({});
+  const { data: lojas } = useQuery({
+    queryKey: ["metas-lojas", tenantId],
+    enabled: !!tenantId,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("lojas")
+        .select("id, nome")
+        .eq("tenant_id", tenantId!);
+      return data ?? [];
+    },
+  });
 
-  const [form, setForm] = useState({ tipo: "lojas" as "lojas" | "vendedores", alvo_id: "", valor: "", mes: hoje.getMonth() + 1, ano: hoje.getFullYear() });
+  const { data: vendedoras } = useQuery({
+    queryKey: ["metas-vendedoras", tenantId],
+    enabled: !!tenantId,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("tenant_members")
+        .select("user_id, nome, role, ativo")
+        .eq("tenant_id", tenantId!)
+        .neq("ativo", false);
+      return data ?? [];
+    },
+  });
 
-  const ano = hoje.getFullYear();
-  const mes = hoje.getMonth() + 1;
+  const desemp = useMetasDesempenho(mesRef, lojaSel);
+  const d = desemp.data;
 
-  const load = async () => {
-    if (!tenantId) return;
-    try { await supabase.rpc("recalc_metas_tenant" as any, { _tenant_id: tenantId }); } catch {}
-
-    const inicioMes = new Date(ano, mes - 1, 1).toISOString();
-    const fimMes = new Date(ano, mes, 0, 23, 59, 59).toISOString();
-
-    const [{ data: ml }, { data: mv }, { data: ls }, { data: fs }, { data: cs }, { data: fc }, { data: vs }] = await Promise.all([
-      supabase.from("metas_loja").select("*, lojas:loja_id(nome)").eq("tenant_id", tenantId).order("ano", { ascending: false }).order("mes", { ascending: false }),
-      supabase.from("metas_vendedores").select("*, funcionarios:vendedor_id(nome)").eq("tenant_id", tenantId).order("ano", { ascending: false }).order("mes", { ascending: false }),
-      supabase.from("lojas").select("id,nome").eq("tenant_id", tenantId),
-      supabase.from("funcionarios").select("id,nome").eq("tenant_id", tenantId).eq("status", "ativo"),
-      supabase.from("loja_custos_fixos" as any).select("*").eq("tenant_id", tenantId).order("created_at"),
-      supabase.from("loja_funcionamento" as any).select("*").eq("tenant_id", tenantId).order("dia_semana"),
-      supabase
-        .from("vendas")
-        .select("total,created_at,status")
-        .eq("tenant_id", tenantId)
-        .eq("status", "finalizada")
-        .neq("status", "cancelada")
-        .gte("created_at", inicioMes)
-        .lte("created_at", fimMes),
-    ]);
-
-    setMetasLojas(ml || []);
-    setMetasVend(mv || []);
-    setLojas(ls || []);
-    setVendedores(fs || []);
-    setCustos((cs as any) || []);
-    setVendasMes((vs as any) || []);
-
-    let func = (fc as any) || [];
-    if (!func.length) {
-      const defaults = [
-        { tenant_id: tenantId, dia_semana: 0, ativo: false, peso: 0 },
-        { tenant_id: tenantId, dia_semana: 1, ativo: true, peso: 1.0 },
-        { tenant_id: tenantId, dia_semana: 2, ativo: true, peso: 1.0 },
-        { tenant_id: tenantId, dia_semana: 3, ativo: true, peso: 1.0 },
-        { tenant_id: tenantId, dia_semana: 4, ativo: true, peso: 1.0 },
-        { tenant_id: tenantId, dia_semana: 5, ativo: true, peso: 1.0 },
-        { tenant_id: tenantId, dia_semana: 6, ativo: true, peso: 0.5 },
-      ];
-      await supabase.from("loja_funcionamento" as any).insert(defaults);
-      func = defaults.map((d, i) => ({ ...d, id: `tmp-${i}` }));
-    }
-    setFuncionamento(func);
-    const ed: Record<number, number> = {};
-    func.forEach((f: any) => (ed[f.dia_semana] = Number(f.peso)));
-    setFuncEdit(ed);
+  const invalidate = () => {
+    qc.invalidateQueries({ queryKey: ["metas-desempenho"] });
+    qc.invalidateQueries({ queryKey: ["metas-lista"] });
   };
 
-  useEffect(() => {
-    load();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tenantId]);
+  const delMut = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from("metas" as any).delete().eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      invalidate();
+      toast.success("Meta removida");
+      setDelId(null);
+    },
+    onError: (e: any) => toast.error(e.message ?? "Erro ao remover"),
+  });
 
-  // ── Derivados ─────────────────────────────────────────────────
-  const { dias, totalPeso } = useMemo(() => getDiasPonderados(ano, mes, funcionamento), [ano, mes, funcionamento]);
-
-  const metaMensalCentavos = useMemo(
-    () => metasLojas.filter((m) => m.mes === mes && m.ano === ano).reduce((s, m) => s + (m.valor_meta || 0), 0),
-    [metasLojas, mes, ano],
-  );
-  const metaMensal = metaMensalCentavos / 100;
-
-  const realizadoMes = useMemo(() => vendasMes.reduce((s, v) => s + (v.total || 0), 0) / 100, [vendasMes]);
-  const realizadoHoje = useMemo(
-    () =>
-      vendasMes
-        .filter((v) => new Date(v.created_at).getDate() === hoje.getDate())
-        .reduce((s, v) => s + (v.total || 0), 0) / 100,
-    [vendasMes],
-  );
-
-  const semanaAtualIdx = Math.min(3, Math.floor((hoje.getDate() - 1) / 7));
-  const semanas = useMemo(() => getMetaPorSemanas(metaMensal, dias), [metaMensal, dias]);
-
-  const realizadoSemanaAtual = useMemo(() => {
-    const diasSemana = semanas[semanaAtualIdx]?.dias.map((d) => d.dia) || [];
-    return vendasMes
-      .filter((v) => diasSemana.includes(new Date(v.created_at).getDate()))
-      .reduce((s, v) => s + (v.total || 0), 0) / 100;
-  }, [vendasMes, semanas, semanaAtualIdx]);
-
-  const realizadoPorSemana = useMemo(
-    () =>
-      semanas.map((s) => {
-        const ds = s.dias.map((d) => d.dia);
-        return (
-          vendasMes
-            .filter((v) => ds.includes(new Date(v.created_at).getDate()))
-            .reduce((acc, v) => acc + (v.total || 0), 0) / 100
-        );
-      }),
-    [semanas, vendasMes],
-  );
-
-  const pesoDiaHoje = useMemo(() => {
-    const c = funcionamento.find((f) => f.dia_semana === hoje.getDay());
-    return c ? Number(c.peso) : 1;
-  }, [funcionamento]);
-  const metaDiaHoje = totalPeso > 0 ? (pesoDiaHoje / totalPeso) * metaMensal : 0;
-
-  const pesoAcumuladoAteHoje = useMemo(
-    () => dias.filter((d) => d.dia <= hoje.getDate()).reduce((a, d) => a + d.peso, 0),
-    [dias],
-  );
-  const metaEsperadaHoje = totalPeso > 0 ? (pesoAcumuladoAteHoje / totalPeso) * metaMensal : 0;
-  const difPace = realizadoMes - metaEsperadaHoje;
-
-  const paceStatus =
-    metaMensal === 0
-      ? { label: "Sem meta", color: "#64748b", bg: "bg-slate-50", border: "border-slate-200" }
-      : difPace >= 0
-      ? { label: "No ritmo", color: "#0F6E56", bg: "bg-[#E1F5EE]", border: "border-[#9BD9C2]" }
-      : difPace > -metaEsperadaHoje * 0.1
-      ? { label: "Atenção", color: "#B45309", bg: "bg-[#FAEEDA]", border: "border-[#E8C780]" }
-      : { label: "Atrasado", color: "#B91C1C", bg: "bg-rose-50", border: "border-rose-200" };
-
-  const metaSemanaAtual = semanas[semanaAtualIdx]?.meta || 0;
-  const faltaHojeFecharSemana = Math.max(0, metaSemanaAtual - realizadoSemanaAtual);
-
-  const totalCustos = custos.reduce((s, c) => s + (c.valor || 0), 0) / 100;
-  const metaCalculadora = getMetaDeCustos(custos, margem);
-
-  // ── Ações ─────────────────────────────────────────────────────
-  const salvar = async () => {
-    if (!tenantId || !form.alvo_id || !form.valor) {
-      toast.error("Preencha todos os campos");
-      return;
-    }
-    const valor_meta = Math.round(parseFloat(form.valor) * 100);
-    const tabela = form.tipo === "lojas" ? "metas_loja" : "metas_vendedores";
-    const payload: any = { tenant_id: tenantId, mes: form.mes, ano: form.ano, valor_meta, valor_realizado: 0 };
-    if (form.tipo === "lojas") payload.loja_id = form.alvo_id;
-    else payload.vendedor_id = form.alvo_id;
-    const { error } = await supabase.from(tabela).insert(payload);
-    if (error) toast.error(error.message);
-    else {
-      toast.success("Meta cadastrada!");
-      setOpen(false);
-      setForm({ tipo: form.tipo, alvo_id: "", valor: "", mes: hoje.getMonth() + 1, ano: hoje.getFullYear() });
-      load();
-    }
+  const irMes = (delta: number) => {
+    setMesRef((m) => new Date(m.getFullYear(), m.getMonth() + delta, 1));
   };
 
-  const addCusto = async () => {
-    if (!tenantId || !novoCusto.nome || !novoCusto.valor) return;
-    const valor = Math.round(parseFloat(novoCusto.valor) * 100);
-    const { error } = await supabase.from("loja_custos_fixos" as any).insert({ tenant_id: tenantId, nome: novoCusto.nome, valor });
-    if (error) toast.error(error.message);
-    else {
-      setNovoCusto({ nome: "", valor: "" });
-      load();
-    }
-  };
-
-  const removerCusto = async (id: string) => {
-    await supabase.from("loja_custos_fixos" as any).delete().eq("id", id);
-    load();
-  };
-
-  const salvarFuncionamento = async () => {
-    if (!tenantId) return;
-    const upserts = Object.entries(funcEdit).map(([dia_semana, peso]) => ({
-      tenant_id: tenantId,
-      dia_semana: parseInt(dia_semana),
-      peso,
-      ativo: peso > 0,
-    }));
-    const { error } = await supabase.from("loja_funcionamento" as any).upsert(upserts, { onConflict: "tenant_id,dia_semana" });
-    if (error) toast.error(error.message);
-    else {
-      toast.success("Funcionamento atualizado!");
-      setOpenFuncionamento(false);
-      load();
-    }
-  };
-
-  const aplicarMetaCalculada = async () => {
-    if (!tenantId || !lojas.length || metaCalculadora <= 0) {
-      toast.error("Cadastre uma loja e custos primeiro");
-      return;
-    }
-    const valor_meta = Math.round(metaCalculadora * 100);
-    const loja_id = lojas[0].id;
-    const existente = metasLojas.find((m) => m.mes === mes && m.ano === ano && m.loja_id === loja_id);
-    if (existente) {
-      await supabase.from("metas_loja").update({ valor_meta }).eq("id", existente.id);
-    } else {
-      await supabase.from("metas_loja").insert({ tenant_id: tenantId, loja_id, mes, ano, valor_meta, valor_realizado: 0 });
-    }
-    toast.success("Meta aplicada!");
-    load();
-  };
-
-  // ── Ranking de vendedores ─────────────────────────────────────
-  const rankingVend = useMemo(
-    () =>
-      metasVend
-        .filter((m) => m.mes === mes && m.ano === ano)
-        .sort((a, b) => (b.valor_realizado || 0) - (a.valor_realizado || 0))
-        .slice(0, 5),
-    [metasVend, mes, ano],
-  );
-
-  const pctHoje = metaDiaHoje > 0 ? (realizadoHoje / metaDiaHoje) * 100 : 0;
-  const pctSemana = metaSemanaAtual > 0 ? (realizadoSemanaAtual / metaSemanaAtual) * 100 : 0;
-  const pctMes = metaMensal > 0 ? (realizadoMes / metaMensal) * 100 : 0;
-
-  const pesoCor = (p: number) =>
-    p >= 1 ? "bg-[#E1F5EE] text-[#0F6E56] border-[#9BD9C2]" : p > 0 ? "bg-[#FAEEDA] text-[#B45309] border-[#E8C780]" : "bg-slate-50 text-slate-400 border-slate-200 opacity-60";
+  const showLojaSelector = (lojas?.length ?? 0) > 1;
 
   return (
-    <div className="space-y-5">
+    <div className="p-6 space-y-6 max-w-[1400px] mx-auto">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <div>
-          <h1 className="text-[22px] font-semibold tracking-tight text-[#0D1117] flex items-center gap-2">
-            <Target className="w-5 h-5 text-[#4F3EF5]" /> Metas
-          </h1>
-          <p className="text-[12px] text-slate-500 mt-0.5">Pace, calculadora e ranking — {meses[mes - 1]}/{ano}</p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Button variant="outline" size="sm" onClick={() => setOpenCustos(true)} className="h-9 text-[12px]">
-            <Calculator className="w-3.5 h-3.5 mr-1.5" />Configurar custos
-          </Button>
-          <Button variant="outline" size="sm" onClick={load} className="h-9 text-[12px]">
-            <RefreshCw className="w-3.5 h-3.5 mr-1.5" />Recalcular
-          </Button>
-          <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger asChild>
-              <Button size="sm" className="h-9 text-[12px] bg-[#4F3EF5] hover:bg-[#3F31D6]">
-                <Plus className="w-3.5 h-3.5 mr-1.5" />Nova meta
-              </Button>
-            </DialogTrigger>
-            <DialogContent>
-              <DialogHeader><DialogTitle>Nova meta</DialogTitle></DialogHeader>
-              <div className="space-y-3 py-2">
-                <div>
-                  <Label className="text-[12px]">Tipo</Label>
-                  <Select value={form.tipo} onValueChange={(v: any) => setForm({ ...form, tipo: v, alvo_id: "" })}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="lojas">Loja</SelectItem>
-                      <SelectItem value="vendedores">Vendedor</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div>
-                  <Label className="text-[12px]">{form.tipo === "lojas" ? "Loja" : "Vendedor"}</Label>
-                  <Select value={form.alvo_id} onValueChange={(v) => setForm({ ...form, alvo_id: v })}>
-                    <SelectTrigger><SelectValue placeholder="Selecione..." /></SelectTrigger>
-                    <SelectContent>
-                      {(form.tipo === "lojas" ? lojas : vendedores).map((x) => (
-                        <SelectItem key={x.id} value={x.id}>{x.nome}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <Label className="text-[12px]">Mês</Label>
-                    <Select value={String(form.mes)} onValueChange={(v) => setForm({ ...form, mes: parseInt(v) })}>
-                      <SelectTrigger><SelectValue /></SelectTrigger>
-                      <SelectContent>{meses.map((m, i) => <SelectItem key={i} value={String(i + 1)}>{m}</SelectItem>)}</SelectContent>
-                    </Select>
-                  </div>
-                  <div>
-                    <Label className="text-[12px]">Ano</Label>
-                    <Input type="number" value={form.ano} onChange={(e) => setForm({ ...form, ano: parseInt(e.target.value) })} />
-                  </div>
-                </div>
-                <div>
-                  <Label className="text-[12px]">Valor meta (R$)</Label>
-                  <Input type="number" placeholder="50000" value={form.valor} onChange={(e) => setForm({ ...form, valor: e.target.value })} />
-                </div>
-              </div>
-              <DialogFooter><Button onClick={salvar} className="bg-[#4F3EF5]">Salvar</Button></DialogFooter>
-            </DialogContent>
-          </Dialog>
-        </div>
-      </div>
-
-      {/* Banner pace */}
-      <div className={`rounded-xl border ${paceStatus.border} ${paceStatus.bg} px-4 py-3 flex items-center gap-3 flex-wrap`}>
-        <div className="h-8 w-8 rounded-lg bg-white/70 flex items-center justify-center">
-          <Sparkles className="w-4 h-4" style={{ color: paceStatus.color }} />
-        </div>
-        <div className="flex-1 min-w-[220px]">
-          <p className="text-[13px] font-semibold" style={{ color: paceStatus.color }}>{paceStatus.label}</p>
-          <p className="text-[11.5px] text-slate-600">
-            {metaMensal > 0
-              ? `Esperado até hoje ${fmtR(metaEsperadaHoje)} · realizado ${fmtR(realizadoMes)}`
-              : "Defina uma meta mensal para começar a acompanhar o pace"}
+          <h1 className="text-xl font-semibold text-[#0D1117]">Metas</h1>
+          <p className="text-xs text-[#6B7280] mt-1">
+            Acompanhe o desempenho por período e vendedora
           </p>
         </div>
-        {faltaHojeFecharSemana > 0 && (
-          <div className="text-right">
-            <p className="text-[10px] uppercase tracking-wider text-slate-500 font-semibold">Faltam esta semana</p>
-            <p className="text-[14px] font-semibold text-[#4F3EF5]">{fmtR(faltaHojeFecharSemana)}</p>
+        <div className="flex items-center gap-2 flex-wrap">
+          {showLojaSelector && (
+            <Select
+              value={lojaSel ?? "__all"}
+              onValueChange={(v) => setLojaSel(v === "__all" ? null : v)}
+            >
+              <SelectTrigger className="h-9 text-xs w-[180px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="__all">Todas as lojas</SelectItem>
+                {(lojas ?? []).map((l: any) => (
+                  <SelectItem key={l.id} value={l.id}>{l.nome}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
+          <div className="flex items-center gap-1 border border-[#E5E7EB] rounded-[10px] px-1 h-9">
+            <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => irMes(-1)}>
+              <IconChevronLeft size={16} stroke={1.5} />
+            </Button>
+            <span className="text-xs font-semibold text-[#0D1117] px-2 min-w-[110px] text-center">
+              {MESES[mesRef.getMonth()]} {mesRef.getFullYear()}
+            </span>
+            <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => irMes(1)}>
+              <IconChevronRight size={16} stroke={1.5} />
+            </Button>
           </div>
-        )}
+          <Button
+            onClick={() => { setEditing(null); setDlgOpen(true); }}
+            className="h-9 text-xs font-semibold text-white"
+            style={{ background: "#4F3EF5" }}
+          >
+            <IconPlus size={16} stroke={1.5} className="mr-1" />
+            Nova meta
+          </Button>
+        </div>
       </div>
 
-      {/* KPI cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-        {[
-          { label: "Hoje", real: realizadoHoje, meta: metaDiaHoje, pct: pctHoje, color: "#0F6E56", bar: "bg-[#0F6E56]" },
-          { label: "Semana atual", real: realizadoSemanaAtual, meta: metaSemanaAtual, pct: pctSemana, color: "#B45309", bar: "bg-[#B45309]" },
-          { label: "Mês", real: realizadoMes, meta: metaMensal, pct: pctMes, color: "#4F3EF5", bar: "bg-[#4F3EF5]" },
-        ].map((k) => (
-          <Card key={k.label} className="border border-slate-100 shadow-none rounded-xl">
-            <CardContent className="p-4">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-[10px] font-semibold uppercase tracking-widest text-slate-500">{k.label}</span>
-                <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full" style={{ background: `${k.color}15`, color: k.color }}>
-                  {k.pct.toFixed(0)}%
-                </span>
+      {/* Empty state se não há meta geral */}
+      {desemp.isLoading ? (
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+          {[1,2,3,4].map(i => <div key={i} className="h-24 rounded-[12px] bg-[#F3F4F6] animate-pulse" />)}
+        </div>
+      ) : !d?.metaGeral ? (
+        <Card className="border border-[#E5E7EB] rounded-[12px] shadow-none">
+          <CardContent className="py-12 flex flex-col items-center text-center gap-3">
+            <div className="h-12 w-12 rounded-[10px] flex items-center justify-center" style={{ background: "#EEEDFE" }}>
+              <IconTarget size={22} stroke={1.5} style={{ color: "#4F3EF5" }} />
+            </div>
+            <div>
+              <div className="text-sm font-semibold text-[#0D1117]">
+                Nenhuma meta cadastrada para {MESES[mesRef.getMonth()]}
               </div>
-              <p className="text-[20px] font-semibold text-[#0D1117] leading-none">{fmtR(k.real)}</p>
-              <p className="text-[11px] text-slate-500 mt-1">de {fmtR(k.meta)}</p>
-              <div className="h-1.5 mt-3 rounded-full bg-slate-100 overflow-hidden">
-                <div className={`h-full ${k.bar}`} style={{ width: `${Math.min(100, k.pct)}%` }} />
+              <div className="text-xs text-[#6B7280] mt-1">
+                Cadastre a meta geral da loja para começar a acompanhar o desempenho.
+              </div>
+            </div>
+            <Button
+              onClick={() => { setEditing(null); setDlgOpen(true); }}
+              className="h-9 text-xs font-semibold text-white"
+              style={{ background: "#4F3EF5" }}
+            >
+              <IconPlus size={16} stroke={1.5} className="mr-1" />
+              Nova meta
+            </Button>
+          </CardContent>
+        </Card>
+      ) : (
+        <>
+          {/* KPIs */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3" style={{ gridAutoColumns: "minmax(150px, 1fr)" }}>
+            <KpiCard icon={<IconTarget size={16} stroke={1.5} />} label="Meta do mês" value={fmtBRL(d.valorMetaMes)} />
+            <KpiCard icon={<IconCash size={16} stroke={1.5} />} label="Realizado" value={fmtBRL(d.realizadoTotal)} />
+            <KpiCard icon={<IconPercentage size={16} stroke={1.5} />} label="Atingido" value={`${d.percentual.toFixed(1)}%`} />
+            <KpiCard icon={<IconTrendingUp size={16} stroke={1.5} />} label="Ritmo necessário / dia" value={fmtBRL(d.ritmoNecessario)} />
+          </div>
+
+          {/* Progresso geral */}
+          <Card className="border border-[#E5E7EB] rounded-[12px] shadow-none">
+            <CardContent className="p-5 space-y-3">
+              <div className="flex items-center justify-between flex-wrap gap-2">
+                <div className="text-sm font-semibold text-[#0D1117]">
+                  Meta geral da loja — {MESES[mesRef.getMonth()]}
+                </div>
+                <div className="text-xs text-[#6B7280]">
+                  {fmtBRL(d.realizadoTotal)} de {fmtBRL(d.valorMetaMes)} · faltam {fmtBRL(d.faltante)}
+                </div>
+              </div>
+              <div className="h-2 w-full rounded-full" style={{ background: "#EEEDFE" }}>
+                <div
+                  className="h-full rounded-full"
+                  style={{ width: `${Math.min(100, d.percentual)}%`, background: "#4F3EF5" }}
+                />
+              </div>
+              <div className="text-xs text-[#6B7280]">
+                Projeção de fechamento: {fmtBRL(d.projecao)} ({d.percentualProjecao.toFixed(1)}% da meta) · {d.diasRestantes} dias restantes
               </div>
             </CardContent>
           </Card>
-        ))}
-      </div>
 
-      {/* 2 colunas */}
-      <div className="flex flex-col lg:flex-row gap-4">
-        <div className="flex-1 space-y-4 min-w-0">
           {/* Semanas */}
-          <Card className="border border-slate-100 shadow-none rounded-xl">
-            <CardContent className="p-4">
-              <div className="flex items-center justify-between mb-3">
-                <h3 className="text-[13px] font-semibold text-[#0D1117]">Semanas do mês</h3>
-                <span className="text-[11px] text-slate-500">{meses[mes - 1]} {ano}</span>
-              </div>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-                {semanas.map((s, i) => {
-                  const real = realizadoPorSemana[i] || 0;
-                  const pct = s.meta > 0 ? (real / s.meta) * 100 : 0;
-                  const atual = i === semanaAtualIdx;
-                  const futura = i > semanaAtualIdx;
-                  const primeiroDia = s.dias[0]?.dia;
-                  const ultimoDia = s.dias[s.dias.length - 1]?.dia;
-                  return (
-                    <div
-                      key={i}
-                      className={`rounded-xl border p-3 ${atual ? "border-[#4F3EF5] bg-[#EEEDFE]" : "border-slate-100"} ${futura ? "opacity-50" : ""}`}
-                    >
-                      <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-                        S{i + 1} · {primeiroDia}–{ultimoDia} {meses[mes - 1].toLowerCase()}
-                      </p>
-                      <p className="text-[15px] font-semibold text-[#0D1117] mt-1.5">{fmtR(real)}</p>
-                      <p className="text-[10.5px] text-slate-500">de {fmtR(s.meta)}</p>
-                      <div className="h-1.5 mt-2 rounded-full bg-white overflow-hidden">
-                        <div className="h-full bg-[#4F3EF5]" style={{ width: `${Math.min(100, pct)}%` }} />
-                      </div>
-                      <p className="text-[10.5px] font-semibold mt-1.5" style={{ color: pct >= 100 ? "#0F6E56" : "#3C3489" }}>
-                        {pct.toFixed(0)}%
-                      </p>
+          <div className="space-y-2">
+            <div className="text-sm font-semibold text-[#0D1117]">Metas por semana</div>
+            <div className="grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(160px, 1fr))" }}>
+              {d.semanas.map((s) => {
+                const isAtual = s.status === "atual";
+                const isFutura = s.status === "futura";
+                const acima = s.percentual >= 100;
+                const badge = isFutura
+                  ? { txt: "Futura", color: "#6B7280", bg: "#F3F4F6" }
+                  : isAtual
+                    ? { txt: "Atual", color: "#3C3489", bg: "#EEEDFE" }
+                    : acima
+                      ? { txt: "Concluída", color: "#085041", bg: "#E1F5EE" }
+                      : { txt: "Concluída", color: "#3C3489", bg: "#EEEDFE" };
+                const barColor = isFutura ? "#E5E7EB" : acima ? "#1D9E75" : "#4F3EF5";
+                return (
+                  <div
+                    key={s.numero}
+                    className="rounded-[12px] p-3 bg-white"
+                    style={{
+                      border: isAtual ? "2px solid #4F3EF5" : "0.5px solid #E5E7EB",
+                    }}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-semibold text-[#0D1117]">
+                        Semana {String(s.numero).padStart(2, "0")}
+                      </span>
+                      <span
+                        className="text-[10px] font-semibold px-1.5 py-0.5 rounded"
+                        style={{ color: badge.color, background: badge.bg }}
+                      >
+                        {badge.txt}
+                      </span>
                     </div>
-                  );
-                })}
-              </div>
-            </CardContent>
-          </Card>
+                    <div className="text-xs text-[#6B7280] mt-1">
+                      {fmtData(s.data_inicio)} — {fmtData(s.data_fim)}
+                    </div>
+                    <div className="text-xs text-[#6B7280] mt-2">Meta {fmtBRL(s.meta_semana)}</div>
+                    <div className="text-sm font-semibold text-[#0D1117]">
+                      {fmtBRL(s.realizado_semana)}
+                    </div>
+                    <div className="h-1.5 w-full rounded-full mt-2" style={{ background: "#F3F4F6" }}>
+                      <div
+                        className="h-full rounded-full"
+                        style={{
+                          width: `${Math.min(100, s.percentual)}%`,
+                          background: barColor,
+                        }}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
 
-          {/* Funcionamento */}
-          <Card className="border border-slate-100 shadow-none rounded-xl">
-            <CardContent className="p-4">
-              <div className="flex items-center justify-between mb-3">
-                <h3 className="text-[13px] font-semibold text-[#0D1117] flex items-center gap-1.5">
-                  <Calendar className="w-3.5 h-3.5 text-[#4F3EF5]" /> Funcionamento da loja
-                </h3>
-                <Button variant="outline" size="sm" className="h-8 text-[11.5px]" onClick={() => setOpenFuncionamento(true)}>
-                  <Settings2 className="w-3 h-3 mr-1" />Editar
-                </Button>
+          {/* Meta do dia vs realizado */}
+          <Card className="border border-[#E5E7EB] rounded-[12px] shadow-none">
+            <CardContent className="p-5">
+              <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
+                <div className="text-sm font-semibold text-[#0D1117]">
+                  Meta do dia vs realizado
+                </div>
+                <div className="flex items-center gap-3 text-xs text-[#6B7280]">
+                  <span className="flex items-center gap-1.5">
+                    <span className="inline-block w-3 h-3 rounded-sm" style={{ background: "#4F3EF5" }} />
+                    Realizado
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <span className="inline-block w-4 h-0.5" style={{ background: "#EF9F27" }} />
+                    Meta do dia
+                  </span>
+                </div>
               </div>
-              <div className="grid grid-cols-7 gap-1.5">
-                {[0, 1, 2, 3, 4, 5, 6].map((d) => {
-                  const conf = funcionamento.find((f) => f.dia_semana === d);
-                  const peso = conf ? Number(conf.peso) : 1;
-                  return (
-                    <div key={d} className={`rounded-lg border p-2 text-center ${pesoCor(peso)}`}>
-                      <p className="text-[10.5px] font-semibold">{diasSemanaCurto[d]}</p>
-                      <p className="text-[11px] font-semibold mt-0.5">{peso === 0 ? "—" : `${peso.toLocaleString("pt-BR")}×`}</p>
-                    </div>
-                  );
-                })}
+              <div style={{ width: "100%", height: 180 }}>
+                <ResponsiveContainer>
+                  <ComposedChart data={d.serieDiaria}>
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F3F4F6" />
+                    <XAxis dataKey="rotulo" tick={{ fontSize: 12, fill: "#6B7280" }} axisLine={false} tickLine={false} />
+                    <YAxis
+                      tick={{ fontSize: 12, fill: "#6B7280" }}
+                      axisLine={false}
+                      tickLine={false}
+                      tickFormatter={(v) => fmtBRL(v)}
+                      width={70}
+                    />
+                    <Tooltip
+                      formatter={(v: any) => fmtBRL(Number(v))}
+                      labelFormatter={(l) => `Dia ${l}`}
+                      contentStyle={{ fontSize: 12, border: "1px solid #E5E7EB", borderRadius: 8 }}
+                    />
+                    <Bar dataKey="realizado" fill="#4F3EF5" radius={[4, 4, 0, 0]} />
+                    <Line type="monotone" dataKey="meta_dia" stroke="#EF9F27" strokeWidth={2} dot={false} />
+                  </ComposedChart>
+                </ResponsiveContainer>
               </div>
             </CardContent>
           </Card>
 
           {/* Ranking */}
-          <Card className="border border-slate-100 shadow-none rounded-xl">
-            <CardContent className="p-4">
-              <h3 className="text-[13px] font-semibold text-[#0D1117] flex items-center gap-1.5 mb-3">
-                <Trophy className="w-3.5 h-3.5 text-[#4F3EF5]" /> Ranking de vendedores
-              </h3>
-              {rankingVend.length === 0 ? (
-                <p className="text-[12px] text-slate-400 text-center py-6">Sem metas de vendedores neste mês</p>
+          <Card className="border border-[#E5E7EB] rounded-[12px] shadow-none">
+            <CardContent className="p-5">
+              <div className="flex items-center justify-between mb-3">
+                <div className="text-sm font-semibold text-[#0D1117]">Ranking de vendedoras</div>
+                <div className="text-xs text-[#6B7280]">
+                  {MESES[mesRef.getMonth()]} {mesRef.getFullYear()}
+                </div>
+              </div>
+              {d.ranking.length === 0 ? (
+                <div className="text-xs text-[#6B7280] py-4">Sem vendas no período.</div>
               ) : (
-                <ul className="space-y-1.5">
-                  {rankingVend.map((v, i) => {
-                    const pct = v.valor_meta > 0 ? Math.min(999, (v.valor_realizado / v.valor_meta) * 100) : 0;
-                    const nome = v.funcionarios?.nome || "—";
-                    const iniciais = nome.split(" ").map((p: string) => p[0]).slice(0, 2).join("").toUpperCase();
-                    const corPos = i === 0 ? "bg-amber-100 text-amber-700" : "bg-slate-100 text-slate-600";
+                <div>
+                  {d.ranking.map((r, i) => {
+                    const pct = r.percentual;
+                    const badge = pct >= 90
+                      ? { color: "#085041", bg: "#E1F5EE" }
+                      : pct >= 70
+                        ? { color: "#3C3489", bg: "#EEEDFE" }
+                        : { color: "#854F0B", bg: "#FAEEDA" };
                     return (
-                      <li key={v.id} className="flex items-center gap-3 p-2 rounded-lg hover:bg-slate-50">
-                        <div className={`w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-semibold ${corPos}`}>{i + 1}</div>
-                        <div className="w-8 h-8 rounded-full bg-[#EEEDFE] text-[#3C3489] flex items-center justify-center text-[11px] font-semibold">
-                          {iniciais}
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <p className="text-[12.5px] font-semibold text-[#0D1117] truncate">{nome}</p>
-                          <p className="text-[11px] text-slate-500">{fmt(v.valor_realizado || 0)} de {fmt(v.valor_meta || 0)}</p>
-                        </div>
-                        <span
-                          className="text-[11px] font-semibold px-2 py-0.5 rounded-full"
+                      <div
+                        key={r.vendedora_id}
+                        className="flex items-center gap-3 py-3"
+                        style={{ borderBottom: "0.5px solid #E5E7EB" }}
+                      >
+                        <div
+                          className="h-6 w-6 rounded-full flex items-center justify-center text-xs font-semibold"
                           style={{
-                            background: pct >= 100 ? "#E1F5EE" : pct >= 70 ? "#EEEDFE" : "#FAEEDA",
-                            color: pct >= 100 ? "#0F6E56" : pct >= 70 ? "#3C3489" : "#B45309",
+                            background: i === 0 ? "#EEEDFE" : "#F3F4F6",
+                            color: i === 0 ? "#3C3489" : "#6B7280",
                           }}
                         >
-                          {pct.toFixed(0)}%
+                          {i + 1}
+                        </div>
+                        <div
+                          className="h-8 w-8 rounded-full flex items-center justify-center text-xs font-semibold"
+                          style={{ background: "#F3F4F6", color: "#0D1117" }}
+                        >
+                          {r.iniciais}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="text-xs font-semibold text-[#0D1117] truncate">{r.nome}</div>
+                          <div className="text-xs text-[#6B7280]">
+                            {fmtBRL(r.realizado)} / {r.valor_meta > 0 ? fmtBRL(r.valor_meta) : "Sem meta"}
+                          </div>
+                          <div className="h-1 w-full rounded-full mt-1.5" style={{ background: "#F3F4F6" }}>
+                            <div
+                              className="h-full rounded-full"
+                              style={{ width: `${Math.min(100, pct)}%`, background: "#4F3EF5" }}
+                            />
+                          </div>
+                        </div>
+                        <span
+                          className="text-xs font-semibold px-2 py-1 rounded"
+                          style={{ color: badge.color, background: badge.bg }}
+                        >
+                          {r.valor_meta > 0 ? `${pct.toFixed(0)}%` : "—"}
                         </span>
-                      </li>
+                      </div>
                     );
                   })}
-                </ul>
+                </div>
               )}
             </CardContent>
           </Card>
-        </div>
 
-        {/* Sidebar */}
-        <aside className="w-full lg:w-[280px] flex-shrink-0 space-y-4">
-          {/* Calculadora */}
-          <Card className="border border-slate-100 shadow-none rounded-xl">
-            <CardContent className="p-4">
-              <h3 className="text-[13px] font-semibold text-[#0D1117] flex items-center gap-1.5 mb-3">
-                <Calculator className="w-3.5 h-3.5 text-[#4F3EF5]" /> Calculadora de meta
-              </h3>
-              {custos.length === 0 ? (
-                <p className="text-[11.5px] text-slate-400 text-center py-3">
-                  Sem custos cadastrados.{" "}
-                  <button className="text-[#4F3EF5] font-semibold" onClick={() => setOpenCustos(true)}>Adicionar</button>
-                </p>
+          {/* Metas cadastradas */}
+          <Card className="border border-[#E5E7EB] rounded-[12px] shadow-none">
+            <CardContent className="p-5">
+              <div className="flex items-center justify-between mb-3">
+                <div className="text-sm font-semibold text-[#0D1117]">Metas cadastradas</div>
+                <div className="text-xs text-[#6B7280]">
+                  {d.metas.length} {d.metas.length === 1 ? "meta ativa" : "metas ativas"}
+                </div>
+              </div>
+              {d.metas.length === 0 ? (
+                <div className="text-xs text-[#6B7280] py-4">Nenhuma meta cadastrada.</div>
               ) : (
-                <ul className="space-y-1 mb-3 max-h-32 overflow-auto">
-                  {custos.map((c) => (
-                    <li key={c.id} className="flex justify-between text-[11.5px]">
-                      <span className="text-slate-600 truncate">{c.nome}</span>
-                      <span className="font-semibold text-[#0D1117]">{fmtR(c.valor / 100)}</span>
-                    </li>
-                  ))}
-                </ul>
+                <div>
+                  {d.metas.map((m) => {
+                    const isIndiv = !!m.vendedora_id;
+                    const nomeVend = vendedoras?.find((v: any) => v.user_id === m.vendedora_id)?.nome;
+                    const nomeLoja = lojas?.find((l: any) => l.id === m.loja_id)?.nome;
+                    const tipoLabel = m.tipo_periodo === "mes" ? "Mensal" : m.tipo_periodo === "semana" ? "Semanal" : "Diária";
+                    return (
+                      <div
+                        key={m.id}
+                        className="flex items-center gap-3 py-3"
+                        style={{ borderBottom: "0.5px solid #E5E7EB" }}
+                      >
+                        <div
+                          className="h-8 w-8 rounded-[8px] flex items-center justify-center"
+                          style={{ background: "#EEEDFE" }}
+                        >
+                          {isIndiv ? (
+                            <IconUser size={16} stroke={1.5} style={{ color: "#4F3EF5" }} />
+                          ) : (
+                            <IconBuildingStore size={16} stroke={1.5} style={{ color: "#4F3EF5" }} />
+                          )}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="text-xs font-semibold text-[#0D1117] truncate">
+                            {isIndiv ? (nomeVend ?? "Vendedora") : (nomeLoja ?? "Meta geral da loja")}
+                          </div>
+                          <div className="text-xs text-[#6B7280]">
+                            {tipoLabel} · {fmtData(new Date(m.data_inicio + "T00:00:00"))} a {fmtData(new Date(m.data_fim + "T00:00:00"))}
+                            {isIndiv ? " · Meta individual" : " · Todas as vendedoras"}
+                          </div>
+                        </div>
+                        <div className="text-sm font-semibold text-[#0D1117]">
+                          {fmtBRL(Number(m.valor_meta))}
+                        </div>
+                        <div className="flex items-center gap-1">
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8"
+                            onClick={() => { setEditing(m); setDlgOpen(true); }}
+                          >
+                            <IconEdit size={16} stroke={1.5} />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8"
+                            onClick={() => setDelId(m.id)}
+                          >
+                            <IconTrash size={16} stroke={1.5} />
+                          </Button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
               )}
-              <div className="flex justify-between text-[11.5px] border-t border-slate-100 pt-2">
-                <span className="text-slate-500">Total de custos</span>
-                <span className="font-semibold text-[#0D1117]">{fmtR(totalCustos)}</span>
-              </div>
-              <div className="mt-3">
-                <div className="flex items-center justify-between mb-1.5">
-                  <span className="text-[11px] text-slate-500">Margem desejada</span>
-                  <span className="text-[12px] font-semibold text-[#3C3489]">{margem}%</span>
-                </div>
-                <Slider value={[margem]} min={5} max={60} step={1} onValueChange={(v) => setMargem(v[0])} />
-              </div>
-              <div className="mt-3 rounded-lg bg-[#EEEDFE] border border-[#AFA9EC] p-3 text-center">
-                <p className="text-[10px] uppercase tracking-wider text-[#3C3489] font-semibold">Meta sugerida</p>
-                <p className="text-[18px] font-semibold text-[#4F3EF5] mt-0.5">{fmtR(metaCalculadora)}</p>
-                <p className="text-[10px] text-slate-500">Total ÷ (1 − {margem}%)</p>
-              </div>
-              <Button className="w-full mt-3 h-9 text-[12px] bg-[#4F3EF5] hover:bg-[#3F31D6]" onClick={aplicarMetaCalculada}>
-                Aplicar como meta mensal
-              </Button>
             </CardContent>
           </Card>
+        </>
+      )}
 
-          {/* Pace do mês */}
-          <Card className="border border-slate-100 shadow-none rounded-xl">
-            <CardContent className="p-4">
-              <h3 className="text-[13px] font-semibold text-[#0D1117] flex items-center gap-1.5 mb-3">
-                <TrendingUp className="w-3.5 h-3.5 text-[#4F3EF5]" /> Pace do mês
-              </h3>
-              <dl className="space-y-2 text-[11.5px]">
-                <div className="flex justify-between"><dt className="text-slate-500">Dias ponderados</dt><dd className="font-semibold">{totalPeso.toFixed(1)}</dd></div>
-                <div className="flex justify-between"><dt className="text-slate-500">Decorrido</dt><dd className="font-semibold">{pesoAcumuladoAteHoje.toFixed(1)}</dd></div>
-                <div className="flex justify-between"><dt className="text-slate-500">Esperado hoje</dt><dd className="font-semibold">{fmtR(metaEsperadaHoje)}</dd></div>
-                <div className="flex justify-between"><dt className="text-slate-500">Realizado</dt><dd className="font-semibold">{fmtR(realizadoMes)}</dd></div>
-                <div className="flex justify-between border-t border-slate-100 pt-2">
-                  <dt className="text-slate-500">Diferença</dt>
-                  <dd className="font-semibold" style={{ color: difPace >= 0 ? "#0F6E56" : "#B91C1C" }}>
-                    {difPace >= 0 ? "+" : ""}{fmtR(difPace)}
-                  </dd>
-                </div>
-              </dl>
-              <Progress value={metaMensal > 0 ? Math.min(100, (realizadoMes / metaMensal) * 100) : 0} className="h-1.5 mt-3" />
-            </CardContent>
-          </Card>
-        </aside>
+      <MetaFormDialog
+        open={dlgOpen}
+        onOpenChange={setDlgOpen}
+        editing={editing}
+        lojas={lojas ?? []}
+        vendedoras={vendedoras ?? []}
+        tenantId={tenantId!}
+        showLojaSelector={showLojaSelector}
+        onSaved={() => { setDlgOpen(false); invalidate(); }}
+        mesRef={mesRef}
+      />
+
+      <AlertDialog open={!!delId} onOpenChange={(o) => !o && setDelId(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle className="text-sm font-semibold">Remover esta meta?</AlertDialogTitle>
+            <AlertDialogDescription className="text-xs">
+              A meta será removida definitivamente. Essa ação não pode ser desfeita.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="text-xs">Cancelar</AlertDialogCancel>
+            <AlertDialogAction
+              className="text-xs text-white"
+              style={{ background: "#4F3EF5" }}
+              onClick={() => delId && delMut.mutate(delId)}
+            >
+              Remover
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
+  );
+}
+
+function KpiCard({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
+  return (
+    <div className="rounded-[12px] p-4 bg-white" style={{ border: "0.5px solid #E5E7EB" }}>
+      <div className="flex items-center gap-2 mb-2">
+        <div
+          className="h-8 w-8 rounded-[8px] flex items-center justify-center"
+          style={{ background: "#EEEDFE", color: "#4F3EF5" }}
+        >
+          {icon}
+        </div>
+        <span className="text-xs text-[#6B7280]">{label}</span>
       </div>
+      <div className="text-lg font-semibold text-[#0D1117]">{value}</div>
+    </div>
+  );
+}
 
-      {/* Dialog Custos */}
-      <Dialog open={openCustos} onOpenChange={setOpenCustos}>
-        <DialogContent>
-          <DialogHeader><DialogTitle>Custos fixos da loja</DialogTitle></DialogHeader>
-          <div className="space-y-3 py-2">
-            {custos.length === 0 ? (
-              <p className="text-[12px] text-slate-400 text-center py-2">Nenhum custo cadastrado</p>
-            ) : (
-              <ul className="space-y-1.5 max-h-56 overflow-auto">
-                {custos.map((c) => (
-                  <li key={c.id} className="flex items-center gap-2 p-2 rounded-lg border border-slate-100">
-                    <div className="flex-1">
-                      <p className="text-[12.5px] font-semibold">{c.nome}</p>
-                      <p className="text-[11px] text-slate-500">{fmtR(c.valor / 100)}</p>
-                    </div>
-                    <Button variant="ghost" size="sm" className="h-7 w-7 p-0 text-rose-600" onClick={() => removerCusto(c.id)}>
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </Button>
-                  </li>
-                ))}
-              </ul>
-            )}
-            <div className="border-t border-slate-100 pt-3 grid grid-cols-[1fr_120px_auto] gap-2">
-              <Input placeholder="Aluguel, luz..." value={novoCusto.nome} onChange={(e) => setNovoCusto({ ...novoCusto, nome: e.target.value })} />
-              <Input type="number" placeholder="R$" value={novoCusto.valor} onChange={(e) => setNovoCusto({ ...novoCusto, valor: e.target.value })} />
-              <Button onClick={addCusto} className="bg-[#4F3EF5]"><Plus className="w-3.5 h-3.5" /></Button>
+function MetaFormDialog({
+  open, onOpenChange, editing, lojas, vendedoras, tenantId, showLojaSelector, onSaved, mesRef,
+}: any) {
+  const qc = useQueryClient();
+  const primeiroDia = new Date(mesRef.getFullYear(), mesRef.getMonth(), 1);
+  const ultimoDia = new Date(mesRef.getFullYear(), mesRef.getMonth() + 1, 0);
+
+  const [tipoMeta, setTipoMeta] = useState<"geral" | "individual">(
+    editing?.vendedora_id ? "individual" : "geral",
+  );
+  const [vendedoraId, setVendedoraId] = useState<string>(editing?.vendedora_id ?? "");
+  const [lojaId, setLojaId] = useState<string>(editing?.loja_id ?? "");
+  const [tipoPeriodo, setTipoPeriodo] = useState<"dia" | "semana" | "mes">(editing?.tipo_periodo ?? "mes");
+  const [valorMeta, setValorMeta] = useState<string>(editing ? String(editing.valor_meta) : "");
+  const [dataInicio, setDataInicio] = useState<string>(editing?.data_inicio ?? toYMD(primeiroDia));
+  const [dataFim, setDataFim] = useState<string>(editing?.data_fim ?? toYMD(ultimoDia));
+
+  const saveMut = useMutation({
+    mutationFn: async () => {
+      const valor = parseFloat(valorMeta.replace(",", "."));
+      if (!(valor > 0)) throw new Error("Informe um valor de meta válido.");
+      if (!dataInicio || !dataFim || dataFim < dataInicio) throw new Error("Datas inválidas.");
+      if (tipoMeta === "individual" && !vendedoraId) throw new Error("Selecione a vendedora.");
+
+      const payload: any = {
+        tenant_id: tenantId,
+        loja_id: showLojaSelector ? (lojaId || null) : null,
+        vendedora_id: tipoMeta === "individual" ? vendedoraId : null,
+        tipo_periodo: tipoPeriodo,
+        valor_meta: valor,
+        data_inicio: dataInicio,
+        data_fim: dataFim,
+        ativo: true,
+      };
+      if (editing) {
+        const { error } = await supabase.from("metas" as any).update(payload).eq("id", editing.id);
+        if (error) throw error;
+      } else {
+        const { error } = await supabase.from("metas" as any).insert(payload);
+        if (error) throw error;
+      }
+    },
+    onSuccess: () => {
+      toast.success(editing ? "Meta atualizada" : "Meta criada");
+      qc.invalidateQueries({ queryKey: ["metas-desempenho"] });
+      onSaved();
+    },
+    onError: (e: any) => {
+      const msg = e?.message ?? "Erro ao salvar";
+      if (msg.includes("sobreposto")) {
+        toast.error("Já existe uma meta ativa para este escopo com datas sobrepostas.");
+      } else {
+        toast.error(msg);
+      }
+    },
+  });
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle className="text-sm font-semibold">
+            {editing ? "Editar meta" : "Nova meta"}
+          </DialogTitle>
+        </DialogHeader>
+        <div className="space-y-3">
+          <div>
+            <Label className="text-xs">Tipo de meta</Label>
+            <Select value={tipoMeta} onValueChange={(v: any) => setTipoMeta(v)}>
+              <SelectTrigger className="h-9 text-xs mt-1"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="geral">Geral da loja</SelectItem>
+                <SelectItem value="individual">Individual por vendedora</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          {tipoMeta === "individual" && (
+            <div>
+              <Label className="text-xs">Vendedora</Label>
+              <Select value={vendedoraId} onValueChange={setVendedoraId}>
+                <SelectTrigger className="h-9 text-xs mt-1"><SelectValue placeholder="Selecione" /></SelectTrigger>
+                <SelectContent>
+                  {vendedoras.map((v: any) => (
+                    <SelectItem key={v.user_id} value={v.user_id}>{v.nome || "Vendedora"}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          )}
+
+          {showLojaSelector && (
+            <div>
+              <Label className="text-xs">Loja</Label>
+              <Select value={lojaId || "__all"} onValueChange={(v) => setLojaId(v === "__all" ? "" : v)}>
+                <SelectTrigger className="h-9 text-xs mt-1"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="__all">Todas as lojas (consolidado)</SelectItem>
+                  {lojas.map((l: any) => (
+                    <SelectItem key={l.id} value={l.id}>{l.nome}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          )}
+
+          <div>
+            <Label className="text-xs">Período</Label>
+            <Select value={tipoPeriodo} onValueChange={(v: any) => setTipoPeriodo(v)}>
+              <SelectTrigger className="h-9 text-xs mt-1"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="mes">Mensal</SelectItem>
+                <SelectItem value="semana">Semanal</SelectItem>
+                <SelectItem value="dia">Diária</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div>
+            <Label className="text-xs">Valor da meta (R$)</Label>
+            <Input
+              type="number"
+              step="0.01"
+              min="0"
+              className="h-9 text-xs mt-1"
+              value={valorMeta}
+              onChange={(e) => setValorMeta(e.target.value)}
+              placeholder="0,00"
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <Label className="text-xs">Data início</Label>
+              <Input type="date" className="h-9 text-xs mt-1" value={dataInicio} onChange={(e) => setDataInicio(e.target.value)} />
+            </div>
+            <div>
+              <Label className="text-xs">Data fim</Label>
+              <Input type="date" className="h-9 text-xs mt-1" value={dataFim} onChange={(e) => setDataFim(e.target.value)} />
             </div>
           </div>
-        </DialogContent>
-      </Dialog>
-
-      {/* Dialog Funcionamento */}
-      <Dialog open={openFuncionamento} onOpenChange={setOpenFuncionamento}>
-        <DialogContent>
-          <DialogHeader><DialogTitle>Funcionamento semanal</DialogTitle></DialogHeader>
-          <div className="space-y-2 py-2">
-            {[0, 1, 2, 3, 4, 5, 6].map((d) => (
-              <div key={d} className="grid grid-cols-[80px_1fr] items-center gap-3">
-                <Label className="text-[12px]">{["Domingo","Segunda","Terça","Quarta","Quinta","Sexta","Sábado"][d]}</Label>
-                <Select value={String(funcEdit[d] ?? 1)} onValueChange={(v) => setFuncEdit({ ...funcEdit, [d]: parseFloat(v) })}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="0">Fechado</SelectItem>
-                    <SelectItem value="0.5">Meio período (0,5×)</SelectItem>
-                    <SelectItem value="1">Dia cheio (1,0×)</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            ))}
-          </div>
-          <DialogFooter><Button onClick={salvarFuncionamento} className="bg-[#4F3EF5]">Salvar</Button></DialogFooter>
-        </DialogContent>
-      </Dialog>
-    </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" className="text-xs h-9" onClick={() => onOpenChange(false)}>
+            Cancelar
+          </Button>
+          <Button
+            className="text-xs h-9 text-white font-semibold"
+            style={{ background: "#4F3EF5" }}
+            disabled={saveMut.isPending}
+            onClick={() => saveMut.mutate()}
+          >
+            {saveMut.isPending ? "Salvando..." : editing ? "Salvar" : "Criar meta"}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
