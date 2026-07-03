@@ -1,0 +1,2 @@
+ALTER TABLE public.produtos ADD COLUMN IF NOT EXISTS created_by uuid REFERENCES auth.users(id) DEFAULT auth.uid();
+CREATE INDEX IF NOT EXISTS idx_produtos_tenant_created_at ON public.produtos (tenant_id, created_at DESC);
