@@ -48,6 +48,24 @@ export function useMetasDesempenho(mesRef: Date, lojaId?: string | null) {
     queryFn: async () => {
       if (!tenantId) return null;
 
+      // 0) Dias de funcionamento da loja (0=domingo … 6=sábado)
+      const { data: funcData, error: funcErr } = await supabase
+        .from("loja_funcionamento" as any)
+        .select("dia_semana, ativo")
+        .eq("tenant_id", tenantId);
+      if (funcErr) throw funcErr;
+      const diasAbertosSet = new Set<number>();
+      if (funcData && funcData.length > 0) {
+        for (const row of funcData as any[]) {
+          if (row.ativo) diasAbertosSet.add(Number(row.dia_semana));
+        }
+      } else {
+        // Padrão: segunda a sábado abertos, domingo fechado
+        [1, 2, 3, 4, 5, 6].forEach((d) => diasAbertosSet.add(d));
+      }
+      const isDiaAberto = (dia: number) =>
+        diasAbertosSet.has(new Date(ano, mes, dia).getDay());
+
       // 1) Metas ativas cujos intervalos intersectam o mês
       let mq = supabase
         .from("metas" as any)
@@ -101,15 +119,49 @@ export function useMetasDesempenho(mesRef: Date, lojaId?: string | null) {
       const diasDecorridos = Math.max(1, hojeNoMes);
       const diasRestantes = Math.max(0, diasNoMes - hojeNoMes);
 
+      // Dias abertos no mês (total, decorridos até hoje inclusive, restantes de hoje inclusive)
+      let diasAbertosNoMes = 0;
+      let diasAbertosDecorridos = 0;
+      let diasAbertosRestantes = 0;
+      const mesAtual = hoje.getFullYear() === ano && hoje.getMonth() === mes;
+      const mesJaPassou = hoje > ultimoDia;
+      for (let d = 1; d <= diasNoMes; d++) {
+        if (!isDiaAberto(d)) continue;
+        diasAbertosNoMes++;
+        if (mesJaPassou) {
+          diasAbertosDecorridos++;
+        } else if (mesAtual) {
+          if (d < hojeNoMes) diasAbertosDecorridos++;
+          if (d >= hojeNoMes) diasAbertosRestantes++;
+        }
+      }
+      if (mesJaPassou) diasAbertosRestantes = 0;
+      if (!mesAtual && !mesJaPassou) {
+        // mês futuro
+        diasAbertosDecorridos = 0;
+        diasAbertosRestantes = diasAbertosNoMes;
+      }
+
       const percentual =
         valorMetaMes > 0 ? (realizadoTotal / valorMetaMes) * 100 : 0;
       const faltante = Math.max(0, valorMetaMes - realizadoTotal);
+      const denomRestantes =
+        faltante > 0 && mesAtual
+          ? Math.max(1, diasAbertosRestantes)
+          : diasAbertosRestantes;
       const ritmoNecessario =
-        diasRestantes > 0 ? faltante / diasRestantes : 0;
+        denomRestantes > 0 ? faltante / denomRestantes : 0;
       const projecao =
-        hojeNoMes > 0 ? (realizadoTotal / diasDecorridos) * diasNoMes : 0;
+        diasAbertosDecorridos > 0
+          ? (realizadoTotal / diasAbertosDecorridos) * diasAbertosNoMes
+          : 0;
       const percentualProjecao =
         valorMetaMes > 0 ? (projecao / valorMetaMes) * 100 : 0;
+
+      const metaDiaFixa =
+        valorMetaMes > 0 && diasAbertosNoMes > 0
+          ? valorMetaMes / diasAbertosNoMes
+          : 0;
 
       // 3) Série diária
       const realizadoPorDia = new Map<number, number>();
@@ -123,14 +175,28 @@ export function useMetasDesempenho(mesRef: Date, lojaId?: string | null) {
           );
         }
       }
-      const metaDia = valorMetaMes > 0 ? valorMetaMes / diasNoMes : 0;
       const serieDiaria = Array.from({ length: diasNoMes }, (_, i) => {
         const dia = i + 1;
+        const aberto = isDiaAberto(dia);
+        let meta_dia_ajustada = 0;
+        if (aberto) {
+          if (mesJaPassou) {
+            meta_dia_ajustada = metaDiaFixa;
+          } else if (mesAtual) {
+            meta_dia_ajustada = dia < hojeNoMes ? metaDiaFixa : ritmoNecessario;
+          } else {
+            meta_dia_ajustada = ritmoNecessario;
+          }
+        }
+        const meta_dia = aberto ? meta_dia_ajustada : 0;
         return {
           dia,
           rotulo: String(dia).padStart(2, "0"),
           realizado: realizadoPorDia.get(dia) ?? 0,
-          meta_dia: metaDia,
+          meta_dia,
+          meta_dia_fixa: aberto ? metaDiaFixa : 0,
+          meta_dia_ajustada,
+          aberto,
         };
       });
 
@@ -225,6 +291,10 @@ export function useMetasDesempenho(mesRef: Date, lojaId?: string | null) {
         diasDecorridos: hojeNoMes,
         diasRestantes,
         ritmoNecessario,
+        metaDiaFixa,
+        diasAbertosNoMes,
+        diasAbertosDecorridos,
+        diasAbertosRestantes,
         projecao,
         percentualProjecao,
         semanas,
