@@ -320,14 +320,27 @@ function FuncionariosRH() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Salário Base (Centavos)</Label>
-                  <Input 
-                    type="number"
-                    placeholder="Ex: 250000 para R$ 2.500,00" 
+                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Salário base (R$)</Label>
+                  <Input
+                    type="text"
+                    inputMode="decimal"
+                    placeholder="Ex: 1.500,00"
                     className="rounded-xl font-bold bg-slate-50 border-none h-12"
-                    value={newFuncionario.salario_base}
-                    onChange={(e) => setNewFuncionario({...newFuncionario, salario_base: parseInt(e.target.value) || 0})}
+                    value={newFuncionario.salario_base_reais}
+                    onChange={(e) => setNewFuncionario({ ...newFuncionario, salario_base_reais: e.target.value })}
                   />
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Jornada diária (horas) — opcional</Label>
+                  <Input
+                    type="text"
+                    inputMode="decimal"
+                    placeholder="Ex: 8, 7,5 ou 8:00"
+                    className="rounded-xl font-bold bg-slate-50 border-none h-12"
+                    value={newFuncionario.jornada_horas}
+                    onChange={(e) => setNewFuncionario({ ...newFuncionario, jornada_horas: e.target.value })}
+                  />
+                  <p className="text-[12px] text-slate-400 font-bold">Deixe em branco para usar a jornada da empresa.</p>
                 </div>
               </div>
               <DialogFooter className="mt-8 gap-3">
