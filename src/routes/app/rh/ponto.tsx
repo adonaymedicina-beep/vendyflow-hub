@@ -20,6 +20,8 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Clock, Fingerprint, Search, Calendar as CalIcon } from "lucide-react";
+import { IconDeviceDesktop } from "@tabler/icons-react";
+import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/app/rh/ponto")({ component: PontoPage });
