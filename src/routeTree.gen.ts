@@ -63,6 +63,7 @@ import { Route as AppMetasIndexRouteImport } from './routes/app/metas/index'
 import { Route as AppFinanceiroIndexRouteImport } from './routes/app/financeiro/index'
 import { Route as LovableEmailSuppressionRouteImport } from './routes/lovable/email/suppression'
 import { Route as AppRhPontoRouteImport } from './routes/app/rh/ponto'
+import { Route as AppRhJornadaRouteImport } from './routes/app/rh/jornada'
 import { Route as AppRhFuncionariosRouteImport } from './routes/app/rh/funcionarios'
 import { Route as AppRhFolhaRouteImport } from './routes/app/rh/folha'
 import { Route as AppRhFeriasRouteImport } from './routes/app/rh/ferias'
@@ -383,6 +384,11 @@ const LovableEmailSuppressionRoute = LovableEmailSuppressionRouteImport.update({
 const AppRhPontoRoute = AppRhPontoRouteImport.update({
   id: '/rh/ponto',
   path: '/rh/ponto',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppRhJornadaRoute = AppRhJornadaRouteImport.update({
+  id: '/rh/jornada',
+  path: '/rh/jornada',
   getParentRoute: () => AppRoute,
 } as any)
 const AppRhFuncionariosRoute = AppRhFuncionariosRouteImport.update({
@@ -726,6 +732,7 @@ export interface FileRoutesByFullPath {
   '/app/rh/ferias': typeof AppRhFeriasRoute
   '/app/rh/folha': typeof AppRhFolhaRoute
   '/app/rh/funcionarios': typeof AppRhFuncionariosRoute
+  '/app/rh/jornada': typeof AppRhJornadaRoute
   '/app/rh/ponto': typeof AppRhPontoRouteWithChildren
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/app/financeiro/': typeof AppFinanceiroIndexRoute
@@ -827,6 +834,7 @@ export interface FileRoutesByTo {
   '/app/rh/ferias': typeof AppRhFeriasRoute
   '/app/rh/folha': typeof AppRhFolhaRoute
   '/app/rh/funcionarios': typeof AppRhFuncionariosRoute
+  '/app/rh/jornada': typeof AppRhJornadaRoute
   '/app/rh/ponto': typeof AppRhPontoRouteWithChildren
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/app/financeiro': typeof AppFinanceiroIndexRoute
@@ -933,6 +941,7 @@ export interface FileRoutesById {
   '/app/rh/ferias': typeof AppRhFeriasRoute
   '/app/rh/folha': typeof AppRhFolhaRoute
   '/app/rh/funcionarios': typeof AppRhFuncionariosRoute
+  '/app/rh/jornada': typeof AppRhJornadaRoute
   '/app/rh/ponto': typeof AppRhPontoRouteWithChildren
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/app/financeiro/': typeof AppFinanceiroIndexRoute
@@ -1040,6 +1049,7 @@ export interface FileRouteTypes {
     | '/app/rh/ferias'
     | '/app/rh/folha'
     | '/app/rh/funcionarios'
+    | '/app/rh/jornada'
     | '/app/rh/ponto'
     | '/lovable/email/suppression'
     | '/app/financeiro/'
@@ -1141,6 +1151,7 @@ export interface FileRouteTypes {
     | '/app/rh/ferias'
     | '/app/rh/folha'
     | '/app/rh/funcionarios'
+    | '/app/rh/jornada'
     | '/app/rh/ponto'
     | '/lovable/email/suppression'
     | '/app/financeiro'
@@ -1246,6 +1257,7 @@ export interface FileRouteTypes {
     | '/app/rh/ferias'
     | '/app/rh/folha'
     | '/app/rh/funcionarios'
+    | '/app/rh/jornada'
     | '/app/rh/ponto'
     | '/lovable/email/suppression'
     | '/app/financeiro/'
@@ -1693,6 +1705,13 @@ declare module '@tanstack/react-router' {
       path: '/rh/ponto'
       fullPath: '/app/rh/ponto'
       preLoaderRoute: typeof AppRhPontoRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/rh/jornada': {
+      id: '/app/rh/jornada'
+      path: '/rh/jornada'
+      fullPath: '/app/rh/jornada'
+      preLoaderRoute: typeof AppRhJornadaRouteImport
       parentRoute: typeof AppRoute
     }
     '/app/rh/funcionarios': {
@@ -2184,6 +2203,7 @@ interface AppRouteChildren {
   AppRhFeriasRoute: typeof AppRhFeriasRoute
   AppRhFolhaRoute: typeof AppRhFolhaRoute
   AppRhFuncionariosRoute: typeof AppRhFuncionariosRoute
+  AppRhJornadaRoute: typeof AppRhJornadaRoute
   AppRhPontoRoute: typeof AppRhPontoRouteWithChildren
   AppMetasIndexRoute: typeof AppMetasIndexRoute
   AppRhIndexRoute: typeof AppRhIndexRoute
@@ -2234,6 +2254,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppRhFeriasRoute: AppRhFeriasRoute,
   AppRhFolhaRoute: AppRhFolhaRoute,
   AppRhFuncionariosRoute: AppRhFuncionariosRoute,
+  AppRhJornadaRoute: AppRhJornadaRoute,
   AppRhPontoRoute: AppRhPontoRouteWithChildren,
   AppMetasIndexRoute: AppMetasIndexRoute,
   AppRhIndexRoute: AppRhIndexRoute,

@@ -78,8 +78,41 @@ const emptyFuncionario = {
   tipo_contrato: "clt",
   carga_horaria_semanal: 44,
   data_admissao: format(new Date(), 'yyyy-MM-dd'),
-  salario_base: 0,
+  salario_base_reais: "", // string em reais com vírgula (ex: "1.500,00")
+  jornada_horas: "",       // string em horas (ex: "8", "7,5", "8:00")
 };
+
+// Converte string em reais ("1.500,00" / "1500,5" / "1500.50") para centavos int
+function reaisToCentavos(input: string): number {
+  if (!input) return 0;
+  const clean = String(input).trim().replace(/\s/g, "").replace(/\./g, "").replace(",", ".");
+  const num = parseFloat(clean);
+  if (Number.isNaN(num) || num < 0) return 0;
+  return Math.round(num * 100);
+}
+
+// Converte centavos int para string reais pt-BR
+function centavosToReaisStr(cents: number | null | undefined): string {
+  if (cents == null) return "";
+  return (cents / 100).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+// Converte string de jornada ("8", "7,5", "8:00", "7:30") para minutos int, ou null
+function jornadaToMinutos(input: string): number | null {
+  const s = String(input || "").trim();
+  if (!s) return null;
+  if (s.includes(":")) {
+    const [h, m] = s.split(":");
+    const hh = parseInt(h, 10);
+    const mm = parseInt(m || "0", 10);
+    if (Number.isNaN(hh) || Number.isNaN(mm)) return null;
+    const total = hh * 60 + mm;
+    return total > 0 ? total : null;
+  }
+  const num = parseFloat(s.replace(",", "."));
+  if (Number.isNaN(num) || num <= 0) return null;
+  return Math.round(num * 60);
+}
 
 function FuncionariosRH() {
   const queryClient = useQueryClient();
@@ -102,11 +135,15 @@ function FuncionariosRH() {
   const admitirMutation = useMutation({
     mutationFn: async () => {
       if (!membership?.tenant_id) throw new Error("Tenant não encontrado");
-      const { error } = await supabase.from('funcionarios').insert({
-        ...newFuncionario,
+      const { salario_base_reais, jornada_horas, ...rest } = newFuncionario;
+      const payload: any = {
+        ...rest,
+        salario_base: reaisToCentavos(salario_base_reais),
+        jornada_diaria_minutos: jornadaToMinutos(jornada_horas),
         tenant_id: membership.tenant_id,
-        status: 'ativo'
-      });
+        status: 'ativo',
+      };
+      const { error } = await supabase.from('funcionarios').insert(payload);
       if (error) throw error;
     },
     onSuccess: () => {
@@ -283,14 +320,27 @@ function FuncionariosRH() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Salário Base (Centavos)</Label>
-                  <Input 
-                    type="number"
-                    placeholder="Ex: 250000 para R$ 2.500,00" 
+                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Salário base (R$)</Label>
+                  <Input
+                    type="text"
+                    inputMode="decimal"
+                    placeholder="Ex: 1.500,00"
                     className="rounded-xl font-bold bg-slate-50 border-none h-12"
-                    value={newFuncionario.salario_base}
-                    onChange={(e) => setNewFuncionario({...newFuncionario, salario_base: parseInt(e.target.value) || 0})}
+                    value={newFuncionario.salario_base_reais}
+                    onChange={(e) => setNewFuncionario({ ...newFuncionario, salario_base_reais: e.target.value })}
                   />
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Jornada diária (horas) — opcional</Label>
+                  <Input
+                    type="text"
+                    inputMode="decimal"
+                    placeholder="Ex: 8, 7,5 ou 8:00"
+                    className="rounded-xl font-bold bg-slate-50 border-none h-12"
+                    value={newFuncionario.jornada_horas}
+                    onChange={(e) => setNewFuncionario({ ...newFuncionario, jornada_horas: e.target.value })}
+                  />
+                  <p className="text-[12px] text-slate-400 font-bold">Deixe em branco para usar a jornada da empresa.</p>
                 </div>
               </div>
               <DialogFooter className="mt-8 gap-3">
