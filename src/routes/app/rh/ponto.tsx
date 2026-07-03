@@ -93,6 +93,9 @@ function PontoPage() {
         <div className="flex items-center gap-2">
           <CalIcon className="w-4 h-4 text-slate-400" />
           <Input type="date" value={data} onChange={e => setData(e.target.value)} className="w-40" />
+          <Link to="/app/rh/ponto/terminal">
+            <Button variant="outline"><IconDeviceDesktop className="w-4 h-4 mr-2" /> Abrir terminal</Button>
+          </Link>
         </div>
       </div>
 
