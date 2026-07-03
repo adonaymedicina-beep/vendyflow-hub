@@ -54,6 +54,7 @@ import {
   IconEdit,
   IconTrash,
 } from "@tabler/icons-react";
+import { MetaSugestaoSection } from "@/components/app/metas/MetaSugestaoSection";
 import {
   ComposedChart,
   Bar,
@@ -199,6 +200,17 @@ function MetasPage() {
           </Button>
         </div>
       </div>
+
+      {/* Sugestão de meta */}
+      <MetaSugestaoSection
+        mesRef={mesRef}
+        lojaId={lojaSel}
+        somaMetasIndividuais={
+          (d?.metas ?? [])
+            .filter((m: any) => m.vendedora_id && m.tipo_periodo === "mes")
+            .reduce((s: number, m: any) => s + Number(m.valor_meta || 0), 0)
+        }
+      />
 
       {/* Empty state se não há meta geral */}
       {desemp.isLoading ? (
