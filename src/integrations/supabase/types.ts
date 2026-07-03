@@ -7416,6 +7416,22 @@ export type Database = {
       expire_overdue_trials: { Args: never; Returns: number }
       finalizar_inventario: { Args: { _contagem_id: string }; Returns: Json }
       finalizar_venda: { Args: { _payload: Json }; Returns: Json }
+      fn_auditar_tenant: { Args: { _tenant_id: string }; Returns: Json }
+      fn_auditar_todos_tenants: {
+        Args: never
+        Returns: {
+          faltando: string[]
+          plan: string
+          relatorio: Json
+          status: string
+          store_name: string
+          tenant_id: string
+        }[]
+      }
+      fn_bootstrap_tenant_defaults: {
+        Args: { _loja_id?: string; _store_name?: string; _tenant_id: string }
+        Returns: Json
+      }
       fn_calcular_excedente_fiscal: { Args: never; Returns: Json }
       fn_processar_aniversariantes_dia: { Args: never; Returns: undefined }
       fn_registrar_entrada_compra: {
