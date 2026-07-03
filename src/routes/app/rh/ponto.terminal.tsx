@@ -78,29 +78,44 @@ function TerminalPonto() {
   }, [sucesso]);
 
   const bater = async () => {
-    if (!tenantId || loading) return;
-    setErro(null);
-    setLoading(true);
-    const { data, error } = await supabase.rpc("bater_ponto_terminal" as any, {
-      _tenant_id: tenantId,
-      _cpf: cpf,
-      _senha: senha,
-      _loja_id: lojaId,
-    });
-    setLoading(false);
-    if (error) {
-      setErro(error.message);
+    if (loading) return;
+    if (!tenantId) {
+      setErro("Sessão não carregada. Recarregue a página e tente novamente.");
       return;
     }
-    const res = data as any;
-    if (res?.ok) {
-      setSucesso({ nome: res.nome, slot: res.slot, hora: String(res.hora).substring(0, 5) });
-      setCpf("");
-      setSenha("");
-      setTimeout(() => cpfRef.current?.focus(), 50);
-    } else {
-      setErro(res?.erro || "Não foi possível registrar o ponto");
-      setSenha("");
+    if (!cpf || !senha) {
+      setErro("Informe CPF e senha");
+      return;
+    }
+    setErro(null);
+    setLoading(true);
+    try {
+      const { data, error } = await supabase.rpc("bater_ponto_terminal" as any, {
+        _tenant_id: tenantId,
+        _cpf: cpf,
+        _senha: senha,
+        _loja_id: lojaId,
+      });
+      if (error) {
+        console.error("[terminal] rpc error", error);
+        setErro(error.message || "Erro ao registrar ponto");
+        return;
+      }
+      const res = data as any;
+      if (res?.ok) {
+        setSucesso({ nome: res.nome, slot: res.slot, hora: String(res.hora).substring(0, 5) });
+        setCpf("");
+        setSenha("");
+        setTimeout(() => cpfRef.current?.focus(), 50);
+      } else {
+        setErro(res?.erro || "Não foi possível registrar o ponto");
+        setSenha("");
+      }
+    } catch (e: any) {
+      console.error("[terminal] exception", e);
+      setErro(e?.message || "Falha inesperada");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -194,7 +209,7 @@ function TerminalPonto() {
 
                 <Button
                   onClick={bater}
-                  disabled={loading || !cpf || !senha}
+                  disabled={loading}
                   className="w-full font-semibold"
                   style={{ background: PRIMARY, color: "#fff" }}
                 >
