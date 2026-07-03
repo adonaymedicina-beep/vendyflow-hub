@@ -3417,6 +3417,7 @@ export type Database = {
           id: string
           nome: string
           observacoes: string | null
+          ponto_senha_hash: string | null
           rg: string | null
           salario_base: number
           status: string
@@ -3442,6 +3443,7 @@ export type Database = {
           id?: string
           nome: string
           observacoes?: string | null
+          ponto_senha_hash?: string | null
           rg?: string | null
           salario_base?: number
           status?: string
@@ -3467,6 +3469,7 @@ export type Database = {
           id?: string
           nome?: string
           observacoes?: string | null
+          ponto_senha_hash?: string | null
           rg?: string | null
           salario_base?: number
           status?: string
@@ -7354,6 +7357,15 @@ export type Database = {
         Args: { _funcionario_id: string; _loja_id?: string; _tenant_id: string }
         Returns: Json
       }
+      bater_ponto_terminal: {
+        Args: {
+          _cpf: string
+          _loja_id?: string
+          _senha: string
+          _tenant_id: string
+        }
+        Returns: Json
+      }
       calcular_rfv_cliente: {
         Args: { p_cliente_id: string }
         Returns: undefined
@@ -7433,6 +7445,7 @@ export type Database = {
         Returns: Json
       }
       fn_calcular_excedente_fiscal: { Args: never; Returns: Json }
+      fn_only_digits: { Args: { _t: string }; Returns: string }
       fn_processar_aniversariantes_dia: { Args: never; Returns: undefined }
       fn_registrar_entrada_compra: {
         Args: { p_compra_id: string }
@@ -7639,6 +7652,15 @@ export type Database = {
           _tenant_id: string
           _usuario_id: string
           _variante_id: string
+        }
+        Returns: Json
+      }
+      trocar_senha_ponto: {
+        Args: {
+          _cpf: string
+          _nova_senha: string
+          _senha_atual: string
+          _tenant_id: string
         }
         Returns: Json
       }
