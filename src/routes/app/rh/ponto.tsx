@@ -176,7 +176,7 @@ function PontoPage() {
         <div className="flex items-center gap-2">
           <CalIcon className="w-4 h-4 text-slate-400" />
           <Input type="date" value={data} onChange={e => setData(e.target.value)} className="w-40" />
-          <Button variant="outline" onClick={() => setTerminalOpen(true)}>
+          <Button type="button" variant="outline" onPointerDown={() => setTerminalOpen(true)} onClick={() => setTerminalOpen(true)}>
             <IconDeviceDesktop className="w-4 h-4 mr-2" /> Abrir terminal
           </Button>
         </div>
