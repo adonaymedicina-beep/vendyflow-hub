@@ -7442,6 +7442,10 @@ export type Database = {
         Args: { _feature: string; _tenant_id: string }
         Returns: undefined
       }
+      fn_sync_tenant_plan: {
+        Args: { _plan: string; _tenant_id: string }
+        Returns: undefined
+      }
       gerar_folha_pagamento: {
         Args: { _ano: number; _funcionario_id: string; _mes: number }
         Returns: Json
