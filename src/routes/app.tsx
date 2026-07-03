@@ -11,7 +11,7 @@ import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { AppSidebar } from "@/components/layout/AppSidebar";
 import { TrialBanner } from "@/components/TrialBanner";
 import { supabase } from "@/integrations/supabase/client";
-import { Menu, X } from "lucide-react";
+import { IconMenu2, IconX } from "@tabler/icons-react";
 import { Logo } from "@/components/Logo";
 
 export const Route = createFileRoute("/app")({
@@ -25,11 +25,24 @@ export const Route = createFileRoute("/app")({
       throw redirect({ to: "/", search: { redirect: location.href } });
     }
 
-    const { data: member } = await supabase
+    const { data: isPlatformAdmin } = await supabase
+      .from("platform_admins")
+      .select("user_id")
+      .eq("user_id", session.user.id)
+      .maybeSingle();
+
+    const { data: members } = await supabase
       .from("tenant_members")
       .select("tenant_id, role")
       .eq("user_id", session.user.id)
-      .maybeSingle();
+      .order("created_at", { ascending: true })
+      .limit(1);
+
+    const member = members && members.length > 0 ? members[0] : null;
+
+    if (!member && !isPlatformAdmin) {
+      throw redirect({ to: "/completar-cadastro" });
+    }
 
     if (member?.role === "admin" || member?.role === "owner") {
       const { data: mfa } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
@@ -37,12 +50,6 @@ export const Route = createFileRoute("/app")({
         throw redirect({ to: "/login", search: { mfa_required: "true" } });
       }
     }
-
-    const { data: isPlatformAdmin } = await supabase
-      .from("platform_admins")
-      .select("user_id")
-      .eq("user_id", session.user.id)
-      .maybeSingle();
 
     if (!isPlatformAdmin) {
       const now = Date.now();
@@ -109,7 +116,7 @@ function AppLayout() {
             className="p-2 -ml-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200"
             aria-label="Abrir menu"
           >
-            <Menu className="w-5 h-5" />
+            <IconMenu2 size={20} stroke={1.75} />
           </button>
           <div className="flex items-center gap-2 min-w-0">
             <Logo className="h-7 w-auto" />

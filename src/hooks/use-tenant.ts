@@ -45,36 +45,7 @@ export function useTenant() {
         return members[0].tenants;
       }
 
-      // If no tenant, create a default one
-      const { data: newTenant, error: createError } = await supabase
-        .from("tenants")
-        .insert({ 
-          store_name: "Minha Loja",
-          slug: `minha-loja-${Math.random().toString(36).substring(2, 7)}`,
-          plan: 'trial',
-          status: 'trial',
-          features: { multi_loja: false }
-        })
-        .select()
-        .single();
-
-      if (createError) throw createError;
-
-      await supabase.from("tenant_members").insert({
-        tenant_id: newTenant.id,
-        user_id: user.id,
-        role: "owner"
-      });
-
-      await supabase.from("lojas").insert({
-        tenant_id: newTenant.id,
-        nome: "Loja Principal",
-        slug: "loja-principal",
-        ativa: true,
-        is_principal: true
-      });
-
-      return newTenant;
+      return null;
     },
     enabled: !!user,
   });
