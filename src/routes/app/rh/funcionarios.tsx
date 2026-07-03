@@ -135,11 +135,15 @@ function FuncionariosRH() {
   const admitirMutation = useMutation({
     mutationFn: async () => {
       if (!membership?.tenant_id) throw new Error("Tenant não encontrado");
-      const { error } = await supabase.from('funcionarios').insert({
-        ...newFuncionario,
+      const { salario_base_reais, jornada_horas, ...rest } = newFuncionario;
+      const payload: any = {
+        ...rest,
+        salario_base: reaisToCentavos(salario_base_reais),
+        jornada_diaria_minutos: jornadaToMinutos(jornada_horas),
         tenant_id: membership.tenant_id,
-        status: 'ativo'
-      });
+        status: 'ativo',
+      };
+      const { error } = await supabase.from('funcionarios').insert(payload);
       if (error) throw error;
     },
     onSuccess: () => {
