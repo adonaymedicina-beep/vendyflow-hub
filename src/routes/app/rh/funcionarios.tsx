@@ -78,8 +78,41 @@ const emptyFuncionario = {
   tipo_contrato: "clt",
   carga_horaria_semanal: 44,
   data_admissao: format(new Date(), 'yyyy-MM-dd'),
-  salario_base: 0,
+  salario_base_reais: "", // string em reais com vírgula (ex: "1.500,00")
+  jornada_horas: "",       // string em horas (ex: "8", "7,5", "8:00")
 };
+
+// Converte string em reais ("1.500,00" / "1500,5" / "1500.50") para centavos int
+function reaisToCentavos(input: string): number {
+  if (!input) return 0;
+  const clean = String(input).trim().replace(/\s/g, "").replace(/\./g, "").replace(",", ".");
+  const num = parseFloat(clean);
+  if (Number.isNaN(num) || num < 0) return 0;
+  return Math.round(num * 100);
+}
+
+// Converte centavos int para string reais pt-BR
+function centavosToReaisStr(cents: number | null | undefined): string {
+  if (cents == null) return "";
+  return (cents / 100).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+// Converte string de jornada ("8", "7,5", "8:00", "7:30") para minutos int, ou null
+function jornadaToMinutos(input: string): number | null {
+  const s = String(input || "").trim();
+  if (!s) return null;
+  if (s.includes(":")) {
+    const [h, m] = s.split(":");
+    const hh = parseInt(h, 10);
+    const mm = parseInt(m || "0", 10);
+    if (Number.isNaN(hh) || Number.isNaN(mm)) return null;
+    const total = hh * 60 + mm;
+    return total > 0 ? total : null;
+  }
+  const num = parseFloat(s.replace(",", "."));
+  if (Number.isNaN(num) || num <= 0) return null;
+  return Math.round(num * 60);
+}
 
 function FuncionariosRH() {
   const queryClient = useQueryClient();
