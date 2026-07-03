@@ -5917,6 +5917,7 @@ export type Database = {
           cfop: string | null
           codigo_barras: string | null
           created_at: string
+          created_by: string | null
           csosn: string | null
           descricao: string | null
           ean: string | null
@@ -5939,6 +5940,7 @@ export type Database = {
           cfop?: string | null
           codigo_barras?: string | null
           created_at?: string
+          created_by?: string | null
           csosn?: string | null
           descricao?: string | null
           ean?: string | null
@@ -5961,6 +5963,7 @@ export type Database = {
           cfop?: string | null
           codigo_barras?: string | null
           created_at?: string
+          created_by?: string | null
           csosn?: string | null
           descricao?: string | null
           ean?: string | null
