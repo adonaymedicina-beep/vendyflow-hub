@@ -4859,6 +4859,33 @@ export type Database = {
         }
         Relationships: []
       }
+      metas_parametros: {
+        Row: {
+          created_at: string
+          id: string
+          margem_lucro: number
+          margem_seguranca: number
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          margem_lucro?: number
+          margem_seguranca?: number
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          margem_lucro?: number
+          margem_seguranca?: number
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       metas_vendedores: {
         Row: {
           ano: number
