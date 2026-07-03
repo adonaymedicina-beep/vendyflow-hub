@@ -60,9 +60,26 @@ export const assistenteChat = createServerFn({ method: "POST" })
     const apiKey = process.env.LOVABLE_API_KEY;
     if (!apiKey) return { error: "IA não configurada (LOVABLE_API_KEY ausente)." };
 
+    // Resolver loja: se não veio do cliente (usuário está em "Consolidado"),
+    // usar a loja principal do tenant para que os lançamentos apareçam no financeiro
+    // (que filtra por loja_id).
+    let lojaId: string | null = data.loja_id ?? null;
+    if (!lojaId) {
+      const { data: principal } = await supabase
+        .from("lojas")
+        .select("id")
+        .eq("tenant_id", membro.tenant_id)
+        .eq("ativa", true)
+        .order("is_principal", { ascending: false })
+        .order("created_at", { ascending: true })
+        .limit(1)
+        .maybeSingle();
+      lojaId = principal?.id ?? null;
+    }
+
     const tools = buildLuBotOperacionalTools(supabase, {
       tenantId: membro.tenant_id,
-      lojaId: data.loja_id ?? null,
+      lojaId,
       userId,
     });
 
