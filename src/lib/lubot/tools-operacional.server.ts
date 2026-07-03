@@ -47,6 +47,8 @@ export function buildLuBotOperacionalTools(supabase: SupabaseClient, ctx: Operac
       }),
       execute: async (i) => {
         const valor = reaisParaCents(i.valor_reais);
+        const hojeISO = new Date().toISOString().slice(0, 10);
+        const vencimento = i.data_vencimento || hojeISO;
         const { data, error } = await supabase
           .from("lancamentos_financeiros")
           .insert({
@@ -59,7 +61,7 @@ export function buildLuBotOperacionalTools(supabase: SupabaseClient, ctx: Operac
             metodo_pagamento: i.metodo_pagamento || null,
             status: i.pago ? "pago" : "pendente",
             data_pagamento: i.pago ? new Date().toISOString() : null,
-            data_vencimento: i.data_vencimento || null,
+            data_vencimento: vencimento,
           })
           .select("id")
           .single();
