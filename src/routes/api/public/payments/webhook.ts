@@ -17,20 +17,20 @@ import type { StripeEnv } from '@/lib/stripe.server';
 const ONCE_PRICES: Record<string, { plan: string; cycle: 'monthly' | 'annual'; days: number }> = {
   starter_monthly_once: { plan: 'starter', cycle: 'monthly', days: 30 },
   starter_annual_once: { plan: 'starter', cycle: 'annual', days: 365 },
-  pro_monthly_once: { plan: 'pro', cycle: 'monthly', days: 30 },
-  pro_annual_once: { plan: 'pro', cycle: 'annual', days: 365 },
-  emp_monthly_once: { plan: 'emp', cycle: 'monthly', days: 30 },
-  emp_annual_once: { plan: 'emp', cycle: 'annual', days: 365 },
+  pro_monthly_once: { plan: 'profissional', cycle: 'monthly', days: 30 },
+  pro_annual_once: { plan: 'profissional', cycle: 'annual', days: 365 },
+  emp_monthly_once: { plan: 'empresarial', cycle: 'monthly', days: 30 },
+  emp_annual_once: { plan: 'empresarial', cycle: 'annual', days: 365 },
 };
 
 // Compat: preços recorrentes antigos (caso ainda haja assinaturas Stripe ativas)
 const PLAN_BY_PRICE: Record<string, { plan: string; cycle: 'monthly' | 'annual' }> = {
   starter_monthly: { plan: 'starter', cycle: 'monthly' },
   starter_annual: { plan: 'starter', cycle: 'annual' },
-  pro_monthly: { plan: 'pro', cycle: 'monthly' },
-  pro_annual: { plan: 'pro', cycle: 'annual' },
-  emp_monthly: { plan: 'emp', cycle: 'monthly' },
-  emp_annual: { plan: 'emp', cycle: 'annual' },
+  pro_monthly: { plan: 'profissional', cycle: 'monthly' },
+  pro_annual: { plan: 'profissional', cycle: 'annual' },
+  emp_monthly: { plan: 'empresarial', cycle: 'monthly' },
+  emp_annual: { plan: 'empresarial', cycle: 'annual' },
 };
 
 async function resolveTenantId(supabaseAdmin: any, userId: string | undefined): Promise<string | null> {
@@ -103,6 +103,14 @@ async function handleCheckoutSessionCompleted(session: any, env: StripeEnv) {
     } as any,
     { onConflict: 'stripe_subscription_id' },
   );
+
+  if (tenantId) {
+    try {
+      await supabaseAdmin.rpc('fn_sync_tenant_plan', { _tenant_id: tenantId, _plan: meta.plan });
+    } catch (err) {
+      console.error('fn_sync_tenant_plan (checkout) falhou:', err);
+    }
+  }
 }
 
 async function handleSubscriptionUpsert(subscription: any, env: StripeEnv) {
@@ -140,6 +148,18 @@ async function handleSubscriptionUpsert(subscription: any, env: StripeEnv) {
     } as any,
     { onConflict: 'stripe_subscription_id' },
   );
+
+  if (
+    tenantId &&
+    planMeta &&
+    (subscription.status === 'active' || subscription.status === 'trialing')
+  ) {
+    try {
+      await supabaseAdmin.rpc('fn_sync_tenant_plan', { _tenant_id: tenantId, _plan: planMeta.plan });
+    } catch (err) {
+      console.error('fn_sync_tenant_plan (subscription) falhou:', err);
+    }
+  }
 }
 
 async function handleSubscriptionDeleted(subscription: any, env: StripeEnv) {
@@ -176,67 +196,12 @@ async function handleWebhook(req: Request, env: StripeEnv) {
   }
 }
 
-async function handleAbacatepayWebhook(req: Request) {
-  const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
-  const body = await req.json();
-
-  // Evento de pagamento confirmado
-  if (body.event === 'BILLING.PAID' || body.event === 'charge.confirmed') {
-    const externalId = body.data?.metadata?.userId as string | undefined;
-    const tenantId = body.data?.metadata?.tenantId as string | undefined;
-    if (!externalId && !tenantId) return;
-
-    const now = new Date();
-    const periodEnd = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
-
-    await supabaseAdmin.from('subscriptions').upsert(
-      {
-        user_id: externalId ?? null,
-        tenant_id: tenantId ?? null,
-        stripe_subscription_id: `abacatepay_${body.data?.id ?? now.getTime()}`,
-        plan: body.data?.metadata?.plan ?? 'starter',
-        billing_cycle: 'monthly',
-        status: 'active',
-        payment_provider: 'abacatepay',
-        current_period_start: now.toISOString(),
-        current_period_end: periodEnd.toISOString(),
-        cancel_at_period_end: false,
-        updated_at: now.toISOString(),
-      } as any,
-      { onConflict: 'stripe_subscription_id' },
-    );
-  }
-
-  // Evento de cobrança cancelada/expirada
-  if (body.event === 'BILLING.CANCELLED' || body.event === 'charge.expired') {
-    const subId = `abacatepay_${body.data?.id}`;
-    await supabaseAdmin
-      .from('subscriptions')
-      .update({
-        status: 'canceled',
-        canceled_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
-      } as any)
-      .eq('stripe_subscription_id', subId);
-  }
-}
 
 export const Route = createFileRoute('/api/public/payments/webhook')({
   server: {
     handlers: {
       POST: async ({ request }) => {
         const url = new URL(request.url);
-        const gateway = url.searchParams.get('gateway');
-
-        if (gateway === 'abacatepay') {
-          try {
-            await handleAbacatepayWebhook(request);
-            return Response.json({ received: true });
-          } catch (e) {
-            console.error('Abacatepay webhook error:', e);
-            return new Response('Webhook error', { status: 400 });
-          }
-        }
 
         const rawEnv = url.searchParams.get('env');
         if (rawEnv !== 'sandbox' && rawEnv !== 'live') {
