@@ -95,7 +95,7 @@ import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/l
 import { Route as LovableEmailQueueProcessRouteImport } from './routes/lovable/email/queue/process'
 import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
-import { Route as AppRhPontoTerminalRouteImport } from './routes/app/rh/ponto/terminal'
+import { Route as AppRhPontoTerminalRouteImport } from './routes/app/rh/ponto.terminal'
 import { Route as AppRhFuncionarioIdRouteImport } from './routes/app/rh/funcionario.$id'
 import { Route as AppProdutosIdHistoricoRouteImport } from './routes/app/produtos.$id.historico'
 import { Route as AppCrmClienteIdRouteImport } from './routes/app/crm.cliente.$id'
