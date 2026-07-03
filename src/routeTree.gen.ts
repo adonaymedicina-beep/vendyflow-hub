@@ -95,6 +95,7 @@ import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/l
 import { Route as LovableEmailQueueProcessRouteImport } from './routes/lovable/email/queue/process'
 import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
+import { Route as AppRhPontoTerminalRouteImport } from './routes/app/rh/ponto/terminal'
 import { Route as AppRhFuncionarioIdRouteImport } from './routes/app/rh/funcionario.$id'
 import { Route as AppProdutosIdHistoricoRouteImport } from './routes/app/produtos.$id.historico'
 import { Route as AppCrmClienteIdRouteImport } from './routes/app/crm.cliente.$id'
@@ -552,6 +553,11 @@ const LovableEmailAuthPreviewRoute = LovableEmailAuthPreviewRouteImport.update({
   path: '/lovable/email/auth/preview',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppRhPontoTerminalRoute = AppRhPontoTerminalRouteImport.update({
+  id: '/terminal',
+  path: '/terminal',
+  getParentRoute: () => AppRhPontoRoute,
+} as any)
 const AppRhFuncionarioIdRoute = AppRhFuncionarioIdRouteImport.update({
   id: '/rh/funcionario/$id',
   path: '/rh/funcionario/$id',
@@ -720,7 +726,7 @@ export interface FileRoutesByFullPath {
   '/app/rh/ferias': typeof AppRhFeriasRoute
   '/app/rh/folha': typeof AppRhFolhaRoute
   '/app/rh/funcionarios': typeof AppRhFuncionariosRoute
-  '/app/rh/ponto': typeof AppRhPontoRoute
+  '/app/rh/ponto': typeof AppRhPontoRouteWithChildren
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/app/financeiro/': typeof AppFinanceiroIndexRoute
   '/app/metas/': typeof AppMetasIndexRoute
@@ -744,6 +750,7 @@ export interface FileRoutesByFullPath {
   '/app/crm/cliente/$id': typeof AppCrmClienteIdRoute
   '/app/produtos/$id/historico': typeof AppProdutosIdHistoricoRoute
   '/app/rh/funcionario/$id': typeof AppRhFuncionarioIdRoute
+  '/app/rh/ponto/terminal': typeof AppRhPontoTerminalRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
@@ -820,7 +827,7 @@ export interface FileRoutesByTo {
   '/app/rh/ferias': typeof AppRhFeriasRoute
   '/app/rh/folha': typeof AppRhFolhaRoute
   '/app/rh/funcionarios': typeof AppRhFuncionariosRoute
-  '/app/rh/ponto': typeof AppRhPontoRoute
+  '/app/rh/ponto': typeof AppRhPontoRouteWithChildren
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/app/financeiro': typeof AppFinanceiroIndexRoute
   '/app/metas': typeof AppMetasIndexRoute
@@ -844,6 +851,7 @@ export interface FileRoutesByTo {
   '/app/crm/cliente/$id': typeof AppCrmClienteIdRoute
   '/app/produtos/$id/historico': typeof AppProdutosIdHistoricoRoute
   '/app/rh/funcionario/$id': typeof AppRhFuncionarioIdRoute
+  '/app/rh/ponto/terminal': typeof AppRhPontoTerminalRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
@@ -925,7 +933,7 @@ export interface FileRoutesById {
   '/app/rh/ferias': typeof AppRhFeriasRoute
   '/app/rh/folha': typeof AppRhFolhaRoute
   '/app/rh/funcionarios': typeof AppRhFuncionariosRoute
-  '/app/rh/ponto': typeof AppRhPontoRoute
+  '/app/rh/ponto': typeof AppRhPontoRouteWithChildren
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/app/financeiro/': typeof AppFinanceiroIndexRoute
   '/app/metas/': typeof AppMetasIndexRoute
@@ -949,6 +957,7 @@ export interface FileRoutesById {
   '/app/crm/cliente/$id': typeof AppCrmClienteIdRoute
   '/app/produtos/$id/historico': typeof AppProdutosIdHistoricoRoute
   '/app/rh/funcionario/$id': typeof AppRhFuncionarioIdRoute
+  '/app/rh/ponto/terminal': typeof AppRhPontoTerminalRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
@@ -1055,6 +1064,7 @@ export interface FileRouteTypes {
     | '/app/crm/cliente/$id'
     | '/app/produtos/$id/historico'
     | '/app/rh/funcionario/$id'
+    | '/app/rh/ponto/terminal'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/lovable/email/queue/process'
@@ -1155,6 +1165,7 @@ export interface FileRouteTypes {
     | '/app/crm/cliente/$id'
     | '/app/produtos/$id/historico'
     | '/app/rh/funcionario/$id'
+    | '/app/rh/ponto/terminal'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/lovable/email/queue/process'
@@ -1259,6 +1270,7 @@ export interface FileRouteTypes {
     | '/app/crm/cliente/$id'
     | '/app/produtos/$id/historico'
     | '/app/rh/funcionario/$id'
+    | '/app/rh/ponto/terminal'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/lovable/email/queue/process'
@@ -1907,6 +1919,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LovableEmailAuthPreviewRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/app/rh/ponto/terminal': {
+      id: '/app/rh/ponto/terminal'
+      path: '/terminal'
+      fullPath: '/app/rh/ponto/terminal'
+      preLoaderRoute: typeof AppRhPontoTerminalRouteImport
+      parentRoute: typeof AppRhPontoRoute
+    }
     '/app/rh/funcionario/$id': {
       id: '/app/rh/funcionario/$id'
       path: '/rh/funcionario/$id'
@@ -2110,6 +2129,18 @@ const AppProdutosRouteWithChildren = AppProdutosRoute._addFileChildren(
   AppProdutosRouteChildren,
 )
 
+interface AppRhPontoRouteChildren {
+  AppRhPontoTerminalRoute: typeof AppRhPontoTerminalRoute
+}
+
+const AppRhPontoRouteChildren: AppRhPontoRouteChildren = {
+  AppRhPontoTerminalRoute: AppRhPontoTerminalRoute,
+}
+
+const AppRhPontoRouteWithChildren = AppRhPontoRoute._addFileChildren(
+  AppRhPontoRouteChildren,
+)
+
 interface AppRouteChildren {
   AppAlertasRoute: typeof AppAlertasRoute
   AppAssistenteRoute: typeof AppAssistenteRoute
@@ -2153,7 +2184,7 @@ interface AppRouteChildren {
   AppRhFeriasRoute: typeof AppRhFeriasRoute
   AppRhFolhaRoute: typeof AppRhFolhaRoute
   AppRhFuncionariosRoute: typeof AppRhFuncionariosRoute
-  AppRhPontoRoute: typeof AppRhPontoRoute
+  AppRhPontoRoute: typeof AppRhPontoRouteWithChildren
   AppMetasIndexRoute: typeof AppMetasIndexRoute
   AppRhIndexRoute: typeof AppRhIndexRoute
   AppVendasIndexRoute: typeof AppVendasIndexRoute
@@ -2203,7 +2234,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppRhFeriasRoute: AppRhFeriasRoute,
   AppRhFolhaRoute: AppRhFolhaRoute,
   AppRhFuncionariosRoute: AppRhFuncionariosRoute,
-  AppRhPontoRoute: AppRhPontoRoute,
+  AppRhPontoRoute: AppRhPontoRouteWithChildren,
   AppMetasIndexRoute: AppMetasIndexRoute,
   AppRhIndexRoute: AppRhIndexRoute,
   AppVendasIndexRoute: AppVendasIndexRoute,
