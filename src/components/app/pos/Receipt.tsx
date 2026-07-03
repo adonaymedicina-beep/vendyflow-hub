@@ -299,14 +299,46 @@ export const Receipt: React.FC<ReceiptProps> = ({ open, onOpenChange, venda }) =
 
             {/* PAGAMENTO */}
             <div style={{ ...dash, marginTop: 12, paddingTop: 12 }}>
-              {pagamentos.map((p: any, idx: number) => (
-                <div key={idx} style={{ marginBottom: idx < pagamentos.length - 1 ? 8 : 0 }}>
-                  <div style={{ fontWeight: 600, color: '#000' }}>
-                    {pagamentoLabel[p.forma_pagamento] ?? p.forma_pagamento ?? 'Pagamento'}
+              <div
+                style={{
+                  fontSize: 10,
+                  color: '#888',
+                  textTransform: 'uppercase',
+                  letterSpacing: 0.5,
+                  marginBottom: 8,
+                }}
+              >
+                {pagamentos.length > 1 ? 'Pagamentos' : 'Pagamento'}
+              </div>
+              {pagamentos.map((p: any, idx: number) => {
+                const valorCents = Number(
+                  p.valor_cents ?? p.valor ?? p.amount ?? 0,
+                );
+                return (
+                  <div
+                    key={idx}
+                    style={{ marginBottom: idx < pagamentos.length - 1 ? 8 : 0 }}
+                  >
+                    <div style={row}>
+                      <span style={{ fontWeight: 600, color: '#000' }}>
+                        {pagamentoLabel[p.forma_pagamento] ?? p.forma_pagamento ?? 'Pagamento'}
+                      </span>
+                      {valorCents > 0 && (
+                        <span style={{ fontWeight: 600, color: '#000' }}>
+                          {brl(valorCents)}
+                        </span>
+                      )}
+                    </div>
+                    <div style={{ fontSize: 11, color: '#888' }}>Pagamento confirmado</div>
                   </div>
-                  <div style={{ fontSize: 11, color: '#888' }}>Pagamento confirmado</div>
+                );
+              })}
+              {pagamentos.length > 1 && (
+                <div style={{ ...row, marginTop: 8, paddingTop: 8, borderTop: '1px dashed #ddd' }}>
+                  <span style={{ fontWeight: 700, color: '#000' }}>Total pago</span>
+                  <span style={{ fontWeight: 700, color: '#000' }}>{brl(venda.total)}</span>
                 </div>
-              ))}
+              )}
             </div>
 
             {/* FOOTER */}
