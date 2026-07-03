@@ -48,6 +48,24 @@ export function useMetasDesempenho(mesRef: Date, lojaId?: string | null) {
     queryFn: async () => {
       if (!tenantId) return null;
 
+      // 0) Dias de funcionamento da loja (0=domingo … 6=sábado)
+      const { data: funcData, error: funcErr } = await supabase
+        .from("loja_funcionamento" as any)
+        .select("dia_semana, ativo")
+        .eq("tenant_id", tenantId);
+      if (funcErr) throw funcErr;
+      const diasAbertosSet = new Set<number>();
+      if (funcData && funcData.length > 0) {
+        for (const row of funcData as any[]) {
+          if (row.ativo) diasAbertosSet.add(Number(row.dia_semana));
+        }
+      } else {
+        // Padrão: segunda a sábado abertos, domingo fechado
+        [1, 2, 3, 4, 5, 6].forEach((d) => diasAbertosSet.add(d));
+      }
+      const isDiaAberto = (dia: number) =>
+        diasAbertosSet.has(new Date(ano, mes, dia).getDay());
+
       // 1) Metas ativas cujos intervalos intersectam o mês
       let mq = supabase
         .from("metas" as any)
