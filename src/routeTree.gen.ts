@@ -89,6 +89,7 @@ import { Route as AppConfiguracoesLojasRouteImport } from './routes/app/configur
 import { Route as AppConfiguracoesFiscalRouteImport } from './routes/app/configuracoes.fiscal'
 import { Route as AppConfiguracoesDescontosRouteImport } from './routes/app/configuracoes.descontos'
 import { Route as AppConfiguracoesCancelamentoRouteImport } from './routes/app/configuracoes.cancelamento'
+import { Route as AppConfiguracoesAssistenteRouteImport } from './routes/app/configuracoes.assistente'
 import { Route as AppChamadosNovoRouteImport } from './routes/app/chamados.novo'
 import { Route as AppAdminConsumoIaRouteImport } from './routes/app/admin.consumo-ia'
 import { Route as LovableEmailTransactionalSendRouteImport } from './routes/lovable/email/transactional/send'
@@ -521,6 +522,12 @@ const AppConfiguracoesCancelamentoRoute =
     path: '/cancelamento',
     getParentRoute: () => AppConfiguracoesRoute,
   } as any)
+const AppConfiguracoesAssistenteRoute =
+  AppConfiguracoesAssistenteRouteImport.update({
+    id: '/assistente',
+    path: '/assistente',
+    getParentRoute: () => AppConfiguracoesRoute,
+  } as any)
 const AppChamadosNovoRoute = AppChamadosNovoRouteImport.update({
   id: '/chamados/novo',
   path: '/chamados/novo',
@@ -707,6 +714,7 @@ export interface FileRoutesByFullPath {
   '/app/': typeof AppIndexRoute
   '/app/admin/consumo-ia': typeof AppAdminConsumoIaRoute
   '/app/chamados/novo': typeof AppChamadosNovoRoute
+  '/app/configuracoes/assistente': typeof AppConfiguracoesAssistenteRoute
   '/app/configuracoes/cancelamento': typeof AppConfiguracoesCancelamentoRoute
   '/app/configuracoes/descontos': typeof AppConfiguracoesDescontosRoute
   '/app/configuracoes/fiscal': typeof AppConfiguracoesFiscalRoute
@@ -809,6 +817,7 @@ export interface FileRoutesByTo {
   '/app': typeof AppIndexRoute
   '/app/admin/consumo-ia': typeof AppAdminConsumoIaRoute
   '/app/chamados/novo': typeof AppChamadosNovoRoute
+  '/app/configuracoes/assistente': typeof AppConfiguracoesAssistenteRoute
   '/app/configuracoes/cancelamento': typeof AppConfiguracoesCancelamentoRoute
   '/app/configuracoes/descontos': typeof AppConfiguracoesDescontosRoute
   '/app/configuracoes/fiscal': typeof AppConfiguracoesFiscalRoute
@@ -916,6 +925,7 @@ export interface FileRoutesById {
   '/app/': typeof AppIndexRoute
   '/app/admin/consumo-ia': typeof AppAdminConsumoIaRoute
   '/app/chamados/novo': typeof AppChamadosNovoRoute
+  '/app/configuracoes/assistente': typeof AppConfiguracoesAssistenteRoute
   '/app/configuracoes/cancelamento': typeof AppConfiguracoesCancelamentoRoute
   '/app/configuracoes/descontos': typeof AppConfiguracoesDescontosRoute
   '/app/configuracoes/fiscal': typeof AppConfiguracoesFiscalRoute
@@ -1024,6 +1034,7 @@ export interface FileRouteTypes {
     | '/app/'
     | '/app/admin/consumo-ia'
     | '/app/chamados/novo'
+    | '/app/configuracoes/assistente'
     | '/app/configuracoes/cancelamento'
     | '/app/configuracoes/descontos'
     | '/app/configuracoes/fiscal'
@@ -1126,6 +1137,7 @@ export interface FileRouteTypes {
     | '/app'
     | '/app/admin/consumo-ia'
     | '/app/chamados/novo'
+    | '/app/configuracoes/assistente'
     | '/app/configuracoes/cancelamento'
     | '/app/configuracoes/descontos'
     | '/app/configuracoes/fiscal'
@@ -1232,6 +1244,7 @@ export interface FileRouteTypes {
     | '/app/'
     | '/app/admin/consumo-ia'
     | '/app/chamados/novo'
+    | '/app/configuracoes/assistente'
     | '/app/configuracoes/cancelamento'
     | '/app/configuracoes/descontos'
     | '/app/configuracoes/fiscal'
@@ -1889,6 +1902,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppConfiguracoesCancelamentoRouteImport
       parentRoute: typeof AppConfiguracoesRoute
     }
+    '/app/configuracoes/assistente': {
+      id: '/app/configuracoes/assistente'
+      path: '/assistente'
+      fullPath: '/app/configuracoes/assistente'
+      preLoaderRoute: typeof AppConfiguracoesAssistenteRouteImport
+      parentRoute: typeof AppConfiguracoesRoute
+    }
     '/app/chamados/novo': {
       id: '/app/chamados/novo'
       path: '/chamados/novo'
@@ -2061,6 +2081,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AppConfiguracoesRouteChildren {
+  AppConfiguracoesAssistenteRoute: typeof AppConfiguracoesAssistenteRoute
   AppConfiguracoesCancelamentoRoute: typeof AppConfiguracoesCancelamentoRoute
   AppConfiguracoesDescontosRoute: typeof AppConfiguracoesDescontosRoute
   AppConfiguracoesFiscalRoute: typeof AppConfiguracoesFiscalRoute
@@ -2068,6 +2089,7 @@ interface AppConfiguracoesRouteChildren {
 }
 
 const AppConfiguracoesRouteChildren: AppConfiguracoesRouteChildren = {
+  AppConfiguracoesAssistenteRoute: AppConfiguracoesAssistenteRoute,
   AppConfiguracoesCancelamentoRoute: AppConfiguracoesCancelamentoRoute,
   AppConfiguracoesDescontosRoute: AppConfiguracoesDescontosRoute,
   AppConfiguracoesFiscalRoute: AppConfiguracoesFiscalRoute,

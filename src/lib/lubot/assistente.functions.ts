@@ -104,6 +104,30 @@ export const assistenteChat = createServerFn({ method: "POST" })
         (s.toolCalls || []).map((tc: any) => ({ name: tc.toolName, input: tc.input })),
       );
 
+      // Aprendizado passivo: registra tool_call por categoria
+      try {
+        const { TOOL_TO_CATEGORIA } = await import("./widgets-catalog");
+        const eventos = toolCalls
+          .map((tc) => {
+            const cat = TOOL_TO_CATEGORIA[tc.name];
+            return cat
+              ? {
+                  tenant_id: membro.tenant_id,
+                  user_id: userId,
+                  tipo: "tool_call" as const,
+                  categoria: cat,
+                  payload: { tool: tc.name },
+                }
+              : null;
+          })
+          .filter(Boolean);
+        if (eventos.length > 0) {
+          await supabase.from("lu_eventos_uso").insert(eventos as any);
+        }
+      } catch {
+        // silencia — aprendizado é best-effort
+      }
+
       return {
         text: result.text?.trim() || "Pronto.",
         tool_calls: toolCalls,
