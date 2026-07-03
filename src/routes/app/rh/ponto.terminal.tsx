@@ -209,7 +209,7 @@ function TerminalPonto() {
 
                 <Button
                   onClick={bater}
-                  disabled={loading || !cpf || !senha}
+                  disabled={loading}
                   className="w-full font-semibold"
                   style={{ background: PRIMARY, color: "#fff" }}
                 >
