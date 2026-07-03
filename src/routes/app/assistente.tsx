@@ -10,13 +10,21 @@
  *  - Botões/ícones sem ação implementada são marcados com "SEM FUNÇÃO".
  */
 
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Badge } from "@/components/ui/badge";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { Bot, Send, Sparkles, Wrench, User, Settings2, ExternalLink } from "lucide-react";
+import { assistenteChat } from "@/lib/lubot/assistente.functions";
+import { useMultiLojaStore } from "@/hooks/use-multi-loja";
+import { toast } from "sonner";
+import { LuInsightCards } from "@/components/lubot/LuInsightCards";
+import { LuPreferenciasEditor } from "@/components/lubot/LuPreferenciasEditor";
 import { Badge } from "@/components/ui/badge";
 import { Bot, Send, Sparkles, Wrench, User } from "lucide-react";
 import { assistenteChat } from "@/lib/lubot/assistente.functions";
