@@ -196,50 +196,6 @@ async function handleWebhook(req: Request, env: StripeEnv) {
   }
 }
 
-async function handleAbacatepayWebhook(req: Request) {
-  const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
-  const body = await req.json();
-
-  // Evento de pagamento confirmado
-  if (body.event === 'BILLING.PAID' || body.event === 'charge.confirmed') {
-    const externalId = body.data?.metadata?.userId as string | undefined;
-    const tenantId = body.data?.metadata?.tenantId as string | undefined;
-    if (!externalId && !tenantId) return;
-
-    const now = new Date();
-    const periodEnd = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
-
-    await supabaseAdmin.from('subscriptions').upsert(
-      {
-        user_id: externalId ?? null,
-        tenant_id: tenantId ?? null,
-        stripe_subscription_id: `abacatepay_${body.data?.id ?? now.getTime()}`,
-        plan: body.data?.metadata?.plan ?? 'starter',
-        billing_cycle: 'monthly',
-        status: 'active',
-        payment_provider: 'abacatepay',
-        current_period_start: now.toISOString(),
-        current_period_end: periodEnd.toISOString(),
-        cancel_at_period_end: false,
-        updated_at: now.toISOString(),
-      } as any,
-      { onConflict: 'stripe_subscription_id' },
-    );
-  }
-
-  // Evento de cobrança cancelada/expirada
-  if (body.event === 'BILLING.CANCELLED' || body.event === 'charge.expired') {
-    const subId = `abacatepay_${body.data?.id}`;
-    await supabaseAdmin
-      .from('subscriptions')
-      .update({
-        status: 'canceled',
-        canceled_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
-      } as any)
-      .eq('stripe_subscription_id', subId);
-  }
-}
 
 export const Route = createFileRoute('/api/public/payments/webhook')({
   server: {
