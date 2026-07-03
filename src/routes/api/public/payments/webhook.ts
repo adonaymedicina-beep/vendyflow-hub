@@ -202,17 +202,6 @@ export const Route = createFileRoute('/api/public/payments/webhook')({
     handlers: {
       POST: async ({ request }) => {
         const url = new URL(request.url);
-        const gateway = url.searchParams.get('gateway');
-
-        if (gateway === 'abacatepay') {
-          try {
-            await handleAbacatepayWebhook(request);
-            return Response.json({ received: true });
-          } catch (e) {
-            console.error('Abacatepay webhook error:', e);
-            return new Response('Webhook error', { status: 400 });
-          }
-        }
 
         const rawEnv = url.searchParams.get('env');
         if (rawEnv !== 'sandbox' && rawEnv !== 'live') {
