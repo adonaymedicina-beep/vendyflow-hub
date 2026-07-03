@@ -245,6 +245,39 @@ export const ProdutosStage: React.FC<ProdutosStageProps> = ({ produtos, cart, se
           Continuar <ChevronRight className="w-4 h-4" />
         </Button>
       </div>
+
+      {/* Modal seleção de variação */}
+      <Dialog open={!!produtoVariacao} onOpenChange={(o) => !o && setProdutoVariacao(null)}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="font-black">{produtoVariacao?.nome}</DialogTitle>
+            <DialogDescription>Escolha a variação para adicionar ao carrinho</DialogDescription>
+          </DialogHeader>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-[60vh] overflow-y-auto">
+            {(produtoVariacao?.variantes ?? []).map((v: any) => {
+              const sem = v.estoque <= 0;
+              return (
+                <button
+                  key={v.id}
+                  disabled={sem}
+                  onClick={() => { adicionarVariante(produtoVariacao, v); setProdutoVariacao(null); }}
+                  className={cn(
+                    "p-3 rounded-xl border text-left transition-all",
+                    sem
+                      ? "border-slate-100 bg-slate-50 opacity-50 cursor-not-allowed"
+                      : "border-slate-200 hover:border-blue-500 hover:bg-blue-50 cursor-pointer"
+                  )}
+                >
+                  <p className="text-xs font-black text-slate-900 uppercase truncate">{varianteLabel(v)}</p>
+                  <p className={cn("text-[10px] font-bold mt-1", sem ? "text-red-500" : "text-slate-500")}>
+                    {sem ? 'Sem estoque' : `${v.estoque} em estoque`}
+                  </p>
+                </button>
+              );
+            })}
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
