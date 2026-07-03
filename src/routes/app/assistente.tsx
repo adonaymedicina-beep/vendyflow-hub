@@ -25,11 +25,6 @@ import { useMultiLojaStore } from "@/hooks/use-multi-loja";
 import { toast } from "sonner";
 import { LuInsightCards } from "@/components/lubot/LuInsightCards";
 import { LuPreferenciasEditor } from "@/components/lubot/LuPreferenciasEditor";
-import { Badge } from "@/components/ui/badge";
-import { Bot, Send, Sparkles, Wrench, User } from "lucide-react";
-import { assistenteChat } from "@/lib/lubot/assistente.functions";
-import { useMultiLojaStore } from "@/hooks/use-multi-loja";
-import { toast } from "sonner";
 
 export const Route = createFileRoute("/app/assistente")({ component: AssistentePage });
 
