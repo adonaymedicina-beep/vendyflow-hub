@@ -41,17 +41,24 @@ export function GoalProgressCards({ tenantId, lojaId, vendedorId }: Props) {
       const ano = today.getFullYear();
       const diasNoMes = new Date(ano, mes, 0).getDate();
 
-      // Meta mensal — agrega metas_loja do mês/ano (somando todas as lojas se não houver filtro)
+      // Meta mensal — fonte única public.metas (valor em REAIS)
+      const primeiroDia = `${ano}-${String(mes).padStart(2, "0")}-01`;
       let metaQuery = supabase
-        .from("metas_loja")
+        .from("metas" as any)
         .select("valor_meta, loja_id")
         .eq("tenant_id", tenantId)
-        .eq("mes", mes)
-        .eq("ano", ano);
-      if (lojaId) metaQuery = metaQuery.eq("loja_id", lojaId);
+        .eq("tipo_periodo", "mes")
+        .eq("ativo", true)
+        .is("vendedora_id", null)
+        .eq("data_inicio", primeiroDia);
+      if (lojaId) {
+        metaQuery = metaQuery.eq("loja_id", lojaId);
+      } else {
+        metaQuery = metaQuery.is("loja_id", null);
+      }
       const { data: metasRows } = await metaQuery;
-      const metaMesCentavos = (metasRows ?? []).reduce(
-        (s, m: any) => s + (m.valor_meta ?? 0),
+      const metaMesReais = (metasRows ?? []).reduce(
+        (s: number, m: any) => s + Number(m.valor_meta ?? 0),
         0,
       );
 
@@ -84,11 +91,11 @@ export function GoalProgressCards({ tenantId, lojaId, vendedorId }: Props) {
         (vendas ?? []).filter((v: any) => new Date(v.created_at) >= startOfDay),
       );
 
-      // Converte centavos → reais
+      // Vendas em centavos → reais; meta já em reais (fonte única public.metas)
       const totalMes = totalMesC / 100;
       const totalSemana = totalSemanaC / 100;
       const totalDia = totalDiaC / 100;
-      const metaMes = metaMesCentavos / 100;
+      const metaMes = metaMesReais;
       const metaDia = metaMes > 0 ? metaMes / diasNoMes : 0;
       const metaSemana = metaMes > 0 ? (metaMes / diasNoMes) * 7 : 0;
 
