@@ -102,12 +102,43 @@ function AssistentePage() {
             Lance despesas, consulte caixa e vendas conversando. Sem precisar abrir telas.
           </p>
         </div>
-        <Badge variant="secondary" className="bg-emerald-100 text-emerald-700 gap-1">
-          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" /> Online
-        </Badge>
+        <div className="flex items-center gap-2">
+          <Badge variant="secondary" className="bg-emerald-100 text-emerald-700 gap-1">
+            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" /> Online
+          </Badge>
+          <Sheet>
+            <SheetTrigger asChild>
+              <Button size="icon" variant="ghost" aria-label="Configurar Lu">
+                <Settings2 className="w-4 h-4" />
+              </Button>
+            </SheetTrigger>
+            <SheetContent className="overflow-y-auto sm:max-w-md">
+              <SheetHeader>
+                <SheetTitle className="flex items-center gap-2">
+                  <Sparkles className="w-5 h-5 text-violet-600" /> Ajustar a Lu
+                </SheetTitle>
+              </SheetHeader>
+              <div className="mt-4">
+                <LuPreferenciasEditor escopo="pessoal" />
+                <Link
+                  to="/app/configuracoes/assistente"
+                  className="mt-4 inline-flex items-center gap-1 text-xs text-violet-600 hover:underline"
+                >
+                  Abrir configurações completas <ExternalLink className="w-3 h-3" />
+                </Link>
+              </div>
+            </SheetContent>
+          </Sheet>
+        </div>
       </div>
 
       <Card className="flex-1 flex flex-col overflow-hidden">
+        {messages.length <= 1 && (
+          <LuInsightCards
+            lojaId={selectedLojaId}
+            onAskLu={(p) => enviar(p)}
+          />
+        )}
         <ScrollArea className="flex-1" ref={scrollerRef as any}>
           <div className="p-6 space-y-5">
             {messages.map((m, i) => (
