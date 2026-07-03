@@ -4405,6 +4405,69 @@ export type Database = {
           },
         ]
       }
+      lu_eventos_uso: {
+        Row: {
+          categoria: string
+          created_at: string
+          id: string
+          payload: Json | null
+          tenant_id: string
+          tipo: string
+          user_id: string
+        }
+        Insert: {
+          categoria: string
+          created_at?: string
+          id?: string
+          payload?: Json | null
+          tenant_id: string
+          tipo: string
+          user_id: string
+        }
+        Update: {
+          categoria?: string
+          created_at?: string
+          id?: string
+          payload?: Json | null
+          tenant_id?: string
+          tipo?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      lu_preferencias: {
+        Row: {
+          created_at: string
+          id: string
+          modo: string
+          tenant_id: string
+          updated_at: string
+          user_id: string | null
+          widgets_ativos: Json
+          widgets_ocultos: Json
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          modo?: string
+          tenant_id: string
+          updated_at?: string
+          user_id?: string | null
+          widgets_ativos?: Json
+          widgets_ocultos?: Json
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          modo?: string
+          tenant_id?: string
+          updated_at?: string
+          user_id?: string | null
+          widgets_ativos?: Json
+          widgets_ocultos?: Json
+        }
+        Relationships: []
+      }
       lubot_config: {
         Row: {
           ativo: boolean | null
@@ -7616,6 +7679,8 @@ export type Database = {
         }
         Returns: undefined
       }
+      lu_is_tenant_admin: { Args: { _tenant: string }; Returns: boolean }
+      lu_is_tenant_member: { Args: { _tenant: string }; Returns: boolean }
       move_to_dlq: {
         Args: {
           dlq_name: string

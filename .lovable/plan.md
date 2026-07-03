@@ -1,86 +1,113 @@
-# Redesign do Onboarding — 3 Fases (PR único)
+# Personalização da Lu — Aprendizado + Ajuste Manual
 
 ## Objetivo
-Migrar onboarding de "6 steps lineares com estado em localStorage" para "3 fases persistidas no banco", com gate de acesso ao `/app`, banner de retomada no dashboard e analytics de drop-off.
+A Lu aprende sozinha o que cada usuário mais consulta e prioriza esses insights ao abrir o chat. O dono da loja define um **padrão do tenant** e cada usuário pode **sobrescrever** (ou deixar automático).
 
-## Modelo das 3 fases
+---
 
-- **Fase 1 — Essencial (bloqueia `/app`)**: dados da loja + 1º produto.
-- **Fase 2 — Operacional (não bloqueia)**: PDV tour + forma de pagamento.
-- **Fase 3 — Opcional (não bloqueia)**: equipe + WhatsApp/Lu-Bot.
+## 1. Modelo de dados
 
-Só Fase 1 redireciona para `/onboarding`. Fases 2 e 3 aparecem como banner/nudge no dashboard.
+### Nova tabela `lu_preferencias`
+Armazena override manual + padrão do tenant.
 
-## Mudanças
+| coluna | tipo | descrição |
+|---|---|---|
+| `id` | uuid PK | |
+| `tenant_id` | uuid FK | obrigatório |
+| `user_id` | uuid FK nullable | `NULL` = padrão do tenant; preenchido = override do usuário |
+| `modo` | text | `'auto'` (IA aprende) \| `'manual'` (usa `widgets_ativos`) |
+| `widgets_ativos` | jsonb | array de slugs quando `modo='manual'` |
+| `widgets_ocultos` | jsonb | array de slugs que o usuário clicou "não mostrar" |
+| `created_at`, `updated_at` | timestamptz | |
 
-### 1. Migration `onboarding_phases`
-```text
-tenant_id uuid PK -> tenants.id
-phase1_complete bool default false
-phase2_complete bool default false
-phase3_complete bool default false
-phase1_completed_at, phase2_completed_at, phase3_completed_at timestamptz
-skipped_steps text[] default '{}'   -- substitui localStorage
-active_step text                     -- substitui localStorage
-updated_at timestamptz
+Unique: `(tenant_id, user_id)` (NULL user_id = 1 linha por tenant).
+RLS: leitura/escrita escopada por tenant do usuário; padrão do tenant só o admin/dono edita.
+
+### Nova tabela `lu_eventos_uso`
+Log leve pra IA aprender. Uma linha por interação relevante.
+
+| coluna | tipo |
+|---|---|
+| `id`, `tenant_id`, `user_id`, `created_at` | |
+| `tipo` | `'pergunta'` \| `'tool_call'` \| `'card_clicado'` \| `'card_dispensado'` |
+| `categoria` | slug do widget/tema (`estoque`, `financeiro`, `clientes`, `vendas`, `metas`...) |
+| `payload` | jsonb (opcional, ex: nome da tool) |
+
+Retenção: sugerir cron que apaga eventos > 90 dias.
+
+---
+
+## 2. Catálogo de widgets (código, não banco)
+
+Arquivo `src/lib/lubot/widgets-catalog.ts` com definição estática:
+
+```ts
+{ slug: 'contas_vencendo', categoria: 'financeiro', label: 'Contas vencendo', 
+  fetch: async (ctx) => {...}, render: 'AlertCard' }
 ```
-+ GRANTs + RLS (membros do tenant podem ler/escrever) + trigger updated_at.
 
-Mantém `onboarding_steps` (tabela existente) para histórico granular.
+Widgets iniciais: `contas_vencendo`, `estoque_critico`, `clientes_inativos`, `vendas_abaixo_media`, `fluxo_projetado`, `top_produto_dia`, `metas_em_risco`, `aniversariantes`.
 
-### 2. Gate em `src/routes/app.tsx`
-No `beforeLoad`, após paywall, checar `onboarding_phases.phase1_complete`. Se falso → `redirect({ to: '/onboarding' })`. Bypass para platform_admins.
+---
 
-### 3. Refatorar `/onboarding`
-- `src/routes/onboarding.tsx`: agrupa os 6 steps existentes em 3 fases visuais (stepper com 3 bolinhas, sub-passos dentro).
-- Ao concluir cada fase: marca `phaseN_complete = true` via server fn.
-- "Pular" em Fase 2/3 grava em `skipped_steps[]` no banco (não mais localStorage).
-- Após Fase 1 concluída: CTA "Ir para o app" liberado; Fases 2/3 ficam acessíveis mas com botão "Concluir depois".
+## 3. Lógica de "IA aprende sozinha"
 
-### 4. Banner de retomada no dashboard
-- `src/components/dashboard/OnboardingResumeBanner.tsx`: novo componente.
-- Renderizado em `src/routes/app/index.tsx` quando `phase2_complete=false` OU `phase3_complete=false`.
-- Mostra: progresso (2/3), lista de passos pulados, CTA "Retomar" → `/onboarding?phase=2`.
-- Dismissible por sessão (localStorage para o dismiss, não para o estado).
+Server function `getLuInsights({ user_id, tenant_id })`:
 
-### 5. Analytics de drop-off
-- Server fn `track-onboarding-event.functions.ts`: grava em `onboarding_steps` com `step`, `event` (`viewed|completed|skipped|abandoned`), `field_errors jsonb`.
-- Migration adiciona colunas `event text`, `field_errors jsonb`, `created_at` em `onboarding_steps`.
-- Dispara eventos nos sub-passos (mount, submit success, skip click).
-- Atualiza `src/lib/onboarding-metrics.functions.ts` para agregar funil por fase (taxa de conclusão F1→F2→F3, top fields com erro).
-- Nova view admin em `src/routes/app/admin.consumo-ia.tsx` (ou rota nova `admin.onboarding.tsx`): funil visual.
+1. Busca preferência do usuário → se não existir, herda padrão do tenant → se não existir, usa fallback.
+2. Se `modo = 'manual'`: executa só widgets em `widgets_ativos`.
+3. Se `modo = 'auto'`:
+   - Agrega `lu_eventos_uso` dos últimos 30 dias do usuário por `categoria`.
+   - Pontua cada widget: `score = 2*perguntas + 3*cliques - 5*dispensas + peso_base`.
+   - Filtra `widgets_ocultos`.
+   - Executa top 3–4 em paralelo, retorna cards.
+4. Registra evento `card_clicado`/`card_dispensado` quando o usuário interage.
 
-### 6. Cleanup
-- Remover leitura/escrita de `active-step` e `skipped-steps` do `localStorage` em `useOnboardingDraft` e companhia. Manter apenas o draft de form (UX de digitação).
+Cold start: sem histórico → mostra os 3 widgets mais populares do tenant (fallback: `contas_vencendo`, `estoque_critico`, `vendas_abaixo_media`).
 
-## Arquivos tocados (estimativa)
+Aprendizado passivo: toda `tool_call` do assistente já grava evento na `categoria` correspondente (mapeamento tool → categoria).
 
-**Novos:**
-- `supabase/migrations/<ts>_onboarding_phases.sql`
-- `src/lib/onboarding-phases.functions.ts` (get/set fase, mark complete, skip)
-- `src/lib/track-onboarding-event.functions.ts`
-- `src/components/dashboard/OnboardingResumeBanner.tsx`
-- `src/components/onboarding/PhaseStepper.tsx`
+---
 
-**Editados:**
-- `src/routes/app.tsx` (gate F1)
-- `src/routes/onboarding.tsx` (agrupar em 3 fases)
-- `src/routes/app/index.tsx` (montar banner)
-- `src/components/onboarding/*Step.tsx` (disparar eventos, ler/escrever skipped do banco)
-- `src/lib/onboarding-progress.ts` (consumir nova tabela)
-- `src/lib/onboarding-metrics.functions.ts` (funil por fase)
+## 4. UI
 
-## Riscos
-- Tenants existentes precisam de backfill: a migration insere `onboarding_phases` para todos os `tenants` com `phase1_complete = (existe ≥1 produto E loja com dados completos)` para não trancar quem já usa o app.
-- `is_demo = false` em todas as métricas (regra existente).
-- Sem nova dependência (confetti via CSS keyframes se necessário).
+### No chat (`src/routes/app/assistente.tsx`)
+- Cards de insight renderizados **acima** da caixa de sugestões, ao abrir o chat.
+- Cada card: ícone + título + valor + botões `Ver detalhes` / `✕ Não mostrar` (grava `card_dispensado` e adiciona a `widgets_ocultos`).
+- Ícone **⚙️** no cabeçalho da Lu → abre `Sheet` lateral com:
+  - Toggle "Deixar a Lu decidir" (modo auto/manual)
+  - Lista de widgets com checkboxes (quando manual)
+  - Link "Configurar padrão da loja" (só admin)
 
-## Validação pós-deploy
-1. Login novo → cai em `/onboarding`, Fase 1 visível.
-2. Completar Fase 1 → libera `/app`.
-3. Pular Fase 2 → banner aparece no dashboard com CTA.
-4. Admin vê funil em `/app/admin.onboarding`.
-5. Tenant existente com produto+loja → `phase1_complete=true` no backfill, sem redirect.
+### Página em Configurações
+Nova rota `src/routes/app/configuracoes.assistente.tsx`:
+- Mesma UI do Sheet, versão full-page.
+- Aba "Meu perfil" (override do usuário).
+- Aba "Padrão da loja" (só quem tem role admin do tenant) — define o que novos usuários herdam.
+- Estatística: "Categorias mais consultadas nos últimos 30 dias" (visual do aprendizado).
 
-## Próximo passo
-Começo pela **migration**. Após aprovação, sigo com server fns + refactor de UI.
+### Entrada no menu
+Adicionar item "Assistente Lu" em Configurações no `AppSidebar`/página de configurações.
+
+---
+
+## 5. Fluxo de eventos
+
+- Ao enviar mensagem → registra `pergunta` com categoria inferida (heurística por palavra-chave OU classificação leve pela própria IA no `assistenteChat`).
+- Ao executar tool → `tools-operacional.server.ts` grava `tool_call` com categoria.
+- Ao clicar card → cliente chama `registrarEventoLu({ tipo: 'card_clicado', categoria })`.
+- Ao dispensar card → mesmo endpoint + update em `widgets_ocultos`.
+
+---
+
+## Detalhes técnicos
+
+- Server functions em `src/lib/lubot/preferencias.functions.ts` (get/update preferência, registrar evento, listar insights).
+- Migration com `GRANT` completo + policies escopadas ao tenant via `tenant_members`.
+- Padrão do tenant: verificar `has_role(user_id, 'admin')` antes de permitir editar linha com `user_id IS NULL`.
+- Reaproveitar `useTenant()` e `useAuth()` no cliente.
+- Executar `getLuInsights` em paralelo com `Promise.all` (timeout de 4s por widget; falha silenciosa individual).
+- Componentes de card em `src/components/lubot/insight-cards/` (um por widget slug).
+
+## Escopo
+Este plano só entra em `src/lib/lubot/*`, `src/routes/app/assistente.tsx`, nova rota de config, novos componentes de card e a migration. Não muda dashboard, financeiro, RH nem outras páginas existentes.
