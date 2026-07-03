@@ -114,26 +114,13 @@ export const salvarPreferenciaLu = createServerFn({ method: "POST" })
     const ocultos = data.widgets_ocultos.filter((s) => WIDGET_SLUGS.includes(s));
     const userField = data.escopo === "tenant" ? null : userId;
 
-    // upsert manual (unique é composta com COALESCE)
-    const { data: existente } = await supabase
+    // Busca linha existente respeitando NULL user_id
+    let q = supabase
       .from("lu_preferencias")
       .select("id")
-      .eq("tenant_id", info.tenantId)
-      .is("user_id", userField === null ? true : (false as any))
-      .maybeSingle()
-      // fallback: filtro alternativo abaixo se o .is bugar
-      ;
-
-    let row: any = existente;
-    if (!row) {
-      const { data: alt } = await supabase
-        .from("lu_preferencias")
-        .select("id")
-        .eq("tenant_id", info.tenantId)
-        .filter("user_id", userField ? "eq" : "is", userField ?? null)
-        .maybeSingle();
-      row = alt;
-    }
+      .eq("tenant_id", info.tenantId);
+    q = userField === null ? q.is("user_id", null) : q.eq("user_id", userField);
+    const { data: row } = await q.maybeSingle();
 
     if (row?.id) {
       const { error } = await supabase
