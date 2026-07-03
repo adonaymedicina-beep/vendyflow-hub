@@ -3415,6 +3415,7 @@ export type Database = {
           endereco: Json | null
           foto_url: string | null
           id: string
+          jornada_diaria_minutos: number | null
           nome: string
           observacoes: string | null
           ponto_senha_hash: string | null
@@ -3441,6 +3442,7 @@ export type Database = {
           endereco?: Json | null
           foto_url?: string | null
           id?: string
+          jornada_diaria_minutos?: number | null
           nome: string
           observacoes?: string | null
           ponto_senha_hash?: string | null
@@ -3467,6 +3469,7 @@ export type Database = {
           endereco?: Json | null
           foto_url?: string | null
           id?: string
+          jornada_diaria_minutos?: number | null
           nome?: string
           observacoes?: string | null
           ponto_senha_hash?: string | null
@@ -6058,6 +6061,8 @@ export type Database = {
           id: string
           justificativa: string | null
           loja_id: string | null
+          minutos_deficit: number
+          minutos_extra: number
           saida1: string | null
           saida2: string | null
           saida3: string | null
@@ -6077,6 +6082,8 @@ export type Database = {
           id?: string
           justificativa?: string | null
           loja_id?: string | null
+          minutos_deficit?: number
+          minutos_extra?: number
           saida1?: string | null
           saida2?: string | null
           saida3?: string | null
@@ -6096,6 +6103,8 @@ export type Database = {
           id?: string
           justificativa?: string | null
           loja_id?: string | null
+          minutos_deficit?: number
+          minutos_extra?: number
           saida1?: string | null
           saida2?: string | null
           saida3?: string | null
@@ -6122,6 +6131,44 @@ export type Database = {
             foreignKeyName: "registros_ponto_tenant_id_fkey"
             columns: ["tenant_id"]
             isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      rh_jornada_config: {
+        Row: {
+          horario_entrada: string
+          horario_saida: string
+          minutos_almoco: number
+          percentual_hora_extra: number
+          tenant_id: string
+          tolerancia_minutos: number
+          updated_at: string
+        }
+        Insert: {
+          horario_entrada?: string
+          horario_saida?: string
+          minutos_almoco?: number
+          percentual_hora_extra?: number
+          tenant_id: string
+          tolerancia_minutos?: number
+          updated_at?: string
+        }
+        Update: {
+          horario_entrada?: string
+          horario_saida?: string
+          minutos_almoco?: number
+          percentual_hora_extra?: number
+          tenant_id?: string
+          tolerancia_minutos?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rh_jornada_config_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: true
             referencedRelation: "tenants"
             referencedColumns: ["id"]
           },
@@ -7459,10 +7506,21 @@ export type Database = {
         Args: { _plan: string; _tenant_id: string }
         Returns: undefined
       }
-      gerar_folha_pagamento: {
-        Args: { _ano: number; _funcionario_id: string; _mes: number }
-        Returns: Json
-      }
+      gerar_folha_pagamento:
+        | {
+            Args: { _ano: number; _funcionario_id: string; _mes: number }
+            Returns: Json
+          }
+        | {
+            Args: {
+              _ano: number
+              _bonus?: number
+              _funcionario_id: string
+              _mes: number
+              _outros_descontos?: number
+            }
+            Returns: Json
+          }
       get_active_tenant_count: { Args: never; Returns: number }
       get_admin_dashboard_metrics: { Args: never; Returns: Json }
       get_csat_by_token: {
