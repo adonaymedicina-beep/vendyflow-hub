@@ -42,6 +42,7 @@ const categorias = [
 export const ProdutosStage: React.FC<ProdutosStageProps> = ({ produtos, cart, setCart, onContinue, onBack }) => {
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<string | null>(null);
+  const [produtoVariacao, setProdutoVariacao] = useState<any | null>(null);
 
   const filteredProdutos = (produtos ?? []).filter(p => {
     const matchesSearch = p.nome?.toLowerCase().includes(search.toLowerCase()) || (p.sku && p.sku.toLowerCase().includes(search.toLowerCase()));
@@ -49,10 +50,14 @@ export const ProdutosStage: React.FC<ProdutosStageProps> = ({ produtos, cart, se
     return matchesSearch && matchesCategory;
   });
 
-  const adicionarItem = (produto: any) => {
-    const variante = produto.variantes?.[0];
-    if (!variante || variante.estoque <= 0) { toast.error("Sem estoque disponível"); return; }
+  const varianteLabel = (v: any) => {
+    const partes = [v.cor, v.tamanho].filter(Boolean);
+    if (partes.length) return partes.join(' • ');
+    return v.nome || 'Padrão';
+  };
 
+  const adicionarVariante = (produto: any, variante: any) => {
+    if (!variante || variante.estoque <= 0) { toast.error("Sem estoque disponível"); return; }
     const existing = cart.find((i) => i.variante_id === variante.id);
     if (existing) {
       if (existing.quantidade + 1 > variante.estoque) { toast.error("Estoque insuficiente"); return; }
@@ -64,15 +69,25 @@ export const ProdutosStage: React.FC<ProdutosStageProps> = ({ produtos, cart, se
         nome: produto.nome,
         sku: produto.sku,
         categoria: produto.categoria,
-        variante_nome: variante.nome || 'Padrão',
+        variante_nome: varianteLabel(variante),
         preco_unitario: produto.preco_venda,
         quantidade: 1,
         estoque: variante.estoque,
         desconto_tipo: 'percent',
         desconto_valor: 0,
       }]);
-      toast.success(`${produto.nome} adicionado!`);
+      toast.success(`${produto.nome} (${varianteLabel(variante)}) adicionado!`);
     }
+  };
+
+  const adicionarItem = (produto: any) => {
+    const variantes = produto.variantes ?? [];
+    if (variantes.length === 0) { toast.error("Sem variante de estoque cadastrada"); return; }
+    if (variantes.length > 1) {
+      setProdutoVariacao(produto);
+      return;
+    }
+    adicionarVariante(produto, variantes[0]);
   };
 
   const subtotal = cart.reduce((acc, i) => acc + i.preco_unitario * i.quantidade, 0);
