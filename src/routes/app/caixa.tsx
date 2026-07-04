@@ -182,6 +182,7 @@ function Caixa() {
   const [showAll, setShowAll] = useState(false);
   const [cancelVendaId, setCancelVendaId] = useState<string | null>(null);
   const [cancelando, setCancelando] = useState(false);
+  const [mostrarAbertura, setMostrarAbertura] = useState(false);
 
   const { data: loja } = useQuery({
     queryKey: ["loja_principal", tenantId],
