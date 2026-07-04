@@ -166,6 +166,7 @@ function Produtos() {
           { label: "Total em Estoque", value: totalEstoque.toString(), sub: "Unidades totais", icon: <Box className="w-4 h-4" /> },
           { label: "Itens Cadastrados", value: filteredProdutos?.length.toString() || "0", sub: "No catálogo", icon: <Layers className="w-4 h-4" /> },
           { label: "Em Ruptura", value: produtosComRuptura.toString(), sub: "Ação necessária", icon: <AlertTriangle className={cn("w-4 h-4", produtosComRuptura > 0 ? "text-red-500" : "text-slate-300")} /> },
+          { label: "Tempo Médio Estoque", value: `${tempoMedioDias} d`, sub: "Desde o cadastro", icon: <HistoryIcon className="w-4 h-4" /> },
           { label: "Valor em Gôndola", value: `R$ ${(totalValor / 100).toLocaleString('pt-BR')}`, sub: "Preço de Venda", icon: <BarChart3 className="w-4 h-4" /> },
         ].map((s, i) => (
           <Card key={i} className="border-none shadow-sm bg-white">
