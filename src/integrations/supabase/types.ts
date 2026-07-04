@@ -4470,46 +4470,139 @@ export type Database = {
       }
       lubot_config: {
         Row: {
+          analisar_historico: boolean
+          ativa: boolean
           ativo: boolean | null
+          cadastrar_cliente_novo: boolean
+          campos_cliente_novo: Json
+          considerar_avaliacoes: boolean
+          construir_memoria: boolean
           created_at: string
+          formalidade: string
+          handoff_compra: boolean
+          handoff_duvida_desconhecida: boolean
+          handoff_pede_atendente: boolean
+          handoff_reclamacao: boolean
           horario_fim: string | null
           horario_inicio: string | null
+          ic_crosssell: boolean
+          ic_lancamentos: boolean
+          ic_mais_baratos: boolean
+          ic_mais_vendidos: boolean
+          ic_novidades: boolean
+          ic_premium: boolean
+          ic_relacionados: boolean
+          ic_upsell: boolean
           id: string
           instrucoes_extras: string | null
           loja_id: string | null
           mensagem_ausencia: string | null
+          mensagem_transferencia: string | null
+          nivel_emoji: string
           nome_bot: string | null
+          produto_nao_encontrado: string
           produtos_destaque: string[] | null
+          recuperacao_ativa: boolean
+          recuperacao_mensagem: string | null
+          recuperacao_minutos: number
+          responde_estoque: boolean
+          responde_horario_endereco: boolean
+          responde_pagamento: boolean
+          responde_precos: boolean
+          responde_promocoes: boolean
+          saudacao: string | null
           tenant_id: string
           tom: string | null
           updated_at: string
         }
         Insert: {
+          analisar_historico?: boolean
+          ativa?: boolean
           ativo?: boolean | null
+          cadastrar_cliente_novo?: boolean
+          campos_cliente_novo?: Json
+          considerar_avaliacoes?: boolean
+          construir_memoria?: boolean
           created_at?: string
+          formalidade?: string
+          handoff_compra?: boolean
+          handoff_duvida_desconhecida?: boolean
+          handoff_pede_atendente?: boolean
+          handoff_reclamacao?: boolean
           horario_fim?: string | null
           horario_inicio?: string | null
+          ic_crosssell?: boolean
+          ic_lancamentos?: boolean
+          ic_mais_baratos?: boolean
+          ic_mais_vendidos?: boolean
+          ic_novidades?: boolean
+          ic_premium?: boolean
+          ic_relacionados?: boolean
+          ic_upsell?: boolean
           id?: string
           instrucoes_extras?: string | null
           loja_id?: string | null
           mensagem_ausencia?: string | null
+          mensagem_transferencia?: string | null
+          nivel_emoji?: string
           nome_bot?: string | null
+          produto_nao_encontrado?: string
           produtos_destaque?: string[] | null
+          recuperacao_ativa?: boolean
+          recuperacao_mensagem?: string | null
+          recuperacao_minutos?: number
+          responde_estoque?: boolean
+          responde_horario_endereco?: boolean
+          responde_pagamento?: boolean
+          responde_precos?: boolean
+          responde_promocoes?: boolean
+          saudacao?: string | null
           tenant_id: string
           tom?: string | null
           updated_at?: string
         }
         Update: {
+          analisar_historico?: boolean
+          ativa?: boolean
           ativo?: boolean | null
+          cadastrar_cliente_novo?: boolean
+          campos_cliente_novo?: Json
+          considerar_avaliacoes?: boolean
+          construir_memoria?: boolean
           created_at?: string
+          formalidade?: string
+          handoff_compra?: boolean
+          handoff_duvida_desconhecida?: boolean
+          handoff_pede_atendente?: boolean
+          handoff_reclamacao?: boolean
           horario_fim?: string | null
           horario_inicio?: string | null
+          ic_crosssell?: boolean
+          ic_lancamentos?: boolean
+          ic_mais_baratos?: boolean
+          ic_mais_vendidos?: boolean
+          ic_novidades?: boolean
+          ic_premium?: boolean
+          ic_relacionados?: boolean
+          ic_upsell?: boolean
           id?: string
           instrucoes_extras?: string | null
           loja_id?: string | null
           mensagem_ausencia?: string | null
+          mensagem_transferencia?: string | null
+          nivel_emoji?: string
           nome_bot?: string | null
+          produto_nao_encontrado?: string
           produtos_destaque?: string[] | null
+          recuperacao_ativa?: boolean
+          recuperacao_mensagem?: string | null
+          recuperacao_minutos?: number
+          responde_estoque?: boolean
+          responde_horario_endereco?: boolean
+          responde_pagamento?: boolean
+          responde_precos?: boolean
+          responde_promocoes?: boolean
+          saudacao?: string | null
           tenant_id?: string
           tom?: string | null
           updated_at?: string
@@ -4598,6 +4691,54 @@ export type Database = {
           },
           {
             foreignKeyName: "lubot_conversas_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      lubot_faq: {
+        Row: {
+          ativo: boolean
+          created_at: string
+          id: string
+          loja_id: string | null
+          ordem: number
+          pergunta: string
+          resposta: string
+          tenant_id: string
+        }
+        Insert: {
+          ativo?: boolean
+          created_at?: string
+          id?: string
+          loja_id?: string | null
+          ordem?: number
+          pergunta: string
+          resposta: string
+          tenant_id: string
+        }
+        Update: {
+          ativo?: boolean
+          created_at?: string
+          id?: string
+          loja_id?: string | null
+          ordem?: number
+          pergunta?: string
+          resposta?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lubot_faq_loja_id_fkey"
+            columns: ["loja_id"]
+            isOneToOne: false
+            referencedRelation: "lojas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lubot_faq_tenant_id_fkey"
             columns: ["tenant_id"]
             isOneToOne: false
             referencedRelation: "tenants"
