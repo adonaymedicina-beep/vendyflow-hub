@@ -39,7 +39,31 @@ import {
   Ban,
   XCircle,
 } from "lucide-react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { format } from "date-fns";
+import { ptBR } from "date-fns/locale";
+import type { DateRange } from "react-day-picker";
+import {
+  IconLock as TbLock,
+  IconPlus as TbPlus,
+  IconRefresh as TbRefresh,
+  IconCalendar as TbCalendar,
+  IconChevronDown as TbChevronDown,
+} from "@tabler/icons-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Calendar as CalendarPicker } from "@/components/ui/calendar";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { useHistoricoCaixa, useOperadoresCaixa, type SessaoCaixaRow } from "@/hooks/useHistoricoCaixa";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -158,6 +182,7 @@ function Caixa() {
   const [showAll, setShowAll] = useState(false);
   const [cancelVendaId, setCancelVendaId] = useState<string | null>(null);
   const [cancelando, setCancelando] = useState(false);
+  const [mostrarAbertura, setMostrarAbertura] = useState(false);
 
   const { data: loja } = useQuery({
     queryKey: ["loja_principal", tenantId],
@@ -331,6 +356,14 @@ function Caixa() {
   }
 
   if (!sessao) {
+    if (!mostrarAbertura) {
+      return (
+        <HistoricoCaixaView
+          onAbrir={() => setMostrarAbertura(true)}
+          queryClient={queryClient}
+        />
+      );
+    }
     return (
       <div className="h-[calc(100vh-160px)] flex items-center justify-center animate-in fade-in zoom-in duration-500">
         <Card className="w-full max-w-md border-none shadow-2xl bg-white rounded-[40px] p-10 text-center">
@@ -353,10 +386,18 @@ function Caixa() {
             className="w-full h-16 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl font-black text-xl shadow-xl shadow-blue-100 transition-all hover:scale-[1.02] active:scale-[0.98]">
             {openMutation.isPending ? <Loader2 className="w-6 h-6 animate-spin" /> : "Abrir Caixa Agora"}
           </Button>
+          <button
+            type="button"
+            onClick={() => setMostrarAbertura(false)}
+            className="mt-6 text-sm text-slate-500 hover:text-slate-700 underline"
+          >
+            Voltar ao histórico
+          </button>
         </Card>
       </div>
     );
   }
+
 
   const movimentos = movimentacoes ?? [];
 
@@ -778,3 +819,360 @@ function ResumoItem({ color, icon, label, value }: {
     </div>
   );
 }
+
+// ============================================================
+// Nova visão: HISTÓRICO DE CAIXA (mostrada quando não há caixa aberto)
+// ============================================================
+
+const HC_PRIMARY = "#4F3EF5";
+const HC_PRIMARY_BG = "#EEEDFE";
+const HC_SUCCESS = "#0F6E56";
+const HC_SUCCESS_BG = "#E7F4F0";
+const HC_DANGER = "#B4413C";
+const HC_DANGER_BG = "#FBEAEA";
+const HC_WARN = "#A66A00";
+const HC_WARN_BG = "#FFF3E0";
+
+function toISODateHC(d: Date): string {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+function brl(cents: number | null | undefined) {
+  if (cents === null || cents === undefined) return "—";
+  return `R$ ${((cents || 0) / 100).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+
+function HistoricoCaixaView({
+  onAbrir,
+  queryClient,
+}: {
+  onAbrir: () => void;
+  queryClient: ReturnType<typeof useQueryClient>;
+}) {
+  const { tenantId } = useTenant();
+
+  // Últimos 3 dias por padrão
+  const hoje = new Date();
+  const anteontem = new Date(hoje);
+  anteontem.setDate(hoje.getDate() - 2);
+  const [range, setRange] = useState<DateRange | undefined>({ from: anteontem, to: hoje });
+  const [lojaId, setLojaId] = useState<string>("todas");
+  const [operadorId, setOperadorId] = useState<string>("todos");
+  const [confirmarId, setConfirmarId] = useState<string | null>(null);
+  const [reabrindo, setReabrindo] = useState(false);
+
+  const { data: lojas } = useQuery({
+    queryKey: ["lojas_tenant", tenantId],
+    queryFn: async () => {
+      if (!tenantId) return [];
+      const { data } = await supabase.from("lojas").select("id, nome").eq("tenant_id", tenantId).order("nome");
+      return data ?? [];
+    },
+    enabled: !!tenantId,
+  });
+
+  const { data: operadores } = useOperadoresCaixa();
+
+  const filtros = useMemo(() => ({
+    dataInicio: range?.from ? toISODateHC(range.from) : toISODateHC(anteontem),
+    dataFim: range?.to ? toISODateHC(range.to) : toISODateHC(hoje),
+    lojaId: lojaId === "todas" ? null : lojaId,
+    operadorId: operadorId === "todos" ? null : operadorId,
+  }), [range, lojaId, operadorId]);
+
+  const { data: sessoes, isLoading } = useHistoricoCaixa(filtros);
+
+  const grupos = useMemo(() => {
+    const map = new Map<string, SessaoCaixaRow[]>();
+    (sessoes ?? []).forEach((s) => {
+      const dia = s.aberto_em.slice(0, 10);
+      if (!map.has(dia)) map.set(dia, []);
+      map.get(dia)!.push(s);
+    });
+    return Array.from(map.entries()).sort((a, b) => (a[0] < b[0] ? 1 : -1));
+  }, [sessoes]);
+
+  const ultimoFechamento = useMemo(() => {
+    const fechadas = (sessoes ?? []).filter((s) => s.fechado_em);
+    if (fechadas.length === 0) return null;
+    return fechadas.sort((a, b) => (a.fechado_em! < b.fechado_em! ? 1 : -1))[0];
+  }, [sessoes]);
+
+  async function handleReabrir(id: string) {
+    setReabrindo(true);
+    try {
+      const { error } = await supabase.rpc("reabrir_caixa" as any, { p_sessao_id: id });
+      if (error) throw error;
+      toast.success("Caixa reaberto com sucesso");
+      queryClient.invalidateQueries({ queryKey: ["caixa_sessao"] });
+      queryClient.invalidateQueries({ queryKey: ["historico-caixa"] });
+      setConfirmarId(null);
+    } catch (e: any) {
+      toast.error(e?.message || "Erro ao reabrir caixa");
+    } finally {
+      setReabrindo(false);
+    }
+  }
+
+  const rangeLabel = range?.from
+    ? range.to
+      ? `${format(range.from, "dd/MM")} → ${format(range.to, "dd/MM")}`
+      : format(range.from, "dd/MM/yyyy")
+    : "Selecione o período";
+
+  return (
+    <div className="space-y-4 pb-8">
+      {/* Header */}
+      <div>
+        <h1 className="text-2xl font-semibold text-slate-900">Caixa</h1>
+        <p className="text-[13px] text-slate-500 mt-1">Nenhum caixa aberto — histórico de fechamentos recentes</p>
+      </div>
+
+      {/* Filtros */}
+      <div className="border rounded-[14px] p-4 bg-white">
+        <div className="flex flex-wrap gap-3 items-end">
+          {(lojas?.length ?? 0) > 1 && (
+            <div className="min-w-[180px]">
+              <label className="text-xs text-slate-500 mb-1 block">Loja</label>
+              <Select value={lojaId} onValueChange={setLojaId}>
+                <SelectTrigger className="h-9 rounded-lg"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="todas">Todas as lojas</SelectItem>
+                  {(lojas ?? []).map((l: any) => (
+                    <SelectItem key={l.id} value={l.id}>{l.nome}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          )}
+          <div className="min-w-[180px]">
+            <label className="text-xs text-slate-500 mb-1 block">Operador</label>
+            <Select value={operadorId} onValueChange={setOperadorId}>
+              <SelectTrigger className="h-9 rounded-lg"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="todos">Todos</SelectItem>
+                {(operadores ?? []).map((o) => (
+                  <SelectItem key={o.id!} value={o.id!}>{o.nome}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="min-w-[240px]">
+            <label className="text-xs text-slate-500 mb-1 block">Período</label>
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button variant="outline" className="h-9 rounded-lg justify-start font-normal gap-2 w-full">
+                  <TbCalendar className="w-4 h-4" />
+                  {rangeLabel}
+                  <TbChevronDown className="w-4 h-4 ml-auto" />
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-0 pointer-events-auto" align="start">
+                <CalendarPicker
+                  mode="range"
+                  selected={range}
+                  onSelect={setRange}
+                  numberOfMonths={2}
+                  locale={ptBR}
+                  className="p-3 pointer-events-auto"
+                />
+              </PopoverContent>
+            </Popover>
+          </div>
+        </div>
+      </div>
+
+      {/* Banner Caixa fechado */}
+      <div className="border rounded-[14px] p-4 bg-white flex items-center gap-4">
+        <div className="w-11 h-11 rounded-xl flex items-center justify-center" style={{ background: HC_WARN_BG, color: HC_WARN }}>
+          <TbLock className="w-5 h-5" />
+        </div>
+        <div className="flex-1 min-w-0">
+          <div className="font-semibold text-slate-900">Caixa fechado</div>
+          <div className="text-[13px] text-slate-500 truncate">
+            {ultimoFechamento
+              ? `Último fechamento: ${format(new Date(ultimoFechamento.fechado_em!), "dd/MM/yyyy 'às' HH:mm", { locale: ptBR })} por ${ultimoFechamento.operador.nome}`
+              : "Sem fechamentos no período selecionado"}
+          </div>
+        </div>
+        <Button
+          onClick={onAbrir}
+          className="gap-2 h-10 rounded-lg text-white"
+          style={{ background: HC_PRIMARY }}
+        >
+          <TbPlus className="w-4 h-4" /> Abrir caixa
+        </Button>
+      </div>
+
+      {/* Lista por dia */}
+      {isLoading ? (
+        <div className="flex items-center justify-center py-12">
+          <Loader2 className="w-6 h-6 animate-spin text-slate-400" />
+        </div>
+      ) : grupos.length === 0 ? (
+        <div className="border rounded-[14px] p-8 text-center text-slate-500 text-[13px]">
+          Nenhuma sessão de caixa encontrada no período.
+        </div>
+      ) : (
+        <div className="space-y-5">
+          {grupos.map(([dia, itens]) => {
+            const totalVendasDia = itens.reduce((a, s) => a + s.totalVendas, 0);
+            const totalDiferenca = itens.reduce((a, s) => a + (s.diferenca || 0), 0);
+            const dataDia = new Date(`${dia}T12:00:00`);
+            return (
+              <div key={dia} className="space-y-3">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <div>
+                    <div className="font-semibold text-slate-900">
+                      {format(dataDia, "dd 'de' MMMM", { locale: ptBR })}
+                    </div>
+                    <div className="text-[12px] text-slate-500">
+                      {format(dataDia, "EEEE", { locale: ptBR })}
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-[12px] px-2 py-1 rounded-md font-medium"
+                      style={{ background: HC_PRIMARY_BG, color: HC_PRIMARY }}>
+                      {itens.length} {itens.length === 1 ? "sessão" : "sessões"}
+                    </span>
+                    <span className="text-[12px] px-2 py-1 rounded-md font-medium"
+                      style={{ background: HC_PRIMARY_BG, color: HC_PRIMARY }}>
+                      Vendas {brl(totalVendasDia)}
+                    </span>
+                    {totalDiferenca === 0 ? (
+                      <span className="text-[12px] px-2 py-1 rounded-md font-medium"
+                        style={{ background: HC_SUCCESS_BG, color: HC_SUCCESS }}>
+                        Sem diferença
+                      </span>
+                    ) : (
+                      <span className="text-[12px] px-2 py-1 rounded-md font-medium"
+                        style={{ background: HC_DANGER_BG, color: HC_DANGER }}>
+                        Diferença {brl(totalDiferenca)}
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                <div className="space-y-3">
+                  {itens.map((s) => (
+                    <SessaoCard
+                      key={s.id}
+                      s={s}
+                      onReabrir={() => setConfirmarId(s.id)}
+                    />
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Modal de confirmação */}
+      <AlertDialog open={!!confirmarId} onOpenChange={(o) => !o && setConfirmarId(null)}>
+        <AlertDialogContent className="rounded-2xl">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Reabrir caixa?</AlertDialogTitle>
+            <AlertDialogDescription>
+              A sessão voltará ao status "aberto" e a reabertura ficará registrada no histórico de auditoria.
+              Apenas administradores podem reabrir, e somente a última sessão do dia.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={reabrindo}>Cancelar</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={reabrindo}
+              onClick={(e) => { e.preventDefault(); if (confirmarId) handleReabrir(confirmarId); }}
+              style={{ background: HC_PRIMARY }}
+            >
+              {reabrindo ? <Loader2 className="w-4 h-4 animate-spin" /> : "Reabrir"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
+  );
+}
+
+function SessaoCard({ s, onReabrir }: { s: SessaoCaixaRow; onReabrir: () => void }) {
+  const badgeStyle =
+    s.status === "aberto"
+      ? { background: HC_SUCCESS_BG, color: HC_SUCCESS, label: "Aberto" }
+      : s.reaberto_em
+        ? { background: HC_WARN_BG, color: HC_WARN, label: "Reaberto" }
+        : { background: HC_PRIMARY_BG, color: HC_PRIMARY, label: "Fechado" };
+  const dif = s.diferenca;
+
+  return (
+    <div className="border rounded-[14px] p-4 bg-white">
+      <div className="flex items-start gap-3">
+        <div className="w-[34px] h-[34px] rounded-full flex items-center justify-center font-semibold text-white text-[13px] shrink-0"
+          style={{ background: HC_PRIMARY }}>
+          {s.operador.iniciais}
+        </div>
+        <div className="flex-1 min-w-0">
+          <div className="font-semibold text-slate-900 truncate">{s.operador.nome}</div>
+          <div className="text-[12px] text-slate-500 truncate">
+            {format(new Date(s.aberto_em), "HH:mm", { locale: ptBR })}
+            {" → "}
+            {s.fechado_em ? format(new Date(s.fechado_em), "HH:mm", { locale: ptBR }) : "—"}
+            {" · "}{s.loja_nome}
+          </div>
+        </div>
+        <div className="flex items-center gap-2 shrink-0">
+          <span className="text-[12px] px-2 py-1 rounded-md font-medium"
+            style={{ background: badgeStyle.background, color: badgeStyle.color }}>
+            {badgeStyle.label}
+          </span>
+          {s.podeReabrir && (
+            <Button
+              variant="outline"
+              onClick={onReabrir}
+              className="h-8 gap-1.5 rounded-lg text-[12px] font-semibold"
+              style={{ color: HC_WARN, borderColor: "#E5E7EB" }}
+            >
+              <TbRefresh className="w-4 h-4" /> Reabrir
+            </Button>
+          )}
+        </div>
+      </div>
+
+      <div className="mt-3 pt-3 border-t grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+        <ValorHC label="Saldo inicial" value={brl(s.saldo_inicial)} />
+        <ValorHC label="Vendas" value={brl(s.totalVendas)} />
+        <ValorHC label="Suprimentos" value={brl(s.totalSuprimentos)} />
+        <ValorHC label="Sangrias" value={brl(s.totalSangrias)} />
+        <ValorHC label="Saldo sistema" value={brl(s.saldo_final)} />
+        <ValorHC
+          label="Diferença"
+          value={brl(dif)}
+          color={dif === null || dif === undefined ? undefined : dif >= 0 ? HC_SUCCESS : HC_DANGER}
+        />
+      </div>
+
+      {s.reaberto_em && (
+        <div className="mt-3 text-[12px]" style={{ color: HC_WARN }}>
+          Reaberto por {s.reaberto_por_nome ?? "—"} em {format(new Date(s.reaberto_em), "dd/MM/yyyy", { locale: ptBR })} às {format(new Date(s.reaberto_em), "HH:mm", { locale: ptBR })}
+        </div>
+      )}
+      {!s.ehUltimaDoDia && s.status === "fechado" && (
+        <div className="mt-2 text-[12px] text-slate-500 flex items-center gap-1.5">
+          <TbLock className="w-3.5 h-3.5" /> Só a última sessão do dia pode ser reaberta
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ValorHC({ label, value, color }: { label: string; value: string; color?: string }) {
+  return (
+    <div className="min-w-0">
+      <div className="text-[12px] text-slate-500">{label}</div>
+      <div className="text-[13px] font-semibold truncate" style={{ color: color ?? "#0F172A" }}>{value}</div>
+    </div>
+  );
+}
+

@@ -7705,6 +7705,32 @@ export type Database = {
       process_estoque_inteligente: { Args: never; Returns: undefined }
       process_tenant_lifecycle: { Args: never; Returns: undefined }
       purge_canceled_data: { Args: never; Returns: undefined }
+      reabrir_caixa: {
+        Args: { p_sessao_id: string }
+        Returns: {
+          aberto_em: string
+          audit_log: Json | null
+          created_at: string
+          diferenca: number | null
+          fechado_em: string | null
+          id: string
+          loja_id: string
+          reaberto_em: string | null
+          reaberto_por: string | null
+          saldo_declarado: number | null
+          saldo_final: number | null
+          saldo_inicial: number
+          status: string
+          tenant_id: string
+          usuario_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "caixa_sessoes"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       read_email_batch: {
         Args: { batch_size: number; queue_name: string; vt: number }
         Returns: {
