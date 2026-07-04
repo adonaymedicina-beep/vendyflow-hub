@@ -32,7 +32,6 @@ import { Route as AppPortalContadorRouteImport } from './routes/app/portal-conta
 import { Route as AppPdvRouteImport } from './routes/app/pdv'
 import { Route as AppNpsRouteImport } from './routes/app/nps'
 import { Route as AppMalinhasRouteImport } from './routes/app/malinhas'
-import { Route as AppLubotRouteImport } from './routes/app/lubot'
 import { Route as AppIndicacoesRouteImport } from './routes/app/indicacoes'
 import { Route as AppImportacaoRouteImport } from './routes/app/importacao'
 import { Route as AppFinanceiroRouteImport } from './routes/app/financeiro'
@@ -60,6 +59,7 @@ import { Route as AppVendasIndexRouteImport } from './routes/app/vendas/index'
 import { Route as AppRhIndexRouteImport } from './routes/app/rh/index'
 import { Route as AppProdutosIndexRouteImport } from './routes/app/produtos.index'
 import { Route as AppMetasIndexRouteImport } from './routes/app/metas/index'
+import { Route as AppLubotIndexRouteImport } from './routes/app/lubot.index'
 import { Route as AppFinanceiroIndexRouteImport } from './routes/app/financeiro/index'
 import { Route as LovableEmailSuppressionRouteImport } from './routes/lovable/email/suppression'
 import { Route as AppRhPontoRouteImport } from './routes/app/rh/ponto'
@@ -232,11 +232,6 @@ const AppMalinhasRoute = AppMalinhasRouteImport.update({
   path: '/malinhas',
   getParentRoute: () => AppRoute,
 } as any)
-const AppLubotRoute = AppLubotRouteImport.update({
-  id: '/lubot',
-  path: '/lubot',
-  getParentRoute: () => AppRoute,
-} as any)
 const AppIndicacoesRoute = AppIndicacoesRouteImport.update({
   id: '/indicacoes',
   path: '/indicacoes',
@@ -373,6 +368,11 @@ const AppMetasIndexRoute = AppMetasIndexRouteImport.update({
   path: '/metas/',
   getParentRoute: () => AppRoute,
 } as any)
+const AppLubotIndexRoute = AppLubotIndexRouteImport.update({
+  id: '/lubot/',
+  path: '/lubot/',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppFinanceiroIndexRoute = AppFinanceiroIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -414,9 +414,9 @@ const AppRhAdvertenciasRoute = AppRhAdvertenciasRouteImport.update({
   getParentRoute: () => AppRoute,
 } as any)
 const AppLubotNumerosRoute = AppLubotNumerosRouteImport.update({
-  id: '/numeros',
-  path: '/numeros',
-  getParentRoute: () => AppLubotRoute,
+  id: '/lubot/numeros',
+  path: '/lubot/numeros',
+  getParentRoute: () => AppRoute,
 } as any)
 const AppFiscalNotasRoute = AppFiscalNotasRouteImport.update({
   id: '/fiscal/notas',
@@ -705,7 +705,6 @@ export interface FileRoutesByFullPath {
   '/app/financeiro': typeof AppFinanceiroRouteWithChildren
   '/app/importacao': typeof AppImportacaoRoute
   '/app/indicacoes': typeof AppIndicacoesRoute
-  '/app/lubot': typeof AppLubotRouteWithChildren
   '/app/malinhas': typeof AppMalinhasRoute
   '/app/nps': typeof AppNpsRoute
   '/app/pdv': typeof AppPdvRoute
@@ -751,6 +750,7 @@ export interface FileRoutesByFullPath {
   '/app/rh/ponto': typeof AppRhPontoRouteWithChildren
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/app/financeiro/': typeof AppFinanceiroIndexRoute
+  '/app/lubot/': typeof AppLubotIndexRoute
   '/app/metas/': typeof AppMetasIndexRoute
   '/app/produtos/': typeof AppProdutosIndexRoute
   '/app/rh/': typeof AppRhIndexRoute
@@ -811,7 +811,6 @@ export interface FileRoutesByTo {
   '/app/fidelidade': typeof AppFidelidadeRoute
   '/app/importacao': typeof AppImportacaoRoute
   '/app/indicacoes': typeof AppIndicacoesRoute
-  '/app/lubot': typeof AppLubotRouteWithChildren
   '/app/malinhas': typeof AppMalinhasRoute
   '/app/nps': typeof AppNpsRoute
   '/app/pdv': typeof AppPdvRoute
@@ -855,6 +854,7 @@ export interface FileRoutesByTo {
   '/app/rh/ponto': typeof AppRhPontoRouteWithChildren
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/app/financeiro': typeof AppFinanceiroIndexRoute
+  '/app/lubot': typeof AppLubotIndexRoute
   '/app/metas': typeof AppMetasIndexRoute
   '/app/produtos': typeof AppProdutosIndexRoute
   '/app/rh': typeof AppRhIndexRoute
@@ -918,7 +918,6 @@ export interface FileRoutesById {
   '/app/financeiro': typeof AppFinanceiroRouteWithChildren
   '/app/importacao': typeof AppImportacaoRoute
   '/app/indicacoes': typeof AppIndicacoesRoute
-  '/app/lubot': typeof AppLubotRouteWithChildren
   '/app/malinhas': typeof AppMalinhasRoute
   '/app/nps': typeof AppNpsRoute
   '/app/pdv': typeof AppPdvRoute
@@ -964,6 +963,7 @@ export interface FileRoutesById {
   '/app/rh/ponto': typeof AppRhPontoRouteWithChildren
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/app/financeiro/': typeof AppFinanceiroIndexRoute
+  '/app/lubot/': typeof AppLubotIndexRoute
   '/app/metas/': typeof AppMetasIndexRoute
   '/app/produtos/': typeof AppProdutosIndexRoute
   '/app/rh/': typeof AppRhIndexRoute
@@ -1028,7 +1028,6 @@ export interface FileRouteTypes {
     | '/app/financeiro'
     | '/app/importacao'
     | '/app/indicacoes'
-    | '/app/lubot'
     | '/app/malinhas'
     | '/app/nps'
     | '/app/pdv'
@@ -1074,6 +1073,7 @@ export interface FileRouteTypes {
     | '/app/rh/ponto'
     | '/lovable/email/suppression'
     | '/app/financeiro/'
+    | '/app/lubot/'
     | '/app/metas/'
     | '/app/produtos/'
     | '/app/rh/'
@@ -1134,7 +1134,6 @@ export interface FileRouteTypes {
     | '/app/fidelidade'
     | '/app/importacao'
     | '/app/indicacoes'
-    | '/app/lubot'
     | '/app/malinhas'
     | '/app/nps'
     | '/app/pdv'
@@ -1178,6 +1177,7 @@ export interface FileRouteTypes {
     | '/app/rh/ponto'
     | '/lovable/email/suppression'
     | '/app/financeiro'
+    | '/app/lubot'
     | '/app/metas'
     | '/app/produtos'
     | '/app/rh'
@@ -1240,7 +1240,6 @@ export interface FileRouteTypes {
     | '/app/financeiro'
     | '/app/importacao'
     | '/app/indicacoes'
-    | '/app/lubot'
     | '/app/malinhas'
     | '/app/nps'
     | '/app/pdv'
@@ -1286,6 +1285,7 @@ export interface FileRouteTypes {
     | '/app/rh/ponto'
     | '/lovable/email/suppression'
     | '/app/financeiro/'
+    | '/app/lubot/'
     | '/app/metas/'
     | '/app/produtos/'
     | '/app/rh/'
@@ -1515,13 +1515,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMalinhasRouteImport
       parentRoute: typeof AppRoute
     }
-    '/app/lubot': {
-      id: '/app/lubot'
-      path: '/lubot'
-      fullPath: '/app/lubot'
-      preLoaderRoute: typeof AppLubotRouteImport
-      parentRoute: typeof AppRoute
-    }
     '/app/indicacoes': {
       id: '/app/indicacoes'
       path: '/indicacoes'
@@ -1711,6 +1704,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMetasIndexRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/lubot/': {
+      id: '/app/lubot/'
+      path: '/lubot'
+      fullPath: '/app/lubot/'
+      preLoaderRoute: typeof AppLubotIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/financeiro/': {
       id: '/app/financeiro/'
       path: '/'
@@ -1769,10 +1769,10 @@ declare module '@tanstack/react-router' {
     }
     '/app/lubot/numeros': {
       id: '/app/lubot/numeros'
-      path: '/numeros'
+      path: '/lubot/numeros'
       fullPath: '/app/lubot/numeros'
       preLoaderRoute: typeof AppLubotNumerosRouteImport
-      parentRoute: typeof AppLubotRoute
+      parentRoute: typeof AppRoute
     }
     '/app/fiscal/notas': {
       id: '/app/fiscal/notas'
@@ -2163,18 +2163,6 @@ const AppFinanceiroRouteWithChildren = AppFinanceiroRoute._addFileChildren(
   AppFinanceiroRouteChildren,
 )
 
-interface AppLubotRouteChildren {
-  AppLubotNumerosRoute: typeof AppLubotNumerosRoute
-}
-
-const AppLubotRouteChildren: AppLubotRouteChildren = {
-  AppLubotNumerosRoute: AppLubotNumerosRoute,
-}
-
-const AppLubotRouteWithChildren = AppLubotRoute._addFileChildren(
-  AppLubotRouteChildren,
-)
-
 interface AppProdutosRouteChildren {
   AppProdutosIndexRoute: typeof AppProdutosIndexRoute
   AppProdutosIdHistoricoRoute: typeof AppProdutosIdHistoricoRoute
@@ -2224,7 +2212,6 @@ interface AppRouteChildren {
   AppFinanceiroRoute: typeof AppFinanceiroRouteWithChildren
   AppImportacaoRoute: typeof AppImportacaoRoute
   AppIndicacoesRoute: typeof AppIndicacoesRoute
-  AppLubotRoute: typeof AppLubotRouteWithChildren
   AppMalinhasRoute: typeof AppMalinhasRoute
   AppNpsRoute: typeof AppNpsRoute
   AppPdvRoute: typeof AppPdvRoute
@@ -2241,12 +2228,14 @@ interface AppRouteChildren {
   AppEstoqueTransferenciasRoute: typeof AppEstoqueTransferenciasRoute
   AppFiscalCalendarioRoute: typeof AppFiscalCalendarioRoute
   AppFiscalNotasRoute: typeof AppFiscalNotasRoute
+  AppLubotNumerosRoute: typeof AppLubotNumerosRoute
   AppRhAdvertenciasRoute: typeof AppRhAdvertenciasRoute
   AppRhFeriasRoute: typeof AppRhFeriasRoute
   AppRhFolhaRoute: typeof AppRhFolhaRoute
   AppRhFuncionariosRoute: typeof AppRhFuncionariosRoute
   AppRhJornadaRoute: typeof AppRhJornadaRoute
   AppRhPontoRoute: typeof AppRhPontoRouteWithChildren
+  AppLubotIndexRoute: typeof AppLubotIndexRoute
   AppMetasIndexRoute: typeof AppMetasIndexRoute
   AppRhIndexRoute: typeof AppRhIndexRoute
   AppVendasIndexRoute: typeof AppVendasIndexRoute
@@ -2276,7 +2265,6 @@ const AppRouteChildren: AppRouteChildren = {
   AppFinanceiroRoute: AppFinanceiroRouteWithChildren,
   AppImportacaoRoute: AppImportacaoRoute,
   AppIndicacoesRoute: AppIndicacoesRoute,
-  AppLubotRoute: AppLubotRouteWithChildren,
   AppMalinhasRoute: AppMalinhasRoute,
   AppNpsRoute: AppNpsRoute,
   AppPdvRoute: AppPdvRoute,
@@ -2293,12 +2281,14 @@ const AppRouteChildren: AppRouteChildren = {
   AppEstoqueTransferenciasRoute: AppEstoqueTransferenciasRoute,
   AppFiscalCalendarioRoute: AppFiscalCalendarioRoute,
   AppFiscalNotasRoute: AppFiscalNotasRoute,
+  AppLubotNumerosRoute: AppLubotNumerosRoute,
   AppRhAdvertenciasRoute: AppRhAdvertenciasRoute,
   AppRhFeriasRoute: AppRhFeriasRoute,
   AppRhFolhaRoute: AppRhFolhaRoute,
   AppRhFuncionariosRoute: AppRhFuncionariosRoute,
   AppRhJornadaRoute: AppRhJornadaRoute,
   AppRhPontoRoute: AppRhPontoRouteWithChildren,
+  AppLubotIndexRoute: AppLubotIndexRoute,
   AppMetasIndexRoute: AppMetasIndexRoute,
   AppRhIndexRoute: AppRhIndexRoute,
   AppVendasIndexRoute: AppVendasIndexRoute,
@@ -2361,13 +2351,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
