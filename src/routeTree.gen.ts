@@ -81,6 +81,7 @@ import { Route as AppFinanceiroComissoesRouteImport } from './routes/app/finance
 import { Route as AppFinanceiroCarteiraRouteImport } from './routes/app/financeiro/carteira'
 import { Route as AppEstoqueTransferenciasRouteImport } from './routes/app/estoque/transferencias'
 import { Route as AppEstoqueLotesRouteImport } from './routes/app/estoque.lotes'
+import { Route as AppEstoqueHistoricoRouteImport } from './routes/app/estoque/historico'
 import { Route as AppEstoqueAuditoriaRouteImport } from './routes/app/estoque.auditoria'
 import { Route as AppCrmSegmentosRouteImport } from './routes/app/crm.segmentos'
 import { Route as AppCrmHistoricoRouteImport } from './routes/app/crm.historico'
@@ -480,6 +481,11 @@ const AppEstoqueLotesRoute = AppEstoqueLotesRouteImport.update({
   path: '/estoque/lotes',
   getParentRoute: () => AppRoute,
 } as any)
+const AppEstoqueHistoricoRoute = AppEstoqueHistoricoRouteImport.update({
+  id: '/estoque/historico',
+  path: '/estoque/historico',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppEstoqueAuditoriaRoute = AppEstoqueAuditoriaRouteImport.update({
   id: '/estoque/auditoria',
   path: '/estoque/auditoria',
@@ -723,6 +729,7 @@ export interface FileRoutesByFullPath {
   '/app/crm/historico': typeof AppCrmHistoricoRoute
   '/app/crm/segmentos': typeof AppCrmSegmentosRoute
   '/app/estoque/auditoria': typeof AppEstoqueAuditoriaRoute
+  '/app/estoque/historico': typeof AppEstoqueHistoricoRoute
   '/app/estoque/lotes': typeof AppEstoqueLotesRoute
   '/app/estoque/transferencias': typeof AppEstoqueTransferenciasRoute
   '/app/financeiro/carteira': typeof AppFinanceiroCarteiraRoute
@@ -826,6 +833,7 @@ export interface FileRoutesByTo {
   '/app/crm/historico': typeof AppCrmHistoricoRoute
   '/app/crm/segmentos': typeof AppCrmSegmentosRoute
   '/app/estoque/auditoria': typeof AppEstoqueAuditoriaRoute
+  '/app/estoque/historico': typeof AppEstoqueHistoricoRoute
   '/app/estoque/lotes': typeof AppEstoqueLotesRoute
   '/app/estoque/transferencias': typeof AppEstoqueTransferenciasRoute
   '/app/financeiro/carteira': typeof AppFinanceiroCarteiraRoute
@@ -934,6 +942,7 @@ export interface FileRoutesById {
   '/app/crm/historico': typeof AppCrmHistoricoRoute
   '/app/crm/segmentos': typeof AppCrmSegmentosRoute
   '/app/estoque/auditoria': typeof AppEstoqueAuditoriaRoute
+  '/app/estoque/historico': typeof AppEstoqueHistoricoRoute
   '/app/estoque/lotes': typeof AppEstoqueLotesRoute
   '/app/estoque/transferencias': typeof AppEstoqueTransferenciasRoute
   '/app/financeiro/carteira': typeof AppFinanceiroCarteiraRoute
@@ -1043,6 +1052,7 @@ export interface FileRouteTypes {
     | '/app/crm/historico'
     | '/app/crm/segmentos'
     | '/app/estoque/auditoria'
+    | '/app/estoque/historico'
     | '/app/estoque/lotes'
     | '/app/estoque/transferencias'
     | '/app/financeiro/carteira'
@@ -1146,6 +1156,7 @@ export interface FileRouteTypes {
     | '/app/crm/historico'
     | '/app/crm/segmentos'
     | '/app/estoque/auditoria'
+    | '/app/estoque/historico'
     | '/app/estoque/lotes'
     | '/app/estoque/transferencias'
     | '/app/financeiro/carteira'
@@ -1253,6 +1264,7 @@ export interface FileRouteTypes {
     | '/app/crm/historico'
     | '/app/crm/segmentos'
     | '/app/estoque/auditoria'
+    | '/app/estoque/historico'
     | '/app/estoque/lotes'
     | '/app/estoque/transferencias'
     | '/app/financeiro/carteira'
@@ -1846,6 +1858,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppEstoqueLotesRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/estoque/historico': {
+      id: '/app/estoque/historico'
+      path: '/estoque/historico'
+      fullPath: '/app/estoque/historico'
+      preLoaderRoute: typeof AppEstoqueHistoricoRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/estoque/auditoria': {
       id: '/app/estoque/auditoria'
       path: '/estoque/auditoria'
@@ -2217,6 +2236,7 @@ interface AppRouteChildren {
   AppAdminConsumoIaRoute: typeof AppAdminConsumoIaRoute
   AppChamadosNovoRoute: typeof AppChamadosNovoRoute
   AppEstoqueAuditoriaRoute: typeof AppEstoqueAuditoriaRoute
+  AppEstoqueHistoricoRoute: typeof AppEstoqueHistoricoRoute
   AppEstoqueLotesRoute: typeof AppEstoqueLotesRoute
   AppEstoqueTransferenciasRoute: typeof AppEstoqueTransferenciasRoute
   AppFiscalCalendarioRoute: typeof AppFiscalCalendarioRoute
@@ -2268,6 +2288,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppAdminConsumoIaRoute: AppAdminConsumoIaRoute,
   AppChamadosNovoRoute: AppChamadosNovoRoute,
   AppEstoqueAuditoriaRoute: AppEstoqueAuditoriaRoute,
+  AppEstoqueHistoricoRoute: AppEstoqueHistoricoRoute,
   AppEstoqueLotesRoute: AppEstoqueLotesRoute,
   AppEstoqueTransferenciasRoute: AppEstoqueTransferenciasRoute,
   AppFiscalCalendarioRoute: AppFiscalCalendarioRoute,
