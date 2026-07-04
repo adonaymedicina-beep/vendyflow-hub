@@ -197,7 +197,7 @@ function CRMContent() {
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4 sm:flex sm:flex-wrap sm:justify-between">
         <div className="min-w-0">
           <h1 className="text-3xl font-bold tracking-tight text-slate-900">CRM — Clientes</h1>
-          <p className="text-slate-500 text-sm mt-1">Visão geral da base de clientes · Hoje, {dataHoje}</p>
+          
         </div>
         <div className="flex items-center gap-2 flex-wrap">
           <Button variant="outline" className="h-10 rounded-xl gap-2" onClick={exportarClientes}>
