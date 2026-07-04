@@ -28,6 +28,7 @@ import {
   useDeleteLuFaq,
   type LuFaqRow,
 } from "@/hooks/useLuFaq";
+import { WhatsappPreview } from "@/components/lubot/config/WhatsappPreview";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
