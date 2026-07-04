@@ -234,7 +234,7 @@ function HistoricoEstoquePage() {
           )}
 
           <div className={cn("md:col-span-3", lojas.length <= 1 && "md:col-span-4")}>
-            <label className="text-[12px] font-semibold text-[#3C3489] block mb-1.5">Quem cadastrou</label>
+            <label className="text-[12px] font-semibold text-[#3C3489] block mb-1.5">Quem fez</label>
             <Select value={autorId} onValueChange={setAutorId}>
               <SelectTrigger className="h-9 rounded-[10px] border-[#E5E7EB] bg-white text-[13px]">
                 <SelectValue />
