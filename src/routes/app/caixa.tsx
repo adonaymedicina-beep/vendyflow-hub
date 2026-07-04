@@ -356,6 +356,14 @@ function Caixa() {
   }
 
   if (!sessao) {
+    if (!mostrarAbertura) {
+      return (
+        <HistoricoCaixaView
+          onAbrir={() => setMostrarAbertura(true)}
+          queryClient={queryClient}
+        />
+      );
+    }
     return (
       <div className="h-[calc(100vh-160px)] flex items-center justify-center animate-in fade-in zoom-in duration-500">
         <Card className="w-full max-w-md border-none shadow-2xl bg-white rounded-[40px] p-10 text-center">
@@ -378,10 +386,18 @@ function Caixa() {
             className="w-full h-16 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl font-black text-xl shadow-xl shadow-blue-100 transition-all hover:scale-[1.02] active:scale-[0.98]">
             {openMutation.isPending ? <Loader2 className="w-6 h-6 animate-spin" /> : "Abrir Caixa Agora"}
           </Button>
+          <button
+            type="button"
+            onClick={() => setMostrarAbertura(false)}
+            className="mt-6 text-sm text-slate-500 hover:text-slate-700 underline"
+          >
+            Voltar ao histórico
+          </button>
         </Card>
       </div>
     );
   }
+
 
   const movimentos = movimentacoes ?? [];
 
