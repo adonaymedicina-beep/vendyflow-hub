@@ -204,7 +204,7 @@ function MarketingPage() {
           </div>
           <div>
             <h1 className="text-3xl font-black tracking-tight text-slate-900">Marketing & Automações</h1>
-            <p className="text-slate-500 font-bold text-sm">Gerencie suas campanhas e gatilhos automáticos</p>
+            
           </div>
         </div>
         <Button
