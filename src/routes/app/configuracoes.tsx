@@ -107,7 +107,7 @@ function Configuracoes() {
           </div>
           <div>
             <h1 className="text-3xl font-black tracking-tight text-slate-900">Configurações</h1>
-            <p className="text-slate-500 font-bold text-sm">Central de administração do seu negócio</p>
+            
           </div>
         </div>
       </div>
