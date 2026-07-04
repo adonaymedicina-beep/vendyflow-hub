@@ -29,7 +29,7 @@ export const listarInstancias = createServerFn({ method: "GET" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data, error } = await supabaseAdmin
       .from("configuracoes_zapi")
-      .select("id, loja_id, instance_id, numero_whatsapp, ia_ativa, modo, is_active, webhook_secret, lojas(nome)")
+      .select("id, tenant_id, loja_id, instance_id, token, client_token, numero_whatsapp, ia_ativa, modo, is_active, webhook_secret, lojas(nome)")
       .in("tenant_id", tenantIds)
       .order("created_at", { ascending: true });
     if (error) throw error;
@@ -39,6 +39,86 @@ export const listarInstancias = createServerFn({ method: "GET" })
       loja_nome: c.lojas?.nome,
       webhook_url: `${appUrl}/api/public/whatsapp/webhook`,
     }));
+  });
+
+export const listarLojasParaZapi = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data, error } = await context.supabase
+      .from("lojas")
+      .select("id, nome")
+      .order("nome", { ascending: true });
+    if (error) throw error;
+    return data || [];
+  });
+
+export const upsertInstanciaZapi = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) =>
+    z.object({
+      id: z.string().uuid().optional(),
+      loja_id: z.string().uuid().nullable().optional(),
+      instance_id: z.string().min(1),
+      token: z.string().min(1),
+      client_token: z.string().min(1),
+      numero_whatsapp: z.string().optional().nullable(),
+    }).parse(input),
+  )
+  .handler(async ({ context, data }) => {
+    // Descobre tenant do usuário
+    const { data: members, error: memErr } = await context.supabase
+      .from("tenant_members")
+      .select("tenant_id")
+      .eq("user_id", context.userId)
+      .limit(1);
+    if (memErr) throw memErr;
+    const tenantId = members?.[0]?.tenant_id;
+    if (!tenantId) throw new Error("Tenant não encontrado");
+
+    if (data.id) {
+      const { error } = await context.supabase
+        .from("configuracoes_zapi")
+        .update({
+          loja_id: data.loja_id ?? null,
+          instance_id: data.instance_id,
+          token: data.token,
+          client_token: data.client_token,
+          numero_whatsapp: data.numero_whatsapp ?? null,
+        })
+        .eq("id", data.id);
+      if (error) throw error;
+      return { ok: true, id: data.id };
+    } else {
+      const { data: inserted, error } = await context.supabase
+        .from("configuracoes_zapi")
+        .insert({
+          tenant_id: tenantId,
+          loja_id: data.loja_id ?? null,
+          instance_id: data.instance_id,
+          token: data.token,
+          client_token: data.client_token,
+          numero_whatsapp: data.numero_whatsapp ?? null,
+          ia_ativa: false,
+          modo: "ambos",
+          is_active: false,
+        })
+        .select("id")
+        .single();
+      if (error) throw error;
+      return { ok: true, id: inserted.id };
+    }
+  });
+
+export const excluirInstanciaZapi = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => z.object({ id: z.string().uuid() }).parse(input))
+  .handler(async ({ context, data }) => {
+    const { error } = await context.supabase
+      .from("configuracoes_zapi")
+      .delete()
+      .eq("id", data.id);
+    if (error) throw error;
+    return { ok: true };
   });
 
 export const toggleIaInstancia = createServerFn({ method: "POST" })
