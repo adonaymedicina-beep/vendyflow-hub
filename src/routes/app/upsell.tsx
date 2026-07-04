@@ -70,7 +70,7 @@ function UpsellPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-black flex items-center gap-3"><Sparkles className="w-8 h-8 text-blue-600" /> Compre Junto / Upsell</h1>
-          <p className="text-slate-500 text-sm">Configure sugestões de produtos para aumentar o ticket médio</p>
+          
         </div>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild><Button className="gap-2"><Plus className="w-4 h-4" /> Nova Regra</Button></DialogTrigger>
