@@ -575,7 +575,7 @@ function ConfigLuPage() {
         {/* Prévia sticky */}
         <div className="min-w-0">
           <div className="min-[960px]:sticky min-[960px]:top-4">
-            <WhatsPreview form={form} storeName={tenant?.store_name ?? "sua loja"} />
+            <WhatsappPreview nomeBot={form.nome_bot} nivelEmoji={form.nivel_emoji} />
           </div>
         </div>
       </div>
