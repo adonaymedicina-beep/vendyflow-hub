@@ -112,7 +112,7 @@ export function WhatsappPreview({ nomeBot, nivelEmoji }: WhatsappPreviewProps) {
         </div>
         <div className="min-w-0">
           <div className="text-[13px] font-semibold truncate">{nome}</div>
-          <div className="text-[11px] opacity-80">online</div>
+          <div className="text-[12px] opacity-80">online</div>
         </div>
       </div>
 
@@ -123,7 +123,7 @@ export function WhatsappPreview({ nomeBot, nivelEmoji }: WhatsappPreviewProps) {
             return (
               <div key={i} className="flex justify-center py-2">
                 <div
-                  className="px-3 py-1 rounded-full text-[11px] font-semibold"
+                  className="px-3 py-1 rounded-full text-[12px] font-semibold"
                   style={{ background: "rgba(255,255,255,0.85)", color: "#3C3489" }}
                 >
                   {b.text}
@@ -146,7 +146,7 @@ export function WhatsappPreview({ nomeBot, nivelEmoji }: WhatsappPreviewProps) {
               >
                 <div>{b.text}</div>
                 {b.hora && (
-                  <div className="flex items-center justify-end gap-0.5 mt-0.5 text-[10px] opacity-60">
+                  <div className="flex items-center justify-end gap-0.5 mt-0.5 text-[12px] opacity-60">
                     <span>{b.hora}</span>
                     {mine && <IconCheck size={12} stroke={2} />}
                   </div>

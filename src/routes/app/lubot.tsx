@@ -335,7 +335,7 @@ function ConfigLuPage() {
             description="A Lu usa essas jogadas para vender mais."
             headerRight={
               <div
-                className="flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-semibold"
+                className="flex items-center gap-1 px-2 py-1 rounded-full text-[12px] font-semibold"
                 style={{ background: C.warnBg, color: C.warn }}
               >
                 <IconDiamond size={12} stroke={1.75} />
@@ -424,7 +424,7 @@ function ConfigLuPage() {
               <div className="flex items-center gap-2 text-[13px]">
                 <span style={{ color: C.accent }}>Cliente quer comprar</span>
                 <span
-                  className="flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold"
+                  className="flex items-center gap-1 px-2 py-0.5 rounded-full text-[12px] font-semibold"
                   style={{ background: C.successBg, color: C.success }}
                 >
                   <IconLock size={12} stroke={1.75} /> sempre ativo
