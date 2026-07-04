@@ -85,7 +85,7 @@ function TransferenciasEstoque() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-black tracking-tight text-slate-900">Transferências</h1>
-          <p className="text-slate-500 font-bold text-sm">Movimentação de estoque entre unidades</p>
+          
         </div>
         <Button 
           onClick={() => setIsTransferModalOpen(true)}
