@@ -248,7 +248,7 @@ function Importacao() {
           </div>
           <div>
             <h1 className="text-3xl font-black tracking-tight text-slate-900 uppercase">Importação de Dados</h1>
-            <p className="text-slate-500 font-bold text-sm">Migre seus dados de planilhas de forma segura e rápida</p>
+            
           </div>
         </div>
         {step !== "type" && step !== "processing" && (
