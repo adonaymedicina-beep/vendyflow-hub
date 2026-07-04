@@ -68,6 +68,11 @@ export interface LuConfig {
 
 export const LU_CONFIG_DEFAULTS: LuConfig = {
   ativa: true,
+  nome_bot: "Lu",
+  instrucoes_extras: null,
+  horario_inicio: null,
+  horario_fim: null,
+  mensagem_ausencia: null,
   formalidade: "equilibrada",
   nivel_emoji: "moderado",
   saudacao: null,
