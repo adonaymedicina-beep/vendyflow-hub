@@ -110,9 +110,6 @@ function EncomendasPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-black text-slate-900">Encomendas</h1>
-          <p className="text-slate-500 font-bold text-sm mt-1">
-            Gerencie pedidos especiais dos seus clientes
-          </p>
         </div>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
