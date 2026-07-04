@@ -213,14 +213,28 @@ export function useAutoresHistorico() {
     queryKey: ["historico-estoque-autores", tenantId],
     enabled: !!tenantId,
     queryFn: async () => {
-      const { data: prods, error } = await supabase
-        .from("produtos")
-        .select("created_by")
-        .eq("tenant_id", tenantId!)
-        .not("created_by", "is", null);
-      if (error) throw error;
+      const [{ data: prods, error: prodErr }, { data: movs, error: movErr }] = await Promise.all([
+        supabase
+          .from("produtos")
+          .select("created_by")
+          .eq("tenant_id", tenantId!)
+          .not("created_by", "is", null),
+        supabase
+          .from("movimentacoes_estoque")
+          .select("created_by")
+          .eq("tenant_id", tenantId!)
+          .not("created_by", "is", null),
+      ]);
+      if (prodErr) throw prodErr;
+      if (movErr) throw movErr;
 
-      const ids = Array.from(new Set((prods ?? []).map((p: any) => p.created_by).filter(Boolean)));
+      const ids = Array.from(
+        new Set(
+          [...(prods ?? []), ...(movs ?? [])]
+            .map((r: any) => r.created_by)
+            .filter(Boolean)
+        )
+      );
       if (ids.length === 0) return [];
 
       const { data: membros } = await supabase
