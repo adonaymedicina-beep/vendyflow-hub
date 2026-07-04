@@ -161,7 +161,7 @@ function Produtos() {
       </div>
 
       {/* Summary Row */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-6">
         {[
           { label: "Total em Estoque", value: totalEstoque.toString(), sub: "Unidades totais", icon: <Box className="w-4 h-4" /> },
           { label: "Itens Cadastrados", value: filteredProdutos?.length.toString() || "0", sub: "No catálogo", icon: <Layers className="w-4 h-4" /> },
