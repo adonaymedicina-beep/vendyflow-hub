@@ -171,7 +171,7 @@ function PontoPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-black tracking-tight flex items-center gap-2"><Clock className="w-7 h-7 text-blue-600" /> Controle de Ponto</h1>
-          <p className="text-slate-500 font-bold text-sm mt-1">Bipagem manual de entrada e saída</p>
+          
         </div>
         <div className="flex items-center gap-2">
           <CalIcon className="w-4 h-4 text-slate-400" />
