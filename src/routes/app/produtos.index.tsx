@@ -120,6 +120,20 @@ function Produtos() {
     p.produto_variantes?.some(v => (v.estoque || 0) <= (v.estoque_minimo || 0))
   ).length || 0;
 
+  const agora = Date.now();
+  const produtosComEstoque = filteredProdutos?.filter(p => {
+    const est = p.produto_variantes?.reduce((s: number, v: any) => s + (v.estoque || 0), 0) || 0;
+    return est > 0 && p.created_at;
+  }) || [];
+  const tempoMedioDias = produtosComEstoque.length > 0
+    ? Math.round(
+        produtosComEstoque.reduce((acc, p) => {
+          const dias = (agora - new Date(p.created_at as string).getTime()) / (1000 * 60 * 60 * 24);
+          return acc + Math.max(0, dias);
+        }, 0) / produtosComEstoque.length
+      )
+    : 0;
+
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
       {/* Header */}
@@ -147,11 +161,12 @@ function Produtos() {
       </div>
 
       {/* Summary Row */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-6">
         {[
           { label: "Total em Estoque", value: totalEstoque.toString(), sub: "Unidades totais", icon: <Box className="w-4 h-4" /> },
           { label: "Itens Cadastrados", value: filteredProdutos?.length.toString() || "0", sub: "No catálogo", icon: <Layers className="w-4 h-4" /> },
           { label: "Em Ruptura", value: produtosComRuptura.toString(), sub: "Ação necessária", icon: <AlertTriangle className={cn("w-4 h-4", produtosComRuptura > 0 ? "text-red-500" : "text-slate-300")} /> },
+          { label: "Tempo Médio Estoque", value: `${tempoMedioDias} d`, sub: "Desde o cadastro", icon: <HistoryIcon className="w-4 h-4" /> },
           { label: "Valor em Gôndola", value: `R$ ${(totalValor / 100).toLocaleString('pt-BR')}`, sub: "Preço de Venda", icon: <BarChart3 className="w-4 h-4" /> },
         ].map((s, i) => (
           <Card key={i} className="border-none shadow-sm bg-white">
