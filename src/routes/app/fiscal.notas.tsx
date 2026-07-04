@@ -127,6 +127,13 @@ function NotasFiscaisPage() {
             NFC-e emitidas pelo Vendy360. Consulte status, baixe XML/DANFE e reemita rejeitadas.
           </p>
         </div>
+        <Link
+          to="/app/configuracoes/fiscal"
+          className="inline-flex items-center gap-2 h-10 px-4 rounded-lg border border-slate-200 bg-white text-sm font-semibold text-slate-700 hover:bg-slate-50"
+        >
+          <Receipt className="w-4 h-4" />
+          Configurar emissão (NFC-e)
+        </Link>
       </div>
 
       {/* KPIs */}
