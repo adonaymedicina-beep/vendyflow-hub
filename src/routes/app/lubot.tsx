@@ -28,6 +28,7 @@ import {
   useDeleteLuFaq,
   type LuFaqRow,
 } from "@/hooks/useLuFaq";
+import { WhatsappPreview } from "@/components/lubot/config/WhatsappPreview";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -575,7 +576,7 @@ function ConfigLuPage() {
         {/* Prévia sticky */}
         <div className="min-w-0">
           <div className="min-[960px]:sticky min-[960px]:top-4">
-            <WhatsPreview form={form} storeName={tenant?.store_name ?? "sua loja"} />
+            <WhatsappPreview nomeBot={form.nome_bot} nivelEmoji={form.nivel_emoji} />
           </div>
         </div>
       </div>
@@ -818,79 +819,7 @@ function FaqSection() {
   );
 }
 
-// ============================================================
-// Prévia WhatsApp
-// ============================================================
-function WhatsPreview({ form, storeName }: { form: LuConfig; storeName: string }) {
-  const nome = form.nome_bot || "Lu";
-  const emoji =
-    form.nivel_emoji === "bastante" ? "💜✨" : form.nivel_emoji === "moderado" ? "💜" : "";
-  const saudacao =
-    (form.saudacao?.trim() ||
-      (form.formalidade === "formal"
-        ? `Olá! Sou ${nome}, da ${storeName}. Como posso ajudá-la?`
-        : form.formalidade === "descontraida"
-        ? `Oiê! Aqui é a ${nome} da ${storeName} ${emoji}`
-        : `Oi! Sou a ${nome} da ${storeName} ${emoji} Como posso te ajudar?`)) as string;
 
-  const bolhas = useMemo(() => {
-    const arr: { from: "bot" | "cli"; text: string }[] = [
-      { from: "bot", text: saudacao },
-      { from: "cli", text: "oi, vcs têm vestido preto tam M?" },
-    ];
-    if (form.responde_estoque) {
-      arr.push({
-        from: "bot",
-        text: `Tenho sim ${emoji} temos 3 modelos em M disponíveis agora.`,
-      });
-    }
-    if (form.ic_upsell) {
-      arr.push({
-        from: "bot",
-        text: `Se levar 2 peças, sai com 10% off ${form.nivel_emoji !== "nenhum" ? "🛍️" : ""}`,
-      });
-    }
-    return arr;
-  }, [saudacao, emoji, form.responde_estoque, form.ic_upsell, form.nivel_emoji]);
-
-  return (
-    <div
-      className="rounded-[14px] border overflow-hidden"
-      style={{ borderColor: C.border, background: "#EDE4DD" }}
-    >
-      <div
-        className="flex items-center gap-2 px-4 py-3"
-        style={{ background: "#075E54", color: "#fff" }}
-      >
-        <div className="w-8 h-8 rounded-full bg-white/20 grid place-items-center text-[13px] font-semibold">
-          {nome[0]?.toUpperCase()}
-        </div>
-        <div className="min-w-0">
-          <div className="text-[13px] font-semibold truncate">{nome}</div>
-          <div className="text-[11px] opacity-80">online</div>
-        </div>
-      </div>
-      <div className="p-3 space-y-2 max-h-[70vh] overflow-y-auto">
-        {bolhas.map((b, i) => (
-          <div
-            key={i}
-            className={`flex ${b.from === "bot" ? "justify-start" : "justify-end"}`}
-          >
-            <div
-              className="max-w-[80%] px-3 py-2 rounded-2xl text-[13px] whitespace-pre-wrap"
-              style={{
-                background: b.from === "bot" ? "#fff" : "#DCF8C6",
-                color: "#0B1F1A",
-              }}
-            >
-              {b.text}
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
 
 // ============================================================
 // Componentes utilitários
