@@ -212,14 +212,37 @@ function Importacao() {
       setPreviewRows(previewData.previewRows);
       setTotalRows(previewData.totalRows);
       
-      // Auto mapping
+      // Auto mapping: para produtos usa aliases; para os demais usa match simples
+      const ALIASES_PRODUTOS: Record<string, string[]> = {
+        "Nome do Produto": ["nome do produto","nome","produto","descricao","descrição"],
+        "Cor": ["cor","color"],
+        "Tamanho": ["tamanho","size","numeracao","numeração"],
+        "Valor de Venda": ["valor de venda","preco de venda","preço de venda","preco","preço","preco venda"],
+        "Valor de Custo": ["valor de custo","preco de custo","preço de custo","custo","preco custo"],
+        "Quantidade em Estoque": ["quantidade em estoque","estoque","quantidade","qtd","qtde"],
+        "Código de Barras": ["codigo de barras","código de barras","ean","barras"],
+        "SKU": ["sku","codigo","código"],
+        "Categoria": ["categoria"],
+        "Marca": ["marca"],
+        "Fornecedor": ["fornecedor"],
+        "NCM": ["ncm"],
+      };
+      const norm = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g," ").trim().replace(/\s+/g," ");
       const initialMapping: FieldMapping = {};
       FIELD_OPTIONS[importType!].forEach(field => {
-        const match = previewData.columns.find((col: string) => 
-          col.toLowerCase().includes(field.label.toLowerCase()) || 
-          field.label.toLowerCase().includes(col.toLowerCase())
-        );
-        if (match) initialMapping[field.label] = match;
+        if (importType === "produtos") {
+          const aliases = ALIASES_PRODUTOS[field.label] ?? [field.label];
+          const match = previewData.columns.find((col: string) =>
+            aliases.some(a => norm(col) === norm(a))
+          );
+          if (match) initialMapping[field.label] = match;
+        } else {
+          const match = previewData.columns.find((col: string) =>
+            col.toLowerCase().includes(field.label.toLowerCase()) ||
+            field.label.toLowerCase().includes(col.toLowerCase())
+          );
+          if (match) initialMapping[field.label] = match;
+        }
       });
       setMapping(initialMapping);
 
