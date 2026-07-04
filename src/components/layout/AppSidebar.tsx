@@ -203,13 +203,17 @@ const groups: NavGroup[] = [
     ]
   },
   {
-    title: "ADMINISTRAÇÃO",
+    title: "CONFIGURAÇÕES",
     icon: <Settings className="w-4 h-4" />,
     items: [
+      { title: "Configuração geral", href: "/app/configuracoes", icon: <Store className="w-4 h-4" /> },
+      { title: "Equipe & acessos", href: "/app/equipe", icon: <Users className="w-4 h-4" /> },
+      { title: "Lojas", href: "/app/configuracoes/lojas", icon: <Building2 className="w-4 h-4" /> },
+      { title: "Limites de desconto", href: "/app/configuracoes/descontos", icon: <Tag className="w-4 h-4" /> },
+      { title: "Importação", href: "/app/importacao", icon: <Database className="w-4 h-4" /> },
+      { title: "Notas fiscais", href: "/app/fiscal/notas", icon: <FileText className="w-4 h-4" /> },
       { title: "Backups", href: "/app/backups", icon: <HardDrive className="w-4 h-4" /> },
-      { title: "Configurações", href: "/app/configuracoes", icon: <Settings className="w-4 h-4" /> },
-      { title: "Fiscal (NFC-e)", href: "/app/configuracoes/fiscal", icon: <FileText className="w-4 h-4" /> },
-      { title: "Notas Fiscais", href: "/app/fiscal/notas", icon: <FileText className="w-4 h-4" /> },
+      { title: "Cancelar assinatura", href: "/app/configuracoes/cancelamento", icon: <CreditCard className="w-4 h-4" /> },
     ]
   }
 ];
