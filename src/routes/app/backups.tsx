@@ -150,7 +150,7 @@ function Backups() {
           </div>
           <div>
             <h1 className="text-3xl font-black tracking-tight text-slate-900">Backup & Recuperação</h1>
-            <p className="text-slate-500 font-bold text-sm">Segurança total para os dados da sua loja</p>
+            
           </div>
         </div>
         <div className="flex items-center gap-3">
