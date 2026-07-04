@@ -64,7 +64,7 @@ function LotesPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-black flex items-center gap-3"><Package className="w-8 h-8 text-blue-600" /> Lotes & Validade</h1>
-          <p className="text-slate-500 text-sm">Controle de lotes com data de validade</p>
+          
         </div>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild><Button className="gap-2"><Plus className="w-4 h-4" /> Novo Lote</Button></DialogTrigger>
