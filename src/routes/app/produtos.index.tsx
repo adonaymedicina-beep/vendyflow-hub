@@ -120,6 +120,20 @@ function Produtos() {
     p.produto_variantes?.some(v => (v.estoque || 0) <= (v.estoque_minimo || 0))
   ).length || 0;
 
+  const agora = Date.now();
+  const produtosComEstoque = filteredProdutos?.filter(p => {
+    const est = p.produto_variantes?.reduce((s: number, v: any) => s + (v.estoque || 0), 0) || 0;
+    return est > 0 && p.created_at;
+  }) || [];
+  const tempoMedioDias = produtosComEstoque.length > 0
+    ? Math.round(
+        produtosComEstoque.reduce((acc, p) => {
+          const dias = (agora - new Date(p.created_at as string).getTime()) / (1000 * 60 * 60 * 24);
+          return acc + Math.max(0, dias);
+        }, 0) / produtosComEstoque.length
+      )
+    : 0;
+
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
       {/* Header */}
