@@ -7716,6 +7716,7 @@ export type Database = {
         Args: { _plan: string; _tenant_id: string }
         Returns: undefined
       }
+      generate_internal_ean13: { Args: never; Returns: string }
       gerar_folha_pagamento:
         | {
             Args: { _ano: number; _funcionario_id: string; _mes: number }
