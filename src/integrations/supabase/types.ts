@@ -7784,6 +7784,7 @@ export type Database = {
         }
         Returns: Json
       }
+      resolve_tenant_plan: { Args: { _tenant_id: string }; Returns: string }
       responder_csat: {
         Args: { p_comentario: string; p_nota: number; p_token: string }
         Returns: boolean
