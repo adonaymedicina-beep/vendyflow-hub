@@ -58,12 +58,18 @@ const FIELD_OPTIONS: Record<string, { label: string; required?: boolean }[]> = {
     { label: "data_nascimento" },
   ],
   produtos: [
-    { label: "nome", required: true },
-    { label: "sku" },
-    { label: "ean" },
-    { label: "preco_custo" },
-    { label: "preco_venda", required: true },
-    { label: "descricao" },
+    { label: "Nome do Produto", required: true },
+    { label: "Cor", required: true },
+    { label: "Tamanho", required: true },
+    { label: "Valor de Venda", required: true },
+    { label: "Valor de Custo", required: true },
+    { label: "Quantidade em Estoque", required: true },
+    { label: "Código de Barras" },
+    { label: "SKU" },
+    { label: "Categoria" },
+    { label: "Marca" },
+    { label: "Fornecedor" },
+    { label: "NCM" },
   ],
   funcionarios: [
     { label: "nome", required: true },
@@ -95,6 +101,33 @@ function Importacao() {
   const [erros, setErros] = useState(0);
   const [loading, setLoading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const downloadTemplateProdutos = () => {
+    const headers = [
+      "Nome do Produto","Cor","Tamanho","Valor de Venda","Valor de Custo",
+      "Quantidade em Estoque","Código de Barras","SKU","Categoria","Marca","Fornecedor","NCM",
+    ];
+    const exemplos = [
+      ["Camiseta Basic","Preto","M","49,90","20,00","10","","","Camisetas","Vendy","Fornecedor X","6109.10.00"],
+      ["Camiseta Basic","Preto","G","49,90","20,00","8","","","Camisetas","Vendy","Fornecedor X","6109.10.00"],
+      ["Camiseta Basic","Branco","M","49,90","20,00","5","","","Camisetas","Vendy","Fornecedor X","6109.10.00"],
+      ["Calça Jeans Slim","Azul","40","199,90","80,00","3","","","Calças","Vendy","","6203.42.00"],
+    ];
+    const linhas = [headers, ...exemplos].map((r) =>
+      r.map((c) => {
+        const s = String(c ?? "");
+        return /[;"\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+      }).join(";")
+    );
+    const csv = "\uFEFF" + linhas.join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "modelo-produtos-vendy360.csv";
+    a.click();
+    URL.revokeObjectURL(url);
+  };
 
   useEffect(() => {
     if (jobId && step === "processing") {
@@ -179,14 +212,37 @@ function Importacao() {
       setPreviewRows(previewData.previewRows);
       setTotalRows(previewData.totalRows);
       
-      // Auto mapping
+      // Auto mapping: para produtos usa aliases; para os demais usa match simples
+      const ALIASES_PRODUTOS: Record<string, string[]> = {
+        "Nome do Produto": ["nome do produto","nome","produto","descricao","descrição"],
+        "Cor": ["cor","color"],
+        "Tamanho": ["tamanho","size","numeracao","numeração"],
+        "Valor de Venda": ["valor de venda","preco de venda","preço de venda","preco","preço","preco venda"],
+        "Valor de Custo": ["valor de custo","preco de custo","preço de custo","custo","preco custo"],
+        "Quantidade em Estoque": ["quantidade em estoque","estoque","quantidade","qtd","qtde"],
+        "Código de Barras": ["codigo de barras","código de barras","ean","barras"],
+        "SKU": ["sku","codigo","código"],
+        "Categoria": ["categoria"],
+        "Marca": ["marca"],
+        "Fornecedor": ["fornecedor"],
+        "NCM": ["ncm"],
+      };
+      const norm = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g," ").trim().replace(/\s+/g," ");
       const initialMapping: FieldMapping = {};
       FIELD_OPTIONS[importType!].forEach(field => {
-        const match = previewData.columns.find((col: string) => 
-          col.toLowerCase().includes(field.label.toLowerCase()) || 
-          field.label.toLowerCase().includes(col.toLowerCase())
-        );
-        if (match) initialMapping[field.label] = match;
+        if (importType === "produtos") {
+          const aliases = ALIASES_PRODUTOS[field.label] ?? [field.label];
+          const match = previewData.columns.find((col: string) =>
+            aliases.some(a => norm(col) === norm(a))
+          );
+          if (match) initialMapping[field.label] = match;
+        } else {
+          const match = previewData.columns.find((col: string) =>
+            col.toLowerCase().includes(field.label.toLowerCase()) ||
+            field.label.toLowerCase().includes(col.toLowerCase())
+          );
+          if (match) initialMapping[field.label] = match;
+        }
       });
       setMapping(initialMapping);
 
@@ -300,6 +356,27 @@ function Importacao() {
                   disabled={loading}
                 />
               </div>
+              {importType === "produtos" && (
+                <div className="max-w-xl mx-auto mt-8 space-y-4">
+                  <div className="bg-amber-50 border border-amber-100 rounded-2xl p-4 text-left">
+                    <p className="text-sm font-bold text-amber-800 mb-1">Como montar sua planilha</p>
+                    <p className="text-xs font-medium text-amber-700 leading-relaxed">
+                      Cada linha é uma <b>variação</b> (Cor + Tamanho). Linhas com o mesmo
+                      <b> Nome do Produto</b> viram <b>1 produto com várias variações</b>.
+                      Obrigatórios: Nome, Cor, Tamanho, Valor de Venda, Valor de Custo, Quantidade.
+                      Se SKU ou Código de Barras vierem vazios, geramos automaticamente.
+                    </p>
+                  </div>
+                  <Button
+                    variant="outline"
+                    type="button"
+                    onClick={(e) => { e.stopPropagation(); downloadTemplateProdutos(); }}
+                    className="rounded-xl font-black h-11 gap-2"
+                  >
+                    <Download className="w-4 h-4" /> Baixar modelo (.csv)
+                  </Button>
+                </div>
+              )}
            </div>
         </Card>
       )}

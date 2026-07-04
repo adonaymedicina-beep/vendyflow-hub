@@ -6065,9 +6065,11 @@ export type Database = {
           csosn: string | null
           descricao: string | null
           ean: string | null
+          fornecedor_id: string | null
           ibs_cbs: Json | null
           id: string
           loja_id: string | null
+          marca: string | null
           ncm: string | null
           nome: string
           origem_mercadoria: number | null
@@ -6088,9 +6090,11 @@ export type Database = {
           csosn?: string | null
           descricao?: string | null
           ean?: string | null
+          fornecedor_id?: string | null
           ibs_cbs?: Json | null
           id?: string
           loja_id?: string | null
+          marca?: string | null
           ncm?: string | null
           nome: string
           origem_mercadoria?: number | null
@@ -6111,9 +6115,11 @@ export type Database = {
           csosn?: string | null
           descricao?: string | null
           ean?: string | null
+          fornecedor_id?: string | null
           ibs_cbs?: Json | null
           id?: string
           loja_id?: string | null
+          marca?: string | null
           ncm?: string | null
           nome?: string
           origem_mercadoria?: number | null
@@ -6130,6 +6136,13 @@ export type Database = {
             columns: ["categoria_id"]
             isOneToOne: false
             referencedRelation: "categorias"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "produtos_fornecedor_id_fkey"
+            columns: ["fornecedor_id"]
+            isOneToOne: false
+            referencedRelation: "fornecedores"
             referencedColumns: ["id"]
           },
           {
