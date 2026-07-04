@@ -142,16 +142,12 @@ export function useHistoricoEstoque(filtros: HistoricoFiltros) {
       }));
 
       // ============ MOVIMENTAÇÕES DE ESTOQUE ============
-      // Reutiliza a MESMA tabela usada em /app/produtos/$id/historico:
-      // movimentacoes_estoque (join via produto_variantes -> produtos).
-      // Essa tabela não possui coluna de usuário; quando autorId for informado,
-      // a lista de movimentações é retornada vazia.
       let movimentacoes: MovimentacaoRow[] = [];
-      if (!filtros.autorId) {
+      {
         let movQuery = supabase
           .from("movimentacoes_estoque")
           .select(
-            "id, tipo, quantidade, motivo, created_at, loja_id, variante_id, produto_variantes!inner(id, produto_id, produtos!inner(id, nome, sku, codigo_barras, ean, tenant_id, categorias(nome)))"
+            "id, tipo, quantidade, motivo, created_at, loja_id, variante_id, created_by, produto_variantes!inner(id, produto_id, produtos!inner(id, nome, sku, codigo_barras, ean, tenant_id, categorias(nome)))"
           )
           .eq("tenant_id", tenantId!)
           .gte("created_at", de)
@@ -160,6 +156,7 @@ export function useHistoricoEstoque(filtros: HistoricoFiltros) {
           .limit(1000);
 
         if (filtros.lojaId) movQuery = movQuery.eq("loja_id", filtros.lojaId);
+        if (filtros.autorId) movQuery = movQuery.eq("created_by", filtros.autorId);
 
         const { data: movData, error: movErr } = await movQuery;
         if (movErr) throw movErr;
@@ -179,7 +176,7 @@ export function useHistoricoEstoque(filtros: HistoricoFiltros) {
               codigo_barras: prod?.codigo_barras ?? prod?.ean ?? null,
               categoria: prod?.categorias?.nome ?? null,
             },
-            autor: resolverAutor(null),
+            autor: resolverAutor(m.created_by),
           };
         });
 
