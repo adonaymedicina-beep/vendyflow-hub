@@ -306,6 +306,27 @@ function Importacao() {
                   disabled={loading}
                 />
               </div>
+              {importType === "produtos" && (
+                <div className="max-w-xl mx-auto mt-8 space-y-4">
+                  <div className="bg-amber-50 border border-amber-100 rounded-2xl p-4 text-left">
+                    <p className="text-sm font-bold text-amber-800 mb-1">Como montar sua planilha</p>
+                    <p className="text-xs font-medium text-amber-700 leading-relaxed">
+                      Cada linha é uma <b>variação</b> (Cor + Tamanho). Linhas com o mesmo
+                      <b> Nome do Produto</b> viram <b>1 produto com várias variações</b>.
+                      Obrigatórios: Nome, Cor, Tamanho, Valor de Venda, Valor de Custo, Quantidade.
+                      Se SKU ou Código de Barras vierem vazios, geramos automaticamente.
+                    </p>
+                  </div>
+                  <Button
+                    variant="outline"
+                    type="button"
+                    onClick={(e) => { e.stopPropagation(); downloadTemplateProdutos(); }}
+                    className="rounded-xl font-black h-11 gap-2"
+                  >
+                    <Download className="w-4 h-4" /> Baixar modelo (.csv)
+                  </Button>
+                </div>
+              )}
            </div>
         </Card>
       )}
