@@ -172,9 +172,6 @@ function CentralIA() {
           </div>
           <div>
             <h1 className="text-3xl font-black tracking-tight text-slate-900">Central IA</h1>
-            <p className="text-slate-500 font-bold text-sm">
-              Insights baseados nos dados reais da sua loja · {format(now, "MMMM yyyy", { locale: ptBR })}
-            </p>
           </div>
         </div>
       </div>

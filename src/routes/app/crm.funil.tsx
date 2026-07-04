@@ -142,9 +142,6 @@ function CrmFunilPage() {
           <h1 className="text-3xl font-bold tracking-tight text-slate-900">
             Funil de Clientes
           </h1>
-          <p className="text-slate-500 text-sm mt-1">
-            Kanban comportamental · {total} clientes classificadas
-          </p>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
           <Select value={tipo} onValueChange={setTipo}>

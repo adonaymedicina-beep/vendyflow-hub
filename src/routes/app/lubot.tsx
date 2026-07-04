@@ -149,7 +149,7 @@ function LuBot() {
         </div>
         <div>
           <h1 className="text-3xl font-black tracking-tight text-slate-900">Lu-Bot WhatsApp</h1>
-          <p className="text-slate-500 font-bold text-sm">Conversas em tempo real · IA de atendimento</p>
+          
         </div>
       </div>
 

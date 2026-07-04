@@ -295,9 +295,6 @@ function TrocasPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-black text-slate-900">Trocas & Devoluções</h1>
-          <p className="text-slate-500 font-bold text-sm mt-1">
-            Aprove ou rejeite solicitações de troca
-          </p>
         </div>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>

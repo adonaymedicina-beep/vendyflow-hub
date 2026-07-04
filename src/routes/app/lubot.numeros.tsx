@@ -70,9 +70,6 @@ function NumerosPage() {
         <h1 className="text-3xl font-black tracking-tight flex items-center gap-3">
           <Bot className="w-8 h-8 text-blue-600" /> Números WhatsApp · IA
         </h1>
-        <p className="text-slate-500 text-sm font-bold mt-1">
-          Cada loja pode ter seu próprio número com IA atendendo separadamente.
-        </p>
       </header>
 
       {isLoading && <p className="text-sm text-slate-500">Carregando...</p>}

@@ -131,7 +131,7 @@ function EstoqueInteligente() {
           </div>
           <div>
             <h1 className="text-3xl font-black tracking-tight text-slate-900 dark:text-white">Estoque Inteligente</h1>
-            <p className="text-slate-500 font-bold text-sm">IA e análise preditiva para seu estoque</p>
+            
           </div>
         </div>
         <div className="flex items-center gap-3">

@@ -157,9 +157,6 @@ function AlertasPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-black text-slate-900">Central de Alertas</h1>
-          <p className="text-slate-500 font-bold text-sm mt-1">
-            Tudo que precisa da sua atenção hoje
-          </p>
         </div>
         {totalAlertas > 0 ? (
           <Badge className="bg-red-100 text-red-700 font-black text-base px-4 py-2">

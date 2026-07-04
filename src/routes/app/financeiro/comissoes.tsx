@@ -73,7 +73,7 @@ function ComissoesPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-black tracking-tight">Comissões</h1>
-          <p className="text-slate-500 font-bold text-sm mt-1">Gerado automaticamente a cada venda concluída</p>
+          
         </div>
       </div>
 

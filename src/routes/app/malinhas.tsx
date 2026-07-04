@@ -229,7 +229,7 @@ function MalinhaFashion() {
             <Package className="w-8 h-8 text-blue-600" />
             Malinha Fashion
           </h1>
-          <p className="text-slate-500 font-medium">Gestão de experimentação em casa</p>
+          
         </div>
         <Button className="h-12 px-6 rounded-2xl bg-blue-600 hover:bg-blue-700 shadow-lg shadow-blue-200 font-bold gap-2" onClick={() => setNovaMalinhaOpen(true)}>
           <Plus className="w-5 h-5" />

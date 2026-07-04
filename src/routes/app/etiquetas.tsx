@@ -119,7 +119,7 @@ function Etiquetas() {
           </div>
           <div>
             <h1 className="text-3xl font-black tracking-tight text-slate-900">Etiquetas</h1>
-            <p className="text-slate-500 font-bold text-sm">Geração e impressão de códigos de barras</p>
+            
           </div>
         </div>
         <Button

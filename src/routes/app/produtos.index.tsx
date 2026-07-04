@@ -130,7 +130,7 @@ function Produtos() {
           </div>
           <div>
             <h1 className="text-3xl font-black tracking-tight text-slate-900 dark:text-white">Produtos</h1>
-            <p className="text-slate-500 font-bold text-sm">Gestão de catálogo e grade de variantes</p>
+            
           </div>
         </div>
         <div className="flex items-center gap-3">

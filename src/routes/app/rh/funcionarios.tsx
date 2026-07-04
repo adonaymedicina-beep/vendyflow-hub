@@ -216,7 +216,7 @@ function FuncionariosRH() {
           </div>
           <div>
             <h1 className="text-3xl font-black tracking-tight text-slate-900">Funcionários</h1>
-            <p className="text-slate-500 font-bold text-sm">Gestão de talentos e documentos do RH</p>
+            
           </div>
         </div>
         <div className="flex items-center gap-3">
