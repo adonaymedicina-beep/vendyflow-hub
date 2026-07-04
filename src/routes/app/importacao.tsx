@@ -102,6 +102,33 @@ function Importacao() {
   const [loading, setLoading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  const downloadTemplateProdutos = () => {
+    const headers = [
+      "Nome do Produto","Cor","Tamanho","Valor de Venda","Valor de Custo",
+      "Quantidade em Estoque","Código de Barras","SKU","Categoria","Marca","Fornecedor","NCM",
+    ];
+    const exemplos = [
+      ["Camiseta Basic","Preto","M","49,90","20,00","10","","","Camisetas","Vendy","Fornecedor X","6109.10.00"],
+      ["Camiseta Basic","Preto","G","49,90","20,00","8","","","Camisetas","Vendy","Fornecedor X","6109.10.00"],
+      ["Camiseta Basic","Branco","M","49,90","20,00","5","","","Camisetas","Vendy","Fornecedor X","6109.10.00"],
+      ["Calça Jeans Slim","Azul","40","199,90","80,00","3","","","Calças","Vendy","","6203.42.00"],
+    ];
+    const linhas = [headers, ...exemplos].map((r) =>
+      r.map((c) => {
+        const s = String(c ?? "");
+        return /[;"\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+      }).join(";")
+    );
+    const csv = "\uFEFF" + linhas.join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "modelo-produtos-vendy360.csv";
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   useEffect(() => {
     if (jobId && step === "processing") {
       const channel = supabase
