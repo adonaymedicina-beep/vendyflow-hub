@@ -22,6 +22,12 @@ export interface LuConfig {
   loja_id?: string | null;
 
   ativa: boolean;
+  nome_bot: string;
+  instrucoes_extras: string | null;
+  horario_inicio: string | null;
+  horario_fim: string | null;
+  mensagem_ausencia: string | null;
+
   formalidade: Formalidade;
   nivel_emoji: NivelEmoji;
   saudacao: string | null;
