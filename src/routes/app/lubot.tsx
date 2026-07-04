@@ -13,7 +13,6 @@ import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { listarInstancias } from "@/lib/lubot/instances.functions";
 import { useTenant } from "@/hooks/use-tenant";
-import { PlanGate } from "@/components/PlanGate";
 import {
   useLuConfig,
   useSaveLuConfig,
@@ -71,11 +70,7 @@ import {
 } from "@tabler/icons-react";
 
 export const Route = createFileRoute("/app/lubot")({
-  component: () => (
-    <PlanGate feature="lubot_vendas_wpp" featureName="LuBot (Assistente WhatsApp)">
-      <ConfigLuPage />
-    </PlanGate>
-  ),
+  component: ConfigLuPage,
 });
 
 // ============================================================
