@@ -79,7 +79,7 @@ function CarteiraPage() {
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
           <h1 className="text-3xl font-black flex items-center gap-3"><Wallet className="w-8 h-8 text-emerald-600" /> Carteira de Crédito</h1>
-          <p className="text-slate-500 text-sm">Saldo a favor dos clientes — gerado por trocas, devoluções e ajustes manuais</p>
+          
         </div>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild><Button className="gap-2"><Plus className="w-4 h-4" /> Lançar Movimento</Button></DialogTrigger>
