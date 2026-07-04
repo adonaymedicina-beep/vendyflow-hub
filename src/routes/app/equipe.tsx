@@ -160,7 +160,7 @@ function Equipe() {
           </div>
           <div>
             <h1 className="text-3xl font-black tracking-tight text-slate-900">Equipe & Acessos</h1>
-            <p className="text-slate-500 font-bold text-sm">Gerencie usuários, cargos e permissões</p>
+            
           </div>
         </div>
         <Button
