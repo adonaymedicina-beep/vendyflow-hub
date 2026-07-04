@@ -1,21 +1,17 @@
 /**
- * VENDY360-DOC — Configurações (Hub)
- * Arquivo: src/routes/app/configuracoes.tsx
+ * VENDY360 — Configuração geral
+ * src/routes/app/configuracoes.tsx
  *
- * Hub central da Administração: agrupa Geral, Equipe, Lojas, Importação,
- * Limites de Desconto e Cancelar Assinatura em uma única página.
+ * Perfil da loja, endereço e segurança (redefinir senha).
+ * As demais áreas (Equipe, Lojas, Descontos, Importação, Notas, Backups,
+ * Cancelamento) agora são itens próprios no grupo Configurações do menu.
  */
 
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import {
-  Settings, Store, CreditCard, ShieldCheck, Users, Database,
-  Percent, XCircle, ChevronRight, Globe, Image as ImageIcon, Loader2,
-} from "lucide-react";
-import { Card } from "@/components/ui/card";
+import { IconBuildingStore, IconMapPin, IconLock, IconInfoCircle } from "@tabler/icons-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useTenant } from "@/hooks/use-tenant";
 import { supabase } from "@/integrations/supabase/client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -23,28 +19,31 @@ import { toast } from "sonner";
 
 export const Route = createFileRoute("/app/configuracoes")({ component: Configuracoes });
 
-const SECOES = [
-  { key: "equipe", titulo: "Equipe", desc: "Usuários, cargos e permissões", href: "/app/equipe", icon: Users, cor: "bg-blue-50 text-blue-600" },
-  { key: "lojas", titulo: "Lojas", desc: "Filiais, endereços e multi-loja", href: "/app/configuracoes/lojas", icon: Store, cor: "bg-purple-50 text-purple-600" },
-  { key: "assistente", titulo: "Assistente Lu", desc: "O que a Lu mostra ao abrir o chat", href: "/app/configuracoes/assistente", icon: Settings, cor: "bg-violet-50 text-violet-600" },
-  { key: "importacao", titulo: "Importação", desc: "Migrar clientes, produtos e estoque via planilha", href: "/app/importacao", icon: Database, cor: "bg-emerald-50 text-emerald-600" },
-  { key: "descontos", titulo: "Limites de Desconto", desc: "Teto de desconto por cargo no PDV", href: "/app/configuracoes/descontos", icon: Percent, cor: "bg-amber-50 text-amber-600" },
-  { key: "cancelamento", titulo: "Cancelar Assinatura", desc: "Encerrar plano com feedback", href: "/app/configuracoes/cancelamento", icon: XCircle, cor: "bg-red-50 text-red-600" },
-] as const;
-
 type FormState = {
-  store_name: string; document: string; whatsapp_phone: string;
-  rua: string; numero: string; bairro: string; cidade: string; cep: string;
+  store_name: string;
+  document: string;
+  whatsapp_phone: string;
+  rua: string;
+  numero: string;
+  bairro: string;
+  cidade: string;
+  uf: string;
+  cep: string;
 };
-const EMPTY: FormState = { store_name: "", document: "", whatsapp_phone: "", rua: "", numero: "", bairro: "", cidade: "", cep: "" };
+const EMPTY: FormState = {
+  store_name: "", document: "", whatsapp_phone: "",
+  rua: "", numero: "", bairro: "", cidade: "", uf: "", cep: "",
+};
 
 function Configuracoes() {
-  const [tab, setTab] = useState("geral");
   const { tenantId } = useTenant();
   const qc = useQueryClient();
   const [form, setForm] = useState<FormState>(EMPTY);
+  const [pw, setPw] = useState("");
+  const [pw2, setPw2] = useState("");
+  const [savingPw, setSavingPw] = useState(false);
 
-  const { data: tenantFull, isLoading } = useQuery({
+  const { data: tenantFull } = useQuery({
     queryKey: ["tenant-full", tenantId],
     queryFn: async () => {
       if (!tenantId) return null;
@@ -66,8 +65,12 @@ function Configuracoes() {
       store_name: tenantFull.store_name ?? "",
       document: tenantFull.document ?? "",
       whatsapp_phone: tenantFull.whatsapp_phone ?? "",
-      rua: addr.rua ?? "", numero: addr.numero ?? "", bairro: addr.bairro ?? "",
-      cidade: addr.cidade ?? "", cep: addr.cep ?? "",
+      rua: addr.rua ?? "",
+      numero: addr.numero ?? "",
+      bairro: addr.bairro ?? "",
+      cidade: addr.cidade ?? "",
+      uf: addr.uf ?? "",
+      cep: addr.cep ?? "",
     });
   }, [tenantFull]);
 
@@ -83,7 +86,10 @@ function Configuracoes() {
           store_name: form.store_name.trim(),
           document: form.document || null,
           whatsapp_phone: form.whatsapp_phone || null,
-          address: { rua: form.rua, numero: form.numero, bairro: form.bairro, cidade: form.cidade, cep: form.cep },
+          address: {
+            rua: form.rua, numero: form.numero, bairro: form.bairro,
+            cidade: form.cidade, uf: form.uf, cep: form.cep,
+          },
         })
         .eq("id", tenantId);
       if (error) throw error;
@@ -96,131 +102,162 @@ function Configuracoes() {
     onError: (e: any) => toast.error(e?.message ?? "Erro ao salvar"),
   });
 
-  const set = <K extends keyof FormState>(k: K, v: string) => setForm((f) => ({ ...f, [k]: v }));
+  const set = <K extends keyof FormState>(k: K, v: string) =>
+    setForm((f) => ({ ...f, [k]: v }));
+
+  const redefinirSenha = async () => {
+    if (pw.length < 8) {
+      toast.error("A nova senha deve ter ao menos 8 caracteres");
+      return;
+    }
+    if (pw !== pw2) {
+      toast.error("As senhas não conferem");
+      return;
+    }
+    setSavingPw(true);
+    try {
+      const { error } = await supabase.auth.updateUser({ password: pw });
+      if (error) throw error;
+      toast.success("Senha redefinida com sucesso");
+      setPw("");
+      setPw2("");
+    } catch (e: any) {
+      toast.error(e?.message ?? "Não foi possível redefinir a senha");
+    } finally {
+      setSavingPw(false);
+    }
+  };
+
+  const inputCls = "h-[42px] rounded-[10px] border-[#E7E7EC] text-sm";
+  const labelCls = "block text-xs font-medium text-[#7B7B8A] mb-1.5";
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-500">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="flex items-center gap-4">
-          <div className="w-12 h-12 bg-slate-100 rounded-2xl flex items-center justify-center text-slate-600">
-            <Settings className="w-6 h-6" />
+    <div className="max-w-[920px] mx-auto space-y-[18px] animate-in fade-in duration-300">
+      {/* Cabeçalho */}
+      <div>
+        <h1 className="text-2xl font-semibold tracking-tight text-[#1A1A2E]">Configuração geral</h1>
+        <p className="text-sm text-[#7B7B8A] mt-1">Perfil da loja, endereço e segurança da sua conta.</p>
+      </div>
+
+      {/* Perfil da loja */}
+      <div className="bg-white border border-[#E7E7EC] rounded-[14px] overflow-hidden">
+        <div className="flex items-center gap-2.5 px-[22px] py-4 border-b border-[#E7E7EC]">
+          <span className="w-8 h-8 rounded-[9px] bg-[#EEEDFE] text-[#4F3EF5] flex items-center justify-center">
+            <IconBuildingStore className="w-[17px] h-[17px]" stroke={1.8} />
+          </span>
+          <div>
+            <h3 className="text-sm font-semibold text-[#1A1A2E]">Perfil da loja</h3>
+            <p className="text-xs text-[#7B7B8A]">Dados que aparecem em recibos, etiquetas e notas.</p>
+          </div>
+        </div>
+        <div className="p-[22px] grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label className={labelCls}>Nome comercial</label>
+            <Input value={form.store_name} onChange={(e) => set("store_name", e.target.value)} className={inputCls} />
           </div>
           <div>
-            <h1 className="text-3xl font-black tracking-tight text-slate-900">Configurações</h1>
-            
+            <label className={labelCls}>CNPJ / CPF</label>
+            <Input value={form.document} onChange={(e) => set("document", e.target.value)} className={inputCls} />
+          </div>
+          <div>
+            <label className={labelCls}>WhatsApp de contato</label>
+            <Input value={form.whatsapp_phone} onChange={(e) => set("whatsapp_phone", e.target.value)} className={inputCls} />
           </div>
         </div>
       </div>
 
-      <Tabs value={tab} onValueChange={setTab} className="space-y-8">
-        <TabsList className="bg-white p-1 rounded-2xl shadow-sm border border-slate-100 flex flex-wrap h-auto">
-          <TabsTrigger value="geral" className="rounded-xl font-bold text-xs uppercase tracking-widest px-6">Geral</TabsTrigger>
-          <TabsTrigger value="assinatura" className="rounded-xl font-bold text-xs uppercase tracking-widest px-6">Assinatura</TabsTrigger>
-          <TabsTrigger value="modulos" className="rounded-xl font-bold text-xs uppercase tracking-widest px-6">Módulos</TabsTrigger>
-        </TabsList>
-
-        {/* ---------------- GERAL ---------------- */}
-        <TabsContent value="geral" className="space-y-6 animate-in fade-in duration-300">
-          <Card className="border-none shadow-sm bg-white rounded-[32px] p-8">
-            <h3 className="text-lg font-black mb-8 flex items-center gap-2">
-              <Store className="w-5 h-5 text-blue-600" /> Perfil da Loja
-            </h3>
-            <div className="space-y-6">
-              <div className="flex items-center gap-6">
-                <div className="w-24 h-24 bg-slate-100 rounded-[24px] border-2 border-dashed border-slate-200 flex flex-col items-center justify-center text-slate-400 gap-1 cursor-pointer hover:bg-slate-50 transition-all">
-                  <ImageIcon className="w-6 h-6" />
-                  <span className="text-[10px] font-black uppercase">Logo</span>
-                </div>
-                <div className="flex-1">
-                  <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-2">Nome Comercial</label>
-                  <Input placeholder="Minha Loja" value={form.store_name} onChange={(e) => set("store_name", e.target.value)} className="h-12 bg-slate-50 border-none font-bold rounded-xl" />
-                </div>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                  <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-2">CNPJ / CPF</label>
-                  <Input placeholder="00.000.000/0000-00" value={form.document} onChange={(e) => set("document", e.target.value)} className="h-12 bg-slate-50 border-none font-bold rounded-xl" />
-                </div>
-                <div>
-                  <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-2">WhatsApp de Contato</label>
-                  <Input placeholder="(11) 99999-9999" value={form.whatsapp_phone} onChange={(e) => set("whatsapp_phone", e.target.value)} className="h-12 bg-slate-50 border-none font-bold rounded-xl" />
-                </div>
-              </div>
-            </div>
-          </Card>
-
-          <Card className="border-none shadow-sm bg-white rounded-[32px] p-8">
-            <h3 className="text-lg font-black mb-8 flex items-center gap-2">
-              <Globe className="w-5 h-5 text-blue-600" /> Endereço
-            </h3>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div className="md:col-span-2"><label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-2">Rua</label><Input value={form.rua} onChange={(e) => set("rua", e.target.value)} className="h-12 bg-slate-50 border-none font-bold rounded-xl" /></div>
-              <div><label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-2">Número</label><Input value={form.numero} onChange={(e) => set("numero", e.target.value)} className="h-12 bg-slate-50 border-none font-bold rounded-xl" /></div>
-              <div><label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-2">Bairro</label><Input value={form.bairro} onChange={(e) => set("bairro", e.target.value)} className="h-12 bg-slate-50 border-none font-bold rounded-xl" /></div>
-              <div><label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-2">Cidade</label><Input value={form.cidade} onChange={(e) => set("cidade", e.target.value)} className="h-12 bg-slate-50 border-none font-bold rounded-xl" /></div>
-              <div><label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-2">CEP</label><Input value={form.cep} onChange={(e) => set("cep", e.target.value)} className="h-12 bg-slate-50 border-none font-bold rounded-xl" /></div>
-            </div>
-            <Button
-              onClick={() => save.mutate()}
-              disabled={save.isPending || isLoading || !tenantId}
-              className="mt-6 bg-blue-600 hover:bg-blue-700 text-white font-black h-12 rounded-xl"
-            >
-              {save.isPending ? (<><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Salvando...</>) : "Salvar Alterações"}
-            </Button>
-          </Card>
-
-
-          <Card className="border-none shadow-sm bg-[#0D1B3E] text-white rounded-[32px] p-8">
-            <h3 className="text-lg font-black mb-6 flex items-center gap-2">
-              <ShieldCheck className="w-5 h-5" /> Segurança
-            </h3>
-            <div className="grid md:grid-cols-2 gap-4">
-              <Button variant="outline" className="bg-white/5 border-white/10 hover:bg-white/10 h-12 rounded-xl font-black text-xs uppercase tracking-widest text-white">Trocar Senha</Button>
-              <Button variant="outline" className="bg-white/5 border-white/10 hover:bg-white/10 h-12 rounded-xl font-black text-xs uppercase tracking-widest text-white">Ativar 2FA</Button>
-            </div>
-          </Card>
-        </TabsContent>
-
-        {/* ---------------- ASSINATURA ---------------- */}
-        <TabsContent value="assinatura" className="space-y-6 animate-in fade-in duration-300">
-          <Card className="border-none shadow-sm bg-white rounded-[32px] p-8">
-            <h3 className="text-lg font-black mb-6 flex items-center gap-2">
-              <CreditCard className="w-5 h-5 text-blue-600" /> Plano e Cobrança
-            </h3>
-            <p className="text-sm font-bold text-slate-500 mb-6">Gerencie seu plano, veja faturas e antecipe pagamentos.</p>
-            <div className="flex flex-wrap gap-3">
-              <Link to="/app/configuracoes/cancelamento">
-                <Button variant="ghost" className="h-12 rounded-xl font-black text-xs uppercase tracking-widest text-red-500 hover:bg-red-50">Cancelar Assinatura</Button>
-              </Link>
-            </div>
-          </Card>
-        </TabsContent>
-
-        {/* ---------------- MÓDULOS ---------------- */}
-        <TabsContent value="modulos" className="animate-in fade-in duration-300">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {SECOES.map((s) => {
-              const Icon = s.icon;
-              return (
-                <Link key={s.key} to={s.href}>
-                  <Card className="border border-slate-100 shadow-sm bg-white rounded-2xl p-6 hover:shadow-md hover:border-blue-200 transition-all cursor-pointer group">
-                    <div className="flex items-start gap-4">
-                      <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${s.cor}`}>
-                        <Icon className="w-5 h-5" />
-                      </div>
-                      <div className="flex-1">
-                        <h4 className="font-black text-slate-900 mb-1 group-hover:text-blue-600 transition">{s.titulo}</h4>
-                        <p className="text-xs font-bold text-slate-500">{s.desc}</p>
-                      </div>
-                      <ChevronRight className="w-5 h-5 text-slate-300 group-hover:text-blue-600 group-hover:translate-x-1 transition" />
-                    </div>
-                  </Card>
-                </Link>
-              );
-            })}
+      {/* Endereço */}
+      <div className="bg-white border border-[#E7E7EC] rounded-[14px] overflow-hidden">
+        <div className="flex items-center gap-2.5 px-[22px] py-4 border-b border-[#E7E7EC]">
+          <span className="w-8 h-8 rounded-[9px] bg-[#EEEDFE] text-[#4F3EF5] flex items-center justify-center">
+            <IconMapPin className="w-[17px] h-[17px]" stroke={1.8} />
+          </span>
+          <div>
+            <h3 className="text-sm font-semibold text-[#1A1A2E]">Endereço</h3>
+            <p className="text-xs text-[#7B7B8A]">Localização usada em documentos e no catálogo.</p>
           </div>
-        </TabsContent>
-      </Tabs>
+        </div>
+        <div className="p-[22px] grid grid-cols-2 md:grid-cols-6 gap-4">
+          <div className="col-span-2 md:col-span-3">
+            <label className={labelCls}>Rua</label>
+            <Input value={form.rua} onChange={(e) => set("rua", e.target.value)} className={inputCls} />
+          </div>
+          <div className="md:col-span-1">
+            <label className={labelCls}>Número</label>
+            <Input value={form.numero} onChange={(e) => set("numero", e.target.value)} className={inputCls} />
+          </div>
+          <div className="col-span-2 md:col-span-2">
+            <label className={labelCls}>Bairro</label>
+            <Input value={form.bairro} onChange={(e) => set("bairro", e.target.value)} className={inputCls} />
+          </div>
+          <div className="col-span-2 md:col-span-3">
+            <label className={labelCls}>Cidade</label>
+            <Input value={form.cidade} onChange={(e) => set("cidade", e.target.value)} className={inputCls} />
+          </div>
+          <div className="md:col-span-1">
+            <label className={labelCls}>UF</label>
+            <Input value={form.uf} onChange={(e) => set("uf", e.target.value)} maxLength={2} className={inputCls} />
+          </div>
+          <div className="col-span-2 md:col-span-2">
+            <label className={labelCls}>CEP</label>
+            <Input value={form.cep} onChange={(e) => set("cep", e.target.value)} className={inputCls} />
+          </div>
+        </div>
+        <div className="flex justify-end px-[22px] py-4 bg-[#FBFBFD] border-t border-[#E7E7EC]">
+          <Button
+            onClick={() => save.mutate()}
+            disabled={save.isPending}
+            className="h-[42px] rounded-[10px] bg-[#4F3EF5] hover:bg-[#4335d6] text-white font-semibold px-[18px]"
+          >
+            {save.isPending ? "Salvando..." : "Salvar alterações"}
+          </Button>
+        </div>
+      </div>
+
+      {/* Segurança / redefinir senha */}
+      <div className="bg-white border border-[#E7E7EC] rounded-[14px] overflow-hidden">
+        <div className="flex items-center gap-2.5 px-[22px] py-4 border-b border-[#E7E7EC]">
+          <span className="w-8 h-8 rounded-[9px] bg-[#EEEDFE] text-[#4F3EF5] flex items-center justify-center">
+            <IconLock className="w-[17px] h-[17px]" stroke={1.8} />
+          </span>
+          <div>
+            <h3 className="text-sm font-semibold text-[#1A1A2E]">Segurança</h3>
+            <p className="text-xs text-[#7B7B8A]">Redefina a senha de acesso da sua conta.</p>
+          </div>
+        </div>
+        <div className="p-[22px]">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label className={labelCls}>Nova senha</label>
+              <Input type="password" value={pw} onChange={(e) => setPw(e.target.value)} className={inputCls} placeholder="Mínimo 8 caracteres" />
+            </div>
+            <div>
+              <label className={labelCls}>Confirmar nova senha</label>
+              <Input type="password" value={pw2} onChange={(e) => setPw2(e.target.value)} className={inputCls} />
+            </div>
+          </div>
+          <div className="flex items-start gap-2 mt-4 rounded-[10px] bg-[#EEF7F3] border border-[#CFE9DF] text-[#0F6E56] px-3.5 py-3 text-xs">
+            <IconInfoCircle className="w-4 h-4 shrink-0 mt-0.5" stroke={1.8} />
+            <span>Use pelo menos 8 caracteres. Você continuará logado após a troca.</span>
+          </div>
+        </div>
+        <div className="flex justify-end gap-2.5 px-[22px] py-4 bg-[#FBFBFD] border-t border-[#E7E7EC]">
+          <Button
+            variant="ghost"
+            onClick={() => { setPw(""); setPw2(""); }}
+            className="h-[42px] rounded-[10px] border border-[#E7E7EC] bg-white text-[#1A1A2E] font-semibold px-[18px] hover:bg-[#F6F6F9]"
+          >
+            Cancelar
+          </Button>
+          <Button
+            onClick={redefinirSenha}
+            disabled={savingPw}
+            className="h-[42px] rounded-[10px] bg-[#4F3EF5] hover:bg-[#4335d6] text-white font-semibold px-[18px]"
+          >
+            {savingPw ? "Salvando..." : "Redefinir senha"}
+          </Button>
+        </div>
+      </div>
     </div>
   );
 }
