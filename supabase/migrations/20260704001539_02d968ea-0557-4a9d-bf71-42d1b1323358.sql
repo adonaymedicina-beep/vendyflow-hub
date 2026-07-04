@@ -1,0 +1,1 @@
+ALTER TABLE public.movimentacoes_estoque ADD COLUMN IF NOT EXISTS created_by uuid REFERENCES auth.users(id) DEFAULT auth.uid();
