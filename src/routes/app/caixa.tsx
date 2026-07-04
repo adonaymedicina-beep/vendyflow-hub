@@ -877,7 +877,7 @@ function HistoricoCaixaView({
   const { data: operadores } = useOperadoresCaixa();
 
   const filtros = useMemo(() => ({
-    dataInicio: range?.from ? toISODateHC(range.from) : toISODateHC(anteontem),
+    dataInicio: range?.from ? toISODateHC(range.from) : toISODateHC(inicioPadrao),
     dataFim: range?.to ? toISODateHC(range.to) : toISODateHC(hoje),
     lojaId: lojaId === "todas" ? null : lojaId,
     operadorId: operadorId === "todos" ? null : operadorId,
