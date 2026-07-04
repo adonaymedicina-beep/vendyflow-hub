@@ -74,7 +74,7 @@ function IndicacoesPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-3xl font-black tracking-tight flex items-center gap-2"><Gift className="w-7 h-7 text-fuchsia-600" /> Programa de Indicações</h1>
-        <p className="text-slate-500 font-bold text-sm mt-1">Indique o Vendy360 e ganhe meses grátis</p>
+        
       </div>
 
       <Card className="bg-gradient-to-br from-fuchsia-600 via-purple-600 to-blue-600 text-white border-none overflow-hidden relative">
