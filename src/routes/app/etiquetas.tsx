@@ -1,39 +1,67 @@
 /**
- * VENDY360-DOC — Impressão de Etiquetas
- * Arquivo: src/routes/app/etiquetas.tsx
- *
- * Geração de etiquetas de produtos com logo da loja, nome, código de barras e preço.
- * Layout inspirado em etiqueta térmica limpa: apenas 4 elementos, hierarquia clara,
- * preço com maior destaque.
+ * VENDY360 — Impressão de Etiquetas (redesign)
+ * src/routes/app/etiquetas.tsx
+ * Layout: Gerador (filtros) + Fila de impressão + Lista de produtos.
+ * Mantém: dados do Supabase (tenant_id), código de barras JsBarcode e impressão real.
  */
 
 import { createFileRoute } from "@tanstack/react-router";
-import { Tag, Search, Printer, Package, CheckCircle2, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import {
+  IconTag,
+  IconSearch,
+  IconPrinter,
+  IconTrash,
+  IconPlus,
+  IconMinus,
+  IconListDetails,
+} from "@tabler/icons-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Input } from "@/components/ui/input";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { toast } from "sonner";
-import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery } from "@tanstack/react-query";
 import { useTenant } from "@/hooks/use-tenant";
+import { toast } from "sonner";
+import { cn } from "@/lib/utils";
 import JsBarcode from "jsbarcode";
 
 export const Route = createFileRoute("/app/etiquetas")({
   component: Etiquetas,
 });
 
+type Variante = { estoque: number | null };
 type Produto = {
   id: string;
   nome: string;
   sku: string | null;
   ean: string | null;
   preco_venda: number | null;
+  produto_variantes: Variante[] | null;
 };
 
-function Barcode({ value, className }: { value: string; className?: string }) {
+const TAMANHOS = ["33×22 mm", "40×60 mm", "50×30 mm", "60×40 mm", "100×50 mm"];
+const FOLHAS = ["A4 (210×297)", "Rolo contínuo", "Carta (216×279)"];
+
+const brl = (v: number | null) =>
+  new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format((v || 0) / 100);
+
+const estoqueDe = (p: Produto) =>
+  (p.produto_variantes || []).reduce((s, v) => s + (v.estoque || 0), 0);
+
+const parseTamanho = (t: string) => {
+  const m = t.match(/(\d+)\D+(\d+)/);
+  return m ? { w: +m[1], h: +m[2] } : { w: 40, h: 60 };
+};
+
+function Barcode({ value }: { value: string }) {
   const ref = useRef<SVGSVGElement>(null);
   useEffect(() => {
     if (!ref.current || !value) return;
@@ -41,25 +69,29 @@ function Barcode({ value, className }: { value: string; className?: string }) {
       JsBarcode(ref.current, value, {
         format: "CODE128",
         width: 2,
-        height: 60,
+        height: 50,
         displayValue: true,
-        fontSize: 14,
+        fontSize: 13,
         textMargin: 2,
         margin: 0,
         background: "#ffffff",
         lineColor: "#000000",
       });
-    } catch (e) {
-      // ignore invalid value
+    } catch {
+      // valor inválido — ignora
     }
   }, [value]);
-  return <svg ref={ref} className={className} />;
+  return <svg ref={ref} style={{ width: "100%", height: "auto" }} />;
 }
 
 function Etiquetas() {
   const { tenantId } = useTenant();
-  const [selected, setSelected] = useState<Record<string, number>>({});
   const [search, setSearch] = useState("");
+  const [copias, setCopias] = useState<Record<string, number>>({});
+  const [tamanho, setTamanho] = useState(TAMANHOS[1]);
+  const [folha, setFolha] = useState(FOLHAS[0]);
+  const [showPreco, setShowPreco] = useState(true);
+  const [showMarca, setShowMarca] = useState(true);
   const [logoOk, setLogoOk] = useState(true);
 
   const { data: tenant } = useQuery({
@@ -76,9 +108,8 @@ function Etiquetas() {
     },
   });
 
-  const logoUrl = logoOk ? tenant?.logo_url || null : null;
+  const logoUrl = showMarca && logoOk ? tenant?.logo_url || null : null;
 
-  // Pre-check logo validity (network error, 404) — se falhar, escondemos.
   useEffect(() => {
     if (!tenant?.logo_url) return;
     const img = new Image();
@@ -93,7 +124,7 @@ function Etiquetas() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("produtos")
-        .select("id, nome, sku, ean, preco_venda")
+        .select("id, nome, sku, ean, preco_venda, produto_variantes(estoque)")
         .eq("tenant_id", tenantId!)
         .eq("ativo", true)
         .order("nome");
@@ -102,188 +133,341 @@ function Etiquetas() {
     },
   });
 
-  const filtered = produtos.filter(
-    (p) =>
-      p.nome.toLowerCase().includes(search.toLowerCase()) ||
-      (p.sku || "").toLowerCase().includes(search.toLowerCase()) ||
-      (p.ean || "").includes(search),
-  );
+  const filtered = useMemo(() => {
+    const q = search.toLowerCase();
+    return produtos.filter(
+      (p) =>
+        p.nome.toLowerCase().includes(q) ||
+        (p.sku || "").toLowerCase().includes(q) ||
+        (p.ean || "").includes(search),
+    );
+  }, [produtos, search]);
 
-  const toggle = (id: string) =>
-    setSelected((s) => {
-      if (s[id]) {
-        const { [id]: _, ...rest } = s;
+  const setCopiaValor = (id: string, val: number) => {
+    const n = Math.max(0, Math.floor(val || 0));
+    setCopias((s) => {
+      if (n <= 0) {
+        const { [id]: _omit, ...rest } = s;
         return rest;
       }
-      return { ...s, [id]: 1 };
+      return { ...s, [id]: n };
     });
+  };
+  const bump = (id: string, d: number) => setCopiaValor(id, (copias[id] || 0) + d);
+  const limparFila = () => setCopias({});
 
-  const updateQty = (id: string, qty: number) =>
-    setSelected((s) => ({ ...s, [id]: Math.max(1, qty || 1) }));
+  const fila = useMemo(
+    () =>
+      Object.keys(copias)
+        .map((id) => produtos.find((p) => p.id === id))
+        .filter(Boolean) as Produto[],
+    [copias, produtos],
+  );
 
-  const selectedItems = produtos.flatMap((p) => {
-    const qty = selected[p.id];
-    if (!qty) return [];
-    if (!p.ean) return [];
-    return Array.from({ length: qty }).map((_, i) => ({ p, key: `${p.id}-${i}` }));
-  });
+  const totalEtiquetas = Object.values(copias).reduce((s, v) => s + v, 0);
+
+  const printItems = useMemo(
+    () =>
+      fila.flatMap((p) => {
+        if (!p.ean) return [];
+        return Array.from({ length: copias[p.id] || 0 }).map((_, i) => ({
+          p,
+          key: `${p.id}-${i}`,
+        }));
+      }),
+    [fila, copias],
+  );
+
+  const { w: wMm, h: hMm } = parseTamanho(tamanho);
+  const isRolo = folha.startsWith("Rolo");
+  const pageSize = folha.startsWith("A4")
+    ? "A4"
+    : folha.startsWith("Carta")
+    ? "letter"
+    : `${wMm}mm ${hMm}mm`;
 
   const handlePrint = () => {
-    if (selectedItems.length === 0) {
-      toast.error("Selecione produtos com código de barras (EAN)");
+    if (printItems.length === 0) {
+      toast.error("Adicione etiquetas com código de barras (EAN) à fila");
       return;
     }
     window.print();
   };
 
+  const thBase =
+    "text-[11px] font-semibold uppercase tracking-wide text-[#7B7B8A] px-5 py-3 border-b border-[#E7E7EC] bg-[#FBFBFD]";
+
   return (
-    <div className="space-y-8 animate-in fade-in duration-500">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 print:hidden">
-        <div className="flex items-center gap-4">
-          <div className="w-12 h-12 bg-amber-100 rounded-2xl flex items-center justify-center text-amber-600 shrink-0">
-            <Tag className="w-6 h-6" />
+    <div className="space-y-4 animate-in fade-in duration-300">
+      {/* 1. GERADOR / FILTROS */}
+      <div className="bg-white border border-[#E7E7EC] rounded-[14px] p-5 print:hidden">
+        <div className="flex items-center gap-2.5 mb-4">
+          <div className="w-8 h-8 rounded-[9px] bg-[#EEEDFE] text-[#4F3EF5] flex items-center justify-center">
+            <IconTag className="w-[18px] h-[18px]" stroke={1.8} />
           </div>
-          <div className="min-w-0">
-            <h1 className="text-3xl font-black tracking-tight text-slate-900 truncate">Etiquetas</h1>
-            <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">
-              Imprima etiquetas dos seus produtos
-            </p>
-          </div>
+          <h2 className="text-[15px] font-semibold text-[#1A1A2E]">
+            Gerador de etiquetas com código de barras
+          </h2>
         </div>
-        <Button
-          onClick={handlePrint}
-          className="bg-amber-600 hover:bg-amber-700 text-white font-black gap-2 h-12 rounded-xl shadow-lg shadow-amber-100"
-        >
-          <Printer className="w-5 h-5" /> Imprimir ({selectedItems.length})
-        </Button>
+
+        <div className="flex flex-wrap items-end gap-3.5">
+          <div className="flex-1 min-w-[220px]">
+            <label className="block text-xs font-medium text-[#7B7B8A] mb-1.5">Buscar produto</label>
+            <div className="relative">
+              <IconSearch
+                className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#7B7B8A]"
+                stroke={1.8}
+              />
+              <Input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Nome ou SKU"
+                className="pl-9 h-[42px] rounded-[10px] border-[#E7E7EC] text-sm"
+              />
+            </div>
+          </div>
+
+          <div className="w-[150px]">
+            <label className="block text-xs font-medium text-[#7B7B8A] mb-1.5">Tamanho</label>
+            <Select value={tamanho} onValueChange={setTamanho}>
+              <SelectTrigger className="h-[42px] rounded-[10px] border-[#E7E7EC]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {TAMANHOS.map((t) => (
+                  <SelectItem key={t} value={t}>
+                    {t}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="w-[170px]">
+            <label className="block text-xs font-medium text-[#7B7B8A] mb-1.5">Folha</label>
+            <Select value={folha} onValueChange={setFolha}>
+              <SelectTrigger className="h-[42px] rounded-[10px] border-[#E7E7EC]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {FOLHAS.map((f) => (
+                  <SelectItem key={f} value={f}>
+                    {f}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="flex items-center gap-5 h-[42px] px-1">
+            <label className="flex items-center gap-2 text-[13px] font-medium text-[#1A1A2E] cursor-pointer">
+              <Switch checked={showPreco} onCheckedChange={setShowPreco} /> Preço
+            </label>
+            <label className="flex items-center gap-2 text-[13px] font-medium text-[#1A1A2E] cursor-pointer">
+              <Switch checked={showMarca} onCheckedChange={setShowMarca} /> Marca
+            </label>
+          </div>
+
+          <Button
+            onClick={handlePrint}
+            disabled={totalEtiquetas === 0}
+            className="h-[42px] rounded-[10px] bg-[#4F3EF5] hover:bg-[#4335d6] text-white font-semibold gap-2 px-4"
+          >
+            <IconPrinter className="w-[17px] h-[17px]" stroke={1.8} /> Imprimir {totalEtiquetas}
+          </Button>
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 print:hidden">
-        <div className="lg:col-span-2 space-y-4">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-            <Input
-              placeholder="Buscar produto, SKU ou EAN..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="pl-9 h-12 bg-white border-none text-sm font-bold rounded-2xl shadow-sm"
-            />
+      {/* 2. FILA DE IMPRESSÃO */}
+      <div className="bg-white border border-[#E7E7EC] rounded-[14px] overflow-hidden print:hidden">
+        <div className="flex items-center justify-between p-5 border-b border-[#E7E7EC]">
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <IconListDetails className="w-[18px] h-[18px] text-[#4F3EF5]" stroke={1.8} />
+            <h2 className="text-[15px] font-semibold text-[#1A1A2E]">Fila de impressão</h2>
+            <span className="inline-flex items-center h-[22px] px-2.5 rounded-full text-xs font-semibold bg-[#EEEDFE] text-[#3C3489]">
+              {fila.length} produto{fila.length !== 1 ? "s" : ""}
+            </span>
+            <span className="inline-flex items-center h-[22px] px-2.5 rounded-full text-xs font-semibold bg-[#EEEDFE] text-[#3C3489]">
+              {totalEtiquetas} etiqueta{totalEtiquetas !== 1 ? "s" : ""}
+            </span>
           </div>
-
-          <Card className="border-none shadow-sm bg-white rounded-[32px] overflow-hidden">
-            <CardHeader className="p-6 border-b border-slate-50 flex flex-row items-center justify-between">
-              <CardTitle className="text-lg font-black">Produtos</CardTitle>
-              {Object.keys(selected).length > 0 && (
-                <Button variant="ghost" size="sm" onClick={() => setSelected({})} className="text-red-500 font-black text-xs">
-                  <X className="w-4 h-4 mr-1" /> Limpar
-                </Button>
-              )}
-            </CardHeader>
-            <CardContent className="p-0">
-              <ScrollArea className="h-[500px]">
-                {isLoading ? (
-                  <div className="p-12 text-center text-slate-400 font-bold uppercase text-xs">Carregando...</div>
-                ) : filtered.length === 0 ? (
-                  <div className="p-12 text-center text-slate-400 font-bold uppercase text-xs">Nenhum produto</div>
-                ) : (
-                  <div className="divide-y divide-slate-50">
-                    {filtered.map((p) => {
-                      const isSel = !!selected[p.id];
-                      const hasEan = !!p.ean;
-                      return (
-                        <div
-                          key={p.id}
-                          onClick={() => hasEan && toggle(p.id)}
-                          className={cn(
-                            "p-6 flex items-center justify-between transition-all",
-                            hasEan ? "hover:bg-slate-50 cursor-pointer" : "opacity-50 cursor-not-allowed",
-                            isSel && "bg-amber-50/50",
-                          )}
-                        >
-                          <div className="flex items-center gap-4 min-w-0">
-                            <div className={cn(
-                              "w-5 h-5 rounded border-2 flex items-center justify-center shrink-0",
-                              isSel ? "bg-amber-600 border-amber-600" : "border-slate-200",
-                            )}>
-                              {isSel && <CheckCircle2 className="w-3 h-3 text-white" />}
-                            </div>
-                            <div className="w-10 h-10 bg-slate-100 rounded-xl flex items-center justify-center text-slate-400 shrink-0">
-                              <Package className="w-5 h-5" />
-                            </div>
-                            <div className="min-w-0">
-                              <h4 className="font-black text-slate-900 truncate">{p.nome}</h4>
-                              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest truncate">
-                                EAN {p.ean || "não cadastrado"}
-                              </p>
-                            </div>
-                          </div>
-                          <div className="flex items-center gap-6 shrink-0">
-                            <span className="text-sm font-black text-slate-900">
-                              {new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" })
-                                .format((p.preco_venda || 0) / 100)}
-                            </span>
-                            {isSel && (
-                              <Input
-                                type="number"
-                                min={1}
-                                value={selected[p.id]}
-                                onClick={(e) => e.stopPropagation()}
-                                onChange={(e) => updateQty(p.id, parseInt(e.target.value))}
-                                className="w-16 h-9 bg-white border-slate-200 font-black text-center"
-                              />
-                            )}
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-              </ScrollArea>
-            </CardContent>
-          </Card>
-        </div>
-
-        <div>
-          <Card className="border-none shadow-sm bg-white rounded-[32px] p-6 sticky top-4">
-            <h3 className="text-lg font-black mb-6">Preview</h3>
-            {selectedItems[0] ? (
-              <div className="flex justify-center">
-                <EtiquetaCard p={selectedItems[0].p} logoUrl={logoUrl} storeName={tenant?.store_name} />
-              </div>
-            ) : (
-              <div className="aspect-[3/4] border-2 border-dashed border-slate-200 rounded-xl flex items-center justify-center text-slate-300 font-bold text-xs uppercase tracking-widest text-center px-4">
-                Selecione um produto
-              </div>
+          <div className="flex items-center gap-3">
+            {fila.length > 0 && (
+              <button
+                onClick={limparFila}
+                className="text-[13px] font-medium text-[#7B7B8A] hover:text-[#1A1A2E] flex items-center gap-1.5"
+              >
+                <IconTrash className="w-3.5 h-3.5" stroke={1.8} /> Limpar fila
+              </button>
             )}
-            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-4 text-center">
-              Apenas produtos com EAN podem ser impressos
-            </p>
-          </Card>
+            <Button
+              onClick={handlePrint}
+              disabled={totalEtiquetas === 0}
+              className="h-[42px] rounded-[10px] bg-[#4F3EF5] hover:bg-[#4335d6] text-white font-semibold gap-2 px-4"
+            >
+              <IconPrinter className="w-4 h-4" stroke={1.8} /> Imprimir
+            </Button>
+          </div>
         </div>
+
+        {fila.length === 0 ? (
+          <div className="py-10 text-center text-[13px] text-[#7B7B8A]">
+            Nenhuma etiqueta na fila. Defina as cópias na lista de produtos abaixo.
+          </div>
+        ) : (
+          <table className="w-full">
+            <thead>
+              <tr>
+                <th className={cn(thBase, "text-left")}>Produto</th>
+                <th className={cn(thBase, "text-left")}>Código</th>
+                <th className={cn(thBase, "text-right")}>Preço</th>
+                <th className={cn(thBase, "text-center")}>Qtde etiquetas</th>
+                <th className={cn(thBase, "w-[52px]")}></th>
+              </tr>
+            </thead>
+            <tbody>
+              {fila.map((p) => (
+                <tr key={p.id} className="border-b border-[#E7E7EC] last:border-0 hover:bg-[#FAFAFD]">
+                  <td className="px-5 py-3.5 text-sm font-medium text-[#1A1A2E]">{p.nome}</td>
+                  <td className="px-5 py-3.5 text-xs text-[#7B7B8A]">{p.ean}</td>
+                  <td className="px-5 py-3.5 text-sm text-right font-semibold text-[#1A1A2E]">
+                    {brl(p.preco_venda)}
+                  </td>
+                  <td className="px-5 py-3.5 text-center">
+                    <div className="inline-flex items-center border border-[#E7E7EC] rounded-[10px] overflow-hidden">
+                      <button
+                        onClick={() => bump(p.id, -1)}
+                        className="w-8 h-[34px] text-[#3C3489] hover:bg-[#EEEDFE] flex items-center justify-center"
+                      >
+                        <IconMinus className="w-4 h-4" />
+                      </button>
+                      <span className="w-10 text-center font-semibold text-sm border-x border-[#E7E7EC] leading-[34px]">
+                        {copias[p.id]}
+                      </span>
+                      <button
+                        onClick={() => bump(p.id, 1)}
+                        className="w-8 h-[34px] text-[#3C3489] hover:bg-[#EEEDFE] flex items-center justify-center"
+                      >
+                        <IconPlus className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </td>
+                  <td className="px-5 py-3.5 text-center">
+                    <button
+                      onClick={() => setCopiaValor(p.id, 0)}
+                      className="p-1.5 rounded-lg text-[#7B7B8A] hover:text-[#C0392B] hover:bg-[#FDECEA]"
+                      title="Remover"
+                    >
+                      <IconTrash className="w-4 h-4" stroke={1.8} />
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
       </div>
 
-      {/* Print sheet — A4 grid */}
-      <div className="hidden print:block">
+      {/* 3. LISTA DE PRODUTOS */}
+      <div className="bg-white border border-[#E7E7EC] rounded-[14px] overflow-hidden print:hidden">
+        <table className="w-full">
+          <thead>
+            <tr>
+              <th className={cn(thBase, "text-left")}>Produto</th>
+              <th className={cn(thBase, "text-left")}>Código</th>
+              <th className={cn(thBase, "text-center")}>Estoque</th>
+              <th className={cn(thBase, "text-right")}>Preço</th>
+              <th className={cn(thBase, "text-center w-[120px]")}>Cópias</th>
+            </tr>
+          </thead>
+          <tbody>
+            {isLoading ? (
+              <tr>
+                <td colSpan={5} className="py-10 text-center text-[13px] text-[#7B7B8A]">
+                  Carregando...
+                </td>
+              </tr>
+            ) : filtered.length === 0 ? (
+              <tr>
+                <td colSpan={5} className="py-10 text-center text-[13px] text-[#7B7B8A]">
+                  Nenhum produto encontrado.
+                </td>
+              </tr>
+            ) : (
+              filtered.map((p) => {
+                const est = estoqueDe(p);
+                const noEan = !p.ean;
+                const val = copias[p.id] || 0;
+                return (
+                  <tr key={p.id} className="border-b border-[#E7E7EC] last:border-0 hover:bg-[#FAFAFD]">
+                    <td className="px-5 py-3.5 text-sm font-medium text-[#3C3489]">
+                      {p.nome}
+                      {noEan && <span className="text-xs text-[#7B7B8A] font-normal"> (sem EAN)</span>}
+                    </td>
+                    <td className="px-5 py-3.5 text-xs text-[#7B7B8A]">{p.ean || "—"}</td>
+                    <td
+                      className={cn(
+                        "px-5 py-3.5 text-sm text-center font-medium",
+                        est <= 1 ? "text-[#B4451F]" : "text-[#1A1A2E]",
+                      )}
+                    >
+                      {est}
+                    </td>
+                    <td className="px-5 py-3.5 text-sm text-right font-semibold text-[#1A1A2E]">
+                      {brl(p.preco_venda)}
+                    </td>
+                    <td className="px-5 py-3.5 text-center">
+                      {noEan ? (
+                        <span className="text-xs text-[#7B7B8A]">indisponível</span>
+                      ) : (
+                        <input
+                          type="number"
+                          min={0}
+                          value={val}
+                          onChange={(e) => setCopiaValor(p.id, parseInt(e.target.value) || 0)}
+                          className="w-14 h-9 text-center border border-[#E7E7EC] rounded-[9px] font-semibold text-sm outline-none focus:border-[#4F3EF5]"
+                        />
+                      )}
+                    </td>
+                  </tr>
+                );
+              })
+            )}
+          </tbody>
+        </table>
+      </div>
+
+      {/* FOLHA DE IMPRESSÃO (renderizada só na impressão) */}
+      <div className="hidden print:block etiquetas-print">
         <div className="etiquetas-print-grid">
-          {selectedItems.map(({ p, key }) => (
-            <EtiquetaCard key={key} p={p} logoUrl={logoUrl} storeName={tenant?.store_name} compact />
+          {printItems.map(({ p, key }) => (
+            <EtiquetaCard
+              key={key}
+              p={p}
+              logoUrl={logoUrl}
+              storeName={tenant?.store_name}
+              showPreco={showPreco}
+              wMm={wMm}
+              hMm={hMm}
+            />
           ))}
         </div>
       </div>
 
       <style>{`
         @media print {
-          @page { size: A4; margin: 8mm; }
-          body { background: white !important; }
+          @page { size: ${isRolo ? `${wMm}mm ${hMm}mm` : pageSize}; margin: ${isRolo ? "0" : "6mm"}; }
+          body { background: #fff !important; }
+          body * { visibility: hidden !important; }
+          .etiquetas-print, .etiquetas-print * { visibility: visible !important; }
+          .etiquetas-print { position: absolute; left: 0; top: 0; width: 100%; }
           .etiquetas-print-grid {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 4mm;
+            grid-template-columns: ${isRolo ? "1fr" : `repeat(auto-fill, ${wMm}mm)`};
+            gap: ${isRolo ? "0" : "2mm"};
+            justify-content: center;
           }
-          .etiqueta-card {
-            page-break-inside: avoid;
-            break-inside: avoid;
-          }
+          .etiqueta-print-card { width: ${wMm}mm; height: ${hMm}mm; page-break-inside: avoid; break-inside: avoid; }
         }
       `}</style>
     </div>
@@ -294,55 +478,55 @@ function EtiquetaCard({
   p,
   logoUrl,
   storeName,
-  compact,
+  showPreco,
+  wMm,
+  hMm,
 }: {
   p: Produto;
   logoUrl: string | null;
   storeName?: string;
-  compact?: boolean;
+  showPreco: boolean;
+  wMm: number;
+  hMm: number;
 }) {
   return (
     <div
-      className={cn(
-        "etiqueta-card bg-white border border-slate-300 rounded-2xl flex flex-col items-center justify-between text-center",
-        compact ? "p-3 gap-2 w-full" : "p-5 gap-3 w-[240px] min-h-[340px]",
-      )}
+      className="etiqueta-print-card bg-white border border-slate-300 flex flex-col items-center justify-between text-center overflow-hidden"
+      style={{ padding: "1.5mm" }}
     >
       {logoUrl ? (
-        <div className="w-full flex justify-center pb-1">
-          <img
-            src={logoUrl}
-            alt={storeName || "Logo"}
-            className={cn("object-contain", compact ? "h-8 max-w-[70%]" : "h-12 max-w-[80%]")}
-            crossOrigin="anonymous"
-          />
-        </div>
+        <img
+          src={logoUrl}
+          alt={storeName || "Logo"}
+          crossOrigin="anonymous"
+          style={{ maxHeight: `${Math.max(4, hMm * 0.16)}mm`, maxWidth: "80%", objectFit: "contain" }}
+        />
       ) : null}
 
-      <div className="w-full border-t border-slate-200 pt-2">
-        <h4
-          className={cn(
-            "font-black text-slate-900 leading-tight uppercase tracking-wide line-clamp-2",
-            compact ? "text-sm" : "text-base",
-          )}
-        >
-          {p.nome}
-        </h4>
+      <div
+        className="font-semibold leading-tight uppercase"
+        style={{
+          fontSize: `${Math.max(6, Math.min(9, wMm * 0.16))}pt`,
+          overflow: "hidden",
+          display: "-webkit-box",
+          WebkitLineClamp: 2,
+          WebkitBoxOrient: "vertical",
+        }}
+      >
+        {p.nome}
       </div>
 
       {p.ean && (
-        <div className="w-full flex justify-center py-1">
-          <Barcode value={p.ean} className="w-full max-w-full h-auto" />
+        <div style={{ width: "90%" }}>
+          <Barcode value={p.ean} />
         </div>
       )}
 
-      <div className="w-full border border-slate-300 rounded-full px-4 py-2 flex items-baseline justify-center gap-1">
-        <span className={cn("font-bold text-slate-600", compact ? "text-xs" : "text-sm")}>R$</span>
-        <span className={cn("font-black text-slate-900 tracking-tight", compact ? "text-xl" : "text-3xl")}>
-          {new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-            .format((p.preco_venda || 0) / 100)}
-        </span>
-      </div>
+      {showPreco && (
+        <div className="font-semibold" style={{ fontSize: `${Math.max(9, wMm * 0.28)}pt` }}>
+          {brl(p.preco_venda)}
+        </div>
+      )}
     </div>
   );
 }
