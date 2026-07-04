@@ -854,11 +854,11 @@ function HistoricoCaixaView({
 }) {
   const { tenantId } = useTenant();
 
-  // Últimos 3 dias por padrão
+  // Últimos 30 dias por padrão (janela ampla o suficiente para pegar fechamentos recentes)
   const hoje = new Date();
-  const anteontem = new Date(hoje);
-  anteontem.setDate(hoje.getDate() - 2);
-  const [range, setRange] = useState<DateRange | undefined>({ from: anteontem, to: hoje });
+  const inicioPadrao = new Date(hoje);
+  inicioPadrao.setDate(hoje.getDate() - 30);
+  const [range, setRange] = useState<DateRange | undefined>({ from: inicioPadrao, to: hoje });
   const [lojaId, setLojaId] = useState<string>("todas");
   const [operadorId, setOperadorId] = useState<string>("todos");
   const [confirmarId, setConfirmarId] = useState<string | null>(null);
@@ -877,7 +877,7 @@ function HistoricoCaixaView({
   const { data: operadores } = useOperadoresCaixa();
 
   const filtros = useMemo(() => ({
-    dataInicio: range?.from ? toISODateHC(range.from) : toISODateHC(anteontem),
+    dataInicio: range?.from ? toISODateHC(range.from) : toISODateHC(inicioPadrao),
     dataFim: range?.to ? toISODateHC(range.to) : toISODateHC(hoje),
     lojaId: lojaId === "todas" ? null : lojaId,
     operadorId: operadorId === "todos" ? null : operadorId,
