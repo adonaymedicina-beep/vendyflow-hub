@@ -3,7 +3,7 @@
  * Lista as notas em notas_fiscais filtradas pelo tenant, com filtros e ação Reemitir.
  */
 
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
