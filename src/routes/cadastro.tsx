@@ -471,10 +471,16 @@ function Cadastro() {
                   { id: "infantil", icon: "🧸", label: "Infantil" },
                   { id: "outros", icon: "🏪", label: "Outros" }
                 ].map(s => (
-                  <div key={s.id} className={`seg-card ${selectedSegs.includes(s.id) ? "selected" : ""}`} onClick={() => toggleSeg(s.id)}>
+                  <button
+                    key={s.id}
+                    type="button"
+                    className={`seg-card ${selectedSegs.includes(s.id) ? "selected" : ""}`}
+                    onClick={() => toggleSeg(s.id)}
+                    aria-label={`Selecionar segmento ${s.label}${selectedSegs.includes(s.id) ? " (selecionado)" : ""}`}
+                  >
                     <div className="text-2xl mb-1">{s.icon}</div>
                     <div className={`text-[10px] font-bold ${selectedSegs.includes(s.id) ? "text-blue-600" : "text-[#101828]"}`}>{s.label}</div>
-                  </div>
+                  </button>
                 ))}
               </div>
 
