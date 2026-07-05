@@ -1535,6 +1535,7 @@ export type Database = {
           cidade: string | null
           cnpj: string
           complemento: string | null
+          contingencia_manual: boolean
           created_at: string
           focus_nfe_empresa_id: string | null
           ibs_cbs_habilitado: boolean
@@ -1560,6 +1561,7 @@ export type Database = {
           cidade?: string | null
           cnpj: string
           complemento?: string | null
+          contingencia_manual?: boolean
           created_at?: string
           focus_nfe_empresa_id?: string | null
           ibs_cbs_habilitado?: boolean
@@ -1585,6 +1587,7 @@ export type Database = {
           cidade?: string | null
           cnpj?: string
           complemento?: string | null
+          contingencia_manual?: boolean
           created_at?: string
           focus_nfe_empresa_id?: string | null
           ibs_cbs_habilitado?: boolean
@@ -5377,11 +5380,14 @@ export type Database = {
       notas_fiscais: {
         Row: {
           chave_acesso: string | null
+          contingencia: boolean
           created_at: string
           danfe_url: string | null
           data_cancelamento: string | null
           data_emissao: string | null
+          emitida_offline_em: string | null
           focus_nfe_ref: string | null
+          forma_emissao: string | null
           id: string
           motivo_rejeicao: string | null
           numero: string | null
@@ -5396,11 +5402,14 @@ export type Database = {
         }
         Insert: {
           chave_acesso?: string | null
+          contingencia?: boolean
           created_at?: string
           danfe_url?: string | null
           data_cancelamento?: string | null
           data_emissao?: string | null
+          emitida_offline_em?: string | null
           focus_nfe_ref?: string | null
+          forma_emissao?: string | null
           id?: string
           motivo_rejeicao?: string | null
           numero?: string | null
@@ -5415,11 +5424,14 @@ export type Database = {
         }
         Update: {
           chave_acesso?: string | null
+          contingencia?: boolean
           created_at?: string
           danfe_url?: string | null
           data_cancelamento?: string | null
           data_emissao?: string | null
+          emitida_offline_em?: string | null
           focus_nfe_ref?: string | null
+          forma_emissao?: string | null
           id?: string
           motivo_rejeicao?: string | null
           numero?: string | null
