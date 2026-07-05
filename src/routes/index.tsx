@@ -153,8 +153,8 @@ const CSS = `
 .vendy-landing .nav-links a{color:var(--muted);transition:color .2s}
 .vendy-landing .nav-links a:hover{color:var(--text)}
 .vendy-landing .nav-actions{display:flex;gap:12px;align-items:center}
-.vendy-landing .hamburger{display:none;flex-direction:column;gap:4px;padding:8px;cursor:pointer}
-.vendy-landing .hamburger span{width:22px;height:2px;background:var(--text);border-radius:2px}
+.vendy-landing .hamburger{display:none;flex-direction:column;gap:4px;padding:8px;cursor:pointer;background:transparent;border:none;align-items:center;justify-content:center}
+.vendy-landing .hamburger span{width:22px;height:2px;background:var(--text);border-radius:2px;display:block}
 .vendy-landing .mobile-menu{display:none;position:fixed;top:72px;left:0;right:0;background:#fff;border-bottom:1px solid var(--border);padding:24px;flex-direction:column;gap:18px;z-index:99;box-shadow:var(--shadow-md)}
 .vendy-landing .mobile-menu.open{display:flex}
 .vendy-landing .mobile-menu a{font-size:16px;font-weight:700;color:var(--text)}
@@ -234,7 +234,7 @@ const CSS = `
 .vendy-landing .tab-panel.active{display:block;animation:vfadeIn .4s}
 .vendy-landing .tab-screen{background:linear-gradient(135deg,var(--pink-bg),#fff);border-radius:var(--r-lg);min-height:340px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:32px}
 .vendy-landing .tab-screen .tsi{font-size:64px}
-.vendy-landing .tab-screen h4{font-size:22px;font-weight:800}
+.vendy-landing .tab-screen h3{font-size:22px;font-weight:800}
 .vendy-landing .tab-screen p{font-size:14px;color:var(--muted)}
 
 .vendy-landing .roi{background:linear-gradient(135deg,#0D1B3E 0%,#1a2d5e 100%);color:#fff;padding:96px 0}
@@ -548,9 +548,9 @@ function Landing() {
             <Link to="/login" className="btn-outline">Entrar</Link>
             <Link to="/cadastro" className="btn-pink">Teste grátis →</Link>
           </div>
-          <div className="hamburger" onClick={() => setMenuOpen(!menuOpen)}>
+          <button type="button" className="hamburger" aria-label="Menu de navegação" onClick={() => setMenuOpen(!menuOpen)}>
             <span></span><span></span><span></span>
-          </div>
+          </button>
         </div>
       </nav>
       <div className={`mobile-menu${menuOpen ? " open" : ""}`}>
@@ -699,7 +699,7 @@ function Landing() {
               <div key={id} className={`tab-panel${tab === id ? " active" : ""}`}>
                 <div className="tab-screen">
                   <div className="tsi">{icon}</div>
-                  <h4>{title}</h4>
+                  <h3>{title}</h3>
                   <p>{desc}</p>
                 </div>
               </div>

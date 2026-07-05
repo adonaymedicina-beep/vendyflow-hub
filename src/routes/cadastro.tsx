@@ -23,6 +23,16 @@ import { IconDeviceDesktop, IconPackage, IconUsers, IconTarget, IconCurrencyDoll
 
 export const Route = createFileRoute("/cadastro")({
   component: Cadastro,
+  head: () => ({
+    meta: [
+      { title: "Criar conta — Vendy360" },
+      { name: "description", content: "Crie sua conta Vendy360 e teste 7 dias grátis. Sistema completo de PDV, estoque, CRM e financeiro para lojas de moda." },
+      { name: "robots", content: "noindex, nofollow" },
+      { property: "og:title", content: "Criar conta — Vendy360" },
+      { property: "og:description", content: "Crie sua conta Vendy360 e teste 7 dias grátis." },
+      { property: "og:type", content: "website" },
+    ],
+  }),
 });
 
 const CSS = `
@@ -461,10 +471,16 @@ function Cadastro() {
                   { id: "infantil", icon: "🧸", label: "Infantil" },
                   { id: "outros", icon: "🏪", label: "Outros" }
                 ].map(s => (
-                  <div key={s.id} className={`seg-card ${selectedSegs.includes(s.id) ? "selected" : ""}`} onClick={() => toggleSeg(s.id)}>
+                  <button
+                    key={s.id}
+                    type="button"
+                    className={`seg-card ${selectedSegs.includes(s.id) ? "selected" : ""}`}
+                    onClick={() => toggleSeg(s.id)}
+                    aria-label={`Selecionar segmento ${s.label}${selectedSegs.includes(s.id) ? " (selecionado)" : ""}`}
+                  >
                     <div className="text-2xl mb-1">{s.icon}</div>
                     <div className={`text-[10px] font-bold ${selectedSegs.includes(s.id) ? "text-blue-600" : "text-[#101828]"}`}>{s.label}</div>
-                  </div>
+                  </button>
                 ))}
               </div>
 
@@ -511,7 +527,13 @@ function Cadastro() {
                   { id: "profissional", name: "Profissional", desc: "1 loja · Até 5 usuários", price: "R$249,90", feat: true },
                   { id: "empresarial", name: "Empresarial", desc: "Multi-loja · Ilimitado", price: "R$399,90" }
                 ].map(p => (
-                  <div key={p.id} className={`plan-opt ${selectedPlan === p.id ? "selected" : ""}`} onClick={() => setSelectedPlan(p.id)}>
+                  <button
+                    key={p.id}
+                    type="button"
+                    className={`plan-opt ${selectedPlan === p.id ? "selected" : ""}`}
+                    onClick={() => setSelectedPlan(p.id)}
+                    aria-label={`Selecionar plano ${p.name} — ${p.desc} por ${p.price} por mês${selectedPlan === p.id ? " (selecionado)" : ""}`}
+                  >
                     <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${selectedPlan === p.id ? "border-blue-600 bg-blue-600" : "border-[#E4E7EC]"}`}>
                       {selectedPlan === p.id && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
                     </div>
@@ -526,15 +548,17 @@ function Cadastro() {
                       <div className={`text-base font-black ${selectedPlan === p.id ? "text-blue-600" : "text-[#101828]"}`}>{p.price}</div>
                       <div className="text-[10px] text-[#667085]">/mês</div>
                     </div>
-                  </div>
+                  </button>
                 ))}
               </div>
 
               <div className="space-y-3 mb-4">
                 <div className="text-xs font-black uppercase tracking-wider text-[#667085] mb-2">Como quer começar?</div>
-                <div
+                <button
+                  type="button"
                   className={`plan-opt ${modoContratacao === "trial" ? "selected" : ""}`}
                   onClick={() => setModoContratacao("trial")}
+                  aria-label={`Começar com teste de 7 dias grátis sem cartão de crédito${modoContratacao === "trial" ? " (selecionado)" : ""}`}
                 >
                   <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${modoContratacao === "trial" ? "border-blue-600 bg-blue-600" : "border-[#E4E7EC]"}`}>
                     {modoContratacao === "trial" && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
@@ -546,10 +570,12 @@ function Cadastro() {
                     </div>
                     <div className="text-xs text-[#667085]">Acesso completo sem cobrança agora</div>
                   </div>
-                </div>
-                <div
+                </button>
+                <button
+                  type="button"
                   className={`plan-opt ${modoContratacao === "pagar" ? "selected" : ""}`}
                   onClick={() => setModoContratacao("pagar")}
+                  aria-label={`Pagar plano agora via Pix para ativar acesso imediato${modoContratacao === "pagar" ? " (selecionado)" : ""}`}
                 >
                   <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${modoContratacao === "pagar" ? "border-blue-600 bg-blue-600" : "border-[#E4E7EC]"}`}>
                     {modoContratacao === "pagar" && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
@@ -561,7 +587,7 @@ function Cadastro() {
                     </div>
                     <div className="text-xs text-[#667085]">Ativar acesso imediato após pagamento</div>
                   </div>
-                </div>
+                </button>
               </div>
 
               <button className="btn-next" onClick={finalizar} disabled={loading}>
