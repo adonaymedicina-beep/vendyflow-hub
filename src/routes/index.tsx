@@ -32,9 +32,32 @@ export const Route = createFileRoute("/")({
           "PDV, Estoque, CRM, Financeiro, Fidelidade e muito mais. Teste grátis por 7 dias.",
       },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: "https://vendyflow-hub.lovable.app/" },
+      { property: "og:url", content: "https://vendy360.com.br/" },
+      { property: "og:image", content: "https://vendy360.com.br/vendy-dashboard-preview-upload.png" },
+      { name: "twitter:image", content: "https://vendy360.com.br/vendy-dashboard-preview-upload.png" },
     ],
-    links: [{ rel: "canonical", href: "https://vendyflow-hub.lovable.app/" }],
+    links: [{ rel: "canonical", href: "https://vendy360.com.br/" }],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "SoftwareApplication",
+          name: "Vendy360",
+          applicationCategory: "BusinessApplication",
+          operatingSystem: "Web",
+          url: "https://vendy360.com.br/",
+          description:
+            "Sistema completo de gestão para lojas de moda: PDV, estoque, CRM, financeiro, fidelidade e IA no WhatsApp.",
+          offers: {
+            "@type": "Offer",
+            price: "0",
+            priceCurrency: "BRL",
+            description: "Teste grátis por 7 dias",
+          },
+        }),
+      },
+    ],
   }),
 });
 
