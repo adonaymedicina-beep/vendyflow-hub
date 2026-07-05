@@ -585,6 +585,7 @@ function Landing() {
         <Link to="/cadastro" className="btn-pink" onClick={() => setMenuOpen(false)}>Teste grátis →</Link>
       </div>
 
+      <main>
       {/* Hero */}
       <section className="hero">
         <div className="container">
