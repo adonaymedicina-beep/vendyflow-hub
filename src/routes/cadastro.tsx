@@ -527,7 +527,13 @@ function Cadastro() {
                   { id: "profissional", name: "Profissional", desc: "1 loja · Até 5 usuários", price: "R$249,90", feat: true },
                   { id: "empresarial", name: "Empresarial", desc: "Multi-loja · Ilimitado", price: "R$399,90" }
                 ].map(p => (
-                  <div key={p.id} className={`plan-opt ${selectedPlan === p.id ? "selected" : ""}`} onClick={() => setSelectedPlan(p.id)}>
+                  <button
+                    key={p.id}
+                    type="button"
+                    className={`plan-opt ${selectedPlan === p.id ? "selected" : ""}`}
+                    onClick={() => setSelectedPlan(p.id)}
+                    aria-label={`Selecionar plano ${p.name} — ${p.desc} por ${p.price} por mês${selectedPlan === p.id ? " (selecionado)" : ""}`}
+                  >
                     <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${selectedPlan === p.id ? "border-blue-600 bg-blue-600" : "border-[#E4E7EC]"}`}>
                       {selectedPlan === p.id && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
                     </div>
@@ -542,7 +548,7 @@ function Cadastro() {
                       <div className={`text-base font-black ${selectedPlan === p.id ? "text-blue-600" : "text-[#101828]"}`}>{p.price}</div>
                       <div className="text-[10px] text-[#667085]">/mês</div>
                     </div>
-                  </div>
+                  </button>
                 ))}
               </div>
 
