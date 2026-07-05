@@ -1,0 +1,9 @@
+# Vendy360
+
+> Vendy360 é um sistema de gestão completo para lojas de moda, calçados e cosméticos, com PDV, estoque, CRM, financeiro, fidelidade e IA no WhatsApp.
+
+## Pages
+
+- [Início](/): Visão geral do Vendy360, funcionalidades, planos e teste grátis por 7 dias.
+- [Termos de uso](/termos): Termos de uso da plataforma Vendy360.
+- [Privacidade (LGPD)](/privacidade): Política de privacidade e tratamento de dados.

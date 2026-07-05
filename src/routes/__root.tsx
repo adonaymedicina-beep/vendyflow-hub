@@ -106,31 +106,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Vendy360 - Sistema Completo para Lojas Venderem Mais" },
+      { title: "Vendy360 — Sistema de Gestão para Lojas" },
       {
         name: "description",
         content:
-          "PDV, estoque, CRM, financeiro e IA no WhatsApp. O sistema completo para lojistas que querem crescer.",
+          "Vendy360: PDV, estoque, CRM, financeiro e IA no WhatsApp para lojas de moda. Teste grátis por 7 dias.",
       },
-      { property: "og:title", content: "Vendy360 - Sistema Completo para Lojas Venderem Mais" },
-      {
-        property: "og:description",
-        content:
-          "PDV, estoque, CRM, financeiro e IA no WhatsApp. O sistema completo para lojistas que querem crescer.",
-      },
+      { property: "og:site_name", content: "Vendy360" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "Vendy360 - Sistema Completo para Lojas Venderem Mais" },
-      {
-        name: "twitter:description",
-        content:
-          "PDV, estoque, CRM, financeiro e IA no WhatsApp. O sistema completo para lojistas que querem crescer.",
-      },
-      { name: "description", content: "Vendy360 — Sistema completo para lojas de moda com PDV, estoque, CRM, financeiro, fidelidade, WhatsApp, relatórios e automações. Teste grátis por 7 dias." },
-      { property: "og:description", content: "Vendy360 — Sistema completo para lojas de moda com PDV, estoque, CRM, financeiro, fidelidade, WhatsApp, relatórios e automações. Teste grátis por 7 dias." },
-      { name: "twitter:description", content: "Vendy360 — Sistema completo para lojas de moda com PDV, estoque, CRM, financeiro, fidelidade, WhatsApp, relatórios e automações. Teste grátis por 7 dias." },
-      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/a5c9103e-b8f9-48ec-9f7c-b099cd5bff67/id-preview-3dc9d3ec--804e6956-1a76-4594-a35d-f8cd89b7b7b7.lovable.app-1783254580467.png" },
-      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/a5c9103e-b8f9-48ec-9f7c-b099cd5bff67/id-preview-3dc9d3ec--804e6956-1a76-4594-a35d-f8cd89b7b7b7.lovable.app-1783254580467.png" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
@@ -148,6 +132,19 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         rel: "stylesheet",
         href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap",
+      },
+    ],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "Organization",
+          name: "Vendy360",
+          url: "https://vendy360.com.br",
+          logo: "https://vendy360.com.br/vendy360-logo.png",
+          sameAs: ["https://www.vendy360.com.br"],
+        }),
       },
     ],
   }),

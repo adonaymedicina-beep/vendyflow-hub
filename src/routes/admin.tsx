@@ -61,6 +61,15 @@ import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/admin")({
   component: AdminPlatform,
+  head: () => ({
+    meta: [
+      { title: "Admin — Vendy360" },
+      { name: "description", content: "Painel administrativo interno do Vendy360 para gestão de tenants, assinaturas e suporte." },
+      { name: "robots", content: "noindex, nofollow" },
+      { property: "og:title", content: "Admin — Vendy360" },
+      { property: "og:description", content: "Painel administrativo interno do Vendy360." },
+    ],
+  }),
 });
 
 function AdminPlatform() {
