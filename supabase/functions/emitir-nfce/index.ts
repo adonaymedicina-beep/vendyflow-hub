@@ -165,6 +165,9 @@ Deno.serve(async (req) => {
     ? (ufDestino && ufDestino !== ufEmissor ? "2202" : "1202")
     : cfopCalculado;
 
+  // Contingência offline: só vale para NFC-e (modelo 65), nunca para devolução
+  let emitirOffline = isDevolucao === false && configFiscal.contingencia_manual === true;
+
   // Cria registro 'processando' ANTES da chamada
   const refLocal = `vendy360-${isDevolucao ? "dev-" : ""}${venda.id}-${Date.now()}`;
   const { data: novaNota, error: insErr } = await admin
@@ -177,6 +180,9 @@ Deno.serve(async (req) => {
       valor_total: venda.total,
       focus_nfe_ref: refLocal,
       data_emissao: new Date().toISOString(),
+      contingencia: emitirOffline,
+      forma_emissao: emitirOffline ? "offline" : "normal",
+      emitida_offline_em: emitirOffline ? new Date().toISOString() : null,
     })
     .select("id")
     .single();
@@ -238,59 +244,102 @@ Deno.serve(async (req) => {
 
   // Endpoint: NFe modelo 55 p/ devolução, NFC-e p/ venda normal
   const endpoint = isDevolucao ? "nfe" : "nfce";
-  const url = `${FOCUS_NFE_BASE_URL}/v2/${endpoint}?ref=${encodeURIComponent(refLocal)}`;
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 20_000);
+  const buildUrl = (offline: boolean) => {
+    const base = `${FOCUS_NFE_BASE_URL}/v2/${endpoint}?ref=${encodeURIComponent(refLocal)}`;
+    return offline && endpoint === "nfce" ? `${base}&forma_emissao=offline` : base;
+  };
 
-  try {
-    const resp = await fetch(url, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: basicAuth(FOCUS_NFE_API_KEY),
-      },
-      body: JSON.stringify(payload),
-      signal: controller.signal,
-    });
-    clearTimeout(timeoutId);
+  const RETRY_HTTP = new Set([408, 429, 500, 502, 503, 504]);
 
-    const text = await resp.text();
-    let data: any = {};
-    try { data = JSON.parse(text); } catch { data = { raw: text }; }
+  type Outcome =
+    | { kind: "success"; status: string; data: any }
+    | { kind: "rejeitada"; motivo: string }
+    | { kind: "processando"; http_status: number }
+    | { kind: "network_error"; message: string };
 
-    if (resp.status === 200 || resp.status === 201) {
-      const status = data.status === "autorizado" ? "autorizada" : "processando";
-      await admin
-        .from("notas_fiscais")
-        .update({
-          status,
-          numero: data.numero ?? null,
-          serie: data.serie ?? null,
-          chave_acesso: data.chave_nfe ?? data.chave_acesso ?? null,
-          xml_url: data.caminho_xml_nota_fiscal ? `${FOCUS_NFE_BASE_URL}${data.caminho_xml_nota_fiscal}` : null,
-          danfe_url: data.caminho_danfe ? `${FOCUS_NFE_BASE_URL}${data.caminho_danfe}` : null,
-        })
-        .eq("id", novaNota.id);
-      return json({ ok: true, status, nota_id: novaNota.id, focus_nfe_ref: refLocal });
+  async function tentar(offline: boolean): Promise<Outcome> {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 20_000);
+    try {
+      const resp = await fetch(buildUrl(offline), {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: basicAuth(FOCUS_NFE_API_KEY!),
+        },
+        body: JSON.stringify(payload),
+        signal: controller.signal,
+      });
+      clearTimeout(timeoutId);
+      const text = await resp.text();
+      let data: any = {};
+      try { data = JSON.parse(text); } catch { data = { raw: text }; }
+
+      if (resp.status === 200 || resp.status === 201) {
+        const status = data.status === "autorizado" ? "autorizada" : "processando";
+        return { kind: "success", status, data };
+      }
+      if (resp.status === 400 || resp.status === 422) {
+        return { kind: "rejeitada", motivo: data.mensagem || data.erro || `http_${resp.status}` };
+      }
+      if (RETRY_HTTP.has(resp.status)) {
+        return { kind: "network_error", message: `http_${resp.status}` };
+      }
+      return { kind: "processando", http_status: resp.status };
+    } catch (err: any) {
+      clearTimeout(timeoutId);
+      return { kind: "network_error", message: err?.message ?? "unknown" };
     }
-
-    if (resp.status === 422 || resp.status === 400) {
-      await admin
-        .from("notas_fiscais")
-        .update({
-          status: "rejeitada",
-          motivo_rejeicao: data.mensagem || data.erro || `http_${resp.status}`,
-        })
-        .eq("id", novaNota.id);
-      return json({ ok: false, status: "rejeitada", motivo: data.mensagem || data.erro, nota_id: novaNota.id });
-    }
-
-    // Outros códigos (incluindo 429/503): mantém em 'processando' para o webhook resolver
-    return json({ ok: true, status: "processando", nota_id: novaNota.id, http_status: resp.status });
-  } catch (err: any) {
-    clearTimeout(timeoutId);
-    // Falha de rede/timeout: mantém 'processando'; webhook resolverá
-    console.error("[emitir-nfce] erro de rede:", err?.message || err);
-    return json({ ok: true, status: "processando", nota_id: novaNota.id, network_error: err?.message ?? "unknown" });
   }
+
+  async function aplicarSucesso(data: any, status: string) {
+    await admin
+      .from("notas_fiscais")
+      .update({
+        status,
+        numero: data.numero ?? null,
+        serie: data.serie ?? null,
+        chave_acesso: data.chave_nfe ?? data.chave_acesso ?? null,
+        xml_url: data.caminho_xml_nota_fiscal ? `${FOCUS_NFE_BASE_URL}${data.caminho_xml_nota_fiscal}` : null,
+        danfe_url: data.caminho_danfe ? `${FOCUS_NFE_BASE_URL}${data.caminho_danfe}` : null,
+      })
+      .eq("id", novaNota.id);
+  }
+
+  // 1ª tentativa
+  let outcome = await tentar(emitirOffline);
+
+  // Fallback offline: apenas NFC-e, apenas se a 1ª não foi offline, apenas em falha de comunicação
+  const podeFallback = !isDevolucao && endpoint === "nfce" && !emitirOffline && outcome.kind === "network_error";
+  if (podeFallback) {
+    console.warn("[emitir-nfce] fallback para contingência offline:", (outcome as any).message);
+    emitirOffline = true;
+    await admin
+      .from("notas_fiscais")
+      .update({
+        contingencia: true,
+        forma_emissao: "offline",
+        emitida_offline_em: new Date().toISOString(),
+      })
+      .eq("id", novaNota.id);
+    outcome = await tentar(true);
+  }
+
+  if (outcome.kind === "success") {
+    await aplicarSucesso(outcome.data, outcome.status);
+    return json({ ok: true, status: outcome.status, nota_id: novaNota.id, focus_nfe_ref: refLocal, contingencia: emitirOffline });
+  }
+  if (outcome.kind === "rejeitada") {
+    await admin
+      .from("notas_fiscais")
+      .update({ status: "rejeitada", motivo_rejeicao: outcome.motivo })
+      .eq("id", novaNota.id);
+    return json({ ok: false, status: "rejeitada", motivo: outcome.motivo, nota_id: novaNota.id, contingencia: emitirOffline });
+  }
+  if (outcome.kind === "processando") {
+    return json({ ok: true, status: "processando", nota_id: novaNota.id, http_status: outcome.http_status, contingencia: emitirOffline });
+  }
+  // network_error final: mantém 'processando', webhook resolve
+  console.error("[emitir-nfce] erro de rede final:", outcome.message);
+  return json({ ok: true, status: "processando", nota_id: novaNota.id, network_error: outcome.message, contingencia: emitirOffline });
 });
