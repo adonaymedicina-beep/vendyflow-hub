@@ -23,6 +23,16 @@ import { IconDeviceDesktop, IconPackage, IconUsers, IconTarget, IconCurrencyDoll
 
 export const Route = createFileRoute("/cadastro")({
   component: Cadastro,
+  head: () => ({
+    meta: [
+      { title: "Criar conta — Vendy360" },
+      { name: "description", content: "Crie sua conta Vendy360 e teste 7 dias grátis. Sistema completo de PDV, estoque, CRM e financeiro para lojas de moda." },
+      { name: "robots", content: "noindex, nofollow" },
+      { property: "og:title", content: "Criar conta — Vendy360" },
+      { property: "og:description", content: "Crie sua conta Vendy360 e teste 7 dias grátis." },
+      { property: "og:type", content: "website" },
+    ],
+  }),
 });
 
 const CSS = `
