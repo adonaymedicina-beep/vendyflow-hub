@@ -1,0 +1,12 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /app
+Disallow: /login
+Disallow: /cadastro
+Disallow: /checkout
+Disallow: /onboarding
+Disallow: /completar-cadastro
+Disallow: /portal-contador
+
+Sitemap: https://vendy360.com.br/sitemap.xml
