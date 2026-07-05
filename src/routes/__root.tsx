@@ -106,13 +106,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Vendy360 — Sistema de gestão completo para lojas de moda e varejo" },
+      { title: "Vendy360 - Tudo que sua Loja Precisa para Vender Mais" },
       {
         name: "description",
         content:
           "PDV, estoque, CRM, financeiro e IA no WhatsApp. O sistema completo para lojistas que querem crescer.",
       },
-      { property: "og:title", content: "Vendy360 — Sistema de gestão para lojas" },
+      { property: "og:title", content: "Vendy360 - Tudo que sua Loja Precisa para Vender Mais" },
       {
         property: "og:description",
         content:
@@ -120,12 +120,17 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "Vendy360 — Sistema de gestão para lojas" },
+      { name: "twitter:title", content: "Vendy360 - Tudo que sua Loja Precisa para Vender Mais" },
       {
         name: "twitter:description",
         content:
           "PDV, estoque, CRM, financeiro e IA no WhatsApp. O sistema completo para lojistas que querem crescer.",
       },
+      { name: "description", content: "Vendy360 — Sistema completo para lojas de moda com PDV, estoque, CRM, financeiro, fidelidade, WhatsApp, relatórios e automações. Teste grátis por 7 dias." },
+      { property: "og:description", content: "Vendy360 — Sistema completo para lojas de moda com PDV, estoque, CRM, financeiro, fidelidade, WhatsApp, relatórios e automações. Teste grátis por 7 dias." },
+      { name: "twitter:description", content: "Vendy360 — Sistema completo para lojas de moda com PDV, estoque, CRM, financeiro, fidelidade, WhatsApp, relatórios e automações. Teste grátis por 7 dias." },
+      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/3e11928e-77dc-4b36-a58c-faae94fd6aff/id-preview-3abd3d4d--804e6956-1a76-4594-a35d-f8cd89b7b7b7.lovable.app-1783211135885.png" },
+      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/3e11928e-77dc-4b36-a58c-faae94fd6aff/id-preview-3abd3d4d--804e6956-1a76-4594-a35d-f8cd89b7b7b7.lovable.app-1783211135885.png" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
