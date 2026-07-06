@@ -56,8 +56,8 @@ const CSS = `
   .ppg .toc li a:hover .tnum,.ppg .toc li a.active .tnum{color:#1A56DB}
   .ppg .scta{padding:16px 20px;border-top:1px solid #E5E7EB;background:#F9FAFB}
   .ppg .scta p{font-size:12px;color:#667085;margin-bottom:10px;line-height:1.5}
-  .ppg .scta a{display:flex;align-items:center;justify-content:center;gap:6px;background:#16a34a;color:#fff;font-size:13px;font-weight:700;padding:10px 16px;border-radius:8px;text-decoration:none;transition:background .18s;opacity:1}
-  .ppg .scta a:hover{background:#15803d;opacity:1}
+  .ppg .scta a{display:flex;align-items:center;justify-content:center;gap:6px;background:#1A56DB;color:#fff;font-size:13px;font-weight:700;padding:10px 16px;border-radius:8px;text-decoration:none;transition:background .18s;opacity:1}
+  .ppg .scta a:hover{background:#1e429f;opacity:1}
 
   .ppg .section{margin-bottom:56px;padding-bottom:56px;border-bottom:1px solid #E5E7EB}
   .ppg .section:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
