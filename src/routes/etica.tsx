@@ -390,7 +390,7 @@ function Etica() {
       <footer className="eft">
         <div className="eftg">
           <div>
-            <div className="eflogo">Vendy<span>360</span></div>
+            <div className="eflogo"><Logo height={160} className="brightness-0 invert" /></div>
             <p className="efdesc">Sistema de gestão completo para lojas de moda. Tudo em um só lugar.</p>
             <p style={{fontSize:11,color:"#667085",marginTop:8}}>CNPJ: 00.000.000/0001-00</p>
           </div>
