@@ -60,11 +60,18 @@ export function invalidateDashboardQueries(queryClient: QueryClient) {
 
 export function useDashboardRealtime(tenantId?: string | null) {
   const queryClient = useQueryClient();
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     if (!tenantId) return;
 
-    const refreshDashboard = () => invalidateDashboardQueries(queryClient);
+    // Debounce coalesces bursts (ex: finalização de venda dispara N eventos)
+    const refreshDashboard = () => {
+      if (debounceRef.current) clearTimeout(debounceRef.current);
+      debounceRef.current = setTimeout(() => {
+        invalidateDashboardQueries(queryClient);
+      }, 300);
+    };
 
     const channel = supabase.channel(`dashboard-live-${tenantId}`);
 
@@ -84,6 +91,7 @@ export function useDashboardRealtime(tenantId?: string | null) {
     channel.subscribe();
 
     return () => {
+      if (debounceRef.current) clearTimeout(debounceRef.current);
       supabase.removeChannel(channel);
     };
   }, [queryClient, tenantId]);
