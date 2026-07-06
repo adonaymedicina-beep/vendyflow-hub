@@ -950,7 +950,7 @@ function Landing() {
               <h4>Empresa</h4>
               <ul>
                 <li><a href="/sobre">Sobre nós</a></li>
-                <li><a href="/trabalhe-conosco">Trabalhe conosco</a></li>
+                
               </ul>
             </div>
             <div>
