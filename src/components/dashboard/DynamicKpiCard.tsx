@@ -60,7 +60,7 @@ export function DynamicKpiCard({ cardKey, tenantId, lojaId, vendedorId, dateFrom
     staleTime: 0,
     refetchOnMount: "always",
     refetchOnWindowFocus: true,
-    refetchInterval: 10 * 1000,
+    refetchInterval: 90 * 1000,
     queryFn: async () => {
       if (!tenantId) return null;
       const todayStart = new Date();

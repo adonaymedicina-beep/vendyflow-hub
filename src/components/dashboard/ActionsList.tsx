@@ -12,7 +12,7 @@ export function ActionsList() {
     staleTime: 0,
     refetchOnMount: "always",
     refetchOnWindowFocus: true,
-    refetchInterval: 20 * 1000,
+    refetchInterval: 120 * 1000,
     queryFn: async () => {
       const resultado: { emoji: string; bg: string; title: string; desc: string; link: string; href: string; isEmpty?: boolean }[] = [];
 

@@ -85,7 +85,7 @@ export function SalesChart({ tenantId, lojaId, vendedorId, dateFrom, dateTo, per
     staleTime: 0,
     refetchOnMount: "always",
     refetchOnWindowFocus: true,
-    refetchInterval: 15 * 1000,
+    refetchInterval: 90 * 1000,
     queryFn: async () => {
       if (!tenantId) return [] as { d: string; v: number }[];
       let q = supabase

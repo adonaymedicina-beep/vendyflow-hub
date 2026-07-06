@@ -33,7 +33,7 @@ export function GoalProgressCards({ tenantId, lojaId, vendedorId }: Props) {
     staleTime: 0,
     refetchOnMount: "always",
     refetchOnWindowFocus: true,
-    refetchInterval: 15 * 1000,
+    refetchInterval: 90 * 1000,
     queryFn: async () => {
       if (!tenantId) return null;
 
