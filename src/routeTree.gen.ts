@@ -16,6 +16,7 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as PrivacidadeRouteImport } from './routes/privacidade'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as EticaRouteImport } from './routes/etica'
 import { Route as CompletarCadastroRouteImport } from './routes/completar-cadastro'
 import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as CadastroRouteImport } from './routes/cadastro'
@@ -150,6 +151,11 @@ const OnboardingRoute = OnboardingRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EticaRoute = EticaRouteImport.update({
+  id: '/etica',
+  path: '/etica',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CompletarCadastroRoute = CompletarCadastroRouteImport.update({
@@ -684,6 +690,7 @@ export interface FileRoutesByFullPath {
   '/cadastro': typeof CadastroRoute
   '/checkout': typeof CheckoutRoute
   '/completar-cadastro': typeof CompletarCadastroRoute
+  '/etica': typeof EticaRoute
   '/login': typeof LoginRoute
   '/onboarding': typeof OnboardingRoute
   '/privacidade': typeof PrivacidadeRoute
@@ -792,6 +799,7 @@ export interface FileRoutesByTo {
   '/cadastro': typeof CadastroRoute
   '/checkout': typeof CheckoutRoute
   '/completar-cadastro': typeof CompletarCadastroRoute
+  '/etica': typeof EticaRoute
   '/login': typeof LoginRoute
   '/onboarding': typeof OnboardingRoute
   '/privacidade': typeof PrivacidadeRoute
@@ -899,6 +907,7 @@ export interface FileRoutesById {
   '/cadastro': typeof CadastroRoute
   '/checkout': typeof CheckoutRoute
   '/completar-cadastro': typeof CompletarCadastroRoute
+  '/etica': typeof EticaRoute
   '/login': typeof LoginRoute
   '/onboarding': typeof OnboardingRoute
   '/privacidade': typeof PrivacidadeRoute
@@ -1010,6 +1019,7 @@ export interface FileRouteTypes {
     | '/cadastro'
     | '/checkout'
     | '/completar-cadastro'
+    | '/etica'
     | '/login'
     | '/onboarding'
     | '/privacidade'
@@ -1118,6 +1128,7 @@ export interface FileRouteTypes {
     | '/cadastro'
     | '/checkout'
     | '/completar-cadastro'
+    | '/etica'
     | '/login'
     | '/onboarding'
     | '/privacidade'
@@ -1224,6 +1235,7 @@ export interface FileRouteTypes {
     | '/cadastro'
     | '/checkout'
     | '/completar-cadastro'
+    | '/etica'
     | '/login'
     | '/onboarding'
     | '/privacidade'
@@ -1334,6 +1346,7 @@ export interface RootRouteChildren {
   CadastroRoute: typeof CadastroRoute
   CheckoutRoute: typeof CheckoutRoute
   CompletarCadastroRoute: typeof CompletarCadastroRoute
+  EticaRoute: typeof EticaRoute
   LoginRoute: typeof LoginRoute
   OnboardingRoute: typeof OnboardingRoute
   PrivacidadeRoute: typeof PrivacidadeRoute
@@ -1415,6 +1428,13 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/etica': {
+      id: '/etica'
+      path: '/etica'
+      fullPath: '/etica'
+      preLoaderRoute: typeof EticaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/completar-cadastro': {
@@ -2337,6 +2357,7 @@ const rootRouteChildren: RootRouteChildren = {
   CadastroRoute: CadastroRoute,
   CheckoutRoute: CheckoutRoute,
   CompletarCadastroRoute: CompletarCadastroRoute,
+  EticaRoute: EticaRoute,
   LoginRoute: LoginRoute,
   OnboardingRoute: OnboardingRoute,
   PrivacidadeRoute: PrivacidadeRoute,
