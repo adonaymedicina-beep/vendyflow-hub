@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
+import { Logo } from "@/components/Logo";
 
 export const Route = createFileRoute("/termos")({
   component: Termos,
