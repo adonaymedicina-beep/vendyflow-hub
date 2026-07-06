@@ -136,7 +136,7 @@ function Sobre() {
       {/* NAV */}
       <nav className="snav">
         <div className="snav-in">
-          <Link to="/" className="slogo">Vendy<span>360</span></Link>
+          <Link to="/" className="slogo" aria-label="Vendy360"><Logo height={108} /></Link>
           <Link to="/" className="sback">
             <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
             Voltar ao início
