@@ -228,7 +228,7 @@ function Termos() {
       {/* NAV */}
       <nav className="tnav">
         <div className="tnav-in">
-          <Link to="/" className="tlogo">Vendy<span>360</span></Link>
+          <Link to="/" className="tlogo" aria-label="Vendy360"><Logo height={108} /></Link>
           <Link to="/" className="tback">
             <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6" /></svg>
             Voltar ao início
