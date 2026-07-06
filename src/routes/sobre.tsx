@@ -297,7 +297,7 @@ function Sobre() {
       <footer className="sft">
         <div className="sftg">
           <div>
-            <div className="sflogo">Vendy<span>360</span></div>
+            <div className="sflogo"><Logo height={160} className="brightness-0 invert" /></div>
             <p className="sfdesc">Sistema de gestão completo para lojas de moda, calçados e cosméticos.</p>
             <p style={{fontSize:11,color:"#667085",marginTop:8}}>CNPJ: 00.000.000/0001-00</p>
           </div>
