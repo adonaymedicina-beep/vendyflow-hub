@@ -177,7 +177,7 @@ function Etica() {
       <style>{CSS}</style>
       <nav className="enav">
         <div className="enav-in">
-          <Link to="/" className="elogo">Vendy<span>360</span></Link>
+          <Link to="/" className="elogo" aria-label="Vendy360"><Logo height={108} /></Link>
           <Link to="/" className="eback"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>Voltar ao início</Link>
         </div>
       </nav>
