@@ -54,9 +54,9 @@ const CSS = `
   .ppg .toc li a:hover,.ppg .toc li a.active{color:#1A56DB;background:#EFF6FF;border-left-color:#1A56DB;opacity:1}
   .ppg .toc li a .tnum{font-size:12px;font-weight:700;color:#98A2B3;min-width:22px;flex-shrink:0;transition:color .18s}
   .ppg .toc li a:hover .tnum,.ppg .toc li a.active .tnum{color:#1A56DB}
-  .ppg .scta{padding:16px 20px;border-top:1px solid #E5E7EB;background:#F9FAFB}
-  .ppg .scta p{font-size:12px;color:#667085;margin-bottom:10px;line-height:1.5}
-  .ppg .scta a{display:flex;align-items:center;justify-content:center;gap:6px;background:#1A56DB;color:#fff;font-size:13px;font-weight:700;padding:10px 16px;border-radius:8px;text-decoration:none;transition:background .18s;opacity:1}
+  .ppg .scta{padding:14px 18px;border-top:1px solid #E5E7EB;background:#F9FAFB}
+  .ppg .scta p{font-size:11.5px;color:#667085;margin-bottom:10px;line-height:1.5}
+  .ppg .scta a{display:flex;align-items:center;justify-content:center;gap:6px;background:#1A56DB;color:#fff;font-size:12.5px;font-weight:700;padding:9px 14px;border-radius:8px;text-decoration:none;transition:background .18s;opacity:1}
   .ppg .scta a:hover{background:#1e429f;opacity:1}
 
   .ppg .section{margin-bottom:56px;padding-bottom:56px;border-bottom:1px solid #E5E7EB}
