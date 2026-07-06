@@ -431,7 +431,7 @@ function Privacidade() {
             <p style={{fontSize:11,color:"#667085",marginTop:8}}>CNPJ: 00.000.000/0001-00</p>
           </div>
           <div><h4>Produto</h4><ul><li><a href="/#features">Funcionalidades</a></li><li><a href="/#planos">Planos</a></li></ul></div>
-          <div><h4>Empresa</h4><ul><li><a href="/sobre">Sobre nós</a></li><li><a href="/trabalhe-conosco">Trabalhe conosco</a></li></ul></div>
+          <div><h4>Empresa</h4><ul><li><a href="/sobre">Sobre nós</a></li></ul></div>
           <div><h4>Legal</h4><ul><li><a href="/termos">Termos de uso</a></li><li><a href="/privacidade">Privacidade (LGPD)</a></li><li><a href="/etica">Código de Ética</a></li></ul></div>
         </div>
         <div className="pftb">
