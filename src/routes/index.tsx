@@ -940,21 +940,37 @@ function Landing() {
             </div>
             <div>
               <h4>Produto</h4>
-              <ul><li><a href="#features">Funcionalidades</a></li><li><a href="#planos">Planos</a></li><li><a href="#integracoes">Integrações</a></li></ul>
+              <ul>
+                <li><a href="#features">Funcionalidades</a></li>
+                <li><a href="#planos">Planos</a></li>
+                <li><a href="#integracoes">Integrações</a></li>
+              </ul>
             </div>
             <div>
               <h4>Empresa</h4>
-              <ul><li><a href="/privacidade">Sobre</a></li></ul>
+              <ul>
+                <li><a href="/sobre">Sobre nós</a></li>
+                <li><a href="/trabalhe-conosco">Trabalhe conosco</a></li>
+              </ul>
             </div>
             <div>
               <h4>Legal & Suporte</h4>
-              <ul><li><a href="/app/central-ajuda">Central de ajuda</a></li><li><a href="/termos">Termos de uso</a></li><li><a href="/privacidade">Privacidade (LGPD)</a></li><li><a href="mailto:contato@vendy360.com.br">Contato</a></li></ul>
+              <ul>
+                <li><a href="/app/central-ajuda">Central de ajuda</a></li>
+                <li><a href="/termos">Termos de uso</a></li>
+                <li><a href="/privacidade">Privacidade (LGPD)</a></li>
+                <li><a href="/etica">Código de Ética</a></li>
+                <li><a href="mailto:contato@vendy360.com.br">Contato</a></li>
+              </ul>
             </div>
           </div>
           <div className="footer-bottom">
             <div>© 2024 Vendy360. Todos os direitos reservados.</div>
             <div className="f-badges">
-              <span>🔒 SSL Seguro</span><span>☁️ 99,9% uptime</span><span>🛡️ LGPD</span><span>✅ Dados protegidos</span>
+              <span>SSL Seguro</span>
+              <span>99,9% uptime</span>
+              <span>LGPD</span>
+              <span>Dados protegidos</span>
             </div>
           </div>
         </div>
