@@ -13,7 +13,7 @@ export function InactiveClients() {
     staleTime: 0,
     refetchOnMount: "always",
     refetchOnWindowFocus: true,
-    refetchInterval: 20 * 1000,
+    refetchInterval: 120 * 1000,
     queryFn: async () => {
       const corte = new Date(Date.now() - 45 * 86400000).toISOString();
       const { data } = await supabase
