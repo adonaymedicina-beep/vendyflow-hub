@@ -956,7 +956,7 @@ function Landing() {
             <div>
               <h4>Legal & Suporte</h4>
               <ul>
-                <li><a href="/app/central-ajuda">Central de ajuda</a></li>
+                
                 <li><a href="/termos">Termos de uso</a></li>
                 <li><a href="/privacidade">Privacidade (LGPD)</a></li>
                 <li><a href="/etica">Código de Ética</a></li>
