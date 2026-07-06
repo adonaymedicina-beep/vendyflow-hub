@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
+import { Logo } from "@/components/Logo";
 
 export const Route = createFileRoute("/termos")({
   component: Termos,
@@ -227,7 +228,7 @@ function Termos() {
       {/* NAV */}
       <nav className="tnav">
         <div className="tnav-in">
-          <Link to="/" className="tlogo">Vendy<span>360</span></Link>
+          <Link to="/" className="tlogo" aria-label="Vendy360"><Logo height={108} /></Link>
           <Link to="/" className="tback">
             <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6" /></svg>
             Voltar ao início
@@ -528,7 +529,7 @@ function Termos() {
       <footer className="tft">
         <div className="tftg">
           <div>
-            <div className="tflogo">Vendy<span>360</span></div>
+            <div className="tflogo"><Logo height={160} className="brightness-0 invert" /></div>
             <p className="tfdesc">Sistema de gestão completo para lojas de moda, calçados e cosméticos. Tudo em um só lugar.</p>
             <p style={{fontSize:11,color:"#667085",marginTop:8}}>CNPJ: 00.000.000/0001-00</p>
           </div>

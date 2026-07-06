@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect } from "react";
+import { Logo } from "@/components/Logo";
 
 export const Route = createFileRoute("/privacidade")({
   component: Privacidade,
@@ -202,7 +203,7 @@ function Privacidade() {
       <style>{CSS}</style>
       <nav className="pnav">
         <div className="pnav-in">
-          <Link to="/" className="plogo">Vendy<span>360</span></Link>
+          <Link to="/" className="plogo" aria-label="Vendy360"><Logo height={108} /></Link>
           <Link to="/" className="pback"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>Voltar ao início</Link>
         </div>
       </nav>
@@ -422,7 +423,7 @@ function Privacidade() {
       <footer className="pft">
         <div className="pftg">
           <div>
-            <div className="pflogo">Vendy<span>360</span></div>
+            <div className="pflogo"><Logo height={160} className="brightness-0 invert" /></div>
             <p className="pfdesc">Sistema de gestão completo para lojas de moda. Tudo em um só lugar.</p>
             <p style={{fontSize:11,color:"#667085",marginTop:8}}>CNPJ: 00.000.000/0001-00</p>
           </div>
