@@ -647,22 +647,22 @@ function Landing() {
       <section className="section">
         <div className="container">
           <div className="s-head reveal">
-            <span className="s-tag">Transformação</span>
-            <h2 className="s-title">Como fica a sua loja <em>antes e depois</em></h2>
+            <span className="s-tag">Antes e depois</span>
+            <h2 className="s-title">Como muda a rotina da sua loja <em>com o Vendy360</em></h2>
           </div>
           <div className="ba-grid">
             <div className="ba-card before reveal">
-              <div className="ba-label">❌ ANTES — Sem o Vendy360</div>
+              <div className="ba-label">ANTES — a rotina sem o Vendy360</div>
               <ul className="ba-list">
-                {["Planilhas desorganizadas em vários arquivos","Estoque sem controle, perdas frequentes","Caixa sem visibilidade do fluxo real","Clientes esquecidos depois da primeira compra","Equipe sem metas claras nem incentivo","Horas perdidas em retrabalho manual","Decisões no achismo, sem dados"].map((t,i)=>(
+                {["Planilhas espalhadas em vários arquivos","Estoque no achismo, peças que somem sem explicação","Caixa embolado, sem noção do fluxo real","Cliente que compra uma vez e some","Vendedor sem meta clara nem placar do dia","Horas por semana perdidas em retrabalho manual","Decisão no feeling, sem número pra sustentar"].map((t,i)=>(
                   <li key={i}><span className="ba-mark">✕</span>{t}</li>
                 ))}
               </ul>
             </div>
             <div className="ba-card after reveal reveal-delay-2">
-              <div className="ba-label">✅ DEPOIS — Com o Vendy360</div>
+              <div className="ba-label">DEPOIS — a rotina com o Vendy360</div>
               <ul className="ba-list">
-                {["Tudo centralizado em um único sistema","Estoque em tempo real com alertas automáticos","Caixa completo com DRE e fluxo claro","CRM com fidelidade e WhatsApp automático","Metas, comissões e ranking de vendedores","Processos automatizados, +2h livres por dia","Dashboards e relatórios para decidir com dados"].map((t,i)=>(
+                {["Tudo num sistema só, sem abrir mil abas","Estoque em tempo real, com aviso antes de faltar","Caixa, contas e DRE claros na mesma tela","CRM com fidelidade e WhatsApp saindo no automático","Meta, comissão e ranking do time atualizados ao vivo","Processos automatizados que devolvem tempo pro seu dia","Decisões apoiadas em dado da sua própria loja"].map((t,i)=>(
                   <li key={i}><span className="ba-mark">✓</span>{t}</li>
                 ))}
               </ul>
