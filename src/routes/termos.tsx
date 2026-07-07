@@ -452,7 +452,7 @@ function Termos() {
               <li>{warn}Compatibilidade ou desempenho dos equipamentos e dispositivos do Assinante.</li>
               <li>{warn}Decisões de negócio tomadas com base em sugestões geradas pela inteligência artificial da plataforma sem revisão humana.</li>
             </ul>
-            <p style={{marginTop:14}}>Em nenhuma hipótese a responsabilidade total do Vendy360 perante o Assinante por danos diretos excederá o valor das mensalidades pagas nos últimos 3 meses.</p>
+            <p style={{marginTop:14}}>Em nenhuma hipótese a responsabilidade total do Vendy360 perante o Assinante por danos diretos excederá o valor das mensalidades pagas nos últimos 3 meses, ressalvados os casos de dolo, culpa grave ou de violação de dados decorrente de falha comprovada de segurança atribuível exclusivamente ao Vendy360, nos quais se aplicará a responsabilidade prevista em lei.</p>
           </div>
 
           {/* 11 */}
