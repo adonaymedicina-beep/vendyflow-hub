@@ -452,7 +452,7 @@ function Termos() {
               <li>{warn}Compatibilidade ou desempenho dos equipamentos e dispositivos do Assinante.</li>
               <li>{warn}Decisões de negócio tomadas com base em sugestões geradas pela inteligência artificial da plataforma sem revisão humana.</li>
             </ul>
-            <p style={{marginTop:14}}>Em nenhuma hipótese a responsabilidade total do Vendy360 perante o Assinante por danos diretos excederá o valor das mensalidades pagas nos últimos 3 meses.</p>
+            <p style={{marginTop:14}}>Em nenhuma hipótese a responsabilidade total do Vendy360 perante o Assinante por danos diretos excederá o valor das mensalidades pagas nos últimos 3 meses, ressalvados os casos de dolo, culpa grave ou de violação de dados decorrente de falha comprovada de segurança atribuível exclusivamente ao Vendy360, nos quais se aplicará a responsabilidade prevista em lei.</p>
           </div>
 
           {/* 11 */}
@@ -531,7 +531,7 @@ function Termos() {
           <div>
             <div className="tflogo"><Logo height={160} className="brightness-0 invert" /></div>
             <p className="tfdesc">Sistema de gestão completo para lojas de moda, calçados e cosméticos. Tudo em um só lugar.</p>
-            <p style={{fontSize:11,color:"#667085",marginTop:8}}>CNPJ: 00.000.000/0001-00</p>
+            <p style={{fontSize:11,color:"#667085",marginTop:8}}>CNPJ: 56.190.634/0001-09</p>
           </div>
           <div><h4>Produto</h4><ul><li><a href="/#features">Funcionalidades</a></li><li><a href="/#planos">Planos</a></li></ul></div>
           <div><h4>Empresa</h4><ul><li><a href="/sobre">Sobre nós</a></li></ul></div>
@@ -542,7 +542,7 @@ function Termos() {
           </ul></div>
         </div>
         <div className="tftb">
-          <div>© 2024 Vendy360 Tecnologia Ltda. Todos os direitos reservados.</div>
+          <div>© 2026 Vendy360 Tecnologia Ltda. Todos os direitos reservados.</div>
           <div className="tftbs">
             <span>SSL Seguro</span><span>LGPD</span><span>Lei Brasileira</span>
           </div>
