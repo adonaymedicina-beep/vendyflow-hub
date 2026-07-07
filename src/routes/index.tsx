@@ -828,8 +828,8 @@ function Landing() {
       <section className="section" style={{ background: "#fff" }}>
         <div className="container">
           <div className="s-head reveal">
-            <span className="s-tag">Dúvidas</span>
-            <h2 className="s-title">Perguntas <em>frequentes</em></h2>
+            <span className="s-tag">Perguntas frequentes</span>
+            <h2 className="s-title">Aquilo que a gente <em>sempre ouve</em></h2>
           </div>
           <div className="faq-list">
             {FAQS.map(([q, a], i) => (
