@@ -148,7 +148,7 @@ function Sobre() {
       <header className="hero">
         <div className="hero-in">
           <div className="hero-badge">Conheça o Vendy360</div>
-          <h1>O futuro da gestão para <em>lojas de moda</em> começa aqui.</h1>
+          <h1>O futuro da gestão para <em>lojas</em> começa aqui.</h1>
           <p className="hero-sub">Criamos o Vendy360 para simplificar a gestão, aumentar as vendas e ajudar lojistas a crescerem com tecnologia, automação e inteligência.</p>
           <div className="hero-cta">
             <Link to="/cadastro" className="bp">Teste grátis por 7 dias →</Link>
