@@ -283,7 +283,7 @@ function Privacidade() {
                 ["Atendimento e suporte","Responder dúvidas, resolver problemas técnicos e prestar suporte via chat, WhatsApp e e-mail."],
                 ["Segurança e prevenção a fraudes","Identificar e bloquear acessos não autorizados e monitorar atividades suspeitas."],
                 ["Emissão de documentos fiscais","Processar dados necessários para emissão de NFC-e, NF-e e outros documentos fiscais via APIs homologadas."],
-                ["Melhoria da plataforma","Analisar padrões de uso (dados anonimizados) para aprimorar funcionalidades."],
+                ["Melhoria da plataforma","Analisar padrões de uso (dados agregados e pseudonimizados) para aprimorar funcionalidades."],
                 ["Comunicação e marketing","Enviar atualizações e comunicados relevantes. O Assinante pode cancelar o recebimento a qualquer momento."],
                 ["Obrigações legais","Cumprir exigências de autoridades competentes, obrigações fiscais e determinações judiciais."],
               ].map(([t,d],i) => (
@@ -360,7 +360,7 @@ function Privacidade() {
                 {ctype:"Essenciais",t:"Sessão e autenticação",d:"Necessários para manter o usuário autenticado. Não podem ser desativados."},
                 {ctype:"Funcionais",t:"Preferências do usuário",d:"Armazenam configurações como loja selecionada e preferências de exibição."},
                 {ctype:"Segurança",t:"Proteção contra fraudes",d:"Auxiliam na identificação de sessões suspeitas e proteção contra ataques CSRF."},
-                {ctype:"Analíticos",t:"Melhoria da plataforma",d:"Coletam dados anonimizados de uso. Ativados apenas com consentimento."},
+                {ctype:"Analíticos",t:"Melhoria da plataforma",d:"Coletam dados agregados de uso. Ativados apenas com consentimento."},
               ].map(c => (
                 <div className="cookie-card" key={c.t}>
                   <div className="ctype">{c.ctype}</div>
@@ -428,14 +428,14 @@ function Privacidade() {
           <div>
             <div className="pflogo"><Logo height={160} className="brightness-0 invert" /></div>
             <p className="pfdesc">Sistema de gestão completo para lojas de moda. Tudo em um só lugar.</p>
-            <p style={{fontSize:11,color:"#667085",marginTop:8}}>CNPJ: 00.000.000/0001-00</p>
+            <p style={{fontSize:11,color:"#667085",marginTop:8}}>CNPJ: 56.190.634/0001-09</p>
           </div>
           <div><h4>Produto</h4><ul><li><a href="/#features">Funcionalidades</a></li><li><a href="/#planos">Planos</a></li></ul></div>
           <div><h4>Empresa</h4><ul><li><a href="/sobre">Sobre nós</a></li></ul></div>
           <div><h4>Legal</h4><ul><li><a href="/termos">Termos de uso</a></li><li><a href="/privacidade">Privacidade (LGPD)</a></li><li><a href="/etica">Código de Ética</a></li></ul></div>
         </div>
         <div className="pftb">
-          <div>© 2024 Vendy360 Tecnologia Ltda. Todos os direitos reservados.</div>
+          <div>© 2026 Vendy360 Tecnologia Ltda. Todos os direitos reservados.</div>
           <div className="pftbs"><span>SSL Seguro</span><span>LGPD</span><span>Lei Brasileira</span></div>
         </div>
       </footer>
