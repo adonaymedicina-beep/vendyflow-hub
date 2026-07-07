@@ -722,8 +722,8 @@ function Landing() {
       <section className="section" id="depo">
         <div className="container">
           <div className="s-head reveal">
-            <span className="s-tag">Depoimentos</span>
-            <h2 className="s-title">Lojistas que já <em>transformaram</em> seus resultados</h2>
+            <span className="s-tag">Quem já usa</span>
+            <h2 className="s-title">Lojistas contando como o Vendy360 <em>mudou o dia a dia</em></h2>
           </div>
           <div className="test-grid">
             {TESTIMONIALS.map(([i, name, loc, quote, result], k) => (
