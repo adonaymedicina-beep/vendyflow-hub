@@ -542,7 +542,7 @@ function Termos() {
           </ul></div>
         </div>
         <div className="tftb">
-          <div>© 2024 Vendy360 Tecnologia Ltda. Todos os direitos reservados.</div>
+          <div>© 2026 Vendy360 Tecnologia Ltda. Todos os direitos reservados.</div>
           <div className="tftbs">
             <span>SSL Seguro</span><span>LGPD</span><span>Lei Brasileira</span>
           </div>
