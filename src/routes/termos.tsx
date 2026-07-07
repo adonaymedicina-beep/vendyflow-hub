@@ -516,7 +516,7 @@ function Termos() {
               </div>
               <div className="contact-card">
                 <div className="cic"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
-                <div><h4>Endereço</h4><p>Vendy360 Tecnologia Ltda.<br/>Brasil — São Luís, MA</p><a href="https://vendy360.com.br">vendy360.com.br</a></div>
+                <div><h4>Canal de Ética</h4><p>Denúncias e comunicações relacionadas à conduta ética.</p><a href="mailto:etica@vendy360.com.br">etica@vendy360.com.br</a></div>
               </div>
             </div>
             <div className="callout" style={{marginTop:24}}>{info}<p>Tentaremos responder todas as solicitações em até <strong>5 dias úteis</strong>. Para solicitações relacionadas à LGPD, o prazo máximo de resposta é de <strong>15 dias</strong>, conforme previsto em lei.</p></div>
