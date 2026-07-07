@@ -849,8 +849,8 @@ function Landing() {
       <section className="section urg-block">
         <div className="container">
           <div className="reveal">
-            <h2>Oferta especial termina em <em>breve</em></h2>
-            <p style={{ color: "#cfd4dc" }}>Aproveite os preços de lançamento. Após o fim do contador, os planos voltam ao valor normal.</p>
+            <h2>A condição de lançamento vale por <em>tempo limitado</em></h2>
+            <p style={{ color: "#cfd4dc" }}>Depois desse período, os planos voltam ao valor cheio. Se hoje faz sentido pra sua loja, aproveita — a gente reserva a condição no seu cadastro.</p>
             <div className="urg-cd">
               <div className="cd-box"><div className="cd-num">{urgCd.h}</div><div className="cd-lbl">Horas</div></div>
               <div className="cd-box"><div className="cd-num">{urgCd.m}</div><div className="cd-lbl">Minutos</div></div>
