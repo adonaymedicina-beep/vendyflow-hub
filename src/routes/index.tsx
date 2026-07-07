@@ -870,11 +870,11 @@ function Landing() {
       {/* Final CTA */}
       <section className="cta-final" id="cta-final">
         <div className="container reveal">
-          <h2>Pronto para transformar sua loja?</h2>
-          <p>Junte-se aos lojistas que já vendem mais com o Vendy360</p>
+          <h2>Bora conhecer o Vendy360 na sua loja?</h2>
+          <p>Deixe seu e-mail. Em menos de dois minutos você abre a conta e já começa a testar — sem cartão, sem instalação.</p>
           <form className="cta-form" onSubmit={(e) => { e.preventDefault(); navigate({ to: "/cadastro" }); }}>
             <input type="email" placeholder="Seu melhor e-mail" required />
-            <button type="submit">Começar grátis agora →</button>
+            <button type="submit">Começar meu teste grátis →</button>
           </form>
           <div className="cta-trust">
             <span>Sem cartão</span><span>·</span>
