@@ -405,43 +405,43 @@ const CSS = `
 `;
 
 const PROBLEMS = [
-  ["📦", "Estoque Bagunçado", "Você não sabe o que tem, compra errado e fica com peças paradas.", "✕ Produtos parados e prejuízo"],
-  ["👥", "Clientes que Não Voltam", "Sem histórico nem comunicação, o cliente compra uma vez e some.", "✕ Você vive atrás de novos clientes"],
-  ["💸", "Caixa sem Controle", "Entradas e saídas misturadas, sem saber a real margem de lucro.", "✕ Decisões no achismo"],
-  ["🎯", "Falta de Metas", "Sem números claros, vendedores trabalham sem direção.", "✕ Equipe perdida"],
-  ["📋", "Falta de Relatórios", "Você não sabe o que vende mais nem em qual horário.", "✕ Gestão às cegas"],
-  ["⚡", "Atendimento Lento", "Fila no caixa, processos manuais, clientes impacientes.", "✕ Clientes desistem da compra"],
-  ["👔", "Equipe sem Acompanhamento", "Comissões na planilha, conflitos toda semana.", "✕ Comissões no escuro"],
-  ["🔄", "Falta de Organização", "Cada dia uma improvisação, processos não documentados.", "✕ Retrabalho constante"],
+  ["", "Estoque que ninguém confia", "O sistema diz que tem quatro, você vai na arara e encontra uma. Ou pior: vende uma peça que já foi embora ontem.", "Peça parada é dinheiro dormindo"],
+  ["", "Cliente que compra e some", "Sem histórico e sem um jeito simples de voltar a falar, cada mês é começar do zero atrás de gente nova.", "Vender para quem já te conhece custa menos"],
+  ["", "Caixa embolado entre PIX, cartão e fiado", "No fim do mês você olha o extrato e não sabe dizer se sobrou ou se ficou no vermelho.", "Sem número, sem clareza"],
+  ["", "Vendedor sem meta e sem placar", "Ninguém sabe se o dia tá bom ou ruim antes de fechar o caixa — e aí já era.", "Meta clara muda o clima da equipe"],
+  ["", "Relatório que ninguém entende", "Você quer saber quem vendeu mais e em qual horário, e acaba brigando com uma planilha travada.", "Decisão no escuro"],
+  ["", "Fila no caixa em dia de movimento", "Código de barras que não bate, sistema lento, cliente bufando na fila. Aí ele desiste e vai embora.", "Cliente cansado não volta"],
+  ["", "Comissão feita na mão toda semana", "Você perde a tarde de segunda-feira conferindo planilha e ainda ouve reclamação.", "Discussão de comissão desgasta"],
+  ["", "Cada dia um improviso diferente", "Nada anotado, nada padronizado — se você tira uma folga, a loja balança.", "Loja não pode depender só de você"],
 ];
 
 const FEATURES = [
-  ["🛒", "PDV Inteligente", "Venda rápido com leitor de código, múltiplos pagamentos e troco automático.", "Velocidade máxima"],
-  ["📦", "Gestão de Estoque", "Controle entradas, saídas, alertas de ruptura e inventário em tempo real.", "Tempo real"],
-  ["👥", "CRM & Fidelidade", "Histórico completo, pontos, cashback e campanhas automáticas no WhatsApp.", "Retenção +40%"],
-  ["💰", "Financeiro Completo", "Contas a pagar/receber, fluxo de caixa e DRE simplificado.", "Controle total"],
-  ["📊", "Relatórios & BI", "Dashboards visuais com ranking de produtos, vendedores e horários.", "Decisão baseada em dados"],
-  ["📱", "WhatsApp Integrado", "Envio automático de cobranças, confirmações e promoções via Z-API.", "Automação Z-API"],
-  ["👔", "Gestão de Equipe", "Controle de ponto, metas por vendedor e comissões automáticas.", "Equipe motivada"],
-  ["🔗", "Multi-loja", "Gerencie várias filiais em uma única conta com consolidação automática.", "Plano Empresarial"],
-  ["🤖", "IA Integrada", "Sugestões de recompra, previsão de demanda e insights com Gemini AI.", "Powered by Gemini"],
+  ["", "PDV que acompanha o ritmo da loja", "Leitor de código, várias formas de pagamento no mesmo cupom, troco calculado e recibo pronto sem travar em dia cheio.", "Venda em segundos"],
+  ["", "Estoque que bate com a arara", "Entrada por nota, saída por venda, transferência entre lojas e aviso antes de a peça acabar.", "Sem surpresa no inventário"],
+  ["", "CRM e fidelidade que funcionam de verdade", "Ficha completa por cliente, pontos, cashback e a mensagem certa na hora certa pelo WhatsApp.", "Cliente volta mais"],
+  ["", "Financeiro do jeito de quem tem loja", "Contas a pagar e a receber, conciliação e um DRE que você entende sem precisar ligar pro contador.", "Você no controle"],
+  ["", "Relatórios que respondem sua pergunta", "Quem vendeu mais, o que saiu mais, qual dia rendeu — em telas curtas, sem exportar pra Excel.", "Decidir com dado, não com achismo"],
+  ["", "WhatsApp integrado ao sistema", "Confirmação de compra, cobrança de crediário e campanha de recompra saem sozinhas, com a sua marca.", "Atendimento no automático"],
+  ["", "Equipe com meta, comissão e ponto", "Placar de vendas ao vivo, comissão calculada na hora e controle de ponto sem planilha paralela.", "Time engajado"],
+  ["", "Multi-loja com visão consolidada", "Cada filial no seu ritmo e você enxergando o todo — sem abrir três sistemas em três abas.", "Do plano Empresarial"],
+  ["", "Assistente de IA no dia a dia", "Sugere o que repor, aponta o cliente sumido e antecipa demanda usando a sua própria venda como base.", "IA que trabalha pra você"],
 ];
 
 const TABS = [
-  ["pdv", "PDV", "🛒", "Tela de Venda", "Interface limpa e rápida para finalizar vendas em segundos"],
-  ["estoque", "Estoque", "📦", "Painel de Estoque", "Visualize tudo em tempo real com alertas automáticos"],
-  ["relatorios", "Relatórios", "📊", "Dashboard Executivo", "Gráficos e métricas que mostram onde crescer"],
-  ["crm", "CRM", "👥", "Gestão de Clientes", "Histórico completo e automações de fidelidade"],
-  ["financeiro", "Financeiro", "💰", "Controle Financeiro", "Fluxo de caixa e DRE ao alcance de um clique"],
+  ["pdv", "PDV", "", "A tela onde a venda acontece", "Uma linha só, atalhos no teclado e nada que trave na hora do movimento."],
+  ["estoque", "Estoque", "", "Estoque em tempo real", "Você vê o que tem, o que tá acabando e o que empacou — sem abrir planilha."],
+  ["relatorios", "Relatórios", "", "Dashboards que cabem na sua cabeça", "Poucos números certos, no lugar de dez gráficos que ninguém lê."],
+  ["crm", "CRM", "", "Ficha do cliente completa", "Compras, preferências, aniversário e a última conversa no WhatsApp, tudo junto."],
+  ["financeiro", "Financeiro", "", "Fluxo de caixa sem enrolar", "Entradas, saídas, contas do mês e DRE numa tela só."],
 ];
 
 const TESTIMONIALS = [
-  ["A", "Ana Paula", "Boutique Elegance · São Paulo", "Nunca imaginei ter tudo isso num sistema tão fácil. Hoje sei exatamente o que vende mais e em que horário.", "+45% faturamento"],
-  ["C", "Carlos Silva", "Calçados Estilo · Belo Horizonte", "O controle de estoque mudou completamente como gerencio minha loja. Acabou o achismo nas compras.", "+28% margem"],
-  ["F", "Fernanda Costa", "Cosméticos Belle · Rio de Janeiro", "Antes eu tinha 3 sistemas diferentes. Agora uso só o Vendy360 e ganhei tempo de volta.", "-2h por dia"],
-  ["R", "Roberto Almeida", "Moda Masculina RS · Porto Alegre", "A função de fidelidade por WhatsApp trouxe clientes que eu tinha perdido — surreal.", "+60% retorno"],
-  ["J", "Juliana Martins", "Fashion Kids · Brasília", "Os relatórios me mostraram que eu estava vendendo na hora errada. Mudei e o lucro disparou.", "+38% lucro"],
-  ["M", "Marcos Oliveira", "Outlet Modas · Fortaleza", "Minha equipe bateu a meta pela primeira vez em 2 anos. As comissões automáticas motivaram todo mundo.", "+52% meta"],
+  ["A", "Ana Paula", "Boutique Elegance · São Paulo", "Levei uma semana pra confiar de verdade. Hoje abro o dashboard antes do café e já sei como foi o dia anterior — e o que preciso puxar hoje.", "+45% no faturamento"],
+  ["C", "Carlos Silva", "Calçados Estilo · Belo Horizonte", "Parei de comprar no feeling. Compro o que gira e coloco em promoção o que empaca antes de virar prejuízo.", "+28% na margem"],
+  ["F", "Fernanda Costa", "Cosméticos Belle · Rio de Janeiro", "Eu tinha três sistemas que não conversavam. Agora é um só, e sobra tempo pra atender de verdade quem entra na loja.", "2h a mais no meu dia"],
+  ["R", "Roberto Almeida", "Moda Masculina RS · Porto Alegre", "A automação de WhatsApp trouxe gente que eu já tinha dado como perdida. Simples, sem soar robô.", "+60% de recompra"],
+  ["J", "Juliana Martins", "Fashion Kids · Brasília", "Descobri que meu melhor horário era justamente o que eu menos investia. Ajustei a escala e o mês virou.", "+38% de lucro"],
+  ["M", "Marcos Oliveira", "Outlet Modas · Fortaleza", "Comissão automática acabou com a discussão de sexta. A equipe passou a olhar o placar e correr atrás da meta.", "Meta batida em 3 meses"],
 ];
 
 const CMP = [
@@ -458,14 +458,14 @@ const CMP = [
 ];
 
 const FAQS = [
-  ["O Vendy360 funciona no celular?", "Sim. O Vendy360 funciona em computadores, tablets e celulares, permitindo que você acompanhe vendas, estoque, financeiro, metas e indicadores de qualquer lugar com acesso à internet."],
-  ["Preciso instalar algum programa?", "Não. O Vendy360 é totalmente online e funciona diretamente pelo navegador. Basta acessar sua conta e começar a usar."],
-  ["E se eu precisar de ajuda?", "Nossa equipe oferece suporte para auxiliar você na implantação e utilização do sistema. Além disso, você terá acesso a materiais de treinamento, tutoriais e uma central de ajuda completa."],
-  ["Posso importar meus dados de outro sistema?", "Sim. Podemos auxiliar na importação de clientes, produtos, estoque e outras informações importantes para facilitar sua migração para o Vendy360."],
-  ["Como funciona o período de teste?", "Você pode testar o Vendy360 gratuitamente durante o período de avaliação. Assim, consegue conhecer todas as funcionalidades antes de decidir pela assinatura."],
-  ["O Vendy360 emite nota fiscal?", "O Vendy360 possui integração para emissão de documentos fiscais conforme disponibilidade e configurações da sua região. Consulte nossa equipe para verificar os recursos disponíveis para sua operação."],
-  ["Funciona para mais de uma loja?", "Sim. O Vendy360 possui suporte para operação multiunidade, permitindo gerenciar várias lojas em uma única plataforma, com controle de estoque, vendas e relatórios centralizados."],
-  ["Quais formas de pagamento são aceitas?", "Aceitamos pagamento via cartão de crédito, PIX e outras formas disponibilizadas durante a contratação. Os planos podem ser contratados de forma mensal ou anual."],
+  ["Funciona no celular e no tablet?", "Sim. O Vendy360 roda no navegador do computador, do tablet e do celular. Você acompanha caixa, estoque, financeiro e metas de qualquer lugar, desde que tenha internet."],
+  ["Preciso instalar alguma coisa?", "Não. É tudo online, pelo navegador. Abre a conta, faz login e já começa — não tem instalador, licença de máquina nem servidor pra manter."],
+  ["E se eu travar no meio do caminho?", "A gente te acompanha na implantação e responde no chat quando surgir dúvida. Você também tem tutoriais em vídeo e uma central de ajuda escrita em português direto."],
+  ["Consigo trazer meus dados do sistema antigo?", "Sim. A gente ajuda a importar clientes, produtos, estoque e histórico de venda pra você não recomeçar do zero."],
+  ["Como é o teste grátis?", "Você usa o sistema inteiro por 7 dias, sem cartão de crédito. Se fizer sentido, contrata. Se não, é só não seguir — sem cobrança, sem ligação de cobrador."],
+  ["O sistema emite nota fiscal?", "Temos integração para emissão de nota fiscal de venda, conforme a configuração fiscal da sua loja e da sua região. Fale com a gente pra confirmar o que se aplica ao seu caso."],
+  ["Dá pra usar em mais de uma loja?", "Dá. O Vendy360 é multi-loja: cada filial trabalha no seu ritmo e você enxerga o consolidado numa única conta."],
+  ["Quais formas de pagamento vocês aceitam?", "Aceitamos cartão de crédito e PIX. Você escolhe entre plano mensal ou anual — no anual, sai com 20% de desconto."],
 ];
 
 
