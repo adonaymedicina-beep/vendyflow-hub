@@ -485,8 +485,6 @@ function Landing() {
   const [faqOpen, setFaqOpen] = useState<number | null>(null);
   const [navCd, setNavCd] = useState({ h: "00", m: "00", s: "00" });
   const [urgCd, setUrgCd] = useState({ h: "23", m: "59", s: "59" });
-  const [roiPerda, setRoiPerda] = useState("R$ 0");
-  const [roiMsg, setRoiMsg] = useState("Preencha os dados acima para ver seu potencial");
   const [isAnnual, setIsAnnual] = useState(false);
   const navigate = useNavigate();
 
@@ -527,18 +525,6 @@ function Landing() {
     return () => obs.disconnect();
   }, []);
 
-  const calcROI = () => {
-    const fat = parseFloat((document.getElementById("roi-fat") as HTMLInputElement)?.value) || 0;
-    const cli = parseFloat((document.getElementById("roi-cli") as HTMLInputElement)?.value) || 0;
-    if (fat === 0 && cli === 0) return;
-    const perda = fat * 0.18;
-    const fmt = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
-    setRoiPerda(fmt.format(perda));
-    const rec = perda * 0.1;
-    setRoiMsg(
-      `Com 10% de recuperação: +${fmt.format(rec)}/mês — o Vendy360 já se paga ${Math.floor(rec / 189.9)}x vezes!`
-    );
-  };
 
   return (
     <div className="vendy-landing">
@@ -623,7 +609,7 @@ function Landing() {
               </div>
               <div className="float-badge tr">
                 <span className="fb-icon">⭐</span>
-                <div><div className="fb-val">4.9/5</div><div className="fb-label">+500 avaliações</div></div>
+                <div><div className="fb-val">4.9/5</div><div className="fb-label">avaliação dos lojistas</div></div>
               </div>
             </div>
           </div>
@@ -732,35 +718,6 @@ function Landing() {
         </div>
       </section>
 
-      {/* ROI */}
-      <section className="roi">
-        <div className="container">
-          <div className="roi-grid">
-            <div className="roi-form reveal">
-              <h3>Calcule seu retorno com o Vendy360</h3>
-              <div className="roi-field"><label>Faturamento mensal (R$)</label><input type="number" id="roi-fat" placeholder="Ex: 50000" /></div>
-              <div className="roi-field"><label>Nº de clientes ativos</label><input type="number" id="roi-cli" placeholder="Ex: 300" /></div>
-              <div className="roi-field"><label>Ticket médio (R$)</label><input type="number" id="roi-tic" placeholder="Ex: 180" /></div>
-              <button className="btn-pink" style={{ width: "100%", justifyContent: "center", marginTop: 8 }} onClick={calcROI}>Calcular meu ROI →</button>
-              <div className="roi-result">
-                <div className="lbl">Você pode estar perdendo:</div>
-                <div className="val">{roiPerda}</div>
-                <div className="roi-msg">{roiMsg}</div>
-              </div>
-            </div>
-            <div className="roi-text reveal reveal-delay-2">
-              <h3>Cada real investido no Vendy360 retorna multiplicado</h3>
-              <p>Lojistas que usam o Vendy360 recuperam o investimento em menos de 30 dias graças à organização, automação e redução de perdas.</p>
-              <div className="roi-stats">
-                <div className="roi-stat"><div className="sv">+32%</div><div className="sl">vendas em 60 dias</div></div>
-                <div className="roi-stat"><div className="sv">−18%</div><div className="sl">perdas de estoque</div></div>
-                <div className="roi-stat"><div className="sv">3x</div><div className="sl">mais retenção</div></div>
-                <div className="roi-stat"><div className="sv">2h/dia</div><div className="sl">economizadas</div></div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
 
       {/* Testimonials */}
       <section className="section" id="depo">
@@ -853,15 +810,15 @@ function Landing() {
           <div className="reveal">
             <div className="guar-seal">
               <div className="gs-i">🛡️</div>
-              <div className="gs-d">30 DIAS</div>
-              <div className="gs-l">GARANTIA</div>
+              <div className="gs-d">7 DIAS</div>
+              <div className="gs-l">GRÁTIS</div>
             </div>
-            <h2 className="s-title">Satisfação garantida ou seu <em>dinheiro de volta</em></h2>
-            <p className="s-sub">Teste o Vendy360 por 30 dias. Se não amar, devolvemos 100% do seu dinheiro. Sem perguntas, sem burocracia. Risco zero pra você.</p>
+            <h2 className="s-title">Teste sem compromisso por <em>7 dias grátis</em></h2>
+            <p className="s-sub">Experimente o Vendy360 completo por 7 dias, sem cartão de crédito. Se não for pra você, é só não continuar. Cancele quando quiser, sem burocracia.</p>
             <ul className="guar-bullets">
-              <li>30 dias para testar tudo</li>
-              <li>Reembolso 100% garantido</li>
-              <li>Sem perguntas, sem burocracia</li>
+              <li>7 dias com acesso completo</li>
+              <li>Sem cartão de crédito</li>
+              <li>Cancele quando quiser, sem multa</li>
             </ul>
             <Link to="/cadastro" className="btn-pink">Quero testar sem risco →</Link>
           </div>
@@ -915,7 +872,7 @@ function Landing() {
       <section className="cta-final" id="cta-final">
         <div className="container reveal">
           <h2>Pronto para transformar sua loja?</h2>
-          <p>Junte-se a +1.200 lojistas que já vendem mais com o Vendy360</p>
+          <p>Junte-se aos lojistas que já vendem mais com o Vendy360</p>
           <form className="cta-form" onSubmit={(e) => { e.preventDefault(); navigate({ to: "/cadastro" }); }}>
             <input type="email" placeholder="Seu melhor e-mail" required />
             <button type="submit">Começar grátis agora →</button>
