@@ -399,7 +399,7 @@ function Etica() {
           <div><h4>Legal</h4><ul><li><a href="/termos">Termos de uso</a></li><li><a href="/privacidade">Privacidade (LGPD)</a></li><li><a href="/etica">Código de Ética</a></li></ul></div>
         </div>
         <div className="eftb">
-          <div>© 2024 Vendy360 Tecnologia Ltda. Todos os direitos reservados.</div>
+          <div>© 2026 Vendy360 Tecnologia Ltda. Todos os direitos reservados.</div>
           <div className="eftbs"><span>SSL Seguro</span><span>LGPD</span><span>Lei Brasileira</span></div>
         </div>
       </footer>
