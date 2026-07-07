@@ -695,8 +695,8 @@ function Landing() {
       <section className="section tabs-section">
         <div className="container">
           <div className="s-head reveal">
-            <span className="s-tag">Veja em ação</span>
-            <h2 className="s-title">Interface simples que <em>qualquer vendedor domina</em></h2>
+            <span className="s-tag">Por dentro do sistema</span>
+            <h2 className="s-title">Uma interface simples que <em>qualquer vendedor domina</em></h2>
           </div>
           <div className="tab-nav reveal">
             {TABS.map(([id, label]) => (
