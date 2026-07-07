@@ -360,7 +360,7 @@ function Privacidade() {
                 {ctype:"Essenciais",t:"Sessão e autenticação",d:"Necessários para manter o usuário autenticado. Não podem ser desativados."},
                 {ctype:"Funcionais",t:"Preferências do usuário",d:"Armazenam configurações como loja selecionada e preferências de exibição."},
                 {ctype:"Segurança",t:"Proteção contra fraudes",d:"Auxiliam na identificação de sessões suspeitas e proteção contra ataques CSRF."},
-                {ctype:"Analíticos",t:"Melhoria da plataforma",d:"Coletam dados anonimizados de uso. Ativados apenas com consentimento."},
+                {ctype:"Analíticos",t:"Melhoria da plataforma",d:"Coletam dados agregados de uso. Ativados apenas com consentimento."},
               ].map(c => (
                 <div className="cookie-card" key={c.t}>
                   <div className="ctype">{c.ctype}</div>
