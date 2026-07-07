@@ -808,16 +808,16 @@ function Landing() {
         <div className="container">
           <div className="reveal">
             <div className="guar-seal">
-              <div className="gs-i">🛡️</div>
+              <div className="gs-i"></div>
               <div className="gs-d">7 DIAS</div>
               <div className="gs-l">GRÁTIS</div>
             </div>
-            <h2 className="s-title">Teste sem compromisso por <em>7 dias grátis</em></h2>
-            <p className="s-sub">Experimente o Vendy360 completo por 7 dias, sem cartão de crédito. Se não for pra você, é só não continuar. Cancele quando quiser, sem burocracia.</p>
+            <h2 className="s-title">Sete dias pra testar sem <em>pressa nenhuma</em></h2>
+            <p className="s-sub">Você abre a conta, usa o sistema inteiro por sete dias e decide. Não pedimos cartão de crédito, não tem letra miúda. Se não fizer sentido pra sua loja, é só não seguir — a gente entende.</p>
             <ul className="guar-bullets">
-              <li>7 dias com acesso completo</li>
-              <li>Sem cartão de crédito</li>
-              <li>Cancele quando quiser, sem multa</li>
+              <li>Acesso completo durante os 7 dias</li>
+              <li>Sem cartão de crédito para começar</li>
+              <li>Cancelamento na hora, sem multa nem ligação</li>
             </ul>
             <Link to="/cadastro" className="btn-pink">Quero testar sem risco →</Link>
           </div>
