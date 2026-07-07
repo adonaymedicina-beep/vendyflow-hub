@@ -283,7 +283,7 @@ function Privacidade() {
                 ["Atendimento e suporte","Responder dúvidas, resolver problemas técnicos e prestar suporte via chat, WhatsApp e e-mail."],
                 ["Segurança e prevenção a fraudes","Identificar e bloquear acessos não autorizados e monitorar atividades suspeitas."],
                 ["Emissão de documentos fiscais","Processar dados necessários para emissão de NFC-e, NF-e e outros documentos fiscais via APIs homologadas."],
-                ["Melhoria da plataforma","Analisar padrões de uso (dados anonimizados) para aprimorar funcionalidades."],
+                ["Melhoria da plataforma","Analisar padrões de uso (dados agregados e pseudonimizados) para aprimorar funcionalidades."],
                 ["Comunicação e marketing","Enviar atualizações e comunicados relevantes. O Assinante pode cancelar o recebimento a qualquer momento."],
                 ["Obrigações legais","Cumprir exigências de autoridades competentes, obrigações fiscais e determinações judiciais."],
               ].map(([t,d],i) => (
