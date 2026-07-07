@@ -299,7 +299,7 @@ function Sobre() {
           <div>
             <div className="sflogo"><Logo height={160} className="brightness-0 invert" /></div>
             <p className="sfdesc">Sistema de gestão completo para lojas de moda, calçados e cosméticos.</p>
-            <p style={{fontSize:11,color:"#667085",marginTop:8}}>CNPJ: 00.000.000/0001-00</p>
+            <p style={{fontSize:11,color:"#667085",marginTop:8}}>CNPJ: 56.190.634/0001-09</p>
           </div>
           <div><h4>Produto</h4><ul><li><a href="/#features">Funcionalidades</a></li><li><a href="/#planos">Planos</a></li></ul></div>
           <div><h4>Empresa</h4><ul><li><a href="/sobre">Sobre nós</a></li></ul></div>
