@@ -310,7 +310,7 @@ function Sobre() {
           </ul></div>
         </div>
         <div className="sftb">
-          <div>© 2024 Vendy360. Todos os direitos reservados.</div>
+          <div>© 2026 Vendy360 Tecnologia Ltda. Todos os direitos reservados.</div>
           <div className="sftbs"><span>SSL Seguro</span><span>LGPD</span><span>Lei Brasileira</span></div>
         </div>
       </footer>
