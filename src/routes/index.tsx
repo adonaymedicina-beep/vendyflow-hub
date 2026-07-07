@@ -921,7 +921,7 @@ function Landing() {
             </div>
           </div>
           <div className="footer-bottom">
-            <div>© 2024 Vendy360. Todos os direitos reservados.</div>
+            <div>© 2026 Vendy360 Tecnologia Ltda. Todos os direitos reservados.</div>
             <div className="f-badges">
               <span>SSL Seguro</span>
               <span>99,9% uptime</span>
