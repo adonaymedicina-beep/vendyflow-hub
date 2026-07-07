@@ -675,8 +675,8 @@ function Landing() {
       <section className="section" id="features" style={{ background: "#fff" }}>
         <div className="container">
           <div className="s-head reveal">
-            <span className="s-tag">Funcionalidades</span>
-            <h2 className="s-title">Tudo que sua loja precisa em <em>um só lugar</em></h2>
+            <span className="s-tag">O que tem dentro</span>
+            <h2 className="s-title">Tudo que sua loja usa no dia a dia, <em>num sistema só</em></h2>
           </div>
           <div className="feat-grid">
             {FEATURES.map(([icon, title, desc, badge], i) => (
