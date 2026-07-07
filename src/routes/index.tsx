@@ -532,8 +532,8 @@ function Landing() {
 
       {/* Urgency Bar */}
       <div className="urgency-bar">
-        <span>Oferta encerra em:</span>
-        <span className="urgency-tag">ÚLTIMAS VAGAS</span>
+        <span>Condição de lançamento válida hoje até:</span>
+        <span className="urgency-tag">TEMPO LIMITADO</span>
         <span className="cd">
           <span className="cd-unit">{navCd.h}</span>:
           <span className="cd-unit">{navCd.m}</span>:
