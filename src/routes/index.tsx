@@ -620,8 +620,8 @@ function Landing() {
       <section className="section problems" id="how">
         <div className="container">
           <div className="s-head reveal">
-            <span className="s-tag">O problema que resolvemos</span>
-            <h2 className="s-title">Sua loja sofre com algum desses <em>problemas?</em></h2>
+            <span className="s-tag">A rotina que a gente conhece</span>
+            <h2 className="s-title">Alguma dessas cenas <em>parece com o seu dia?</em></h2>
           </div>
           <div className="problems-grid">
             {PROBLEMS.map(([icon, title, desc, tag], i) => (
@@ -635,8 +635,8 @@ function Landing() {
           </div>
           <div className="cta-inline reveal">
             <div>
-              <h3>Com o Vendy360 você ganha controle de tudo isso em um só lugar</h3>
-              <div className="price">A partir de <strong>R$129,90/mês</strong> · sem fidelidade · setup em 24h</div>
+              <h3>Com o Vendy360, tudo isso passa a ficar no mesmo lugar — e no seu controle.</h3>
+              <div className="price">A partir de <strong>R$129,90/mês</strong> · sem fidelidade · configuração em até 24h</div>
             </div>
             <Link to="/cadastro" className="btn-pink">Testar grátis por 7 dias →</Link>
           </div>
