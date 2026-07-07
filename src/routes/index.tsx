@@ -891,8 +891,8 @@ function Landing() {
           <div className="footer-grid">
             <div>
               <Logo height={160} className="brightness-0 invert mb-3" />
-              <p className="f-desc">Sistema de gestão completo para lojas de moda, calçados e cosméticos. Tudo o que você precisa para vender mais, em um só lugar.</p>
-              <p className="f-cnpj">CNPJ: 00.000.000/0001-00</p>
+              <p className="f-desc">Um sistema pensado, do começo ao fim, para lojas de moda, calçados e cosméticos no Brasil. Tudo o que a sua rotina pede, num lugar só.</p>
+              <p className="f-cnpj">CNPJ: 56.190.634/0001-09</p>
             </div>
             <div>
               <h4>Produto</h4>
