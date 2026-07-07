@@ -578,7 +578,7 @@ function Landing() {
           <div className="hero-grid">
             <div className="reveal">
               <div className="hero-badge"><span className="dot"></span>Feito no Brasil para lojas de moda que querem crescer</div>
-              <h1>Menos planilha, mais loja: <em>o sistema que dá conta da rotina inteira</em></h1>
+              <h1>Toda a operação da <em>sua loja em um só sistema</em></h1>
               <p className="hero-sub">PDV, estoque, financeiro, CRM, WhatsApp e equipe conversando entre si num sistema só. Você para de correr atrás de número e volta a olhar pra frente da loja.</p>
               <ul className="hero-bullets">
                 <li><span className="check-circle">✓</span>Você sabe, em tempo real, o que entrou no caixa e o que saiu do estoque</li>
