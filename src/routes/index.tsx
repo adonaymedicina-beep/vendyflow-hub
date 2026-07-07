@@ -858,11 +858,11 @@ function Landing() {
             </div>
             <div className="urg-plans">
               <div className="urg-pl"><h4>Starter</h4><div className="pr">{isAnnual ? "R$ 103,90" : "R$ 129,90"}<small style={{fontSize:13,color:"#cfd4dc",fontWeight:600}}>/mês</small></div></div>
-              <div className="urg-pl feat"><h4>Profissional ⭐</h4><div className="pr">{isAnnual ? "R$ 199,90" : "R$ 249,90"}<small style={{fontSize:13,color:"#cfd4dc",fontWeight:600}}>/mês</small></div></div>
+              <div className="urg-pl feat"><h4>Profissional</h4><div className="pr">{isAnnual ? "R$ 199,90" : "R$ 249,90"}<small style={{fontSize:13,color:"#cfd4dc",fontWeight:600}}>/mês</small></div></div>
               <div className="urg-pl"><h4>Empresarial</h4><div className="pr">{isAnnual ? "R$ 319,90" : "R$ 399,90"}<small style={{fontSize:13,color:"#cfd4dc",fontWeight:600}}>/mês</small></div></div>
             </div>
 
-            <Link to="/cadastro" className="btn-hero">Aproveitar oferta agora →</Link>
+            <Link to="/cadastro" className="btn-hero">Garantir a condição agora →</Link>
           </div>
         </div>
       </section>
