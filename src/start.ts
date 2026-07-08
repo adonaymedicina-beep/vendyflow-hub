@@ -34,36 +34,29 @@ const errorMiddleware = createMiddleware().server(async ({ next, request }) => {
  *   domínio e os previews do Lovable (necessário para o editor funcionar).
  */
 const securityHeadersMiddleware = createMiddleware().server(async ({ next, request }) => {
-  const response = await next();
-
   const url = new URL(request.url);
-  const contentType = response.headers.get("content-type") ?? "";
-  const isHtml = contentType.includes("text/html");
 
-  response.headers.set("X-Content-Type-Options", "nosniff");
-  response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
-  response.headers.set(
+  setResponseHeader("X-Content-Type-Options", "nosniff");
+  setResponseHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+  setResponseHeader(
     "Permissions-Policy",
     "camera=(), microphone=(), geolocation=(), payment=(self), usb=(), magnetometer=(), gyroscope=()"
   );
 
   if (url.protocol === "https:") {
-    response.headers.set(
+    setResponseHeader(
       "Strict-Transport-Security",
       "max-age=31536000; includeSubDomains"
     );
   }
 
   // Anti-clickjacking. Permite o iframe do editor Lovable (preview).
-  // Só aplicamos em respostas HTML — assets/JSON não precisam.
-  if (isHtml) {
-    response.headers.set(
-      "Content-Security-Policy",
-      "frame-ancestors 'self' https://*.lovable.app https://*.lovable.dev"
-    );
-  }
+  setResponseHeader(
+    "Content-Security-Policy",
+    "frame-ancestors 'self' https://*.lovable.app https://*.lovable.dev"
+  );
 
-  return response;
+  return next();
 });
 
 export const startInstance = createStart(() => ({
