@@ -1,4 +1,5 @@
 import { createStart, createMiddleware } from "@tanstack/react-start";
+import { setResponseHeader } from "@tanstack/react-start/server";
 
 import { renderErrorPage } from "./lib/error-page";
 import { attachSupabaseAuth } from "@/integrations/supabase/auth-attacher";
@@ -22,7 +23,43 @@ const errorMiddleware = createMiddleware().server(async ({ next, request }) => {
   }
 });
 
+/**
+ * Security headers (defense-in-depth) — OWASP ASVS aligned.
+ *
+ * - HSTS: força HTTPS por 1 ano (aplicado só quando a origem já é HTTPS).
+ * - X-Content-Type-Options: bloqueia MIME sniffing.
+ * - Referrer-Policy: não vaza URL completa para terceiros.
+ * - Permissions-Policy: desativa APIs de sensor por padrão.
+ * - CSP frame-ancestors: bloqueia clickjacking permitindo somente o próprio
+ *   domínio e os previews do Lovable (necessário para o editor funcionar).
+ */
+const securityHeadersMiddleware = createMiddleware().server(async ({ next, request }) => {
+  const url = new URL(request.url);
+
+  setResponseHeader("X-Content-Type-Options", "nosniff");
+  setResponseHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+  setResponseHeader(
+    "Permissions-Policy",
+    "camera=(), microphone=(), geolocation=(), payment=(self), usb=(), magnetometer=(), gyroscope=()"
+  );
+
+  if (url.protocol === "https:") {
+    setResponseHeader(
+      "Strict-Transport-Security",
+      "max-age=31536000; includeSubDomains"
+    );
+  }
+
+  // Anti-clickjacking. Permite o iframe do editor Lovable (preview).
+  setResponseHeader(
+    "Content-Security-Policy",
+    "frame-ancestors 'self' https://*.lovable.app https://*.lovable.dev"
+  );
+
+  return next();
+});
+
 export const startInstance = createStart(() => ({
   functionMiddleware: [attachSupabaseAuth],
-  requestMiddleware: [errorMiddleware],
+  requestMiddleware: [errorMiddleware, securityHeadersMiddleware],
 }));
