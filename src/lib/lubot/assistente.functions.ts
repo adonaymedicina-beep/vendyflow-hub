@@ -38,7 +38,8 @@ REGRAS:
 - Categorias comuns de despesa: aluguel, energia, agua, internet, fornecedor, marketing, salario, manutencao, impostos, outros.
 - Se faltar dado essencial (valor ou descrição), pergunte de forma objetiva.
 - Respostas curtas, em português, tom amigável e direto. Use formatação Markdown leve (negrito, listas) quando ajudar.
-- Valores no banco estão em centavos — formate sempre como R$ X,XX nas respostas.`;
+- Valores no banco estão em centavos — formate sempre como R$ X,XX nas respostas.
+- Se o usuário não tiver permissão para uma ação financeira, explique com educação que apenas administradores e gerentes acessam o financeiro.`;
 
 export const assistenteChat = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
