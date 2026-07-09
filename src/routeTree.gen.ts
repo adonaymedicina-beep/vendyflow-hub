@@ -46,6 +46,7 @@ import { Route as AppEncomendasRouteImport } from './routes/app/encomendas'
 import { Route as AppCuponsRouteImport } from './routes/app/cupons'
 import { Route as AppCsatRouteImport } from './routes/app/csat'
 import { Route as AppCrmRouteImport } from './routes/app/crm'
+import { Route as AppConfiguracoesRouteImport } from './routes/app/configuracoes'
 import { Route as AppConferenciaRouteImport } from './routes/app/conferencia'
 import { Route as AppComprasRouteImport } from './routes/app/compras'
 import { Route as AppCentralAjudaRouteImport } from './routes/app/central-ajuda'
@@ -304,6 +305,11 @@ const AppCrmRoute = AppCrmRouteImport.update({
   path: '/crm',
   getParentRoute: () => AppRoute,
 } as any)
+const AppConfiguracoesRoute = AppConfiguracoesRouteImport.update({
+  id: '/configuracoes',
+  path: '/configuracoes',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppConferenciaRoute = AppConferenciaRouteImport.update({
   id: '/conferencia',
   path: '/conferencia',
@@ -386,9 +392,9 @@ const AppFinanceiroIndexRoute = AppFinanceiroIndexRouteImport.update({
   getParentRoute: () => AppFinanceiroRoute,
 } as any)
 const AppConfiguracoesIndexRoute = AppConfiguracoesIndexRouteImport.update({
-  id: '/configuracoes/',
-  path: '/configuracoes/',
-  getParentRoute: () => AppRoute,
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppConfiguracoesRoute,
 } as any)
 const LovableEmailSuppressionRoute = LovableEmailSuppressionRouteImport.update({
   id: '/lovable/email/suppression',
@@ -519,32 +525,32 @@ const AppCrmFunilRoute = AppCrmFunilRouteImport.update({
   getParentRoute: () => AppCrmRoute,
 } as any)
 const AppConfiguracoesLojasRoute = AppConfiguracoesLojasRouteImport.update({
-  id: '/configuracoes/lojas',
-  path: '/configuracoes/lojas',
-  getParentRoute: () => AppRoute,
+  id: '/lojas',
+  path: '/lojas',
+  getParentRoute: () => AppConfiguracoesRoute,
 } as any)
 const AppConfiguracoesFiscalRoute = AppConfiguracoesFiscalRouteImport.update({
-  id: '/configuracoes/fiscal',
-  path: '/configuracoes/fiscal',
-  getParentRoute: () => AppRoute,
+  id: '/fiscal',
+  path: '/fiscal',
+  getParentRoute: () => AppConfiguracoesRoute,
 } as any)
 const AppConfiguracoesDescontosRoute =
   AppConfiguracoesDescontosRouteImport.update({
-    id: '/configuracoes/descontos',
-    path: '/configuracoes/descontos',
-    getParentRoute: () => AppRoute,
+    id: '/descontos',
+    path: '/descontos',
+    getParentRoute: () => AppConfiguracoesRoute,
   } as any)
 const AppConfiguracoesCancelamentoRoute =
   AppConfiguracoesCancelamentoRouteImport.update({
-    id: '/configuracoes/cancelamento',
-    path: '/configuracoes/cancelamento',
-    getParentRoute: () => AppRoute,
+    id: '/cancelamento',
+    path: '/cancelamento',
+    getParentRoute: () => AppConfiguracoesRoute,
   } as any)
 const AppConfiguracoesAssistenteRoute =
   AppConfiguracoesAssistenteRouteImport.update({
-    id: '/configuracoes/assistente',
-    path: '/configuracoes/assistente',
-    getParentRoute: () => AppRoute,
+    id: '/assistente',
+    path: '/assistente',
+    getParentRoute: () => AppConfiguracoesRoute,
   } as any)
 const AppChamadosNovoRoute = AppChamadosNovoRouteImport.update({
   id: '/chamados/novo',
@@ -707,6 +713,7 @@ export interface FileRoutesByFullPath {
   '/app/central-ajuda': typeof AppCentralAjudaRoute
   '/app/compras': typeof AppComprasRoute
   '/app/conferencia': typeof AppConferenciaRoute
+  '/app/configuracoes': typeof AppConfiguracoesRouteWithChildren
   '/app/crm': typeof AppCrmRouteWithChildren
   '/app/csat': typeof AppCsatRoute
   '/app/cupons': typeof AppCuponsRoute
@@ -924,6 +931,7 @@ export interface FileRoutesById {
   '/app/central-ajuda': typeof AppCentralAjudaRoute
   '/app/compras': typeof AppComprasRoute
   '/app/conferencia': typeof AppConferenciaRoute
+  '/app/configuracoes': typeof AppConfiguracoesRouteWithChildren
   '/app/crm': typeof AppCrmRouteWithChildren
   '/app/csat': typeof AppCsatRoute
   '/app/cupons': typeof AppCuponsRoute
@@ -1036,6 +1044,7 @@ export interface FileRouteTypes {
     | '/app/central-ajuda'
     | '/app/compras'
     | '/app/conferencia'
+    | '/app/configuracoes'
     | '/app/crm'
     | '/app/csat'
     | '/app/cupons'
@@ -1252,6 +1261,7 @@ export interface FileRouteTypes {
     | '/app/central-ajuda'
     | '/app/compras'
     | '/app/conferencia'
+    | '/app/configuracoes'
     | '/app/crm'
     | '/app/csat'
     | '/app/cupons'
@@ -1640,6 +1650,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppCrmRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/configuracoes': {
+      id: '/app/configuracoes'
+      path: '/configuracoes'
+      fullPath: '/app/configuracoes'
+      preLoaderRoute: typeof AppConfiguracoesRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/conferencia': {
       id: '/app/conferencia'
       path: '/conferencia'
@@ -1754,10 +1771,10 @@ declare module '@tanstack/react-router' {
     }
     '/app/configuracoes/': {
       id: '/app/configuracoes/'
-      path: '/configuracoes'
+      path: '/'
       fullPath: '/app/configuracoes/'
       preLoaderRoute: typeof AppConfiguracoesIndexRouteImport
-      parentRoute: typeof AppRoute
+      parentRoute: typeof AppConfiguracoesRoute
     }
     '/lovable/email/suppression': {
       id: '/lovable/email/suppression'
@@ -1936,38 +1953,38 @@ declare module '@tanstack/react-router' {
     }
     '/app/configuracoes/lojas': {
       id: '/app/configuracoes/lojas'
-      path: '/configuracoes/lojas'
+      path: '/lojas'
       fullPath: '/app/configuracoes/lojas'
       preLoaderRoute: typeof AppConfiguracoesLojasRouteImport
-      parentRoute: typeof AppRoute
+      parentRoute: typeof AppConfiguracoesRoute
     }
     '/app/configuracoes/fiscal': {
       id: '/app/configuracoes/fiscal'
-      path: '/configuracoes/fiscal'
+      path: '/fiscal'
       fullPath: '/app/configuracoes/fiscal'
       preLoaderRoute: typeof AppConfiguracoesFiscalRouteImport
-      parentRoute: typeof AppRoute
+      parentRoute: typeof AppConfiguracoesRoute
     }
     '/app/configuracoes/descontos': {
       id: '/app/configuracoes/descontos'
-      path: '/configuracoes/descontos'
+      path: '/descontos'
       fullPath: '/app/configuracoes/descontos'
       preLoaderRoute: typeof AppConfiguracoesDescontosRouteImport
-      parentRoute: typeof AppRoute
+      parentRoute: typeof AppConfiguracoesRoute
     }
     '/app/configuracoes/cancelamento': {
       id: '/app/configuracoes/cancelamento'
-      path: '/configuracoes/cancelamento'
+      path: '/cancelamento'
       fullPath: '/app/configuracoes/cancelamento'
       preLoaderRoute: typeof AppConfiguracoesCancelamentoRouteImport
-      parentRoute: typeof AppRoute
+      parentRoute: typeof AppConfiguracoesRoute
     }
     '/app/configuracoes/assistente': {
       id: '/app/configuracoes/assistente'
-      path: '/configuracoes/assistente'
+      path: '/assistente'
       fullPath: '/app/configuracoes/assistente'
       preLoaderRoute: typeof AppConfiguracoesAssistenteRouteImport
-      parentRoute: typeof AppRoute
+      parentRoute: typeof AppConfiguracoesRoute
     }
     '/app/chamados/novo': {
       id: '/app/chamados/novo'
@@ -2140,6 +2157,27 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AppConfiguracoesRouteChildren {
+  AppConfiguracoesAssistenteRoute: typeof AppConfiguracoesAssistenteRoute
+  AppConfiguracoesCancelamentoRoute: typeof AppConfiguracoesCancelamentoRoute
+  AppConfiguracoesDescontosRoute: typeof AppConfiguracoesDescontosRoute
+  AppConfiguracoesFiscalRoute: typeof AppConfiguracoesFiscalRoute
+  AppConfiguracoesLojasRoute: typeof AppConfiguracoesLojasRoute
+  AppConfiguracoesIndexRoute: typeof AppConfiguracoesIndexRoute
+}
+
+const AppConfiguracoesRouteChildren: AppConfiguracoesRouteChildren = {
+  AppConfiguracoesAssistenteRoute: AppConfiguracoesAssistenteRoute,
+  AppConfiguracoesCancelamentoRoute: AppConfiguracoesCancelamentoRoute,
+  AppConfiguracoesDescontosRoute: AppConfiguracoesDescontosRoute,
+  AppConfiguracoesFiscalRoute: AppConfiguracoesFiscalRoute,
+  AppConfiguracoesLojasRoute: AppConfiguracoesLojasRoute,
+  AppConfiguracoesIndexRoute: AppConfiguracoesIndexRoute,
+}
+
+const AppConfiguracoesRouteWithChildren =
+  AppConfiguracoesRoute._addFileChildren(AppConfiguracoesRouteChildren)
+
 interface AppCrmRouteChildren {
   AppCrmFunilRoute: typeof AppCrmFunilRoute
   AppCrmHistoricoRoute: typeof AppCrmHistoricoRoute
@@ -2221,6 +2259,7 @@ interface AppRouteChildren {
   AppCentralAjudaRoute: typeof AppCentralAjudaRoute
   AppComprasRoute: typeof AppComprasRoute
   AppConferenciaRoute: typeof AppConferenciaRoute
+  AppConfiguracoesRoute: typeof AppConfiguracoesRouteWithChildren
   AppCrmRoute: typeof AppCrmRouteWithChildren
   AppCsatRoute: typeof AppCsatRoute
   AppCuponsRoute: typeof AppCuponsRoute
@@ -2242,11 +2281,6 @@ interface AppRouteChildren {
   AppIndexRoute: typeof AppIndexRoute
   AppAdminConsumoIaRoute: typeof AppAdminConsumoIaRoute
   AppChamadosNovoRoute: typeof AppChamadosNovoRoute
-  AppConfiguracoesAssistenteRoute: typeof AppConfiguracoesAssistenteRoute
-  AppConfiguracoesCancelamentoRoute: typeof AppConfiguracoesCancelamentoRoute
-  AppConfiguracoesDescontosRoute: typeof AppConfiguracoesDescontosRoute
-  AppConfiguracoesFiscalRoute: typeof AppConfiguracoesFiscalRoute
-  AppConfiguracoesLojasRoute: typeof AppConfiguracoesLojasRoute
   AppEstoqueAuditoriaRoute: typeof AppEstoqueAuditoriaRoute
   AppEstoqueHistoricoRoute: typeof AppEstoqueHistoricoRoute
   AppEstoqueLotesRoute: typeof AppEstoqueLotesRoute
@@ -2260,7 +2294,6 @@ interface AppRouteChildren {
   AppRhFuncionariosRoute: typeof AppRhFuncionariosRoute
   AppRhJornadaRoute: typeof AppRhJornadaRoute
   AppRhPontoRoute: typeof AppRhPontoRouteWithChildren
-  AppConfiguracoesIndexRoute: typeof AppConfiguracoesIndexRoute
   AppLubotIndexRoute: typeof AppLubotIndexRoute
   AppMetasIndexRoute: typeof AppMetasIndexRoute
   AppRhIndexRoute: typeof AppRhIndexRoute
@@ -2278,6 +2311,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppCentralAjudaRoute: AppCentralAjudaRoute,
   AppComprasRoute: AppComprasRoute,
   AppConferenciaRoute: AppConferenciaRoute,
+  AppConfiguracoesRoute: AppConfiguracoesRouteWithChildren,
   AppCrmRoute: AppCrmRouteWithChildren,
   AppCsatRoute: AppCsatRoute,
   AppCuponsRoute: AppCuponsRoute,
@@ -2299,11 +2333,6 @@ const AppRouteChildren: AppRouteChildren = {
   AppIndexRoute: AppIndexRoute,
   AppAdminConsumoIaRoute: AppAdminConsumoIaRoute,
   AppChamadosNovoRoute: AppChamadosNovoRoute,
-  AppConfiguracoesAssistenteRoute: AppConfiguracoesAssistenteRoute,
-  AppConfiguracoesCancelamentoRoute: AppConfiguracoesCancelamentoRoute,
-  AppConfiguracoesDescontosRoute: AppConfiguracoesDescontosRoute,
-  AppConfiguracoesFiscalRoute: AppConfiguracoesFiscalRoute,
-  AppConfiguracoesLojasRoute: AppConfiguracoesLojasRoute,
   AppEstoqueAuditoriaRoute: AppEstoqueAuditoriaRoute,
   AppEstoqueHistoricoRoute: AppEstoqueHistoricoRoute,
   AppEstoqueLotesRoute: AppEstoqueLotesRoute,
@@ -2317,7 +2346,6 @@ const AppRouteChildren: AppRouteChildren = {
   AppRhFuncionariosRoute: AppRhFuncionariosRoute,
   AppRhJornadaRoute: AppRhJornadaRoute,
   AppRhPontoRoute: AppRhPontoRouteWithChildren,
-  AppConfiguracoesIndexRoute: AppConfiguracoesIndexRoute,
   AppLubotIndexRoute: AppLubotIndexRoute,
   AppMetasIndexRoute: AppMetasIndexRoute,
   AppRhIndexRoute: AppRhIndexRoute,
