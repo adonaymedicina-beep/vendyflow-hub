@@ -2,119 +2,125 @@
  * VENDY360-DOC — Assistente Lu (Dashboard)
  * Arquivo: src/components/dashboard/LuBotAssistant.tsx
  *
- * Card de entrada para conversar com a IA Lu a partir do dashboard.
- *
- * Convenções:
- *  - Funções/handlers principais têm comentário acima descrevendo seu papel.
- *  - Chamadas supabase.* representam acesso ao backend (Lovable Cloud).
- *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
+ * Card de conversa com a Lu real (assistenteChat + tools operacionais).
+ * Substitui o antigo stub 'lu-bot-assistant'.
  */
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { MessageSquare, Send, Bot, User } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { IconRobotFace, IconSend, IconUser } from "@tabler/icons-react";
+import { assistenteChat } from "@/lib/lubot/assistente.functions";
+
+type Msg = { role: "user" | "assistant"; content: string };
 
 export const LuBotAssistant = () => {
-  const [messages, setMessages] = useState<{ role: 'bot' | 'user', content: string }[]>([
-    { role: 'bot', content: 'Olá! Eu sou o Lu-Bot. Como posso ajudar com sua loja hoje?' }
+  const [messages, setMessages] = useState<Msg[]>([
+    { role: "assistant", content: "Oi! Sou a Lu. Posso lançar despesas, consultar vendas do dia, caixa, contas a pagar e o resumo do mês. O que você precisa?" },
   ]);
-  const [input, setInput] = useState('');
+  const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
-    }
+    if (scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
   }, [messages]);
 
   const handleSend = async () => {
     if (!input.trim() || loading) return;
-
-    const userMessage = input;
-    setInput('');
-    setMessages(prev => [...prev, { role: 'user', content: userMessage }]);
+    const userMessage = input.trim();
+    setInput("");
+    const next: Msg[] = [...messages, { role: "user", content: userMessage }];
+    setMessages(next);
     setLoading(true);
-
     try {
-      const { data, error } = await supabase.functions.invoke('lu-bot-assistant', {
-        body: { message: userMessage }
-      });
-
-      if (error) throw error;
-      setMessages(prev => [...prev, { role: 'bot', content: data.response }]);
-    } catch (err) {
-      setMessages(prev => [...prev, { role: 'bot', content: 'Desculpe, tive um erro ao processar sua pergunta.' }]);
+      const payload = next.filter((m, i) => !(i === 0 && m.role === "assistant"));
+      const res: any = await assistenteChat({ data: { messages: payload } });
+      const texto = res?.error ? `Não consegui: ${res.error}` : (res?.text || "Pronto.");
+      setMessages((prev) => [...prev, { role: "assistant", content: texto }]);
+    } catch {
+      setMessages((prev) => [
+        ...prev,
+        { role: "assistant", content: "Tive um erro ao processar. Tente de novo em instantes." },
+      ]);
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <Card className="w-full h-[450px] flex flex-col border-none shadow-xl bg-white dark:bg-slate-900 rounded-[2rem] overflow-hidden">
-      <CardHeader className="py-5 px-6 border-b border-slate-50 dark:border-slate-800 bg-slate-900 text-white">
-        <CardTitle className="text-sm font-black flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-blue-600 rounded-xl">
-              <Bot className="w-4 h-4" />
-            </div>
-            <div className="flex flex-col">
-              <span className="text-sm uppercase tracking-widest">Lu-Bot</span>
-              <span className="text-[10px] font-bold text-blue-400 uppercase tracking-tighter">Inteligência de Vendas</span>
-            </div>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span className="text-[10px] font-bold text-slate-400 uppercase">Online</span>
-          </div>
+    <Card className="w-full h-[450px] flex flex-col rounded-[14px] border border-[#E7E7EC] bg-white overflow-hidden">
+      <CardHeader className="py-4 px-5 border-b border-[#E7E7EC]">
+        <CardTitle className="text-sm font-semibold flex items-center justify-between text-[#3C3489]">
+          <span className="flex items-center gap-2.5">
+            <span className="flex items-center justify-center w-8 h-8 rounded-[10px] bg-[#EEEDFE]">
+              <IconRobotFace className="w-4 h-4 text-[#4F3EF5]" stroke={1.75} />
+            </span>
+            <span className="flex flex-col leading-tight">
+              <span className="text-sm font-semibold">Lu · Assistente</span>
+              <span className="text-[12px] font-normal text-[#6B6B80]">Operações da sua loja</span>
+            </span>
+          </span>
         </CardTitle>
       </CardHeader>
-      <CardContent className="flex-1 p-0 flex flex-col overflow-hidden bg-slate-50/50 dark:bg-slate-900/50">
-        <ScrollArea className="flex-1 p-6" ref={scrollRef}>
-          <div className="space-y-6">
+
+      <CardContent className="flex-1 p-0 flex flex-col overflow-hidden bg-white">
+        <ScrollArea className="flex-1 p-5" ref={scrollRef}>
+          <div className="space-y-4">
             {messages.map((m, i) => (
-              <div key={i} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                <div className={`max-w-[85%] rounded-[1.5rem] px-5 py-3 text-sm shadow-sm relative ${
-                  m.role === 'user' 
-                    ? 'bg-blue-600 text-white rounded-tr-none' 
-                    : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 rounded-tl-none border border-slate-100 dark:border-slate-700'
-                }`}>
-                  <p className="font-medium leading-relaxed">{m.content}</p>
+              <div key={i} className={`flex gap-2 ${m.role === "user" ? "justify-end" : "justify-start"}`}>
+                {m.role === "assistant" && (
+                  <span className="flex items-center justify-center w-7 h-7 rounded-full bg-[#EEEDFE] shrink-0">
+                    <IconRobotFace className="w-4 h-4 text-[#4F3EF5]" stroke={1.75} />
+                  </span>
+                )}
+                <div
+                  className={`max-w-[80%] rounded-[14px] px-4 py-2.5 text-[13px] leading-relaxed ${
+                    m.role === "user"
+                      ? "bg-[#4F3EF5] text-white"
+                      : "bg-[#EEEDFE] text-[#3C3489]"
+                  }`}
+                >
+                  {m.content}
                 </div>
+                {m.role === "user" && (
+                  <span className="flex items-center justify-center w-7 h-7 rounded-full bg-[#EEEDFE] shrink-0">
+                    <IconUser className="w-4 h-4 text-[#4F3EF5]" stroke={1.75} />
+                  </span>
+                )}
               </div>
             ))}
             {loading && (
               <div className="flex justify-start">
-                <div className="bg-white dark:bg-slate-800 rounded-[1.5rem] rounded-tl-none px-5 py-3 border border-slate-100 dark:border-slate-700">
+                <div className="bg-[#EEEDFE] rounded-[14px] px-4 py-3">
                   <div className="flex gap-1">
-                    <div className="w-1.5 h-1.5 bg-slate-300 rounded-full animate-bounce [animation-delay:-0.3s]" />
-                    <div className="w-1.5 h-1.5 bg-slate-300 rounded-full animate-bounce [animation-delay:-0.15s]" />
-                    <div className="w-1.5 h-1.5 bg-slate-300 rounded-full animate-bounce" />
+                    <span className="w-1.5 h-1.5 bg-[#4F3EF5] rounded-full animate-bounce [animation-delay:-0.3s]" />
+                    <span className="w-1.5 h-1.5 bg-[#4F3EF5] rounded-full animate-bounce [animation-delay:-0.15s]" />
+                    <span className="w-1.5 h-1.5 bg-[#4F3EF5] rounded-full animate-bounce" />
                   </div>
                 </div>
               </div>
             )}
           </div>
         </ScrollArea>
-        <div className="p-4 bg-white dark:bg-slate-900 border-t border-slate-100 dark:border-slate-800 flex gap-2">
-          <Input 
+
+        <div className="p-3 border-t border-[#E7E7EC] flex gap-2">
+          <Input
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && handleSend()}
-            placeholder="Analise minhas vendas..."
-            className="text-sm h-12 rounded-xl bg-slate-50 dark:bg-slate-800 border-none font-bold focus-visible:ring-blue-600"
+            onKeyDown={(e) => e.key === "Enter" && handleSend()}
+            placeholder="Ex: lança R$ 120 de combustível"
+            className="text-[13px] h-11 rounded-[12px] bg-white border border-[#E7E7EC] focus-visible:ring-[#4F3EF5]"
           />
-          <Button 
-            size="icon" 
-            onClick={handleSend} 
+          <Button
+            size="icon"
+            onClick={handleSend}
             disabled={loading}
-            className="h-12 w-12 rounded-xl bg-blue-600 hover:bg-blue-700 shadow-lg shadow-blue-200 dark:shadow-none"
+            className="h-11 w-11 rounded-[12px] bg-[#4F3EF5] hover:bg-[#4335d6]"
           >
-            <Send className="w-4 h-4" />
+            <IconSend className="w-4 h-4" stroke={1.75} />
           </Button>
         </div>
       </CardContent>
