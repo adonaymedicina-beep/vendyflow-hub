@@ -25,6 +25,7 @@ export interface ProcessMessageInput {
 }
 
 const HISTORICO_LIMITE = 20;
+const RESUMO_A_CADA = 10; // gera/atualiza resumo a cada 10 mensagens
 
 // Custo por 1M tokens (Gemini 3 Flash, aprox em BRL — 1 USD ≈ R$ 5,20)
 const PRICE_IN_BRL_PER_1M = 0.39; // ~US$ 0,075/1M
