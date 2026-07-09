@@ -1,11 +1,8 @@
 // Edge Function: cancelar-nfce
-// Cancela uma NFC-e/NFe já autorizada via Focus NFe (somente dentro de 24h da emissão).
-// Atualiza status -> 'cancelada' e grava data_cancelamento.
+// Cancela uma NFC-e/NFe autorizada via Focus NFe.
+// Janela SEFAZ: NFC-e (modelo 65) = 30 minutos; NF-e (modelo 55) = 24 horas.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
-
-const FOCUS_NFE_BASE_URL = Deno.env.get("FOCUS_NFE_BASE_URL") ?? "https://api.focusnfe.com.br";
-const FOCUS_NFE_API_KEY = Deno.env.get("FOCUS_NFE_API_KEY");
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -22,6 +19,17 @@ function json(body: unknown, status = 200) {
 
 function basicAuth(token: string) {
   return `Basic ${btoa(`${token}:`)}`;
+}
+
+function resolveFocus(ambiente?: string) {
+  const isProd = ambiente === "producao";
+  const baseUrl = isProd
+    ? (Deno.env.get("FOCUS_NFE_BASE_URL_PRODUCAO") ?? "https://api.focusnfe.com.br")
+    : (Deno.env.get("FOCUS_NFE_BASE_URL_HOMOLOGACAO") ?? "https://homologacao.focusnfe.com.br");
+  const apiKey = isProd
+    ? (Deno.env.get("FOCUS_NFE_API_KEY_PRODUCAO") ?? Deno.env.get("FOCUS_NFE_API_KEY"))
+    : (Deno.env.get("FOCUS_NFE_API_KEY_HOMOLOGACAO") ?? Deno.env.get("FOCUS_NFE_API_KEY"));
+  return { baseUrl, apiKey };
 }
 
 Deno.serve(async (req) => {
@@ -54,10 +62,9 @@ Deno.serve(async (req) => {
   const notaId = body.nota_id;
   if (!notaId) return json({ error: "missing_nota_id" }, 400);
 
-  // Busca nota (RLS valida)
   const { data: nota, error: notaErr } = await userClient
     .from("notas_fiscais")
-    .select("id, tenant_id, tipo, status, focus_nfe_ref, chave_acesso, data_emissao")
+    .select("id, tenant_id, tipo, status, focus_nfe_ref, chave_acesso, data_emissao, ambiente")
     .eq("id", notaId)
     .single();
   if (notaErr || !nota) return json({ error: "nota_nao_encontrada" }, 404);
@@ -66,18 +73,25 @@ Deno.serve(async (req) => {
     return json({ error: "status_invalido", status: nota.status }, 400);
   }
 
-  // Valida janela de 24h (regra SEFAZ)
+  // Janela de cancelamento por modelo: NFC-e = 30 min; NF-e = 24 h
+  const isNfe = nota.tipo === "nfe" || nota.tipo === "nfe_devolucao";
+  const limiteMinutos = isNfe ? 24 * 60 : 30;
   const emitidaEm = nota.data_emissao ? new Date(nota.data_emissao).getTime() : 0;
-  const horas = (Date.now() - emitidaEm) / 36e5;
-  if (horas > 24) {
-    return json({ error: "fora_janela_cancelamento", horas: Math.round(horas) }, 422);
+  const minutos = (Date.now() - emitidaEm) / 60000;
+  if (minutos > limiteMinutos) {
+    return json({
+      error: "fora_janela_cancelamento",
+      modelo: isNfe ? "nfe_55" : "nfce_65",
+      limite_minutos: limiteMinutos,
+      minutos_decorridos: Math.round(minutos),
+    }, 422);
   }
 
-  if (!FOCUS_NFE_API_KEY) {
+  const { baseUrl: FOCUS_BASE, apiKey: FOCUS_KEY } = resolveFocus(nota.ambiente);
+  if (!FOCUS_KEY) {
     return json({ error: "focus_nfe_api_key_nao_configurada" }, 500);
   }
 
-  // Verifica config fiscal
   const { data: cfg } = await admin
     .from("configuracoes_fiscais")
     .select("ativo")
@@ -88,8 +102,8 @@ Deno.serve(async (req) => {
   const ref = nota.focus_nfe_ref;
   if (!ref) return json({ error: "sem_focus_nfe_ref" }, 400);
 
-  const endpoint = nota.tipo === "nfe" || nota.tipo === "nfe_devolucao" ? "nfe" : "nfce";
-  const url = `${FOCUS_NFE_BASE_URL}/v2/${endpoint}/${encodeURIComponent(ref)}`;
+  const endpoint = isNfe ? "nfe" : "nfce";
+  const url = `${FOCUS_BASE}/v2/${endpoint}/${encodeURIComponent(ref)}`;
   const justificativa = (body.justificativa || "Cancelamento por devolucao/troca solicitada pelo cliente.").padEnd(15, " ").slice(0, 255);
 
   try {
@@ -97,7 +111,7 @@ Deno.serve(async (req) => {
       method: "DELETE",
       headers: {
         "Content-Type": "application/json",
-        Authorization: basicAuth(FOCUS_NFE_API_KEY),
+        Authorization: basicAuth(FOCUS_KEY),
       },
       body: JSON.stringify({ justificativa }),
     });
