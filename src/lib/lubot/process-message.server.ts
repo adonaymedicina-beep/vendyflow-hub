@@ -155,6 +155,59 @@ export async function processarMensagemLuBot(input: ProcessMessageInput) {
     })
     .eq("id", conversaId);
 
+  // 11. Avisar o lojista quando escalar (via fila_mensagens → worker envia por WhatsApp)
+  if (escalou) {
+    try {
+      const { data: loja } = await supabase
+        .from("lojas")
+        .select("nome, telefone_contato")
+        .eq("id", ctx.lojaId)
+        .maybeSingle();
+      const contato = (loja as any)?.telefone_contato;
+      if (contato) {
+        await supabase.from("fila_mensagens").insert({
+          tenant_id: ctx.tenantId,
+          telefone: contato,
+          prioridade: 3,
+          mensagem:
+            `Atendimento humano solicitado no WhatsApp da loja.\n` +
+            `Cliente: ${telefone}\n` +
+            (motivoEscalar ? `Motivo: ${motivoEscalar}` : ""),
+        });
+      }
+    } catch (e) {
+      console.error("[lubot] falha ao avisar lojista sobre escalonamento", e);
+    }
+  }
+
+  // 12. Gerar/atualizar resumo quando a conversa cresce (memória longa)
+  try {
+    const { count } = await supabase
+      .from("lubot_mensagens")
+      .select("id", { count: "exact", head: true })
+      .eq("conversa_id", conversaId);
+    const total = count ?? 0;
+    if (!escalou && total >= HISTORICO_LIMITE && total % RESUMO_A_CADA === 0) {
+      const historicoTexto = (historico || [])
+        .slice()
+        .reverse()
+        .map((m) => `${m.role}: ${m.content}`)
+        .join("\n");
+      const resumoResult = await generateText({
+        model,
+        system:
+          "Resuma a conversa abaixo em português, em até 4 linhas, focando no que o cliente quer, produtos/valores citados e pendências. Sem saudações.",
+        messages: [{ role: "user", content: historicoTexto }] as ModelMessage[],
+      });
+      const novoResumo = resumoResult.text?.trim();
+      if (novoResumo) {
+        await supabase.from("lubot_conversas").update({ resumo: novoResumo }).eq("id", conversaId);
+      }
+    }
+  } catch (e) {
+    console.error("[lubot] falha ao gerar resumo", e);
+  }
+
   return {
     resposta: respostaIA,
     escalou,
