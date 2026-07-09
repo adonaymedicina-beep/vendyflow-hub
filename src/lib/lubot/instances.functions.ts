@@ -101,8 +101,9 @@ export const upsertInstanciaZapi = createServerFn({ method: "POST" })
           ia_ativa: false,
           modo: "ambos",
           is_active: false,
+          webhook_secret: crypto.randomUUID(),
         })
-        .select("id")
+        .select("id, webhook_secret")
         .single();
       if (error) throw error;
       return { ok: true, id: inserted.id };

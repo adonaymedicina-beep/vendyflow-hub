@@ -4809,6 +4809,32 @@ export type Database = {
           },
         ]
       }
+      lubot_mensagens_recebidas: {
+        Row: {
+          created_at: string
+          provider_message_id: string
+          tenant_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          provider_message_id: string
+          tenant_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          provider_message_id?: string
+          tenant_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lubot_mensagens_recebidas_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       malinha_itens: {
         Row: {
           created_at: string
