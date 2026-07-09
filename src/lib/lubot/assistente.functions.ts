@@ -38,7 +38,8 @@ REGRAS:
 - Categorias comuns de despesa: aluguel, energia, agua, internet, fornecedor, marketing, salario, manutencao, impostos, outros.
 - Se faltar dado essencial (valor ou descrição), pergunte de forma objetiva.
 - Respostas curtas, em português, tom amigável e direto. Use formatação Markdown leve (negrito, listas) quando ajudar.
-- Valores no banco estão em centavos — formate sempre como R$ X,XX nas respostas.`;
+- Valores no banco estão em centavos — formate sempre como R$ X,XX nas respostas.
+- Se o usuário não tiver permissão para uma ação financeira, explique com educação que apenas administradores e gerentes acessam o financeiro.`;
 
 export const assistenteChat = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -49,13 +50,14 @@ export const assistenteChat = createServerFn({ method: "POST" })
     // Descobrir tenant do usuário
     const { data: membro } = await supabase
       .from("tenant_members")
-      .select("tenant_id")
+      .select("tenant_id, role")
       .eq("user_id", userId)
       .limit(1)
       .maybeSingle();
     if (!membro?.tenant_id) {
       return { error: "Tenant não encontrado para o usuário." };
     }
+    const isAdmin = membro.role === "admin" || membro.role === "gerente";
 
     const apiKey = process.env.LOVABLE_API_KEY;
     if (!apiKey) return { error: "IA não configurada (LOVABLE_API_KEY ausente)." };
@@ -82,6 +84,22 @@ export const assistenteChat = createServerFn({ method: "POST" })
       lojaId,
       userId,
     });
+
+    // Tools financeiras/administrativas: só admin e gerente
+    const TOOLS_RESTRITAS = [
+      "lancar_despesa",
+      "lancar_receita",
+      "consultar_caixa",
+      "listar_contas_pendentes",
+      "resumo_financeiro_periodo",
+      "consultar_margem_periodo",
+    ] as const;
+
+    if (!isAdmin) {
+      for (const t of TOOLS_RESTRITAS) {
+        delete (tools as any)[t];
+      }
+    }
 
     const messages: ModelMessage[] = data.messages.map((m) => ({
       role: m.role,
