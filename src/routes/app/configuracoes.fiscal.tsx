@@ -306,6 +306,31 @@ function ConfiguracoesFiscalPage() {
         </div>
       </Card>
 
+      {/* Ambiente de emissão */}
+      <div className="flex items-center justify-between rounded-[14px] border border-[#E7E7EC] p-4 mt-3">
+        <div>
+          <p className="text-sm font-semibold">Ambiente de emissão</p>
+          <p className="text-[12px] text-slate-500">
+            {form.ambiente === "producao"
+              ? "PRODUÇÃO — as notas têm valor fiscal real."
+              : "Homologação — ambiente de teste, sem valor fiscal."}
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <span className="text-[12px]">Homologação</span>
+          <Switch
+            checked={form.ambiente === "producao"}
+            onCheckedChange={(v) => {
+              set("ambiente", v ? "producao" : "homologacao");
+              if (v) {
+                toast.message("Ao ativar produção, reenvie o certificado para registrá-lo no ambiente de produção.");
+              }
+            }}
+          />
+          <span className="text-[12px] font-semibold">Produção</span>
+        </div>
+      </div>
+
       {!form.ativo ? (
         <Card className="border border-amber-200 bg-amber-50/40 rounded-2xl p-6">
           <p className="text-sm text-amber-800 font-semibold">
