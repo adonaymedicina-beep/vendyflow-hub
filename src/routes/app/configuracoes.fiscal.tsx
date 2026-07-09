@@ -106,6 +106,7 @@ interface FiscalForm {
   bairro: string;
   cidade: string;
   cep: string;
+  ambiente: "homologacao" | "producao";
 }
 
 const EMPTY: FiscalForm = {
@@ -122,6 +123,7 @@ const EMPTY: FiscalForm = {
   bairro: "",
   cidade: "",
   cep: "",
+  ambiente: "homologacao",
 };
 
 // ---------- Componente ----------
