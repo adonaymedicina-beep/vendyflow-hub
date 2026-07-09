@@ -1,12 +1,10 @@
 // Edge Function: focus-nfe-webhook
-// Recebe callbacks assíncronos da Focus NFe e atualiza a nota correspondente
-// via focus_nfe_ref. Endpoint público (verify_jwt=false), validação por:
-//  - corpo precisa conter ref que case com uma nota existente
-//  - (opcional) cabeçalho X-Webhook-Secret comparado com FOCUS_NFE_WEBHOOK_SECRET
+// Recebe callbacks assíncronos da Focus NFe e atualiza a nota via focus_nfe_ref.
+// Endpoint público (verify_jwt=false). Autenticação por header x-webhook-secret
+// (OBRIGATÓRIO). URLs de XML/DANFE são montadas no host do ambiente da nota.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 
-const FOCUS_NFE_BASE_URL = Deno.env.get("FOCUS_NFE_BASE_URL") ?? "https://api.focusnfe.com.br";
 const WEBHOOK_SECRET = Deno.env.get("FOCUS_NFE_WEBHOOK_SECRET");
 
 const cors = {
@@ -22,21 +20,29 @@ function json(body: unknown, status = 200) {
   });
 }
 
-function abs(path?: string | null) {
+function baseUrlFor(ambiente?: string) {
+  return ambiente === "producao"
+    ? (Deno.env.get("FOCUS_NFE_BASE_URL_PRODUCAO") ?? "https://api.focusnfe.com.br")
+    : (Deno.env.get("FOCUS_NFE_BASE_URL_HOMOLOGACAO") ?? "https://homologacao.focusnfe.com.br");
+}
+
+function abs(path: string | null | undefined, base: string) {
   if (!path) return null;
   if (path.startsWith("http")) return path;
-  return `${FOCUS_NFE_BASE_URL}${path}`;
+  return `${base}${path}`;
 }
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: cors });
   if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
 
-  // Validação opcional por secret no header
-  if (WEBHOOK_SECRET) {
-    const provided = req.headers.get("x-webhook-secret") ?? "";
-    if (provided !== WEBHOOK_SECRET) return json({ error: "invalid_secret" }, 401);
+  // Secret OBRIGATÓRIO
+  if (!WEBHOOK_SECRET) {
+    console.error("[focus-nfe-webhook] FOCUS_NFE_WEBHOOK_SECRET não configurado");
+    return json({ error: "webhook_secret_nao_configurado" }, 500);
   }
+  const provided = req.headers.get("x-webhook-secret") ?? "";
+  if (provided !== WEBHOOK_SECRET) return json({ error: "invalid_secret" }, 401);
 
   let payload: any;
   try {
@@ -54,13 +60,14 @@ Deno.serve(async (req) => {
 
   const { data: nota, error: findErr } = await admin
     .from("notas_fiscais")
-    .select("id, status")
+    .select("id, status, ambiente")
     .eq("focus_nfe_ref", ref)
     .maybeSingle();
   if (findErr) return json({ error: "lookup_failed", message: findErr.message }, 500);
   if (!nota) return json({ error: "nota_nao_encontrada", ref }, 404);
 
-  // Mapeia status da Focus NFe → status interno
+  const base = baseUrlFor(nota.ambiente);
+
   const focusStatus = (payload.status as string | undefined)?.toLowerCase();
   let novoStatus = nota.status;
   let motivoRejeicao: string | null = null;
@@ -78,13 +85,12 @@ Deno.serve(async (req) => {
     numero: payload.numero ?? undefined,
     serie: payload.serie ?? undefined,
     chave_acesso: payload.chave_nfe ?? payload.chave_acesso ?? undefined,
-    xml_url: abs(payload.caminho_xml_nota_fiscal) ?? undefined,
-    danfe_url: abs(payload.caminho_danfe) ?? undefined,
+    xml_url: abs(payload.caminho_xml_nota_fiscal, base) ?? undefined,
+    danfe_url: abs(payload.caminho_danfe, base) ?? undefined,
   };
   if (motivoRejeicao) update.motivo_rejeicao = motivoRejeicao;
   if (novoStatus === "cancelada") update.data_cancelamento = new Date().toISOString();
 
-  // Remove campos undefined para não sobrescrever com null
   for (const k of Object.keys(update)) {
     if (update[k] === undefined) delete update[k];
   }
