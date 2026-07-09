@@ -105,10 +105,14 @@ export async function processarMensagemLuBot(input: ProcessMessageInput) {
 
   // 6. Verificar se alguma tool pediu escalar
   let escalou = false;
+  let motivoEscalar = "";
   const steps = result.steps ?? [];
   for (const step of steps) {
     for (const tc of step.toolCalls || []) {
-      if (tc.toolName === "escalar_humano") escalou = true;
+      if (tc.toolName === "escalar_humano") {
+        escalou = true;
+        motivoEscalar = (tc as any)?.input?.motivo || "";
+      }
     }
   }
 
