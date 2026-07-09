@@ -240,6 +240,7 @@ function ConfiguracoesFiscalPage() {
           bairro: form.bairro || null,
           cidade: form.cidade || null,
           cep: form.cep ? form.cep.replace(/\D/g, "") : null,
+          ambiente: form.ambiente,
         },
       });
       if (error) throw error;
