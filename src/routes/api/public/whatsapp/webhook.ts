@@ -36,6 +36,9 @@ export const Route = createFileRoute("/api/public/whatsapp/webhook")({
           payload.text?.message || payload.message?.text || payload.body;
         const fromMe: boolean = !!(payload.fromMe ?? payload.from_me);
 
+        const providerMessageId: string | undefined =
+          payload.messageId || payload.message_id || payload.id;
+
         // Ignora mensagens nossas, status updates e mensagens sem texto
         if (fromMe || !instanceId || !phone || !text) {
           return new Response("ignored", { status: 200 });
@@ -50,11 +53,22 @@ export const Route = createFileRoute("/api/public/whatsapp/webhook")({
           .maybeSingle();
 
         if (!cfg || !cfg.is_active) return new Response("instance not found", { status: 404 });
-        if (cfg.webhook_secret && cfg.webhook_secret !== secret) {
+        if (!cfg.webhook_secret || cfg.webhook_secret !== secret) {
           return new Response("invalid secret", { status: 401 });
         }
         if (!cfg.ia_ativa || !cfg.loja_id) {
           return new Response("ai disabled", { status: 200 });
+        }
+
+        // Idempotência: ignora reentrega da mesma mensagem
+        if (providerMessageId) {
+          const { error: dupErr } = await supabaseAdmin
+            .from("lubot_mensagens_recebidas")
+            .insert({ provider_message_id: providerMessageId, tenant_id: cfg.tenant_id });
+          if (dupErr) {
+            // 23505 = unique_violation → já processada
+            return new Response("duplicate", { status: 200 });
+          }
         }
 
         // Achar / criar conversa
