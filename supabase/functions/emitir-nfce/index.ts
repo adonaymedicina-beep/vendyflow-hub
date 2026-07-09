@@ -1,15 +1,11 @@
 // Edge Function: emitir-nfce
 // Emite NFC-e via Focus NFe a partir de uma venda já registrada.
-// - Valida módulo fiscal ativo (caso contrário sai silenciosamente)
-// - Valida certificado válido
-// - Calcula CFOP dinamicamente (5102 mesma UF, 6102 UF diferente)
-// - Insere registro 'processando' antes de chamar a API, atualiza para 'autorizada'/'rejeitada'
+// - Ambiente (homologacao/producao) definido por configuracoes_fiscais.ambiente
+// - Idempotente: não emite se já existe nota processando/autorizada para a venda
+// - Forma de pagamento real (mapeada de pagamentos_venda)
 // - Resiliente a timeout: deixa em 'processando' e aguarda o webhook resolver
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
-
-const FOCUS_NFE_BASE_URL = Deno.env.get("FOCUS_NFE_BASE_URL") ?? "https://api.focusnfe.com.br";
-const FOCUS_NFE_API_KEY = Deno.env.get("FOCUS_NFE_API_KEY");
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -27,6 +23,33 @@ function json(body: unknown, status = 200) {
 function basicAuth(token: string) {
   return `Basic ${btoa(`${token}:`)}`;
 }
+
+// Resolve base URL + token conforme o ambiente do tenant
+function resolveFocus(ambiente?: string) {
+  const isProd = ambiente === "producao";
+  const baseUrl = isProd
+    ? (Deno.env.get("FOCUS_NFE_BASE_URL_PRODUCAO") ?? "https://api.focusnfe.com.br")
+    : (Deno.env.get("FOCUS_NFE_BASE_URL_HOMOLOGACAO") ?? "https://homologacao.focusnfe.com.br");
+  const apiKey = isProd
+    ? (Deno.env.get("FOCUS_NFE_API_KEY_PRODUCAO") ?? Deno.env.get("FOCUS_NFE_API_KEY"))
+    : (Deno.env.get("FOCUS_NFE_API_KEY_HOMOLOGACAO") ?? Deno.env.get("FOCUS_NFE_API_KEY"));
+  return { baseUrl, apiKey };
+}
+
+// Mapa forma de pagamento interna -> código SEFAZ (tPag)
+const MEIO_SEFAZ: Record<string, string> = {
+  dinheiro: "01",
+  cheque: "02",
+  credito: "03",
+  cartao_credito: "03",
+  debito: "04",
+  cartao_debito: "04",
+  credito_loja: "05",
+  crediario: "05",
+  vale: "10",
+  pix: "17",
+  boleto: "15",
+};
 
 interface VendaItemRow {
   id: string;
@@ -49,7 +72,6 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: cors });
   if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
 
-  // Autenticação: usuário logado
   const authHeader = req.headers.get("Authorization") ?? "";
   const token = authHeader.replace("Bearer ", "");
   if (!token) return json({ error: "unauthorized" }, 401);
@@ -66,7 +88,6 @@ Deno.serve(async (req) => {
 
   const { data: userData, error: userErr } = await userClient.auth.getUser();
   if (userErr || !userData?.user) return json({ error: "unauthorized" }, 401);
-  const userId = userData.user.id;
 
   let body: { venda_id?: string; tipo?: "nfce" | "nfe_devolucao"; nota_referenciada_id?: string };
   try {
@@ -79,7 +100,6 @@ Deno.serve(async (req) => {
   const tipoEmissao = body.tipo ?? "nfce";
   const isDevolucao = tipoEmissao === "nfe_devolucao";
 
-  // Carrega chave_acesso da nota referenciada (devolução)
   let chaveReferenciada: string | null = null;
   if (isDevolucao && body.nota_referenciada_id) {
     const { data: notaRef } = await admin
@@ -91,7 +111,6 @@ Deno.serve(async (req) => {
     if (!chaveReferenciada) return json({ error: "nota_referenciada_sem_chave" }, 400);
   }
 
-  // Carrega venda (RLS valida acesso do usuário)
   const { data: venda, error: vendaErr } = await userClient
     .from("vendas")
     .select("id, tenant_id, loja_id, cliente_id, total, subtotal, desconto, created_at, status")
@@ -100,7 +119,6 @@ Deno.serve(async (req) => {
   if (vendaErr) return json({ error: "venda_error", message: vendaErr.message }, 500);
   if (!venda) return json({ error: "venda_not_found" }, 404);
 
-  // Configuração fiscal do tenant
   const { data: configFiscal } = await admin
     .from("configuracoes_fiscais")
     .select("*")
@@ -111,7 +129,29 @@ Deno.serve(async (req) => {
     return json({ ok: true, skipped: true, reason: "modulo_fiscal_desativado" });
   }
 
-  // Certificado inválido/vencido → registra rejeitada sem chamar API externa
+  const ambiente = configFiscal.ambiente ?? "homologacao";
+  const { baseUrl: FOCUS_BASE, apiKey: FOCUS_KEY } = resolveFocus(ambiente);
+
+  const tipoNota = isDevolucao ? "nfe_devolucao" : "nfce";
+
+  // IDEMPOTÊNCIA: se já existe nota processando/autorizada para essa venda+tipo, não reemite
+  const { data: notaExistente } = await admin
+    .from("notas_fiscais")
+    .select("id, status")
+    .eq("venda_id", venda.id)
+    .eq("tipo", tipoNota)
+    .in("status", ["processando", "autorizada"])
+    .maybeSingle();
+  if (notaExistente) {
+    return json({
+      ok: true,
+      skipped: true,
+      reason: "nota_ja_existe",
+      status: notaExistente.status,
+      nota_id: notaExistente.id,
+    });
+  }
+
   if (configFiscal.certificado_status !== "valido") {
     const { data: notaRej } = await admin
       .from("notas_fiscais")
@@ -122,13 +162,13 @@ Deno.serve(async (req) => {
         status: "rejeitada",
         motivo_rejeicao: "certificado_invalido_ou_vencido",
         valor_total: venda.total,
+        ambiente,
       })
       .select("id")
       .single();
     return json({ ok: false, status: "rejeitada", motivo: "certificado_invalido_ou_vencido", nota_id: notaRej?.id });
   }
 
-  // Itens da venda + produto (com dados fiscais)
   const { data: itens, error: itensErr } = await admin
     .from("itens_venda")
     .select(`
@@ -141,9 +181,28 @@ Deno.serve(async (req) => {
   if (itensErr) return json({ error: "itens_error", message: itensErr.message }, 500);
   if (!itens || itens.length === 0) return json({ error: "venda_sem_itens" }, 400);
 
-  // Cliente (opcional)
-  let clienteUF: string | null = null;
+  // Pagamentos reais da venda
+  const { data: pagamentos } = await admin
+    .from("pagamentos_venda")
+    .select("forma_pagamento, valor, parcelas")
+    .eq("venda_id", venda.id);
+
+  const formasPagamento =
+    pagamentos && pagamentos.length > 0
+      ? pagamentos.map((p: any) => ({
+          forma_pagamento: MEIO_SEFAZ[p.forma_pagamento] ?? "99",
+          valor_pagamento: (Number(p.valor) / 100).toFixed(2),
+        }))
+      : [{ forma_pagamento: "01", valor_pagamento: (Number(venda.total) / 100).toFixed(2) }];
+
+  // Indicador à vista (0) / a prazo (1)
+  const aPrazo =
+    (pagamentos || []).some(
+      (p: any) => ["credito_loja", "crediario", "boleto"].includes(p.forma_pagamento) || (p.parcelas || 1) > 1,
+    ) ? 1 : 0;
+
   let cliente: any = null;
+  let clienteUF: string | null = null;
   if (venda.cliente_id) {
     const { data: cli } = await admin
       .from("clientes")
@@ -155,27 +214,22 @@ Deno.serve(async (req) => {
     clienteUF = end.uf || end.estado || null;
   }
 
-  // CFOP dinâmico
   const ufEmissor = (configFiscal.uf || "").toUpperCase();
   const ufDestino = (clienteUF || "").toUpperCase();
   const cfopCalculado = ufDestino && ufDestino !== ufEmissor ? "6102" : "5102";
-
-  // CFOP devolução: 1202 (mesma UF) / 2202 (interestadual)
   const cfopFinal = isDevolucao
     ? (ufDestino && ufDestino !== ufEmissor ? "2202" : "1202")
     : cfopCalculado;
 
-  // Contingência offline: só vale para NFC-e (modelo 65), nunca para devolução
   let emitirOffline = isDevolucao === false && configFiscal.contingencia_manual === true;
 
-  // Cria registro 'processando' ANTES da chamada
   const refLocal = `vendy360-${isDevolucao ? "dev-" : ""}${venda.id}-${Date.now()}`;
   const { data: novaNota, error: insErr } = await admin
     .from("notas_fiscais")
     .insert({
       tenant_id: venda.tenant_id,
       venda_id: venda.id,
-      tipo: isDevolucao ? "nfe_devolucao" : "nfce",
+      tipo: tipoNota,
       status: "processando",
       valor_total: venda.total,
       focus_nfe_ref: refLocal,
@@ -183,12 +237,13 @@ Deno.serve(async (req) => {
       contingencia: emitirOffline,
       forma_emissao: emitirOffline ? "offline" : "normal",
       emitida_offline_em: emitirOffline ? new Date().toISOString() : null,
+      ambiente,
     })
     .select("id")
     .single();
   if (insErr || !novaNota) return json({ error: "nota_insert_failed", message: insErr?.message }, 500);
 
-  if (!FOCUS_NFE_API_KEY) {
+  if (!FOCUS_KEY) {
     await admin
       .from("notas_fiscais")
       .update({ status: "rejeitada", motivo_rejeicao: "focus_nfe_api_key_nao_configurada" })
@@ -196,7 +251,6 @@ Deno.serve(async (req) => {
     return json({ ok: false, status: "rejeitada", motivo: "focus_nfe_api_key_nao_configurada", nota_id: novaNota.id });
   }
 
-  // Monta payload Focus NFe
   const itensTyped = itens as unknown as VendaItemRow[];
   const itensPayload = itensTyped.map((it, idx) => {
     const p = it.produto;
@@ -223,12 +277,12 @@ Deno.serve(async (req) => {
   const payload: any = {
     natureza_operacao: isDevolucao ? "Devolucao de venda" : "Venda ao consumidor",
     data_emissao: new Date().toISOString(),
-    tipo_documento: isDevolucao ? 1 : 1,
+    tipo_documento: 1,
     finalidade_emissao: isDevolucao ? 4 : 1,
     cnpj_emitente: configFiscal.cnpj,
     presenca_comprador: 1,
-    forma_pagamento: 0,
-    meio_pagamento: "01",
+    forma_pagamento: aPrazo, // 0 = à vista, 1 = a prazo
+    formas_pagamento: formasPagamento,
     valor_pagamento: (Number(venda.total) / 100).toFixed(2),
     items: itensPayload,
   };
@@ -242,10 +296,9 @@ Deno.serve(async (req) => {
     payload.notas_referenciadas = [{ chave_nfe: chaveReferenciada }];
   }
 
-  // Endpoint: NFe modelo 55 p/ devolução, NFC-e p/ venda normal
   const endpoint = isDevolucao ? "nfe" : "nfce";
   const buildUrl = (offline: boolean) => {
-    const base = `${FOCUS_NFE_BASE_URL}/v2/${endpoint}?ref=${encodeURIComponent(refLocal)}`;
+    const base = `${FOCUS_BASE}/v2/${endpoint}?ref=${encodeURIComponent(refLocal)}`;
     return offline && endpoint === "nfce" ? `${base}&forma_emissao=offline` : base;
   };
 
@@ -265,7 +318,7 @@ Deno.serve(async (req) => {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: basicAuth(FOCUS_NFE_API_KEY!),
+          Authorization: basicAuth(FOCUS_KEY!),
         },
         body: JSON.stringify(payload),
         signal: controller.signal,
@@ -300,16 +353,14 @@ Deno.serve(async (req) => {
         numero: data.numero ?? null,
         serie: data.serie ?? null,
         chave_acesso: data.chave_nfe ?? data.chave_acesso ?? null,
-        xml_url: data.caminho_xml_nota_fiscal ? `${FOCUS_NFE_BASE_URL}${data.caminho_xml_nota_fiscal}` : null,
-        danfe_url: data.caminho_danfe ? `${FOCUS_NFE_BASE_URL}${data.caminho_danfe}` : null,
+        xml_url: data.caminho_xml_nota_fiscal ? `${FOCUS_BASE}${data.caminho_xml_nota_fiscal}` : null,
+        danfe_url: data.caminho_danfe ? `${FOCUS_BASE}${data.caminho_danfe}` : null,
       })
       .eq("id", novaNota.id);
   }
 
-  // 1ª tentativa
   let outcome = await tentar(emitirOffline);
 
-  // Fallback offline: apenas NFC-e, apenas se a 1ª não foi offline, apenas em falha de comunicação
   const podeFallback = !isDevolucao && endpoint === "nfce" && !emitirOffline && outcome.kind === "network_error";
   if (podeFallback) {
     console.warn("[emitir-nfce] fallback para contingência offline:", (outcome as any).message);
@@ -339,7 +390,6 @@ Deno.serve(async (req) => {
   if (outcome.kind === "processando") {
     return json({ ok: true, status: "processando", nota_id: novaNota.id, http_status: outcome.http_status, contingencia: emitirOffline });
   }
-  // network_error final: mantém 'processando', webhook resolve
   console.error("[emitir-nfce] erro de rede final:", outcome.message);
   return json({ ok: true, status: "processando", nota_id: novaNota.id, network_error: outcome.message, contingencia: emitirOffline });
 });
