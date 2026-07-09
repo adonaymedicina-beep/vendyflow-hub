@@ -17,7 +17,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
-export const Route = createFileRoute("/app/configuracoes")({ component: Configuracoes });
+export const Route = createFileRoute("/app/configuracoes/")({ component: Configuracoes });
 
 type FormState = {
   store_name: string;
