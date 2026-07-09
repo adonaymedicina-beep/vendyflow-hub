@@ -106,6 +106,7 @@ interface FiscalForm {
   bairro: string;
   cidade: string;
   cep: string;
+  ambiente: "homologacao" | "producao";
 }
 
 const EMPTY: FiscalForm = {
@@ -122,6 +123,7 @@ const EMPTY: FiscalForm = {
   bairro: "",
   cidade: "",
   cep: "",
+  ambiente: "homologacao",
 };
 
 // ---------- Componente ----------
@@ -170,6 +172,7 @@ function ConfiguracoesFiscalPage() {
       bairro: cfg.bairro ?? "",
       cidade: cfg.cidade ?? "",
       cep: maskCEP(cfg.cep ?? ""),
+      ambiente: ((cfg as any).ambiente as "homologacao" | "producao") ?? "homologacao",
     });
   }, [cfg]);
 
@@ -197,6 +200,7 @@ function ConfiguracoesFiscalPage() {
         bairro: form.bairro || null,
         cidade: form.cidade || null,
         cep: form.cep ? form.cep.replace(/\D/g, "") : null,
+        ambiente: form.ambiente,
       };
 
       const { error } = await supabase
@@ -236,6 +240,7 @@ function ConfiguracoesFiscalPage() {
           bairro: form.bairro || null,
           cidade: form.cidade || null,
           cep: form.cep ? form.cep.replace(/\D/g, "") : null,
+          ambiente: form.ambiente,
         },
       });
       if (error) throw error;
@@ -300,6 +305,31 @@ function ConfiguracoesFiscalPage() {
           <Switch checked={form.ativo} onCheckedChange={(v) => set("ativo", v)} />
         </div>
       </Card>
+
+      {/* Ambiente de emissão */}
+      <div className="flex items-center justify-between rounded-[14px] border border-[#E7E7EC] p-4 mt-3">
+        <div>
+          <p className="text-sm font-semibold">Ambiente de emissão</p>
+          <p className="text-[12px] text-slate-500">
+            {form.ambiente === "producao"
+              ? "PRODUÇÃO — as notas têm valor fiscal real."
+              : "Homologação — ambiente de teste, sem valor fiscal."}
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <span className="text-[12px]">Homologação</span>
+          <Switch
+            checked={form.ambiente === "producao"}
+            onCheckedChange={(v) => {
+              set("ambiente", v ? "producao" : "homologacao");
+              if (v) {
+                toast.message("Ao ativar produção, reenvie o certificado para registrá-lo no ambiente de produção.");
+              }
+            }}
+          />
+          <span className="text-[12px] font-semibold">Produção</span>
+        </div>
+      </div>
 
       {!form.ativo ? (
         <Card className="border border-amber-200 bg-amber-50/40 rounded-2xl p-6">
