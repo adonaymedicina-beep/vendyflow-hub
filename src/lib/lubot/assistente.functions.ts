@@ -50,13 +50,14 @@ export const assistenteChat = createServerFn({ method: "POST" })
     // Descobrir tenant do usuário
     const { data: membro } = await supabase
       .from("tenant_members")
-      .select("tenant_id")
+      .select("tenant_id, role")
       .eq("user_id", userId)
       .limit(1)
       .maybeSingle();
     if (!membro?.tenant_id) {
       return { error: "Tenant não encontrado para o usuário." };
     }
+    const isAdmin = membro.role === "admin" || membro.role === "gerente";
 
     const apiKey = process.env.LOVABLE_API_KEY;
     if (!apiKey) return { error: "IA não configurada (LOVABLE_API_KEY ausente)." };
