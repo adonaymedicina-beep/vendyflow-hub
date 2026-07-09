@@ -107,72 +107,11 @@ export function buildLuBotTools(supabase: SupabaseClient, ctx: LuBotContext) {
       },
     }),
 
-    criar_pedido_rascunho: tool({
-      description:
-        "Monta um resumo de pedido (rascunho, NÃO finaliza venda) com os itens. Retorna itens, total e um id temporário. Confirme com o cliente antes de gerar link.",
-      inputSchema: z.object({
-        cliente_id: z.string().uuid().nullable().optional(),
-        itens: z.array(
-          z.object({
-            variante_id: z.string().uuid(),
-            quantidade: z.number().int().positive(),
-          }),
-        ),
-      }),
-      execute: async ({ cliente_id, itens }) => {
-        const ids = itens.map((i) => i.variante_id);
-        const { data: variantes } = await supabase
-          .from("produto_variantes")
-          .select("id, estoque, produtos(nome, preco_venda, tenant_id)")
-          .in("id", ids);
-        if (!variantes) return { erro: "Variantes não encontradas" };
-        let total = 0;
-        const detalhes = itens
-          .map((i) => {
-            const v = variantes.find((x) => x.id === i.variante_id) as any;
-            if (!v || v.produtos?.tenant_id !== ctx.tenantId) return null;
-            const preco = v.produtos?.preco_venda || 0;
-            const semEstoque = (v.estoque ?? 0) < i.quantidade;
-            const sub = preco * i.quantidade;
-            total += sub;
-            return {
-              nome: v.produtos.nome,
-              qtd: i.quantidade,
-              subtotal: fmtBRL(sub),
-              aviso_estoque: semEstoque ? "Estoque insuficiente" : null,
-            };
-          })
-          .filter(Boolean);
+    // Ferramentas de fechamento de venda foram removidas de propósito.
+    // A IA NÃO fecha vendas: ao detectar intenção de compra, deve chamar
+    // escalar_humano para que um atendente conduza o fechamento.
 
-        return {
-          rascunho_id: crypto.randomUUID(),
-          itens: detalhes,
-          total: fmtBRL(total),
-          total_centavos: total,
-          cliente_id,
-          instrucao:
-            "Rascunho não persistido. Confirme com o cliente antes de chamar gerar_link_pagamento.",
-        };
-      },
-    }),
 
-    gerar_link_pagamento: tool({
-      description: "Gera link de pagamento (Pix) para o valor em centavos. Use APÓS confirmação do cliente.",
-      inputSchema: z.object({
-        valor_centavos: z.number().int().positive(),
-        descricao: z.string(),
-        cliente_id: z.string().uuid().nullable().optional(),
-      }),
-      execute: async ({ valor_centavos, descricao }) => {
-        // TODO: integração real de pagamento pendente (prompt separado).
-        return {
-          link: `https://pay.exemplo.com/${crypto.randomUUID()}`,
-          valor: fmtBRL(valor_centavos),
-          descricao,
-          aviso: "Integração de pagamento real pendente — link de exemplo.",
-        };
-      },
-    }),
 
     registrar_followup: tool({
       description: "Agenda uma mensagem futura para o cliente (ex: lembrete, retomada de carrinho).",
