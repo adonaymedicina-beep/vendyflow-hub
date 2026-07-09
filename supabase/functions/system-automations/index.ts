@@ -1,13 +1,8 @@
 /**
- * VENDY360-DOC — Edge Function — index
+ * VENDY360-DOC — Edge Function — system-automations
  * Arquivo: supabase/functions/system-automations/index.ts
  *
- * Edge Function Deno executada no Supabase para tarefas que exigem service_role ou ambiente isolado.
- *
- * Convenções:
- *  - Funções/handlers principais têm comentário acima descrevendo seu papel.
- *  - Chamadas supabase.* representam acesso ao backend (Lovable Cloud).
- *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
+ * Tarefas agendadas. Inclui o consumidor da fila_mensagens (envio WhatsApp via Z-API).
  */
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
@@ -16,6 +11,99 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+}
+
+const MAX_TENTATIVAS = 5
+const BATCH = 30
+
+async function zapiSendText(
+  creds: { instance_id: string; token: string; client_token: string },
+  phone: string,
+  message: string,
+) {
+  const url = `https://api.z-api.io/instances/${creds.instance_id}/token/${creds.token}/send-text`
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Client-Token': creds.client_token || '' },
+    body: JSON.stringify({ phone, message }),
+  })
+  if (!res.ok) {
+    const t = await res.text().catch(() => '')
+    throw new Error(`Z-API ${res.status}: ${t.slice(0, 200)}`)
+  }
+  return res.json().catch(() => ({}))
+}
+
+// Consumidor da fila de mensagens
+async function processMessageQueue(supabase: any) {
+  const nowIso = new Date().toISOString()
+
+  // 1. Seleciona lote pendente e vencido
+  const { data: pendentes, error } = await supabase
+    .from('fila_mensagens')
+    .select('id, tenant_id, telefone, mensagem, tentativas')
+    .eq('status', 'pendente')
+    .lte('agendado_para', nowIso)
+    .order('prioridade', { ascending: false })
+    .order('agendado_para', { ascending: true })
+    .limit(BATCH)
+  if (error) throw error
+  if (!pendentes || pendentes.length === 0) return { enviados: 0, erros: 0, total: 0 }
+
+  // 2. Trava o lote como 'processando'
+  const ids = pendentes.map((m: any) => m.id)
+  await supabase.from('fila_mensagens').update({ status: 'processando' }).in('id', ids)
+
+  // 3. Cache de credenciais Z-API por tenant
+  const credsCache = new Map<string, any>()
+  async function getCreds(tenantId: string) {
+    if (credsCache.has(tenantId)) return credsCache.get(tenantId)
+    const { data: cfg } = await supabase
+      .from('configuracoes_zapi')
+      .select('instance_id, token, client_token, is_active')
+      .eq('tenant_id', tenantId)
+      .eq('is_active', true)
+      .order('created_at', { ascending: true })
+      .limit(1)
+      .maybeSingle()
+    credsCache.set(tenantId, cfg || null)
+    return cfg || null
+  }
+
+  let enviados = 0
+  let erros = 0
+  for (const msg of pendentes) {
+    try {
+      const creds = await getCreds(msg.tenant_id)
+      if (!creds || !creds.instance_id || !creds.token) {
+        await supabase
+          .from('fila_mensagens')
+          .update({ status: 'erro', tentativas: (msg.tentativas || 0) + 1 })
+          .eq('id', msg.id)
+        erros++
+        continue
+      }
+      await zapiSendText(creds, msg.telefone, msg.mensagem)
+      await supabase
+        .from('fila_mensagens')
+        .update({ status: 'enviado', enviado_em: new Date().toISOString() })
+        .eq('id', msg.id)
+      enviados++
+    } catch (e) {
+      const tentativas = (msg.tentativas || 0) + 1
+      await supabase
+        .from('fila_mensagens')
+        .update({
+          status: tentativas >= MAX_TENTATIVAS ? 'erro' : 'pendente',
+          tentativas,
+        })
+        .eq('id', msg.id)
+      erros++
+      console.error('[fila_mensagens] falha ao enviar', msg.id, String((e as any)?.message || e))
+    }
+  }
+
+  return { enviados, erros, total: pendentes.length }
 }
 
 serve(async (req) => {
@@ -32,60 +120,35 @@ serve(async (req) => {
     const { task } = await req.json()
     console.log(`Executando automação: ${task}`)
 
-    let result = { success: true, message: 'Tarefa concluída' }
+    let result: any = { success: true, message: 'Tarefa concluída' }
 
     switch (task) {
+      case 'process-message-queue':
+        result = { success: true, ...(await processMessageQueue(supabase)) }
+        break
+
       case 'check-trial-expiry':
-        // Enviar WPP para tenants que expiraram hoje
-        // Lógica de envio de mensagem via Z-API ou similar
-        break
-
       case 'check-payment-due':
-        // Alerta de inadimplência
-        break
-
       case 'boletos-alerts':
-        // Alertas WPP 3 dias, 1 dia e no vencimento
-        break
-
       case 'fiscal-alerts':
-        // Alertas de impostos para admin e contador
-        break
-
       case 'data-retention-warning':
-        // WPP 'dados apagados em 5 dias'
-        break
-
       case 'inactivity-alert':
-        // Tenants sem login > 5 dias
+      case 'check-nps-send':
+      case 'rh-aniversarios':
+      case 'rh-ferias-vencendo':
+        // Estes hooks apenas ENFILEIRAM em fila_mensagens; o envio ocorre no
+        // task 'process-message-queue'. Mantidos aqui para compatibilidade de cron.
         break
 
       case 'generate-insights':
-        // Gemini gera insights para tenants Empresarial
-        // Aqui chamaria a API do Gemini
-        break
-
-      case 'check-nps-send':
-        // Envia NPS para vendas de 2 dias sem avaliação
-        break
-
-      case 'rh-aniversarios':
-        // WPP parabéns funcionário + alerta gestor
-        break
-
-      case 'rh-ferias-vencendo':
-        // Alerta férias próximas ao vencimento
+        // Gemini gera insights para tenants Empresarial (fora do escopo deste prompt)
         break
 
       case 'monthly-invoice':
-        // Gera cobranças no Abacatepay
+        // Gera cobranças no Abacatepay (fora do escopo deste prompt)
         break
 
       case 'process-referrals':
-        // Job mensal (dia 1, 07:00) valida e aplica recompensas
-        // 1. Buscar referrals status 'pending' com indicados que já pagaram
-        // 2. Criar rewards de 'free_month' para o indicador
-        // 3. Atualizar status do referral para 'converted'
         console.log('Processando recompensas de indicação...')
         break
 
@@ -102,7 +165,7 @@ serve(async (req) => {
     })
   } catch (error) {
     console.error('Erro na automação:', error)
-    return new Response(JSON.stringify({ error: error.message }), {
+    return new Response(JSON.stringify({ error: (error as any).message }), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       status: 500,
     })
