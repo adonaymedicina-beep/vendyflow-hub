@@ -85,6 +85,22 @@ export const assistenteChat = createServerFn({ method: "POST" })
       userId,
     });
 
+    // Tools financeiras/administrativas: só admin e gerente
+    const TOOLS_RESTRITAS = [
+      "lancar_despesa",
+      "lancar_receita",
+      "consultar_caixa",
+      "listar_contas_pendentes",
+      "resumo_financeiro_periodo",
+      "consultar_margem_periodo",
+    ] as const;
+
+    if (!isAdmin) {
+      for (const t of TOOLS_RESTRITAS) {
+        delete (tools as any)[t];
+      }
+    }
+
     const messages: ModelMessage[] = data.messages.map((m) => ({
       role: m.role,
       content: m.content,
