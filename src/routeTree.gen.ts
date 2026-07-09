@@ -63,6 +63,7 @@ import { Route as AppProdutosIndexRouteImport } from './routes/app/produtos.inde
 import { Route as AppMetasIndexRouteImport } from './routes/app/metas/index'
 import { Route as AppLubotIndexRouteImport } from './routes/app/lubot.index'
 import { Route as AppFinanceiroIndexRouteImport } from './routes/app/financeiro/index'
+import { Route as AppConfiguracoesIndexRouteImport } from './routes/app/configuracoes.index'
 import { Route as LovableEmailSuppressionRouteImport } from './routes/lovable/email/suppression'
 import { Route as AppRhPontoRouteImport } from './routes/app/rh/ponto'
 import { Route as AppRhJornadaRouteImport } from './routes/app/rh/jornada'
@@ -389,6 +390,11 @@ const AppFinanceiroIndexRoute = AppFinanceiroIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => AppFinanceiroRoute,
+} as any)
+const AppConfiguracoesIndexRoute = AppConfiguracoesIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppConfiguracoesRoute,
 } as any)
 const LovableEmailSuppressionRoute = LovableEmailSuppressionRouteImport.update({
   id: '/lovable/email/suppression',
@@ -763,6 +769,7 @@ export interface FileRoutesByFullPath {
   '/app/rh/jornada': typeof AppRhJornadaRoute
   '/app/rh/ponto': typeof AppRhPontoRouteWithChildren
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
+  '/app/configuracoes/': typeof AppConfiguracoesIndexRoute
   '/app/financeiro/': typeof AppFinanceiroIndexRoute
   '/app/lubot/': typeof AppLubotIndexRoute
   '/app/metas/': typeof AppMetasIndexRoute
@@ -816,7 +823,6 @@ export interface FileRoutesByTo {
   '/app/central-ajuda': typeof AppCentralAjudaRoute
   '/app/compras': typeof AppComprasRoute
   '/app/conferencia': typeof AppConferenciaRoute
-  '/app/configuracoes': typeof AppConfiguracoesRouteWithChildren
   '/app/crm': typeof AppCrmRouteWithChildren
   '/app/csat': typeof AppCsatRoute
   '/app/cupons': typeof AppCuponsRoute
@@ -869,6 +875,7 @@ export interface FileRoutesByTo {
   '/app/rh/jornada': typeof AppRhJornadaRoute
   '/app/rh/ponto': typeof AppRhPontoRouteWithChildren
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
+  '/app/configuracoes': typeof AppConfiguracoesIndexRoute
   '/app/financeiro': typeof AppFinanceiroIndexRoute
   '/app/lubot': typeof AppLubotIndexRoute
   '/app/metas': typeof AppMetasIndexRoute
@@ -980,6 +987,7 @@ export interface FileRoutesById {
   '/app/rh/jornada': typeof AppRhJornadaRoute
   '/app/rh/ponto': typeof AppRhPontoRouteWithChildren
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
+  '/app/configuracoes/': typeof AppConfiguracoesIndexRoute
   '/app/financeiro/': typeof AppFinanceiroIndexRoute
   '/app/lubot/': typeof AppLubotIndexRoute
   '/app/metas/': typeof AppMetasIndexRoute
@@ -1092,6 +1100,7 @@ export interface FileRouteTypes {
     | '/app/rh/jornada'
     | '/app/rh/ponto'
     | '/lovable/email/suppression'
+    | '/app/configuracoes/'
     | '/app/financeiro/'
     | '/app/lubot/'
     | '/app/metas/'
@@ -1145,7 +1154,6 @@ export interface FileRouteTypes {
     | '/app/central-ajuda'
     | '/app/compras'
     | '/app/conferencia'
-    | '/app/configuracoes'
     | '/app/crm'
     | '/app/csat'
     | '/app/cupons'
@@ -1198,6 +1206,7 @@ export interface FileRouteTypes {
     | '/app/rh/jornada'
     | '/app/rh/ponto'
     | '/lovable/email/suppression'
+    | '/app/configuracoes'
     | '/app/financeiro'
     | '/app/lubot'
     | '/app/metas'
@@ -1308,6 +1317,7 @@ export interface FileRouteTypes {
     | '/app/rh/jornada'
     | '/app/rh/ponto'
     | '/lovable/email/suppression'
+    | '/app/configuracoes/'
     | '/app/financeiro/'
     | '/app/lubot/'
     | '/app/metas/'
@@ -1759,6 +1769,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppFinanceiroIndexRouteImport
       parentRoute: typeof AppFinanceiroRoute
     }
+    '/app/configuracoes/': {
+      id: '/app/configuracoes/'
+      path: '/'
+      fullPath: '/app/configuracoes/'
+      preLoaderRoute: typeof AppConfiguracoesIndexRouteImport
+      parentRoute: typeof AppConfiguracoesRoute
+    }
     '/lovable/email/suppression': {
       id: '/lovable/email/suppression'
       path: '/lovable/email/suppression'
@@ -2146,6 +2163,7 @@ interface AppConfiguracoesRouteChildren {
   AppConfiguracoesDescontosRoute: typeof AppConfiguracoesDescontosRoute
   AppConfiguracoesFiscalRoute: typeof AppConfiguracoesFiscalRoute
   AppConfiguracoesLojasRoute: typeof AppConfiguracoesLojasRoute
+  AppConfiguracoesIndexRoute: typeof AppConfiguracoesIndexRoute
 }
 
 const AppConfiguracoesRouteChildren: AppConfiguracoesRouteChildren = {
@@ -2154,6 +2172,7 @@ const AppConfiguracoesRouteChildren: AppConfiguracoesRouteChildren = {
   AppConfiguracoesDescontosRoute: AppConfiguracoesDescontosRoute,
   AppConfiguracoesFiscalRoute: AppConfiguracoesFiscalRoute,
   AppConfiguracoesLojasRoute: AppConfiguracoesLojasRoute,
+  AppConfiguracoesIndexRoute: AppConfiguracoesIndexRoute,
 }
 
 const AppConfiguracoesRouteWithChildren =
@@ -2393,13 +2412,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
