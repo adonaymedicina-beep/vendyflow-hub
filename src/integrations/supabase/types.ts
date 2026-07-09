@@ -1527,6 +1527,7 @@ export type Database = {
       }
       configuracoes_fiscais: {
         Row: {
+          ambiente: string
           ativo: boolean
           bairro: string | null
           cep: string | null
@@ -1553,6 +1554,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          ambiente?: string
           ativo?: boolean
           bairro?: string | null
           cep?: string | null
@@ -1579,6 +1581,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          ambiente?: string
           ativo?: boolean
           bairro?: string | null
           cep?: string | null
@@ -5405,6 +5408,7 @@ export type Database = {
       }
       notas_fiscais: {
         Row: {
+          ambiente: string
           chave_acesso: string | null
           contingencia: boolean
           created_at: string
@@ -5427,6 +5431,7 @@ export type Database = {
           xml_url: string | null
         }
         Insert: {
+          ambiente?: string
           chave_acesso?: string | null
           contingencia?: boolean
           created_at?: string
@@ -5449,6 +5454,7 @@ export type Database = {
           xml_url?: string | null
         }
         Update: {
+          ambiente?: string
           chave_acesso?: string | null
           contingencia?: boolean
           created_at?: string
@@ -7763,6 +7769,7 @@ export type Database = {
         Args: { _feature: string; _tenant_id: string }
         Returns: undefined
       }
+      fn_reset_contador_notas: { Args: never; Returns: undefined }
       fn_sync_tenant_plan: {
         Args: { _plan: string; _tenant_id: string }
         Returns: undefined
