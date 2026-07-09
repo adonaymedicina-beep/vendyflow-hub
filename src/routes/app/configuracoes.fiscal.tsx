@@ -172,6 +172,7 @@ function ConfiguracoesFiscalPage() {
       bairro: cfg.bairro ?? "",
       cidade: cfg.cidade ?? "",
       cep: maskCEP(cfg.cep ?? ""),
+      ambiente: ((cfg as any).ambiente as "homologacao" | "producao") ?? "homologacao",
     });
   }, [cfg]);
 
