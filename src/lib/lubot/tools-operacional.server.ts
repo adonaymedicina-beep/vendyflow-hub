@@ -248,24 +248,23 @@ export function buildLuBotOperacionalTools(supabase: SupabaseClient, ctx: Operac
       execute: async ({ limite_estoque }) => {
         const { data, error } = await supabase
           .from("produto_variantes")
-          .select("id, sku, estoque, preco, produtos(id, nome, tenant_id, categoria)")
+          .select("id, nome, cor, tamanho, estoque, produtos(id, nome, tenant_id, ativo, preco_venda, categoria_id, categorias(nome))")
           .lte("estoque", limite_estoque)
           .gte("estoque", 0)
-          .eq("ativo", true)
           .order("estoque", { ascending: true })
-          .limit(15);
+          .limit(30);
         if (error) return { erro: error.message };
-        const filtrados = (data || []).filter(
-          (v: any) => v.produtos?.tenant_id === ctx.tenantId
-        );
         const fmt = (cents: number) => `R$ ${(cents / 100).toFixed(2).replace(".", ",")}`;
+        const filtrados = (data || []).filter(
+          (v: any) => v.produtos?.tenant_id === ctx.tenantId && v.produtos?.ativo !== false,
+        );
         return {
-          produtos_criticos: filtrados.map((v: any) => ({
+          produtos_criticos: filtrados.slice(0, 15).map((v: any) => ({
             produto: v.produtos?.nome ?? "Desconhecido",
-            categoria: v.produtos?.categoria ?? "—",
-            sku: v.sku,
+            variante: v.nome,
+            categoria: v.produtos?.categorias?.nome ?? "—",
             estoque: v.estoque,
-            preco: fmt(v.preco ?? 0),
+            preco: fmt(v.produtos?.preco_venda ?? 0),
             status: v.estoque === 0 ? "ESGOTADO" : "CRÍTICO",
           })),
           total: filtrados.length,
