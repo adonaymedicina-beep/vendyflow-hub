@@ -249,10 +249,12 @@ export function buildLuBotOperacionalTools(supabase: SupabaseClient, ctx: Operac
         const { data, error } = await supabase
           .from("produto_variantes")
           .select("id, nome, cor, tamanho, estoque, produtos(id, nome, tenant_id, ativo, preco_venda, categoria_id, categorias(nome))")
+          .eq("ativo", true)
           .lte("estoque", limite_estoque)
           .gte("estoque", 0)
           .order("estoque", { ascending: true })
           .limit(30);
+
         if (error) return { erro: error.message };
         const fmt = (cents: number) => `R$ ${(cents / 100).toFixed(2).replace(".", ",")}`;
         const filtrados = (data || []).filter(
