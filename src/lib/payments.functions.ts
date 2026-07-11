@@ -95,8 +95,9 @@ export const createCheckoutSession = createServerFn({ method: "POST" })
         return_url: data.returnUrl,
         // Assinatura aceita APENAS cartão e boleto — PIX foi removido do fluxo
         // de assinatura por decisão de negócio. Não readicione "pix" aqui sem
-        // alinhamento. Boleto precisa estar habilitado no dashboard Stripe.
-        payment_method_types: ["card", "boleto"],
+        // alinhamento. Boleto só é aceito em pagamentos avulsos (mode=payment);
+        // assinaturas recorrentes seguem apenas com cartão (limitação Stripe).
+        payment_method_types: isRecurring ? ["card"] : ["card", "boleto"],
         ...(!isRecurring && { payment_intent_data: { description: productDescription } }),
         ...(customerId && { customer: customerId }),
         ...(data.userId && {
