@@ -292,7 +292,6 @@ function NovaCompraDialog({
           possui_documento_fiscal: possuiNF,
           numero_nota_fiscal: possuiNF ? numeroNF || null : null,
           chave_acesso_nota: possuiNF ? chaveAcesso || null : null,
-          // TODO: upload de XML (aguardando integração de storage)
           xml_url: null,
           valor_total_cents: total,
           observacoes: observacoes || null,
