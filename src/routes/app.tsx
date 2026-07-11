@@ -6,14 +6,16 @@
  * TrialBanner, paywall por trial/assinatura e <Outlet/> para subrotas.
  */
 
-import { useState } from "react";
-import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { createFileRoute, Outlet, redirect, useSearch } from "@tanstack/react-router";
+import { toast } from "sonner";
 import { AppSidebar } from "@/components/layout/AppSidebar";
 import { TrialBanner } from "@/components/TrialBanner";
 import { supabase } from "@/integrations/supabase/client";
 import { IconMenu2, IconX } from "@tabler/icons-react";
 import { Logo } from "@/components/Logo";
 import { verifyServerSession } from "@/lib/auth-ssr.functions";
+import { can, resourceForPath, type Role } from "@/lib/permissions";
 
 export const Route = createFileRoute("/app")({
   beforeLoad: async ({ location }) => {
