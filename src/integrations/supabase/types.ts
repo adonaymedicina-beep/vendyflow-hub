@@ -7885,6 +7885,7 @@ export type Database = {
           read_ct: number
         }[]
       }
+      recalc_estoque_classificacao: { Args: never; Returns: number }
       recalc_metas_tenant: { Args: { _tenant_id: string }; Returns: undefined }
       recalc_rfv_tenant: { Args: { _tenant_id: string }; Returns: number }
       recalculate_crm_rfv: { Args: never; Returns: undefined }
