@@ -35,6 +35,9 @@ import {
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend
 } from "recharts";
 
+import { downloadXlsx, downloadPdfTable, withExportFeedback } from "@/lib/export-helpers";
+import { Loader2 } from "lucide-react";
+
 export const Route = createFileRoute("/app/produtos/$id/historico")({
   component: HistoricoProduto,
 });
@@ -71,6 +74,7 @@ function HistoricoProduto() {
   const [tab, setTab] = useState("timeline");
   const [search, setSearch] = useState("");
   const [tipoFiltro, setTipoFiltro] = useState<string>("todos");
+  const [exportando, setExportando] = useState<null | "excel" | "pdf">(null);
 
   // Produto: valida que pertence ao tenant ativo (RLS + filtro explícito).
   const { data: produto, isLoading, isError } = useQuery({
@@ -289,9 +293,72 @@ function HistoricoProduto() {
           <span className="font-semibold text-slate-900">Histórico completo</span>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" size="sm" className="h-9 rounded-lg gap-2"><Printer className="w-4 h-4" /> Imprimir</Button>
-          <Button variant="outline" size="sm" className="h-9 rounded-lg gap-2"><FileSpreadsheet className="w-4 h-4" /> Excel</Button>
-          <Button variant="outline" size="sm" className="h-9 rounded-lg gap-2"><FileDown className="w-4 h-4" /> PDF</Button>
+          <Button
+            variant="outline"
+            size="sm"
+            className="h-9 rounded-lg gap-2"
+            onClick={() => window.print()}
+          >
+            <Printer className="w-4 h-4" /> Imprimir
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={exportando === "excel"}
+            className="h-9 rounded-lg gap-2"
+            onClick={() =>
+              withExportFeedback(
+                "Exportação Excel",
+                () =>
+                  downloadXlsx(
+                    timelineFiltrada.map((e) => ({
+                      Data: new Date(e.data).toLocaleString("pt-BR"),
+                      Tipo: eventoMeta[e.tipo]?.label ?? e.tipo,
+                      Usuario: e.usuario,
+                      Quantidade: e.qtd ?? "",
+                      Observacao: e.obs ?? "",
+                      Referencia: e.referencia ?? "",
+                    })),
+                    `historico-${produto?.nome?.replace(/[^a-z0-9]+/gi, "_") || id}.xlsx`,
+                    "Histórico",
+                  ),
+                (b) => setExportando(b ? "excel" : null),
+              )
+            }
+          >
+            {exportando === "excel"
+              ? <Loader2 className="w-4 h-4 animate-spin" />
+              : <FileSpreadsheet className="w-4 h-4" />} Excel
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={exportando === "pdf"}
+            className="h-9 rounded-lg gap-2"
+            onClick={() =>
+              withExportFeedback(
+                "Exportação PDF",
+                () =>
+                  downloadPdfTable(
+                    `Histórico — ${produto?.nome ?? ""}`,
+                    ["Data", "Tipo", "Usuário", "Qtd", "Observação"],
+                    timelineFiltrada.map((e) => [
+                      new Date(e.data).toLocaleString("pt-BR"),
+                      eventoMeta[e.tipo]?.label ?? e.tipo,
+                      e.usuario,
+                      e.qtd != null ? String(e.qtd) : "",
+                      e.obs ?? "",
+                    ]),
+                    `historico-${produto?.nome?.replace(/[^a-z0-9]+/gi, "_") || id}.pdf`,
+                  ),
+                (b) => setExportando(b ? "pdf" : null),
+              )
+            }
+          >
+            {exportando === "pdf"
+              ? <Loader2 className="w-4 h-4 animate-spin" />
+              : <FileDown className="w-4 h-4" />} PDF
+          </Button>
         </div>
       </div>
 

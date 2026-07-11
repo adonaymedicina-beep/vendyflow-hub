@@ -76,6 +76,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
+import { downloadCsv, withExportFeedback } from "@/lib/export-helpers";
 import { ensureFiscalCancelacaoPermitida } from "@/lib/fiscal-cancel-check";
 import { cn } from "@/lib/utils";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -604,7 +605,30 @@ function Caixa() {
               <ListChecks className="w-4 h-4 text-slate-400" />
               <span className="text-[11px] font-bold uppercase tracking-[0.15em] text-slate-400">Movimentações do Turno</span>
             </div>
-            <button className="flex items-center gap-1.5 text-blue-600 font-bold text-sm hover:underline">
+            <button
+              type="button"
+              onClick={() => {
+                if (!movimentacoes?.length) {
+                  toast.error("Nenhuma movimentação para exportar.");
+                  return;
+                }
+                withExportFeedback("Exportação do log", async () => {
+                  const rows: (string | number)[][] = [
+                    ["Data", "Tipo", "Valor (R$)", "Descrição", "ID"],
+                    ...movimentacoes.map((m: any) => [
+                      new Date(m.created_at).toLocaleString("pt-BR"),
+                      m.tipo ?? "",
+                      (Number(m.valor || 0) / 100).toFixed(2).replace(".", ","),
+                      m.descricao ?? "",
+                      m.id,
+                    ]),
+                  ];
+                  const stamp = sessao?.id?.slice(0, 8) || "sessao";
+                  downloadCsv(rows, `caixa-${stamp}.csv`);
+                });
+              }}
+              className="flex items-center gap-1.5 text-blue-600 font-bold text-sm hover:underline"
+            >
               <Download className="w-4 h-4" /> Exportar log
             </button>
           </div>

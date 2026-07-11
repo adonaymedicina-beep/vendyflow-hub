@@ -33,6 +33,28 @@ import {
 } from "@tabler/icons-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { downloadXml, withExportFeedback } from "@/lib/export-helpers";
+
+function XmlButton({ url, chave, size = "sm" }: { url: string; chave?: string | null; size?: "sm" }) {
+  const [loading, setLoading] = useState(false);
+  const filename = `nfce-${(chave || "sem-chave").slice(0, 44)}.xml`;
+  return (
+    <Button
+      variant="outline"
+      size={size}
+      disabled={loading}
+      onClick={(e) => {
+        e.stopPropagation();
+        withExportFeedback("Download do XML", () => downloadXml(url, filename), setLoading);
+      }}
+      className="rounded-[8px] font-semibold gap-1 border-black/[0.08]"
+    >
+      {loading
+        ? <IconLoader2 className="w-3.5 h-3.5 animate-spin" stroke={1.75} />
+        : <IconDownload className="w-3.5 h-3.5" stroke={1.75} />} XML
+    </Button>
+  );
+}
 
 export const Route = createFileRoute("/app/fiscal/notas")({ component: NotasFiscaisPage });
 
@@ -403,20 +425,24 @@ function NotasEmitidasTab({ tenantId }: { tenantId: string | undefined }) {
                     </TableCell>
                     <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
                       <div className="inline-flex items-center gap-2">
-                        {n.xml_url && (
-                          <a href={n.xml_url} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>
-                            <Button variant="outline" size="sm" className="rounded-[8px] font-semibold gap-1 border-black/[0.08]">
-                              <IconDownload className="w-3.5 h-3.5" stroke={1.75} /> XML
-                            </Button>
-                          </a>
-                        )}
-                        {n.danfe_url && (
+                        {n.xml_url ? (
+                          <XmlButton url={n.xml_url} chave={n.chave_acesso} />
+                        ) : n.status === "autorizada" ? (
+                          <Button variant="outline" size="sm" disabled title="XML ainda não disponível" className="rounded-[8px] font-semibold gap-1 border-black/[0.08] opacity-50">
+                            <IconDownload className="w-3.5 h-3.5" stroke={1.75} /> XML
+                          </Button>
+                        ) : null}
+                        {n.danfe_url ? (
                           <a href={n.danfe_url} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>
                             <Button variant="outline" size="sm" className="rounded-[8px] font-semibold gap-1 border-black/[0.08]">
                               <IconFileText className="w-3.5 h-3.5" stroke={1.75} /> DANFE
                             </Button>
                           </a>
-                        )}
+                        ) : n.status === "autorizada" ? (
+                          <Button variant="outline" size="sm" disabled title="DANFE ainda não disponível" className="rounded-[8px] font-semibold gap-1 border-black/[0.08] opacity-50">
+                            <IconFileText className="w-3.5 h-3.5" stroke={1.75} /> DANFE
+                          </Button>
+                        ) : null}
                         {n.status === "rejeitada" && (
                           <Button
                             size="sm"
@@ -584,20 +610,24 @@ function NotaDrawer({
 
             {/* Ações */}
             <div className="flex flex-wrap gap-2">
-              {nota.xml_url && (
-                <a href={nota.xml_url} target="_blank" rel="noreferrer">
-                  <Button variant="outline" size="sm" className="rounded-[8px] font-semibold gap-1 border-black/[0.08]">
-                    <IconDownload className="w-4 h-4" stroke={1.75} /> Baixar XML
-                  </Button>
-                </a>
-              )}
-              {nota.danfe_url && (
+              {nota.xml_url ? (
+                <XmlButton url={nota.xml_url} chave={nota.chave_acesso} />
+              ) : nota.status === "autorizada" ? (
+                <Button variant="outline" size="sm" disabled title="XML ainda não disponível" className="rounded-[8px] font-semibold gap-1 border-black/[0.08] opacity-50">
+                  <IconDownload className="w-4 h-4" stroke={1.75} /> Baixar XML
+                </Button>
+              ) : null}
+              {nota.danfe_url ? (
                 <a href={nota.danfe_url} target="_blank" rel="noreferrer">
                   <Button variant="outline" size="sm" className="rounded-[8px] font-semibold gap-1 border-black/[0.08]">
                     <IconFileText className="w-4 h-4" stroke={1.75} /> Ver DANFE
                   </Button>
                 </a>
-              )}
+              ) : nota.status === "autorizada" ? (
+                <Button variant="outline" size="sm" disabled title="DANFE ainda não disponível" className="rounded-[8px] font-semibold gap-1 border-black/[0.08] opacity-50">
+                  <IconFileText className="w-4 h-4" stroke={1.75} /> Ver DANFE
+                </Button>
+              ) : null}
               {nota.status === "rejeitada" && (
                 <Button
                   size="sm"
