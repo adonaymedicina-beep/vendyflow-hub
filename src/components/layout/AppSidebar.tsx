@@ -40,8 +40,6 @@ import {
   Building2,
   ChevronDown,
   LogOut,
-  Moon,
-  Sun,
   Award,
   Target,
   History as HistoryIcon,
@@ -348,10 +346,7 @@ export function AppSidebar({ onNavigate }: AppSidebarProps = {}) {
             <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Proprietário</span>
           </div>
         </div>
-        <div className="flex items-center justify-between">
-          <Button variant="ghost" size="icon" className="text-slate-500 hover:text-blue-600">
-            <Moon className="w-4 h-4" />
-          </Button>
+        <div className="flex items-center justify-end">
           <AlertDialog>
             <AlertDialogTrigger asChild>
               <Button

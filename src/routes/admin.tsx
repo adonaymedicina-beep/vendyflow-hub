@@ -20,7 +20,6 @@ import {
   ShieldCheck, 
   Search, 
   Filter, 
-  MoreVertical,
   ArrowUpRight,
   TrendingUp,
   AlertCircle,
@@ -32,7 +31,6 @@ import {
   Database,
   Smartphone,
   Mail,
-  MoreHorizontal,
   Flag,
   MessageSquare,
   LifeBuoy

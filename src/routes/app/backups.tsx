@@ -20,7 +20,6 @@ import {
   ShieldCheck, 
   AlertCircle, 
   CheckCircle2, 
-  MoreVertical,
   Trash2,
   Lock,
   ArrowRight,

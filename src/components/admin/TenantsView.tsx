@@ -19,7 +19,6 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { 
   Search, 
   Filter, 
-  MoreHorizontal, 
   PauseCircle, 
   PlayCircle, 
   UserPlus, 
