@@ -7741,6 +7741,7 @@ export type Database = {
         }
         Returns: string
       }
+      criar_malinha: { Args: { _payload: Json }; Returns: Json }
       decrypt_sensitive_data: {
         Args: { encrypted_text: string }
         Returns: string
