@@ -129,7 +129,7 @@ function UpsellPage() {
                     <ConfirmDelete
                       item="regra de upsell"
                       description="Esta regra será removida. Histórico de eventos é preservado."
-                      onConfirm={() => remover(r.id)}
+                      onConfirm={async () => { await remover(r.id); }}
                     >
                       <Button variant="ghost" size="icon"><Trash2 className="w-4 h-4 text-red-500" /></Button>
                     </ConfirmDelete>
