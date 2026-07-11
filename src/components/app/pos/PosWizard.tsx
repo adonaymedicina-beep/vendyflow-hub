@@ -197,6 +197,8 @@ export const PosWizard = () => {
     setVendaId(null);
     setCupomAplicado(null);
     setTotaisServidor(null);
+    // Nova venda → nova chave de idempotência.
+    setIdempotencyKey(crypto.randomUUID());
   };
 
   // Dispara emissão de NFC-e de forma fire-and-forget (não bloqueia o recibo).
