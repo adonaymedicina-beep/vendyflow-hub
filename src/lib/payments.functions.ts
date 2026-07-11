@@ -93,10 +93,11 @@ export const createCheckoutSession = createServerFn({ method: "POST" })
         mode: isRecurring ? "subscription" : "payment",
         ui_mode: "embedded_page",
         return_url: data.returnUrl,
-        // Desabilita Stripe Link (carteira cross-site que confunde o cliente
-        // pedindo "código enviado para ••NN") — força apenas cartão.
-        // Para habilitar Pix/Boleto, adicione aqui após ativar no dashboard.
-        payment_method_types: ["card"],
+        // Assinatura aceita APENAS cartão e boleto — PIX foi removido do fluxo
+        // de assinatura por decisão de negócio. Não readicione "pix" aqui sem
+        // alinhamento. Boleto só é aceito em pagamentos avulsos (mode=payment);
+        // assinaturas recorrentes seguem apenas com cartão (limitação Stripe).
+        payment_method_types: isRecurring ? ["card"] : ["card", "boleto"],
         ...(!isRecurring && { payment_intent_data: { description: productDescription } }),
         ...(customerId && { customer: customerId }),
         ...(data.userId && {
