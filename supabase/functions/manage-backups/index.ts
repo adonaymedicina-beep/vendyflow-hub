@@ -12,11 +12,7 @@
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.38.4";
-
-const CORS_HEADERS = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
+import { buildCors } from "../_shared/cors.ts";
 
 const TABLES_TO_BACKUP = [
   "tenants",
@@ -42,11 +38,6 @@ const TABLES_TO_BACKUP = [
   "campanhas"
 ];
 
-const JSON_HEADERS = { ...CORS_HEADERS, "Content-Type": "application/json" };
-
-function jsonResponse(body: unknown, status: number) {
-  return new Response(JSON.stringify(body), { headers: JSON_HEADERS, status });
-}
 
 // Verifica JWT do requisitante e retorna user autenticado, ou null.
 async function getAuthUser(req: Request) {

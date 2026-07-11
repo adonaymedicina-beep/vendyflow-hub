@@ -104,6 +104,7 @@ const ALIASES: Record<string, string[]> = {
 };
 
 Deno.serve(async (req) => {
+  const corsHeaders = buildCors(req);
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   try {
