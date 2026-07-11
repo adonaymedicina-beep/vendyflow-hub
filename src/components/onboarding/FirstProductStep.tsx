@@ -138,17 +138,17 @@ export function FirstProductStep({ tenantId, onComplete }: Props) {
         .single();
       if (error) throw error;
 
-      // Variante padrão com estoque inicial (preço em reais — schema numeric)
-      try {
-        await supabase.from("variantes_produto").insert({
-          produto_id: prod.id,
-          sku: `${sku}-V1`,
-          preco_venda: precoCents / 100,
-          estoque_atual: qtd,
-          estoque_minimo: 1,
-        } as any);
-      } catch (e) {
-        console.warn("variantes_produto insert falhou (não crítico)", e);
+      // Variante padrão com estoque inicial (tabela canônica: produto_variantes)
+      const { error: varErr } = await supabase.from("produto_variantes").insert({
+        tenant_id: tenantId!,
+        produto_id: prod.id,
+        nome: "Padrão",
+        estoque: qtd,
+        estoque_minimo: 1,
+        ativo: true,
+      } as any);
+      if (varErr) {
+        console.warn("produto_variantes insert falhou (não crítico)", varErr);
       }
 
       clearDraft();

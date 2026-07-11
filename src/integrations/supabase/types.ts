@@ -2663,13 +2663,6 @@ export type Database = {
             referencedRelation: "lojas"
             referencedColumns: ["id"]
           },
-          {
-            foreignKeyName: "estoque_movimentacoes_variante_id_fkey"
-            columns: ["variante_id"]
-            isOneToOne: false
-            referencedRelation: "variantes_produto"
-            referencedColumns: ["id"]
-          },
         ]
       }
       extrato_fidelidade: {
@@ -3880,13 +3873,6 @@ export type Database = {
             columns: ["encomenda_id"]
             isOneToOne: false
             referencedRelation: "encomendas"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "itens_encomenda_variante_id_fkey"
-            columns: ["variante_id"]
-            isOneToOne: false
-            referencedRelation: "variantes_produto"
             referencedColumns: ["id"]
           },
         ]
@@ -7192,53 +7178,6 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
-      }
-      variantes_produto: {
-        Row: {
-          cor: string | null
-          created_at: string
-          estoque_atual: number | null
-          estoque_minimo: number | null
-          id: string
-          preco_venda: number | null
-          produto_id: string
-          sku: string | null
-          tamanho: string | null
-          updated_at: string
-        }
-        Insert: {
-          cor?: string | null
-          created_at?: string
-          estoque_atual?: number | null
-          estoque_minimo?: number | null
-          id?: string
-          preco_venda?: number | null
-          produto_id: string
-          sku?: string | null
-          tamanho?: string | null
-          updated_at?: string
-        }
-        Update: {
-          cor?: string | null
-          created_at?: string
-          estoque_atual?: number | null
-          estoque_minimo?: number | null
-          id?: string
-          preco_venda?: number | null
-          produto_id?: string
-          sku?: string | null
-          tamanho?: string | null
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "variantes_produto_produto_id_fkey"
-            columns: ["produto_id"]
-            isOneToOne: false
-            referencedRelation: "produtos"
-            referencedColumns: ["id"]
-          },
-        ]
       }
       vendas: {
         Row: {

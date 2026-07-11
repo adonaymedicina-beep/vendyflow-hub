@@ -155,7 +155,7 @@ export const PosWizard = () => {
       if (prodsErr) throw prodsErr;
       if (prods) setProdutos(prods.map((p: any) => ({
         ...p,
-        variantes: p.variantes_produto || p.produto_variantes || [],
+        variantes: p.produto_variantes || [],
       })));
     } catch (error) {
       console.error('Error loading PDV produtos:', error);
