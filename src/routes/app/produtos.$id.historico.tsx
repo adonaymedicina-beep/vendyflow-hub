@@ -74,6 +74,7 @@ function HistoricoProduto() {
   const [tab, setTab] = useState("timeline");
   const [search, setSearch] = useState("");
   const [tipoFiltro, setTipoFiltro] = useState<string>("todos");
+  const [exportando, setExportando] = useState<null | "excel" | "pdf">(null);
 
   // Produto: valida que pertence ao tenant ativo (RLS + filtro explícito).
   const { data: produto, isLoading, isError } = useQuery({
