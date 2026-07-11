@@ -315,6 +315,7 @@ export const PosWizard = () => {
         vendedor_id: vendedorId,
         observacao,
         cupom_id: cupomAplicado?.id ?? null,
+        idempotency_key: idempotencyKey,
         desconto_tipo: descontoVenda.tipo === 'percent' ? 'percent' : 'reais',
         desconto_valor: descontoVenda.valor,
         itens: cart.map((i: any) => ({
