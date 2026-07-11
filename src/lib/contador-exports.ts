@@ -185,8 +185,23 @@ export async function exportarXmlNotasFiscais(opts: {
 }
 
 /**
- * Relatório anual consolidado (CSV) com vendas, impostos estimados
- * e despesas (lancamentos_financeiros do tipo `saida`) por mês.
+ * Relatório anual consolidado (CSV).
+ *
+ * Origem das métricas (documentada no próprio CSV):
+ *  - Faturamento: soma de `vendas.total` (em centavos) das vendas com
+ *    status finalizada/concluida/paga no ano, agrupado por mês de emissão.
+ *  - Receitas lançadas: `lancamentos_financeiros.tipo='receita'` por
+ *    data_vencimento no ano.
+ *  - Despesas lançadas: `lancamentos_financeiros.tipo='despesa'` por
+ *    data_vencimento no ano.
+ *  - Impostos a pagar: `impostos_vencimentos` com status
+ *    pendente/atrasado por data_vencimento no ano.
+ *  - Impostos pagos: `impostos_vencimentos` com status pago por
+ *    data_vencimento no ano.
+ *
+ * NÃO calculamos impostos estimados por alíquota fixa — a apuração fiscal
+ * real depende de regime tributário, notas emitidas e configuração fiscal
+ * do tenant. Use este relatório como visão gerencial, não como apuração.
  */
 export async function exportarRelatorioAnual(opts: {
   tenantId: string;
@@ -199,7 +214,7 @@ export async function exportarRelatorioAnual(opts: {
   const inicio = new Date(ano, 0, 1).toISOString();
   const fim = new Date(ano + 1, 0, 1).toISOString();
 
-  const [vendasRes, despesasRes, vencimentosRes] = await Promise.all([
+  const [vendasRes, lancRes, vencimentosRes] = await Promise.all([
     supabase
       .from("vendas")
       .select("total, created_at, status")
@@ -211,7 +226,6 @@ export async function exportarRelatorioAnual(opts: {
       .from("lancamentos_financeiros")
       .select("valor, data_vencimento, tipo")
       .eq("tenant_id", tenantId)
-      .eq("tipo", "despesa")
       .gte("data_vencimento", inicio.slice(0, 10))
       .lt("data_vencimento", fim.slice(0, 10)),
     supabase
@@ -223,68 +237,100 @@ export async function exportarRelatorioAnual(opts: {
   ]);
 
   if (vendasRes.error) throw vendasRes.error;
-  // despesas e vencimentos são opcionais: se falharem, seguimos com zero
   const vendas = vendasRes.data ?? [];
-  const despesas = despesasRes.error ? [] : despesasRes.data ?? [];
+  const lancamentos = lancRes.error ? [] : lancRes.data ?? [];
   const impostos = vencimentosRes.error ? [] : vencimentosRes.data ?? [];
 
   const meses = Array.from({ length: 12 }, () => ({
-    faturamento: 0, impostosEstimados: 0, impostosLancados: 0, despesas: 0,
+    faturamento: 0,
+    receitas: 0,
+    despesas: 0,
+    impostosPagos: 0,
+    impostosAPagar: 0,
   }));
 
   for (const v of vendas) {
     const d = new Date(v.created_at);
     if (d.getFullYear() !== ano) continue;
-    const cents = Number(v.total ?? 0);
-    meses[d.getMonth()].faturamento += cents / 100;
+    meses[d.getMonth()].faturamento += Number(v.total ?? 0) / 100;
   }
-  for (const d of despesas) {
-    if (!d.data_vencimento) continue;
-    const dt = new Date(d.data_vencimento);
+  for (const l of lancamentos) {
+    if (!l.data_vencimento) continue;
+    const dt = new Date(l.data_vencimento);
     if (dt.getFullYear() !== ano) continue;
-    meses[dt.getMonth()].despesas += Number(d.valor ?? 0) / 100;
+    const valor = Number(l.valor ?? 0) / 100;
+    if (l.tipo === "despesa") meses[dt.getMonth()].despesas += valor;
+    else if (l.tipo === "receita") meses[dt.getMonth()].receitas += valor;
   }
   for (const i of impostos) {
     const dt = new Date(i.data_vencimento);
     if (dt.getFullYear() !== ano) continue;
-    meses[dt.getMonth()].impostosLancados += Number(i.valor ?? 0);
+    const valor = Number(i.valor ?? 0);
+    if (i.status === "pago") meses[dt.getMonth()].impostosPagos += valor;
+    else meses[dt.getMonth()].impostosAPagar += valor;
   }
-  meses.forEach((m) => {
-    m.impostosEstimados = Number((m.faturamento * 0.062).toFixed(2));
-  });
 
   const totalFat = meses.reduce((s, m) => s + m.faturamento, 0);
+  const totalRec = meses.reduce((s, m) => s + m.receitas, 0);
   const totalDesp = meses.reduce((s, m) => s + m.despesas, 0);
-  const totalImpEst = meses.reduce((s, m) => s + m.impostosEstimados, 0);
-  const totalImpLanc = meses.reduce((s, m) => s + m.impostosLancados, 0);
-  const margemLiq = totalFat > 0
-    ? ((totalFat - totalImpEst - totalDesp) / totalFat) * 100
+  const totalImpPagos = meses.reduce((s, m) => s + m.impostosPagos, 0);
+  const totalImpAPagar = meses.reduce((s, m) => s + m.impostosAPagar, 0);
+  // Margem operacional gerencial: NÃO é margem líquida — não inclui
+  // impostos ainda não lançados nem custos indiretos.
+  const margemOperacional = totalFat > 0
+    ? ((totalFat - totalDesp - totalImpPagos) / totalFat) * 100
     : 0;
 
   const rows: (string | number)[][] = [
     [`Relatório anual — ${ano}`],
     [`Gerado em`, new Date().toISOString()],
     [],
-    ["Mês", "Faturamento (R$)", "Impostos estimados (R$)", "Impostos lançados (R$)", "Despesas (R$)"],
+    ["AVISO"],
+    ["Este relatório é gerencial. Impostos exibidos refletem apenas o que"],
+    ["está lançado em impostos_vencimentos. Não constitui apuração fiscal."],
+    [],
+    [
+      "Mês",
+      "Faturamento (R$)",
+      "Receitas lançadas (R$)",
+      "Despesas lançadas (R$)",
+      "Impostos pagos (R$)",
+      "Impostos a pagar (R$)",
+    ],
     ...meses.map((m, i) => [
       MESES_LONGO[i],
       m.faturamento.toFixed(2),
-      m.impostosEstimados.toFixed(2),
-      m.impostosLancados.toFixed(2),
+      m.receitas.toFixed(2),
       m.despesas.toFixed(2),
+      m.impostosPagos.toFixed(2),
+      m.impostosAPagar.toFixed(2),
     ]),
     [],
-    ["TOTAL", totalFat.toFixed(2), totalImpEst.toFixed(2), totalImpLanc.toFixed(2), totalDesp.toFixed(2)],
+    [
+      "TOTAL",
+      totalFat.toFixed(2),
+      totalRec.toFixed(2),
+      totalDesp.toFixed(2),
+      totalImpPagos.toFixed(2),
+      totalImpAPagar.toFixed(2),
+    ],
     [],
-    ["Indicadores"],
-    ["Carga tributária estimada (%)", totalFat > 0 ? ((totalImpEst / totalFat) * 100).toFixed(2) : "0.00"],
-    ["Margem líquida estimada (%)", margemLiq.toFixed(2)],
+    ["Indicadores gerenciais"],
+    ["Margem operacional gerencial (%)", margemOperacional.toFixed(2)],
     ["Vendas contadas", vendas.length],
+    [],
+    ["Origem dos dados"],
+    ["Faturamento", "vendas.total (status finalizada/concluida/paga)"],
+    ["Receitas lançadas", "lancamentos_financeiros.tipo='receita'"],
+    ["Despesas lançadas", "lancamentos_financeiros.tipo='despesa'"],
+    ["Impostos pagos", "impostos_vencimentos.status='pago'"],
+    ["Impostos a pagar", "impostos_vencimentos.status IN ('pendente','atrasado')"],
   ];
 
   downloadBlob("\ufeff" + toCsv(rows), `relatorio-anual-${ano}.csv`, "text/csv;charset=utf-8");
   return { ano };
 }
+
 
 /**
  * Gera link assinado (5 min) para arquivo privado no Supabase Storage.
