@@ -302,7 +302,7 @@ function CRMContent() {
             <button
               className="flex items-center gap-1 text-xs font-medium hover:underline"
               style={{ color: BRAND, fontSize: 12 }}
-              onClick={() => navigate({ to: "/app/crm/segmentos", search: { campo: "aniversario_mes" } as never })}
+              onClick={() => navigate({ to: "/app/crm/segmentos" })}
             >
               Ver mês <ArrowRight size={12} />
             </button>
