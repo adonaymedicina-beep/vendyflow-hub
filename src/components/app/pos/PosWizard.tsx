@@ -47,6 +47,13 @@ export const PosWizard = () => {
   const [pagamentos, setPagamentos] = useState<any[]>([]);
   const [taxas, setTaxas] = useState<any[]>([]);
   const [saldoCliente, setSaldoCliente] = useState<number>(0);
+  // Loja ativa do PDV (principal do tenant) e sessão de caixa dessa loja.
+  // Ambos são pré-requisitos: sem loja o onboarding está incompleto; sem caixa
+  // aberto vendas em dinheiro/pix/cartão/boleto são bloqueadas.
+  const [lojaAtiva, setLojaAtiva] = useState<{ id: string; nome: string } | null>(null);
+  const [lojaError, setLojaError] = useState<string | null>(null);
+  const [sessaoCaixa, setSessaoCaixa] = useState<{ id: string } | null>(null);
+  const [caixaError, setCaixaError] = useState<string | null>(null);
   // Chave de idempotência: gerada uma única vez por "tentativa de venda" e reenviada em
   // caso de retry. Regerada quando o carrinho é resetado (após venda ou cancelamento).
   const [idempotencyKey, setIdempotencyKey] = useState<string>(() => crypto.randomUUID());
