@@ -6,19 +6,8 @@
 // - Resiliente a timeout: deixa em 'processando' e aguarda o webhook resolver
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { buildCors } from "../_shared/cors.ts";
 
-const cors = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
-
-function json(body: unknown, status = 200) {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { "Content-Type": "application/json", ...cors },
-  });
-}
 
 function basicAuth(token: string) {
   return `Basic ${btoa(`${token}:`)}`;
