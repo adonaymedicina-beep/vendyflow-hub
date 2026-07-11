@@ -87,7 +87,7 @@ function Login() {
       if (error) throw error;
 
       toast.success("Login realizado com sucesso!");
-      navigate({ to: "/app" });
+      goAfterAuth();
     } catch (error: any) {
       console.error("Erro no login:", error);
       toast.error(error.message || "Erro ao realizar login.");
