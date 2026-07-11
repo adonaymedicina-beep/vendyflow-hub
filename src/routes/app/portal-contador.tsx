@@ -559,6 +559,70 @@ function PortalContador() {
           </div>
         </div>
       </div>
+
+      <Dialog open={inviteOpen} onOpenChange={(o) => { if (!inviteSaving) setInviteOpen(o); }}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Configurar acesso do contador</DialogTitle>
+            <DialogDescription>
+              Enviamos um convite por e-mail. O contador acessará apenas os dados fiscais desta loja.
+            </DialogDescription>
+          </DialogHeader>
+          <form
+            className="space-y-3"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (!tenantId) return;
+              if (!inviteNome.trim() || !inviteEmail.trim()) {
+                toast.error("Informe nome e e-mail do contador.");
+                return;
+              }
+              setInviteSaving(true);
+              try {
+                await inviteContador({
+                  data: {
+                    tenantId,
+                    nome: inviteNome.trim(),
+                    email: inviteEmail.trim(),
+                    cpf: inviteCpf.trim() || null,
+                  },
+                });
+                toast.success("Convite enviado ao contador.");
+                setInviteOpen(false);
+                setInviteNome("");
+                setInviteEmail("");
+                setInviteCpf("");
+                refetchContador();
+              } catch (err: any) {
+                toast.error(err?.message || "Erro ao configurar acesso.");
+              } finally {
+                setInviteSaving(false);
+              }
+            }}
+          >
+            <div className="space-y-1.5">
+              <Label htmlFor="ct-nome">Nome do contador</Label>
+              <Input id="ct-nome" value={inviteNome} onChange={(e) => setInviteNome(e.target.value)} required maxLength={120} />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="ct-email">E-mail</Label>
+              <Input id="ct-email" type="email" value={inviteEmail} onChange={(e) => setInviteEmail(e.target.value)} required maxLength={255} />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="ct-cpf">CPF / CRC (opcional)</Label>
+              <Input id="ct-cpf" value={inviteCpf} onChange={(e) => setInviteCpf(e.target.value)} maxLength={32} />
+            </div>
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => setInviteOpen(false)} disabled={inviteSaving}>
+                Cancelar
+              </Button>
+              <Button type="submit" disabled={inviteSaving}>
+                {inviteSaving ? "Enviando..." : "Enviar convite"}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
