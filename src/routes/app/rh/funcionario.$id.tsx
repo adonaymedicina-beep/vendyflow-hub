@@ -249,6 +249,152 @@ function FuncionarioPerfil() {
     onError: (e: unknown) => toast.error(e instanceof Error ? e.message : "Falha ao salvar"),
   });
 
+  // ---------- Documentos ----------
+  const [docOpen, setDocOpen] = useState(false);
+  const [docForm, setDocForm] = useState<{ tipo: string; descricao: string; vencimento: string; file: File | null }>({
+    tipo: "", descricao: "", vencimento: "", file: null,
+  });
+  const [delDocId, setDelDocId] = useState<string | null>(null);
+
+  const uploadDocMutation = useMutation({
+    mutationFn: async () => {
+      if (!tenantId) throw new Error("Tenant não identificado");
+      if (!docForm.tipo.trim()) throw new Error("Informe o tipo do documento");
+      if (!docForm.file) throw new Error("Selecione um arquivo");
+      const file = docForm.file;
+      const ext = file.name.split(".").pop() || "bin";
+      const path = `${tenantId}/${id}/${crypto.randomUUID()}.${ext}`;
+      const { error: upErr } = await supabase.storage
+        .from("funcionario-documentos")
+        .upload(path, file, { upsert: false, contentType: file.type || undefined });
+      if (upErr) throw upErr;
+      const { data: signed, error: sErr } = await supabase.storage
+        .from("funcionario-documentos")
+        .createSignedUrl(path, 60 * 60 * 24 * 365);
+      if (sErr) throw sErr;
+      const { error: insErr } = await supabase.from("funcionario_documentos").insert({
+        tenant_id: tenantId,
+        funcionario_id: id,
+        tipo: docForm.tipo.trim(),
+        nome_arquivo: file.name,
+        url: signed.signedUrl,
+        tamanho_bytes: file.size,
+        descricao: docForm.descricao.trim() || null,
+        vencimento: docForm.vencimento || null,
+      });
+      if (insErr) throw insErr;
+    },
+    onSuccess: () => {
+      toast.success("Documento adicionado.");
+      setDocOpen(false);
+      setDocForm({ tipo: "", descricao: "", vencimento: "", file: null });
+      queryClient.invalidateQueries({ queryKey: ["funcionario-docs", id] });
+    },
+    onError: (e: unknown) => toast.error(e instanceof Error ? e.message : "Falha no upload"),
+  });
+
+  const deleteDocMutation = useMutation({
+    mutationFn: async (docId: string) => {
+      const doc = documentos?.find((d: any) => d.id === docId);
+      // Extrai path do storage a partir da URL assinada
+      try {
+        const u = new URL(doc?.url ?? "");
+        const idx = u.pathname.indexOf("/funcionario-documentos/");
+        if (idx >= 0) {
+          const path = decodeURIComponent(u.pathname.slice(idx + "/funcionario-documentos/".length));
+          await supabase.storage.from("funcionario-documentos").remove([path]);
+        }
+      } catch { /* ignore parse errors */ }
+      const { error } = await supabase.from("funcionario_documentos").delete().eq("id", docId);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success("Documento removido.");
+      setDelDocId(null);
+      queryClient.invalidateQueries({ queryKey: ["funcionario-docs", id] });
+    },
+    onError: (e: unknown) => toast.error(e instanceof Error ? e.message : "Falha ao remover"),
+  });
+
+  // ---------- Férias ----------
+  const [feriasOpen, setFeriasOpen] = useState(false);
+  const [feriasForm, setFeriasForm] = useState({
+    periodo_aquisitivo_inicio: "",
+    periodo_aquisitivo_fim: "",
+    data_inicio_gozo: "",
+    dias_usufruidos: "10",
+    observacoes: "",
+  });
+
+  const feriasMutation = useMutation({
+    mutationFn: async () => {
+      if (!tenantId) throw new Error("Tenant não identificado");
+      const dias = parseInt(feriasForm.dias_usufruidos, 10);
+      if (!feriasForm.periodo_aquisitivo_inicio || !feriasForm.periodo_aquisitivo_fim)
+        throw new Error("Informe o período aquisitivo");
+      if (!feriasForm.data_inicio_gozo) throw new Error("Informe a data de início do gozo");
+      if (!dias || dias < 1) throw new Error("Dias inválidos");
+      const fim = new Date(feriasForm.data_inicio_gozo);
+      fim.setDate(fim.getDate() + dias - 1);
+      const { error } = await supabase.from("funcionario_ferias").insert({
+        tenant_id: tenantId,
+        funcionario_id: id,
+        periodo_aquisitivo_inicio: feriasForm.periodo_aquisitivo_inicio,
+        periodo_aquisitivo_fim: feriasForm.periodo_aquisitivo_fim,
+        data_inicio_gozo: feriasForm.data_inicio_gozo,
+        data_fim_gozo: fim.toISOString().slice(0, 10),
+        dias_usufruidos: dias,
+        status: "aguardando",
+        observacoes: feriasForm.observacoes.trim() || null,
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success("Férias agendadas.");
+      setFeriasOpen(false);
+      setFeriasForm({ periodo_aquisitivo_inicio: "", periodo_aquisitivo_fim: "", data_inicio_gozo: "", dias_usufruidos: "10", observacoes: "" });
+      queryClient.invalidateQueries({ queryKey: ["funcionario-ferias", id] });
+    },
+    onError: (e: unknown) => toast.error(e instanceof Error ? e.message : "Falha ao agendar"),
+  });
+
+  // ---------- Advertência ----------
+  const [advOpen, setAdvOpen] = useState(false);
+  const [advForm, setAdvForm] = useState({
+    tipo: "advertencia",
+    motivo: "",
+    descricao: "",
+    data_ocorrencia: new Date().toISOString().slice(0, 10),
+    suspensao_dias: "",
+  });
+
+  const advertenciaMutation = useMutation({
+    mutationFn: async () => {
+      if (!tenantId) throw new Error("Tenant não identificado");
+      if (!advForm.motivo.trim()) throw new Error("Informe o motivo");
+      const sus = advForm.tipo === "suspensao" ? parseInt(advForm.suspensao_dias, 10) : null;
+      if (advForm.tipo === "suspensao" && (!sus || sus < 1))
+        throw new Error("Informe os dias de suspensão");
+      const { error } = await supabase.from("funcionario_advertencias").insert({
+        tenant_id: tenantId,
+        funcionario_id: id,
+        tipo: advForm.tipo,
+        motivo: advForm.motivo.trim(),
+        descricao: advForm.descricao.trim() || null,
+        data_ocorrencia: advForm.data_ocorrencia,
+        suspensao_dias: sus,
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success("Medida registrada.");
+      setAdvOpen(false);
+      setAdvForm({ tipo: "advertencia", motivo: "", descricao: "", data_ocorrencia: new Date().toISOString().slice(0, 10), suspensao_dias: "" });
+      queryClient.invalidateQueries({ queryKey: ["funcionario-advertencias", id] });
+    },
+    onError: (e: unknown) => toast.error(e instanceof Error ? e.message : "Falha ao registrar"),
+  });
+
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-[60vh]">
