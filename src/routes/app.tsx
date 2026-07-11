@@ -7,7 +7,7 @@
  */
 
 import { useEffect, useState } from "react";
-import { createFileRoute, Outlet, redirect, useSearch } from "@tanstack/react-router";
+import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { AppSidebar } from "@/components/layout/AppSidebar";
 import { TrialBanner } from "@/components/TrialBanner";
