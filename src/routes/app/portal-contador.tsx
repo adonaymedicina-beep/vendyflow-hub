@@ -391,11 +391,12 @@ function PortalContador() {
                       <div className="text-[11px] text-slate-500 truncate">{doc.d}</div>
                     </div>
                     <button
-                      className="w-8 h-8 rounded-lg hover:bg-slate-50 flex items-center justify-center text-slate-400"
-                      onClick={() => toast.info("Download de documentos será disponibilizado em breve")}
-                      aria-label="Download do documento"
+                      className="h-7 px-2 rounded-lg text-[10px] font-semibold text-slate-400 border border-slate-200 bg-slate-50 cursor-not-allowed"
+                      disabled
+                      title="Arquivo indisponível — configure um bucket de armazenamento para habilitar downloads"
+                      aria-label="Download indisponível"
                     >
-                      <Download className="w-4 h-4" />
+                      Indisponível
                     </button>
                   </div>
                 );
