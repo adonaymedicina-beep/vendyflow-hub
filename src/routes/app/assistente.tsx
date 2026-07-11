@@ -222,8 +222,23 @@ function MessageBubble({ msg }: { msg: Msg }) {
               ? "bg-violet-600 text-white rounded-tr-none"
               : "bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 rounded-tl-none"
           }`}
-          dangerouslySetInnerHTML={{ __html: renderMd(msg.content) }}
-        />
+        >
+          {/* V-33: renderização via react-markdown (sem dangerouslySetInnerHTML).
+              Links/imagens desativados — saída de LLM não deve navegar/embed. */}
+          <ReactMarkdown
+            allowedElements={["p", "strong", "em", "code", "ul", "ol", "li", "br"]}
+            unwrapDisallowed
+            components={{
+              code: ({ children }) => (
+                <code className="px-1 py-0.5 bg-black/10 rounded text-xs">{children}</code>
+              ),
+              a: ({ children }) => <>{children}</>,
+              img: () => null,
+            }}
+          >
+            {msg.content}
+          </ReactMarkdown>
+        </div>
         {msg.tools && msg.tools.length > 0 && (
           <div className="flex flex-wrap gap-1">
             {msg.tools.map((t, i) => (
@@ -236,19 +251,4 @@ function MessageBubble({ msg }: { msg: Msg }) {
       </div>
     </div>
   );
-}
-
-// Markdown bem leve: **bold**, listas e quebras. Sanitizado: só whitelist de tags.
-function renderMd(text: string) {
-  const escape = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  let html = escape(text);
-  html = html.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
-  html = html.replace(/`([^`]+)`/g, '<code class="px-1 py-0.5 bg-black/10 rounded text-xs">$1</code>');
-  html = html.replace(/^- (.+)$/gm, "• $1");
-  // Sanitizar: permitir apenas tags seguras
-  const allowed = ["strong", "code", "br"];
-  const tagRegex = /<\/?([a-zA-Z][a-zA-Z0-9]*)\b[^>]*>/g;
-  return html.replace(tagRegex, (match, tag) => {
-    return allowed.includes(tag.toLowerCase()) ? match : "";
-  });
 }
