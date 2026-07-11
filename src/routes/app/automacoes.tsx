@@ -316,7 +316,7 @@ function AutomacoesPage() {
     },
   });
 
-  const allowed = role === "admin" || role === "owner" || role === "gerente" || role === "manager";
+  const allowed = role === "admin" || role === "gerente";
 
   useEffect(() => {
     if (!authLoading && !roleLoading && role !== undefined && !allowed) {

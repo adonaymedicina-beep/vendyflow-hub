@@ -42,7 +42,7 @@ async function resolverTenantELoja(supabase: any, userId: string, lojaIdInput: s
       .maybeSingle();
     lojaId = principal?.id ?? null;
   }
-  const isAdmin = ["owner", "admin", "dono"].includes(String(membro.role || "").toLowerCase());
+  const isAdmin = String(membro.role || "").toLowerCase() === "admin";
   return { tenantId: membro.tenant_id as string, lojaId, isAdmin };
 }
 

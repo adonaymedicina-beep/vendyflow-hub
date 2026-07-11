@@ -182,7 +182,7 @@ export const PosWizard = () => {
         .from('tenant_members')
         .select('id, user_id, role, comissao_percentual, nome, avatar_url')
         .eq('tenant_id', tid)
-        .in('role', ['vendedor', 'gerente', 'admin', 'owner'])
+        .in('role', ['vendedor', 'gerente', 'admin', 'caixa'])
         .eq('ativo', true);
       if (vendsErr) throw vendsErr;
 
@@ -192,8 +192,9 @@ export const PosWizard = () => {
           member_id: v.id,
           nome: v.nome ?? 'Usuário',
           avatar_url: v.avatar_url ?? null,
-          cargo: v.role === 'admin' || v.role === 'owner' ? 'Administrador'
-               : v.role === 'gerente' ? 'Gerente' : 'Vendedor',
+          cargo: v.role === 'admin' ? 'Administrador'
+               : v.role === 'gerente' ? 'Gerente'
+               : v.role === 'caixa' ? 'Caixa' : 'Vendedor',
           comissao_percentual: v.comissao_percentual ?? 5,
         })));
       }

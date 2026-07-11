@@ -60,7 +60,7 @@ export const Route = createFileRoute("/app")({
       throw redirect({ to: "/completar-cadastro" });
     }
 
-    if (member?.role === "admin" || member?.role === "owner") {
+    if (member?.role === "admin") {
       const { data: mfa } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
       if (mfa && mfa.nextLevel === "aal2" && mfa.currentLevel !== "aal2") {
         throw redirect({ to: "/login", search: { mfa_required: "true" } });
