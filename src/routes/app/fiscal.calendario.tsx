@@ -146,7 +146,13 @@ function CalendarioFiscal() {
           <div className="text-sm font-semibold text-[#3C3489]">LuBot — Assistente fiscal</div>
           <div className="text-xs text-[#3C3489]/70">Tire dúvidas sobre multas, parcelamento e prazos</div>
         </div>
-        <Button size="sm" className="bg-[#4F3EF5] hover:bg-[#4334d4]">Conversar com LuBot</Button>
+        <Button
+          size="sm"
+          className="bg-[#4F3EF5] hover:bg-[#4334d4]"
+          onClick={() => navigate({ to: "/app/lubot" })}
+        >
+          Conversar com LuBot
+        </Button>
       </div>
 
       {/* KPIs */}
