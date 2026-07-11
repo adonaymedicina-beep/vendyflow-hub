@@ -61,7 +61,9 @@ function TaxasMaquininhas() {
       const start = new Date(hoje.getFullYear(), hoje.getMonth(), 1).toISOString();
       const { data, error } = await supabase
         .from("pagamentos_venda")
-        .select("forma_pagamento, valor")
+        .select(
+          "forma_pagamento, valor, parcelas, taxa_valor, maquininha_nome, taxa_porcentagem_aplicada, taxa_fixa_aplicada_centavos",
+        )
         .eq("tenant_id", tenantId!)
         .gte("created_at", start);
       if (error) throw error;
@@ -122,23 +124,79 @@ function TaxasMaquininhas() {
   const ativas = maquininhas.filter((m) => m.ativo).length;
 
   const { taxaEfetiva, custoMes } = useMemo(() => {
-    const totalVolCent = (pagamentos ?? []).reduce((s, p) => s + p.valor, 0);
-    if (!totalVolCent) return { taxaEfetiva: 0, custoMes: 0 };
-    const nomeRef = maquininhas[0]?.nome;
-    let custoCent = 0;
-    for (const p of pagamentos ?? []) {
-      const taxa = taxasRaw?.find(
-        (t) =>
-          t.nome_maquininha === nomeRef &&
-          ((p.forma_pagamento === "pix" && t.metodo === "pix") ||
-            (p.forma_pagamento === "debito" && t.metodo === "debito") ||
-            (p.forma_pagamento?.startsWith("credito") && t.metodo === "credito_vista")),
+    const pagos = pagamentos ?? [];
+
+    // Resolve taxa atual (fallback para pagamentos antigos sem snapshot)
+    // usando a maquininha realmente registrada — nunca a primeira cadastrada.
+    function resolverTaxaAtual(p: {
+      forma_pagamento: string | null;
+      parcelas: number | null;
+      maquininha_nome: string | null;
+    }) {
+      if (!p.maquininha_nome || !taxasRaw) return null;
+      const forma = p.forma_pagamento ?? "";
+      const parcelas = Math.max(1, p.parcelas ?? 1);
+      const doAdquirente = taxasRaw.filter(
+        (t) => t.nome_maquininha === p.maquininha_nome,
       );
-      custoCent += (p.valor * Number(taxa?.taxa_porcentagem ?? 0)) / 100;
+      if (forma === "pix") return doAdquirente.find((t) => t.metodo === "pix") ?? null;
+      if (forma === "debito") return doAdquirente.find((t) => t.metodo === "debito") ?? null;
+      if (forma.startsWith("credito")) {
+        if (parcelas <= 1)
+          return doAdquirente.find((t) => t.metodo === "credito_vista") ?? null;
+        const faixas = doAdquirente
+          .filter((t) => t.metodo === "credito_parcelado")
+          .sort((a, b) => (a.parcelas ?? 0) - (b.parcelas ?? 0));
+        return faixas.find((t) => (t.parcelas ?? 0) >= parcelas) ?? faixas.at(-1) ?? null;
+      }
+      return null;
     }
-    const efetiva = (custoCent / totalVolCent) * 100;
-    return { taxaEfetiva: efetiva, custoMes: custoCent / 100 };
-  }, [pagamentos, taxasRaw, maquininhas]);
+
+    let volumeCent = 0;
+    let custoCent = 0;
+    for (const p of pagos) {
+      const forma = p.forma_pagamento;
+      const ehMaquininha =
+        forma === "debito" || forma === "pix" || forma?.startsWith("credito");
+      if (!ehMaquininha) continue;
+
+      // 1) Snapshot histórico gravado no pagamento (fonte primária).
+      if (p.taxa_valor && p.taxa_valor > 0) {
+        volumeCent += p.valor;
+        custoCent += p.taxa_valor;
+        continue;
+      }
+      if (
+        p.taxa_porcentagem_aplicada != null ||
+        (p.taxa_fixa_aplicada_centavos ?? 0) > 0
+      ) {
+        const pct = Number(p.taxa_porcentagem_aplicada ?? 0);
+        const fixa = Number(p.taxa_fixa_aplicada_centavos ?? 0);
+        volumeCent += p.valor;
+        custoCent += (p.valor * pct) / 100 + fixa;
+        continue;
+      }
+
+      // 2) Fallback: pagamento sem snapshot — usa a taxa da maquininha
+      //    registrada, com a faixa correta de parcelas. Sem maquininha
+      //    registrada não estimamos, para não misturar adquirentes.
+      const taxa = resolverTaxaAtual({
+        forma_pagamento: forma,
+        parcelas: p.parcelas ?? 1,
+        maquininha_nome: p.maquininha_nome ?? null,
+      });
+      if (!taxa) continue;
+      const pct = Number(taxa.taxa_porcentagem ?? 0);
+      const fixa = Number((taxa as any).taxa_fixa_centavos ?? 0);
+      volumeCent += p.valor;
+      custoCent += (p.valor * pct) / 100 + fixa;
+    }
+    if (!volumeCent) return { taxaEfetiva: 0, custoMes: 0 };
+    return {
+      taxaEfetiva: (custoCent / volumeCent) * 100,
+      custoMes: custoCent / 100,
+    };
+  }, [pagamentos, taxasRaw]);
 
   async function salvar() {
     if (!tenantId) return;
