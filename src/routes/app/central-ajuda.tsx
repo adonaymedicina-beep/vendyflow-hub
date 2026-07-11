@@ -551,17 +551,21 @@ function CentralAjudaPage() {
               </div>
 
               <div className="border-t border-[#E7E7EC] px-6 py-4 flex items-center justify-between gap-3 bg-[#FBFBFD]">
-                <span className="text-[13px] text-[#7B7B8A]">Este artigo foi útil?</span>
+                <span className="text-[13px] text-[#7B7B8A]">
+                  {feedbackDone[artigo.id] ? "Obrigado! Seu voto foi registrado." : "Este artigo foi útil?"}
+                </span>
                 <div className="flex gap-2">
                   <button
-                    onClick={() => toast.success("Obrigado pelo feedback!")}
-                    className="h-[34px] px-3.5 rounded-[9px] border border-[#E7E7EC] bg-white text-[13px] font-medium inline-flex items-center gap-1.5 hover:border-[#4F3EF5] hover:text-[#4F3EF5]"
+                    onClick={() => registrarFeedback(true)}
+                    disabled={feedbackSaving || feedbackDone[artigo.id]}
+                    className="h-[34px] px-3.5 rounded-[9px] border border-[#E7E7EC] bg-white text-[13px] font-medium inline-flex items-center gap-1.5 hover:border-[#4F3EF5] hover:text-[#4F3EF5] disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <IconThumbUp className="w-[15px] h-[15px]" stroke={1.8} /> Sim
                   </button>
                   <button
-                    onClick={() => toast("Vamos melhorar este artigo.")}
-                    className="h-[34px] px-3.5 rounded-[9px] border border-[#E7E7EC] bg-white text-[13px] font-medium inline-flex items-center gap-1.5 hover:border-[#4F3EF5] hover:text-[#4F3EF5]"
+                    onClick={() => registrarFeedback(false)}
+                    disabled={feedbackSaving || feedbackDone[artigo.id]}
+                    className="h-[34px] px-3.5 rounded-[9px] border border-[#E7E7EC] bg-white text-[13px] font-medium inline-flex items-center gap-1.5 hover:border-[#4F3EF5] hover:text-[#4F3EF5] disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <IconThumbDown className="w-[15px] h-[15px]" stroke={1.8} /> Não
                   </button>
