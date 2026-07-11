@@ -97,11 +97,12 @@ interface MalinhaItem {
 const brl = (cents: number) => `R$ ${(cents / 100).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 function MalinhaFashion() {
+  const { tenantId } = useTenant();
   const [malinhas, setMalinhas] = useState<Malinha[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [novaMalinhaOpen, setNovaMalinhaOpen] = useState(false);
-  
+
   const [selectedMalinha, setSelectedMalinha] = useState<Malinha | null>(null);
   const [itens, setItens] = useState<MalinhaItem[]>([]);
   const [detalhesOpen, setDetalhesOpen] = useState(false);
@@ -109,6 +110,170 @@ function MalinhaFashion() {
   const [formaPagamento, setFormaPagamento] = useState<string>("dinheiro");
   const [parcelas, setParcelas] = useState<number>(1);
   const [gerando, setGerando] = useState(false);
+
+  // Nova Malinha — dados de suporte e formulário
+  const [lojas, setLojas] = useState<Array<{ id: string; nome: string }>>([]);
+  const [clientesList, setClientesList] = useState<Array<{ id: string; nome: string }>>([]);
+  const [vendedoresList, setVendedoresList] = useState<Array<{ user_id: string; nome: string | null }>>([]);
+  const [produtosList, setProdutosList] = useState<any[]>([]);
+  const [formLoading, setFormLoading] = useState(false);
+  const [criando, setCriando] = useState(false);
+  const [novaLojaId, setNovaLojaId] = useState<string>("");
+  const [novaClienteId, setNovaClienteId] = useState<string>("");
+  const [novaVendedorId, setNovaVendedorId] = useState<string>("");
+  const [novaDataEntrega, setNovaDataEntrega] = useState<string>("");
+  const [novaObservacoes, setNovaObservacoes] = useState<string>("");
+  const [novaItens, setNovaItens] = useState<Array<{
+    produto_id: string;
+    variante_id: string;
+    quantidade: number;
+    preco_unitario: number;
+    produto_nome?: string;
+    variante_nome?: string;
+    estoque?: number;
+  }>>([]);
+  const [addProdutoId, setAddProdutoId] = useState<string>("");
+  const [addVarianteId, setAddVarianteId] = useState<string>("");
+
+  const resetNovaMalinha = () => {
+    setNovaLojaId("");
+    setNovaClienteId("");
+    setNovaVendedorId("");
+    setNovaDataEntrega("");
+    setNovaObservacoes("");
+    setNovaItens([]);
+    setAddProdutoId("");
+    setAddVarianteId("");
+  };
+
+  const loadFormData = async () => {
+    if (!tenantId) return;
+    setFormLoading(true);
+    try {
+      const [lojasRes, clisRes, vendsRes, prodsRes] = await Promise.all([
+        supabase.from('lojas').select('id, nome').eq('tenant_id', tenantId),
+        supabase.from('clientes').select('id, nome').eq('tenant_id', tenantId).order('nome').limit(500),
+        supabase.from('tenant_members')
+          .select('user_id, nome, role, ativo')
+          .eq('tenant_id', tenantId)
+          .in('role', ['vendedor', 'gerente', 'admin', 'owner'])
+          .eq('ativo', true),
+        supabase.from('produtos')
+          .select('id, nome, preco, produto_variantes(id, nome, estoque, preco)')
+          .eq('tenant_id', tenantId)
+          .eq('ativo', true)
+          .limit(500),
+      ]);
+      if (lojasRes.error) throw lojasRes.error;
+      if (clisRes.error) throw clisRes.error;
+      if (vendsRes.error) throw vendsRes.error;
+      if (prodsRes.error) throw prodsRes.error;
+      setLojas(lojasRes.data || []);
+      setClientesList(clisRes.data || []);
+      setVendedoresList((vendsRes.data || []) as any);
+      setProdutosList(prodsRes.data || []);
+      if ((lojasRes.data || []).length === 1) setNovaLojaId(lojasRes.data![0].id);
+    } catch (e: any) {
+      console.error('[malinhas] loadFormData', e);
+      toast.error('Falha ao carregar dados para nova malinha');
+    } finally {
+      setFormLoading(false);
+    }
+  };
+
+  const handleOpenNovaMalinha = () => {
+    resetNovaMalinha();
+    setNovaMalinhaOpen(true);
+    loadFormData();
+  };
+
+  const produtoSelecionadoAdd = produtosList.find(p => p.id === addProdutoId);
+  const variantesDoProduto: any[] = produtoSelecionadoAdd?.produto_variantes || [];
+
+  const handleAddItem = () => {
+    if (!addProdutoId || !addVarianteId) {
+      toast.error('Selecione produto e variante');
+      return;
+    }
+    if (novaItens.some(i => i.variante_id === addVarianteId)) {
+      toast.error('Variante já adicionada');
+      return;
+    }
+    const produto = produtosList.find(p => p.id === addProdutoId);
+    const variante = (produto?.produto_variantes || []).find((v: any) => v.id === addVarianteId);
+    if (!produto || !variante) return;
+    const preco = variante.preco ?? produto.preco ?? 0;
+    if ((variante.estoque ?? 0) <= 0) {
+      toast.error('Variante sem estoque disponível');
+      return;
+    }
+    setNovaItens(prev => [...prev, {
+      produto_id: produto.id,
+      variante_id: variante.id,
+      quantidade: 1,
+      preco_unitario: preco,
+      produto_nome: produto.nome,
+      variante_nome: variante.nome,
+      estoque: variante.estoque ?? 0,
+    }]);
+    setAddProdutoId("");
+    setAddVarianteId("");
+  };
+
+  const updateItemLocal = (variante_id: string, patch: Partial<{ quantidade: number; preco_unitario: number }>) => {
+    setNovaItens(prev => prev.map(i => i.variante_id === variante_id ? { ...i, ...patch } : i));
+  };
+  const removeItemLocal = (variante_id: string) => {
+    setNovaItens(prev => prev.filter(i => i.variante_id !== variante_id));
+  };
+
+  const totalNovaMalinha = novaItens.reduce((acc, i) => acc + i.preco_unitario * i.quantidade, 0);
+
+  const handleCriarMalinha = async () => {
+    if (!tenantId) { toast.error('Tenant não identificado'); return; }
+    if (!novaLojaId) { toast.error('Selecione a loja'); return; }
+    if (!novaClienteId) { toast.error('Selecione o cliente'); return; }
+    if (!novaVendedorId) { toast.error('Selecione o vendedor'); return; }
+    if (novaItens.length === 0) { toast.error('Adicione ao menos um item'); return; }
+    for (const i of novaItens) {
+      if (i.quantidade <= 0) { toast.error('Quantidade inválida'); return; }
+      if (i.estoque !== undefined && i.quantidade > i.estoque) {
+        toast.error(`Estoque insuficiente para ${i.variante_nome}`);
+        return;
+      }
+      if (i.preco_unitario < 0) { toast.error('Preço inválido'); return; }
+    }
+    setCriando(true);
+    try {
+      const payload = {
+        tenant_id: tenantId,
+        loja_id: novaLojaId,
+        cliente_id: novaClienteId,
+        vendedor_id: novaVendedorId,
+        data_entrega: novaDataEntrega ? new Date(novaDataEntrega).toISOString() : null,
+        observacoes: novaObservacoes || null,
+        itens: novaItens.map(i => ({
+          produto_id: i.produto_id,
+          variante_id: i.variante_id,
+          quantidade: i.quantidade,
+          preco_unitario: Math.round(i.preco_unitario),
+        })),
+      };
+      const { data, error } = await (supabase as any).rpc('criar_malinha', { _payload: payload });
+      if (error) throw error;
+      const result = data as { malinha_id?: string; itens?: number } | null;
+      toast.success(`Malinha criada${result?.malinha_id ? ` (#${result.malinha_id.slice(0,8)})` : ''}`);
+      setNovaMalinhaOpen(false);
+      resetNovaMalinha();
+      await fetchMalinhas();
+    } catch (e: any) {
+      console.error('[malinhas] criar_malinha', e);
+      toast.error(e?.message || 'Falha ao criar malinha');
+    } finally {
+      setCriando(false);
+    }
+  };
+
 
   const fetchMalinhas = async () => {
     try {
