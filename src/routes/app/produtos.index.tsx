@@ -70,11 +70,12 @@ function Produtos() {
         .from("produtos")
         .select(`
           *,
-          produto_variantes!inner (
+          produto_variantes (
             *
           )
         `)
         .eq("produto_variantes.ativo", true)
+
 
         .eq("ativo", true)
         .order("created_at", { ascending: false });
