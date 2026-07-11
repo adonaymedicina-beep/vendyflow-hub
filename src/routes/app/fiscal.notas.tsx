@@ -610,20 +610,24 @@ function NotaDrawer({
 
             {/* Ações */}
             <div className="flex flex-wrap gap-2">
-              {nota.xml_url && (
-                <a href={nota.xml_url} target="_blank" rel="noreferrer">
-                  <Button variant="outline" size="sm" className="rounded-[8px] font-semibold gap-1 border-black/[0.08]">
-                    <IconDownload className="w-4 h-4" stroke={1.75} /> Baixar XML
-                  </Button>
-                </a>
-              )}
-              {nota.danfe_url && (
+              {nota.xml_url ? (
+                <XmlButton url={nota.xml_url} chave={nota.chave_acesso} />
+              ) : nota.status === "autorizada" ? (
+                <Button variant="outline" size="sm" disabled title="XML ainda não disponível" className="rounded-[8px] font-semibold gap-1 border-black/[0.08] opacity-50">
+                  <IconDownload className="w-4 h-4" stroke={1.75} /> Baixar XML
+                </Button>
+              ) : null}
+              {nota.danfe_url ? (
                 <a href={nota.danfe_url} target="_blank" rel="noreferrer">
                   <Button variant="outline" size="sm" className="rounded-[8px] font-semibold gap-1 border-black/[0.08]">
                     <IconFileText className="w-4 h-4" stroke={1.75} /> Ver DANFE
                   </Button>
                 </a>
-              )}
+              ) : nota.status === "autorizada" ? (
+                <Button variant="outline" size="sm" disabled title="DANFE ainda não disponível" className="rounded-[8px] font-semibold gap-1 border-black/[0.08] opacity-50">
+                  <IconFileText className="w-4 h-4" stroke={1.75} /> Ver DANFE
+                </Button>
+              ) : null}
               {nota.status === "rejeitada" && (
                 <Button
                   size="sm"
