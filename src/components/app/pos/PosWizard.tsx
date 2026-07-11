@@ -43,6 +43,27 @@ export const PosWizard = () => {
   const [cupomAplicado, setCupomAplicado] = useState<CupomAplicado | null>(null);
   const [pagamentos, setPagamentos] = useState<any[]>([]);
   const [taxas, setTaxas] = useState<any[]>([]);
+  const [saldoCliente, setSaldoCliente] = useState<number>(0);
+
+  // Carrega saldo de crédito/troca do cliente sempre que a seleção mudar.
+  useEffect(() => {
+    (async () => {
+      if (!tenantId || !clienteSelecionado?.id) { setSaldoCliente(0); return; }
+      try {
+        const { data, error } = await supabase
+          .from('credito_cliente')
+          .select('saldo')
+          .eq('tenant_id', tenantId)
+          .eq('cliente_id', clienteSelecionado.id)
+          .maybeSingle();
+        if (error) throw error;
+        setSaldoCliente((data as any)?.saldo ?? 0);
+      } catch (e) {
+        console.warn('Falha ao carregar saldo do cliente:', e);
+        setSaldoCliente(0);
+      }
+    })();
+  }, [tenantId, clienteSelecionado?.id]);
 
   const [clientes, setClientes] = useState<any[]>([]);
   const [produtos, setProdutos] = useState<any[]>([]);
