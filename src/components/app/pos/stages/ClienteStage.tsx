@@ -11,7 +11,7 @@
  */
 
 import React, { useState } from 'react';
-import { Search, UserPlus, ChevronRight, ChevronLeft, SlidersHorizontal, ExternalLink, Wallet, BarChart3, ShoppingBag, Calendar, Star, Smile, Heart, Loader2 } from 'lucide-react';
+import { Search, UserPlus, ChevronRight, ChevronLeft, ExternalLink, Wallet, BarChart3, ShoppingBag, Calendar, Star, Smile, Heart, Loader2 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -109,9 +109,6 @@ export const ClienteStage: React.FC<ClienteStageProps> = ({
               placeholder="Buscar por nome, telefone ou CPF..."
               className="h-12 pl-11 pr-12 bg-slate-50 border-none rounded-xl font-semibold"
             />
-            <Button variant="ghost" size="icon" className="absolute right-1 top-1/2 -translate-y-1/2 h-10 w-10 text-slate-400">
-              <SlidersHorizontal className="w-4 h-4" />
-            </Button>
           </div>
 
           <p className="text-[10px] font-black uppercase tracking-[0.2em] text-blue-600 mb-3">Clientes recentes</p>

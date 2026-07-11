@@ -18,7 +18,7 @@ import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { 
   Search, 
-  Filter, 
+   
   PauseCircle, 
   PlayCircle, 
   UserPlus, 
@@ -88,9 +88,6 @@ export function TenantsView() {
               className="pl-9 h-11 bg-slate-50 border-none font-bold rounded-xl" 
             />
           </div>
-          <Button variant="outline" size="icon" aria-label="Filtros" className="h-11 w-11 rounded-xl border-slate-100 flex-shrink-0">
-            <Filter className="w-4 h-4 text-slate-400" />
-          </Button>
         </div>
       </CardHeader>
       <CardContent className="p-0">

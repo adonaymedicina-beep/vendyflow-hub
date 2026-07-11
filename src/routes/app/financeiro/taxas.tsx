@@ -328,6 +328,8 @@ function TaxasMaquininhas() {
                   </div>
                   <Button
                     variant="ghost"
+                    disabled
+                    title="Edição de maquininhas em breve"
                     className="h-8 text-[12px] text-slate-500 hover:bg-slate-50 font-semibold"
                   >
                     Editar

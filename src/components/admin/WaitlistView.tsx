@@ -62,7 +62,18 @@ export function WaitlistView() {
           <CardTitle className="text-lg font-black text-slate-900">Lista de Espera</CardTitle>
           <CardDescription className="font-bold">Potenciais lojistas aguardando vagas ({entries.filter(e => !e.notificado).length})</CardDescription>
         </div>
-        <Button className="bg-slate-900 font-black gap-2 rounded-xl h-11 px-6 shadow-lg shadow-slate-200">
+        <Button
+          onClick={() => {
+            const proximo = entries.find((e) => !e.notificado);
+            if (!proximo) {
+              toast.info("Ninguém pendente na fila.");
+              return;
+            }
+            handleNotify(proximo.id);
+          }}
+          disabled={entries.every((e) => e.notificado)}
+          className="bg-slate-900 font-black gap-2 rounded-xl h-11 px-6 shadow-lg shadow-slate-200"
+        >
           <Send className="w-4 h-4" /> Notificar Próximo
         </Button>
       </CardHeader>

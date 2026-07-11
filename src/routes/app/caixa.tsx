@@ -715,9 +715,24 @@ function Caixa() {
         <Card className="border-none shadow-sm bg-white rounded-[28px] p-5">
           <div className="text-[11px] font-bold uppercase tracking-[0.15em] text-slate-400 mb-3 px-1">Atalhos</div>
           <div className="space-y-2.5">
-            <ShortcutRow icon={<Calendar className="w-5 h-5" />} title="Histórico de Caixas" desc="Ver todos os caixas abertos e fechados" />
-            <ShortcutRow icon={<UserCog className="w-5 h-5" />} title="Trocar Operador" desc="Alterar operador do caixa atual" />
-            <ShortcutRow icon={<Settings className="w-5 h-5" />} title="Configurações do Caixa" desc="Preferências e configurações" />
+            <ShortcutRow
+              icon={<Calendar className="w-5 h-5" />}
+              title="Histórico de Caixas"
+              desc="Ver todos os caixas abertos e fechados"
+              onClick={() => navigate({ to: "/app/caixa/historico" })}
+            />
+            <ShortcutRow
+              icon={<UserCog className="w-5 h-5" />}
+              title="Trocar Operador"
+              desc="Em breve — troque via logout/login"
+              disabled
+            />
+            <ShortcutRow
+              icon={<Settings className="w-5 h-5" />}
+              title="Configurações do Caixa"
+              desc="Preferências e configurações"
+              onClick={() => navigate({ to: "/app/configuracoes" })}
+            />
           </div>
         </Card>
       </div>
@@ -813,9 +828,15 @@ function ActionRow({ color, icon, title, desc, onClick }: {
   );
 }
 
-function ShortcutRow({ icon, title, desc }: { icon: React.ReactNode; title: string; desc: string }) {
+function ShortcutRow({ icon, title, desc, onClick, disabled }: { icon: React.ReactNode; title: string; desc: string; onClick?: () => void; disabled?: boolean }) {
   return (
-    <button className="w-full flex items-center gap-3 p-3 rounded-2xl hover:bg-slate-50 transition-all text-left">
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      title={disabled ? desc : undefined}
+      className="w-full flex items-center gap-3 p-3 rounded-2xl hover:bg-slate-50 transition-all text-left disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent"
+    >
       <div className="w-10 h-10 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">{icon}</div>
       <div className="flex-1 min-w-0">
         <div className="text-sm font-black text-slate-900">{title}</div>
