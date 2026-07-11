@@ -371,6 +371,11 @@ export const PosWizard = () => {
           maquininha_nome: p.maquininha_nome ?? null,
           taxa_porcentagem_aplicada: p.taxa_porcentagem_aplicada ?? null,
           taxa_fixa_aplicada_centavos: p.taxa_fixa_aplicada_centavos ?? null,
+          // Troco (dinheiro): opcional. Só é enviado quando o operador informou
+          // um valor recebido maior que o valor do pagamento.
+          valor_recebido: p.forma_pagamento === 'dinheiro' && p.valor_recebido != null && p.valor_recebido > p.valor
+            ? p.valor_recebido
+            : undefined,
         })),
       };
 
@@ -387,6 +392,7 @@ export const PosWizard = () => {
         desconto: Number(resp.desconto ?? 0),
         total: Number(resp.total ?? 0),
       });
+      setTrocoServidor(Number(resp.troco ?? 0));
       toast.success("Venda finalizada com sucesso! 🎉");
 
       // Dispara emissão fiscal em paralelo — não bloqueia o recibo
