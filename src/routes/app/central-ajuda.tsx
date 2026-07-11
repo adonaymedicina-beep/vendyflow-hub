@@ -288,6 +288,38 @@ function CentralAjudaPage() {
   const [cat, setCat] = useState<CatId | null>(null);
   const [artigo, setArtigo] = useState<Artigo | null>(null);
   const [chatOpen, setChatOpen] = useState(false);
+  const [feedbackSaving, setFeedbackSaving] = useState(false);
+  const [feedbackDone, setFeedbackDone] = useState<Record<string, boolean>>({});
+  const { tenantId } = useTenant();
+  const { user } = useAuth();
+
+  async function registrarFeedback(util: boolean) {
+    if (!artigo) return;
+    if (!tenantId || !user) {
+      toast.error("Faça login para votar.");
+      return;
+    }
+    if (feedbackSaving) return;
+    setFeedbackSaving(true);
+    const { error } = await supabase
+      .from("artigos_feedback" as any)
+      .upsert(
+        {
+          tenant_id: tenantId,
+          artigo_id: artigo.id,
+          user_id: user.id,
+          util,
+        },
+        { onConflict: "tenant_id,artigo_id,user_id" },
+      );
+    setFeedbackSaving(false);
+    if (error) {
+      toast.error("Não foi possível registrar seu voto.");
+      return;
+    }
+    setFeedbackDone((s) => ({ ...s, [artigo.id]: true }));
+    toast.success(util ? "Obrigado pelo feedback!" : "Vamos melhorar este artigo.");
+  }
 
   const emLista = query.trim().length > 0 || cat !== null;
 
