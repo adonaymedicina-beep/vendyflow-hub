@@ -361,13 +361,29 @@ function CheckoutPage() {
 
           {showCheckout && (
             <div className="vc-stripe-wrap">
-              <button className="vc-back-btn" onClick={() => setShowCheckout(false)}>
-                ← Alterar plano
-              </button>
+              <div className="vc-stripe-topbar">
+                <button className="vc-back-btn" onClick={() => setShowCheckout(false)} type="button">
+                  <svg viewBox="0 0 24 24" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M15 18l-6-6 6-6" />
+                  </svg>
+                  Alterar plano
+                </button>
+                <div className="vc-stripe-mini">
+                  <span className="vc-sm-name">{p.nome}</span>
+                  <span className="vc-sm-sep">·</span>
+                  <span className="vc-sm-cycle">{cycle === 'anual' ? 'Anual' : 'Mensal'}</span>
+                  <span className="vc-sm-price">R$ {fmt(cycle === 'anual' ? p.anualTotal : p.mensal)}</span>
+                </div>
+              </div>
               <div className="vc-stripe-mount">
                 <EmbeddedCheckoutProvider stripe={getStripe()} options={{ fetchClientSecret }}>
                   <EmbeddedCheckout />
                 </EmbeddedCheckoutProvider>
+              </div>
+              <div className="vc-stripe-trust">
+                <span>🔒 SSL 256-bit</span>
+                <span>🛡 PCI-DSS</span>
+                <span>✕ Cancele quando quiser</span>
               </div>
             </div>
           )}
