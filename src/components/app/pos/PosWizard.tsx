@@ -11,6 +11,7 @@ import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { useTenant } from '@/hooks/use-tenant';
 import { invalidateDashboardQueries } from '@/hooks/use-dashboard-realtime';
+import { reportError } from '@/lib/report-error.functions';
 import { WizardProgress } from './WizardProgress';
 import { ClienteStage } from './stages/ClienteStage';
 import { ProdutosStage } from './stages/ProdutosStage';
@@ -215,9 +216,13 @@ export const PosWizard = () => {
       // Fire-and-forget: NÃO usamos await na resposta para não bloquear a UI.
       void supabase.functions
         .invoke('emitir-nfce', { body: { venda_id: vId } })
-        .catch((e) => console.warn('[nfce] falha ao invocar emissão:', e));
+        .catch((e) => {
+          console.warn('[nfce] falha ao invocar emissão:', e);
+          void reportError({ data: { context: 'pos.nfce.invoke', error: e, tenant_id: tId } });
+        });
     } catch (e) {
       console.warn('[nfce] erro ao checar config fiscal:', e);
+      void reportError({ data: { context: 'pos.nfce.config', error: e, tenant_id: tId } });
     }
   };
 
