@@ -11,6 +11,7 @@
  */
 
 import { createFileRoute } from "@tanstack/react-router";
+import { requireCronSecret } from "@/lib/cron-auth.server";
 
 // Cron: reseta consumo no início de cada mês criando nova linha de cota
 // para cada loja ativa, copiando os limites configurados do mês anterior.
@@ -18,10 +19,8 @@ export const Route = createFileRoute("/api/public/hooks/reset-cotas-ia")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const apiKey = request.headers.get("apikey");
-        if (!apiKey || apiKey !== process.env.SUPABASE_PUBLISHABLE_KEY) {
-          return new Response("Unauthorized", { status: 401 });
-        }
+        const guard = requireCronSecret(request);
+        if (guard) return guard;
 
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 

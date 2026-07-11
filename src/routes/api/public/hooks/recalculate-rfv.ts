@@ -11,11 +11,15 @@
  */
 
 import { createFileRoute } from '@tanstack/react-router';
+import { requireCronSecret } from '@/lib/cron-auth.server';
 
 export const Route = createFileRoute('/api/public/hooks/recalculate-rfv')({
   server: {
     handlers: {
-      POST: async () => {
+      POST: async ({ request }) => {
+        const guard = requireCronSecret(request);
+        if (guard) return guard;
+
         const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
 
         const { data: tenants } = await supabaseAdmin
