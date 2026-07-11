@@ -87,12 +87,15 @@ const UNIDADE_OPTIONS = ["UN", "PC", "KG", "M", "CX", "PAR"];
 
 
 interface Variante {
+  id?: string;              // uuid quando já persistida — preservado no upsert
   nome: string;
   cor: string;
   tamanho: string;
   estoque: number;
   estoque_minimo: number;
+  estoque_inicial: number;  // valor carregado do banco; usado para detectar alteração explícita
 }
+
 
 interface ProdutoFormProps {
   open: boolean;
