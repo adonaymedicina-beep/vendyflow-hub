@@ -114,7 +114,7 @@ function FinanceiroDashboard() {
         const hoje = new Date().toISOString().slice(0, 10);
         const em30 = addDays(new Date(), 30).toISOString().slice(0, 10);
         const { data } = await supabase
-          .from("parcelas_crediario" as any)
+          .from("crediario_parcelas")
           .select("valor")
           .eq("tenant_id", tenantId!)
           .eq("status", "pendente")
