@@ -45,7 +45,7 @@ function RHDashboard() {
 
   const notificarFn = useServerFn(notificarFeriasVencendo);
   const notificar = useMutation({
-    mutationFn: () => notificarFn({ data: undefined as never }),
+    mutationFn: () => notificarFn(),
     onSuccess: (r) => {
       if (r.total_afetados === 0) {
         toast.success("Nenhum colaborador com férias vencendo.");
