@@ -16,7 +16,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Store, Package, MessageCircle, Users, LayoutDashboard, CreditCard, Check } from "lucide-react";
 import { toast } from "sonner";
 import { motion, AnimatePresence } from "framer-motion";
-import confetti from "canvas-confetti";
+// canvas-confetti é importado sob demanda no efeito de celebração para não pesar no bundle inicial.
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -170,13 +170,16 @@ function Onboarding() {
   useEffect(() => {
     if (effectiveDone.size >= STEPS.length && !celebratedRef.current && tenant?.id) {
       celebratedRef.current = true;
-      const fire = (ratio: number, opts: confetti.Options) =>
-        confetti({ particleCount: Math.floor(200 * ratio), spread: 70, origin: { y: 0.7 }, ...opts });
-      fire(0.25, { startVelocity: 55 });
-      fire(0.2, { spread: 60 });
-      fire(0.35, { spread: 100, decay: 0.91, scalar: 0.8 });
-      fire(0.1, { spread: 120, startVelocity: 25, decay: 0.92, scalar: 1.2 });
-      fire(0.1, { spread: 120, startVelocity: 45 });
+      void (async () => {
+        const { default: confetti } = await import("canvas-confetti");
+        const fire = (ratio: number, opts: Record<string, unknown>) =>
+          confetti({ particleCount: Math.floor(200 * ratio), spread: 70, origin: { y: 0.7 }, ...opts });
+        fire(0.25, { startVelocity: 55 });
+        fire(0.2, { spread: 60 });
+        fire(0.35, { spread: 100, decay: 0.91, scalar: 0.8 });
+        fire(0.1, { spread: 120, startVelocity: 25, decay: 0.92, scalar: 1.2 });
+        fire(0.1, { spread: 120, startVelocity: 45 });
+      })();
       toast.success("🎉 Onboarding completo! Sua loja está pronta.");
       track("onboarding_completed");
     }

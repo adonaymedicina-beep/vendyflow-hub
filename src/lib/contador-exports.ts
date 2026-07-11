@@ -12,7 +12,7 @@
  */
 
 import { supabase } from "@/integrations/supabase/client";
-import JSZip from "jszip";
+// jszip é carregado sob demanda dentro de baixarPacoteXml() (~90KB gzip).
 
 const MESES_LONGO = [
   "janeiro", "fevereiro", "março", "abril", "maio", "junho",
@@ -116,6 +116,7 @@ export async function exportarXmlNotasFiscais(opts: {
     throw new Error("Nenhuma nota fiscal autorizada encontrada no período");
   }
 
+  const { default: JSZip } = await import("jszip");
   const zip = new JSZip();
   const pasta = zip.folder("xmls")!;
 
