@@ -34,9 +34,11 @@ export interface PaletteItem {
 
 interface CommandPaletteProps {
   items: PaletteItem[];
+  /** Renderiza também um botão de gatilho (default: só o listener Ctrl/⌘+K). */
+  showTrigger?: boolean;
 }
 
-export function CommandPalette({ items }: CommandPaletteProps) {
+export function CommandPalette({ items, showTrigger = false }: CommandPaletteProps) {
   const [open, setOpen] = React.useState(false);
   const navigate = useNavigate();
 
@@ -62,23 +64,25 @@ export function CommandPalette({ items }: CommandPaletteProps) {
 
   return (
     <>
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={() => setOpen(true)}
-        className={cn(
-          "w-full justify-between gap-2 text-xs text-muted-foreground",
-          "border-slate-200 dark:border-slate-800"
-        )}
-      >
-        <span className="flex items-center gap-2">
-          <Search className="w-3.5 h-3.5" />
-          Buscar página…
-        </span>
-        <kbd className="pointer-events-none inline-flex h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium text-muted-foreground">
-          ⌘K
-        </kbd>
-      </Button>
+      {showTrigger && (
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => setOpen(true)}
+          className={cn(
+            "w-full justify-between gap-2 text-xs text-muted-foreground",
+            "border-slate-200 dark:border-slate-800"
+          )}
+        >
+          <span className="flex items-center gap-2">
+            <Search className="w-3.5 h-3.5" />
+            Buscar página…
+          </span>
+          <kbd className="pointer-events-none inline-flex h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium text-muted-foreground">
+            ⌘K
+          </kbd>
+        </Button>
+      )}
 
       <CommandDialog open={open} onOpenChange={setOpen}>
         <CommandInput placeholder="Buscar páginas, módulos, ações…" />
