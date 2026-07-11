@@ -43,7 +43,7 @@ const formas = [
 const formasSimples = formas.filter(f => f.key !== 'multiplas');
 
 export const PagamentoStage: React.FC<PagamentoStageProps> = ({
-  totalVenda, pagamentos, setPagamentos, onContinue, onBack, loading,
+  totalVenda, pagamentos, setPagamentos, onContinue, onBack, cliente, saldoCliente = 0, loading,
 }) => {
   const [forma, setForma] = useState<string>('dinheiro');
   const [multi, setMulti] = useState<any[]>([{ forma_pagamento: 'dinheiro', valor: totalVenda, parcelas: 1 }]);
