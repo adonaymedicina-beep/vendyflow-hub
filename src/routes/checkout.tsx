@@ -87,6 +87,8 @@ const aliasToKey = (s?: string): PlanKey => {
   return 'pro';
 };
 
+const keyToCadastroPlan = (p: PlanKey) => (p === 'pro' ? 'profissional' : p === 'emp' ? 'empresarial' : 'starter');
+
 export const Route = createFileRoute('/checkout')({
   validateSearch: (s: Record<string, unknown>) => ({
     plano: typeof s.plano === 'string' ? s.plano : undefined,
@@ -102,13 +104,64 @@ function CheckoutPage() {
   const [cycle, setCycle] = useState<Cycle>(search.ciclo === 'anual' ? 'anual' : 'mensal');
   const [showCheckout, setShowCheckout] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [preparingAccount, setPreparingAccount] = useState(true);
   const [user, setUser] = useState<{ id: string; email?: string } | null>(null);
 
   useEffect(() => {
-    supabase.auth.getUser().then(({ data }) => {
-      if (data.user) setUser({ id: data.user.id, email: data.user.email ?? undefined });
-    });
-  }, []);
+    let cancelled = false;
+    (async () => {
+      setPreparingAccount(true);
+      const { data } = await supabase.auth.getUser();
+      if (!data.user) {
+        if (!cancelled) setPreparingAccount(false);
+        return;
+      }
+
+      const authUser = data.user;
+      const meta = (authUser.user_metadata ?? {}) as Record<string, any>;
+      const selectedPlan = typeof meta.selected_plan === 'string' ? meta.selected_plan : keyToCadastroPlan(aliasToKey(search.plano));
+
+      const { data: membership } = await supabase
+        .from('tenant_members')
+        .select('tenant_id, tenants(id, trial_ends_at, settings)')
+        .eq('user_id', authUser.id)
+        .limit(1)
+        .maybeSingle();
+
+      if (!membership?.tenant_id && meta.signup_mode === 'pagar' && typeof meta.store_name === 'string') {
+        const address = meta.address && typeof meta.address === 'object' ? meta.address : {};
+        const segments = Array.isArray(meta.segments) ? meta.segments : ['moda'];
+        const { error } = await supabase.rpc('create_tenant_for_signup', {
+          _store_name: meta.store_name,
+          _document: typeof meta.document === 'string' ? meta.document : '',
+          _plan: selectedPlan,
+          _segments: segments,
+          _address: { ...address, start_trial: false },
+          _email: authUser.email ?? '',
+        });
+        if (error && !error.message?.includes('já possui uma loja vinculada')) {
+          toast.error(error.message || 'Não foi possível preparar sua conta para pagamento.');
+        }
+      }
+
+      const tenant = Array.isArray((membership as any)?.tenants) ? (membership as any).tenants[0] : (membership as any)?.tenants;
+      const settings = tenant?.settings && typeof tenant.settings === 'object' ? tenant.settings : {};
+      if (membership?.tenant_id && (settings.payment_required === true || settings.signup_mode === 'pagar') && tenant?.trial_ends_at) {
+        await supabase
+          .from('tenants')
+          .update({ trial_ends_at: null, status: 'suspended' })
+          .eq('id', membership.tenant_id);
+      }
+
+      if (!cancelled) {
+        setUser({ id: authUser.id, email: authUser.email ?? undefined });
+        setPreparingAccount(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [search.plano]);
 
   // Resetar checkout ao trocar plano/ciclo
   useEffect(() => {
@@ -142,6 +195,10 @@ function CheckoutPage() {
   );
 
   const iniciarPagamento = async () => {
+    if (preparingAccount) {
+      toast.info('Preparando sua conta para pagamento. Aguarde um instante.');
+      return;
+    }
     if (!user) {
       toast.error('Você precisa estar logado. Redirecionando...');
       setTimeout(() => navigate({ to: '/login' }), 800);
@@ -282,13 +339,13 @@ function CheckoutPage() {
                 </div>
               </div>
 
-              <button className={`vc-btn-pay ${loading ? 'loading' : ''}`} onClick={iniciarPagamento} disabled={loading}>
+              <button className={`vc-btn-pay ${loading ? 'loading' : ''}`} onClick={iniciarPagamento} disabled={loading || preparingAccount}>
                 {!loading ? (
                   <>
                     <svg viewBox="0 0 24 24" fill="none" strokeWidth="2.5" strokeLinecap="round">
                       <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
                     </svg>
-                    <span>Continuar para pagamento</span>
+                    <span>{preparingAccount ? 'Preparando pagamento...' : 'Continuar para pagamento'}</span>
                   </>
                 ) : (
                   <div className="vc-spinner" />
