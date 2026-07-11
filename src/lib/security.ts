@@ -21,7 +21,9 @@ export async function checkRateLimit(action: string, maxAttempts: number, window
 
   if (error) {
     console.error("Rate limit check failed:", error);
-    return true; // Fallback to allow if error
+    // FAIL CLOSED: bloqueia a ação quando não conseguimos avaliar o limite,
+    // caso contrário um atacante que force erros contornaria o rate limit.
+    return false;
   }
 
   return data;
