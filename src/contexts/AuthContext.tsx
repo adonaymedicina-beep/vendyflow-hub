@@ -61,6 +61,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       (_event, newSession) => {
         setSession(newSession);
         setUser(newSession?.user ?? null);
+        syncSessionCookie(newSession);
       },
     );
 
@@ -72,10 +73,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const s = result?.data?.session ?? null;
         setSession(s);
         setUser(s?.user ?? null);
+        syncSessionCookie(s);
       })
       .catch(() => {
         setSession(null);
         setUser(null);
+        syncSessionCookie(null);
       })
       .finally(() => setLoading(false));
 
