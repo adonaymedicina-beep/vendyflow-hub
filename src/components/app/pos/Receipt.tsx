@@ -55,6 +55,7 @@ interface ReceiptProps {
     subtotal?: number;
     desconto?: number;
     pdvName?: string;
+    troco?: number;
   };
 }
 
