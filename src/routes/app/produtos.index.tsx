@@ -207,13 +207,13 @@ function Produtos() {
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" className="h-11 px-4 rounded-xl gap-2 font-bold text-slate-500 hover:bg-slate-50">
-                <Filter className="w-4 h-4" /> {categoriaFiltro === "todas" ? "Categorias" : categoriaFiltro}
+                <Filter className="w-4 h-4" /> {categoriaNome}
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start" className="w-48 max-h-72 overflow-auto">
               <DropdownMenuItem onClick={() => setCategoriaFiltro("todas")}>Todas as categorias</DropdownMenuItem>
               {categorias.map((cat) => (
-                <DropdownMenuItem key={cat} onClick={() => setCategoriaFiltro(cat)}>{cat}</DropdownMenuItem>
+                <DropdownMenuItem key={cat.id} onClick={() => setCategoriaFiltro(cat.id)}>{cat.nome}</DropdownMenuItem>
               ))}
             </DropdownMenuContent>
           </DropdownMenu>
