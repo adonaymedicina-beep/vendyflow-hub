@@ -79,6 +79,13 @@ function PortalContador() {
   const { tenantId, tenant } = useTenant();
   const navigate = useNavigate();
 
+  const [inviteOpen, setInviteOpen] = useState(false);
+  const [inviteNome, setInviteNome] = useState("");
+  const [inviteEmail, setInviteEmail] = useState("");
+  const [inviteCpf, setInviteCpf] = useState("");
+  const [inviteSaving, setInviteSaving] = useState(false);
+
+
   const hoje = new Date();
   const mesAtual = hoje.getMonth() + 1;
   const anoAtual = hoje.getFullYear();
