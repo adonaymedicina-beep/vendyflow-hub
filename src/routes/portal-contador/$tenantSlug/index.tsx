@@ -10,7 +10,10 @@ import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { exportarXmlNotasFiscais, exportarRelatorioAnual } from "@/lib/contador-exports";
+import {
+  exportarXmlNotasFiscaisServer,
+  exportarRelatorioAnualServer,
+} from "@/lib/contador-exports.functions";
 import {
   Building2,
   BarChart3,
@@ -55,6 +58,21 @@ const MESES_LONGO = [
 
 function brl(v: number) {
   return v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+}
+
+function downloadBase64(base64: string, filename: string, mime: string) {
+  const bin = atob(base64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  const blob = new Blob([bytes], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 
 function iniciais(nome: string) {
@@ -286,12 +304,11 @@ function DashboardContador() {
         <div className="flex items-center gap-2">
           <button
             className="h-10 px-4 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 flex items-center gap-2 hover:bg-slate-50 disabled:opacity-50"
-            disabled={!tenantId}
             onClick={async () => {
-              if (!tenantId) return;
               try {
-                const { total, baixados, pendentes } = await exportarXmlNotasFiscais({ tenantId, ano: anoAtual });
-                toast.success(`ZIP gerado: ${baixados}/${total} XML(s)${pendentes > 0 ? ` — ${pendentes} pendente(s)` : ""}`);
+                const res = await exportarXmlNotasFiscaisServer({ data: { ano: anoAtual } });
+                downloadBase64(res.contentBase64, res.filename, res.mime);
+                toast.success(`ZIP gerado: ${res.baixados}/${res.total} XML(s)${res.pendentes > 0 ? ` — ${res.pendentes} pendente(s)` : ""}`);
               } catch (e: any) {
                 toast.error(e?.message || "Erro ao exportar NFes");
               }
@@ -301,12 +318,11 @@ function DashboardContador() {
           </button>
           <button
             className="h-10 px-4 rounded-xl bg-slate-900 text-white text-xs font-semibold flex items-center gap-2 hover:bg-slate-800 disabled:opacity-50"
-            disabled={!tenantId}
             onClick={async () => {
-              if (!tenantId) return;
               try {
-                await exportarRelatorioAnual({ tenantId, ano: anoAtual });
-                toast.success(`Relatório anual ${anoAtual} gerado`);
+                const res = await exportarRelatorioAnualServer({ data: { ano: anoAtual } });
+                downloadBase64(res.contentBase64, res.filename, res.mime);
+                toast.success(`Relatório anual ${res.ano} gerado`);
               } catch (e: any) {
                 toast.error(e?.message || "Erro ao gerar relatório");
               }
@@ -316,6 +332,8 @@ function DashboardContador() {
           </button>
         </div>
       </div>
+
+
 
       {/* KPIs */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
