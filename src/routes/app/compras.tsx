@@ -406,16 +406,6 @@ function NovaCompraDialog({
                     className="mt-1"
                   />
                 </div>
-                <div className="col-span-2">
-                  <Label className="text-xs font-semibold">
-                    XML da NF (opcional)
-                  </Label>
-                  {/* TODO: upload de XML (aguardando integração de storage) */}
-                  <Input type="file" accept=".xml" disabled className="mt-1" />
-                  <div className="text-xs text-slate-400 mt-1">
-                    Upload de XML será habilitado em breve.
-                  </div>
-                </div>
               </div>
             )}
           </div>
