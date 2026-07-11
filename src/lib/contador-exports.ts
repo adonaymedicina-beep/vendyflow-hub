@@ -116,6 +116,7 @@ export async function exportarXmlNotasFiscais(opts: {
     throw new Error("Nenhuma nota fiscal autorizada encontrada no período");
   }
 
+  const { default: JSZip } = await import("jszip");
   const zip = new JSZip();
   const pasta = zip.folder("xmls")!;
 
