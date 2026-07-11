@@ -11,12 +11,23 @@
  */
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.43.2";
+import { requireInternalSecret } from "../_shared/authz.ts";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-internal-secret",
+};
 
 const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
 const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const supabase = createClient(supabaseUrl, supabaseKey);
 
 Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+
+  const gate = requireInternalSecret(req, corsHeaders);
+  if (gate) return gate;
+
   try {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
