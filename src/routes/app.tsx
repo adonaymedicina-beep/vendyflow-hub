@@ -66,6 +66,14 @@ export const Route = createFileRoute("/app")({
       }
     }
 
+    // RBAC — defesa em profundidade (RLS já bloqueia a query no banco)
+    if (!isPlatformAdmin && member?.role) {
+      const resource = resourceForPath(location.pathname);
+      if (resource && !can(member.role as Role, resource)) {
+        throw redirect({ to: "/app", search: { denied: resource } });
+      }
+    }
+
     if (!isPlatformAdmin) {
       const now = Date.now();
       const { data: sub } = await supabase
