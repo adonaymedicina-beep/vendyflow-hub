@@ -257,7 +257,14 @@ function CheckoutPage() {
                     <polyline points="2 6 5 9 10 3" />
                   </svg>
                 </div>
-                <span dangerouslySetInnerHTML={{ __html: f }} />
+                {/* V-32: feats vinham de string com <strong> + dangerouslySetInnerHTML.
+                    Trocado por split em tokens seguros — futura vinda do banco não
+                    executa HTML injetado. */}
+                <span>
+                  {f.split(/<strong>(.*?)<\/strong>/g).map((seg, idx) =>
+                    idx % 2 === 1 ? <strong key={idx}>{seg}</strong> : <span key={idx}>{seg}</span>
+                  )}
+                </span>
               </li>
             ))}
           </ul>
