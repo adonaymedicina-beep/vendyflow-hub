@@ -59,6 +59,15 @@ function Login() {
   const [rememberMe, setRememberMe] = useState(false);
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  const { redirect: redirectTo } = Route.useSearch();
+  const isSafeRedirect = (p: string) => p.startsWith("/") && !p.startsWith("//");
+  const goAfterAuth = () => {
+    if (redirectTo && isSafeRedirect(redirectTo)) {
+      window.location.href = redirectTo;
+    } else {
+      navigate({ to: "/app" });
+    }
+  };
 
   const handleLogin = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
@@ -96,7 +105,7 @@ function Login() {
       if (result.redirected) return;
       if (result.error) throw result.error;
       toast.success("Login realizado com sucesso!");
-      navigate({ to: "/app" });
+      goAfterAuth();
     } catch (error: any) {
       console.error("Erro Google login:", error);
       toast.error(error?.message || "Erro ao entrar com Google.");
