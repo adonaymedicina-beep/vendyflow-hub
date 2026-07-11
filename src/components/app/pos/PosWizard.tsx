@@ -371,7 +371,10 @@ export const PosWizard = () => {
       if (clienteSelecionado?.id) {
         try {
           await supabase.rpc('atualizar_segmento_cliente' as any, { p_cliente_id: clienteSelecionado.id });
-        } catch (e) { console.warn('Segmento não atualizado:', e); }
+        } catch (e) {
+          console.warn('Segmento não atualizado:', e);
+          void reportError({ data: { context: 'pos.cliente.segmento', error: e, tenant_id: tenantId } });
+        }
       }
 
       if (clienteSelecionado?.id && clienteSelecionado?.whatsapp) {
@@ -387,7 +390,10 @@ export const PosWizard = () => {
             contexto: 'pos_venda',
             expira_em: new Date(Date.now() + 7 * 86400000).toISOString(),
           });
-        } catch (e) { console.warn('CSAT token não gerado:', e); }
+        } catch (e) {
+          console.warn('CSAT token não gerado:', e);
+          void reportError({ data: { context: 'pos.csat.token', error: e, tenant_id: tenantId } });
+        }
       }
 
       handleNext();
