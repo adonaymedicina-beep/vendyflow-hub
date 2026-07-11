@@ -12,4 +12,8 @@ export default defineConfig({
     // nitro/vite builds from this
     server: { entry: "server" },
   },
+  vite: {
+    // V-36: descartar console.* e debugger no bundle de produção.
+    esbuild: { drop: ["console", "debugger"] },
+  },
 });
