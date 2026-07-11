@@ -277,6 +277,50 @@ export const PagamentoStage: React.FC<PagamentoStageProps> = ({
             </div>
           )}
 
+          {/* Valor recebido + troco — apenas para dinheiro em forma única */}
+          {forma === 'dinheiro' && (
+            <div className="border border-slate-100 rounded-2xl p-4 bg-slate-50/50 mb-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 items-end">
+                <div>
+                  <p className="text-[10px] font-black uppercase tracking-widest text-slate-500 mb-1">Valor recebido (opcional)</p>
+                  <Input
+                    type="number" step="0.01" min="0"
+                    value={valorRecebido != null ? (valorRecebido / 100).toString() : ''}
+                    onChange={(e) => {
+                      const raw = e.target.value;
+                      if (raw === '' || raw == null) { setValorRecebido(undefined); return; }
+                      const cents = Math.round(parseFloat(raw) * 100);
+                      setValorRecebido(Number.isFinite(cents) ? cents : undefined);
+                    }}
+                    placeholder={(totalVenda / 100).toFixed(2)}
+                    className="h-10 rounded-lg text-sm font-bold"
+                  />
+                </div>
+                <div>
+                  <p className="text-[10px] font-black uppercase tracking-widest text-slate-500 mb-1">Troco</p>
+                  <div className={cn(
+                    "h-10 flex items-center justify-end px-3 rounded-lg border font-black text-lg tabular-nums",
+                    trocoAtual > 0
+                      ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                      : "border-slate-100 bg-white text-slate-400",
+                  )}>
+                    {brl(trocoAtual)}
+                  </div>
+                </div>
+              </div>
+              {valorRecebidoInvalido && (
+                <p className="mt-2 text-[11px] font-bold text-red-600">
+                  Valor recebido menor que o total ({brl(totalVenda)}). Ajuste ou deixe em branco para pagar o valor exato.
+                </p>
+              )}
+              {!valorRecebidoInvalido && (
+                <p className="mt-2 text-[11px] font-bold text-slate-400">
+                  Deixe em branco quando o cliente pagar o valor exato. O troco só entra em dinheiro.
+                </p>
+              )}
+            </div>
+          )}
+
           {forma === 'multiplas' && (
             <div className="border border-slate-100 rounded-2xl p-4 bg-slate-50/50">
               <div className="flex items-center justify-between mb-3">
