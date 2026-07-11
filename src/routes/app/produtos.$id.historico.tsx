@@ -67,17 +67,21 @@ const eventoMeta: Record<EventoTipo, { label: string; icon: any; color: string; 
 
 function HistoricoProduto() {
   const { id } = Route.useParams();
+  const { tenantId } = useTenant();
   const [tab, setTab] = useState("timeline");
   const [search, setSearch] = useState("");
   const [tipoFiltro, setTipoFiltro] = useState<string>("todos");
 
-  const { data: produto, isLoading } = useQuery({
-    queryKey: ["produto-detalhe", id],
+  // Produto: valida que pertence ao tenant ativo (RLS + filtro explícito).
+  const { data: produto, isLoading, isError } = useQuery({
+    queryKey: ["produto-detalhe", id, tenantId],
+    enabled: !!id && !!tenantId,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("produtos")
         .select("*, categorias(nome), produto_variantes(*), fotos_produto(url_imagem)")
         .eq("id", id)
+        .eq("tenant_id", tenantId!)
         .maybeSingle();
       if (error) throw error;
       return data;
@@ -85,30 +89,53 @@ function HistoricoProduto() {
   });
 
   const { data: itensVenda = [] } = useQuery({
-    queryKey: ["produto-vendas", id],
+    queryKey: ["produto-vendas", id, tenantId],
+    enabled: !!produto && !!tenantId,
     queryFn: async () => {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from("itens_venda")
-        .select("*, vendas(id, created_at, status, cliente_id, total, clientes(nome))")
+        .select("*, vendas(id, created_at, status, cliente_id, total, tenant_id, clientes(nome))")
+        .eq("tenant_id", tenantId!)
         .eq("produto_id", id)
         .order("created_at", { ascending: false })
         .limit(200);
+      if (error) throw error;
       return data || [];
     },
   });
 
   const { data: movs = [] } = useQuery({
-    queryKey: ["produto-movs", id, produto?.id],
-    enabled: !!produto,
+    queryKey: ["produto-movs", id, produto?.id, tenantId],
+    enabled: !!produto && !!tenantId,
     queryFn: async () => {
       const varianteIds = (produto?.produto_variantes || []).map((v: any) => v.id);
       if (varianteIds.length === 0) return [];
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from("movimentacoes_estoque")
-        .select("id, tipo, quantidade, motivo, created_at, variante_id, produto_variantes!inner(id, produto_id, produtos(nome))")
+        .select("id, tipo, quantidade, motivo, created_at, created_by, variante_id, loja_id, tenant_id")
+        .eq("tenant_id", tenantId!)
         .in("variante_id", varianteIds)
         .order("created_at", { ascending: false })
         .limit(200);
+      if (error) throw error;
+      return data || [];
+    },
+  });
+
+  // Auditoria: mudanças no cadastro/preço registradas em audit_logs.
+  const { data: auditoria = [] } = useQuery({
+    queryKey: ["produto-auditoria", id, tenantId],
+    enabled: !!id && !!tenantId,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("audit_logs")
+        .select("id, action, resource, resource_id, actor_user_id, details, created_at, tenant_id")
+        .eq("tenant_id", tenantId!)
+        .eq("resource", "produto")
+        .eq("resource_id", id)
+        .order("created_at", { ascending: false })
+        .limit(200);
+      if (error) throw error;
       return data || [];
     },
   });
@@ -119,8 +146,9 @@ function HistoricoProduto() {
   );
 
   const stats = useMemo(() => {
-    const vendidas = itensVenda.reduce((s: number, i: any) => s + (i.quantidade || 0), 0);
-    const faturado = itensVenda.reduce((s: number, i: any) => s + ((i.preco_unitario || 0) * (i.quantidade || 0)), 0);
+    const finalizadas = itensVenda.filter((i: any) => i.vendas?.status !== "cancelada" && i.vendas?.status !== "devolvida");
+    const vendidas = finalizadas.reduce((s: number, i: any) => s + (i.quantidade || 0), 0);
+    const faturado = finalizadas.reduce((s: number, i: any) => s + ((i.preco_unitario || 0) * (i.quantidade || 0)), 0);
     const custoUnit = produto?.preco_custo || 0;
     const lucro = faturado - (vendidas * custoUnit);
     const ultimaVenda = itensVenda[0]?.vendas?.created_at;
@@ -128,37 +156,88 @@ function HistoricoProduto() {
     return { vendidas, faturado, lucro, ultimaVenda, ultimaMov };
   }, [itensVenda, movs, produto]);
 
-  // Timeline mock + reais
+  // Timeline construída somente a partir de dados reais (produto, movs, vendas, audit).
   const timeline = useMemo(() => {
-    const eventos: Array<{ tipo: EventoTipo; data: string; usuario: string; qtd?: number; saldo?: number; obs?: string }> = [];
-    if (produto?.created_at) eventos.push({ tipo: "cadastro", data: produto.created_at, usuario: "Sistema", obs: `Produto "${produto.nome}" cadastrado no catálogo` });
+    const eventos: Array<{
+      tipo: EventoTipo;
+      data: string;
+      usuario: string;
+      qtd?: number;
+      saldo?: number;
+      obs?: string;
+      referencia?: string;
+    }> = [];
+
+    if (produto?.created_at) {
+      eventos.push({
+        tipo: "cadastro",
+        data: produto.created_at,
+        usuario: "Sistema",
+        obs: `Produto "${produto.nome}" cadastrado no catálogo`,
+        referencia: `produto:${produto.id}`,
+      });
+    }
+
     movs.forEach((m: any) => {
       const t = String(m.tipo || "").toLowerCase();
-      const tipo: EventoTipo =
-        t === "entrada" ? "entrada" :
-        t === "saida" ? "baixa" :
-        t === "ajuste" ? "ajuste" :
-        t === "transferencia" ? "transferencia" :
-        t === "perda" ? "perda" :
-        t === "cancelamento" ? "cancelamento" :
-        "entrada";
-      eventos.push({ tipo, data: m.created_at, usuario: "Sistema", qtd: m.quantidade, obs: m.motivo });
-    });
-    itensVenda.slice(0, 50).forEach((i: any) => {
+      let tipo: EventoTipo = "ajuste";
+      if (t === "entrada") tipo = "entrada";
+      else if (t === "saida") tipo = "baixa";
+      else if (t === "ajuste") tipo = "ajuste";
+      else if (t === "transferencia") tipo = "transferencia";
+      else if (t === "perda") tipo = "perda";
+      else if (t === "inventario") tipo = "inventario";
+      else if (t === "cancelamento") tipo = "cancelamento";
       eventos.push({
-        tipo: i.vendas?.status === "cancelada" ? "cancelamento" : "venda",
-        data: i.vendas?.created_at || i.created_at,
-        usuario: i.vendas?.clientes?.nome || "Cliente",
-        qtd: i.quantidade,
-        obs: `Pedido #${(i.vendas?.id || "").slice(0, 8)} · ${brl((i.preco_unitario || 0) * (i.quantidade || 0))}`,
+        tipo,
+        data: m.created_at,
+        usuario: m.created_by ? `Usuário ${String(m.created_by).slice(0, 8)}` : "Sistema",
+        qtd: m.quantidade,
+        obs: m.motivo || undefined,
+        referencia: `mov:${m.id}`,
       });
     });
+
+    itensVenda.forEach((i: any) => {
+      const status = i.vendas?.status;
+      eventos.push({
+        tipo: status === "cancelada" || status === "devolvida" ? "cancelamento" : "venda",
+        data: i.vendas?.created_at || i.created_at,
+        usuario: i.vendas?.clientes?.nome || "Venda balcão",
+        qtd: i.quantidade,
+        obs: `Pedido #${(i.vendas?.id || "").slice(0, 8)} · ${brl((i.preco_unitario || 0) * (i.quantidade || 0))}`,
+        referencia: `venda:${i.vendas?.id}`,
+      });
+    });
+
+    auditoria.forEach((a: any) => {
+      const action = String(a.action || "").toLowerCase();
+      let tipo: EventoTipo = "alteracao";
+      if (action.includes("preco") || action.includes("price")) tipo = "preco";
+      else if (action.includes("delete") || action.includes("remove")) tipo = "perda";
+      const det = a.details ?? {};
+      const obs =
+        typeof det === "object" && det
+          ? Object.entries(det)
+              .slice(0, 4)
+              .map(([k, v]) => `${k}: ${String(v)}`)
+              .join(" · ")
+          : undefined;
+      eventos.push({
+        tipo,
+        data: a.created_at,
+        usuario: a.actor_user_id ? `Usuário ${String(a.actor_user_id).slice(0, 8)}` : "Sistema",
+        obs: obs || a.action,
+        referencia: `audit:${a.id}`,
+      });
+    });
+
     return eventos.sort((a, b) => new Date(b.data).getTime() - new Date(a.data).getTime());
-  }, [produto, movs, itensVenda]);
+  }, [produto, movs, itensVenda, auditoria]);
 
   const timelineFiltrada = timeline.filter(e => {
     if (tipoFiltro !== "todos" && e.tipo !== tipoFiltro) return false;
-    if (search && !`${eventoMeta[e.tipo].label} ${e.usuario} ${e.obs}`.toLowerCase().includes(search.toLowerCase())) return false;
+    if (search && !`${eventoMeta[e.tipo].label} ${e.usuario} ${e.obs ?? ""} ${e.referencia ?? ""}`.toLowerCase().includes(search.toLowerCase())) return false;
     return true;
   });
 
