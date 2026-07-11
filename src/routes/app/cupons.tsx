@@ -236,7 +236,7 @@ function CuponsPage() {
           { label: "Total de cupons", value: totalCount, color: "#4F3EF5" },
           { label: "Ativos", value: activeCount, color: "#0F6E56" },
           { label: "Usados este mês", value: stats?.usedMonth ?? 0, color: "#0F172A" },
-          { label: "Desconto concedido", value: brl(stats?.discount ?? 0), color: "#0F172A" },
+          { label: "Desconto concedido", value: brl((stats?.discount ?? 0) / 100), color: "#0F172A" },
         ].map((s, i) => (
           <div key={i} className={cn("px-5 py-3.5", i > 0 && "border-l")} style={{ borderColor: "rgba(0,0,0,0.06)" }}>
             <div className="text-[11px] uppercase tracking-wider text-slate-500 font-medium">{s.label}</div>
