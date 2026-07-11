@@ -88,6 +88,8 @@ export const PagamentoStage: React.FC<PagamentoStageProps> = ({
   const [multi, setMulti] = useState<any[]>([{ forma_pagamento: 'dinheiro', valor: totalVenda, parcelas: 1 }]);
   const [obsOpen, setObsOpen] = useState(false);
   const [obs, setObs] = useState('');
+  // Valor recebido em dinheiro (centavos). undefined = paga exato / não informado.
+  const [valorRecebido, setValorRecebido] = useState<number | undefined>(undefined);
 
   // Lista distinta de maquininhas ativas para o tenant
   const maquininhas = useMemo(() => {
@@ -102,13 +104,21 @@ export const PagamentoStage: React.FC<PagamentoStageProps> = ({
       setMaquininha(maquininhas[0]);
     }
     if (forma !== 'credito') setParcelas(1);
+    if (forma !== 'dinheiro') setValorRecebido(undefined);
   }, [forma, maquininhas, maquininha]);
+
+  // Troco calculado em tempo real (só para dinheiro em forma única).
+  const trocoAtual = forma === 'dinheiro' && valorRecebido != null && valorRecebido >= totalVenda
+    ? valorRecebido - totalVenda
+    : 0;
+  const valorRecebidoInvalido = forma === 'dinheiro' && valorRecebido != null && valorRecebido < totalVenda;
 
   // Constrói o pagamento único e envia ao wizard
   useEffect(() => {
     if (forma === 'multiplas') return;
     const taxaResolvida = FORMAS_COM_TAXA.has(forma) ? resolverTaxa(taxas, maquininha || null, forma, parcelas) : null;
     const taxa_valor = calcTaxaValor(taxaResolvida, totalVenda);
+    const temTroco = forma === 'dinheiro' && valorRecebido != null && valorRecebido >= totalVenda;
     setPagamentos([{
       forma_pagamento: forma,
       valor: totalVenda,
@@ -117,9 +127,11 @@ export const PagamentoStage: React.FC<PagamentoStageProps> = ({
       maquininha_nome: taxaResolvida?.nome_maquininha ?? null,
       taxa_porcentagem_aplicada: taxaResolvida?.taxa_porcentagem ?? null,
       taxa_fixa_aplicada_centavos: taxaResolvida?.taxa_fixa_centavos ?? null,
+      valor_recebido: temTroco ? valorRecebido : undefined,
+      troco: temTroco ? (valorRecebido as number) - totalVenda : 0,
     }]);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [forma, maquininha, parcelas, totalVenda]);
+  }, [forma, maquininha, parcelas, totalVenda, valorRecebido]);
 
   const setarFormaUnica = (key: string) => {
     setForma(key);
