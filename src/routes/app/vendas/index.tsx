@@ -58,7 +58,7 @@ export const Route = createFileRoute("/app/vendas/")({
   component: HistoricoVendas,
 });
 
-const PAGE_SIZE = 10;
+const PAGE_SIZE = 50;
 const BRAND = "#4F3EF5";
 const LIGHT = "#EEEDFE";
 const DARK = "#3C3489";
