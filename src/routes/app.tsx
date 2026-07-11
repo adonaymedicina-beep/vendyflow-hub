@@ -174,6 +174,7 @@ function AppLayout() {
           </div>
         </main>
       </div>
+      <CommandPalette items={PALETTE_ITEMS} />
     </div>
   );
 }
