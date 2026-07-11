@@ -643,7 +643,7 @@ export const PosWizard = () => {
           )
         )}
 
-        {currentStep === 5 && (
+        {currentStep === 7 && (
           <FinalizacaoStage
             venda={{ id: vendaId, cart, pagamentos: pagamentos.length > 0 ? pagamentos : [{ forma_pagamento: 'dinheiro', valor: totaisServidor?.total ?? totalVenda, parcelas: 1 }], vendedores: vendedoresSelecionados, total: totaisServidor?.total ?? totalVenda, subtotal: totaisServidor?.subtotal ?? subtotalBruto, desconto: totaisServidor?.desconto ?? descontoTotalCents, cliente: clienteSelecionado, numero: vendaNumero, troco: trocoServidor }}
             onNovaVenda={resetVenda}
