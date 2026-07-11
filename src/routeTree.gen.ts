@@ -56,6 +56,7 @@ import { Route as AppBackupsRouteImport } from './routes/app/backups'
 import { Route as AppAutomacoesRouteImport } from './routes/app/automacoes'
 import { Route as AppAssistenteRouteImport } from './routes/app/assistente'
 import { Route as AppAlertasRouteImport } from './routes/app/alertas'
+import { Route as ApiSessionRouteImport } from './routes/api/session'
 import { Route as PortalContadorTenantSlugIndexRouteImport } from './routes/portal-contador/$tenantSlug/index'
 import { Route as AppVendasIndexRouteImport } from './routes/app/vendas/index'
 import { Route as AppRhIndexRouteImport } from './routes/app/rh/index'
@@ -356,6 +357,11 @@ const AppAlertasRoute = AppAlertasRouteImport.update({
   id: '/alertas',
   path: '/alertas',
   getParentRoute: () => AppRoute,
+} as any)
+const ApiSessionRoute = ApiSessionRouteImport.update({
+  id: '/api/session',
+  path: '/api/session',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const PortalContadorTenantSlugIndexRoute =
   PortalContadorTenantSlugIndexRouteImport.update({
@@ -716,6 +722,7 @@ export interface FileRoutesByFullPath {
   '/sobre': typeof SobreRoute
   '/termos': typeof TermosRoute
   '/unsubscribe': typeof UnsubscribeRoute
+  '/api/session': typeof ApiSessionRoute
   '/app/alertas': typeof AppAlertasRoute
   '/app/assistente': typeof AppAssistenteRoute
   '/app/automacoes': typeof AppAutomacoesRoute
@@ -828,6 +835,7 @@ export interface FileRoutesByTo {
   '/sobre': typeof SobreRoute
   '/termos': typeof TermosRoute
   '/unsubscribe': typeof UnsubscribeRoute
+  '/api/session': typeof ApiSessionRoute
   '/app/alertas': typeof AppAlertasRoute
   '/app/assistente': typeof AppAssistenteRoute
   '/app/automacoes': typeof AppAutomacoesRoute
@@ -938,6 +946,7 @@ export interface FileRoutesById {
   '/sobre': typeof SobreRoute
   '/termos': typeof TermosRoute
   '/unsubscribe': typeof UnsubscribeRoute
+  '/api/session': typeof ApiSessionRoute
   '/app/alertas': typeof AppAlertasRoute
   '/app/assistente': typeof AppAssistenteRoute
   '/app/automacoes': typeof AppAutomacoesRoute
@@ -1053,6 +1062,7 @@ export interface FileRouteTypes {
     | '/sobre'
     | '/termos'
     | '/unsubscribe'
+    | '/api/session'
     | '/app/alertas'
     | '/app/assistente'
     | '/app/automacoes'
@@ -1165,6 +1175,7 @@ export interface FileRouteTypes {
     | '/sobre'
     | '/termos'
     | '/unsubscribe'
+    | '/api/session'
     | '/app/alertas'
     | '/app/assistente'
     | '/app/automacoes'
@@ -1274,6 +1285,7 @@ export interface FileRouteTypes {
     | '/sobre'
     | '/termos'
     | '/unsubscribe'
+    | '/api/session'
     | '/app/alertas'
     | '/app/assistente'
     | '/app/automacoes'
@@ -1388,6 +1400,7 @@ export interface RootRouteChildren {
   SobreRoute: typeof SobreRoute
   TermosRoute: typeof TermosRoute
   UnsubscribeRoute: typeof UnsubscribeRoute
+  ApiSessionRoute: typeof ApiSessionRoute
   CsatTokenRoute: typeof CsatTokenRoute
   EmailUnsubscribeRoute: typeof EmailUnsubscribeRoute
   NpsTokenRoute: typeof NpsTokenRoute
@@ -1745,6 +1758,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/app/alertas'
       preLoaderRoute: typeof AppAlertasRouteImport
       parentRoute: typeof AppRoute
+    }
+    '/api/session': {
+      id: '/api/session'
+      path: '/api/session'
+      fullPath: '/api/session'
+      preLoaderRoute: typeof ApiSessionRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/portal-contador/$tenantSlug/': {
       id: '/portal-contador/$tenantSlug/'
@@ -2424,6 +2444,7 @@ const rootRouteChildren: RootRouteChildren = {
   SobreRoute: SobreRoute,
   TermosRoute: TermosRoute,
   UnsubscribeRoute: UnsubscribeRoute,
+  ApiSessionRoute: ApiSessionRoute,
   CsatTokenRoute: CsatTokenRoute,
   EmailUnsubscribeRoute: EmailUnsubscribeRoute,
   NpsTokenRoute: NpsTokenRoute,

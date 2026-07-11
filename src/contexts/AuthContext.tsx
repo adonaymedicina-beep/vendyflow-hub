@@ -19,25 +19,38 @@ import {
 } from "react";
 import type { Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
-import { SESSION_COOKIE_NAME } from "@/lib/auth-ssr.functions";
 
 /**
- * Espelha o access_token da sessão Supabase em um cookie same-site.
- * Necessário para que o beforeLoad rodando no servidor (SSR) consiga verificar
- * a sessão em /app antes de renderizar o shell autenticado. Não é httpOnly
- * porque o próprio cliente precisa escrevê-lo — o cookie carrega apenas o
- * access_token curto (já expirável), e o servidor revalida via Supabase Auth.
+ * Sincroniza o access_token com um cookie httpOnly gerenciado pelo servidor
+ * (POST/DELETE em /api/session). O cookie é usado pelo SSR guard em /app
+ * (verifyServerSession) para validar a sessão antes de renderizar.
+ *
+ * Em vez de gravar via document.cookie (legível por qualquer script → XSS),
+ * o token só circula até o endpoint e volta como Set-Cookie httpOnly+Secure.
  */
-function syncSessionCookie(session: Session | null) {
-  if (typeof document === "undefined") return;
-  const isHttps = typeof window !== "undefined" && window.location.protocol === "https:";
-  const secure = isHttps ? "; Secure" : "";
-  if (session?.access_token) {
-    const expMs = (session.expires_at ?? 0) * 1000;
-    const maxAge = Math.max(0, Math.floor((expMs - Date.now()) / 1000));
-    document.cookie = `${SESSION_COOKIE_NAME}=${session.access_token}; Path=/; SameSite=Lax; Max-Age=${maxAge}${secure}`;
-  } else {
-    document.cookie = `${SESSION_COOKIE_NAME}=; Path=/; SameSite=Lax; Max-Age=0${secure}`;
+async function syncSessionCookie(session: Session | null) {
+  if (typeof window === "undefined") return;
+  try {
+    if (session?.access_token) {
+      await fetch("/api/session", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          access_token: session.access_token,
+          expires_at: session.expires_at,
+        }),
+        credentials: "same-origin",
+        keepalive: true,
+      });
+    } else {
+      await fetch("/api/session", {
+        method: "DELETE",
+        credentials: "same-origin",
+        keepalive: true,
+      });
+    }
+  } catch {
+    // Falha de rede aqui não bloqueia o app; o guard do cliente ainda vale.
   }
 }
 
