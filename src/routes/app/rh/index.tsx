@@ -198,7 +198,14 @@ function RHDashboard() {
                       <p className="text-[10px] font-bold text-red-500 uppercase">3 colaboradores próximos ao limite de 12 meses</p>
                     </div>
                   </div>
-                  <Button size="sm" className="bg-red-600 hover:bg-red-700 text-white font-black text-[10px] rounded-lg">NOTIFICAR</Button>
+                  <Button
+                    size="sm"
+                    className="bg-red-600 hover:bg-red-700 text-white font-black text-[10px] rounded-lg"
+                    disabled={notificar.isPending}
+                    onClick={() => notificar.mutate()}
+                  >
+                    {notificar.isPending ? "ENVIANDO..." : "NOTIFICAR"}
+                  </Button>
                </div>
 
                <div className="space-y-4">
