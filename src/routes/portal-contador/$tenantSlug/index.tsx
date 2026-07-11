@@ -290,8 +290,8 @@ function DashboardContador() {
             onClick={async () => {
               if (!tenantId) return;
               try {
-                const { total } = await exportarXmlNotasFiscais({ tenantId, ano: anoAtual });
-                toast.success(`${total} nota(s) exportada(s)`);
+                const { total, baixados, pendentes } = await exportarXmlNotasFiscais({ tenantId, ano: anoAtual });
+                toast.success(`ZIP gerado: ${baixados}/${total} XML(s)${pendentes > 0 ? ` — ${pendentes} pendente(s)` : ""}`);
               } catch (e: any) {
                 toast.error(e?.message || "Erro ao exportar NFes");
               }
