@@ -317,7 +317,7 @@ function AlertasPage() {
                     <Button size="sm" variant="outline" onClick={() => navigate({ to: "/app/configuracoes/fiscal" })}>
                       Configurações fiscais
                     </Button>
-                    <Button size="sm" onClick={() => navigate({ to: "/app/configuracoes" })}>
+                    <Button size="sm" onClick={() => navigate({ to: "/checkout" })}>
                       Fazer upgrade
                     </Button>
                   </div>

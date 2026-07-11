@@ -24,6 +24,9 @@ import {
 } from "@tabler/icons-react";
 
 export const Route = createFileRoute("/app/cupons")({
+  validateSearch: (s: Record<string, unknown>) => ({
+    segmento_id: typeof s.segmento_id === "string" ? s.segmento_id : undefined,
+  }),
   component: CuponsPage,
 });
 
