@@ -432,26 +432,205 @@ function MalinhaFashion() {
           </h1>
           
         </div>
-        <Button className="h-12 px-6 rounded-2xl bg-blue-600 hover:bg-blue-700 shadow-lg shadow-blue-200 font-bold gap-2" onClick={() => setNovaMalinhaOpen(true)}>
+        <Button className="h-12 px-6 rounded-2xl bg-blue-600 hover:bg-blue-700 shadow-lg shadow-blue-200 font-bold gap-2" onClick={handleOpenNovaMalinha}>
           <Plus className="w-5 h-5" />
           Nova Malinha
         </Button>
       </div>
 
-      <Dialog open={novaMalinhaOpen} onOpenChange={setNovaMalinhaOpen}>
-        <DialogContent>
+      <Dialog open={novaMalinhaOpen} onOpenChange={(o) => { if (!criando) setNovaMalinhaOpen(o); }}>
+        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Nova Malinha</DialogTitle>
+            <DialogTitle className="flex items-center gap-2">
+              <Package className="w-5 h-5 text-blue-600" />
+              Nova Malinha
+            </DialogTitle>
+            <DialogDescription>
+              Reserve produtos para envio à revendedora. O estoque será reservado no momento da criação.
+            </DialogDescription>
           </DialogHeader>
-          <p className="text-sm text-slate-500">
-            Use o módulo de Malinhas para registrar saídas de produtos para revendedoras.
-            Selecione uma revendedora e os produtos abaixo para criar uma nova malinha.
-          </p>
-          <div className="pt-4 flex justify-end gap-2">
-            <Button variant="outline" onClick={() => setNovaMalinhaOpen(false)}>Fechar</Button>
-          </div>
+
+          {formLoading ? (
+            <div className="py-12 flex items-center justify-center text-slate-400 gap-2">
+              <Loader2 className="w-4 h-4 animate-spin" /> Carregando dados...
+            </div>
+          ) : (
+            <div className="space-y-4 py-2">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div>
+                  <label className="text-xs font-bold text-slate-600 mb-1 block uppercase tracking-wide">Loja</label>
+                  <select
+                    className="w-full h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm"
+                    value={novaLojaId}
+                    onChange={(e) => setNovaLojaId(e.target.value)}
+                    disabled={criando}
+                  >
+                    <option value="">Selecione...</option>
+                    {lojas.map(l => <option key={l.id} value={l.id}>{l.nome}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label className="text-xs font-bold text-slate-600 mb-1 block uppercase tracking-wide">Cliente</label>
+                  <select
+                    className="w-full h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm"
+                    value={novaClienteId}
+                    onChange={(e) => setNovaClienteId(e.target.value)}
+                    disabled={criando}
+                  >
+                    <option value="">Selecione...</option>
+                    {clientesList.map(c => <option key={c.id} value={c.id}>{c.nome}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label className="text-xs font-bold text-slate-600 mb-1 block uppercase tracking-wide">Vendedor</label>
+                  <select
+                    className="w-full h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm"
+                    value={novaVendedorId}
+                    onChange={(e) => setNovaVendedorId(e.target.value)}
+                    disabled={criando}
+                  >
+                    <option value="">Selecione...</option>
+                    {vendedoresList.map(v => <option key={v.user_id} value={v.user_id}>{v.nome || v.user_id.slice(0,8)}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label className="text-xs font-bold text-slate-600 mb-1 block uppercase tracking-wide">Data prevista de entrega</label>
+                  <Input
+                    type="datetime-local"
+                    value={novaDataEntrega}
+                    onChange={(e) => setNovaDataEntrega(e.target.value)}
+                    disabled={criando}
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="text-xs font-bold text-slate-600 mb-1 block uppercase tracking-wide">Observações</label>
+                <Input
+                  placeholder="Opcional"
+                  value={novaObservacoes}
+                  onChange={(e) => setNovaObservacoes(e.target.value)}
+                  disabled={criando}
+                />
+              </div>
+
+              <div className="rounded-xl border border-slate-200 p-3 bg-slate-50/50">
+                <p className="text-xs font-bold text-slate-600 mb-2 uppercase tracking-wide">Adicionar produto</p>
+                <div className="grid grid-cols-1 md:grid-cols-[1fr_1fr_auto] gap-2">
+                  <select
+                    className="h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm"
+                    value={addProdutoId}
+                    onChange={(e) => { setAddProdutoId(e.target.value); setAddVarianteId(""); }}
+                    disabled={criando}
+                  >
+                    <option value="">Produto...</option>
+                    {produtosList.map(p => <option key={p.id} value={p.id}>{p.nome}</option>)}
+                  </select>
+                  <select
+                    className="h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm disabled:opacity-50"
+                    value={addVarianteId}
+                    onChange={(e) => setAddVarianteId(e.target.value)}
+                    disabled={criando || !addProdutoId}
+                  >
+                    <option value="">Variante...</option>
+                    {variantesDoProduto.map((v: any) => (
+                      <option key={v.id} value={v.id} disabled={(v.estoque ?? 0) <= 0}>
+                        {v.nome} — estoque {v.estoque ?? 0}
+                      </option>
+                    ))}
+                  </select>
+                  <Button
+                    type="button"
+                    onClick={handleAddItem}
+                    disabled={criando || !addProdutoId || !addVarianteId}
+                    className="h-10 gap-1"
+                  >
+                    <Plus className="w-4 h-4" /> Adicionar
+                  </Button>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <p className="text-xs font-bold text-slate-600 uppercase tracking-wide">
+                  Itens ({novaItens.length})
+                </p>
+                {novaItens.length === 0 ? (
+                  <p className="text-sm text-slate-400 italic text-center py-6 border border-dashed border-slate-200 rounded-xl">
+                    Nenhum item adicionado.
+                  </p>
+                ) : (
+                  <div className="space-y-2">
+                    {novaItens.map((i) => (
+                      <div key={i.variante_id} className="flex items-center gap-2 p-2 rounded-lg border border-slate-200 bg-white">
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-bold text-slate-800 truncate">{i.produto_nome}</p>
+                          <p className="text-xs text-slate-500 truncate">{i.variante_nome} • estoque {i.estoque ?? 0}</p>
+                        </div>
+                        <div className="w-20">
+                          <label className="text-[10px] text-slate-400 block">Qtd</label>
+                          <Input
+                            type="number"
+                            min={1}
+                            max={i.estoque ?? undefined}
+                            value={i.quantidade}
+                            onChange={(e) => updateItemLocal(i.variante_id, { quantidade: Math.max(1, parseInt(e.target.value || '1', 10)) })}
+                            className="h-8"
+                            disabled={criando}
+                          />
+                        </div>
+                        <div className="w-28">
+                          <label className="text-[10px] text-slate-400 block">Preço (R$)</label>
+                          <Input
+                            type="number"
+                            min={0}
+                            step={0.01}
+                            value={(i.preco_unitario / 100).toFixed(2)}
+                            onChange={(e) => updateItemLocal(i.variante_id, { preco_unitario: Math.round(parseFloat(e.target.value || '0') * 100) })}
+                            className="h-8"
+                            disabled={criando}
+                          />
+                        </div>
+                        <div className="w-24 text-right">
+                          <label className="text-[10px] text-slate-400 block">Subtotal</label>
+                          <p className="text-sm font-bold text-slate-800">{brl(i.preco_unitario * i.quantidade)}</p>
+                        </div>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8 text-red-500"
+                          onClick={() => removeItemLocal(i.variante_id)}
+                          disabled={criando}
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="flex items-center justify-between pt-2 border-t border-slate-100">
+                <p className="text-xs text-slate-500">Total estimado</p>
+                <p className="text-xl font-black text-slate-800">{brl(totalNovaMalinha)}</p>
+              </div>
+            </div>
+          )}
+
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setNovaMalinhaOpen(false)} disabled={criando}>
+              Cancelar
+            </Button>
+            <Button
+              onClick={handleCriarMalinha}
+              disabled={criando || formLoading || novaItens.length === 0}
+              className="bg-blue-600 hover:bg-blue-700 text-white font-bold"
+            >
+              {criando ? (<><Loader2 className="w-4 h-4 animate-spin mr-2" />Criando...</>) : 'Criar Malinha'}
+            </Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
+
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <Card className="border-none shadow-sm bg-blue-50">
