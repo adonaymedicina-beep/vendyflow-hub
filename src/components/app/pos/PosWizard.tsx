@@ -332,7 +332,7 @@ export const PosWizard = () => {
 
       // 4) Caixa aberto — obrigatório para pagamentos em dinheiro/pix/cartão/boleto.
       //    NÃO abre automaticamente com saldo 0 (destruiria o controle de caixa).
-      const precisaCaixa = pagamentosPrecisamCaixa(pagamentos);
+      const precisaCaixa = requiresCaixa;
       if (precisaCaixa && !sessaoCaixa) {
         throw new Error(`Abra o caixa da loja "${loja.nome}" antes de finalizar a venda.`);
       }
