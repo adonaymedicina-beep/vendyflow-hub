@@ -186,7 +186,17 @@ function CalendarioFiscal() {
             <span className="font-semibold text-amber-900">{primeiroVencido.nome_imposto}</span>
             <span className="text-amber-800"> está vencido há {Math.abs(diasAte(primeiroVencido.data_vencimento))} dias</span>
           </div>
-          <Button size="sm" variant="outline" className="border-amber-300 text-amber-900 hover:bg-amber-100">Ver imposto</Button>
+          <Button
+            size="sm"
+            variant="outline"
+            className="border-amber-300 text-amber-900 hover:bg-amber-100"
+            onClick={() => {
+              setTab("vencidos");
+              document.getElementById("lista-impostos")?.scrollIntoView({ behavior: "smooth", block: "start" });
+            }}
+          >
+            Ver imposto
+          </Button>
         </div>
       )}
 
