@@ -163,7 +163,17 @@ export function TenantsView() {
                         aria-label="Impersonar tenant"
                         className="h-10 w-10 text-slate-400 hover:text-slate-900 hover:bg-slate-100"
                         title="Impersonate"
-                        onClick={() => callAdminApi('impersonate-tenant', { tenant_id: t.id })}
+                        onClick={async () => {
+                          try {
+                            const res = await callAdminApi('impersonate-tenant', { tenant_id: t.id, duration_minutes: 30 });
+                            toast.success("Impersonação iniciada", {
+                              description: `Você está visualizando ${t.store_name} até ${new Date(res.expires_at).toLocaleTimeString()}. Modo somente-leitura.`
+                            });
+                            window.location.href = "/app";
+                          } catch (err: any) {
+                            toast.error("Falha ao impersonar", { description: err?.message });
+                          }
+                        }}
                       >
                         <UserPlus className="w-4 h-4" />
                       </Button>
