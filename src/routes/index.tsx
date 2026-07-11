@@ -465,7 +465,7 @@ const FAQS = [
   ["Como é o teste grátis?", "Você usa o sistema inteiro por 7 dias, sem cartão de crédito. Se fizer sentido, contrata. Se não, é só não seguir — sem cobrança, sem ligação de cobrador."],
   ["O sistema emite nota fiscal?", "Temos integração para emissão de nota fiscal de venda, conforme a configuração fiscal da sua loja e da sua região. Fale com a gente pra confirmar o que se aplica ao seu caso."],
   ["Dá pra usar em mais de uma loja?", "Dá. O Vendy360 é multi-loja: cada filial trabalha no seu ritmo e você enxerga o consolidado numa única conta."],
-  ["Quais formas de pagamento vocês aceitam?", "Aceitamos cartão de crédito e PIX. Você escolhe entre plano mensal ou anual — no anual, sai com 20% de desconto."],
+  ["Quais formas de pagamento vocês aceitam?", "Aceitamos cartão de crédito e boleto bancário. Você escolhe entre plano mensal ou anual — no anual, sai com 20% de desconto."],
 ];
 
 
