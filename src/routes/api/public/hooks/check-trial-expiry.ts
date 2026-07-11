@@ -11,16 +11,14 @@
  */
 
 import { createFileRoute } from '@tanstack/react-router';
+import { requireCronSecret } from '@/lib/cron-auth.server';
 
 export const Route = createFileRoute('/api/public/hooks/check-trial-expiry')({
   server: {
     handlers: {
       POST: async ({ request }) => {
-    const cronSecret = process.env.CRON_SECRET;
-    const authHeader = request.headers.get('Authorization');
-    if (!cronSecret || authHeader !== `Bearer ${cronSecret}`) {
-      return Response.json({ error: 'Unauthorized' }, { status: 401 });
-    }
+        const guard = requireCronSecret(request);
+        if (guard) return guard;
 
         const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
         const appUrl = process.env.APP_URL ?? 'https://vendyflow-hub.lovable.app';
