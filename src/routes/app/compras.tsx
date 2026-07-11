@@ -292,7 +292,6 @@ function NovaCompraDialog({
           possui_documento_fiscal: possuiNF,
           numero_nota_fiscal: possuiNF ? numeroNF || null : null,
           chave_acesso_nota: possuiNF ? chaveAcesso || null : null,
-          // TODO: upload de XML (aguardando integração de storage)
           xml_url: null,
           valor_total_cents: total,
           observacoes: observacoes || null,
@@ -405,16 +404,6 @@ function NovaCompraDialog({
                     onChange={(e) => setChaveAcesso(e.target.value)}
                     className="mt-1"
                   />
-                </div>
-                <div className="col-span-2">
-                  <Label className="text-xs font-semibold">
-                    XML da NF (opcional)
-                  </Label>
-                  {/* TODO: upload de XML (aguardando integração de storage) */}
-                  <Input type="file" accept=".xml" disabled className="mt-1" />
-                  <div className="text-xs text-slate-400 mt-1">
-                    Upload de XML será habilitado em breve.
-                  </div>
                 </div>
               </div>
             )}
