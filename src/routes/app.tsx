@@ -110,6 +110,21 @@ export const Route = createFileRoute("/app")({
 function AppLayout() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  // Toast quando o RBAC redireciona por falta de permissão (?denied=<resource>)
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const denied = params.get("denied");
+    if (denied) {
+      toast.error("Sem permissão", {
+        description: `Seu papel não permite acessar: ${denied}`,
+      });
+      params.delete("denied");
+      const qs = params.toString();
+      window.history.replaceState(null, "", window.location.pathname + (qs ? `?${qs}` : ""));
+    }
+  }, []);
+
   return (
     <div className="flex h-screen bg-slate-50 dark:bg-[#020617] overflow-hidden">
       {/* Sidebar Desktop (>= lg) */}
