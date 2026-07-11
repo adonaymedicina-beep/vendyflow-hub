@@ -75,7 +75,7 @@ async function auditar(params: {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     await supabaseAdmin.from("contador_access_logs").insert({
       tenant_id: params.tenantId,
-      contador_email: params.contadorEmail,
+      contador_email: params.contadorEmail ?? "",
       action: params.action,
       ip: params.ip,
     });
