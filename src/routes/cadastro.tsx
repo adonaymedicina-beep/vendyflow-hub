@@ -592,7 +592,7 @@ function Cadastro() {
                   type="button"
                   className={`plan-opt ${modoContratacao === "pagar" ? "selected" : ""}`}
                   onClick={() => setModoContratacao("pagar")}
-                  aria-label={`Pagar plano agora via Pix para ativar acesso imediato${modoContratacao === "pagar" ? " (selecionado)" : ""}`}
+                  aria-label={`Pagar plano agora para ativar acesso imediato${modoContratacao === "pagar" ? " (selecionado)" : ""}`}
                 >
                   <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${modoContratacao === "pagar" ? "border-blue-600 bg-blue-600" : "border-[#E4E7EC]"}`}>
                     {modoContratacao === "pagar" && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
@@ -600,7 +600,7 @@ function Cadastro() {
                   <div className="flex-1">
                     <div className="flex items-center gap-2">
                       <span className="text-sm font-bold text-[#101828]">Pagar plano agora</span>
-                      <span className="bg-blue-600 text-white text-[8px] font-black px-2 py-0.5 rounded-full uppercase">Via Pix</span>
+                      <span className="bg-blue-600 text-white text-[8px] font-black px-2 py-0.5 rounded-full uppercase">Cartão ou Boleto</span>
                     </div>
                     <div className="text-xs text-[#667085]">Ativar acesso imediato após pagamento</div>
                   </div>
