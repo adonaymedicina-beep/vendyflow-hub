@@ -8013,6 +8013,10 @@ export type Database = {
         Args: { p_comentario: string; p_nota: number; p_token: string }
         Returns: boolean
       }
+      reverter_cupom_venda: {
+        Args: { p_tenant_id: string; p_venda_id: string }
+        Returns: undefined
+      }
       safe_unschedule: { Args: { job_name: string }; Returns: undefined }
       seed_default_impostos: {
         Args: { new_tenant_id: string }
