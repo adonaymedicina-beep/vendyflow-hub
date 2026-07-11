@@ -116,11 +116,11 @@ export async function exportarRelatorioAnual(opts: {
       .lt("created_at", fim),
     supabase
       .from("lancamentos_financeiros")
-      .select("valor, data_lancamento, tipo")
+      .select("valor, data_vencimento, tipo")
       .eq("tenant_id", tenantId)
-      .eq("tipo", "saida")
-      .gte("data_lancamento", inicio.slice(0, 10))
-      .lt("data_lancamento", fim.slice(0, 10)),
+      .eq("tipo", "despesa")
+      .gte("data_vencimento", inicio.slice(0, 10))
+      .lt("data_vencimento", fim.slice(0, 10)),
     supabase
       .from("impostos_vencimentos")
       .select("valor, data_vencimento, status")
@@ -146,9 +146,10 @@ export async function exportarRelatorioAnual(opts: {
     meses[d.getMonth()].faturamento += cents / 100;
   }
   for (const d of despesas) {
-    const dt = new Date(d.data_lancamento);
+    if (!d.data_vencimento) continue;
+    const dt = new Date(d.data_vencimento);
     if (dt.getFullYear() !== ano) continue;
-    meses[dt.getMonth()].despesas += Number(d.valor ?? 0);
+    meses[dt.getMonth()].despesas += Number(d.valor ?? 0) / 100;
   }
   for (const i of impostos) {
     const dt = new Date(i.data_vencimento);
