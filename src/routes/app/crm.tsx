@@ -299,7 +299,11 @@ function CRMContent() {
               <Cake size={16} style={{ color: BRAND }} />
               <h3 className="font-medium text-sm">Aniversariantes do dia</h3>
             </div>
-            <button className="flex items-center gap-1 text-xs font-medium" style={{ color: BRAND, fontSize: 12 }}>
+            <button
+              className="flex items-center gap-1 text-xs font-medium hover:underline"
+              style={{ color: BRAND, fontSize: 12 }}
+              onClick={() => navigate({ to: "/app/crm/segmentos" })}
+            >
               Ver mês <ArrowRight size={12} />
             </button>
           </div>

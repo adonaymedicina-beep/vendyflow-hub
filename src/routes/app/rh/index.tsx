@@ -29,8 +29,11 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { useNavigate } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
+import { notificarFeriasVencendo } from "@/lib/rh.functions";
+import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/app/rh/")({
@@ -39,6 +42,30 @@ export const Route = createFileRoute("/app/rh/")({
 
 function RHDashboard() {
   const navigate = useNavigate();
+
+  const notificarFn = useServerFn(notificarFeriasVencendo);
+  const notificar = useMutation({
+    mutationFn: () => notificarFn(),
+    onSuccess: (r) => {
+      if (r.total_afetados === 0) {
+        toast.success("Nenhum colaborador com férias vencendo.");
+      } else if (r.total_enfileiradas === 0) {
+        toast.warning(
+          `${r.total_afetados} colaborador(es) com férias vencendo, mas nenhum tem telefone cadastrado.`,
+        );
+      } else {
+        toast.success(
+          `${r.total_enfileiradas} mensagem(ns) enfileirada(s) via WhatsApp` +
+            (r.sem_telefone > 0 ? ` — ${r.sem_telefone} sem telefone.` : "."),
+        );
+      }
+    },
+    onError: (e: unknown) => {
+      const msg = e instanceof Error ? e.message : "Falha ao notificar";
+      toast.error(msg);
+    },
+  });
+
 
   const { data: membership } = useQuery({
     queryKey: ['user-membership'],
@@ -151,7 +178,13 @@ function RHDashboard() {
               <CardTitle className="text-lg font-black text-slate-900">Férias & Ausências</CardTitle>
               <CardDescription className="text-xs font-bold">Próximos agendamentos e alertas</CardDescription>
             </div>
-            <Button variant="ghost" className="text-indigo-600 font-black text-xs hover:bg-indigo-50">Ver Calendário</Button>
+            <Button
+              variant="ghost"
+              className="text-indigo-600 font-black text-xs hover:bg-indigo-50"
+              onClick={() => navigate({ to: "/app/rh/ferias" })}
+            >
+              Ver Calendário
+            </Button>
           </CardHeader>
           <CardContent className="p-6">
             <div className="space-y-6">
@@ -165,7 +198,14 @@ function RHDashboard() {
                       <p className="text-[10px] font-bold text-red-500 uppercase">3 colaboradores próximos ao limite de 12 meses</p>
                     </div>
                   </div>
-                  <Button size="sm" className="bg-red-600 hover:bg-red-700 text-white font-black text-[10px] rounded-lg">NOTIFICAR</Button>
+                  <Button
+                    size="sm"
+                    className="bg-red-600 hover:bg-red-700 text-white font-black text-[10px] rounded-lg"
+                    disabled={notificar.isPending}
+                    onClick={() => notificar.mutate()}
+                  >
+                    {notificar.isPending ? "ENVIANDO..." : "NOTIFICAR"}
+                  </Button>
                </div>
 
                <div className="space-y-4">
