@@ -7710,6 +7710,14 @@ export type Database = {
         Returns: boolean
       }
       check_trial_expiry: { Args: never; Returns: undefined }
+      converter_malinha_em_venda: {
+        Args: {
+          p_forma_pagamento: string
+          p_malinha_id: string
+          p_parcelas?: number
+        }
+        Returns: Json
+      }
       create_tenant_for_signup: {
         Args: {
           _address: Json
