@@ -93,10 +93,10 @@ export const createCheckoutSession = createServerFn({ method: "POST" })
         mode: isRecurring ? "subscription" : "payment",
         ui_mode: "embedded_page",
         return_url: data.returnUrl,
-        // Não força payment_method_types: o Stripe seleciona automaticamente
-        // pelos métodos habilitados no dashboard. Forçar "pix" quebra o checkout
-        // se a conta não tiver Pix ativado. Habilite Pix no Stripe Dashboard
-        // (Settings → Payment methods) para que apareça automaticamente aqui.
+        // Desabilita Stripe Link (carteira cross-site que confunde o cliente
+        // pedindo "código enviado para ••NN") — força apenas cartão.
+        // Para habilitar Pix/Boleto, adicione aqui após ativar no dashboard.
+        payment_method_types: ["card"],
         ...(!isRecurring && { payment_intent_data: { description: productDescription } }),
         ...(customerId && { customer: customerId }),
         ...(data.userId && {
