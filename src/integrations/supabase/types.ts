@@ -7676,6 +7676,7 @@ export type Database = {
           }
       get_active_tenant_count: { Args: never; Returns: number }
       get_admin_dashboard_metrics: { Args: never; Returns: Json }
+      get_app_context: { Args: never; Returns: Json }
       get_csat_by_token: {
         Args: { p_token: string }
         Returns: {
