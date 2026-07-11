@@ -79,12 +79,20 @@ function Login() {
 
     setLoading(true);
     try {
-      const { error } = await supabase.auth.signInWithPassword({
-        email,
-        password,
+      // Login via gate server-side (rate limit fail-closed por IP+email)
+      const res = await fetch("/api/public/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
       });
-
-      if (error) throw error;
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json?.session) {
+        throw new Error(json?.error || "Erro ao realizar login.");
+      }
+      await supabase.auth.setSession({
+        access_token: json.session.access_token,
+        refresh_token: json.session.refresh_token,
+      });
 
       toast.success("Login realizado com sucesso!");
       goAfterAuth();
