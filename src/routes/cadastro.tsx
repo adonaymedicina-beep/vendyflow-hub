@@ -271,6 +271,20 @@ function Cadastro() {
       if (modoContratacao === "trial") {
         navigate({ to: "/onboarding" });
       } else {
+        // Zera o trial concedido pelo RPC para forçar checkout — sem assinatura
+        // ativa o guard em /app redireciona de volta para /checkout.
+        const { data: mem } = await supabase
+          .from("tenant_members")
+          .select("tenant_id")
+          .eq("user_id", signUpData.user!.id)
+          .limit(1)
+          .maybeSingle();
+        if (mem?.tenant_id) {
+          await supabase
+            .from("tenants")
+            .update({ trial_ends_at: null })
+            .eq("id", mem.tenant_id);
+        }
         navigate({ to: "/checkout", search: { plano: selectedPlan } });
       }
       return;
