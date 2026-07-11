@@ -321,18 +321,8 @@ function HistoricoVendas() {
   const rowsRaw = vendasQuery.data?.rows ?? [];
   const total = vendasQuery.data?.count ?? 0;
 
-  const filtered = useMemo(() => {
-    if (!search.trim()) return rowsRaw;
-    const s = search.toLowerCase();
-    return rowsRaw.filter((r) => {
-      const cliente = r.clientes?.nome?.toLowerCase() ?? "";
-      const vend = r.funcionarios?.nome?.toLowerCase() ?? "";
-      const pecas = r.itens_venda
-        ?.map((i) => i.produtos?.nome?.toLowerCase() ?? "")
-        .join(" ");
-      return cliente.includes(s) || vend.includes(s) || pecas.includes(s);
-    });
-  }, [rowsRaw, search]);
+  // Busca já foi aplicada no banco; usar rowsRaw diretamente.
+  const filtered = rowsRaw;
 
   const resumo = useMemo(() => {
     const ativos = filtered.filter((r) => r.status !== "cancelada");
@@ -343,7 +333,6 @@ function HistoricoVendas() {
     return { totalCents, count, ticket, cancel };
   }, [filtered]);
 
-  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const hoje = new Date().toLocaleDateString("pt-BR", {
     day: "2-digit",
     month: "long",
