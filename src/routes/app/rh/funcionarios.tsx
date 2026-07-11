@@ -19,7 +19,6 @@ import {
   FileText, 
   Calendar, 
   AlertCircle,
-  MoreVertical,
   XCircle,
   Mail,
   Smartphone,
