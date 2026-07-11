@@ -33,6 +33,28 @@ import {
 } from "@tabler/icons-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { downloadXml, withExportFeedback } from "@/lib/export-helpers";
+
+function XmlButton({ url, chave, size = "sm" }: { url: string; chave?: string | null; size?: "sm" }) {
+  const [loading, setLoading] = useState(false);
+  const filename = `nfce-${(chave || "sem-chave").slice(0, 44)}.xml`;
+  return (
+    <Button
+      variant="outline"
+      size={size}
+      disabled={loading}
+      onClick={(e) => {
+        e.stopPropagation();
+        withExportFeedback("Download do XML", () => downloadXml(url, filename), setLoading);
+      }}
+      className="rounded-[8px] font-semibold gap-1 border-black/[0.08]"
+    >
+      {loading
+        ? <IconLoader2 className="w-3.5 h-3.5 animate-spin" stroke={1.75} />
+        : <IconDownload className="w-3.5 h-3.5" stroke={1.75} />} XML
+    </Button>
+  );
+}
 
 export const Route = createFileRoute("/app/fiscal/notas")({ component: NotasFiscaisPage });
 
