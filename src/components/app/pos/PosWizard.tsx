@@ -17,6 +17,7 @@ import { ClienteStage } from './stages/ClienteStage';
 import { ProdutosStage } from './stages/ProdutosStage';
 import { CarrinhoStage } from './stages/CarrinhoStage';
 import { PagamentoStage } from './stages/PagamentoStage';
+import { PreflightBlocker } from './PreflightBlocker';
 import { FinalizacaoStage } from './stages/FinalizacaoStage';
 
 const steps = ['Cliente', 'Produtos', 'Carrinho', 'Pagamento', 'Finalização'];
@@ -47,6 +48,13 @@ export const PosWizard = () => {
   const [pagamentos, setPagamentos] = useState<any[]>([]);
   const [taxas, setTaxas] = useState<any[]>([]);
   const [saldoCliente, setSaldoCliente] = useState<number>(0);
+  // Loja ativa do PDV (principal do tenant) e sessão de caixa dessa loja.
+  // Ambos são pré-requisitos: sem loja o onboarding está incompleto; sem caixa
+  // aberto vendas em dinheiro/pix/cartão/boleto são bloqueadas.
+  const [lojaAtiva, setLojaAtiva] = useState<{ id: string; nome: string } | null>(null);
+  const [lojaError, setLojaError] = useState<string | null>(null);
+  const [sessaoCaixa, setSessaoCaixa] = useState<{ id: string } | null>(null);
+  const [caixaError, setCaixaError] = useState<string | null>(null);
   // Chave de idempotência: gerada uma única vez por "tentativa de venda" e reenviada em
   // caso de retry. Regerada quando o carrinho é resetado (após venda ou cancelamento).
   const [idempotencyKey, setIdempotencyKey] = useState<string>(() => crypto.randomUUID());
@@ -78,6 +86,47 @@ export const PosWizard = () => {
   useEffect(() => {
     if (tenantId) loadInitialData(tenantId);
   }, [tenantId]);
+
+  // Carrega a loja ativa (principal) e a sessão de caixa ABERTA dessa loja.
+  // Filtrar por loja_id evita o crash de maybeSingle em tenants multi-loja
+  // e garante que a venda cai no caixa correto.
+  const loadLojaESessao = React.useCallback(async () => {
+    if (!tenantId) return;
+    setLojaError(null);
+    setCaixaError(null);
+    const { data: lojaRow, error: lojaErr } = await supabase
+      .from('lojas')
+      .select('id, nome, is_principal')
+      .eq('tenant_id', tenantId)
+      .eq('ativa', true)
+      .order('is_principal', { ascending: false })
+      .order('created_at', { ascending: true })
+      .limit(1)
+      .maybeSingle();
+    if (lojaErr) { setLojaError(lojaErr.message); setLojaAtiva(null); setSessaoCaixa(null); return; }
+    if (!lojaRow) { setLojaAtiva(null); setSessaoCaixa(null); return; }
+    setLojaAtiva({ id: (lojaRow as any).id, nome: (lojaRow as any).nome });
+
+    const { data: sessao, error: sessErr } = await supabase
+      .from('caixa_sessoes')
+      .select('id')
+      .eq('tenant_id', tenantId)
+      .eq('loja_id', (lojaRow as any).id)
+      .eq('status', 'aberto')
+      .order('aberto_em', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (sessErr) { setCaixaError(sessErr.message); setSessaoCaixa(null); return; }
+    setSessaoCaixa(sessao ? { id: (sessao as any).id } : null);
+  }, [tenantId]);
+
+  useEffect(() => { loadLojaESessao(); }, [loadLojaESessao]);
+
+  // Formas de pagamento que NÃO exigem caixa aberto (usam saldo/carteira/crediário).
+  const formasSemCaixa = ['credito_loja', 'credito_carteira', 'saldo_troca', 'crediario'];
+  const requiresCaixa = pagamentos.length === 0
+    ? true // default é dinheiro
+    : pagamentos.some((p: any) => !formasSemCaixa.includes(p.forma_pagamento));
 
   const loadInitialData = async (tid: string) => {
     if (!tid) return;
@@ -274,39 +323,21 @@ export const PosWizard = () => {
         throw new Error(`O produto "${itemSemVariante.nome ?? 'sem nome'}" não tem variante de estoque cadastrada.`);
       }
 
-      // 3) Loja principal — cria automaticamente se não existir
-      let { data: loja } = await supabase
-        .from('lojas').select('id, nome').eq('tenant_id', tenantId).eq('is_principal', true).maybeSingle();
+      // 3) Loja ativa — deve existir. Se não existe, é falha de onboarding,
+      //    NÃO algo para o PDV consertar em silêncio.
+      await loadLojaESessao();
+      const loja = lojaAtiva;
       if (!loja) {
-        const { data: t } = await supabase.from('tenants').select('store_name, slug').eq('id', tenantId).maybeSingle();
-        const nome = (t as any)?.store_name ?? 'Loja principal';
-        const slug = (t as any)?.slug ?? `loja-${Date.now()}`;
-        const { data: novaLoja, error: lojaErr } = await supabase
-          .from('lojas')
-          .insert({ tenant_id: tenantId, nome, slug, is_principal: true, ativa: true })
-          .select('id, nome').maybeSingle();
-        if (lojaErr) throw new Error(`Não foi possível criar a loja principal: ${lojaErr.message}`);
-        loja = novaLoja;
+        throw new Error('Nenhuma loja ativa configurada. Configure sua loja em Configurações antes de vender.');
       }
 
-      // 4) Caixa aberto — abre automaticamente se não houver
-      let { data: sessao } = await supabase
-        .from('caixa_sessoes').select('id').eq('tenant_id', tenantId).eq('status', 'aberto').maybeSingle();
-      if (!sessao) {
-        const { data: novaSessao, error: sessErr } = await supabase
-          .from('caixa_sessoes')
-          .insert({
-            tenant_id: tenantId,
-            loja_id: loja!.id,
-            usuario_id: currentUserId ?? vendedorId,
-            saldo_inicial: 0,
-            status: 'aberto',
-            aberto_em: new Date().toISOString(),
-          })
-          .select('id').maybeSingle();
-        if (sessErr) throw new Error(`Não foi possível abrir o caixa: ${sessErr.message}`);
-        sessao = novaSessao;
+      // 4) Caixa aberto — obrigatório para pagamentos em dinheiro/pix/cartão/boleto.
+      //    NÃO abre automaticamente com saldo 0 (destruiria o controle de caixa).
+      const precisaCaixa = requiresCaixa;
+      if (precisaCaixa && !sessaoCaixa) {
+        throw new Error(`Abra o caixa da loja "${loja.nome}" antes de finalizar a venda.`);
       }
+      const sessao = sessaoCaixa;
 
       const pagamentosFinal = pagamentos.length > 0
         ? pagamentos
@@ -316,7 +347,7 @@ export const PosWizard = () => {
       // O banco recalcula tudo a partir de produto_variantes/produtos/cupons.
       const payload = {
         tenant_id: tenantId,
-        loja_id: loja!.id,
+        loja_id: loja.id,
         sessao_id: sessao?.id ?? null,
         cliente_id: clienteSelecionado?.id ?? null,
         vendedor_id: vendedorId,
@@ -472,17 +503,36 @@ export const PosWizard = () => {
         )}
 
         {currentStep === 4 && (
-          <PagamentoStage
-            totalVenda={totalVenda}
-            pagamentos={pagamentos}
-            setPagamentos={setPagamentos}
-            onContinue={finalizarVenda}
-            onBack={handleBack}
-            cliente={clienteSelecionado}
-            taxas={taxas}
-            saldoCliente={saldoCliente}
-            loading={loading}
-          />
+          !lojaAtiva ? (
+            <PreflightBlocker
+              titulo="Nenhuma loja configurada"
+              descricao={lojaError ?? 'Configure a loja da sua operação antes de vender. Isso é feito uma única vez, no onboarding.'}
+              acaoLabel="Ir para Configurações"
+              acaoHref="/app/configuracoes"
+              onBack={handleBack}
+            />
+          ) : requiresCaixa && !sessaoCaixa ? (
+            <PreflightBlocker
+              titulo={`Caixa da loja "${lojaAtiva.nome}" está fechado`}
+              descricao={caixaError ?? 'Abra o caixa (com o fundo de troco correto) antes de registrar vendas em dinheiro, pix, cartão ou boleto. Pagamentos por crédito da loja, saldo de troca e crediário não exigem caixa aberto.'}
+              acaoLabel="Abrir caixa"
+              acaoHref="/app/caixa"
+              onBack={handleBack}
+              onRefresh={loadLojaESessao}
+            />
+          ) : (
+            <PagamentoStage
+              totalVenda={totalVenda}
+              pagamentos={pagamentos}
+              setPagamentos={setPagamentos}
+              onContinue={finalizarVenda}
+              onBack={handleBack}
+              cliente={clienteSelecionado}
+              taxas={taxas}
+              saldoCliente={saldoCliente}
+              loading={loading}
+            />
+          )
         )}
 
         {currentStep === 5 && (
