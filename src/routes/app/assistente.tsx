@@ -231,10 +231,10 @@ function MessageBubble({ msg }: { msg: Msg }) {
             allowedElements={["p", "strong", "em", "code", "ul", "ol", "li", "br"]}
             unwrapDisallowed
             components={{
-              code: ({ children }) => (
+              code: ({ children }: { children?: ReactNode }) => (
                 <code className="px-1 py-0.5 bg-black/10 rounded text-xs">{children}</code>
               ),
-              a: ({ children }) => <>{children}</>,
+              a: ({ children }: { children?: ReactNode }) => <>{children}</>,
               img: () => null,
             }}
           >
