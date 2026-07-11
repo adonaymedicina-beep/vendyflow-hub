@@ -335,16 +335,10 @@ export const PosWizard = () => {
         void dispararEmissaoNfce(novaVendaId, tenantId);
       }
 
-      if (cupomAplicado) {
-        try {
-          const { data: c } = await supabase
-            .from('cupons').select('usage_count').eq('id', cupomAplicado.id).maybeSingle();
-          await supabase
-            .from('cupons')
-            .update({ usage_count: ((c as any)?.usage_count ?? 0) + 1 })
-            .eq('id', cupomAplicado.id);
-        } catch (e) { console.warn('Falha ao incrementar cupom:', e); }
-      }
+      // Consumo do cupom (usage_count + cupom_usos) é feito atomicamente
+      // dentro da RPC finalizar_venda. Nada a fazer aqui.
+
+
 
       invalidarTudo();
 
