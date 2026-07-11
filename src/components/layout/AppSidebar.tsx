@@ -71,6 +71,8 @@ import {
 } from "@/components/ui/collapsible";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { LojaSelector } from "./LojaSelector";
+import { useMyRole } from "@/hooks/use-role";
+import { can, resourceForPath } from "@/lib/permissions";
 
 import { useAuth } from "@/contexts/AuthContext";
 import {
