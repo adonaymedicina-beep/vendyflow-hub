@@ -385,6 +385,17 @@ export const PosWizard = () => {
       const msg = err?.message || err?.hint || err?.details || 'Erro desconhecido ao finalizar a venda.';
       if (msg.includes('Feature PDV')) {
         toast.error('PDV não habilitado para este plano.');
+      } else if (msg.includes('Estoque insuficiente') || msg.includes('estoque_nao_negativo')) {
+        // Tenta identificar qual item está sem estoque a partir do UUID citado.
+        const uuidMatch = msg.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i);
+        const varianteId = uuidMatch?.[0];
+        const item = varianteId ? cart.find((c: any) => c.varianteId === varianteId || c.variante_id === varianteId) : null;
+        const nome = item?.nome || item?.produto_nome || item?.produtoNome;
+        toast.error(
+          nome
+            ? `Sem estoque suficiente para "${nome}". A venda foi cancelada.`
+            : 'Sem estoque suficiente para um dos itens do carrinho. A venda foi cancelada.'
+        );
       } else {
         toast.error(`Erro ao finalizar venda: ${msg}`);
       }
