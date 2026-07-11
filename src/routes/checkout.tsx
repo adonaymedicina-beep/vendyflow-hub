@@ -500,9 +500,21 @@ const CSS = `
 .vc-trust-row { display:flex; justify-content:center; gap:18px; margin-top:14px; font-size:10px; color:var(--vc-text3); font-weight:600; }
 .vc-ti { display:flex; align-items:center; gap:3px; }
 
-.vc-stripe-wrap { margin-top: 4px; }
-.vc-back-btn { background:transparent; border:1.5px solid var(--vc-border); color:var(--vc-text2); padding:8px 14px; border-radius:9px; font-size:12px; font-weight:700; cursor:pointer; margin-bottom:14px; }
-.vc-back-btn:hover { border-color:var(--vc-blue); color:var(--vc-blue); }
-.vc-stripe-mount { background:#fff; border:1.5px solid var(--vc-border); border-radius:12px; padding:8px; min-height:560px; }
-.vc-stripe-mount iframe { border-radius: 8px; }
+.vc-stripe-wrap { margin-top: 4px; display:flex; flex-direction:column; gap:14px; }
+.vc-stripe-topbar { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; background:linear-gradient(135deg,var(--vc-blue-lt),#fff); border:1px solid var(--vc-border); border-radius:12px; padding:10px 12px; }
+.vc-back-btn { display:inline-flex; align-items:center; gap:6px; background:#fff; border:1.5px solid var(--vc-border); color:var(--vc-text2); padding:7px 12px; border-radius:9px; font-size:12px; font-weight:700; cursor:pointer; transition:all .15s; }
+.vc-back-btn svg { width:14px; height:14px; stroke:currentColor; }
+.vc-back-btn:hover { border-color:var(--vc-blue); color:var(--vc-blue); background:var(--vc-blue-lt); }
+.vc-stripe-mini { display:flex; align-items:center; gap:8px; font-size:12px; color:var(--vc-text2); font-weight:600; }
+.vc-sm-name { color:var(--vc-text); font-weight:800; }
+.vc-sm-sep { color:var(--vc-text3); }
+.vc-sm-price { background:var(--vc-blue); color:#fff; padding:3px 10px; border-radius:20px; font-weight:800; font-size:11.5px; margin-left:4px; }
+.vc-stripe-mount { background:transparent; border:none; border-radius:12px; padding:0; min-height:560px; }
+.vc-stripe-mount iframe { border-radius: 12px; }
+.vc-stripe-trust { display:flex; justify-content:center; gap:16px; font-size:10.5px; color:var(--vc-text3); font-weight:600; flex-wrap:wrap; }
+@media (max-width: 480px) {
+  .vc-stripe-topbar { padding:8px 10px; }
+  .vc-stripe-mini { font-size:11px; }
+  .vc-sm-price { font-size:11px; padding:2px 8px; }
+}
 `;
