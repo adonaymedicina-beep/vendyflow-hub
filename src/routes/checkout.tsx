@@ -396,6 +396,90 @@ function CheckoutPage() {
   );
 }
 
+/**
+ * VirtualCard — camada puramente visual (decorativa) exibida ao lado/acima
+ * do Stripe Embedded Checkout. NÃO captura nem lê dados reais do cartão
+ * (impossível/inseguro com iframe da Stripe). Faz flip automático suave e
+ * responde a hover / clique como micro-interação de confiança.
+ */
+function VirtualCard({ total }: { total: string }) {
+  const [flipped, setFlipped] = useState(false);
+  useEffect(() => {
+    const reduce = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) return;
+    const id = window.setInterval(() => setFlipped((f) => !f), 6500);
+    return () => window.clearInterval(id);
+  }, []);
+  return (
+    <div className="vc-card-stage" aria-hidden="true">
+      <div
+        className={`vc-card ${flipped ? 'is-flipped' : ''}`}
+        onMouseEnter={() => setFlipped(true)}
+        onMouseLeave={() => setFlipped(false)}
+        onClick={() => setFlipped((f) => !f)}
+        role="button"
+        tabIndex={0}
+        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') setFlipped((f) => !f); }}
+      >
+        {/* FRENTE */}
+        <div className="vc-card-face vc-card-front">
+          <div className="vc-card-shine" />
+          <div className="vc-card-top">
+            <span className="vc-card-brand-mark">PLATINUM</span>
+            <span className="vc-card-contactless" title="Contactless">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                <path d="M8.5 8.5a5 5 0 0 1 0 7" />
+                <path d="M11.5 5.5a9 9 0 0 1 0 13" />
+                <path d="M14.5 2.5a13 13 0 0 1 0 19" />
+              </svg>
+            </span>
+          </div>
+          <div className="vc-card-chip">
+            <div className="vc-card-chip-lines" />
+          </div>
+          <div className="vc-card-number">
+            <span>••••</span><span>••••</span><span>••••</span><span>••••</span>
+          </div>
+          <div className="vc-card-bottom">
+            <div>
+              <div className="vc-card-lbl">Titular</div>
+              <div className="vc-card-val">NOME DO TITULAR</div>
+            </div>
+            <div>
+              <div className="vc-card-lbl">Validade</div>
+              <div className="vc-card-val">••/••</div>
+            </div>
+            <div className="vc-card-brand-logo">
+              <span className="vc-brand-dot vc-brand-dot-a" />
+              <span className="vc-brand-dot vc-brand-dot-b" />
+            </div>
+          </div>
+          <div className="vc-card-total-pill">Total {total}</div>
+        </div>
+        {/* VERSO */}
+        <div className="vc-card-face vc-card-back">
+          <div className="vc-card-magstripe" />
+          <div className="vc-card-cvv-row">
+            <div className="vc-card-cvv-strip" />
+            <div className="vc-card-cvv-box">•••</div>
+          </div>
+          <div className="vc-card-back-note">Pagamento processado com segurança pela Stripe</div>
+        </div>
+      </div>
+      <div className="vc-card-seals">
+        <div className="vc-seal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+          <div><strong>SSL 256-bit</strong><span>Conexão criptografada</span></div>
+        </div>
+        <div className="vc-seal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+          <div><strong>PCI-DSS</strong><span>Padrão bancário</span></div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 const CSS = `
 .vc-page *, .vc-page *::before, .vc-page *::after { box-sizing: border-box; }
 .vc-page {
