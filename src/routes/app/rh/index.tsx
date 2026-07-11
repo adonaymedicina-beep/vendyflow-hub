@@ -43,6 +43,30 @@ export const Route = createFileRoute("/app/rh/")({
 function RHDashboard() {
   const navigate = useNavigate();
 
+  const notificarFn = useServerFn(notificarFeriasVencendo);
+  const notificar = useMutation({
+    mutationFn: () => notificarFn({ data: undefined as never }),
+    onSuccess: (r) => {
+      if (r.total_afetados === 0) {
+        toast.success("Nenhum colaborador com férias vencendo.");
+      } else if (r.total_enfileiradas === 0) {
+        toast.warning(
+          `${r.total_afetados} colaborador(es) com férias vencendo, mas nenhum tem telefone cadastrado.`,
+        );
+      } else {
+        toast.success(
+          `${r.total_enfileiradas} mensagem(ns) enfileirada(s) via WhatsApp` +
+            (r.sem_telefone > 0 ? ` — ${r.sem_telefone} sem telefone.` : "."),
+        );
+      }
+    },
+    onError: (e: unknown) => {
+      const msg = e instanceof Error ? e.message : "Falha ao notificar";
+      toast.error(msg);
+    },
+  });
+
+
   const { data: membership } = useQuery({
     queryKey: ['user-membership'],
     queryFn: async () => {
