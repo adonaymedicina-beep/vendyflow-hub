@@ -158,7 +158,7 @@ const InfoCard: React.FC<{ icon: any; label: string; value: string; valueClass?:
   </div>
 );
 
-const ActionButton: React.FC<{ variant: 'primary' | 'success' | 'ghost'; icon: any; label: string; onClick: () => void }> = ({ variant, icon: Icon, label, onClick }) => {
+const ActionButton: React.FC<{ variant: 'primary' | 'success' | 'ghost'; icon: any; label: string; onClick: () => void; disabled?: boolean }> = ({ variant, icon: Icon, label, onClick, disabled }) => {
   const styles = {
     primary: 'bg-blue-600 hover:bg-blue-700 text-white shadow-lg shadow-blue-600/20',
     success: 'bg-emerald-500 hover:bg-emerald-600 text-white shadow-lg shadow-emerald-500/20',
