@@ -339,6 +339,30 @@ export const Receipt: React.FC<ReceiptProps> = ({ open, onOpenChange, venda }) =
                   <span style={{ fontWeight: 700, color: '#000' }}>{brl(venda.total)}</span>
                 </div>
               )}
+              {(() => {
+                const trocoTotal = Number(venda.troco ?? 0)
+                  || pagamentos.reduce((s: number, p: any) => s + (Number(p.troco) || 0), 0);
+                const recebidoDinheiro = pagamentos.reduce(
+                  (s: number, p: any) => s + (p.forma_pagamento === 'dinheiro' && p.valor_recebido != null
+                    ? Number(p.valor_recebido) : 0),
+                  0,
+                );
+                if (trocoTotal <= 0) return null;
+                return (
+                  <div style={{ marginTop: 8, paddingTop: 8, borderTop: '1px dashed #ddd' }}>
+                    {recebidoDinheiro > 0 && (
+                      <div style={row}>
+                        <span style={{ color: '#666' }}>Recebido em dinheiro</span>
+                        <span style={{ color: '#000' }}>{brl(recebidoDinheiro)}</span>
+                      </div>
+                    )}
+                    <div style={{ ...row, marginTop: 4 }}>
+                      <span style={{ fontWeight: 700, color: '#000' }}>Troco</span>
+                      <span style={{ fontWeight: 700, color: '#000' }}>{brl(trocoTotal)}</span>
+                    </div>
+                  </div>
+                );
+              })()}
             </div>
 
             {/* FOOTER */}
