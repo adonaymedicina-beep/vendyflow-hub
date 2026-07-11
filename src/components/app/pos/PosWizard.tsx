@@ -377,13 +377,26 @@ export const PosWizard = () => {
 
     setLoading(true);
     try {
-      // 1) Vendedor obrigatório — usa o selecionado ou o usuário logado
+      // 1) Vendedores — rateio explícito. Se nada foi escolhido, cai para o
+      //    usuário logado com 100%. A RPC valida que a soma dos percentuais = 100.
       const { data: userData } = await supabase.auth.getUser();
-      const currentUserId = userData?.user?.id ?? null;
-      const vendedorId = vendedoresSelecionados[0]?.id ?? currentUserId;
-      if (!vendedorId) {
+      const loggedUserId = userData?.user?.id ?? null;
+      const vendedoresParaPayload = vendedoresSelecionados.length > 0
+        ? vendedoresSelecionados.map((v: any) => ({
+            id: v.id,
+            percentual: Number(v.participacao ?? v.percentual ?? 0),
+          }))
+        : loggedUserId
+          ? [{ id: loggedUserId, percentual: 100 }]
+          : [];
+      if (vendedoresParaPayload.length === 0) {
         throw new Error('Selecione ao menos uma vendedora antes de finalizar a venda.');
       }
+      const somaPct = vendedoresParaPayload.reduce((s, v) => s + (v.percentual || 0), 0);
+      if (Math.abs(somaPct - 100) > 0.01) {
+        throw new Error(`A soma da participação das vendedoras deve ser 100% (atual: ${somaPct}%).`);
+      }
+      const vendedorId = vendedoresParaPayload[0].id;
 
       // 2) Itens precisam de variante_id
       const itemSemVariante = cart.find((i: any) => !i.variante_id);
