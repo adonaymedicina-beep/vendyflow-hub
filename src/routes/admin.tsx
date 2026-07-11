@@ -20,7 +20,6 @@ import {
   ShieldCheck, 
   Search, 
   Filter, 
-  MoreVertical,
   ArrowUpRight,
   TrendingUp,
   AlertCircle,
