@@ -35,6 +35,9 @@ import {
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend
 } from "recharts";
 
+import { downloadXlsx, downloadPdfTable, withExportFeedback } from "@/lib/export-helpers";
+import { Loader2 } from "lucide-react";
+
 export const Route = createFileRoute("/app/produtos/$id/historico")({
   component: HistoricoProduto,
 });
