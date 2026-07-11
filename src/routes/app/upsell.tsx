@@ -25,6 +25,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, Dialog
 import { Badge } from "@/components/ui/badge";
 import { Sparkles, Plus, Trash2, TrendingUp } from "lucide-react";
 import { toast } from "sonner";
+import { ConfirmDelete } from "@/components/ui/confirm-delete";
 
 export const Route = createFileRoute("/app/upsell")({ component: UpsellPage });
 
@@ -56,11 +57,17 @@ function UpsellPage() {
   }
 
   async function toggle(id: string, ativo: boolean) {
-    await supabase.from("upsell_config").update({ ativo: !ativo }).eq("id", id); load();
+    const { error } = await supabase.from("upsell_config").update({ ativo: !ativo }).eq("id", id);
+    if (error) return toast.error(error.message);
+    load();
   }
   async function remover(id: string) {
-    await supabase.from("upsell_config").delete().eq("id", id); load();
+    const { error } = await supabase.from("upsell_config").delete().eq("id", id);
+    if (error) return toast.error(error.message);
+    toast.success("Regra removida");
+    load();
   }
+
 
   const aceitos = eventos.filter(e => e.aceito).length;
   const ganho = eventos.filter(e => e.aceito).reduce((s, e) => s + (e.valor_ganho || 0), 0);
@@ -118,7 +125,15 @@ function UpsellPage() {
                   <TableCell><Badge variant="secondary">{r.desconto_percentual}%</Badge></TableCell>
                   <TableCell>{r.prioridade}</TableCell>
                   <TableCell><Switch checked={r.ativo} onCheckedChange={() => toggle(r.id, r.ativo)} /></TableCell>
-                  <TableCell><Button variant="ghost" size="icon" onClick={() => remover(r.id)}><Trash2 className="w-4 h-4 text-red-500" /></Button></TableCell>
+                  <TableCell>
+                    <ConfirmDelete
+                      item="regra de upsell"
+                      description="Esta regra será removida. Histórico de eventos é preservado."
+                      onConfirm={async () => { await remover(r.id); }}
+                    >
+                      <Button variant="ghost" size="icon"><Trash2 className="w-4 h-4 text-red-500" /></Button>
+                    </ConfirmDelete>
+                  </TableCell>
                 </TableRow>
               ))}
               {regras.length === 0 && <TableRow><TableCell colSpan={6} className="text-center text-slate-400 py-8">Nenhuma regra configurada</TableCell></TableRow>}

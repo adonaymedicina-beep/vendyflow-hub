@@ -26,6 +26,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
+import { ConfirmDelete } from "@/components/ui/confirm-delete";
 import { useOnboardingDraft } from "@/lib/onboarding-progress";
 
 interface Props {
@@ -213,9 +214,15 @@ export function FirstProductStep({ tenantId, onComplete }: Props) {
                   </div>
                 </div>
               </div>
-              <Button size="sm" variant="ghost" onClick={() => handleRemove(p.id)}>
-                <Trash2 className="w-4 h-4 text-red-500" />
-              </Button>
+              <ConfirmDelete
+                item="produto"
+                description={`"${p.nome}" será removido do cadastro.`}
+                onConfirm={() => handleRemove(p.id)}
+              >
+                <Button size="sm" variant="ghost">
+                  <Trash2 className="w-4 h-4 text-red-500" />
+                </Button>
+              </ConfirmDelete>
             </div>
           ))}
         </div>

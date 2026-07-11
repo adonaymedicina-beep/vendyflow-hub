@@ -57,6 +57,16 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/hooks/use-tenant";
@@ -91,6 +101,7 @@ function MarketingPage() {
   const [mensagem, setMensagem] = useState("");
   const [segmentacao, setSegmentacao] = useState("todos");
   const [agendado, setAgendado] = useState("");
+  const [pendingDelete, setPendingDelete] = useState<{ id: string; nome: string } | null>(null);
 
   const { data: automacoesData, isLoading: loadingAuto } = useQuery({
     queryKey: ["automacoes", tenantId],
@@ -296,7 +307,10 @@ function MarketingPage() {
                               <DropdownMenuItem onClick={() => statusMutation.mutate({ id: c.id, status: "rascunho" })}>
                                 Voltar para rascunho
                               </DropdownMenuItem>
-                              <DropdownMenuItem className="text-red-600" onClick={() => deleteMutation.mutate(c.id)}>
+                              <DropdownMenuItem
+                                className="text-red-600"
+                                onSelect={(e) => { e.preventDefault(); setPendingDelete({ id: c.id, nome: c.nome ?? "campanha" }); }}
+                              >
                                 <Trash2 className="w-3.5 h-3.5 mr-2" /> Excluir
                               </DropdownMenuItem>
                             </DropdownMenuContent>
@@ -427,6 +441,26 @@ function MarketingPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <AlertDialog open={!!pendingDelete} onOpenChange={(o: boolean) => !o && setPendingDelete(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Excluir campanha?</AlertDialogTitle>
+            <AlertDialogDescription>
+              A campanha “{pendingDelete?.nome}” será removida. Esta ação não pode ser desfeita.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => { if (pendingDelete) deleteMutation.mutate(pendingDelete.id); setPendingDelete(null); }}
+              className="bg-red-600 hover:bg-red-700 text-white"
+            >
+              Excluir
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
