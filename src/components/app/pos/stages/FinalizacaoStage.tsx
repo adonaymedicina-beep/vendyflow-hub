@@ -123,6 +123,19 @@ export const FinalizacaoStage: React.FC<FinalizacaoStageProps> = ({ venda, onNov
             <p className="text-sm font-black text-slate-900">{brl(totalPago)}</p>
           </div>
 
+          {Number(venda.troco) > 0 && (
+            <div className="w-full max-w-md mt-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                <DollarSign className="w-5 h-5" />
+              </div>
+              <div className="flex-1">
+                <p className="text-[10px] font-black uppercase tracking-widest text-emerald-700">Troco</p>
+                <p className="text-sm font-black text-emerald-800">Entregue ao cliente</p>
+              </div>
+              <p className="text-lg font-black text-emerald-700">{brl(Number(venda.troco))}</p>
+            </div>
+          )}
+
           <div className="flex items-center gap-2 mt-6 text-xs font-bold text-slate-400">
             <ShieldCheck className="w-4 h-4 text-emerald-500" /> Seus dados estão protegidos
           </div>
