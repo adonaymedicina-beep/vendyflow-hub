@@ -288,7 +288,7 @@ export function DynamicKpiCard({ cardKey, tenantId, lojaId, vendedorId, dateFrom
         case "inadimplencia": {
           const today = new Date().toISOString().slice(0, 10);
           const { data } = await supabase
-            .from("parcelas_crediario")
+            .from("crediario_parcelas")
             .select("valor")
             .eq("tenant_id", tenantId)
             .eq("status", "pendente")

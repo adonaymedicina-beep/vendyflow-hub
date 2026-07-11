@@ -95,7 +95,7 @@ function AlertasPage() {
       if (!tenantId) return [];
       const hoje = new Date().toISOString().slice(0, 10);
       const { data, error } = await supabase
-        .from("parcelas_crediario")
+        .from("crediario_parcelas")
         .select("id, valor, data_vencimento, cliente_id, clientes(nome, telefone)")
         .eq("tenant_id", tenantId)
         .eq("status", "pendente")
