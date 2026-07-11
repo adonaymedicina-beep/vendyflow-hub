@@ -432,6 +432,7 @@ export const PosWizard = () => {
         sessao_id: sessao?.id ?? null,
         cliente_id: clienteSelecionado?.id ?? null,
         vendedor_id: vendedorId,
+        vendedores: vendedoresParaPayload,
         observacao,
         cupom_id: cupomAplicado?.id ?? null,
         idempotency_key: idempotencyKey,
