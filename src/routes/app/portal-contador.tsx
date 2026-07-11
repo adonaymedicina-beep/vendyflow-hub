@@ -263,16 +263,31 @@ function PortalContador() {
         </div>
         <div className="flex items-center gap-2">
           <button
-            className="h-10 px-4 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 flex items-center gap-2 hover:bg-slate-50"
-            onClick={() => toast.info("Exportação de XML NFe será disponibilizada em breve")}
+            className="h-10 px-4 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 flex items-center gap-2 hover:bg-slate-50 disabled:opacity-50"
+            disabled={!tenantId}
+            onClick={async () => {
+              if (!tenantId) return;
+              try {
+                const { total } = await exportarXmlNotasFiscais({ tenantId, ano: anoAtual });
+                toast.success(`${total} nota(s) exportada(s)`);
+              } catch (e: any) {
+                toast.error(e?.message || "Erro ao exportar NFes");
+              }
+            }}
           >
             <Archive className="w-4 h-4" /> Exportar XML (NFe)
           </button>
           <button
-            className="h-10 px-4 rounded-xl bg-slate-900 text-white text-xs font-semibold flex items-center gap-2 hover:bg-slate-800"
-            onClick={() => {
-              const ano = new Date().getFullYear();
-              toast.info(`Gerando relatório anual ${ano}...`);
+            className="h-10 px-4 rounded-xl bg-slate-900 text-white text-xs font-semibold flex items-center gap-2 hover:bg-slate-800 disabled:opacity-50"
+            disabled={!tenantId}
+            onClick={async () => {
+              if (!tenantId) return;
+              try {
+                await exportarRelatorioAnual({ tenantId, ano: anoAtual });
+                toast.success(`Relatório anual ${anoAtual} gerado`);
+              } catch (e: any) {
+                toast.error(e?.message || "Erro ao gerar relatório");
+              }
             }}
           >
             <Download className="w-4 h-4" /> Relatório anual
