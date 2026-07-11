@@ -24,6 +24,7 @@ interface PagamentoStageProps {
   onBack: () => void;
   cliente: any | null;
   taxas: any[];
+  saldoCliente?: number;
   loading?: boolean;
 }
 
