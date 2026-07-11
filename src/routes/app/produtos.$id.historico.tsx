@@ -259,10 +259,16 @@ function HistoricoProduto() {
   const devolucoes = itensVenda.filter((i: any) => i.vendas?.status === "devolvida" || i.vendas?.status === "cancelada");
 
   if (isLoading) return <div className="p-8 text-slate-500">Carregando dossiê do produto...</div>;
+  if (isError) return (
+    <div className="p-8">
+      <Link to="/app/produtos"><Button variant="ghost"><ArrowLeft className="w-4 h-4 mr-2" />Voltar</Button></Link>
+      <Card className="mt-6 p-12 text-center"><p className="text-red-500">Erro ao carregar histórico do produto</p></Card>
+    </div>
+  );
   if (!produto) return (
     <div className="p-8">
       <Link to="/app/produtos"><Button variant="ghost"><ArrowLeft className="w-4 h-4 mr-2" />Voltar</Button></Link>
-      <Card className="mt-6 p-12 text-center"><p className="text-slate-500">Produto não encontrado</p></Card>
+      <Card className="mt-6 p-12 text-center"><p className="text-slate-500">Produto não encontrado neste tenant</p></Card>
     </div>
   );
 
