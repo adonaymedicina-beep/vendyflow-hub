@@ -131,11 +131,11 @@ function TerminalPonto() {
     <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center p-6" style={{ background: BG_SEC }}>
       <div className="w-full max-w-md">
         <div className="flex items-center justify-between mb-4">
-          <Link to="/app/rh/ponto">
-            <Button variant="ghost" size="sm" style={{ color: TEXT }}>
+          <Button variant="ghost" size="sm" style={{ color: TEXT }} asChild>
+            <Link to="/app/rh/ponto">
               <IconArrowLeft className="w-4 h-4 mr-2" /> Voltar
-            </Button>
-          </Link>
+            </Link>
+          </Button>
           <span className="text-xs font-semibold" style={{ color: TEXT }}>
             Terminal de ponto
           </span>
