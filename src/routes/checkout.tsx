@@ -603,5 +603,57 @@ const CSS = `
   .vc-stripe-topbar { padding:8px 10px; }
   .vc-stripe-mini { font-size:11px; }
   .vc-sm-price { font-size:11px; padding:2px 8px; }
+
+/* ===== Virtual Card (decorativo) ===== */
+.vc-card-stage { display:flex; flex-direction:column; align-items:center; gap:14px; padding:18px 8px 6px; background:linear-gradient(160deg,#EEF4FF 0%,#F7FAFF 60%,#FFFFFF 100%); border:1px solid var(--vc-border); border-radius:18px; }
+.vc-card { position:relative; width:min(360px, 92%); aspect-ratio: 1.586 / 1; perspective: 1400px; cursor:pointer; }
+.vc-card .vc-card-face { position:absolute; inset:0; border-radius:18px; padding:20px 22px; color:#fff; backface-visibility:hidden; -webkit-backface-visibility:hidden; box-shadow:0 22px 50px -18px rgba(10,37,64,.55), 0 6px 14px -6px rgba(10,37,64,.35); transition: transform .75s cubic-bezier(.22,1,.36,1); overflow:hidden; }
+.vc-card-front { background:linear-gradient(135deg,#123a6b 0%,#0a2540 100%); display:flex; flex-direction:column; justify-content:space-between; }
+.vc-card-back { background:linear-gradient(135deg,#0a2540 0%,#123a6b 100%); transform: rotateY(180deg); display:flex; flex-direction:column; gap:14px; }
+.vc-card.is-flipped .vc-card-front { transform: rotateY(-180deg); }
+.vc-card.is-flipped .vc-card-back { transform: rotateY(0deg); }
+.vc-card:not(.is-flipped) .vc-card-back { transform: rotateY(180deg); }
+.vc-card-shine { position:absolute; inset:0; background:radial-gradient(120% 80% at 0% 0%, rgba(255,255,255,.18), transparent 55%), radial-gradient(80% 60% at 100% 100%, rgba(255,255,255,.08), transparent 60%); pointer-events:none; }
+.vc-card-top { display:flex; justify-content:space-between; align-items:center; position:relative; z-index:1; }
+.vc-card-brand-mark { font-size:11px; font-weight:800; letter-spacing:.22em; color:rgba(255,255,255,.85); }
+.vc-card-contactless { width:22px; height:22px; color:rgba(255,255,255,.85); display:inline-flex; }
+.vc-card-contactless svg { width:100%; height:100%; }
+.vc-card-chip { position:relative; z-index:1; width:44px; height:32px; border-radius:6px; background:linear-gradient(135deg,#e8c76a 0%,#c99a2e 50%,#f2d98a 100%); box-shadow: inset 0 0 0 1px rgba(0,0,0,.15), 0 2px 4px rgba(0,0,0,.25); overflow:hidden; }
+.vc-card-chip-lines { position:absolute; inset:5px 6px; background:
+  linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.35)) 0 33% / 100% 1px no-repeat,
+  linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.35)) 0 66% / 100% 1px no-repeat,
+  linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.35)) 33% 0 / 1px 100% no-repeat,
+  linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.35)) 66% 0 / 1px 100% no-repeat;
+}
+.vc-card-number { position:relative; z-index:1; display:flex; gap:14px; font-family:'Menlo','Consolas',monospace; font-size:19px; letter-spacing:2px; color:rgba(255,255,255,.92); text-shadow:0 1px 0 rgba(0,0,0,.25); }
+.vc-card-bottom { position:relative; z-index:1; display:flex; align-items:flex-end; justify-content:space-between; gap:12px; }
+.vc-card-lbl { font-size:8.5px; letter-spacing:.14em; color:rgba(255,255,255,.55); text-transform:uppercase; margin-bottom:2px; font-weight:700; }
+.vc-card-val { font-size:11.5px; font-weight:700; color:#fff; letter-spacing:.05em; }
+.vc-card-brand-logo { position:relative; width:44px; height:26px; }
+.vc-brand-dot { position:absolute; top:0; width:26px; height:26px; border-radius:50%; }
+.vc-brand-dot-a { left:0; background:#eb001b; }
+.vc-brand-dot-b { right:0; background:#f79e1b; mix-blend-mode:screen; }
+.vc-card-total-pill { position:absolute; top:14px; right:14px; background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.25); color:#fff; font-size:10px; font-weight:800; padding:3px 9px; border-radius:20px; z-index:2; backdrop-filter: blur(6px); display:none; }
+.vc-card-magstripe { position:absolute; left:0; right:0; top:28px; height:42px; background:#000; }
+.vc-card-cvv-row { display:flex; align-items:center; gap:10px; margin-top:82px; }
+.vc-card-cvv-strip { flex:1; height:34px; background:repeating-linear-gradient(45deg,#e8e8e8,#e8e8e8 6px,#dadada 6px,#dadada 12px); border-radius:4px; }
+.vc-card-cvv-box { width:60px; height:34px; background:#fff; color:#0a2540; font-weight:800; letter-spacing:3px; display:flex; align-items:center; justify-content:center; border-radius:4px; }
+.vc-card-back-note { margin-top:auto; font-size:10.5px; color:rgba(255,255,255,.65); text-align:center; letter-spacing:.03em; }
+
+.vc-card-seals { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; padding:0 8px 6px; }
+.vc-seal { display:flex; align-items:center; gap:8px; background:#fff; border:1px solid var(--vc-border); border-radius:10px; padding:7px 12px; color:var(--vc-text2); box-shadow:0 2px 6px rgba(15,52,120,.06); }
+.vc-seal svg { width:18px; height:18px; stroke:var(--vc-blue); flex-shrink:0; }
+.vc-seal strong { display:block; font-size:11.5px; font-weight:800; color:var(--vc-text); line-height:1.1; }
+.vc-seal span { display:block; font-size:9.5px; color:var(--vc-text3); }
+
+.vc-ts-item { display:inline-flex; align-items:center; gap:5px; }
+.vc-ts-ico { display:inline-flex; }
+
+@media (prefers-reduced-motion: reduce) {
+  .vc-card .vc-card-face { transition: none; }
+}
+@media (max-width: 480px) {
+  .vc-card { width:100%; }
+  .vc-card-number { font-size:16px; gap:10px; }
 }
 `;
