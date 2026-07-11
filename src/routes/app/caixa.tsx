@@ -76,6 +76,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
+import { downloadCsv, withExportFeedback } from "@/lib/export-helpers";
 import { ensureFiscalCancelacaoPermitida } from "@/lib/fiscal-cancel-check";
 import { cn } from "@/lib/utils";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
