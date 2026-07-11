@@ -210,6 +210,72 @@ function TransferenciasEstoque() {
         onOpenChange={setIsTransferModalOpen}
         onSuccess={() => queryClient.invalidateQueries({ queryKey: ["transferencias-estoque"] })}
       />
+
+      <Dialog open={!!detalheTransferencia} onOpenChange={(o) => !o && setDetalheTransferencia(null)}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Detalhes da transferência</DialogTitle>
+            <DialogDescription>
+              {detalheTransferencia ? `ID ${String(detalheTransferencia.id).slice(0, 8)}` : ""}
+            </DialogDescription>
+          </DialogHeader>
+          {detalheTransferencia && (
+            <div className="space-y-3 text-sm">
+              <div className="flex justify-between border-b pb-2">
+                <span className="text-slate-500">Produto</span>
+                <span className="font-semibold">{(detalheTransferencia.produto as any)?.nome ?? "—"}</span>
+              </div>
+              <div className="flex justify-between border-b pb-2">
+                <span className="text-slate-500">Origem</span>
+                <span className="font-semibold">{(detalheTransferencia.loja_origem as any)?.nome ?? "—"}</span>
+              </div>
+              <div className="flex justify-between border-b pb-2">
+                <span className="text-slate-500">Destino</span>
+                <span className="font-semibold">{(detalheTransferencia.loja_destino as any)?.nome ?? "—"}</span>
+              </div>
+              <div className="flex justify-between border-b pb-2">
+                <span className="text-slate-500">Quantidade</span>
+                <span className="font-semibold">{detalheTransferencia.quantidade} un</span>
+              </div>
+              <div className="flex justify-between border-b pb-2">
+                <span className="text-slate-500">Status</span>
+                <Badge className="font-black text-[9px] uppercase tracking-widest px-2 py-0.5 border-none bg-slate-100 text-slate-600">
+                  {detalheTransferencia.status}
+                </Badge>
+              </div>
+              <div className="flex justify-between border-b pb-2">
+                <span className="text-slate-500">Criada em</span>
+                <span className="font-semibold">
+                  {detalheTransferencia.created_at
+                    ? new Date(detalheTransferencia.created_at).toLocaleString("pt-BR")
+                    : "—"}
+                </span>
+              </div>
+              {detalheTransferencia.data_recebimento && (
+                <div className="flex justify-between border-b pb-2">
+                  <span className="text-slate-500">Recebida em</span>
+                  <span className="font-semibold">
+                    {new Date(detalheTransferencia.data_recebimento).toLocaleString("pt-BR")}
+                  </span>
+                </div>
+              )}
+              {detalheTransferencia.observacoes && (
+                <div className="pt-1">
+                  <div className="text-slate-500 mb-1">Observações</div>
+                  <div className="rounded-md bg-slate-50 p-2 text-slate-700">
+                    {detalheTransferencia.observacoes}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setDetalheTransferencia(null)}>
+              Fechar
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
