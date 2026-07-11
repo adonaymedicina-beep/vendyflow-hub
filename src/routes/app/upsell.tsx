@@ -25,6 +25,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, Dialog
 import { Badge } from "@/components/ui/badge";
 import { Sparkles, Plus, Trash2, TrendingUp } from "lucide-react";
 import { toast } from "sonner";
+import { ConfirmDelete } from "@/components/ui/confirm-delete";
 
 export const Route = createFileRoute("/app/upsell")({ component: UpsellPage });
 
