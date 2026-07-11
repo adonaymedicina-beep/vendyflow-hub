@@ -61,6 +61,14 @@ export const PosWizard = () => {
   // Chave de idempotência: gerada uma única vez por "tentativa de venda" e reenviada em
   // caso de retry. Regerada quando o carrinho é resetado (após venda ou cancelamento).
   const [idempotencyKey, setIdempotencyKey] = useState<string>(() => crypto.randomUUID());
+  const [currentUserId, setCurrentUserId] = useState<string | null>(null);
+
+  useEffect(() => {
+    (async () => {
+      const { data } = await supabase.auth.getUser();
+      setCurrentUserId(data?.user?.id ?? null);
+    })();
+  }, []);
 
   // Carrega saldo de crédito/troca do cliente sempre que a seleção mudar.
   useEffect(() => {
