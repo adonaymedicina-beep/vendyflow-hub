@@ -115,7 +115,12 @@ export const ProdutosStage: React.FC<ProdutosStageProps> = ({ produtos, cart, se
                 className="h-12 pl-11 bg-slate-50 border-none rounded-xl font-semibold"
               />
             </div>
-            <Button variant="outline" className="h-12 w-12 rounded-xl bg-slate-50 border-none text-blue-600">
+            <Button
+              variant="outline"
+              onClick={() => setScannerOpen(true)}
+              title="Ler código de barras"
+              className="h-12 w-12 rounded-xl bg-slate-50 border-none text-blue-600"
+            >
               <Scan className="w-5 h-5" />
             </Button>
           </div>
