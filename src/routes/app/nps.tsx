@@ -369,15 +369,34 @@ function NpsPage() {
                       </span>
                     </td>
                     <td className="px-5 py-3">
-                      {isDetr ? (
-                        <button className="text-xs px-3 py-1.5 rounded-md border border-[#F09595] bg-[#FCEBEB] text-[#791F1F] hover:bg-[#FCEBEB]/80 font-medium">
-                          Responder
-                        </button>
-                      ) : (
-                        <button className="text-xs px-3 py-1.5 rounded-md border border-slate-200 text-slate-500 hover:bg-slate-50">
-                          Responder
-                        </button>
-                      )}
+                      {(() => {
+                        const digits = String(r.clientes?.whatsapp || "").replace(/\D/g, "");
+                        const numero = digits.length === 0 ? "" : digits.length <= 11 ? `55${digits}` : digits;
+                        const nomeFirst = (r.clientes?.nome || "").split(" ")[0] || "";
+                        const texto = isDetr
+                          ? `Olá ${nomeFirst}! Vimos sua avaliação (nota ${r.nota}) e queremos entender o que aconteceu para melhorar. Pode nos contar mais?`
+                          : `Olá ${nomeFirst}! Obrigado pelo seu feedback (nota ${r.nota}). Gostaríamos de saber mais sobre sua experiência.`;
+                        const href = numero ? `https://wa.me/${numero}?text=${encodeURIComponent(texto)}` : undefined;
+                        const cls = isDetr
+                          ? "text-xs px-3 py-1.5 rounded-md border border-[#F09595] bg-[#FCEBEB] text-[#791F1F] hover:bg-[#FCEBEB]/80 font-medium disabled:opacity-40 disabled:cursor-not-allowed"
+                          : "text-xs px-3 py-1.5 rounded-md border border-slate-200 text-slate-500 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed";
+                        return (
+                          <button
+                            className={cls}
+                            disabled={!href}
+                            title={href ? `Responder via WhatsApp (${r.clientes?.whatsapp})` : "Cliente sem WhatsApp cadastrado"}
+                            onClick={() => {
+                              if (!href) {
+                                toast.error("Cliente sem WhatsApp cadastrado.");
+                                return;
+                              }
+                              window.open(href, "_blank", "noopener,noreferrer");
+                            }}
+                          >
+                            Responder
+                          </button>
+                        );
+                      })()}
                     </td>
                   </tr>
                 );
