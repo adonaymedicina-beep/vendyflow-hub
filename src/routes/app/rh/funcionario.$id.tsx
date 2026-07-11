@@ -152,6 +152,99 @@ function FuncionarioPerfil() {
     }
   };
 
+  const [editOpen, setEditOpen] = useState(false);
+  const [desligarOpen, setDesligarOpen] = useState(false);
+  const [bancoOpen, setBancoOpen] = useState(false);
+  const [editForm, setEditForm] = useState({
+    nome: "", cargo: "", departamento: "", email: "", telefone: "", salario: "",
+  });
+  const [bancoForm, setBancoForm] = useState({ banco: "", agencia: "", conta: "", pix: "" });
+
+  const abrirEdicao = () => {
+    if (!funcionario) return;
+    setEditForm({
+      nome: funcionario.nome ?? "",
+      cargo: funcionario.cargo ?? "",
+      departamento: funcionario.departamento ?? "",
+      email: funcionario.email ?? "",
+      telefone: funcionario.telefone ?? "",
+      salario: (((funcionario.salario_base ?? 0) as number) / 100).toFixed(2),
+    });
+    setEditOpen(true);
+  };
+
+  const abrirBanco = () => {
+    const b = (funcionario?.dados_bancarios as any) ?? {};
+    setBancoForm({ banco: b.banco ?? "", agencia: b.agencia ?? "", conta: b.conta ?? "", pix: b.pix ?? "" });
+    setBancoOpen(true);
+  };
+
+  const editarMutation = useMutation({
+    mutationFn: async () => {
+      const salarioCent = Math.round((parseFloat(editForm.salario.replace(",", ".")) || 0) * 100);
+      const payload = {
+        nome: editForm.nome.trim(),
+        cargo: editForm.cargo.trim(),
+        departamento: editForm.departamento.trim() || null,
+        email: editForm.email.trim() || null,
+        telefone: editForm.telefone.trim() || null,
+        salario_base: salarioCent,
+      };
+      if (!payload.nome) throw new Error("Nome é obrigatório");
+      if (!payload.cargo) throw new Error("Cargo é obrigatório");
+      const { error } = await supabase.from("funcionarios").update(payload).eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success("Perfil atualizado.");
+      setEditOpen(false);
+      queryClient.invalidateQueries({ queryKey: ["funcionario", id] });
+    },
+    onError: (e: unknown) => toast.error(e instanceof Error ? e.message : "Falha ao salvar"),
+  });
+
+  const desligarMutation = useMutation({
+    mutationFn: async () => {
+      const hoje = new Date().toISOString().slice(0, 10);
+      const { error } = await supabase
+        .from("funcionarios")
+        .update({ status: "demitido", data_demissao: hoje })
+        .eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success("Colaborador desligado.");
+      setDesligarOpen(false);
+      queryClient.invalidateQueries({ queryKey: ["funcionario", id] });
+    },
+    onError: (e: unknown) => toast.error(e instanceof Error ? e.message : "Falha ao desligar"),
+  });
+
+  const bancoMutation = useMutation({
+    mutationFn: async () => {
+      const payload = {
+        banco: bancoForm.banco.trim(),
+        agencia: bancoForm.agencia.trim(),
+        conta: bancoForm.conta.trim(),
+        pix: bancoForm.pix.trim() || null,
+      };
+      if (!payload.banco || !payload.agencia || !payload.conta) {
+        throw new Error("Banco, agência e conta são obrigatórios");
+      }
+      const { error } = await supabase
+        .from("funcionarios")
+        .update({ dados_bancarios: payload })
+        .eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success("Dados bancários salvos.");
+      setBancoOpen(false);
+      queryClient.invalidateQueries({ queryKey: ["funcionario", id] });
+    },
+    onError: (e: unknown) => toast.error(e instanceof Error ? e.message : "Falha ao salvar"),
+  });
+
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-[60vh]">
