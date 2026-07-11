@@ -11,8 +11,18 @@
  */
 
 import { createFileRoute } from "@tanstack/react-router";
+import { createHash, timingSafeEqual } from "node:crypto";
 import { processarMensagemLuBot } from "@/lib/lubot/process-message.server";
 import { sendTenantText } from "@/lib/zapi.server";
+
+// Compara dois segredos em tempo constante. Usa SHA-256 para normalizar
+// tamanhos (evita vazamento por diferença de comprimento) e timingSafeEqual
+// para eliminar early-return byte a byte.
+function secretsMatch(a: string, b: string): boolean {
+  const ha = createHash("sha256").update(a, "utf8").digest();
+  const hb = createHash("sha256").update(b, "utf8").digest();
+  return timingSafeEqual(ha, hb);
+}
 
 export const Route = createFileRoute("/api/public/whatsapp/webhook")({
   server: {
@@ -53,7 +63,7 @@ export const Route = createFileRoute("/api/public/whatsapp/webhook")({
           .maybeSingle();
 
         if (!cfg || !cfg.is_active) return new Response("instance not found", { status: 404 });
-        if (!cfg.webhook_secret || cfg.webhook_secret !== secret) {
+        if (!cfg.webhook_secret || !secretsMatch(cfg.webhook_secret, secret)) {
           return new Response("invalid secret", { status: 401 });
         }
         if (!cfg.ia_ativa || !cfg.loja_id) {
