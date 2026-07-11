@@ -221,6 +221,13 @@ function Cadastro() {
             store_name: formData.nomeLoja,
             signup_mode: isPagamentoImediato ? "pagar" : "trial",
             selected_plan: selectedPlan,
+            document: formData.cnpj,
+            segments: selectedSegs,
+            address: {
+              cidade: formData.cidade,
+              estado: formData.estado,
+              telefone: formData.telefone,
+            },
           },
         },
       });
