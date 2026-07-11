@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 import {
   IconMessage2Star, IconMoodSmile, IconMoodNeutral, IconMoodSad,
   IconArrowUpRight, IconArrowDownRight, IconSend, IconSettings,
-  IconFilter, IconDownload,
+  IconDownload,
 } from "@tabler/icons-react";
 
 export const Route = createFileRoute("/app/nps")({ component: NpsPage });
