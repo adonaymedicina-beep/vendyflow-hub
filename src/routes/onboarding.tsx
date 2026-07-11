@@ -50,7 +50,7 @@ export const Route = createFileRoute("/onboarding")({
 
     const { data: membership } = await supabase
       .from("tenant_members")
-      .select("tenant_id, tenants(trial_ends_at, settings), subscriptions(status, current_period_end)")
+      .select("tenant_id, tenants(trial_ends_at, settings)")
       .eq("user_id", session.user.id)
       .order("created_at", { ascending: true })
       .limit(1)
@@ -63,11 +63,12 @@ export const Route = createFileRoute("/onboarding")({
 
     const now = Date.now();
     const trialAtivo = !!(tenant?.trial_ends_at && new Date(tenant.trial_ends_at).getTime() > now);
-    const subscriptions = Array.isArray((membership as any)?.subscriptions)
-      ? (membership as any).subscriptions
-      : (membership as any)?.subscriptions
-        ? [(membership as any).subscriptions]
-        : [];
+    const { data: subscriptions } = await supabase
+      .from("subscriptions")
+      .select("status, current_period_end")
+      .eq("tenant_id", membership?.tenant_id ?? "")
+      .order("created_at", { ascending: false })
+      .limit(3);
     const subAtiva = subscriptions.some((sub: any) =>
       ["active", "trialing"].includes(sub.status) ||
       (sub.status === "canceling" && sub.current_period_end && new Date(sub.current_period_end).getTime() > now),
