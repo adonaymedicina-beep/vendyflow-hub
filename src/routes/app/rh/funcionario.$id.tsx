@@ -434,28 +434,6 @@ function FuncionarioPerfil() {
               </CardContent>
            </Card>
         </TabsContent>
-
-        <TabsContent value="ponto" className="space-y-6">
-           <Card className="border-none shadow-sm bg-white rounded-[32px] overflow-hidden">
-              <CardHeader className="p-8 border-b border-slate-50">
-                 <div className="flex items-center justify-between">
-                    <div>
-                       <CardTitle className="text-lg font-black text-slate-900">Extrato de Ponto</CardTitle>
-                       <CardDescription className="text-xs font-bold uppercase tracking-widest">Registros de jornada deste mês</CardDescription>
-                    </div>
-                    <Button variant="outline" className="rounded-xl border-slate-200 font-black gap-2 h-11 px-6">
-                       <Download className="w-4 h-4" /> Exportar Espelho
-                    </Button>
-                 </div>
-              </CardHeader>
-              <CardContent className="p-0">
-                 <div className="p-12 text-center text-slate-400 font-bold italic">
-                    <Fingerprint className="w-12 h-12 mx-auto mb-4 opacity-10" />
-                    <p>Funcionalidade em desenvolvimento para visualização individual.</p>
-                 </div>
-              </CardContent>
-           </Card>
-        </TabsContent>
       </Tabs>
     </div>
   );
