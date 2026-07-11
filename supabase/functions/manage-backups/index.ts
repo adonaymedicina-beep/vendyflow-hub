@@ -42,6 +42,44 @@ const TABLES_TO_BACKUP = [
   "campanhas"
 ];
 
+const JSON_HEADERS = { ...CORS_HEADERS, "Content-Type": "application/json" };
+
+function jsonResponse(body: unknown, status: number) {
+  return new Response(JSON.stringify(body), { headers: JSON_HEADERS, status });
+}
+
+// Verifica JWT do requisitante e retorna user autenticado, ou null.
+async function getAuthUser(req: Request) {
+  const authHeader = req.headers.get("Authorization");
+  if (!authHeader?.startsWith("Bearer ")) return null;
+  const authClient = createClient(
+    Deno.env.get("SUPABASE_URL") ?? "",
+    Deno.env.get("SUPABASE_ANON_KEY") ?? "",
+    { global: { headers: { Authorization: authHeader } } }
+  );
+  const { data: { user } } = await authClient.auth.getUser();
+  return user ?? null;
+}
+
+// Verifica se o usuário é owner/admin do tenant, OU platform_admin.
+async function authorizeTenantAccess(admin: any, userId: string, tenantId: string) {
+  if (!tenantId) return false;
+  const { data: member } = await admin
+    .from("tenant_members")
+    .select("role")
+    .eq("tenant_id", tenantId)
+    .eq("user_id", userId)
+    .maybeSingle();
+  if (member && (member.role === "owner" || member.role === "admin")) return true;
+
+  const { data: pAdmin } = await admin
+    .from("platform_admins")
+    .select("user_id")
+    .eq("user_id", userId)
+    .maybeSingle();
+  return !!pAdmin;
+}
+
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: CORS_HEADERS });
@@ -55,24 +93,55 @@ serve(async (req) => {
 
     const { action, type = "manual", tenant_id, backup_id } = await req.json();
 
+    // backup-all é uma operação de sistema (cron): exige platform_admin.
+    if (action === "backup-all") {
+      const user = await getAuthUser(req);
+      if (!user) return jsonResponse({ error: "Unauthorized" }, 401);
+      const { data: pAdmin } = await supabaseClient
+        .from("platform_admins")
+        .select("user_id")
+        .eq("user_id", user.id)
+        .maybeSingle();
+      if (!pAdmin) return jsonResponse({ error: "Forbidden" }, 403);
+      return await handleBackupAllTenants(supabaseClient);
+    }
+
+    if (!["create", "restore", "cleanup"].includes(action)) {
+      return jsonResponse({ error: "Invalid action" }, 400);
+    }
+
+    // Autenticação + autorização cross-tenant.
+    const user = await getAuthUser(req);
+    if (!user) return jsonResponse({ error: "Unauthorized" }, 401);
+    if (!tenant_id) return jsonResponse({ error: "tenant_id required" }, 400);
+
+    const allowed = await authorizeTenantAccess(supabaseClient, user.id, tenant_id);
+    if (!allowed) return jsonResponse({ error: "Forbidden" }, 403);
+
+    // Para restore/cleanup com backup_id, valida que o backup pertence ao tenant.
+    if (backup_id) {
+      const { data: backup, error: bErr } = await supabaseClient
+        .from("backup_logs")
+        .select("tenant_id")
+        .eq("id", backup_id)
+        .maybeSingle();
+      if (bErr || !backup || backup.tenant_id !== tenant_id) {
+        return jsonResponse({ error: "Forbidden: backup does not belong to this tenant" }, 403);
+      }
+    }
+
     if (action === "create") {
       return await handleCreateBackup(supabaseClient, tenant_id, type);
     } else if (action === "restore") {
       return await handleRestoreBackup(supabaseClient, tenant_id, backup_id);
     } else if (action === "cleanup") {
       return await handleCleanupBackups(supabaseClient, tenant_id);
-    } else if (action === "backup-all") {
-      return await handleBackupAllTenants(supabaseClient);
     }
 
-
-    return new Response(JSON.stringify({ error: "Invalid action" }), {
-      headers: { ...CORS_HEADERS, "Content-Type": "application/json" },
-      status: 400,
-    });
+    return jsonResponse({ error: "Invalid action" }, 400);
   } catch (error) {
     return new Response(JSON.stringify({ error: error.message }), {
-      headers: { ...CORS_HEADERS, "Content-Type": "application/json" },
+      headers: JSON_HEADERS,
       status: 500,
     });
   }
