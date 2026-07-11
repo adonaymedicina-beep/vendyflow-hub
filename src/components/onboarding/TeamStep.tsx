@@ -118,10 +118,15 @@ export function TeamStep({ tenantId, onComplete }: Props) {
 
   async function handleRemove(id: string, role: string) {
     if (role === "admin") return;
-    const { error } = await supabase.from("tenant_members").delete().eq("id", id);
+    // Soft delete — preserva histórico e permite reativar. Igual ao fluxo em /app/equipe.
+    const { error } = await supabase
+      .from("tenant_members")
+      .update({ ativo: false })
+      .eq("id", id);
     if (error) return toast.error(error.message);
     qc.invalidateQueries({ queryKey: ["onboarding-membros", tenantId] });
   }
+
 
   async function handleFinish() {
     setFinishing(true);
