@@ -12,7 +12,7 @@
  */
 
 import { supabase } from "@/integrations/supabase/client";
-import JSZip from "jszip";
+// jszip é carregado sob demanda dentro de baixarPacoteXml() (~90KB gzip).
 
 const MESES_LONGO = [
   "janeiro", "fevereiro", "março", "abril", "maio", "junho",
