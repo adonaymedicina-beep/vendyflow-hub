@@ -12,7 +12,9 @@
 
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient, keepPreviousData } from "@tanstack/react-query";
+import { useDebouncedValue } from "@/hooks/use-debounced-value";
+import { ListPager } from "@/components/ui/list-pager";
 import { toast } from "sonner";
 import { ensureFiscalCancelacaoPermitida } from "@/lib/fiscal-cancel-check";
 import {
