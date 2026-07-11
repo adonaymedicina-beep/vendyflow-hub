@@ -289,12 +289,11 @@ function DashboardContador() {
         <div className="flex items-center gap-2">
           <button
             className="h-10 px-4 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 flex items-center gap-2 hover:bg-slate-50 disabled:opacity-50"
-            disabled={!tenantId}
             onClick={async () => {
-              if (!tenantId) return;
               try {
-                const { total, baixados, pendentes } = await exportarXmlNotasFiscais({ tenantId, ano: anoAtual });
-                toast.success(`ZIP gerado: ${baixados}/${total} XML(s)${pendentes > 0 ? ` — ${pendentes} pendente(s)` : ""}`);
+                const res = await exportarXmlNotasFiscaisServer({ data: { ano: anoAtual } });
+                downloadBase64(res.contentBase64, res.filename, res.mime);
+                toast.success(`ZIP gerado: ${res.baixados}/${res.total} XML(s)${res.pendentes > 0 ? ` — ${res.pendentes} pendente(s)` : ""}`);
               } catch (e: any) {
                 toast.error(e?.message || "Erro ao exportar NFes");
               }
@@ -304,12 +303,11 @@ function DashboardContador() {
           </button>
           <button
             className="h-10 px-4 rounded-xl bg-slate-900 text-white text-xs font-semibold flex items-center gap-2 hover:bg-slate-800 disabled:opacity-50"
-            disabled={!tenantId}
             onClick={async () => {
-              if (!tenantId) return;
               try {
-                await exportarRelatorioAnual({ tenantId, ano: anoAtual });
-                toast.success(`Relatório anual ${anoAtual} gerado`);
+                const res = await exportarRelatorioAnualServer({ data: { ano: anoAtual } });
+                downloadBase64(res.contentBase64, res.filename, res.mime);
+                toast.success(`Relatório anual ${res.ano} gerado`);
               } catch (e: any) {
                 toast.error(e?.message || "Erro ao gerar relatório");
               }
@@ -319,6 +317,8 @@ function DashboardContador() {
           </button>
         </div>
       </div>
+
+
 
       {/* KPIs */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
