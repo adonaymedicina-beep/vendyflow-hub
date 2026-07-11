@@ -626,7 +626,10 @@ function FuncionarioPerfil() {
                        <CardTitle className="text-lg font-black text-slate-900">Histórico de Gozo</CardTitle>
                        <CardDescription className="text-xs font-bold uppercase tracking-widest">Períodos usufruídos e agendados</CardDescription>
                     </div>
-                    <Button className="bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-xl h-11 px-6 shadow-lg shadow-indigo-100 gap-2">
+                    <Button
+                      onClick={() => setFeriasOpen(true)}
+                      className="bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-xl h-11 px-6 shadow-lg shadow-indigo-100 gap-2"
+                    >
                        Agendar Férias
                     </Button>
                  </CardHeader>
@@ -662,7 +665,10 @@ function FuncionarioPerfil() {
                     <CardTitle className="text-lg font-black text-slate-900">Advertências & Suspensões</CardTitle>
                     <CardDescription className="text-xs font-bold uppercase tracking-widest">Registro de conduta e ocorrências</CardDescription>
                  </div>
-                 <Button className="bg-red-600 hover:bg-red-700 text-white font-black rounded-xl h-11 px-6 shadow-lg shadow-red-100 gap-2">
+                 <Button
+                   onClick={() => setAdvOpen(true)}
+                   className="bg-red-600 hover:bg-red-700 text-white font-black rounded-xl h-11 px-6 shadow-lg shadow-red-100 gap-2"
+                 >
                     <AlertTriangle className="w-4 h-4" /> Aplicar Medida
                  </Button>
               </CardHeader>
