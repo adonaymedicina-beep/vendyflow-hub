@@ -75,6 +75,8 @@ function Equipe() {
   const { tenantId } = useTenant();
   const queryClient = useQueryClient();
   const invite = useServerFn(inviteTeamMember);
+  const deactivate = useServerFn(deactivateTeamMember);
+
   const [search, setSearch] = useState("");
   const [open, setOpen] = useState(false);
   const [nome, setNome] = useState("");
