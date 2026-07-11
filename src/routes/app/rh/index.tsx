@@ -178,7 +178,13 @@ function RHDashboard() {
               <CardTitle className="text-lg font-black text-slate-900">Férias & Ausências</CardTitle>
               <CardDescription className="text-xs font-bold">Próximos agendamentos e alertas</CardDescription>
             </div>
-            <Button variant="ghost" className="text-indigo-600 font-black text-xs hover:bg-indigo-50">Ver Calendário</Button>
+            <Button
+              variant="ghost"
+              className="text-indigo-600 font-black text-xs hover:bg-indigo-50"
+              onClick={() => navigate({ to: "/app/rh/ferias" })}
+            >
+              Ver Calendário
+            </Button>
           </CardHeader>
           <CardContent className="p-6">
             <div className="space-y-6">
