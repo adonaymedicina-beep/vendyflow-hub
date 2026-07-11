@@ -10,7 +10,7 @@
  *  - Botões/ícones sem ação implementada são marcados com "SEM FUNÇÃO".
  */
 
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Store, Package, MessageCircle, Users, LayoutDashboard, CreditCard, Check } from "lucide-react";
@@ -41,6 +41,42 @@ import {
 import { getOnboardingPhases, syncOnboardingPhases } from "@/lib/onboarding-phases";
 
 export const Route = createFileRoute("/onboarding")({
+  beforeLoad: async () => {
+    if (typeof window === "undefined") return;
+
+    const sessionResult = await supabase.auth.getSession();
+    const session = sessionResult?.data?.session ?? null;
+    if (!session) return;
+
+    const { data: membership } = await supabase
+      .from("tenant_members")
+      .select("tenant_id, tenants(trial_ends_at, settings), subscriptions(status, current_period_end)")
+      .eq("user_id", session.user.id)
+      .order("created_at", { ascending: true })
+      .limit(1)
+      .maybeSingle();
+
+    const tenant = Array.isArray((membership as any)?.tenants) ? (membership as any).tenants[0] : (membership as any)?.tenants;
+    const settings = tenant?.settings && typeof tenant.settings === "object" ? tenant.settings : {};
+    const requiresPayment = settings.payment_required === true || settings.signup_mode === "pagar";
+    if (!requiresPayment) return;
+
+    const now = Date.now();
+    const trialAtivo = !!(tenant?.trial_ends_at && new Date(tenant.trial_ends_at).getTime() > now);
+    const subscriptions = Array.isArray((membership as any)?.subscriptions)
+      ? (membership as any).subscriptions
+      : (membership as any)?.subscriptions
+        ? [(membership as any).subscriptions]
+        : [];
+    const subAtiva = subscriptions.some((sub: any) =>
+      ["active", "trialing"].includes(sub.status) ||
+      (sub.status === "canceling" && sub.current_period_end && new Date(sub.current_period_end).getTime() > now),
+    );
+
+    if (!subAtiva && !trialAtivo) {
+      throw redirect({ to: "/checkout", search: { plano: settings.selected_plan ?? "profissional" } });
+    }
+  },
   component: Onboarding,
 });
 
