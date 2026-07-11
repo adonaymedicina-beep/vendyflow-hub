@@ -203,7 +203,7 @@ function CalendarioFiscal() {
       {/* Layout duas colunas */}
       <div className="flex flex-col lg:flex-row gap-6">
         {/* Coluna principal */}
-        <div className="flex-1 space-y-4">
+        <div id="lista-impostos" className="flex-1 space-y-4 scroll-mt-20">
           {/* Tabs */}
           <div className="flex items-center gap-2 border-b border-slate-200">
             {[
