@@ -17,6 +17,7 @@ import { ClienteStage } from './stages/ClienteStage';
 import { ProdutosStage } from './stages/ProdutosStage';
 import { CarrinhoStage } from './stages/CarrinhoStage';
 import { PagamentoStage } from './stages/PagamentoStage';
+import { PreflightBlocker } from './PreflightBlocker';
 import { FinalizacaoStage } from './stages/FinalizacaoStage';
 
 const steps = ['Cliente', 'Produtos', 'Carrinho', 'Pagamento', 'Finalização'];
