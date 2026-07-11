@@ -68,6 +68,10 @@ import { ptBR } from "date-fns/locale";
 import { PlanGate } from "@/components/PlanGate";
 
 export const Route = createFileRoute("/app/campanhas")({
+  validateSearch: (s: Record<string, unknown>) => ({
+    segmento_id: typeof s.segmento_id === "string" ? s.segmento_id : undefined,
+    segmento_nome: typeof s.segmento_nome === "string" ? s.segmento_nome : undefined,
+  }),
   component: () => (
     <PlanGate feature="campanhas" featureName="Campanhas & Marketing">
       <MarketingPage />

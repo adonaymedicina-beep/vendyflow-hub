@@ -34,6 +34,27 @@ export default tseslint.config(
       ],
       "react-refresh/only-export-components": ["warn", { allowConstantExport: true }],
       "@typescript-eslint/no-unused-vars": "off",
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector:
+            "CallExpression[callee.name='navigate'] TSAsExpression[typeAnnotation.type='TSAnyKeyword']",
+          message:
+            "Não use `as any` dentro de navigate(...) — isso silencia o type-check do TanStack Router e permite rotas/params quebrados. Ajuste o validateSearch da rota destino.",
+        },
+        {
+          selector:
+            "JSXElement[openingElement.name.name='Link'] TSAsExpression[typeAnnotation.type='TSAnyKeyword']",
+          message:
+            "Não use `as any` dentro de <Link ...> — isso silencia o type-check do TanStack Router. Ajuste o validateSearch da rota destino.",
+        },
+        {
+          selector:
+            "CallExpression[callee.property.name='navigate'] TSAsExpression[typeAnnotation.type='TSAnyKeyword']",
+          message:
+            "Não use `as any` dentro de router.navigate(...) — silencia o type-check do TanStack Router.",
+        },
+      ],
     },
   },
   eslintPluginPrettier,

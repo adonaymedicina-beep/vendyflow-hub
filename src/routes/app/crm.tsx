@@ -24,7 +24,13 @@ import {
   MessageCircle, AlertCircle,
 } from "lucide-react";
 
-export const Route = createFileRoute("/app/crm")({ component: CRM });
+export const Route = createFileRoute("/app/crm")({
+  validateSearch: (s: Record<string, unknown>) => ({
+    tipo: typeof s.tipo === "string" ? s.tipo : undefined,
+    cliente_id: typeof s.cliente_id === "string" ? s.cliente_id : undefined,
+  }),
+  component: CRM,
+});
 
 const BRAND = "#4F3EF5";
 
@@ -259,7 +265,7 @@ function CRMContent() {
               title={`${stats.vipsInativos} VIPs sem comprar há +30 dias`} titleColor="#633806"
               desc="Risco de perda de clientes de alto valor" descColor="#854F0B"
               actionBg="#EF9F27" actionLabel="Enviar mensagem" actionIcon={<MessageCircle size={12} />}
-              onClick={() => navigate({ to: "/app/crm", search: { tipo: "vip_inativo" } as any })}
+              onClick={() => navigate({ to: "/app/crm", search: { tipo: "vip_inativo" } })}
             />
             <AlertCard
               bg="#FCEBEB" border="#F09595"

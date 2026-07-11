@@ -261,11 +261,11 @@ function SegmentosPage() {
   }
 
   function irParaCampanha(seg: Segmento) {
-    navigate({ to: "/app/campanhas", search: { segmento_id: seg.id, segmento_nome: seg.nome } as any });
+    navigate({ to: "/app/campanhas", search: { segmento_id: seg.id, segmento_nome: seg.nome } });
   }
 
   function irParaCupom(seg: Segmento) {
-    navigate({ to: "/app/cupons", search: { segmento_id: seg.id } as any });
+    navigate({ to: "/app/cupons", search: { segmento_id: seg.id } });
   }
 
   return (
@@ -669,7 +669,7 @@ function ClientesDoSegmento({
           return (
             <button
               key={c.id}
-              onClick={() => navigate({ to: "/app/crm", search: { cliente_id: c.id } as any })}
+              onClick={() => navigate({ to: "/app/crm", search: { cliente_id: c.id } })}
               className="w-full flex items-center gap-3 p-2.5 rounded-lg hover:bg-slate-50 border border-slate-100 text-left"
             >
               <div className="w-9 h-9 rounded-full bg-[#EEEDFE] text-[#4F3EF5] flex items-center justify-center text-xs font-semibold flex-shrink-0">
