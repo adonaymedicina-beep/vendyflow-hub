@@ -75,7 +75,7 @@ export const Route = createFileRoute("/admin")({
 function AdminPlatform() {
   const [activeTab, setActiveTab] = useState("dashboard");
   const navigate = useNavigate();
-  const { user, loading } = useAuth();
+  const { user, loading, signOut } = useAuth();
   const [isAuthorized, setIsAuthorized] = useState<boolean | null>(null);
   const [supportUnread, setSupportUnread] = useState(0);
 
