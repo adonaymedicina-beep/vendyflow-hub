@@ -14,6 +14,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { useTenant } from "@/hooks/use-tenant";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -66,17 +67,21 @@ const eventoMeta: Record<EventoTipo, { label: string; icon: any; color: string; 
 
 function HistoricoProduto() {
   const { id } = Route.useParams();
+  const { tenantId } = useTenant();
   const [tab, setTab] = useState("timeline");
   const [search, setSearch] = useState("");
   const [tipoFiltro, setTipoFiltro] = useState<string>("todos");
 
-  const { data: produto, isLoading } = useQuery({
-    queryKey: ["produto-detalhe", id],
+  // Produto: valida que pertence ao tenant ativo (RLS + filtro explícito).
+  const { data: produto, isLoading, isError } = useQuery({
+    queryKey: ["produto-detalhe", id, tenantId],
+    enabled: !!id && !!tenantId,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("produtos")
         .select("*, categorias(nome), produto_variantes(*), fotos_produto(url_imagem)")
         .eq("id", id)
+        .eq("tenant_id", tenantId!)
         .maybeSingle();
       if (error) throw error;
       return data;
@@ -84,30 +89,53 @@ function HistoricoProduto() {
   });
 
   const { data: itensVenda = [] } = useQuery({
-    queryKey: ["produto-vendas", id],
+    queryKey: ["produto-vendas", id, tenantId],
+    enabled: !!produto && !!tenantId,
     queryFn: async () => {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from("itens_venda")
-        .select("*, vendas(id, created_at, status, cliente_id, total, clientes(nome))")
+        .select("*, vendas(id, created_at, status, cliente_id, total, tenant_id, clientes(nome))")
+        .eq("tenant_id", tenantId!)
         .eq("produto_id", id)
         .order("created_at", { ascending: false })
         .limit(200);
+      if (error) throw error;
       return data || [];
     },
   });
 
   const { data: movs = [] } = useQuery({
-    queryKey: ["produto-movs", id, produto?.id],
-    enabled: !!produto,
+    queryKey: ["produto-movs", id, produto?.id, tenantId],
+    enabled: !!produto && !!tenantId,
     queryFn: async () => {
       const varianteIds = (produto?.produto_variantes || []).map((v: any) => v.id);
       if (varianteIds.length === 0) return [];
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from("movimentacoes_estoque")
-        .select("id, tipo, quantidade, motivo, created_at, variante_id, produto_variantes!inner(id, produto_id, produtos(nome))")
+        .select("id, tipo, quantidade, motivo, created_at, created_by, variante_id, loja_id, tenant_id")
+        .eq("tenant_id", tenantId!)
         .in("variante_id", varianteIds)
         .order("created_at", { ascending: false })
         .limit(200);
+      if (error) throw error;
+      return data || [];
+    },
+  });
+
+  // Auditoria: mudanças no cadastro/preço registradas em audit_logs.
+  const { data: auditoria = [] } = useQuery({
+    queryKey: ["produto-auditoria", id, tenantId],
+    enabled: !!id && !!tenantId,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("audit_logs")
+        .select("id, action, resource, resource_id, actor_user_id, details, created_at, tenant_id")
+        .eq("tenant_id", tenantId!)
+        .eq("resource", "produto")
+        .eq("resource_id", id)
+        .order("created_at", { ascending: false })
+        .limit(200);
+      if (error) throw error;
       return data || [];
     },
   });
@@ -118,8 +146,9 @@ function HistoricoProduto() {
   );
 
   const stats = useMemo(() => {
-    const vendidas = itensVenda.reduce((s: number, i: any) => s + (i.quantidade || 0), 0);
-    const faturado = itensVenda.reduce((s: number, i: any) => s + ((i.preco_unitario || 0) * (i.quantidade || 0)), 0);
+    const finalizadas = itensVenda.filter((i: any) => i.vendas?.status !== "cancelada" && i.vendas?.status !== "devolvida");
+    const vendidas = finalizadas.reduce((s: number, i: any) => s + (i.quantidade || 0), 0);
+    const faturado = finalizadas.reduce((s: number, i: any) => s + ((i.preco_unitario || 0) * (i.quantidade || 0)), 0);
     const custoUnit = produto?.preco_custo || 0;
     const lucro = faturado - (vendidas * custoUnit);
     const ultimaVenda = itensVenda[0]?.vendas?.created_at;
@@ -127,37 +156,88 @@ function HistoricoProduto() {
     return { vendidas, faturado, lucro, ultimaVenda, ultimaMov };
   }, [itensVenda, movs, produto]);
 
-  // Timeline mock + reais
+  // Timeline construída somente a partir de dados reais (produto, movs, vendas, audit).
   const timeline = useMemo(() => {
-    const eventos: Array<{ tipo: EventoTipo; data: string; usuario: string; qtd?: number; saldo?: number; obs?: string }> = [];
-    if (produto?.created_at) eventos.push({ tipo: "cadastro", data: produto.created_at, usuario: "Sistema", obs: `Produto "${produto.nome}" cadastrado no catálogo` });
+    const eventos: Array<{
+      tipo: EventoTipo;
+      data: string;
+      usuario: string;
+      qtd?: number;
+      saldo?: number;
+      obs?: string;
+      referencia?: string;
+    }> = [];
+
+    if (produto?.created_at) {
+      eventos.push({
+        tipo: "cadastro",
+        data: produto.created_at,
+        usuario: "Sistema",
+        obs: `Produto "${produto.nome}" cadastrado no catálogo`,
+        referencia: `produto:${produto.id}`,
+      });
+    }
+
     movs.forEach((m: any) => {
       const t = String(m.tipo || "").toLowerCase();
-      const tipo: EventoTipo =
-        t === "entrada" ? "entrada" :
-        t === "saida" ? "baixa" :
-        t === "ajuste" ? "ajuste" :
-        t === "transferencia" ? "transferencia" :
-        t === "perda" ? "perda" :
-        t === "cancelamento" ? "cancelamento" :
-        "entrada";
-      eventos.push({ tipo, data: m.created_at, usuario: "Sistema", qtd: m.quantidade, obs: m.motivo });
-    });
-    itensVenda.slice(0, 50).forEach((i: any) => {
+      let tipo: EventoTipo = "ajuste";
+      if (t === "entrada") tipo = "entrada";
+      else if (t === "saida") tipo = "baixa";
+      else if (t === "ajuste") tipo = "ajuste";
+      else if (t === "transferencia") tipo = "transferencia";
+      else if (t === "perda") tipo = "perda";
+      else if (t === "inventario") tipo = "inventario";
+      else if (t === "cancelamento") tipo = "cancelamento";
       eventos.push({
-        tipo: i.vendas?.status === "cancelada" ? "cancelamento" : "venda",
-        data: i.vendas?.created_at || i.created_at,
-        usuario: i.vendas?.clientes?.nome || "Cliente",
-        qtd: i.quantidade,
-        obs: `Pedido #${(i.vendas?.id || "").slice(0, 8)} · ${brl((i.preco_unitario || 0) * (i.quantidade || 0))}`,
+        tipo,
+        data: m.created_at,
+        usuario: m.created_by ? `Usuário ${String(m.created_by).slice(0, 8)}` : "Sistema",
+        qtd: m.quantidade,
+        obs: m.motivo || undefined,
+        referencia: `mov:${m.id}`,
       });
     });
+
+    itensVenda.forEach((i: any) => {
+      const status = i.vendas?.status;
+      eventos.push({
+        tipo: status === "cancelada" || status === "devolvida" ? "cancelamento" : "venda",
+        data: i.vendas?.created_at || i.created_at,
+        usuario: i.vendas?.clientes?.nome || "Venda balcão",
+        qtd: i.quantidade,
+        obs: `Pedido #${(i.vendas?.id || "").slice(0, 8)} · ${brl((i.preco_unitario || 0) * (i.quantidade || 0))}`,
+        referencia: `venda:${i.vendas?.id}`,
+      });
+    });
+
+    auditoria.forEach((a: any) => {
+      const action = String(a.action || "").toLowerCase();
+      let tipo: EventoTipo = "alteracao";
+      if (action.includes("preco") || action.includes("price")) tipo = "preco";
+      else if (action.includes("delete") || action.includes("remove")) tipo = "perda";
+      const det = a.details ?? {};
+      const obs =
+        typeof det === "object" && det
+          ? Object.entries(det)
+              .slice(0, 4)
+              .map(([k, v]) => `${k}: ${String(v)}`)
+              .join(" · ")
+          : undefined;
+      eventos.push({
+        tipo,
+        data: a.created_at,
+        usuario: a.actor_user_id ? `Usuário ${String(a.actor_user_id).slice(0, 8)}` : "Sistema",
+        obs: obs || a.action,
+        referencia: `audit:${a.id}`,
+      });
+    });
+
     return eventos.sort((a, b) => new Date(b.data).getTime() - new Date(a.data).getTime());
-  }, [produto, movs, itensVenda]);
+  }, [produto, movs, itensVenda, auditoria]);
 
   const timelineFiltrada = timeline.filter(e => {
     if (tipoFiltro !== "todos" && e.tipo !== tipoFiltro) return false;
-    if (search && !`${eventoMeta[e.tipo].label} ${e.usuario} ${e.obs}`.toLowerCase().includes(search.toLowerCase())) return false;
+    if (search && !`${eventoMeta[e.tipo].label} ${e.usuario} ${e.obs ?? ""} ${e.referencia ?? ""}`.toLowerCase().includes(search.toLowerCase())) return false;
     return true;
   });
 
@@ -179,10 +259,16 @@ function HistoricoProduto() {
   const devolucoes = itensVenda.filter((i: any) => i.vendas?.status === "devolvida" || i.vendas?.status === "cancelada");
 
   if (isLoading) return <div className="p-8 text-slate-500">Carregando dossiê do produto...</div>;
+  if (isError) return (
+    <div className="p-8">
+      <Link to="/app/produtos"><Button variant="ghost"><ArrowLeft className="w-4 h-4 mr-2" />Voltar</Button></Link>
+      <Card className="mt-6 p-12 text-center"><p className="text-red-500">Erro ao carregar histórico do produto</p></Card>
+    </div>
+  );
   if (!produto) return (
     <div className="p-8">
       <Link to="/app/produtos"><Button variant="ghost"><ArrowLeft className="w-4 h-4 mr-2" />Voltar</Button></Link>
-      <Card className="mt-6 p-12 text-center"><p className="text-slate-500">Produto não encontrado</p></Card>
+      <Card className="mt-6 p-12 text-center"><p className="text-slate-500">Produto não encontrado neste tenant</p></Card>
     </div>
   );
 
@@ -308,7 +394,12 @@ function HistoricoProduto() {
                                 {e.saldo != null && <Badge variant="secondary" className="font-bold">Saldo: {e.saldo}</Badge>}
                               </div>
                               {e.obs && <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">{e.obs}</p>}
-                              <p className="text-xs text-slate-400 mt-2 font-bold">por {e.usuario}</p>
+                              <div className="flex items-center gap-2 mt-2 flex-wrap">
+                                <span className="text-xs text-slate-400 font-bold">por {e.usuario}</span>
+                                {e.referencia && (
+                                  <Badge variant="outline" className="font-mono text-[10px]">{e.referencia}</Badge>
+                                )}
+                              </div>
                             </div>
                             <span className="text-xs font-bold text-slate-500 whitespace-nowrap">{dt(e.data)}</span>
                           </div>
@@ -412,23 +503,51 @@ function HistoricoProduto() {
           <Card className="border border-slate-200 shadow-none rounded-xl">
             <CardHeader><CardTitle className="text-lg font-semibold text-slate-900">Histórico de preços</CardTitle></CardHeader>
             <CardContent>
-              <Table>
-                <TableHeader><TableRow>
-                  <TableHead>Data</TableHead><TableHead>Preço anterior</TableHead><TableHead>Novo preço</TableHead>
-                  <TableHead>Diferença</TableHead><TableHead>Usuário</TableHead><TableHead>Motivo</TableHead>
-                </TableRow></TableHeader>
-                <TableBody>
-                  <TableRow>
-                    <TableCell>{dtShort(produto.created_at)}</TableCell>
-                    <TableCell>—</TableCell>
-                    <TableCell className="font-bold">{brl(produto.preco_venda || 0)}</TableCell>
-                    <TableCell><Badge className="bg-emerald-500">Preço inicial</Badge></TableCell>
-                    <TableCell>Sistema</TableCell>
-                    <TableCell className="text-slate-500">Cadastro do produto</TableCell>
-                  </TableRow>
-                </TableBody>
-              </Table>
-              <p className="text-xs text-slate-400 mt-4 text-center">Alterações futuras de preço serão registradas automaticamente.</p>
+              {(() => {
+                const eventosPreco = auditoria.filter((a: any) => {
+                  const act = String(a.action || "").toLowerCase();
+                  return act.includes("preco") || act.includes("price");
+                });
+                return (
+                  <Table>
+                    <TableHeader><TableRow>
+                      <TableHead>Data</TableHead><TableHead>Preço anterior</TableHead><TableHead>Novo preço</TableHead>
+                      <TableHead>Diferença</TableHead><TableHead>Usuário</TableHead><TableHead>Motivo</TableHead>
+                    </TableRow></TableHeader>
+                    <TableBody>
+                      {eventosPreco.length === 0 && (
+                        <TableRow>
+                          <TableCell colSpan={6} className="text-center text-slate-400 py-8">
+                            Nenhuma alteração de preço registrada
+                          </TableCell>
+                        </TableRow>
+                      )}
+                      {eventosPreco.map((a: any) => {
+                        const d = a.details ?? {};
+                        const antigo = Number(d.preco_anterior ?? d.old_price ?? 0);
+                        const novo = Number(d.preco_novo ?? d.new_price ?? 0);
+                        const dif = novo - antigo;
+                        return (
+                          <TableRow key={a.id}>
+                            <TableCell>{dtShort(a.created_at)}</TableCell>
+                            <TableCell>{antigo ? brl(antigo) : "—"}</TableCell>
+                            <TableCell className="font-bold">{novo ? brl(novo) : "—"}</TableCell>
+                            <TableCell>
+                              <Badge className={dif >= 0 ? "bg-emerald-500" : "bg-red-500"}>
+                                {dif >= 0 ? "+" : ""}{brl(dif)}
+                              </Badge>
+                            </TableCell>
+                            <TableCell className="font-mono text-xs">
+                              {a.actor_user_id ? String(a.actor_user_id).slice(0, 8) : "Sistema"}
+                            </TableCell>
+                            <TableCell className="text-slate-500">{d.motivo ?? a.action}</TableCell>
+                          </TableRow>
+                        );
+                      })}
+                    </TableBody>
+                  </Table>
+                );
+              })()}
             </CardContent>
           </Card>
         </TabsContent>
@@ -440,28 +559,30 @@ function HistoricoProduto() {
             <CardContent>
               <Table>
                 <TableHeader><TableRow>
-                  <TableHead>Data/Hora</TableHead><TableHead>Usuário</TableHead><TableHead>Campo</TableHead>
-                  <TableHead>Valor anterior</TableHead><TableHead>Novo valor</TableHead><TableHead>IP</TableHead>
+                  <TableHead>Data/Hora</TableHead><TableHead>Usuário</TableHead><TableHead>Ação</TableHead>
+                  <TableHead>Detalhes</TableHead><TableHead>Referência</TableHead>
                 </TableRow></TableHeader>
                 <TableBody>
-                  <TableRow>
-                    <TableCell>{dt(produto.created_at)}</TableCell>
-                    <TableCell className="font-semibold">Sistema</TableCell>
-                    <TableCell><Badge variant="outline">criação</Badge></TableCell>
-                    <TableCell className="text-slate-400">—</TableCell>
-                    <TableCell>Produto cadastrado</TableCell>
-                    <TableCell className="font-mono text-xs">—</TableCell>
-                  </TableRow>
-                  {produto.updated_at && produto.updated_at !== produto.created_at && (
+                  {auditoria.length === 0 && (
                     <TableRow>
-                      <TableCell>{dt(produto.updated_at)}</TableCell>
-                      <TableCell className="font-semibold">Sistema</TableCell>
-                      <TableCell><Badge variant="outline">atualização</Badge></TableCell>
-                      <TableCell className="text-slate-400">—</TableCell>
-                      <TableCell>Cadastro alterado</TableCell>
-                      <TableCell className="font-mono text-xs">—</TableCell>
+                      <TableCell colSpan={5} className="text-center text-slate-400 py-8">
+                        Nenhum evento de auditoria registrado
+                      </TableCell>
                     </TableRow>
                   )}
+                  {auditoria.map((a: any) => (
+                    <TableRow key={a.id}>
+                      <TableCell>{dt(a.created_at)}</TableCell>
+                      <TableCell className="font-mono text-xs">
+                        {a.actor_user_id ? String(a.actor_user_id).slice(0, 8) : "Sistema"}
+                      </TableCell>
+                      <TableCell><Badge variant="outline">{a.action}</Badge></TableCell>
+                      <TableCell className="text-slate-500 text-xs max-w-md truncate">
+                        {a.details ? JSON.stringify(a.details) : "—"}
+                      </TableCell>
+                      <TableCell className="font-mono text-xs">{String(a.id).slice(0, 8)}</TableCell>
+                    </TableRow>
+                  ))}
                 </TableBody>
               </Table>
             </CardContent>
