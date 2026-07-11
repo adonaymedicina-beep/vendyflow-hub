@@ -31,7 +31,6 @@ import {
   Database,
   Smartphone,
   Mail,
-  MoreHorizontal,
   Flag,
   MessageSquare,
   LifeBuoy
