@@ -14,6 +14,7 @@ import { TrialBanner } from "@/components/TrialBanner";
 import { supabase } from "@/integrations/supabase/client";
 import { IconMenu2, IconX } from "@tabler/icons-react";
 import { Logo } from "@/components/Logo";
+import { ImpersonationBanner } from "@/components/ImpersonationBanner";
 import { verifyServerSession } from "@/lib/auth-ssr.functions";
 import { can, resourceForPath, type Role } from "@/lib/permissions";
 
@@ -147,7 +148,7 @@ function AppLayout() {
       )}
 
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
-        {/* Topbar Mobile (< lg) */}
+        <ImpersonationBanner />
         <header className="lg:hidden shrink-0 flex items-center justify-between gap-3 px-4 h-14 bg-white dark:bg-[#0F172A] border-b border-slate-200 dark:border-slate-800">
           <button
             onClick={() => setMobileOpen(true)}

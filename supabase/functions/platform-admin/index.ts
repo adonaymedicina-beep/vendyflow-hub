@@ -83,17 +83,39 @@ serve(async (req) => {
         result = updatedTenant
         break
 
-      case 'impersonate-tenant':
-        // Lógica para auditoria de impersonation
+      case 'impersonate-tenant': {
+        // Cria uma sessão real de impersonation via RPC (SECURITY DEFINER valida platform_admin)
+        const duration = Math.min(Math.max(Number(payload.duration_minutes) || 30, 1), 120)
+        const { data: sessionId, error: impErr } = await supabaseClient.rpc('start_impersonation', {
+          _target_tenant: payload.tenant_id,
+          _duration_minutes: duration,
+        })
+        if (impErr) throw impErr
         await supabaseAdmin.from('audit_logs').insert({
           user_id: user.id,
           action: 'impersonation_start',
-          details: { target_tenant_id: payload.tenant_id },
+          details: { target_tenant_id: payload.tenant_id, session_id: sessionId, duration_minutes: duration },
           ip_address: req.headers.get('cf-connecting-ip') || 'unknown'
         })
-        // Aqui retornaríamos um token ou dados para o frontend trocar o contexto
-        result = { success: true, message: 'Impersonation registrada' }
+        const expiresAt = new Date(Date.now() + duration * 60 * 1000).toISOString()
+        result = { success: true, session_id: sessionId, tenant_id: payload.tenant_id, expires_at: expiresAt }
         break
+      }
+
+      case 'end-impersonation': {
+        const { data: ended, error: endErr } = await supabaseClient.rpc('end_impersonation', {
+          _reason: payload?.reason || 'manual',
+        })
+        if (endErr) throw endErr
+        await supabaseAdmin.from('audit_logs').insert({
+          user_id: user.id,
+          action: 'impersonation_end',
+          details: { reason: payload?.reason || 'manual', ended_count: ended },
+          ip_address: req.headers.get('cf-connecting-ip') || 'unknown'
+        })
+        result = { success: true, ended }
+        break
+      }
 
       case 'broadcast-wpp':
         const { message, filter } = payload

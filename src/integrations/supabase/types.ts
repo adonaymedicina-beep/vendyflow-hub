@@ -152,6 +152,8 @@ export type Database = {
           admin_user_id: string
           duracao_segundos: number | null
           encerrado_em: string | null
+          ended_reason: string | null
+          expires_em: string | null
           id: string
           iniciado_em: string
           tenant_id: string
@@ -160,6 +162,8 @@ export type Database = {
           admin_user_id: string
           duracao_segundos?: number | null
           encerrado_em?: string | null
+          ended_reason?: string | null
+          expires_em?: string | null
           id?: string
           iniciado_em?: string
           tenant_id: string
@@ -168,6 +172,8 @@ export type Database = {
           admin_user_id?: string
           duracao_segundos?: number | null
           encerrado_em?: string | null
+          ended_reason?: string | null
+          expires_em?: string | null
           id?: string
           iniciado_em?: string
           tenant_id?: string
@@ -7554,6 +7560,7 @@ export type Database = {
     }
     Functions: {
       _get_encryption_key: { Args: never; Returns: string }
+      active_impersonation_tenant: { Args: never; Returns: string }
       admin_get_tenant_owners: {
         Args: { p_tenant_ids: string[] }
         Returns: {
@@ -7645,6 +7652,7 @@ export type Database = {
       }
       email_queue_dispatch: { Args: never; Returns: undefined }
       encrypt_sensitive_data: { Args: { plain_text: string }; Returns: string }
+      end_impersonation: { Args: { _reason?: string }; Returns: number }
       enqueue_email: {
         Args: { payload: Json; queue_name: string }
         Returns: number
@@ -7770,6 +7778,7 @@ export type Database = {
         }[]
       }
       is_contador: { Args: never; Returns: boolean }
+      is_impersonating: { Args: never; Returns: boolean }
       is_platform_admin: { Args: never; Returns: boolean }
       is_superadmin: { Args: never; Returns: boolean }
       job_limpeza_lgpd: { Args: never; Returns: undefined }
@@ -7915,6 +7924,10 @@ export type Database = {
       }
       show_limit: { Args: never; Returns: number }
       show_trgm: { Args: { "": string }; Returns: string[] }
+      start_impersonation: {
+        Args: { _duration_minutes?: number; _target_tenant: string }
+        Returns: string
+      }
       transferir_estoque: {
         Args: {
           _destino_loja_id: string
