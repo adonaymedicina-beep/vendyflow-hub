@@ -5701,12 +5701,15 @@ export type Database = {
           created_at: string
           forma_pagamento: string
           id: string
+          maquininha_nome: string | null
           paid_at: string | null
           parcelas: number | null
           provider: string | null
           provider_id: string | null
           qr_code_payload: string | null
           status: string | null
+          taxa_fixa_aplicada_centavos: number | null
+          taxa_porcentagem_aplicada: number | null
           taxa_valor: number | null
           tenant_id: string
           valor: number
@@ -5716,12 +5719,15 @@ export type Database = {
           created_at?: string
           forma_pagamento: string
           id?: string
+          maquininha_nome?: string | null
           paid_at?: string | null
           parcelas?: number | null
           provider?: string | null
           provider_id?: string | null
           qr_code_payload?: string | null
           status?: string | null
+          taxa_fixa_aplicada_centavos?: number | null
+          taxa_porcentagem_aplicada?: number | null
           taxa_valor?: number | null
           tenant_id: string
           valor: number
@@ -5731,12 +5737,15 @@ export type Database = {
           created_at?: string
           forma_pagamento?: string
           id?: string
+          maquininha_nome?: string | null
           paid_at?: string | null
           parcelas?: number | null
           provider?: string | null
           provider_id?: string | null
           qr_code_payload?: string | null
           status?: string | null
+          taxa_fixa_aplicada_centavos?: number | null
+          taxa_porcentagem_aplicada?: number | null
           taxa_valor?: number | null
           tenant_id?: string
           valor?: number
