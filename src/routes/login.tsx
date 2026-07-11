@@ -11,6 +11,8 @@
  */
 
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { zodValidator, fallback } from "@tanstack/zod-adapter";
+import { z } from "zod";
 import { useState, useEffect } from "react";
 import {
   Eye,
@@ -34,6 +36,11 @@ import { Logo } from "@/components/Logo";
 
 export const Route = createFileRoute("/login")({
   component: Login,
+  validateSearch: zodValidator(
+    z.object({
+      redirect: fallback(z.string(), "").default(""),
+    })
+  ),
   head: () => ({
     meta: [
       { title: "Entrar — Vendy360" },
