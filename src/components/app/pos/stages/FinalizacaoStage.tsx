@@ -133,7 +133,7 @@ export const FinalizacaoStage: React.FC<FinalizacaoStageProps> = ({ venda, onNov
           <h3 className="text-lg font-black text-slate-900 mb-5">Próximas ações</h3>
           <div className="space-y-3">
             <ActionButton variant="primary" icon={Receipt} label="Ver comprovante" onClick={() => setReceiptOpen(true)} />
-            <ActionButton variant="success" icon={MessageCircle} label="Enviar por WhatsApp" onClick={() => setReceiptOpen(true)} />
+            <ActionButton variant="success" icon={MessageCircle} label={sendingWa ? 'Enviando…' : 'Enviar por WhatsApp'} onClick={handleEnviarWhatsapp} disabled={sendingWa} />
             <ActionButton variant="ghost" icon={Plus} label="Nova venda" onClick={onNovaVenda} />
             <ActionButton variant="ghost" icon={Eye} label="Ver detalhes da venda" onClick={() => setReceiptOpen(true)} />
           </div>
