@@ -250,6 +250,7 @@ export const PosWizard = () => {
     setVendaId(null);
     setCupomAplicado(null);
     setTotaisServidor(null);
+    setTrocoServidor(0);
     // Nova venda → nova chave de idempotência.
     setIdempotencyKey(crypto.randomUUID());
   };
