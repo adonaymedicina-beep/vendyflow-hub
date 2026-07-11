@@ -175,24 +175,54 @@ async function handleSubscriptionDeleted(subscription: any, env: StripeEnv) {
     .eq('environment', env);
 }
 
+// Sentinel para diferenciar erro de assinatura (400) de erros transitórios (500).
+class WebhookSignatureError extends Error {}
+
 async function handleWebhook(req: Request, env: StripeEnv) {
   const { verifyWebhook } = await import('@/lib/stripe.server');
-  const event = await verifyWebhook(req, env);
+  let event: { id: string; type: string; data: { object: any } };
+  try {
+    event = await verifyWebhook(req, env);
+  } catch (e: any) {
+    // Assinatura inválida ou body malformado — 400, sem retry.
+    throw new WebhookSignatureError(e?.message ?? 'invalid signature');
+  }
 
-  switch (event.type) {
-    case 'checkout.session.completed':
-    case 'checkout.session.async_payment_succeeded':
-      await handleCheckoutSessionCompleted(event.data.object, env);
-      break;
-    case 'customer.subscription.created':
-    case 'customer.subscription.updated':
-      await handleSubscriptionUpsert(event.data.object, env);
-      break;
-    case 'customer.subscription.deleted':
-      await handleSubscriptionDeleted(event.data.object, env);
-      break;
-    default:
-      console.log('Unhandled event:', event.type);
+  // Deduplicação por event.id. Stripe reenvia em caso de timeout/5xx; sem esse
+  // gate, handleCheckoutSessionCompleted recalcularia periodEnd a cada retry.
+  const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+  const { error: insertErr } = await supabaseAdmin
+    .from('stripe_events')
+    .insert({ event_id: event.id, type: event.type } as any);
+  if (insertErr) {
+    // 23505 = unique_violation → já processado, retorna 200 sem reprocessar.
+    if ((insertErr as any).code === '23505') {
+      console.log('stripe event already processed, skipping', { event_id: event.id, type: event.type });
+      return;
+    }
+    throw insertErr;
+  }
+
+  try {
+    switch (event.type) {
+      case 'checkout.session.completed':
+      case 'checkout.session.async_payment_succeeded':
+        await handleCheckoutSessionCompleted(event.data.object, env);
+        break;
+      case 'customer.subscription.created':
+      case 'customer.subscription.updated':
+        await handleSubscriptionUpsert(event.data.object, env);
+        break;
+      case 'customer.subscription.deleted':
+        await handleSubscriptionDeleted(event.data.object, env);
+        break;
+      default:
+        console.log('Unhandled event:', event.type);
+    }
+  } catch (handlerErr) {
+    // Handler falhou — remove marca de processado para permitir retry legítimo do Stripe.
+    await supabaseAdmin.from('stripe_events').delete().eq('event_id', event.id);
+    throw handlerErr;
   }
 }
 
@@ -211,9 +241,22 @@ export const Route = createFileRoute('/api/public/payments/webhook')({
         try {
           await handleWebhook(request, env);
           return Response.json({ received: true });
-        } catch (e) {
-          console.error('Webhook error:', e);
-          return new Response('Webhook error', { status: 400 });
+        } catch (e: any) {
+          if (e instanceof WebhookSignatureError) {
+            // 400 apenas para assinatura inválida — Stripe não reenvia.
+            console.error('Webhook signature invalid:', { env, message: e.message });
+            return new Response('Invalid signature', { status: 400 });
+          }
+          // Erros transitórios (DB, rede, handler) → 500 para o Stripe reenviar
+          // com backoff exponencial próprio.
+          console.error('Webhook transient error, requesting Stripe retry:', {
+            env,
+            name: e?.name,
+            message: e?.message,
+            code: e?.code,
+            stack: e?.stack,
+          });
+          return new Response('Transient error', { status: 500 });
         }
       },
     },
