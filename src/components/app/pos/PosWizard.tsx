@@ -423,6 +423,7 @@ export const PosWizard = () => {
             onBack={handleBack}
             cliente={clienteSelecionado}
             taxas={taxas}
+            saldoCliente={saldoCliente}
             loading={loading}
           />
         )}
