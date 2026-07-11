@@ -188,7 +188,14 @@ function TransferenciasEstoque() {
                       </Badge>
                     </td>
                     <td className="px-8 py-4">
-                       <Button variant="ghost" size="sm" className="font-black text-blue-600">Ver Detalhes</Button>
+                       <Button
+                         variant="ghost"
+                         size="sm"
+                         className="font-black text-blue-600"
+                         onClick={() => setDetalheTransferencia(t)}
+                       >
+                         Ver Detalhes
+                       </Button>
                     </td>
                   </tr>
                 ))}
