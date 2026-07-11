@@ -112,6 +112,9 @@ serve(async (req) => {
     return new Response('ok', { headers: corsHeaders })
   }
 
+  const gate = requireInternalSecret(req, corsHeaders)
+  if (gate) return gate
+
   try {
     const supabase = createClient(
       Deno.env.get('SUPABASE_URL') ?? '',
