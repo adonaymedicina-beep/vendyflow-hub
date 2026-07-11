@@ -63,90 +63,141 @@ function CRMContent() {
   const [formOpen, setFormOpen] = useState(false);
   const [preCliente, setPreCliente] = useState<any>(null);
 
-  const { data: clientes, isLoading, error: clientesError } = useQuery({
-    queryKey: ["crm-clientes"],
+  // === Helpers de data ===
+  const { inicioMes, inicioMesAnt, fimMesAnt, d45, d30, d15, hojeM, hojeD } = useMemo(() => {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = now.getMonth();
+    return {
+      inicioMes: new Date(y, m, 1).toISOString(),
+      inicioMesAnt: new Date(y, m - 1, 1).toISOString(),
+      fimMesAnt: new Date(y, m, 0, 23, 59, 59).toISOString(),
+      d45: new Date(Date.now() - 45 * 86_400_000).toISOString(),
+      d30: new Date(Date.now() - 30 * 86_400_000).toISOString(),
+      d15: new Date(Date.now() - 15 * 86_400_000).toISOString(),
+      hojeM: now.getMonth(),
+      hojeD: now.getDate(),
+    };
+  }, []);
+
+  // === Stats agregadas: 11 head-counts em paralelo (não carrega linhas) ===
+  const {
+    data: stats,
+    isLoading,
+    error: clientesError,
+  } = useQuery({
+    queryKey: ["crm-stats", inicioMes],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("clientes")
-        .select("id,nome,whatsapp,total_compras,vendas_count,ultima_compra,data_nascimento,created_at,ticket_medio");
-      if (error) throw error;
-      return data || [];
+      const c = async (build: (q: any) => any) => {
+        const { count, error } = build(
+          supabase.from("clientes").select("id", { count: "exact", head: true }),
+        );
+        if (error) throw error;
+        return count ?? 0;
+      };
+
+      const [
+        total,
+        vips,
+        ativasMes,
+        novasMes,
+        novasMesAnt,
+        recompra,
+        semCompras,
+        ativas,
+        emRisco,
+        inativasCom,
+        vipsInativos,
+      ] = await Promise.all([
+        c((q) => q),
+        c((q) => q.gte("total_compras", 150000)),
+        c((q) => q.gte("ultima_compra", inicioMes)),
+        c((q) => q.gte("created_at", inicioMes)),
+        c((q) => q.gte("created_at", inicioMesAnt).lte("created_at", fimMesAnt)),
+        c((q) => q.gte("vendas_count", 2)),
+        c((q) => q.is("ultima_compra", null)),
+        c((q) => q.gte("ultima_compra", d15)),
+        c((q) => q.gte("ultima_compra", d45).lt("ultima_compra", d15)),
+        c((q) => q.lt("ultima_compra", d45)),
+        c((q) => q.gte("total_compras", 150000).or(`ultima_compra.lt.${d30},ultima_compra.is.null`)),
+      ]);
+
+      // inativas: sem compra há +45 dias OU nunca comprou (comportamento antigo)
+      const inativas = inativasCom + semCompras;
+      const deltaNovas =
+        novasMesAnt > 0
+          ? Math.round(((novasMes - novasMesAnt) / novasMesAnt) * 100)
+          : novasMes > 0
+          ? 100
+          : 0;
+      const taxaRecompra = total > 0 ? Math.round((recompra / total) * 100) : 0;
+
+      return {
+        total, vips, ativasMes, novasMes, novasMesAnt, deltaNovas,
+        recompra, taxaRecompra, inativas, ativas, emRisco, semCompras, vipsInativos,
+      };
     },
   });
 
-  const stats = useMemo(() => {
-    const list = clientes || [];
-    const now = new Date();
-    const mesAtual = now.getMonth();
-    const anoAtual = now.getFullYear();
-    const inicioMes = new Date(anoAtual, mesAtual, 1);
-    const inicioMesAnt = new Date(anoAtual, mesAtual - 1, 1);
-    const fimMesAnt = new Date(anoAtual, mesAtual, 0, 23, 59, 59);
+  // === Top 5 do mês (query dedicada com limit no banco) ===
+  const { data: topMes = [] } = useQuery({
+    queryKey: ["crm-top-mes", inicioMes],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("clientes")
+        .select("id,nome,whatsapp,total_compras,vendas_count,ultima_compra")
+        .gte("ultima_compra", inicioMes)
+        .order("total_compras", { ascending: false })
+        .limit(5);
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
 
-    const total = list.length;
-    const vips = list.filter(c => (c.total_compras || 0) >= 150000).length;
-    const ativasMes = list.filter(c => c.ultima_compra && new Date(c.ultima_compra) >= inicioMes).length;
-    const novasMes = list.filter(c => new Date(c.created_at) >= inicioMes).length;
-    const novasMesAnt = list.filter(c => {
-      const d = new Date(c.created_at);
-      return d >= inicioMesAnt && d <= fimMesAnt;
-    }).length;
-    const deltaNovas = novasMesAnt > 0 ? Math.round(((novasMes - novasMesAnt) / novasMesAnt) * 100) : (novasMes > 0 ? 100 : 0);
-
-    const recompra = list.filter(c => (c.vendas_count || 0) >= 2).length;
-    const taxaRecompra = total > 0 ? Math.round((recompra / total) * 100) : 0;
-
-    const inativas = list.filter(c => diasEntre(c.ultima_compra) > 45).length;
-    const emRisco = list.filter(c => {
-      const d = diasEntre(c.ultima_compra);
-      return d >= 15 && d <= 44;
-    }).length;
-    const ativas = list.filter(c => diasEntre(c.ultima_compra) < 15).length;
-    const semCompras = list.filter(c => !c.ultima_compra).length;
-
-    const vipsInativos = list.filter(c => (c.total_compras || 0) >= 150000 && diasEntre(c.ultima_compra) > 30).length;
-
-    // aniversariantes
-    const hojeM = now.getMonth();
-    const hojeD = now.getDate();
-    const anivHoje = list.filter(c => {
-      if (!c.data_nascimento) return false;
-      const d = new Date(c.data_nascimento + "T00:00:00");
-      return d.getMonth() === hojeM && d.getDate() === hojeD;
-    });
-    const anivMes = list
-      .filter(c => {
-        if (!c.data_nascimento) return false;
+  // === Aniversariantes: só quem tem data_nascimento (subset pequeno) ===
+  const { data: aniversariantes = [] } = useQuery({
+    queryKey: ["crm-aniversariantes", hojeM],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("clientes")
+        .select("id,nome,whatsapp,data_nascimento,total_compras")
+        .not("data_nascimento", "is", null)
+        .limit(1000);
+      if (error) throw error;
+      return (data ?? []).filter((c: any) => {
         const d = new Date(c.data_nascimento + "T00:00:00");
         return d.getMonth() === hojeM;
-      })
-      .sort((a, b) => {
-        const da = new Date(a.data_nascimento!).getDate();
-        const db = new Date(b.data_nascimento!).getDate();
-        return da - db;
       });
+    },
+  });
 
-    // top mês
-    const topMes = [...list]
-      .filter(c => c.ultima_compra && new Date(c.ultima_compra) >= inicioMes)
-      .sort((a, b) => (b.total_compras || 0) - (a.total_compras || 0))
-      .slice(0, 5);
+  const anivHoje = useMemo(
+    () => aniversariantes.filter((c: any) => new Date(c.data_nascimento + "T00:00:00").getDate() === hojeD),
+    [aniversariantes, hojeD],
+  );
+  const anivMes = useMemo(
+    () => [...aniversariantes].sort(
+      (a: any, b: any) =>
+        new Date(a.data_nascimento + "T00:00:00").getDate() -
+        new Date(b.data_nascimento + "T00:00:00").getDate(),
+    ),
+    [aniversariantes],
+  );
 
-    return {
-      total, vips, ativasMes, novasMes, deltaNovas, taxaRecompra,
-      inativas, emRisco, ativas, semCompras, vipsInativos,
-      anivHoje, anivMes, topMes,
-    };
-  }, [clientes]);
+  const s = stats ?? {
+    total: 0, vips: 0, ativasMes: 0, novasMes: 0, deltaNovas: 0,
+    taxaRecompra: 0, inativas: 0, ativas: 0, emRisco: 0, semCompras: 0, vipsInativos: 0,
+  };
+  const statsView = { ...s, anivHoje, anivMes, topMes };
 
-  const segPct = (n: number) => stats.total > 0 ? Math.round((n / stats.total) * 100) : 0;
+  const segPct = (n: number) => statsView.total > 0 ? Math.round((n / statsView.total) * 100) : 0;
 
   const segmentos = [
-    { label: "VIPs", count: stats.vips, color: "#4F3EF5" },
-    { label: "Ativas", count: stats.ativas, color: "#0F6E56" },
-    { label: "Em risco", count: stats.emRisco, color: "#BA7517" },
-    { label: "Inativas", count: stats.inativas, color: "#E24B4A" },
-    { label: "Sem compras", count: stats.semCompras, color: "#B4B2A9" },
+    { label: "VIPs", count: statsView.vips, color: "#4F3EF5" },
+    { label: "Ativas", count: statsView.ativas, color: "#0F6E56" },
+    { label: "Em risco", count: statsView.emRisco, color: "#BA7517" },
+    { label: "Inativas", count: statsView.inativas, color: "#E24B4A" },
+    { label: "Sem compras", count: statsView.semCompras, color: "#B4B2A9" },
   ];
 
   const dataHoje = new Date().toLocaleDateString("pt-BR", { day: "2-digit", month: "long" });
@@ -160,9 +211,25 @@ function CRMContent() {
     window.open(`https://wa.me/55${phone}?text=${encodeURIComponent(msg)}`, "_blank");
   };
 
-  function exportarClientes() {
+  async function exportarClientes() {
+    // Baixa em chunks de 1000 para não travar; export pontual, roda só no clique.
+    const chunk = 1000;
+    let offset = 0;
+    const all: any[] = [];
+    while (offset < 20000) {
+      const { data, error } = await supabase
+        .from("clientes")
+        .select("nome,whatsapp,email,segmento,total_compras,ultima_compra")
+        .order("created_at", { ascending: false })
+        .range(offset, offset + chunk - 1);
+      if (error) break;
+      const batch = data ?? [];
+      all.push(...batch);
+      if (batch.length < chunk) break;
+      offset += chunk;
+    }
     const header = ["Nome", "WhatsApp", "Email", "Segmento", "Total compras", "Última compra"];
-    const rows = (clientes || []).map((c: any) => [
+    const rows = all.map((c: any) => [
       c.nome ?? "",
       c.whatsapp ?? "",
       c.email ?? "",
@@ -190,11 +257,11 @@ function CRMContent() {
   }
 
   const kpis = [
-    { icon: Users, label: "Total de clientes", value: stats.total, valColor: BRAND, sub: `${stats.ativasMes} ativas este mês` },
-    { icon: Crown, label: "VIPs", value: stats.vips, sub: "Acima de R$ 1.500 no ano" },
-    { icon: UserPlus, label: "Novas no mês", value: stats.novasMes, valColor: "#0F6E56", sub: `${stats.deltaNovas >= 0 ? "+" : ""}${stats.deltaNovas}% vs mês anterior`, badge: stats.deltaNovas !== 0 ? { text: `${stats.deltaNovas >= 0 ? "+" : ""}${stats.deltaNovas}%`, bg: stats.deltaNovas >= 0 ? "#E1F5EE" : "#FCEBEB", fg: stats.deltaNovas >= 0 ? "#085041" : "#791F1F" } : null },
-    { icon: Repeat, label: "Taxa de recompra", value: `${stats.taxaRecompra}%`, sub: "Meta: 35%", badge: { text: `${stats.taxaRecompra - 35 >= 0 ? "+" : ""}${stats.taxaRecompra - 35}pp`, bg: stats.taxaRecompra - 35 >= 0 ? "#E1F5EE" : "#FCEBEB", fg: stats.taxaRecompra - 35 >= 0 ? "#085041" : "#791F1F" } },
-    { icon: Clock, label: "Inativas", value: stats.inativas, valColor: "#A32D2D", sub: "Sem compra há +45 dias" },
+    { icon: Users, label: "Total de clientes", value: statsView.total, valColor: BRAND, sub: `${statsView.ativasMes} ativas este mês` },
+    { icon: Crown, label: "VIPs", value: statsView.vips, sub: "Acima de R$ 1.500 no ano" },
+    { icon: UserPlus, label: "Novas no mês", value: statsView.novasMes, valColor: "#0F6E56", sub: `${statsView.deltaNovas >= 0 ? "+" : ""}${statsView.deltaNovas}% vs mês anterior`, badge: statsView.deltaNovas !== 0 ? { text: `${statsView.deltaNovas >= 0 ? "+" : ""}${statsView.deltaNovas}%`, bg: statsView.deltaNovas >= 0 ? "#E1F5EE" : "#FCEBEB", fg: statsView.deltaNovas >= 0 ? "#085041" : "#791F1F" } : null },
+    { icon: Repeat, label: "Taxa de recompra", value: `${statsView.taxaRecompra}%`, sub: "Meta: 35%", badge: { text: `${statsView.taxaRecompra - 35 >= 0 ? "+" : ""}${statsView.taxaRecompra - 35}pp`, bg: statsView.taxaRecompra - 35 >= 0 ? "#E1F5EE" : "#FCEBEB", fg: statsView.taxaRecompra - 35 >= 0 ? "#085041" : "#791F1F" } },
+    { icon: Clock, label: "Inativas", value: statsView.inativas, valColor: "#A32D2D", sub: "Sem compra há +45 dias" },
   ];
 
   return (
@@ -262,7 +329,7 @@ function CRMContent() {
             <AlertCard
               bg="#FAEEDA" border="#EF9F27"
               icon={<Crown size={16} style={{ color: "#854F0B" }} />}
-              title={`${stats.vipsInativos} VIPs sem comprar há +30 dias`} titleColor="#633806"
+              title={`${statsView.vipsInativos} VIPs sem comprar há +30 dias`} titleColor="#633806"
               desc="Risco de perda de clientes de alto valor" descColor="#854F0B"
               actionBg="#EF9F27" actionLabel="Enviar mensagem" actionIcon={<MessageCircle size={12} />}
               onClick={() => navigate({ to: "/app/crm", search: { tipo: "vip_inativo" } })}
@@ -270,7 +337,7 @@ function CRMContent() {
             <AlertCard
               bg="#FCEBEB" border="#F09595"
               icon={<AlertTriangle size={16} style={{ color: "#A32D2D" }} />}
-              title={`${stats.inativas} clientes inativas há +45 dias`} titleColor="#791F1F"
+              title={`${statsView.inativas} clientes inativas há +45 dias`} titleColor="#791F1F"
               desc="Envie cupom de reativação automático" descColor="#A32D2D"
               actionBg="#E24B4A" actionLabel="Criar cupom" actionIcon={<Ticket size={12} />}
               onClick={() => navigate({ to: "/app/cupons" })}
@@ -278,7 +345,7 @@ function CRMContent() {
             <AlertCard
               bg="#EEEDFE" border="#AFA9EC"
               icon={<Sparkles size={16} style={{ color: "#534AB7" }} />}
-              title={`${stats.novasMes} novas clientes este mês`} titleColor="#3C3489"
+              title={`${statsView.novasMes} novas clientes este mês`} titleColor="#3C3489"
               desc="Envie boas-vindas e cupom de primeira recompra" descColor="#534AB7"
               actionBg={BRAND} actionLabel="Disparar campanha" actionIcon={<Send size={12} />}
               onClick={() => navigate({ to: "/app/campanhas" })}
@@ -309,14 +376,14 @@ function CRMContent() {
           </div>
           {isLoading ? (
             <Skeleton className="h-20 w-full" />
-          ) : stats.anivHoje.length === 0 ? (
+          ) : statsView.anivHoje.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-8 text-muted-foreground">
               <CalendarOff size={28} className="mb-2" />
               <p className="text-xs">Nenhuma cliente fazendo aniversário hoje.</p>
             </div>
           ) : (
             <div className="space-y-2">
-              {stats.anivHoje.map((c: any) => (
+              {statsView.anivHoje.map((c: any) => (
                 <ClienteRow key={c.id} cliente={c} mostrarCupom onCupom={() => { setPreCliente(c); navigate({ to: "/app/cupons" }); }} onWpp={() => sendWhatsApp(c, "aniversario")} />
               ))}
             </div>
@@ -366,11 +433,11 @@ function CRMContent() {
               Ver todas <ArrowRight size={12} />
             </button>
           </div>
-          {stats.topMes.length === 0 ? (
+          {statsView.topMes.length === 0 ? (
             <p className="text-xs text-muted-foreground text-center py-6">Nenhuma venda este mês ainda.</p>
           ) : (
             <div className="space-y-2.5">
-              {stats.topMes.map((c: any, i: number) => (
+              {statsView.topMes.map((c: any, i: number) => (
                 <div key={c.id} className="flex items-center gap-2.5">
                   <span className="text-xs text-muted-foreground" style={{ minWidth: 16 }}>{i + 1}</span>
                   <Avatar nome={c.nome} size={28} fontSize={10} />
@@ -393,11 +460,11 @@ function CRMContent() {
             <CalendarRange size={16} style={{ color: BRAND }} />
             <h3 className="font-medium text-sm">Aniversariantes do mês</h3>
           </div>
-          {stats.anivMes.length === 0 ? (
+          {statsView.anivMes.length === 0 ? (
             <p className="text-xs text-muted-foreground text-center py-6">Nenhuma aniversariante este mês.</p>
           ) : (
             <div className="space-y-2 max-h-[260px] overflow-y-auto">
-              {stats.anivMes.map((c: any) => {
+              {statsView.anivMes.map((c: any) => {
                 const d = new Date(c.data_nascimento + "T00:00:00");
                 const hoje = new Date();
                 const isHoje = d.getDate() === hoje.getDate();
@@ -430,7 +497,11 @@ function CRMContent() {
         </div>
       </div>
 
-      <ClienteForm open={formOpen} onOpenChange={setFormOpen} onSuccess={() => qc.invalidateQueries({ queryKey: ["crm-clientes"] })} />
+      <ClienteForm open={formOpen} onOpenChange={setFormOpen} onSuccess={() => {
+        qc.invalidateQueries({ queryKey: ["crm-stats"] });
+        qc.invalidateQueries({ queryKey: ["crm-top-mes"] });
+        qc.invalidateQueries({ queryKey: ["crm-aniversariantes"] });
+      }} />
     </div>
   );
 }
