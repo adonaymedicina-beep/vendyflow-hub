@@ -6808,6 +6808,7 @@ export type Database = {
           abacatepay_subscription_id: string | null
           address: Json | null
           canceled_at: string | null
+          comissao_percentual_default: number
           contract_ip: unknown
           contract_signed_at: string | null
           contract_user_agent: string | null
@@ -6839,6 +6840,7 @@ export type Database = {
           abacatepay_subscription_id?: string | null
           address?: Json | null
           canceled_at?: string | null
+          comissao_percentual_default?: number
           contract_ip?: unknown
           contract_signed_at?: string | null
           contract_user_agent?: string | null
@@ -6870,6 +6872,7 @@ export type Database = {
           abacatepay_subscription_id?: string | null
           address?: Json | null
           canceled_at?: string | null
+          comissao_percentual_default?: number
           contract_ip?: unknown
           contract_signed_at?: string | null
           contract_user_agent?: string | null
