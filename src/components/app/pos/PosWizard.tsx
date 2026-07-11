@@ -11,6 +11,7 @@ import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { useTenant } from '@/hooks/use-tenant';
 import { invalidateDashboardQueries } from '@/hooks/use-dashboard-realtime';
+import { reportError } from '@/lib/report-error.functions';
 import { WizardProgress } from './WizardProgress';
 import { ClienteStage } from './stages/ClienteStage';
 import { ProdutosStage } from './stages/ProdutosStage';
@@ -215,9 +216,13 @@ export const PosWizard = () => {
       // Fire-and-forget: NÃO usamos await na resposta para não bloquear a UI.
       void supabase.functions
         .invoke('emitir-nfce', { body: { venda_id: vId } })
-        .catch((e) => console.warn('[nfce] falha ao invocar emissão:', e));
+        .catch((e) => {
+          console.warn('[nfce] falha ao invocar emissão:', e);
+          void reportError({ data: { context: 'pos.nfce.invoke', error: e, tenant_id: tId } });
+        });
     } catch (e) {
       console.warn('[nfce] erro ao checar config fiscal:', e);
+      void reportError({ data: { context: 'pos.nfce.config', error: e, tenant_id: tId } });
     }
   };
 
@@ -366,7 +371,10 @@ export const PosWizard = () => {
       if (clienteSelecionado?.id) {
         try {
           await supabase.rpc('atualizar_segmento_cliente' as any, { p_cliente_id: clienteSelecionado.id });
-        } catch (e) { console.warn('Segmento não atualizado:', e); }
+        } catch (e) {
+          console.warn('Segmento não atualizado:', e);
+          void reportError({ data: { context: 'pos.cliente.segmento', error: e, tenant_id: tenantId } });
+        }
       }
 
       if (clienteSelecionado?.id && clienteSelecionado?.whatsapp) {
@@ -382,7 +390,10 @@ export const PosWizard = () => {
             contexto: 'pos_venda',
             expira_em: new Date(Date.now() + 7 * 86400000).toISOString(),
           });
-        } catch (e) { console.warn('CSAT token não gerado:', e); }
+        } catch (e) {
+          console.warn('CSAT token não gerado:', e);
+          void reportError({ data: { context: 'pos.csat.token', error: e, tenant_id: tenantId } });
+        }
       }
 
       handleNext();

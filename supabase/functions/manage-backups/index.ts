@@ -12,11 +12,7 @@
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.38.4";
-
-const CORS_HEADERS = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
+import { buildCors } from "../_shared/cors.ts";
 
 const TABLES_TO_BACKUP = [
   "tenants",
@@ -42,11 +38,6 @@ const TABLES_TO_BACKUP = [
   "campanhas"
 ];
 
-const JSON_HEADERS = { ...CORS_HEADERS, "Content-Type": "application/json" };
-
-function jsonResponse(body: unknown, status: number) {
-  return new Response(JSON.stringify(body), { headers: JSON_HEADERS, status });
-}
 
 // Verifica JWT do requisitante e retorna user autenticado, ou null.
 async function getAuthUser(req: Request) {
@@ -81,8 +72,15 @@ async function authorizeTenantAccess(admin: any, userId: string, tenantId: strin
 }
 
 serve(async (req) => {
+  const cors = buildCors(req);
+  const jsonResponse = (body: unknown, status: number) =>
+    new Response(JSON.stringify(body), {
+      headers: { ...cors, "Content-Type": "application/json" },
+      status,
+    });
+
   if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: CORS_HEADERS });
+    return new Response("ok", { headers: cors });
   }
 
   try {
@@ -103,7 +101,7 @@ serve(async (req) => {
         .eq("user_id", user.id)
         .maybeSingle();
       if (!pAdmin) return jsonResponse({ error: "Forbidden" }, 403);
-      return await handleBackupAllTenants(supabaseClient);
+      return await handleBackupAllTenants(supabaseClient, cors);
     }
 
     if (!["create", "restore", "cleanup"].includes(action)) {
@@ -131,23 +129,23 @@ serve(async (req) => {
     }
 
     if (action === "create") {
-      return await handleCreateBackup(supabaseClient, tenant_id, type);
+      return await handleCreateBackup(supabaseClient, tenant_id, type, cors);
     } else if (action === "restore") {
-      return await handleRestoreBackup(supabaseClient, tenant_id, backup_id);
+      return await handleRestoreBackup(supabaseClient, tenant_id, backup_id, cors);
     } else if (action === "cleanup") {
-      return await handleCleanupBackups(supabaseClient, tenant_id);
+      return await handleCleanupBackups(supabaseClient, tenant_id, cors);
     }
 
     return jsonResponse({ error: "Invalid action" }, 400);
   } catch (error) {
-    return new Response(JSON.stringify({ error: error.message }), {
-      headers: JSON_HEADERS,
+    return new Response(JSON.stringify({ error: (error as Error).message }), {
+      headers: { ...cors, "Content-Type": "application/json" },
       status: 500,
     });
   }
 });
 
-async function handleCreateBackup(supabase, tenantId, type) {
+async function handleCreateBackup(supabase, tenantId, type, cors: Record<string, string>) {
   // 1. Create entry in backup_logs
   const { data: log, error: logError } = await supabase
     .from("backup_logs")
@@ -211,10 +209,10 @@ async function handleCreateBackup(supabase, tenantId, type) {
     if (updateError) throw updateError;
 
     // 5. Cleanup old backups (retention)
-    await handleCleanupBackups(supabase, tenantId);
+    await handleCleanupBackups(supabase, tenantId, cors);
 
     return new Response(JSON.stringify({ success: true, backup_id: log.id }), {
-      headers: { ...CORS_HEADERS, "Content-Type": "application/json" },
+      headers: { ...cors, "Content-Type": "application/json" },
     });
   } catch (error) {
     await supabase
@@ -226,9 +224,9 @@ async function handleCreateBackup(supabase, tenantId, type) {
   }
 }
 
-async function handleRestoreBackup(supabase, tenantId, backupId) {
+async function handleRestoreBackup(supabase, tenantId, backupId, cors: Record<string, string>) {
   // 1. Create safety backup
-  await handleCreateBackup(supabase, tenantId, "seguranca");
+  await handleCreateBackup(supabase, tenantId, "seguranca", cors);
 
   // 2. Get backup file
   const { data: log, error: logError } = await supabase
@@ -270,11 +268,11 @@ async function handleRestoreBackup(supabase, tenantId, backupId) {
   console.log(`Notification sent for restoration of tenant ${tenantId}`);
 
   return new Response(JSON.stringify({ success: true }), {
-    headers: { ...CORS_HEADERS, "Content-Type": "application/json" },
+    headers: { ...cors, "Content-Type": "application/json" },
   });
 }
 
-async function handleCleanupBackups(supabase, tenantId) {
+async function handleCleanupBackups(supabase, tenantId, cors: Record<string, string>) {
   // Retention: Keep last 30 for automatic/manual, keep last 7 days for seguranca
   const { data: backups } = await supabase
     .from("backup_logs")
@@ -313,11 +311,11 @@ async function handleCleanupBackups(supabase, tenantId) {
   }
 
   return new Response(JSON.stringify({ success: true, deleted_count: toDelete.length }), {
-    headers: { ...CORS_HEADERS, "Content-Type": "application/json" },
+    headers: { ...cors, "Content-Type": "application/json" },
   });
 }
 
-async function handleBackupAllTenants(supabase) {
+async function handleBackupAllTenants(supabase, cors: Record<string, string>) {
   const { data: tenants, error } = await supabase
     .from("tenants")
     .select("id");
@@ -327,7 +325,7 @@ async function handleBackupAllTenants(supabase) {
   const results = [];
   for (const tenant of tenants) {
     try {
-      await handleCreateBackup(supabase, tenant.id, "automatico");
+      await handleCreateBackup(supabase, tenant.id, "automatico", cors);
       results.push({ id: tenant.id, status: "success" });
     } catch (err) {
       console.error(`Failed backup for tenant ${tenant.id}:`, err);
@@ -336,7 +334,7 @@ async function handleBackupAllTenants(supabase) {
   }
 
   return new Response(JSON.stringify({ results }), {
-    headers: { ...CORS_HEADERS, "Content-Type": "application/json" },
+    headers: { ...cors, "Content-Type": "application/json" },
   });
 }
 

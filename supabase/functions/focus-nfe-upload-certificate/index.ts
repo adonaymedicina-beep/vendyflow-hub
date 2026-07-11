@@ -3,14 +3,9 @@
 // e devolve { empresa_id, certificado_validade }. NUNCA persiste o .pfx nem a senha.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { buildCors } from "../_shared/cors.ts";
 
 const FOCUS_NFE_BASE_URL = Deno.env.get("FOCUS_NFE_BASE_URL") ?? "https://api.focusnfe.com.br";
-
-const cors = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
 
 interface Payload {
   pfx_base64: string;
@@ -29,14 +24,14 @@ interface Payload {
   cep?: string | null;
 }
 
-function json(body: unknown, status = 200) {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { "Content-Type": "application/json", ...cors },
-  });
-}
 
 Deno.serve(async (req) => {
+  const cors = buildCors(req);
+  const json = (body: unknown, status = 200) =>
+    new Response(JSON.stringify(body), {
+      status,
+      headers: { "Content-Type": "application/json", ...cors },
+    });
   if (req.method === "OPTIONS") return new Response(null, { headers: cors });
   if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
 
