@@ -170,13 +170,16 @@ function Onboarding() {
   useEffect(() => {
     if (effectiveDone.size >= STEPS.length && !celebratedRef.current && tenant?.id) {
       celebratedRef.current = true;
-      const fire = (ratio: number, opts: confetti.Options) =>
-        confetti({ particleCount: Math.floor(200 * ratio), spread: 70, origin: { y: 0.7 }, ...opts });
-      fire(0.25, { startVelocity: 55 });
-      fire(0.2, { spread: 60 });
-      fire(0.35, { spread: 100, decay: 0.91, scalar: 0.8 });
-      fire(0.1, { spread: 120, startVelocity: 25, decay: 0.92, scalar: 1.2 });
-      fire(0.1, { spread: 120, startVelocity: 45 });
+      void (async () => {
+        const { default: confetti } = await import("canvas-confetti");
+        const fire = (ratio: number, opts: Record<string, unknown>) =>
+          confetti({ particleCount: Math.floor(200 * ratio), spread: 70, origin: { y: 0.7 }, ...opts });
+        fire(0.25, { startVelocity: 55 });
+        fire(0.2, { spread: 60 });
+        fire(0.35, { spread: 100, decay: 0.91, scalar: 0.8 });
+        fire(0.1, { spread: 120, startVelocity: 25, decay: 0.92, scalar: 1.2 });
+        fire(0.1, { spread: 120, startVelocity: 45 });
+      })();
       toast.success("🎉 Onboarding completo! Sua loja está pronta.");
       track("onboarding_completed");
     }
