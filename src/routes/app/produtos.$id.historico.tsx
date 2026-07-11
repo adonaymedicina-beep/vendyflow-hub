@@ -503,23 +503,51 @@ function HistoricoProduto() {
           <Card className="border border-slate-200 shadow-none rounded-xl">
             <CardHeader><CardTitle className="text-lg font-semibold text-slate-900">Histórico de preços</CardTitle></CardHeader>
             <CardContent>
-              <Table>
-                <TableHeader><TableRow>
-                  <TableHead>Data</TableHead><TableHead>Preço anterior</TableHead><TableHead>Novo preço</TableHead>
-                  <TableHead>Diferença</TableHead><TableHead>Usuário</TableHead><TableHead>Motivo</TableHead>
-                </TableRow></TableHeader>
-                <TableBody>
-                  <TableRow>
-                    <TableCell>{dtShort(produto.created_at)}</TableCell>
-                    <TableCell>—</TableCell>
-                    <TableCell className="font-bold">{brl(produto.preco_venda || 0)}</TableCell>
-                    <TableCell><Badge className="bg-emerald-500">Preço inicial</Badge></TableCell>
-                    <TableCell>Sistema</TableCell>
-                    <TableCell className="text-slate-500">Cadastro do produto</TableCell>
-                  </TableRow>
-                </TableBody>
-              </Table>
-              <p className="text-xs text-slate-400 mt-4 text-center">Alterações futuras de preço serão registradas automaticamente.</p>
+              {(() => {
+                const eventosPreco = auditoria.filter((a: any) => {
+                  const act = String(a.action || "").toLowerCase();
+                  return act.includes("preco") || act.includes("price");
+                });
+                return (
+                  <Table>
+                    <TableHeader><TableRow>
+                      <TableHead>Data</TableHead><TableHead>Preço anterior</TableHead><TableHead>Novo preço</TableHead>
+                      <TableHead>Diferença</TableHead><TableHead>Usuário</TableHead><TableHead>Motivo</TableHead>
+                    </TableRow></TableHeader>
+                    <TableBody>
+                      {eventosPreco.length === 0 && (
+                        <TableRow>
+                          <TableCell colSpan={6} className="text-center text-slate-400 py-8">
+                            Nenhuma alteração de preço registrada
+                          </TableCell>
+                        </TableRow>
+                      )}
+                      {eventosPreco.map((a: any) => {
+                        const d = a.details ?? {};
+                        const antigo = Number(d.preco_anterior ?? d.old_price ?? 0);
+                        const novo = Number(d.preco_novo ?? d.new_price ?? 0);
+                        const dif = novo - antigo;
+                        return (
+                          <TableRow key={a.id}>
+                            <TableCell>{dtShort(a.created_at)}</TableCell>
+                            <TableCell>{antigo ? brl(antigo) : "—"}</TableCell>
+                            <TableCell className="font-bold">{novo ? brl(novo) : "—"}</TableCell>
+                            <TableCell>
+                              <Badge className={dif >= 0 ? "bg-emerald-500" : "bg-red-500"}>
+                                {dif >= 0 ? "+" : ""}{brl(dif)}
+                              </Badge>
+                            </TableCell>
+                            <TableCell className="font-mono text-xs">
+                              {a.actor_user_id ? String(a.actor_user_id).slice(0, 8) : "Sistema"}
+                            </TableCell>
+                            <TableCell className="text-slate-500">{d.motivo ?? a.action}</TableCell>
+                          </TableRow>
+                        );
+                      })}
+                    </TableBody>
+                  </Table>
+                );
+              })()}
             </CardContent>
           </Card>
         </TabsContent>
@@ -531,28 +559,30 @@ function HistoricoProduto() {
             <CardContent>
               <Table>
                 <TableHeader><TableRow>
-                  <TableHead>Data/Hora</TableHead><TableHead>Usuário</TableHead><TableHead>Campo</TableHead>
-                  <TableHead>Valor anterior</TableHead><TableHead>Novo valor</TableHead><TableHead>IP</TableHead>
+                  <TableHead>Data/Hora</TableHead><TableHead>Usuário</TableHead><TableHead>Ação</TableHead>
+                  <TableHead>Detalhes</TableHead><TableHead>Referência</TableHead>
                 </TableRow></TableHeader>
                 <TableBody>
-                  <TableRow>
-                    <TableCell>{dt(produto.created_at)}</TableCell>
-                    <TableCell className="font-semibold">Sistema</TableCell>
-                    <TableCell><Badge variant="outline">criação</Badge></TableCell>
-                    <TableCell className="text-slate-400">—</TableCell>
-                    <TableCell>Produto cadastrado</TableCell>
-                    <TableCell className="font-mono text-xs">—</TableCell>
-                  </TableRow>
-                  {produto.updated_at && produto.updated_at !== produto.created_at && (
+                  {auditoria.length === 0 && (
                     <TableRow>
-                      <TableCell>{dt(produto.updated_at)}</TableCell>
-                      <TableCell className="font-semibold">Sistema</TableCell>
-                      <TableCell><Badge variant="outline">atualização</Badge></TableCell>
-                      <TableCell className="text-slate-400">—</TableCell>
-                      <TableCell>Cadastro alterado</TableCell>
-                      <TableCell className="font-mono text-xs">—</TableCell>
+                      <TableCell colSpan={5} className="text-center text-slate-400 py-8">
+                        Nenhum evento de auditoria registrado
+                      </TableCell>
                     </TableRow>
                   )}
+                  {auditoria.map((a: any) => (
+                    <TableRow key={a.id}>
+                      <TableCell>{dt(a.created_at)}</TableCell>
+                      <TableCell className="font-mono text-xs">
+                        {a.actor_user_id ? String(a.actor_user_id).slice(0, 8) : "Sistema"}
+                      </TableCell>
+                      <TableCell><Badge variant="outline">{a.action}</Badge></TableCell>
+                      <TableCell className="text-slate-500 text-xs max-w-md truncate">
+                        {a.details ? JSON.stringify(a.details) : "—"}
+                      </TableCell>
+                      <TableCell className="font-mono text-xs">{String(a.id).slice(0, 8)}</TableCell>
+                    </TableRow>
+                  ))}
                 </TableBody>
               </Table>
             </CardContent>
