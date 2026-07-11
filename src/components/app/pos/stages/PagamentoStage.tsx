@@ -24,6 +24,7 @@ interface PagamentoStageProps {
   onBack: () => void;
   cliente: any | null;
   taxas: any[];
+  saldoCliente?: number;
   loading?: boolean;
 }
 
@@ -42,7 +43,7 @@ const formas = [
 const formasSimples = formas.filter(f => f.key !== 'multiplas');
 
 export const PagamentoStage: React.FC<PagamentoStageProps> = ({
-  totalVenda, pagamentos, setPagamentos, onContinue, onBack, loading,
+  totalVenda, pagamentos, setPagamentos, onContinue, onBack, cliente, saldoCliente = 0, loading,
 }) => {
   const [forma, setForma] = useState<string>('dinheiro');
   const [multi, setMulti] = useState<any[]>([{ forma_pagamento: 'dinheiro', valor: totalVenda, parcelas: 1 }]);
@@ -90,6 +91,15 @@ export const PagamentoStage: React.FC<PagamentoStageProps> = ({
   const diferenca = totalVenda - totalPago;
 
   const formaSelecionada = formas.find(f => f.key === forma) || formas[1];
+
+  // Validações para credito_loja / saldo_troca (compartilham a mesma carteira)
+  const formasSaldo = ['credito_loja', 'credito_carteira', 'saldo_troca'];
+  const usoSaldo = (pagamentos || [])
+    .filter((p: any) => formasSaldo.includes(p.forma_pagamento))
+    .reduce((s: number, p: any) => s + (Number(p.valor) || 0), 0);
+  const precisaCliente = usoSaldo > 0 && !cliente?.id;
+  const saldoInsuficiente = usoSaldo > 0 && !!cliente?.id && usoSaldo > saldoCliente;
+  const saldoInvalido = precisaCliente || saldoInsuficiente;
 
   return (
     <div className="h-full flex flex-col gap-4">
@@ -221,8 +231,15 @@ export const PagamentoStage: React.FC<PagamentoStageProps> = ({
               )}
             </div>
 
+            {saldoInvalido && (
+              <div className="mb-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-bold text-amber-800">
+                {precisaCliente
+                  ? 'Selecione um cliente para usar Crédito da Loja ou Saldo de Troca.'
+                  : `Saldo insuficiente. Disponível: ${brl(saldoCliente)} — solicitado: ${brl(usoSaldo)}.`}
+              </div>
+            )}
             <Button
-              disabled={loading || (forma === 'multiplas' && diferenca !== 0)}
+              disabled={loading || saldoInvalido || (forma === 'multiplas' && diferenca !== 0)}
               onClick={onContinue}
               className="w-full h-14 rounded-xl bg-blue-600 hover:bg-blue-700 font-black text-sm shadow-lg shadow-blue-600/20 gap-2"
             >
@@ -246,7 +263,7 @@ export const PagamentoStage: React.FC<PagamentoStageProps> = ({
         </div>
         <Button
           onClick={onContinue}
-          disabled={loading || (forma === 'multiplas' && diferenca !== 0)}
+          disabled={loading || saldoInvalido || (forma === 'multiplas' && diferenca !== 0)}
           className="h-12 px-8 rounded-xl bg-blue-600 hover:bg-blue-700 font-black text-xs uppercase tracking-widest gap-2 shadow-lg shadow-blue-600/20"
         >
           <Check className="w-4 h-4" /> Finalizar venda · {brl(totalVenda)} <ChevronRight className="w-4 h-4" />

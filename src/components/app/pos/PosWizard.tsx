@@ -43,6 +43,27 @@ export const PosWizard = () => {
   const [cupomAplicado, setCupomAplicado] = useState<CupomAplicado | null>(null);
   const [pagamentos, setPagamentos] = useState<any[]>([]);
   const [taxas, setTaxas] = useState<any[]>([]);
+  const [saldoCliente, setSaldoCliente] = useState<number>(0);
+
+  // Carrega saldo de crédito/troca do cliente sempre que a seleção mudar.
+  useEffect(() => {
+    (async () => {
+      if (!tenantId || !clienteSelecionado?.id) { setSaldoCliente(0); return; }
+      try {
+        const { data, error } = await supabase
+          .from('credito_cliente')
+          .select('saldo')
+          .eq('tenant_id', tenantId)
+          .eq('cliente_id', clienteSelecionado.id)
+          .maybeSingle();
+        if (error) throw error;
+        setSaldoCliente((data as any)?.saldo ?? 0);
+      } catch (e) {
+        console.warn('Falha ao carregar saldo do cliente:', e);
+        setSaldoCliente(0);
+      }
+    })();
+  }, [tenantId, clienteSelecionado?.id]);
 
   const [clientes, setClientes] = useState<any[]>([]);
   const [produtos, setProdutos] = useState<any[]>([]);
@@ -189,6 +210,23 @@ export const PosWizard = () => {
   const finalizarVenda = async () => {
     if (cart.length === 0) { toast.error("Carrinho vazio"); return; }
     if (!tenantId) { toast.error("Tenant não identificado"); return; }
+
+    // Validação de pagamentos que exigem saldo do cliente (credito_loja / saldo_troca)
+    const formasSaldo = ['credito_loja', 'credito_carteira', 'saldo_troca'];
+    const usoSaldo = (pagamentos || [])
+      .filter((p: any) => formasSaldo.includes(p.forma_pagamento))
+      .reduce((s: number, p: any) => s + (Number(p.valor) || 0), 0);
+    if (usoSaldo > 0) {
+      if (!clienteSelecionado?.id) {
+        toast.error('Selecione um cliente para usar Crédito da Loja ou Saldo de Troca.');
+        return;
+      }
+      if (usoSaldo > saldoCliente) {
+        toast.error(`Saldo insuficiente. Disponível: R$ ${(saldoCliente/100).toFixed(2)} — solicitado: R$ ${(usoSaldo/100).toFixed(2)}`);
+        return;
+      }
+    }
+
 
     setLoading(true);
     try {
@@ -385,6 +423,7 @@ export const PosWizard = () => {
             onBack={handleBack}
             cliente={clienteSelecionado}
             taxas={taxas}
+            saldoCliente={saldoCliente}
             loading={loading}
           />
         )}
