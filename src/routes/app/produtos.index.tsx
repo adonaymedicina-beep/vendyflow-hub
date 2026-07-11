@@ -113,7 +113,7 @@ function Produtos() {
         q = q.or(`nome.ilike.%${safe}%,sku.ilike.%${safe}%`);
       }
       if (categoriaFiltro !== "todas") {
-        q = q.eq("categoria", categoriaFiltro);
+        q = q.eq("categoria_id", categoriaFiltro);
       }
 
       const from = page * PAGE_SIZE;
