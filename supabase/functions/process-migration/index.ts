@@ -5,6 +5,7 @@
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.42.0";
 import * as XLSX from "https://esm.sh/xlsx@0.18.5";
+import { getAuthUser, isTenantAdminOrPlatform } from "../_shared/authz.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
