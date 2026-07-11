@@ -37,7 +37,6 @@ const TABLES_WITH_TENANT = [
   "movimentacoes_estoque",
   "lancamentos_financeiros",
   "crediario_parcelas",
-  "parcelas_crediario",
   "metas_loja",
   "nps_respostas",
   "csat_respostas",
