@@ -75,7 +75,7 @@ export const Route = createFileRoute("/admin")({
 function AdminPlatform() {
   const [activeTab, setActiveTab] = useState("dashboard");
   const navigate = useNavigate();
-  const { user, loading } = useAuth();
+  const { user, loading, signOut } = useAuth();
   const [isAuthorized, setIsAuthorized] = useState<boolean | null>(null);
   const [supportUnread, setSupportUnread] = useState(0);
 
@@ -215,7 +215,17 @@ function AdminPlatform() {
                 <p className="text-[8px] font-bold text-slate-400 uppercase">AAL2 Protegido</p>
               </div>
             </div>
-            <Button variant="ghost" className="w-full h-8 text-[10px] font-black uppercase text-slate-400 hover:text-red-500">
+            <Button
+              variant="ghost"
+              className="w-full h-8 text-[10px] font-black uppercase text-slate-400 hover:text-red-500"
+              onClick={async () => {
+                try {
+                  await signOut();
+                } finally {
+                  navigate({ to: "/" });
+                }
+              }}
+            >
               Sair do Painel
             </Button>
           </div>
