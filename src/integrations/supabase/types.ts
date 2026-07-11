@@ -1139,6 +1139,7 @@ export type Database = {
           frequencia_score: number | null
           id: string
           inadimplente: boolean | null
+          limite_credito: number | null
           metadata: Json | null
           nivel_fidelidade_id: string | null
           nome: string
@@ -1169,6 +1170,7 @@ export type Database = {
           frequencia_score?: number | null
           id?: string
           inadimplente?: boolean | null
+          limite_credito?: number | null
           metadata?: Json | null
           nivel_fidelidade_id?: string | null
           nome: string
@@ -1199,6 +1201,7 @@ export type Database = {
           frequencia_score?: number | null
           id?: string
           inadimplente?: boolean | null
+          limite_credito?: number | null
           metadata?: Json | null
           nivel_fidelidade_id?: string | null
           nome?: string
@@ -6803,6 +6806,7 @@ export type Database = {
           document: string | null
           features: Json | null
           id: string
+          limite_credito_default: number | null
           logo_url: string | null
           onboarding_completed_at: string | null
           plan: string
@@ -6835,6 +6839,7 @@ export type Database = {
           document?: string | null
           features?: Json | null
           id?: string
+          limite_credito_default?: number | null
           logo_url?: string | null
           onboarding_completed_at?: string | null
           plan?: string
@@ -6867,6 +6872,7 @@ export type Database = {
           document?: string | null
           features?: Json | null
           id?: string
+          limite_credito_default?: number | null
           logo_url?: string | null
           onboarding_completed_at?: string | null
           plan?: string
