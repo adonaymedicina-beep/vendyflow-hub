@@ -135,6 +135,21 @@ export const PosWizard = () => {
       console.error('Error loading PDV vendedores:', error);
       toast.error('Não foi possível carregar a equipe de vendas.');
     }
+
+    // Taxas de maquininhas — usadas para seleção e estimativa no PDV.
+    // O snapshot definitivo é gravado no banco pela RPC finalizar_venda.
+    try {
+      const { data: taxasData, error: taxasErr } = await (supabase as any)
+        .from('maquininhas_taxas')
+        .select('id, nome_maquininha, metodo, parcelas, taxa_porcentagem, taxa_fixa_centavos, prazo_recebimento_dias')
+        .eq('tenant_id', tid)
+        .eq('ativo', true);
+      if (taxasErr) throw taxasErr;
+      setTaxas((taxasData as any[]) || []);
+    } catch (error) {
+      console.error('Error loading PDV taxas:', error);
+      // Falha na carga não bloqueia venda — sem taxas apenas não sugere maquininha.
+    }
   };
 
   const handleNext = () => setCurrentStep(prev => Math.min(prev + 1, steps.length));
