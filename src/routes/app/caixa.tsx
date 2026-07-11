@@ -426,6 +426,10 @@ function Caixa() {
         .reduce((s: number, p: any) => s + (p.valor || 0), 0)), 0);
   const totalPix = sumForma(["pix"]);
   const totalCartao = sumForma(["cartao", "cartão", "credito", "crédito", "debito", "débito", "cartao_credito", "cartao_debito"]);
+  // pagamentos_venda.valor JÁ é o líquido (valor da venda coberto por dinheiro), sem
+  // o troco. A RPC finalizar_venda grava valor_recebido + troco em pagamentos_venda
+  // apenas para auditoria/recibo — no caixa entra o líquido, porque o troco sai
+  // fisicamente da gaveta no ato da venda. Assim o saldo esperado bate sem ajuste.
   const totalDinheiro = sumForma(["dinheiro", "cash"]);
   const totalEntradas = totalDinheiro + totalSuprimentos;
   const saldoAtual = (sessao.saldo_inicial || 0) + totalEntradas - totalSangrias - totalOutrasSaidas;

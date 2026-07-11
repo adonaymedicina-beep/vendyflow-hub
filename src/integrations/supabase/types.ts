@@ -5654,7 +5654,9 @@ export type Database = {
           taxa_porcentagem_aplicada: number | null
           taxa_valor: number | null
           tenant_id: string
+          troco: number
           valor: number
+          valor_recebido: number | null
           venda_id: string
         }
         Insert: {
@@ -5672,7 +5674,9 @@ export type Database = {
           taxa_porcentagem_aplicada?: number | null
           taxa_valor?: number | null
           tenant_id: string
+          troco?: number
           valor: number
+          valor_recebido?: number | null
           venda_id: string
         }
         Update: {
@@ -5690,7 +5694,9 @@ export type Database = {
           taxa_porcentagem_aplicada?: number | null
           taxa_valor?: number | null
           tenant_id?: string
+          troco?: number
           valor?: number
+          valor_recebido?: number | null
           venda_id?: string
         }
         Relationships: [

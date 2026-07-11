@@ -38,6 +38,7 @@ export const PosWizard = () => {
   const [vendaId, setVendaId] = useState<string | null>(null);
   // Totais oficiais retornados pelo backend (fonte de verdade após finalizar)
   const [totaisServidor, setTotaisServidor] = useState<{ subtotal: number; desconto: number; total: number } | null>(null);
+  const [trocoServidor, setTrocoServidor] = useState<number>(0);
 
   const [clienteSelecionado, setClienteSelecionado] = useState<any>(null);
   const [cart, setCart] = useState<any[]>([]);
@@ -249,6 +250,7 @@ export const PosWizard = () => {
     setVendaId(null);
     setCupomAplicado(null);
     setTotaisServidor(null);
+    setTrocoServidor(0);
     // Nova venda → nova chave de idempotência.
     setIdempotencyKey(crypto.randomUUID());
   };
@@ -371,6 +373,11 @@ export const PosWizard = () => {
           maquininha_nome: p.maquininha_nome ?? null,
           taxa_porcentagem_aplicada: p.taxa_porcentagem_aplicada ?? null,
           taxa_fixa_aplicada_centavos: p.taxa_fixa_aplicada_centavos ?? null,
+          // Troco (dinheiro): opcional. Só é enviado quando o operador informou
+          // um valor recebido maior que o valor do pagamento.
+          valor_recebido: p.forma_pagamento === 'dinheiro' && p.valor_recebido != null && p.valor_recebido > p.valor
+            ? p.valor_recebido
+            : undefined,
         })),
       };
 
@@ -387,6 +394,7 @@ export const PosWizard = () => {
         desconto: Number(resp.desconto ?? 0),
         total: Number(resp.total ?? 0),
       });
+      setTrocoServidor(Number(resp.troco ?? 0));
       toast.success("Venda finalizada com sucesso! 🎉");
 
       // Dispara emissão fiscal em paralelo — não bloqueia o recibo
@@ -537,7 +545,7 @@ export const PosWizard = () => {
 
         {currentStep === 5 && (
           <FinalizacaoStage
-            venda={{ id: vendaId, cart, pagamentos: pagamentos.length > 0 ? pagamentos : [{ forma_pagamento: 'dinheiro', valor: totaisServidor?.total ?? totalVenda, parcelas: 1 }], vendedores: vendedoresSelecionados, total: totaisServidor?.total ?? totalVenda, subtotal: totaisServidor?.subtotal ?? subtotalBruto, desconto: totaisServidor?.desconto ?? descontoTotalCents, cliente: clienteSelecionado, numero: vendaNumero }}
+            venda={{ id: vendaId, cart, pagamentos: pagamentos.length > 0 ? pagamentos : [{ forma_pagamento: 'dinheiro', valor: totaisServidor?.total ?? totalVenda, parcelas: 1 }], vendedores: vendedoresSelecionados, total: totaisServidor?.total ?? totalVenda, subtotal: totaisServidor?.subtotal ?? subtotalBruto, desconto: totaisServidor?.desconto ?? descontoTotalCents, cliente: clienteSelecionado, numero: vendaNumero, troco: trocoServidor }}
             onNovaVenda={resetVenda}
             loading={loading}
           />

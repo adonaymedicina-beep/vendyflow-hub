@@ -88,6 +88,8 @@ export const PagamentoStage: React.FC<PagamentoStageProps> = ({
   const [multi, setMulti] = useState<any[]>([{ forma_pagamento: 'dinheiro', valor: totalVenda, parcelas: 1 }]);
   const [obsOpen, setObsOpen] = useState(false);
   const [obs, setObs] = useState('');
+  // Valor recebido em dinheiro (centavos). undefined = paga exato / não informado.
+  const [valorRecebido, setValorRecebido] = useState<number | undefined>(undefined);
 
   // Lista distinta de maquininhas ativas para o tenant
   const maquininhas = useMemo(() => {
@@ -102,13 +104,21 @@ export const PagamentoStage: React.FC<PagamentoStageProps> = ({
       setMaquininha(maquininhas[0]);
     }
     if (forma !== 'credito') setParcelas(1);
+    if (forma !== 'dinheiro') setValorRecebido(undefined);
   }, [forma, maquininhas, maquininha]);
+
+  // Troco calculado em tempo real (só para dinheiro em forma única).
+  const trocoAtual = forma === 'dinheiro' && valorRecebido != null && valorRecebido >= totalVenda
+    ? valorRecebido - totalVenda
+    : 0;
+  const valorRecebidoInvalido = forma === 'dinheiro' && valorRecebido != null && valorRecebido < totalVenda;
 
   // Constrói o pagamento único e envia ao wizard
   useEffect(() => {
     if (forma === 'multiplas') return;
     const taxaResolvida = FORMAS_COM_TAXA.has(forma) ? resolverTaxa(taxas, maquininha || null, forma, parcelas) : null;
     const taxa_valor = calcTaxaValor(taxaResolvida, totalVenda);
+    const temTroco = forma === 'dinheiro' && valorRecebido != null && valorRecebido >= totalVenda;
     setPagamentos([{
       forma_pagamento: forma,
       valor: totalVenda,
@@ -117,9 +127,11 @@ export const PagamentoStage: React.FC<PagamentoStageProps> = ({
       maquininha_nome: taxaResolvida?.nome_maquininha ?? null,
       taxa_porcentagem_aplicada: taxaResolvida?.taxa_porcentagem ?? null,
       taxa_fixa_aplicada_centavos: taxaResolvida?.taxa_fixa_centavos ?? null,
+      valor_recebido: temTroco ? valorRecebido : undefined,
+      troco: temTroco ? (valorRecebido as number) - totalVenda : 0,
     }]);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [forma, maquininha, parcelas, totalVenda]);
+  }, [forma, maquininha, parcelas, totalVenda, valorRecebido]);
 
   const setarFormaUnica = (key: string) => {
     setForma(key);
@@ -261,6 +273,50 @@ export const PagamentoStage: React.FC<PagamentoStageProps> = ({
                     <p className="text-emerald-600">{brl(liquidoAtual)}</p>
                   </div>
                 </div>
+              )}
+            </div>
+          )}
+
+          {/* Valor recebido + troco — apenas para dinheiro em forma única */}
+          {forma === 'dinheiro' && (
+            <div className="border border-slate-100 rounded-2xl p-4 bg-slate-50/50 mb-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 items-end">
+                <div>
+                  <p className="text-[10px] font-black uppercase tracking-widest text-slate-500 mb-1">Valor recebido (opcional)</p>
+                  <Input
+                    type="number" step="0.01" min="0"
+                    value={valorRecebido != null ? (valorRecebido / 100).toString() : ''}
+                    onChange={(e) => {
+                      const raw = e.target.value;
+                      if (raw === '' || raw == null) { setValorRecebido(undefined); return; }
+                      const cents = Math.round(parseFloat(raw) * 100);
+                      setValorRecebido(Number.isFinite(cents) ? cents : undefined);
+                    }}
+                    placeholder={(totalVenda / 100).toFixed(2)}
+                    className="h-10 rounded-lg text-sm font-bold"
+                  />
+                </div>
+                <div>
+                  <p className="text-[10px] font-black uppercase tracking-widest text-slate-500 mb-1">Troco</p>
+                  <div className={cn(
+                    "h-10 flex items-center justify-end px-3 rounded-lg border font-black text-lg tabular-nums",
+                    trocoAtual > 0
+                      ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                      : "border-slate-100 bg-white text-slate-400",
+                  )}>
+                    {brl(trocoAtual)}
+                  </div>
+                </div>
+              </div>
+              {valorRecebidoInvalido && (
+                <p className="mt-2 text-[11px] font-bold text-red-600">
+                  Valor recebido menor que o total ({brl(totalVenda)}). Ajuste ou deixe em branco para pagar o valor exato.
+                </p>
+              )}
+              {!valorRecebidoInvalido && (
+                <p className="mt-2 text-[11px] font-bold text-slate-400">
+                  Deixe em branco quando o cliente pagar o valor exato. O troco só entra em dinheiro.
+                </p>
               )}
             </div>
           )}
@@ -409,6 +465,12 @@ export const PagamentoStage: React.FC<PagamentoStageProps> = ({
                   <span className="text-emerald-600 font-black">{brl(Math.max(0, totalVenda - totalTaxaMulti))}</span>
                 </div>
               )}
+              {trocoAtual > 0 && (
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-slate-500 font-bold">Troco</span>
+                  <span className="text-emerald-600 font-black">{brl(trocoAtual)}</span>
+                </div>
+              )}
             </div>
 
             {precisaMaquininha && (
@@ -424,7 +486,7 @@ export const PagamentoStage: React.FC<PagamentoStageProps> = ({
               </div>
             )}
             <Button
-              disabled={loading || saldoInvalido || precisaMaquininha || (forma === 'multiplas' && diferenca !== 0)}
+              disabled={loading || saldoInvalido || precisaMaquininha || valorRecebidoInvalido || (forma === "multiplas" && diferenca !== 0)}
               onClick={onContinue}
               className="w-full h-14 rounded-xl bg-blue-600 hover:bg-blue-700 font-black text-sm shadow-lg shadow-blue-600/20 gap-2"
             >
@@ -446,7 +508,7 @@ export const PagamentoStage: React.FC<PagamentoStageProps> = ({
         </div>
         <Button
           onClick={onContinue}
-          disabled={loading || saldoInvalido || precisaMaquininha || (forma === 'multiplas' && diferenca !== 0)}
+          disabled={loading || saldoInvalido || precisaMaquininha || valorRecebidoInvalido || (forma === "multiplas" && diferenca !== 0)}
           className="h-12 px-8 rounded-xl bg-blue-600 hover:bg-blue-700 font-black text-xs uppercase tracking-widest gap-2 shadow-lg shadow-blue-600/20"
         >
           <Check className="w-4 h-4" /> Finalizar venda · {brl(totalVenda)} <ChevronRight className="w-4 h-4" />
