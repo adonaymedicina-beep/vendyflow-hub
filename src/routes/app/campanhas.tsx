@@ -297,7 +297,10 @@ function MarketingPage() {
                               <DropdownMenuItem onClick={() => statusMutation.mutate({ id: c.id, status: "rascunho" })}>
                                 Voltar para rascunho
                               </DropdownMenuItem>
-                              <DropdownMenuItem className="text-red-600" onClick={() => deleteMutation.mutate(c.id)}>
+                              <DropdownMenuItem
+                                className="text-red-600"
+                                onSelect={(e) => { e.preventDefault(); setPendingDelete({ id: c.id, nome: c.nome ?? "campanha" }); }}
+                              >
                                 <Trash2 className="w-3.5 h-3.5 mr-2" /> Excluir
                               </DropdownMenuItem>
                             </DropdownMenuContent>
