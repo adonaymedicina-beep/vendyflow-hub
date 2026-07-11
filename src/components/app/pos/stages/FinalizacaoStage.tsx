@@ -68,6 +68,8 @@ export const FinalizacaoStage: React.FC<FinalizacaoStageProps> = ({ venda, onNov
       setSendingWa(false);
     }
   };
+
+  useEffect(() => {
     if (!loading) {
       const t = setTimeout(() => setReceiptOpen(true), 400);
       return () => clearTimeout(t);
