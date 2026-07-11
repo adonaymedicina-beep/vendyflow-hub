@@ -13,7 +13,10 @@ export default defineConfig({
     server: { entry: "server" },
   },
   vite: {
-    // V-36: descartar console.* e debugger no bundle de produção.
-    esbuild: { drop: ["console", "debugger"] },
+    // V-36: descartar apenas `debugger` no bundle de produção.
+    // NÃO derrubar `console.*`: perdemos rastros de erros do React
+    // (hydration errors, error boundaries) e de bibliotecas em produção,
+    // o que já causou uma tela "This page didn't load" sem qualquer log.
+    esbuild: { drop: ["debugger"] },
   },
 });
