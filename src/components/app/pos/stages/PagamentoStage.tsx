@@ -486,7 +486,7 @@ export const PagamentoStage: React.FC<PagamentoStageProps> = ({
               </div>
             )}
             <Button
-              disabled={loading || saldoInvalido || precisaMaquininha || (forma === 'multiplas' && diferenca !== 0)}
+              disabled={loading || saldoInvalido || precisaMaquininha || valorRecebidoInvalido || (forma === "multiplas" && diferenca !== 0)}
               onClick={onContinue}
               className="w-full h-14 rounded-xl bg-blue-600 hover:bg-blue-700 font-black text-sm shadow-lg shadow-blue-600/20 gap-2"
             >
@@ -508,7 +508,7 @@ export const PagamentoStage: React.FC<PagamentoStageProps> = ({
         </div>
         <Button
           onClick={onContinue}
-          disabled={loading || saldoInvalido || precisaMaquininha || (forma === 'multiplas' && diferenca !== 0)}
+          disabled={loading || saldoInvalido || precisaMaquininha || valorRecebidoInvalido || (forma === "multiplas" && diferenca !== 0)}
           className="h-12 px-8 rounded-xl bg-blue-600 hover:bg-blue-700 font-black text-xs uppercase tracking-widest gap-2 shadow-lg shadow-blue-600/20"
         >
           <Check className="w-4 h-4" /> Finalizar venda · {brl(totalVenda)} <ChevronRight className="w-4 h-4" />
