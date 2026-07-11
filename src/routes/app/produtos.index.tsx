@@ -70,23 +70,22 @@ function Produtos() {
   // Ao mudar busca/filtro, volta pra primeira página
   useMemo(() => setPage(0), [debouncedSearch, categoriaFiltro, selectedLojaId]);
 
-  // Categorias distintas para o dropdown (query leve, só a coluna categoria)
+  // Categorias para o dropdown (tabela dedicada)
   const { data: categorias = [] } = useQuery({
-    queryKey: ["produtos-categorias"],
+    queryKey: ["produtos-categorias-lista"],
     queryFn: async () => {
       const { data, error } = await supabase
-        .from("produtos")
-        .select("categoria")
-        .eq("ativo", true)
-        .not("categoria", "is", null)
-        .limit(1000);
+        .from("categorias")
+        .select("id, nome")
+        .order("nome");
       if (error) throw error;
-      const set = new Set<string>();
-      (data || []).forEach((r: any) => r.categoria && set.add(r.categoria));
-      return Array.from(set).sort();
+      return (data ?? []) as { id: string; nome: string }[];
     },
     staleTime: 5 * 60_000,
   });
+  const categoriaNome = categoriaFiltro === "todas"
+    ? "Categorias"
+    : categorias.find((c) => c.id === categoriaFiltro)?.nome ?? "Categoria";
 
   const {
     data,
