@@ -34,6 +34,8 @@ export const PosWizard = () => {
   const [loading, setLoading] = useState(false);
   const [vendaNumero, setVendaNumero] = useState<string | null>(null);
   const [vendaId, setVendaId] = useState<string | null>(null);
+  // Totais oficiais retornados pelo backend (fonte de verdade após finalizar)
+  const [totaisServidor, setTotaisServidor] = useState<{ subtotal: number; desconto: number; total: number } | null>(null);
 
   const [clienteSelecionado, setClienteSelecionado] = useState<any>(null);
   const [cart, setCart] = useState<any[]>([]);
@@ -176,6 +178,7 @@ export const PosWizard = () => {
     setVendaNumero(null);
     setVendaId(null);
     setCupomAplicado(null);
+    setTotaisServidor(null);
   };
 
   // Dispara emissão de NFC-e de forma fire-and-forget (não bloqueia o recibo).
@@ -282,34 +285,49 @@ export const PosWizard = () => {
         ? pagamentos
         : [{ forma_pagamento: 'dinheiro', valor: totalVenda, parcelas: 1 }];
 
+      // Payload: NÃO enviamos subtotal/desconto/total nem preco_unitario.
+      // O banco recalcula tudo a partir de produto_variantes/produtos/cupons.
       const payload = {
         tenant_id: tenantId,
         loja_id: loja!.id,
         sessao_id: sessao?.id ?? null,
         cliente_id: clienteSelecionado?.id ?? null,
         vendedor_id: vendedorId,
-        subtotal: subtotal,
-        desconto: descontoVendaCents,
-        total: totalVenda,
         observacao,
         cupom_id: cupomAplicado?.id ?? null,
+        desconto_tipo: descontoVenda.tipo === 'percent' ? 'percent' : 'reais',
+        desconto_valor: descontoVenda.valor,
         itens: cart.map((i: any) => ({
           produto_id: i.produto_id,
           variante_id: i.variante_id,
           quantidade: i.quantidade,
-          preco_unitario: i.preco_unitario,
-          subtotal: i.preco_unitario * i.quantidade,
-          total: i.preco_unitario * i.quantidade,
+          desconto_tipo: i.desconto_tipo ?? 'percent',
+          desconto_valor: i.desconto_valor ?? 0,
         })),
-        pagamentos: pagamentosFinal,
+        pagamentos: pagamentosFinal.map((p: any) => ({
+          forma_pagamento: p.forma_pagamento,
+          valor: p.valor,
+          parcelas: p.parcelas ?? 1,
+          taxa_valor: p.taxa_valor ?? 0,
+          maquininha_nome: p.maquininha_nome ?? null,
+          taxa_porcentagem_aplicada: p.taxa_porcentagem_aplicada ?? null,
+          taxa_fixa_aplicada_centavos: p.taxa_fixa_aplicada_centavos ?? null,
+        })),
       };
 
       const { data, error } = await supabase.rpc('finalizar_venda' as any, { _payload: payload });
       if (error) throw error;
 
-      const novaVendaId: string | null = (data as any)?.venda_id ?? null;
+      const resp = (data as any) ?? {};
+      const novaVendaId: string | null = resp.venda_id ?? null;
       setVendaId(novaVendaId);
-      setVendaNumero((data as any)?.numero || `#${Math.floor(Math.random() * 99999).toString().padStart(7, '0')}`);
+      setVendaNumero(resp.numero || `#${(novaVendaId ?? '').slice(-8).toUpperCase()}`);
+      // Guarda os totais oficiais do banco para exibir na tela de finalização
+      setTotaisServidor({
+        subtotal: Number(resp.subtotal ?? 0),
+        desconto: Number(resp.desconto ?? 0),
+        total: Number(resp.total ?? 0),
+      });
       toast.success("Venda finalizada com sucesso! 🎉");
 
       // Dispara emissão fiscal em paralelo — não bloqueia o recibo
@@ -430,7 +448,7 @@ export const PosWizard = () => {
 
         {currentStep === 5 && (
           <FinalizacaoStage
-            venda={{ id: vendaId, cart, pagamentos: pagamentos.length > 0 ? pagamentos : [{ forma_pagamento: 'dinheiro', valor: totalVenda, parcelas: 1 }], vendedores: vendedoresSelecionados, total: totalVenda, subtotal: subtotalBruto, desconto: descontoTotalCents, cliente: clienteSelecionado, numero: vendaNumero }}
+            venda={{ id: vendaId, cart, pagamentos: pagamentos.length > 0 ? pagamentos : [{ forma_pagamento: 'dinheiro', valor: totaisServidor?.total ?? totalVenda, parcelas: 1 }], vendedores: vendedoresSelecionados, total: totaisServidor?.total ?? totalVenda, subtotal: totaisServidor?.subtotal ?? subtotalBruto, desconto: totaisServidor?.desconto ?? descontoTotalCents, cliente: clienteSelecionado, numero: vendaNumero }}
             onNovaVenda={resetVenda}
             loading={loading}
           />

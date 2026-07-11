@@ -1,0 +1,344 @@
+
+-- =====================================================================
+-- finalizar_venda HARDENED — banco é fonte única de verdade da venda
+-- =====================================================================
+CREATE OR REPLACE FUNCTION public.finalizar_venda(_payload jsonb)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+DECLARE
+  _tenant_id uuid; _loja_id uuid; _vendedor_id uuid; _cliente_id uuid; _sessao_id uuid;
+  _cupom_id uuid; _observacao text;
+  _venda_id uuid; _numero text;
+  _subtotal_bruto integer := 0;
+  _subtotal_liquido integer := 0;
+  _desconto_itens integer := 0;
+  _desconto_manual integer := 0;
+  _desconto_cupom integer := 0;
+  _desconto_total integer := 0;
+  _total integer := 0;
+  _soma_pag integer := 0;
+  _item jsonb; _pag jsonb;
+  _variante record; _produto record; _cupom record;
+  _qtd integer; _preco integer; _bruto integer; _desc_item integer; _liq integer;
+  _desc_tipo text; _desc_val numeric;
+  _desc_manual_tipo text; _desc_manual_val numeric;
+  _forma text; _valor integer; _parcelas integer; _taxa integer;
+  _maq_nome text; _taxa_pct numeric; _taxa_fixa integer;
+  _saldo_atual integer; _credito_usado integer := 0;
+  _comissao_percent numeric; _comissao_valor integer;
+  _pontos_ganhos integer; _motivo text;
+  _formas_validas text[] := ARRAY['dinheiro','pix','debito','credito','credito_vista','credito_parcelado','credito_loja','credito_carteira','saldo_troca','crediario','transferencia','boleto'];
+  _formas_credito text[] := ARRAY['credito_loja','credito_carteira','saldo_troca','crediario'];
+  _iter_i integer;
+BEGIN
+  -- 1) Autenticação + tenant
+  IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'Usuário não autenticado';
+  END IF;
+
+  _tenant_id := (_payload->>'tenant_id')::uuid;
+  IF _tenant_id IS NULL THEN
+    RAISE EXCEPTION 'tenant_id é obrigatório';
+  END IF;
+  PERFORM public.assert_tenant_member(_tenant_id);
+
+  _loja_id := (_payload->>'loja_id')::uuid;
+  _vendedor_id := (_payload->>'vendedor_id')::uuid;
+  _cliente_id := NULLIF(_payload->>'cliente_id','')::uuid;
+  _sessao_id := NULLIF(_payload->>'sessao_id','')::uuid;
+  _cupom_id := NULLIF(_payload->>'cupom_id','')::uuid;
+  _observacao := _payload->>'observacao';
+
+  -- 2) Validação de vínculo com tenant
+  IF NOT EXISTS (SELECT 1 FROM public.lojas WHERE id=_loja_id AND tenant_id=_tenant_id) THEN
+    RAISE EXCEPTION 'Loja não pertence ao tenant';
+  END IF;
+
+  IF _cliente_id IS NOT NULL AND NOT EXISTS (
+    SELECT 1 FROM public.clientes WHERE id=_cliente_id AND tenant_id=_tenant_id
+  ) THEN
+    RAISE EXCEPTION 'Cliente não pertence ao tenant';
+  END IF;
+
+  IF _vendedor_id IS NULL OR NOT EXISTS (
+    SELECT 1 FROM public.tenant_members
+    WHERE user_id=_vendedor_id AND tenant_id=_tenant_id AND COALESCE(ativo,true)=true
+  ) THEN
+    RAISE EXCEPTION 'Vendedor inválido para este tenant';
+  END IF;
+
+  IF _sessao_id IS NOT NULL AND NOT EXISTS (
+    SELECT 1 FROM public.caixa_sessoes
+    WHERE id=_sessao_id AND tenant_id=_tenant_id AND status='aberto'
+  ) THEN
+    RAISE EXCEPTION 'Sessão de caixa inválida ou fechada';
+  END IF;
+
+  -- 3) Cupom (opcional) — validado no banco
+  IF _cupom_id IS NOT NULL THEN
+    SELECT * INTO _cupom FROM public.cupons
+      WHERE id=_cupom_id AND tenant_id=_tenant_id AND COALESCE(status,'ativo')='ativo'
+      FOR UPDATE;
+    IF NOT FOUND THEN
+      RAISE EXCEPTION 'Cupom inválido ou inativo';
+    END IF;
+    IF _cupom.validity_date IS NOT NULL AND _cupom.validity_date < CURRENT_DATE THEN
+      RAISE EXCEPTION 'Cupom expirado';
+    END IF;
+    IF _cupom.usage_limit IS NOT NULL AND COALESCE(_cupom.usage_count,0) >= _cupom.usage_limit THEN
+      RAISE EXCEPTION 'Cupom sem usos disponíveis';
+    END IF;
+  END IF;
+
+  -- Cria venda com totais provisórios (serão atualizados no fim)
+  INSERT INTO public.vendas(tenant_id,loja_id,cliente_id,vendedor_id,sessao_id,subtotal,desconto,total,status,cupom_id)
+    VALUES (_tenant_id,_loja_id,_cliente_id,_vendedor_id,_sessao_id,0,0,0,'finalizada',_cupom_id)
+    RETURNING id INTO _venda_id;
+
+  -- 4) Itens — recalculados no banco, com trava de linha
+  IF jsonb_array_length(COALESCE(_payload->'itens','[]'::jsonb)) = 0 THEN
+    RAISE EXCEPTION 'Venda sem itens';
+  END IF;
+
+  FOR _item IN SELECT * FROM jsonb_array_elements(_payload->'itens') LOOP
+    _qtd := (_item->>'quantidade')::integer;
+    IF _qtd IS NULL OR _qtd <= 0 THEN
+      RAISE EXCEPTION 'Quantidade inválida em item';
+    END IF;
+
+    -- Trava a variante
+    SELECT v.*, p.preco_venda AS produto_preco, p.ativo AS produto_ativo, p.tenant_id AS produto_tenant
+      INTO _variante
+      FROM public.produto_variantes v
+      JOIN public.produtos p ON p.id = v.produto_id
+      WHERE v.id = (_item->>'variante_id')::uuid
+        AND v.tenant_id = _tenant_id
+      FOR UPDATE OF v;
+
+    IF NOT FOUND THEN
+      RAISE EXCEPTION 'Variante não encontrada ou não pertence ao tenant';
+    END IF;
+    IF _variante.produto_tenant <> _tenant_id THEN
+      RAISE EXCEPTION 'Produto não pertence ao tenant';
+    END IF;
+    IF COALESCE(_variante.produto_ativo,false) = false THEN
+      RAISE EXCEPTION 'Produto inativo não pode ser vendido';
+    END IF;
+    IF (_item->>'produto_id')::uuid <> _variante.produto_id THEN
+      RAISE EXCEPTION 'Variante não corresponde ao produto informado';
+    END IF;
+
+    -- Preço vem do banco, não do payload
+    _preco := COALESCE(_variante.produto_preco, 0);
+    IF _preco <= 0 THEN
+      RAISE EXCEPTION 'Produto sem preço cadastrado';
+    END IF;
+
+    -- Desconto por item (opcional)
+    _desc_tipo := COALESCE(_item->>'desconto_tipo','percent');
+    _desc_val := COALESCE((_item->>'desconto_valor')::numeric, 0);
+    IF _desc_val < 0 THEN _desc_val := 0; END IF;
+
+    _bruto := _preco * _qtd;
+    IF _desc_tipo = 'percent' THEN
+      IF _desc_val > 100 THEN _desc_val := 100; END IF;
+      _desc_item := floor(_bruto * _desc_val / 100.0)::integer;
+    ELSE
+      _desc_item := least((_desc_val*100)::integer, _bruto);
+    END IF;
+    _liq := _bruto - _desc_item;
+
+    -- Estoque
+    IF COALESCE(_variante.estoque,0) < _qtd THEN
+      RAISE EXCEPTION 'Estoque insuficiente para variante %', _variante.id;
+    END IF;
+
+    UPDATE public.produto_variantes
+      SET estoque = estoque - _qtd
+      WHERE id = _variante.id AND tenant_id = _tenant_id;
+
+    -- Guard extra contra negativo
+    IF (SELECT estoque FROM public.produto_variantes WHERE id=_variante.id) < 0 THEN
+      RAISE EXCEPTION 'Operação resultaria em estoque negativo';
+    END IF;
+
+    INSERT INTO public.itens_venda(tenant_id,venda_id,produto_id,variante_id,quantidade,preco_unitario,subtotal,desconto,total)
+      VALUES (_tenant_id,_venda_id,_variante.produto_id,_variante.id,_qtd,_preco,_bruto,_desc_item,_liq);
+
+    INSERT INTO public.movimentacoes_estoque(tenant_id,loja_id,variante_id,tipo,quantidade,motivo)
+      VALUES (_tenant_id,_loja_id,_variante.id,'saida',_qtd,'Venda #'||_venda_id);
+
+    _subtotal_bruto := _subtotal_bruto + _bruto;
+    _subtotal_liquido := _subtotal_liquido + _liq;
+    _desconto_itens := _desconto_itens + _desc_item;
+  END LOOP;
+
+  -- 5) Desconto manual da venda (bounded)
+  _desc_manual_tipo := COALESCE(_payload->>'desconto_tipo','reais');
+  _desc_manual_val := COALESCE((_payload->>'desconto_valor')::numeric, 0);
+  IF _desc_manual_val < 0 THEN _desc_manual_val := 0; END IF;
+
+  IF _desc_manual_tipo = 'percent' THEN
+    IF _desc_manual_val > 100 THEN _desc_manual_val := 100; END IF;
+    _desconto_manual := floor(_subtotal_liquido * _desc_manual_val / 100.0)::integer;
+  ELSE
+    _desconto_manual := least((_desc_manual_val*100)::integer, _subtotal_liquido);
+  END IF;
+
+  -- Desconto de cupom
+  IF _cupom.id IS NOT NULL THEN
+    IF _cupom.discount_type = 'percentage' THEN
+      _desconto_cupom := floor(_subtotal_liquido * COALESCE(_cupom.discount_value,0) / 100.0)::integer;
+    ELSE
+      _desconto_cupom := least((COALESCE(_cupom.discount_value,0)*100)::integer, _subtotal_liquido);
+    END IF;
+  END IF;
+
+  _desconto_total := _desconto_itens + _desconto_manual + _desconto_cupom;
+  _total := _subtotal_liquido - _desconto_manual - _desconto_cupom;
+  IF _total < 0 THEN _total := 0; END IF;
+
+  -- 6) Pagamentos — validados e somados
+  IF jsonb_array_length(COALESCE(_payload->'pagamentos','[]'::jsonb)) = 0 THEN
+    RAISE EXCEPTION 'Venda sem pagamentos';
+  END IF;
+
+  FOR _pag IN SELECT * FROM jsonb_array_elements(_payload->'pagamentos') LOOP
+    _forma := _pag->>'forma_pagamento';
+    IF _forma = 'credito_carteira' THEN _forma := 'credito_loja'; END IF;
+    IF NOT (_forma = ANY(_formas_validas)) THEN
+      RAISE EXCEPTION 'Forma de pagamento inválida: %', _forma;
+    END IF;
+
+    _valor := (_pag->>'valor')::integer;
+    IF _valor IS NULL OR _valor <= 0 THEN
+      RAISE EXCEPTION 'Valor de pagamento inválido';
+    END IF;
+
+    _parcelas := COALESCE((_pag->>'parcelas')::integer, 1);
+    IF _parcelas < 1 OR _parcelas > 36 THEN
+      RAISE EXCEPTION 'Número de parcelas inválido';
+    END IF;
+    IF _forma NOT IN ('credito','credito_parcelado','crediario') THEN
+      _parcelas := 1;
+    END IF;
+
+    IF _forma IN ('credito','credito_vista','credito_parcelado','credito_loja','saldo_troca','crediario')
+       AND _cliente_id IS NULL THEN
+      RAISE EXCEPTION 'Forma % exige cliente selecionado', _forma;
+    END IF;
+
+    _taxa := COALESCE((_pag->>'taxa_valor')::integer, 0);
+    _maq_nome := _pag->>'maquininha_nome';
+    _taxa_pct := NULLIF(_pag->>'taxa_porcentagem_aplicada','')::numeric;
+    _taxa_fixa := NULLIF(_pag->>'taxa_fixa_aplicada_centavos','')::integer;
+
+    INSERT INTO public.pagamentos_venda(
+      tenant_id,venda_id,forma_pagamento,valor,parcelas,taxa_valor,
+      maquininha_nome,taxa_porcentagem_aplicada,taxa_fixa_aplicada_centavos
+    ) VALUES (
+      _tenant_id,_venda_id,_forma,_valor,_parcelas,_taxa,
+      _maq_nome,_taxa_pct,_taxa_fixa
+    );
+
+    IF _forma IN ('credito_loja','saldo_troca') THEN
+      SELECT COALESCE(saldo,0) INTO _saldo_atual
+        FROM public.credito_cliente
+        WHERE tenant_id=_tenant_id AND cliente_id=_cliente_id
+        FOR UPDATE;
+      IF _saldo_atual IS NULL THEN _saldo_atual := 0; END IF;
+      IF _valor > _saldo_atual THEN
+        RAISE EXCEPTION 'Saldo insuficiente para % — disponível: %, solicitado: %',
+          _forma, _saldo_atual, _valor;
+      END IF;
+      _motivo := CASE WHEN _forma='saldo_troca'
+                      THEN 'Saldo de troca - Venda #'||_venda_id
+                      ELSE 'Crédito da loja - Venda #'||_venda_id END;
+      INSERT INTO public.credito_movimentos(tenant_id,cliente_id,venda_id,valor,tipo,motivo)
+        VALUES (_tenant_id,_cliente_id,_venda_id,_valor,'saida',_motivo);
+      _credito_usado := _credito_usado + _valor;
+    ELSIF _forma = 'crediario' THEN
+      FOR _iter_i IN 1.._parcelas LOOP
+        INSERT INTO public.crediario_parcelas(
+          tenant_id,cliente_id,venda_id,valor,numero_parcela,data_vencimento,status
+        ) VALUES (
+          _tenant_id,_cliente_id,_venda_id,
+          (_valor/_parcelas),
+          _iter_i,
+          (now()+(_iter_i||' months')::interval)::date,
+          'pendente'
+        );
+      END LOOP;
+    END IF;
+
+    IF _forma NOT IN ('credito_loja','saldo_troca','crediario') AND _sessao_id IS NOT NULL THEN
+      INSERT INTO public.caixa_movimentacoes(tenant_id,loja_id,sessao_id,tipo,valor,descricao)
+        VALUES (_tenant_id,_loja_id,_sessao_id,'venda',_valor,'Venda #'||_venda_id||' ('||_forma||')');
+    END IF;
+
+    _soma_pag := _soma_pag + _valor;
+  END LOOP;
+
+  -- Validação crítica: soma dos pagamentos = total calculado
+  IF _soma_pag <> _total THEN
+    RAISE EXCEPTION 'Pagamentos (%) não conferem com total calculado (%)', _soma_pag, _total;
+  END IF;
+
+  -- Atualiza venda com totais calculados
+  UPDATE public.vendas
+    SET subtotal = _subtotal_bruto,
+        desconto = _desconto_total,
+        total    = _total
+    WHERE id = _venda_id AND tenant_id = _tenant_id;
+
+  -- 7) Comissão
+  SELECT COALESCE(comissao_percentual,5) INTO _comissao_percent
+    FROM public.tenant_members
+    WHERE user_id=_vendedor_id AND tenant_id=_tenant_id;
+  _comissao_valor := (_total*(_comissao_percent/100.0))::integer;
+  INSERT INTO public.comissoes(tenant_id,vendedor_id,venda_id,valor,status)
+    VALUES (_tenant_id,_vendedor_id,_venda_id,_comissao_valor,'pendente');
+
+  -- 8) Fidelidade + cliente
+  IF _cliente_id IS NOT NULL THEN
+    _pontos_ganhos := (_total/1000);
+    IF _pontos_ganhos>0 AND public.check_feature(_tenant_id,'fidelidade') THEN
+      INSERT INTO public.fidelidade_movimentos(tenant_id,cliente_id,venda_id,pontos,descricao)
+        VALUES (_tenant_id,_cliente_id,_venda_id,_pontos_ganhos,'Pontos ganhos na Venda #'||_venda_id);
+    END IF;
+    UPDATE public.clientes SET
+      total_compras=COALESCE(total_compras,0)+_total,
+      vendas_count=COALESCE(vendas_count,0)+1,
+      ticket_medio=(COALESCE(total_compras,0)+_total)/(COALESCE(vendas_count,0)+1),
+      ultima_compra=now(), updated_at=now()
+    WHERE id=_cliente_id AND tenant_id=_tenant_id;
+    INSERT INTO public.interacoes_cliente(tenant_id,cliente_id,vendedor_id,tipo,detalhes)
+      VALUES (_tenant_id,_cliente_id,_vendedor_id,'venda','Venda finalizada no PDV. Cupom #'||_venda_id);
+  END IF;
+
+  -- 9) Financeiro
+  INSERT INTO public.lancamentos_financeiros(tenant_id,tipo,valor,descricao,categoria,data_pagamento,venda_id)
+    VALUES (_tenant_id,'receita',_total,'Venda #'||_venda_id,'Vendas PDV',now(),_venda_id);
+
+  -- Uso do cupom
+  IF _cupom.id IS NOT NULL THEN
+    UPDATE public.cupons SET usage_count = COALESCE(usage_count,0)+1 WHERE id = _cupom.id;
+  END IF;
+
+  _numero := '#' || upper(right(_venda_id::text, 8));
+
+  RETURN jsonb_build_object(
+    'ok', true,
+    'venda_id', _venda_id,
+    'numero', _numero,
+    'subtotal', _subtotal_bruto,
+    'desconto', _desconto_total,
+    'total', _total,
+    'pagamentos_total', _soma_pag,
+    'credito_usado', _credito_usado
+  );
+END;
+$function$;
