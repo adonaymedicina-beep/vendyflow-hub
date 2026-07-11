@@ -12,6 +12,7 @@
  */
 
 import { supabase } from "@/integrations/supabase/client";
+import JSZip from "jszip";
 
 const MESES_LONGO = [
   "janeiro", "fevereiro", "março", "abril", "maio", "junho",
@@ -41,21 +42,62 @@ function downloadBlob(content: BlobPart, filename: string, mime: string) {
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 
+/** Sanitiza componente de nome de arquivo (remove barras/controle). */
+function safeName(s: string | null | undefined, fallback: string): string {
+  const v = (s ?? "").toString().replace(/[^A-Za-z0-9._-]+/g, "_").replace(/^_+|_+$/g, "");
+  return v.length > 0 ? v.slice(0, 80) : fallback;
+}
+
 /**
- * Exporta manifesto CSV com todas as NFes autorizadas do tenant.
- * Inclui a URL do XML (armazenada em `notas_fiscais.xml_url`) para que
- * o contador baixe cada arquivo individualmente.
+ * Tenta baixar o XML de uma NFe.
+ * - Se `xml_url` apontar para o Supabase Storage, gera link assinado privado.
+ * - Caso contrário, faz fetch direto (URLs externas do provedor NFe).
+ * Retorna null quando o XML não estiver acessível.
+ */
+async function baixarXmlNota(xmlUrl: string | null | undefined): Promise<string | null> {
+  if (!xmlUrl) return null;
+  try {
+    // Detecta caminho Storage: /storage/v1/object/(public|sign|authenticated)/{bucket}/{path}
+    const storageMatch = xmlUrl.match(/\/storage\/v1\/object\/(?:public|sign|authenticated)\/([^/]+)\/(.+?)(?:\?.*)?$/);
+    if (storageMatch) {
+      const [, bucket, path] = storageMatch;
+      const { data, error } = await supabase.storage.from(bucket).createSignedUrl(path, 300);
+      if (error || !data?.signedUrl) return null;
+      const res = await fetch(data.signedUrl);
+      if (!res.ok) return null;
+      return await res.text();
+    }
+    // URL absoluta externa (ex.: Focus NFe) — fetch direto.
+    if (/^https?:\/\//i.test(xmlUrl)) {
+      const res = await fetch(xmlUrl);
+      if (!res.ok) return null;
+      const txt = await res.text();
+      // Guarda mínima: valida que parece um XML.
+      if (!/^\s*<\?xml|<NFe|<nfeProc|<CFe|<procEventoNFe/i.test(txt)) return null;
+      return txt;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Exporta um ZIP contendo os XMLs reais das NFes autorizadas do tenant no
+ * período. Cada arquivo é nomeado `NFe-{numero}-{chave}.xml`.
+ * Inclui um `manifesto.csv` com metadados (sem URLs privadas) e, em
+ * `pendentes.csv`, lista notas cujo XML não pôde ser recuperado.
  */
 export async function exportarXmlNotasFiscais(opts: {
   tenantId: string;
   ano?: number;
-}): Promise<{ total: number }> {
+}): Promise<{ total: number; baixados: number; pendentes: number }> {
   const { tenantId, ano } = opts;
   if (!tenantId) throw new Error("Tenant não identificado");
 
   let q = supabase
     .from("notas_fiscais")
-    .select("numero, serie, chave_acesso, tipo, status, valor_total, data_emissao, ambiente, xml_url, danfe_url")
+    .select("numero, serie, chave_acesso, tipo, status, valor_total, data_emissao, ambiente, xml_url")
     .eq("tenant_id", tenantId)
     .eq("status", "autorizada")
     .order("data_emissao", { ascending: true });
@@ -74,21 +116,72 @@ export async function exportarXmlNotasFiscais(opts: {
     throw new Error("Nenhuma nota fiscal autorizada encontrada no período");
   }
 
-  const header = [
-    "numero", "serie", "chave_acesso", "tipo", "status",
-    "valor_total", "data_emissao", "ambiente", "xml_url", "danfe_url",
-  ];
-  const csv = toCsv([
-    header,
-    ...rows.map((r) => [
-      r.numero, r.serie, r.chave_acesso, r.tipo, r.status,
-      r.valor_total, r.data_emissao, r.ambiente, r.xml_url, r.danfe_url,
-    ]),
-  ]);
+  const zip = new JSZip();
+  const pasta = zip.folder("xmls")!;
 
+  const manifesto: (string | number | null | undefined)[][] = [
+    ["numero", "serie", "chave_acesso", "tipo", "status", "valor_total", "data_emissao", "ambiente", "arquivo_xml"],
+  ];
+  const pendentes: (string | number | null | undefined)[][] = [
+    ["numero", "serie", "chave_acesso", "tipo", "data_emissao", "motivo"],
+  ];
+
+  let baixados = 0;
+  // Baixa em lotes para não abrir centenas de requests simultâneos.
+  const LOTE = 6;
+  for (let i = 0; i < rows.length; i += LOTE) {
+    const slice = rows.slice(i, i + LOTE);
+    const resultados = await Promise.all(slice.map(async (r) => ({
+      row: r,
+      xml: await baixarXmlNota(r.xml_url),
+    })));
+    for (const { row, xml } of resultados) {
+      const nome = `NFe-${safeName(row.numero, "sem-numero")}-${safeName(row.chave_acesso, "sem-chave")}.xml`;
+      if (xml) {
+        pasta.file(nome, xml);
+        manifesto.push([
+          row.numero, row.serie, row.chave_acesso, row.tipo, row.status,
+          row.valor_total, row.data_emissao, row.ambiente, `xmls/${nome}`,
+        ]);
+        baixados++;
+      } else {
+        manifesto.push([
+          row.numero, row.serie, row.chave_acesso, row.tipo, row.status,
+          row.valor_total, row.data_emissao, row.ambiente, "PENDENTE",
+        ]);
+        pendentes.push([
+          row.numero, row.serie, row.chave_acesso, row.tipo, row.data_emissao,
+          row.xml_url ? "XML inacessível (verifique acesso ao provedor)" : "Sem xml_url registrada",
+        ]);
+      }
+    }
+  }
+
+  zip.file("manifesto.csv", "\ufeff" + toCsv(manifesto));
+  if (pendentes.length > 1) {
+    zip.file("pendentes.csv", "\ufeff" + toCsv(pendentes));
+  }
+  zip.file(
+    "LEIA-ME.txt",
+    [
+      "Exportação de NFes — Portal do Contador",
+      `Tenant: ${tenantId}`,
+      `Período: ${ano ?? "todos"}`,
+      `Total: ${rows.length} | XMLs baixados: ${baixados} | Pendentes: ${rows.length - baixados}`,
+      "",
+      "Estrutura:",
+      "  xmls/NFe-{numero}-{chave}.xml   — arquivos XML autorizados",
+      "  manifesto.csv                    — metadados das notas (sem URLs privadas)",
+      "  pendentes.csv                    — notas cujo XML não pôde ser baixado",
+      "",
+      "Gerado em: " + new Date().toISOString(),
+    ].join("\n"),
+  );
+
+  const blob = await zip.generateAsync({ type: "blob" });
   const stamp = ano ?? new Date().getFullYear();
-  downloadBlob("\ufeff" + csv, `nfe-${stamp}.csv`, "text/csv;charset=utf-8");
-  return { total: rows.length };
+  downloadBlob(blob, `nfe-${stamp}.zip`, "application/zip");
+  return { total: rows.length, baixados, pendentes: rows.length - baixados };
 }
 
 /**
