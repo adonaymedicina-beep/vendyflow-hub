@@ -315,7 +315,7 @@ function Produtos() {
                   </div>
                   <CardContent className="p-6">
                     <div className="flex items-center justify-between mb-1">
-                      <span className="text-[10px] font-black uppercase tracking-widest text-indigo-500">{p.categoria || "Geral"}</span>
+                      <span className="text-[10px] font-black uppercase tracking-widest text-indigo-500">{categorias.find((c) => c.id === p.categoria_id)?.nome || "Geral"}</span>
                       <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{p.sku}</span>
                     </div>
                     <h3 className="font-black text-slate-900 text-lg mb-1 line-clamp-1">{p.nome}</h3>
