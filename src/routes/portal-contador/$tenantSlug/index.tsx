@@ -10,7 +10,10 @@ import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { exportarXmlNotasFiscais, exportarRelatorioAnual } from "@/lib/contador-exports";
+import {
+  exportarXmlNotasFiscaisServer,
+  exportarRelatorioAnualServer,
+} from "@/lib/contador-exports.functions";
 import {
   Building2,
   BarChart3,
