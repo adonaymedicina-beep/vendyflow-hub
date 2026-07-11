@@ -163,74 +163,83 @@ export const CarrinhoStage: React.FC<CarrinhoStageProps> = ({
             </div>
 
             <ScrollArea className="flex-1">
-              <div className="divide-y divide-slate-50">
-                {(cart.length > 0 ? cart : [{
-                  variante_id: 'mock-1',
-                  nome: 'Ácido Tranexamico',
-                  sku: '7891234567891',
-                  categoria: 'Skin Care',
-                  quantidade: 1,
-                  preco_unitario: 12990,
-                  desconto_tipo: 'percent' as const,
-                  desconto_valor: 0,
-                  estoque: 99,
-                }]).map(item => (
-                  <div key={item.variante_id} className="grid grid-cols-[2fr_1fr_1fr_1.2fr_1fr_auto] gap-2 px-3 py-2.5 items-center">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <div className="w-9 h-9 rounded-lg bg-slate-50 flex items-center justify-center text-slate-300 shrink-0">
-                        <Package className="w-4 h-4" />
-                      </div>
-                      <div className="min-w-0">
-                        <p className="font-black text-xs text-slate-900 uppercase truncate">{item.nome}</p>
-                        <p className="text-[9px] font-bold text-slate-400">SKU: {item.sku || '—'}</p>
-                        {item.categoria && (
-                          <span className="inline-block mt-0.5 text-[8px] font-black text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded-md">{item.categoria}</span>
-                        )}
-                      </div>
-                    </div>
-
-
-
-                    <div className="flex items-center justify-center gap-1">
-                      <button onClick={() => ajustarQtd(item.variante_id, -1)} className="w-6 h-6 rounded-md bg-slate-50 hover:bg-slate-100 flex items-center justify-center text-slate-500">
-                        <Minus className="w-3 h-3" />
-                      </button>
-                      <span className="w-7 text-center text-xs font-black">{item.quantidade}</span>
-                      <button onClick={() => ajustarQtd(item.variante_id, 1)} className="w-6 h-6 rounded-md bg-slate-50 hover:bg-slate-100 flex items-center justify-center text-slate-500">
-                        <Plus className="w-3 h-3" />
-                      </button>
-                    </div>
-
-                    <p className="text-center text-xs font-black text-slate-900">{brl(item.preco_unitario)}</p>
-
-                    <div className="flex items-center gap-1">
-                      <div className="flex bg-slate-50 rounded-md p-0.5">
-                        <button
-                          onClick={() => setDescontoItem(item.variante_id, 'percent', item.desconto_valor || 0)}
-                          className={cn("px-1.5 py-0.5 rounded text-[9px] font-black", item.desconto_tipo === 'percent' ? "bg-blue-600 text-white" : "text-slate-500")}
-                        >%</button>
-                        <button
-                          onClick={() => setDescontoItem(item.variante_id, 'reais', item.desconto_valor || 0)}
-                          className={cn("px-1.5 py-0.5 rounded text-[9px] font-black", item.desconto_tipo === 'reais' ? "bg-blue-600 text-white" : "text-slate-500")}
-                        >R$</button>
-                      </div>
-                      <Input
-                        type="number"
-                        value={item.desconto_valor || 0}
-                        onChange={(e) => setDescontoItem(item.variante_id, item.desconto_tipo, parseFloat(e.target.value) || 0)}
-                        className="h-7 text-center text-[11px] font-black border-slate-100 bg-white rounded-md"
-                      />
-                    </div>
-
-                    <p className="text-right text-xs font-black text-blue-600">{brl(calcTotalItem(item))}</p>
-
-                    <button onClick={() => removerItem(item.variante_id)} className="text-slate-300 hover:text-red-500">
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
+              {cart.length === 0 ? (
+                <div className="flex flex-col items-center justify-center text-center gap-3 py-10 px-4">
+                  <div className="w-12 h-12 rounded-2xl bg-slate-50 flex items-center justify-center text-slate-300">
+                    <Package className="w-6 h-6" />
                   </div>
-                ))}
-              </div>
+                  <div>
+                    <p className="text-sm font-black text-slate-900">Nenhum produto adicionado</p>
+                    <p className="text-[11px] font-semibold text-slate-400 mt-0.5">
+                      Volte para a etapa de produtos e selecione ao menos um item para continuar.
+                    </p>
+                  </div>
+                  <Button
+                    onClick={onBack}
+                    className="h-9 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-black text-[11px] gap-2"
+                  >
+                    <Plus className="w-3.5 h-3.5" /> Adicionar produtos
+                  </Button>
+                </div>
+              ) : (
+                <div className="divide-y divide-slate-50">
+                  {cart.map(item => (
+                    <div key={item.variante_id} className="grid grid-cols-[2fr_1fr_1fr_1.2fr_1fr_auto] gap-2 px-3 py-2.5 items-center">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <div className="w-9 h-9 rounded-lg bg-slate-50 flex items-center justify-center text-slate-300 shrink-0">
+                          <Package className="w-4 h-4" />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="font-black text-xs text-slate-900 uppercase truncate">{item.nome}</p>
+                          <p className="text-[9px] font-bold text-slate-400">SKU: {item.sku || '—'}</p>
+                          {item.categoria && (
+                            <span className="inline-block mt-0.5 text-[8px] font-black text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded-md">{item.categoria}</span>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-center gap-1">
+                        <button onClick={() => ajustarQtd(item.variante_id, -1)} className="w-6 h-6 rounded-md bg-slate-50 hover:bg-slate-100 flex items-center justify-center text-slate-500">
+                          <Minus className="w-3 h-3" />
+                        </button>
+                        <span className="w-7 text-center text-xs font-black">{item.quantidade}</span>
+                        <button onClick={() => ajustarQtd(item.variante_id, 1)} className="w-6 h-6 rounded-md bg-slate-50 hover:bg-slate-100 flex items-center justify-center text-slate-500">
+                          <Plus className="w-3 h-3" />
+                        </button>
+                      </div>
+
+                      <p className="text-center text-xs font-black text-slate-900">{brl(item.preco_unitario)}</p>
+
+                      <div className="flex items-center gap-1">
+                        <div className="flex bg-slate-50 rounded-md p-0.5">
+                          <button
+                            onClick={() => setDescontoItem(item.variante_id, 'percent', item.desconto_valor || 0)}
+                            className={cn("px-1.5 py-0.5 rounded text-[9px] font-black", item.desconto_tipo === 'percent' ? "bg-blue-600 text-white" : "text-slate-500")}
+                          >%</button>
+                          <button
+                            onClick={() => setDescontoItem(item.variante_id, 'reais', item.desconto_valor || 0)}
+                            className={cn("px-1.5 py-0.5 rounded text-[9px] font-black", item.desconto_tipo === 'reais' ? "bg-blue-600 text-white" : "text-slate-500")}
+                          >R$</button>
+                        </div>
+                        <Input
+                          type="number"
+                          value={item.desconto_valor || 0}
+                          onChange={(e) => setDescontoItem(item.variante_id, item.desconto_tipo, parseFloat(e.target.value) || 0)}
+                          className="h-7 text-center text-[11px] font-black border-slate-100 bg-white rounded-md"
+                        />
+                      </div>
+
+                      <p className="text-right text-xs font-black text-blue-600">{brl(calcTotalItem(item))}</p>
+
+                      <button onClick={() => removerItem(item.variante_id)} className="text-slate-300 hover:text-red-500">
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
             </ScrollArea>
+
           </div>
 
           <Button variant="outline" onClick={onBack} className="mt-3 h-9 rounded-xl border-2 border-dashed border-blue-200 bg-blue-50/30 text-blue-600 font-black text-[11px] gap-2 w-fit">
