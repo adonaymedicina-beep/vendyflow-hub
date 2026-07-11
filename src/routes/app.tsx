@@ -6,14 +6,16 @@
  * TrialBanner, paywall por trial/assinatura e <Outlet/> para subrotas.
  */
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
+import { toast } from "sonner";
 import { AppSidebar } from "@/components/layout/AppSidebar";
 import { TrialBanner } from "@/components/TrialBanner";
 import { supabase } from "@/integrations/supabase/client";
 import { IconMenu2, IconX } from "@tabler/icons-react";
 import { Logo } from "@/components/Logo";
 import { verifyServerSession } from "@/lib/auth-ssr.functions";
+import { can, resourceForPath, type Role } from "@/lib/permissions";
 
 export const Route = createFileRoute("/app")({
   beforeLoad: async ({ location }) => {
@@ -64,6 +66,14 @@ export const Route = createFileRoute("/app")({
       }
     }
 
+    // RBAC — defesa em profundidade (RLS já bloqueia a query no banco)
+    if (!isPlatformAdmin && member?.role) {
+      const resource = resourceForPath(location.pathname);
+      if (resource && !can(member.role as Role, resource)) {
+        throw redirect({ to: "/app", search: { denied: resource } });
+      }
+    }
+
     if (!isPlatformAdmin) {
       const now = Date.now();
       const { data: sub } = await supabase
@@ -99,6 +109,21 @@ export const Route = createFileRoute("/app")({
 
 function AppLayout() {
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  // Toast quando o RBAC redireciona por falta de permissão (?denied=<resource>)
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const denied = params.get("denied");
+    if (denied) {
+      toast.error("Sem permissão", {
+        description: `Seu papel não permite acessar: ${denied}`,
+      });
+      params.delete("denied");
+      const qs = params.toString();
+      window.history.replaceState(null, "", window.location.pathname + (qs ? `?${qs}` : ""));
+    }
+  }, []);
 
   return (
     <div className="flex h-screen bg-slate-50 dark:bg-[#020617] overflow-hidden">
