@@ -164,20 +164,64 @@ function HistoricoVendas() {
   }, [qc, tenantId]);
 
   const [search, setSearch] = useState("");
+  const debouncedSearch = useDebouncedValue(search, 300);
   const [statusFilter, setStatusFilter] = useState<string>("todos");
   const [pagFilter, setPagFilter] = useState<string>("todas");
   const [vendFilter, setVendFilter] = useState<string>("todas");
   const [page, setPage] = useState(0);
 
+  // Reset página ao mudar qualquer filtro
+  useEffect(() => {
+    setPage(0);
+  }, [debouncedSearch, statusFilter, pagFilter, vendFilter]);
+
   const [selected, setSelected] = useState<VendaRow | null>(null);
   const [cancelTarget, setCancelTarget] = useState<VendaRow | null>(null);
   const [cancelando, setCancelando] = useState(false);
 
-  const vendasQuery = useQuery({
-    // (error exposto via vendasQuery.error para o boundary inline abaixo)
-    queryKey: ["historico-vendas", tenantId, statusFilter, pagFilter, vendFilter, page],
-    enabled: !!tenantId,
+  // Se tem busca, resolve os cliente_ids no banco antes (ilike server-side)
+  const clienteIdsQuery = useQuery({
+    queryKey: ["historico-vendas-clientes-busca", tenantId, debouncedSearch],
+    enabled: !!tenantId && debouncedSearch.trim().length > 0,
     queryFn: async () => {
+      const termo = debouncedSearch.trim().replace(/[,()]/g, " ");
+      const { data, error } = await supabase
+        .from("clientes")
+        .select("id")
+        .eq("tenant_id", tenantId!)
+        .ilike("nome", `%${termo}%`)
+        .limit(200);
+      if (error) throw error;
+      return (data ?? []).map((c) => c.id);
+    },
+    staleTime: 30_000,
+  });
+
+  const buscaAtiva = debouncedSearch.trim().length > 0;
+  const clienteIdsBusca = clienteIdsQuery.data ?? [];
+
+  const vendasQuery = useQuery({
+    queryKey: [
+      "historico-vendas",
+      tenantId,
+      statusFilter,
+      pagFilter,
+      vendFilter,
+      page,
+      buscaAtiva,
+      buscaAtiva ? clienteIdsBusca.join(",") : "",
+    ],
+    enabled:
+      !!tenantId &&
+      // Se tem busca, só roda quando tiver a lista de cliente_ids resolvida
+      (!buscaAtiva || !clienteIdsQuery.isLoading),
+    placeholderData: keepPreviousData,
+    queryFn: async () => {
+      // Busca ativa sem nenhum cliente encontrado → 0 resultados
+      if (buscaAtiva && clienteIdsBusca.length === 0) {
+        return { rows: [] as VendaRow[], count: 0 };
+      }
+
       let q = supabase
         .from("vendas")
         .select(
@@ -202,6 +246,19 @@ function HistoricoVendas() {
         q = q.eq("status", map[statusFilter]);
       }
       if (vendFilter !== "todas") q = q.eq("vendedor_id", vendFilter);
+      if (pagFilter !== "todas") {
+        const map: Record<string, string> = {
+          pix: "pix",
+          credito: "credito",
+          debito: "debito",
+          dinheiro: "dinheiro",
+        };
+        // Filtro server-side via join com pagamentos_venda
+        q = q.filter("pagamentos_venda.forma_pagamento", "ilike", `${map[pagFilter]}%`);
+      }
+      if (buscaAtiva) {
+        q = q.in("cliente_id", clienteIdsBusca);
+      }
 
       const from = page * PAGE_SIZE;
       const to = from + PAGE_SIZE - 1;
@@ -233,18 +290,6 @@ function HistoricoVendas() {
         }));
       }
 
-      if (pagFilter !== "todas") {
-        rows = rows.filter((r) =>
-          r.pagamentos_venda?.some((p) => {
-            const f = p.forma_pagamento.toLowerCase();
-            if (pagFilter === "pix") return f === "pix";
-            if (pagFilter === "credito") return f.startsWith("cred");
-            if (pagFilter === "debito") return f.startsWith("deb");
-            if (pagFilter === "dinheiro") return f.startsWith("dinhe");
-            return true;
-          }),
-        );
-      }
       return { rows, count: count ?? 0 };
     },
     staleTime: 0,
