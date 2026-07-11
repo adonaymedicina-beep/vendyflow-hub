@@ -478,7 +478,7 @@ function PortalContador() {
                 <button
                   className="text-xs font-semibold px-3 py-2 rounded-lg text-white inline-flex items-center gap-1.5"
                   style={{ background: COLOR_PRIMARY }}
-                  onClick={() => toast.info("Configure o acesso do contador em Configurações → Portal do Contador")}
+                  onClick={() => setInviteOpen(true)}
                 >
                   <Plus className="w-3.5 h-3.5" /> Configurar acesso
                 </button>
