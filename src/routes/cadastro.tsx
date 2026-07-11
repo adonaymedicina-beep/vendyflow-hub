@@ -2,7 +2,7 @@
  * VENDY360-DOC — Cadastro de nova conta
  * Arquivo: src/routes/cadastro.tsx
  *
- * Cria usuário no Supabase Auth, dispara RPC create_tenant_for_signup (provisiona tenant + 7 dias de trial) e redireciona para onboarding.
+ * Cria usuário no Auth, provisiona loja em trial ou bloqueada para pagamento e redireciona conforme a contratação.
  *
  * Convenções deste arquivo:
  *  - Cada função handler/hook abaixo possui comentário explicando seu papel.
@@ -209,13 +209,19 @@ function Cadastro() {
         return;
       }
 
+      const isPagamentoImediato = modoContratacao === "pagar";
+
       // 2. Criar usuário no Auth
       const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
         email: formData.email,
         password: formData.senha,
         options: {
-          emailRedirectTo: `${window.location.origin}/onboarding`,
-          data: { store_name: formData.nomeLoja },
+          emailRedirectTo: `${window.location.origin}${isPagamentoImediato ? `/checkout?plano=${selectedPlan}` : "/onboarding"}`,
+          data: {
+            store_name: formData.nomeLoja,
+            signup_mode: isPagamentoImediato ? "pagar" : "trial",
+            selected_plan: selectedPlan,
+          },
         },
       });
       if (signUpError) throw signUpError;
@@ -245,46 +251,36 @@ function Cadastro() {
           cidade: formData.cidade,
           estado: formData.estado,
           telefone: formData.telefone,
+          start_trial: !isPagamentoImediato,
         },
         _email: formData.email,
       });
       if (rpcError) throw rpcError;
 
-      // 5. E-mail de boas-vindas (não bloqueia)
-      const startDate = new Date().toLocaleDateString('pt-BR');
-      const endDate = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toLocaleDateString('pt-BR');
-      supabase.functions.invoke("welcome-email", {
-        body: {
-          email: formData.email,
-          name: formData.nomeLoja,
-          planName: planLabels[selectedPlan],
-          startDate,
-          endDate,
-          accessLink: window.location.origin,
-          supportInfo: "suporte@vendy360.com.br"
-        }
-      }).catch((err) => console.error("welcome-email:", err));
+      // 5. E-mail de boas-vindas somente para trial. Em pagamento imediato,
+      // a conta fica sem trial até o webhook confirmar a transação.
+      if (!isPagamentoImediato) {
+        const startDate = new Date().toLocaleDateString('pt-BR');
+        const endDate = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toLocaleDateString('pt-BR');
+        supabase.functions.invoke("welcome-email", {
+          body: {
+            email: formData.email,
+            name: formData.nomeLoja,
+            planName: planLabels[selectedPlan],
+            startDate,
+            endDate,
+            accessLink: window.location.origin,
+            supportInfo: "suporte@vendy360.com.br"
+          }
+        }).catch((err) => console.error("welcome-email:", err));
+      }
 
       setLoading(false);
       toast.success("Cadastro realizado!");
       // Trial gratuito vai direto para onboarding; "pagar agora" vai para checkout
-      if (modoContratacao === "trial") {
+      if (!isPagamentoImediato) {
         navigate({ to: "/onboarding" });
       } else {
-        // Zera o trial concedido pelo RPC para forçar checkout — sem assinatura
-        // ativa o guard em /app redireciona de volta para /checkout.
-        const { data: mem } = await supabase
-          .from("tenant_members")
-          .select("tenant_id")
-          .eq("user_id", signUpData.user!.id)
-          .limit(1)
-          .maybeSingle();
-        if (mem?.tenant_id) {
-          await supabase
-            .from("tenants")
-            .update({ trial_ends_at: null })
-            .eq("id", mem.tenant_id);
-        }
         navigate({ to: "/checkout", search: { plano: selectedPlan } });
       }
       return;
@@ -615,7 +611,11 @@ function Cadastro() {
             <div className="text-center animate-in zoom-in duration-500">
               <div className="w-20 h-20 bg-[#F0FFF4] border-4 border-[#BBF7D0] rounded-full flex items-center justify-center mx-auto mb-6 text-4xl">🎉</div>
               <h1 className="text-2xl font-black text-[#101828]">Conta criada com sucesso!</h1>
-              <p className="text-[#667085] mt-2 mb-8">Seu período de teste de 7 dias foi ativado. Você já pode acessar o painel.</p>
+              <p className="text-[#667085] mt-2 mb-8">
+                {modoContratacao === "pagar"
+                  ? "Para liberar o acesso, confirme seu e-mail e finalize o pagamento do plano escolhido."
+                  : "Seu período de teste de 7 dias foi ativado. Você já pode acessar o painel."}
+              </p>
 
               <div className="bg-[#F9FAFB] border border-[#E4E7EC] rounded-xl p-6 text-left space-y-3 mb-8">
                 <div className="flex justify-between items-center text-sm border-b border-[#E4E7EC] pb-2">
