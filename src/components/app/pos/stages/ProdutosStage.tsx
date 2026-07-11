@@ -285,6 +285,13 @@ export const ProdutosStage: React.FC<ProdutosStageProps> = ({ produtos, cart, se
           </div>
         </DialogContent>
       </Dialog>
+
+      <BarcodeScannerDialog
+        open={scannerOpen}
+        onOpenChange={setScannerOpen}
+        produtos={produtos ?? []}
+        onMatch={(p) => adicionarItem(p)}
+      />
     </div>
   );
 };
