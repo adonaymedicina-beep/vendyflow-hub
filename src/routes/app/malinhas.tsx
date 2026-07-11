@@ -516,17 +516,90 @@ function MalinhaFashion() {
             <div className="flex gap-2">
               <Button variant="outline" className="rounded-2xl font-bold" onClick={() => setDetalhesOpen(false)}>Fechar</Button>
               <Button 
-                disabled={itens.filter(i => i.status === 'aprovado').length === 0}
+                disabled={
+                  itens.filter(i => i.status === 'aprovado').length === 0 ||
+                  selectedMalinha?.status === 'Venda Gerada'
+                }
                 className="bg-green-600 hover:bg-green-700 text-white rounded-2xl font-bold px-8 shadow-lg shadow-green-200 gap-2"
                 onClick={() => {
-                  toast.info("Convertendo para venda...");
-                  // Lógica de gerar venda baseada nos aprovados viria aqui
-                  updateStatus(selectedMalinha!.id, 'Venda Gerada');
+                  setFormaPagamento("dinheiro");
+                  setParcelas(1);
+                  setGerarVendaOpen(true);
                 }}
               >
                 Gerar Venda
               </Button>
             </div>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={gerarVendaOpen} onOpenChange={(o) => !gerando && setGerarVendaOpen(o)}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Gerar Venda da Malinha</DialogTitle>
+            <DialogDescription>
+              Confirme a forma de pagamento para converter os itens aprovados em uma venda real.
+              Estoque, financeiro e comissão serão atualizados.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-4 py-2">
+            <div className="rounded-xl bg-slate-50 p-4">
+              <p className="text-xs font-black uppercase text-slate-400 tracking-widest">Total da venda</p>
+              <p className="text-2xl font-black text-slate-800">
+                {brl(itens.filter(i => i.status === 'aprovado').reduce((acc, i) => acc + i.preco_unitario_na_epoca * i.quantidade, 0))}
+              </p>
+              <p className="text-xs text-slate-500 mt-1">
+                {itens.filter(i => i.status === 'aprovado').length} item(ns) aprovado(s)
+              </p>
+            </div>
+
+            <div>
+              <label className="text-sm font-bold text-slate-700 mb-2 block">Forma de pagamento</label>
+              <select
+                value={formaPagamento}
+                onChange={(e) => setFormaPagamento(e.target.value)}
+                disabled={gerando}
+                className="w-full h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500"
+              >
+                <option value="dinheiro">Dinheiro</option>
+                <option value="pix">PIX</option>
+                <option value="debito">Cartão de Débito</option>
+                <option value="credito">Cartão de Crédito</option>
+                <option value="crediario">Crediário</option>
+                <option value="boleto">Boleto</option>
+                <option value="credito_loja">Crédito na Loja</option>
+                <option value="saldo_troca">Saldo de Troca</option>
+              </select>
+            </div>
+
+            {(formaPagamento === 'credito' || formaPagamento === 'crediario') && (
+              <div>
+                <label className="text-sm font-bold text-slate-700 mb-2 block">Parcelas</label>
+                <Input
+                  type="number"
+                  min={1}
+                  max={24}
+                  value={parcelas}
+                  onChange={(e) => setParcelas(Math.max(1, parseInt(e.target.value || '1', 10)))}
+                  disabled={gerando}
+                />
+              </div>
+            )}
+          </div>
+
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setGerarVendaOpen(false)} disabled={gerando}>
+              Cancelar
+            </Button>
+            <Button
+              onClick={handleGerarVenda}
+              disabled={gerando}
+              className="bg-green-600 hover:bg-green-700 text-white font-bold"
+            >
+              {gerando ? "Gerando..." : "Confirmar e Gerar Venda"}
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
