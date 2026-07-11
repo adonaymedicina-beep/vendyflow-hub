@@ -66,6 +66,7 @@ function FuncionarioPerfil() {
   const id = params?.id ?? "";
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const { tenantId } = useTenant();
   const [activeTab, setActiveTab] = useState("perfil");
 
   const { data: funcionario, isLoading } = useQuery({
