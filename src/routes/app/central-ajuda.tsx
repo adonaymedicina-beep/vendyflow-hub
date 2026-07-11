@@ -32,6 +32,9 @@ import {
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { SupportChat } from "@/components/support/SupportChat";
 import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { useTenant } from "@/hooks/use-tenant";
+import { useAuth } from "@/contexts/AuthContext";
 
 export const Route = createFileRoute("/app/central-ajuda")({
   component: CentralAjudaPage,
