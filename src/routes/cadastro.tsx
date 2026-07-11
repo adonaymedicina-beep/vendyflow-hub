@@ -16,7 +16,7 @@ import { useState, useEffect } from "react";
 import { ArrowRight, Check, Lock, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { checkRateLimit } from "@/lib/security";
+// Rate limit é aplicado no server (/api/public/auth/signup) — fail-closed.
 import { traduzirErro } from "@/lib/erros-pt";
 import { Logo } from "@/components/Logo";
 import { IconDeviceDesktop, IconPackage, IconUsers, IconTarget, IconCurrencyDollar, IconRobot } from "@tabler/icons-react";
@@ -201,18 +201,10 @@ function Cadastro() {
 
     setLoading(true);
     try {
-      // 1. Rate Limiting check
-      const canProceed = await checkRateLimit("signup", 20, 60);
-      if (!canProceed) {
-        toast.error("Muitas tentativas de cadastro. Por favor, aguarde uma hora.");
-        setLoading(false);
-        return;
-      }
-
       const isPagamentoImediato = modoContratacao === "pagar";
 
-      // 2. Criar usuário no Auth
-      const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
+      // 1. Signup via gate server-side (rate limit fail-closed por IP+email)
+      const signupPayload = {
         email: formData.email,
         password: formData.senha,
         options: {
@@ -230,12 +222,33 @@ function Cadastro() {
             },
           },
         },
+      };
+
+      const gateRes = await fetch("/api/public/auth/signup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(signupPayload),
       });
-      if (signUpError) throw signUpError;
+      const gateJson = await gateRes.json().catch(() => ({}));
+      if (!gateRes.ok) {
+        if (gateRes.status === 429) {
+          toast.error(gateJson?.error || "Muitas tentativas de cadastro. Aguarde uma hora.");
+        } else {
+          throw new Error(gateJson?.error || "Falha ao criar conta.");
+        }
+        setLoading(false);
+        return;
+      }
+      const signUpData: { user: any; session: any } = gateJson;
       if (!signUpData.user) throw new Error("Falha ao criar conta.");
 
-      // 3. Se a sessão não veio (confirmação de e-mail obrigatória), tenta logar
-      if (!signUpData.session) {
+      // 2. Hidrata a sessão local (se veio) ou tenta login normal
+      if (signUpData.session) {
+        await supabase.auth.setSession({
+          access_token: signUpData.session.access_token,
+          refresh_token: signUpData.session.refresh_token,
+        });
+      } else {
         const { error: signInError } = await supabase.auth.signInWithPassword({
           email: formData.email,
           password: formData.senha,
