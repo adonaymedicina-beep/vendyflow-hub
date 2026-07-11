@@ -547,6 +547,116 @@ function FuncionarioPerfil() {
            </Card>
         </TabsContent>
       </Tabs>
+
+      {/* Editar perfil */}
+      <Dialog open={editOpen} onOpenChange={setEditOpen}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Editar perfil</DialogTitle>
+            <DialogDescription>Atualize os dados do colaborador.</DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-3">
+            <div className="grid gap-1">
+              <Label>Nome</Label>
+              <Input value={editForm.nome} onChange={(e) => setEditForm((f) => ({ ...f, nome: e.target.value }))} />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="grid gap-1">
+                <Label>Cargo</Label>
+                <Input value={editForm.cargo} onChange={(e) => setEditForm((f) => ({ ...f, cargo: e.target.value }))} />
+              </div>
+              <div className="grid gap-1">
+                <Label>Departamento</Label>
+                <Input value={editForm.departamento} onChange={(e) => setEditForm((f) => ({ ...f, departamento: e.target.value }))} />
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="grid gap-1">
+                <Label>Email</Label>
+                <Input type="email" value={editForm.email} onChange={(e) => setEditForm((f) => ({ ...f, email: e.target.value }))} />
+              </div>
+              <div className="grid gap-1">
+                <Label>Telefone</Label>
+                <Input value={editForm.telefone} onChange={(e) => setEditForm((f) => ({ ...f, telefone: e.target.value }))} />
+              </div>
+            </div>
+            <div className="grid gap-1">
+              <Label>Salário base (R$)</Label>
+              <Input
+                type="number"
+                step="0.01"
+                value={editForm.salario}
+                onChange={(e) => setEditForm((f) => ({ ...f, salario: e.target.value }))}
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setEditOpen(false)}>Cancelar</Button>
+            <Button onClick={() => editarMutation.mutate()} disabled={editarMutation.isPending}>
+              {editarMutation.isPending ? "Salvando..." : "Salvar"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Confirmar desligamento */}
+      <AlertDialog open={desligarOpen} onOpenChange={setDesligarOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Desligar colaborador?</AlertDialogTitle>
+            <AlertDialogDescription>
+              O status de {funcionario.nome} será alterado para "demitido" e a data de demissão será registrada como hoje. Esta ação pode ser revertida manualmente no banco de dados.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={(e) => { e.preventDefault(); desligarMutation.mutate(); }}
+              disabled={desligarMutation.isPending}
+              className="bg-red-600 hover:bg-red-700"
+            >
+              {desligarMutation.isPending ? "Desligando..." : "Confirmar desligamento"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Dados bancários */}
+      <Dialog open={bancoOpen} onOpenChange={setBancoOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Dados bancários</DialogTitle>
+            <DialogDescription>Usados para pagamento de folha.</DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-3">
+            <div className="grid gap-1">
+              <Label>Banco</Label>
+              <Input value={bancoForm.banco} onChange={(e) => setBancoForm((f) => ({ ...f, banco: e.target.value }))} placeholder="Ex: Nubank" />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="grid gap-1">
+                <Label>Agência</Label>
+                <Input value={bancoForm.agencia} onChange={(e) => setBancoForm((f) => ({ ...f, agencia: e.target.value }))} />
+              </div>
+              <div className="grid gap-1">
+                <Label>Conta</Label>
+                <Input value={bancoForm.conta} onChange={(e) => setBancoForm((f) => ({ ...f, conta: e.target.value }))} />
+              </div>
+            </div>
+            <div className="grid gap-1">
+              <Label>Chave PIX (opcional)</Label>
+              <Input value={bancoForm.pix} onChange={(e) => setBancoForm((f) => ({ ...f, pix: e.target.value }))} />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setBancoOpen(false)}>Cancelar</Button>
+            <Button onClick={() => bancoMutation.mutate()} disabled={bancoMutation.isPending}>
+              {bancoMutation.isPending ? "Salvando..." : "Salvar"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
+
