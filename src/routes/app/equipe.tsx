@@ -55,6 +55,8 @@ import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/hooks/use-tenant";
 import { inviteTeamMember } from "@/lib/team-invite.functions";
+import { deactivateTeamMember } from "@/lib/team-admin.functions";
+
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
@@ -73,6 +75,8 @@ function Equipe() {
   const { tenantId } = useTenant();
   const queryClient = useQueryClient();
   const invite = useServerFn(inviteTeamMember);
+  const deactivate = useServerFn(deactivateTeamMember);
+
   const [search, setSearch] = useState("");
   const [open, setOpen] = useState(false);
   const [nome, setNome] = useState("");
@@ -131,18 +135,17 @@ function Equipe() {
 
   const removeMutation = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase
-        .from("tenant_members")
-        .update({ ativo: false })
-        .eq("id", id);
-      if (error) throw error;
+      // Soft-delete + revogação global da sessão do alvo via Admin API.
+      // Sem isso, o JWT em uso continua válido até expirar.
+      await deactivate({ data: { memberId: id } });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["tenant_members"] });
-      toast.success("Membro removido");
+      toast.success("Membro removido e sessão encerrada");
     },
     onError: (e: any) => toast.error(e.message || "Erro"),
   });
+
 
   const filtered = useMemo(() => {
     const list = membros ?? [];

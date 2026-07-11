@@ -46,8 +46,10 @@ export const Route = createFileRoute("/app")({
       .from("tenant_members")
       .select("tenant_id, role")
       .eq("user_id", session.user.id)
+      .eq("ativo", true)
       .order("created_at", { ascending: true })
       .limit(1);
+
 
     const member = members && members.length > 0 ? members[0] : null;
 

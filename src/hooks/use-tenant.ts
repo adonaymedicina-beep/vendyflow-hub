@@ -36,8 +36,10 @@ export function useTenant() {
           )
         `)
         .eq("user_id", user.id)
+        .eq("ativo", true)
         .order("created_at", { ascending: true })
         .limit(1);
+
 
       if (memberError) throw memberError;
 
