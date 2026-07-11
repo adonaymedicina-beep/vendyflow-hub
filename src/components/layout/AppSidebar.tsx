@@ -228,12 +228,29 @@ export function AppSidebar({ onNavigate }: AppSidebarProps = {}) {
   const location = useLocation();
   const navigate = useNavigate();
   const { signOut, user } = useAuth();
+  const { role } = useMyRole();
   const [openGroup, setOpenGroup] = React.useState<string | null>("OPERAÇÃO");
+
+  // Filtra itens por papel — rota sem recurso mapeado fica visível para todos.
+  // Admin vê tudo; RLS ainda é a barreira real (permissions.ts é só UX).
+  const visibleGroups = React.useMemo(() => {
+    if (!role || role === "admin") return groups;
+    return groups
+      .map((g) => ({
+        ...g,
+        items: g.items.filter((it) => {
+          const resource = resourceForPath(it.href);
+          return resource === null || can(role, resource);
+        }),
+      }))
+      .filter((g) => g.items.length > 0);
+  }, [role]);
 
   const handleSignOut = async () => {
     await signOut();
     navigate({ to: "/", replace: true });
   };
+
 
   return (
     <div className="flex flex-col h-screen w-[17rem] max-w-[85vw] bg-white dark:bg-[#0F172A] border-r border-slate-200 dark:border-slate-800 transition-all">
