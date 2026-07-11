@@ -375,15 +375,18 @@ function CheckoutPage() {
                   <span className="vc-sm-price">R$ {fmt(cycle === 'anual' ? p.anualTotal : p.mensal)}</span>
                 </div>
               </div>
+
+              <VirtualCard total={`R$ ${fmt(cycle === 'anual' ? p.anualTotal : p.mensal)}`} />
+
               <div className="vc-stripe-mount">
                 <EmbeddedCheckoutProvider stripe={getStripe()} options={{ fetchClientSecret }}>
                   <EmbeddedCheckout />
                 </EmbeddedCheckoutProvider>
               </div>
               <div className="vc-stripe-trust">
-                <span>🔒 SSL 256-bit</span>
-                <span>🛡 PCI-DSS</span>
-                <span>✕ Cancele quando quiser</span>
+                <span className="vc-ts-item"><span className="vc-ts-ico">🔒</span> SSL 256-bit</span>
+                <span className="vc-ts-item"><span className="vc-ts-ico">🛡️</span> PCI-DSS Compliant</span>
+                <span className="vc-ts-item"><span className="vc-ts-ico">✓</span> Cancele quando quiser</span>
               </div>
             </div>
           )}
