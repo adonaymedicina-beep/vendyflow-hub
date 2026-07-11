@@ -40,8 +40,6 @@ import {
   Building2,
   ChevronDown,
   LogOut,
-  Moon,
-  Sun,
   Award,
   Target,
   History as HistoryIcon,
