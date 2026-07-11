@@ -15,6 +15,9 @@ import { CheckCircle2, Printer, MessageCircle, Plus, Eye, ChevronRight, Receipt,
 import { Receipt as ReceiptDialog } from '../Receipt';
 import { Button } from '@/components/ui/button';
 import { NfceBadge } from '@/components/fiscal/NfceBadge';
+import { toast } from 'sonner';
+import { useServerFn } from '@tanstack/react-start';
+import { sendVendaWhatsapp } from '@/lib/whatsapp.functions';
 
 interface FinalizacaoStageProps {
   venda: any;
