@@ -38,27 +38,52 @@ export function CommunicationView() {
   ]);
 
   const handleBroadcast = async () => {
-    if (!message) return toast.error("Digite uma mensagem");
-    
+    if (!message.trim()) return toast.error("Digite uma mensagem");
+    if (message.length > 1000) return toast.error("Mensagem excede 1000 caracteres");
+
     setLoading(true);
     try {
       const filterObj = filter === 'all' ? {} : { status: filter };
-      const res = await callAdminApi('broadcast-wpp', { message, filter: filterObj });
-      
-      toast.success("Broadcast enviado para a fila", {
-        description: `${res.count} lojistas serão notificados em breve.`
+
+      // Etapa 1 — preview: descobre a contagem real
+      const preview = await callAdminApi('broadcast-wpp', { message, filter: filterObj });
+      const count = Number(preview?.count ?? 0);
+      if (!count) {
+        toast.error("Nenhum destinatário para esse filtro");
+        return;
+      }
+
+      // Etapa 2 — confirmação dupla: o admin digita o número
+      const typed = window.prompt(
+        `Você está prestes a disparar para ${count} lojistas.\n\nDigite o número ${count} para confirmar:`
+      );
+      if (typed === null) return;
+      if (Number(typed) !== count) {
+        toast.error("Confirmação inválida — broadcast cancelado");
+        return;
+      }
+
+      // Etapa 3 — envio definitivo com expected_count
+      const res = await callAdminApi('broadcast-wpp', {
+        message,
+        filter: filterObj,
+        expected_count: count,
       });
-      
+
+      toast.success("Broadcast enviado para a fila", {
+        description: `${res.count} lojistas serão notificados em breve.`,
+      });
+
       setMessage("");
       setHistory([{
         id: Date.now(),
         title: message.substring(0, 30) + "...",
         date: "Agora",
         count: res.count,
-        status: "sent"
+        status: "sent",
       }, ...history]);
-    } catch (err) {
-      toast.error("Erro ao enviar broadcast");
+    } catch (err: any) {
+      toast.error(err?.message || "Erro ao enviar broadcast");
     } finally {
       setLoading(false);
     }
