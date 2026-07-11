@@ -102,6 +102,10 @@ function MalinhaFashion() {
   const [selectedMalinha, setSelectedMalinha] = useState<Malinha | null>(null);
   const [itens, setItens] = useState<MalinhaItem[]>([]);
   const [detalhesOpen, setDetalhesOpen] = useState(false);
+  const [gerarVendaOpen, setGerarVendaOpen] = useState(false);
+  const [formaPagamento, setFormaPagamento] = useState<string>("dinheiro");
+  const [parcelas, setParcelas] = useState<number>(1);
+  const [gerando, setGerando] = useState(false);
 
   const fetchMalinhas = async () => {
     try {
