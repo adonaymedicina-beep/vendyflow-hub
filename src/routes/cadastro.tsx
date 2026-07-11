@@ -636,7 +636,11 @@ function Cadastro() {
                 </div>
               </div>
 
-              <Link to="/onboarding" className="btn-next no-underline">Configurar minha loja agora →</Link>
+              {modoContratacao === "pagar" ? (
+                <Link to="/checkout" search={{ plano: selectedPlan }} className="btn-next no-underline">💳 Ir para o pagamento →</Link>
+              ) : (
+                <Link to="/onboarding" className="btn-next no-underline">Configurar minha loja agora →</Link>
+              )}
             </div>
           )}
         </div>
