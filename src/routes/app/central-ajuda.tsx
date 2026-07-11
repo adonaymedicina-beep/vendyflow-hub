@@ -32,6 +32,9 @@ import {
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { SupportChat } from "@/components/support/SupportChat";
 import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { useTenant } from "@/hooks/use-tenant";
+import { useAuth } from "@/contexts/AuthContext";
 
 export const Route = createFileRoute("/app/central-ajuda")({
   component: CentralAjudaPage,
@@ -285,6 +288,38 @@ function CentralAjudaPage() {
   const [cat, setCat] = useState<CatId | null>(null);
   const [artigo, setArtigo] = useState<Artigo | null>(null);
   const [chatOpen, setChatOpen] = useState(false);
+  const [feedbackSaving, setFeedbackSaving] = useState(false);
+  const [feedbackDone, setFeedbackDone] = useState<Record<string, boolean>>({});
+  const { tenantId } = useTenant();
+  const { user } = useAuth();
+
+  async function registrarFeedback(util: boolean) {
+    if (!artigo) return;
+    if (!tenantId || !user) {
+      toast.error("Faça login para votar.");
+      return;
+    }
+    if (feedbackSaving) return;
+    setFeedbackSaving(true);
+    const { error } = await supabase
+      .from("artigos_feedback" as any)
+      .upsert(
+        {
+          tenant_id: tenantId,
+          artigo_id: artigo.id,
+          user_id: user.id,
+          util,
+        },
+        { onConflict: "tenant_id,artigo_id,user_id" },
+      );
+    setFeedbackSaving(false);
+    if (error) {
+      toast.error("Não foi possível registrar seu voto.");
+      return;
+    }
+    setFeedbackDone((s) => ({ ...s, [artigo.id]: true }));
+    toast.success(util ? "Obrigado pelo feedback!" : "Vamos melhorar este artigo.");
+  }
 
   const emLista = query.trim().length > 0 || cat !== null;
 
@@ -516,17 +551,21 @@ function CentralAjudaPage() {
               </div>
 
               <div className="border-t border-[#E7E7EC] px-6 py-4 flex items-center justify-between gap-3 bg-[#FBFBFD]">
-                <span className="text-[13px] text-[#7B7B8A]">Este artigo foi útil?</span>
+                <span className="text-[13px] text-[#7B7B8A]">
+                  {feedbackDone[artigo.id] ? "Obrigado! Seu voto foi registrado." : "Este artigo foi útil?"}
+                </span>
                 <div className="flex gap-2">
                   <button
-                    onClick={() => toast.success("Obrigado pelo feedback!")}
-                    className="h-[34px] px-3.5 rounded-[9px] border border-[#E7E7EC] bg-white text-[13px] font-medium inline-flex items-center gap-1.5 hover:border-[#4F3EF5] hover:text-[#4F3EF5]"
+                    onClick={() => registrarFeedback(true)}
+                    disabled={feedbackSaving || feedbackDone[artigo.id]}
+                    className="h-[34px] px-3.5 rounded-[9px] border border-[#E7E7EC] bg-white text-[13px] font-medium inline-flex items-center gap-1.5 hover:border-[#4F3EF5] hover:text-[#4F3EF5] disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <IconThumbUp className="w-[15px] h-[15px]" stroke={1.8} /> Sim
                   </button>
                   <button
-                    onClick={() => toast("Vamos melhorar este artigo.")}
-                    className="h-[34px] px-3.5 rounded-[9px] border border-[#E7E7EC] bg-white text-[13px] font-medium inline-flex items-center gap-1.5 hover:border-[#4F3EF5] hover:text-[#4F3EF5]"
+                    onClick={() => registrarFeedback(false)}
+                    disabled={feedbackSaving || feedbackDone[artigo.id]}
+                    className="h-[34px] px-3.5 rounded-[9px] border border-[#E7E7EC] bg-white text-[13px] font-medium inline-flex items-center gap-1.5 hover:border-[#4F3EF5] hover:text-[#4F3EF5] disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <IconThumbDown className="w-[15px] h-[15px]" stroke={1.8} /> Não
                   </button>

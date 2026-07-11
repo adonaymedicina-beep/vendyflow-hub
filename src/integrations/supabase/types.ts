@@ -462,6 +462,36 @@ export type Database = {
           },
         ]
       }
+      artigos_feedback: {
+        Row: {
+          artigo_id: string
+          created_at: string
+          id: string
+          tenant_id: string
+          updated_at: string
+          user_id: string
+          util: boolean
+        }
+        Insert: {
+          artigo_id: string
+          created_at?: string
+          id?: string
+          tenant_id: string
+          updated_at?: string
+          user_id: string
+          util: boolean
+        }
+        Update: {
+          artigo_id?: string
+          created_at?: string
+          id?: string
+          tenant_id?: string
+          updated_at?: string
+          user_id?: string
+          util?: boolean
+        }
+        Relationships: []
+      }
       audit_logs: {
         Row: {
           action: string

@@ -220,9 +220,6 @@ function FuncionariosRH() {
           </div>
         </div>
         <div className="flex items-center gap-3">
-          <Button variant="outline" className="font-black h-12 rounded-xl border-slate-200" onClick={() => toast.info("Gestão de cargos disponível em breve na aba RH")}>
-             Cargos & Deptos
-          </Button>
           <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
             <DialogTrigger asChild>
               <Button className="bg-blue-600 hover:bg-blue-700 text-white font-black gap-2 h-12 rounded-xl shadow-lg shadow-blue-100">

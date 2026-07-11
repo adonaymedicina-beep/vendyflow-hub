@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 import {
   IconMessage2Star, IconMoodSmile, IconMoodNeutral, IconMoodSad,
   IconArrowUpRight, IconArrowDownRight, IconSend, IconSettings,
-  IconFilter, IconDownload,
+  IconDownload,
 } from "@tabler/icons-react";
 
 export const Route = createFileRoute("/app/nps")({ component: NpsPage });
@@ -285,9 +285,6 @@ function NpsPage() {
         <div className="px-5 py-3 border-b border-slate-100 flex items-center justify-between">
           <span className="text-sm font-medium">Respostas recentes</span>
           <div className="flex gap-2">
-            <Button variant="outline" size="sm" className="text-xs gap-1 h-7" onClick={() => toast.info("Use os filtros de período acima para filtrar as respostas")}>
-              <IconFilter className="w-3 h-3" /> Filtrar
-            </Button>
             <Button variant="outline" size="sm" className="text-xs gap-1 h-7" onClick={exportarNPS}>
               <IconDownload className="w-3 h-3" /> Exportar CSV
             </Button>
