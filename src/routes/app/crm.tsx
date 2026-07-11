@@ -211,9 +211,25 @@ function CRMContent() {
     window.open(`https://wa.me/55${phone}?text=${encodeURIComponent(msg)}`, "_blank");
   };
 
-  function exportarClientes() {
+  async function exportarClientes() {
+    // Baixa em chunks de 1000 para não travar; export pontual, roda só no clique.
+    const chunk = 1000;
+    let offset = 0;
+    const all: any[] = [];
+    while (offset < 20000) {
+      const { data, error } = await supabase
+        .from("clientes")
+        .select("nome,whatsapp,email,segmento,total_compras,ultima_compra")
+        .order("created_at", { ascending: false })
+        .range(offset, offset + chunk - 1);
+      if (error) break;
+      const batch = data ?? [];
+      all.push(...batch);
+      if (batch.length < chunk) break;
+      offset += chunk;
+    }
     const header = ["Nome", "WhatsApp", "Email", "Segmento", "Total compras", "Última compra"];
-    const rows = (clientes || []).map((c: any) => [
+    const rows = all.map((c: any) => [
       c.nome ?? "",
       c.whatsapp ?? "",
       c.email ?? "",
