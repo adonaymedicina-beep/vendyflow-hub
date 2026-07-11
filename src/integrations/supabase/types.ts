@@ -7329,6 +7329,7 @@ export type Database = {
           cupom_id: string | null
           desconto: number
           id: string
+          idempotency_key: string | null
           loja_id: string
           sessao_id: string | null
           status: string
@@ -7344,6 +7345,7 @@ export type Database = {
           cupom_id?: string | null
           desconto?: number
           id?: string
+          idempotency_key?: string | null
           loja_id: string
           sessao_id?: string | null
           status?: string
@@ -7359,6 +7361,7 @@ export type Database = {
           cupom_id?: string | null
           desconto?: number
           id?: string
+          idempotency_key?: string | null
           loja_id?: string
           sessao_id?: string | null
           status?: string

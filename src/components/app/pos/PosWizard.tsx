@@ -46,6 +46,9 @@ export const PosWizard = () => {
   const [pagamentos, setPagamentos] = useState<any[]>([]);
   const [taxas, setTaxas] = useState<any[]>([]);
   const [saldoCliente, setSaldoCliente] = useState<number>(0);
+  // Chave de idempotência: gerada uma única vez por "tentativa de venda" e reenviada em
+  // caso de retry. Regerada quando o carrinho é resetado (após venda ou cancelamento).
+  const [idempotencyKey, setIdempotencyKey] = useState<string>(() => crypto.randomUUID());
 
   // Carrega saldo de crédito/troca do cliente sempre que a seleção mudar.
   useEffect(() => {
@@ -194,6 +197,8 @@ export const PosWizard = () => {
     setVendaId(null);
     setCupomAplicado(null);
     setTotaisServidor(null);
+    // Nova venda → nova chave de idempotência.
+    setIdempotencyKey(crypto.randomUUID());
   };
 
   // Dispara emissão de NFC-e de forma fire-and-forget (não bloqueia o recibo).
@@ -310,6 +315,7 @@ export const PosWizard = () => {
         vendedor_id: vendedorId,
         observacao,
         cupom_id: cupomAplicado?.id ?? null,
+        idempotency_key: idempotencyKey,
         desconto_tipo: descontoVenda.tipo === 'percent' ? 'percent' : 'reais',
         desconto_valor: descontoVenda.valor,
         itens: cart.map((i: any) => ({
