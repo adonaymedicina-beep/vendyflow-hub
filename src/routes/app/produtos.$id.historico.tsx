@@ -394,7 +394,12 @@ function HistoricoProduto() {
                                 {e.saldo != null && <Badge variant="secondary" className="font-bold">Saldo: {e.saldo}</Badge>}
                               </div>
                               {e.obs && <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">{e.obs}</p>}
-                              <p className="text-xs text-slate-400 mt-2 font-bold">por {e.usuario}</p>
+                              <div className="flex items-center gap-2 mt-2 flex-wrap">
+                                <span className="text-xs text-slate-400 font-bold">por {e.usuario}</span>
+                                {e.referencia && (
+                                  <Badge variant="outline" className="font-mono text-[10px]">{e.referencia}</Badge>
+                                )}
+                              </div>
                             </div>
                             <span className="text-xs font-bold text-slate-500 whitespace-nowrap">{dt(e.data)}</span>
                           </div>
