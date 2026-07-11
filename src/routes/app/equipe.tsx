@@ -135,18 +135,17 @@ function Equipe() {
 
   const removeMutation = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase
-        .from("tenant_members")
-        .update({ ativo: false })
-        .eq("id", id);
-      if (error) throw error;
+      // Soft-delete + revogação global da sessão do alvo via Admin API.
+      // Sem isso, o JWT em uso continua válido até expirar.
+      await deactivate({ data: { memberId: id } });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["tenant_members"] });
-      toast.success("Membro removido");
+      toast.success("Membro removido e sessão encerrada");
     },
     onError: (e: any) => toast.error(e.message || "Erro"),
   });
+
 
   const filtered = useMemo(() => {
     const list = membros ?? [];
