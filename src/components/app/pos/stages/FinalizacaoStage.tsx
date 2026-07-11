@@ -32,8 +32,42 @@ export const FinalizacaoStage: React.FC<FinalizacaoStageProps> = ({ venda, onNov
   const formaPagamento = venda.pagamentos?.[0]?.forma_pagamento || 'dinheiro';
   const totalPago = venda.pagamentos?.reduce((a: number, p: any) => a + p.valor, 0) || venda.total;
   const [receiptOpen, setReceiptOpen] = useState(false);
+  const [sendingWa, setSendingWa] = useState(false);
+  const enviarWhatsapp = useServerFn(sendVendaWhatsapp);
 
-  useEffect(() => {
+  const handleEnviarWhatsapp = async () => {
+    if (!venda?.id) {
+      toast.error('Venda ainda não foi registrada.');
+      return;
+    }
+    if (!venda.cliente?.id) {
+      toast.error('Selecione um cliente com WhatsApp para enviar o comprovante.');
+      return;
+    }
+    setSendingWa(true);
+    try {
+      const res: any = await enviarWhatsapp({ data: { venda_id: venda.id } });
+      if (!res?.ok) {
+        if (res?.reason === 'no_phone') {
+          toast.error('Este cliente não possui WhatsApp cadastrado.');
+        } else {
+          toast.error('Não foi possível enviar pelo WhatsApp.');
+        }
+        return;
+      }
+      if (res.mode === 'sent') {
+        toast.success('Comprovante enviado pelo WhatsApp! ✅');
+      } else if (res.mode === 'link' && res.waLink) {
+        window.open(res.waLink, '_blank', 'noopener,noreferrer');
+        toast.success('Abrindo conversa no WhatsApp…');
+      }
+    } catch (e: any) {
+      console.error('[wa] erro:', e);
+      toast.error(e?.message || 'Falha ao enviar WhatsApp.');
+    } finally {
+      setSendingWa(false);
+    }
+  };
     if (!loading) {
       const t = setTimeout(() => setReceiptOpen(true), 400);
       return () => clearTimeout(t);
