@@ -820,6 +820,182 @@ function FuncionarioPerfil() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* Adicionar documento */}
+      <Dialog open={docOpen} onOpenChange={setDocOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Adicionar documento</DialogTitle>
+            <DialogDescription>Anexe contrato, RG, CPF, atestado ou outros.</DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-3">
+            <div className="grid gap-1">
+              <Label>Tipo</Label>
+              <Input
+                placeholder="Ex: Contrato de trabalho"
+                value={docForm.tipo}
+                onChange={(e) => setDocForm((f) => ({ ...f, tipo: e.target.value }))}
+              />
+            </div>
+            <div className="grid gap-1">
+              <Label>Arquivo</Label>
+              <Input
+                type="file"
+                onChange={(e) => setDocForm((f) => ({ ...f, file: e.target.files?.[0] ?? null }))}
+              />
+            </div>
+            <div className="grid gap-1">
+              <Label>Vencimento (opcional)</Label>
+              <Input
+                type="date"
+                value={docForm.vencimento}
+                onChange={(e) => setDocForm((f) => ({ ...f, vencimento: e.target.value }))}
+              />
+            </div>
+            <div className="grid gap-1">
+              <Label>Descrição (opcional)</Label>
+              <Textarea
+                value={docForm.descricao}
+                onChange={(e) => setDocForm((f) => ({ ...f, descricao: e.target.value }))}
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setDocOpen(false)}>Cancelar</Button>
+            <Button onClick={() => uploadDocMutation.mutate()} disabled={uploadDocMutation.isPending}>
+              {uploadDocMutation.isPending ? "Enviando..." : "Enviar"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Confirmar remoção de documento */}
+      <AlertDialog open={!!delDocId} onOpenChange={(o) => !o && setDelDocId(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Remover documento?</AlertDialogTitle>
+            <AlertDialogDescription>
+              O arquivo será apagado do storage e o registro será removido. Ação não pode ser desfeita.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={(e) => { e.preventDefault(); if (delDocId) deleteDocMutation.mutate(delDocId); }}
+              disabled={deleteDocMutation.isPending}
+              className="bg-red-600 hover:bg-red-700"
+            >
+              {deleteDocMutation.isPending ? "Removendo..." : "Remover"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Agendar férias */}
+      <Dialog open={feriasOpen} onOpenChange={setFeriasOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Agendar férias</DialogTitle>
+            <DialogDescription>Cadastre um período de gozo de férias.</DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-3">
+            <div className="grid grid-cols-2 gap-3">
+              <div className="grid gap-1">
+                <Label>Aquisitivo — início</Label>
+                <Input type="date" value={feriasForm.periodo_aquisitivo_inicio}
+                  onChange={(e) => setFeriasForm((f) => ({ ...f, periodo_aquisitivo_inicio: e.target.value }))} />
+              </div>
+              <div className="grid gap-1">
+                <Label>Aquisitivo — fim</Label>
+                <Input type="date" value={feriasForm.periodo_aquisitivo_fim}
+                  onChange={(e) => setFeriasForm((f) => ({ ...f, periodo_aquisitivo_fim: e.target.value }))} />
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="grid gap-1">
+                <Label>Início do gozo</Label>
+                <Input type="date" value={feriasForm.data_inicio_gozo}
+                  onChange={(e) => setFeriasForm((f) => ({ ...f, data_inicio_gozo: e.target.value }))} />
+              </div>
+              <div className="grid gap-1">
+                <Label>Dias</Label>
+                <Input type="number" min={1} max={30} value={feriasForm.dias_usufruidos}
+                  onChange={(e) => setFeriasForm((f) => ({ ...f, dias_usufruidos: e.target.value }))} />
+              </div>
+            </div>
+            <div className="grid gap-1">
+              <Label>Observações (opcional)</Label>
+              <Textarea value={feriasForm.observacoes}
+                onChange={(e) => setFeriasForm((f) => ({ ...f, observacoes: e.target.value }))} />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setFeriasOpen(false)}>Cancelar</Button>
+            <Button onClick={() => feriasMutation.mutate()} disabled={feriasMutation.isPending}>
+              {feriasMutation.isPending ? "Salvando..." : "Agendar"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Aplicar medida disciplinar */}
+      <Dialog open={advOpen} onOpenChange={setAdvOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Aplicar medida disciplinar</DialogTitle>
+            <DialogDescription>Registro de advertência ou suspensão.</DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-3">
+            <div className="grid gap-1">
+              <Label>Tipo</Label>
+              <Select value={advForm.tipo} onValueChange={(v) => setAdvForm((f) => ({ ...f, tipo: v }))}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="advertencia">Advertência</SelectItem>
+                  <SelectItem value="suspensao">Suspensão</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="grid gap-1">
+                <Label>Data da ocorrência</Label>
+                <Input type="date" value={advForm.data_ocorrencia}
+                  onChange={(e) => setAdvForm((f) => ({ ...f, data_ocorrencia: e.target.value }))} />
+              </div>
+              {advForm.tipo === "suspensao" && (
+                <div className="grid gap-1">
+                  <Label>Dias de suspensão</Label>
+                  <Input type="number" min={1} value={advForm.suspensao_dias}
+                    onChange={(e) => setAdvForm((f) => ({ ...f, suspensao_dias: e.target.value }))} />
+                </div>
+              )}
+            </div>
+            <div className="grid gap-1">
+              <Label>Motivo</Label>
+              <Input value={advForm.motivo}
+                onChange={(e) => setAdvForm((f) => ({ ...f, motivo: e.target.value }))}
+                placeholder="Ex: Atraso reincidente" />
+            </div>
+            <div className="grid gap-1">
+              <Label>Descrição (opcional)</Label>
+              <Textarea value={advForm.descricao}
+                onChange={(e) => setAdvForm((f) => ({ ...f, descricao: e.target.value }))} />
+            </div>
+          </div>
+          <AlertDialog>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setAdvOpen(false)}>Cancelar</Button>
+              <Button
+                onClick={() => advertenciaMutation.mutate()}
+                disabled={advertenciaMutation.isPending}
+                className="bg-red-600 hover:bg-red-700"
+              >
+                {advertenciaMutation.isPending ? "Registrando..." : "Registrar"}
+              </Button>
+            </DialogFooter>
+          </AlertDialog>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
