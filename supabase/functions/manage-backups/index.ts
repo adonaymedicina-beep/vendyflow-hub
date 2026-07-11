@@ -209,7 +209,7 @@ async function handleCreateBackup(supabase, tenantId, type, cors: Record<string,
     if (updateError) throw updateError;
 
     // 5. Cleanup old backups (retention)
-    await handleCleanupBackups(supabase, tenantId);
+    await handleCleanupBackups(supabase, tenantId, cors);
 
     return new Response(JSON.stringify({ success: true, backup_id: log.id }), {
       headers: { ...cors, "Content-Type": "application/json" },
@@ -226,7 +226,7 @@ async function handleCreateBackup(supabase, tenantId, type, cors: Record<string,
 
 async function handleRestoreBackup(supabase, tenantId, backupId, cors: Record<string, string>) {
   // 1. Create safety backup
-  await handleCreateBackup(supabase, tenantId, "seguranca");
+  await handleCreateBackup(supabase, tenantId, "seguranca", cors);
 
   // 2. Get backup file
   const { data: log, error: logError } = await supabase
@@ -325,7 +325,7 @@ async function handleBackupAllTenants(supabase, cors: Record<string, string>) {
   const results = [];
   for (const tenant of tenants) {
     try {
-      await handleCreateBackup(supabase, tenant.id, "automatico");
+      await handleCreateBackup(supabase, tenant.id, "automatico", cors);
       results.push({ id: tenant.id, status: "success" });
     } catch (err) {
       console.error(`Failed backup for tenant ${tenant.id}:`, err);
