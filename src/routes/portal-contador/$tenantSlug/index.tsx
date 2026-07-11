@@ -10,6 +10,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { exportarXmlNotasFiscais, exportarRelatorioAnual } from "@/lib/contador-exports";
 import {
   Building2,
   BarChart3,
@@ -284,14 +285,32 @@ function DashboardContador() {
         </div>
         <div className="flex items-center gap-2">
           <button
-            className="h-10 px-4 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 flex items-center gap-2 hover:bg-slate-50"
-            title="SEM FUNÇÃO"
+            className="h-10 px-4 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 flex items-center gap-2 hover:bg-slate-50 disabled:opacity-50"
+            disabled={!tenantId}
+            onClick={async () => {
+              if (!tenantId) return;
+              try {
+                const { total } = await exportarXmlNotasFiscais({ tenantId, ano: anoAtual });
+                toast.success(`${total} nota(s) exportada(s)`);
+              } catch (e: any) {
+                toast.error(e?.message || "Erro ao exportar NFes");
+              }
+            }}
           >
             <Archive className="w-4 h-4" /> Exportar XML (NFe)
           </button>
           <button
-            className="h-10 px-4 rounded-xl bg-slate-900 text-white text-xs font-semibold flex items-center gap-2 hover:bg-slate-800"
-            title="SEM FUNÇÃO"
+            className="h-10 px-4 rounded-xl bg-slate-900 text-white text-xs font-semibold flex items-center gap-2 hover:bg-slate-800 disabled:opacity-50"
+            disabled={!tenantId}
+            onClick={async () => {
+              if (!tenantId) return;
+              try {
+                await exportarRelatorioAnual({ tenantId, ano: anoAtual });
+                toast.success(`Relatório anual ${anoAtual} gerado`);
+              } catch (e: any) {
+                toast.error(e?.message || "Erro ao gerar relatório");
+              }
+            }}
           >
             <Download className="w-4 h-4" /> Relatório anual
           </button>
@@ -421,10 +440,12 @@ function DashboardContador() {
                       <div className="text-[11px] text-slate-500 truncate">{doc.d}</div>
                     </div>
                     <button
-                      className="w-8 h-8 rounded-lg hover:bg-slate-50 flex items-center justify-center text-slate-400"
-                      title="SEM FUNÇÃO"
+                      className="h-7 px-2 rounded-lg text-[10px] font-semibold text-slate-400 border border-slate-200 bg-slate-50 cursor-not-allowed"
+                      disabled
+                      title="Arquivo indisponível — solicite ao lojista o envio via bucket seguro"
+                      aria-label="Download indisponível"
                     >
-                      <Download className="w-4 h-4" />
+                      Indisponível
                     </button>
                   </div>
                 );
