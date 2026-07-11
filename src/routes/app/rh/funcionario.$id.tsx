@@ -16,7 +16,7 @@ import {
   FileText, 
   Calendar, 
   AlertTriangle, 
-  Fingerprint, 
+   
   ArrowLeft,
   Upload,
   Download,
