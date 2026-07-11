@@ -18,7 +18,7 @@ export function InactiveClients() {
       const corte = new Date(Date.now() - 45 * 86400000).toISOString();
       const { data } = await supabase
         .from("clientes")
-        .select("id, nome, ultima_compra")
+        .select("id, nome, ultima_compra, whatsapp")
         .eq("tenant_id", tenantId!)
         .lt("ultima_compra", corte)
         .order("ultima_compra", { ascending: true })
