@@ -361,13 +361,29 @@ function CheckoutPage() {
 
           {showCheckout && (
             <div className="vc-stripe-wrap">
-              <button className="vc-back-btn" onClick={() => setShowCheckout(false)}>
-                ← Alterar plano
-              </button>
+              <div className="vc-stripe-topbar">
+                <button className="vc-back-btn" onClick={() => setShowCheckout(false)} type="button">
+                  <svg viewBox="0 0 24 24" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M15 18l-6-6 6-6" />
+                  </svg>
+                  Alterar plano
+                </button>
+                <div className="vc-stripe-mini">
+                  <span className="vc-sm-name">{p.nome}</span>
+                  <span className="vc-sm-sep">·</span>
+                  <span className="vc-sm-cycle">{cycle === 'anual' ? 'Anual' : 'Mensal'}</span>
+                  <span className="vc-sm-price">R$ {fmt(cycle === 'anual' ? p.anualTotal : p.mensal)}</span>
+                </div>
+              </div>
               <div className="vc-stripe-mount">
                 <EmbeddedCheckoutProvider stripe={getStripe()} options={{ fetchClientSecret }}>
                   <EmbeddedCheckout />
                 </EmbeddedCheckoutProvider>
+              </div>
+              <div className="vc-stripe-trust">
+                <span>🔒 SSL 256-bit</span>
+                <span>🛡 PCI-DSS</span>
+                <span>✕ Cancele quando quiser</span>
               </div>
             </div>
           )}
@@ -391,7 +407,25 @@ const CSS = `
               radial-gradient(ellipse 60% 50% at 100% 0%, rgba(26,86,219,.06), transparent 55%), var(--vc-bg);
   color:var(--vc-text);
 }
-@media (max-width: 900px) { .vc-page { grid-template-columns: 1fr; } }
+@media (max-width: 960px) {
+  .vc-page { grid-template-columns: 1fr; }
+  .vc-left { padding: 22px 20px 24px; }
+  .vc-l-plan-name { font-size: 22px; }
+  .vc-lp-v { font-size: 34px; }
+  .vc-l-features { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; }
+  .vc-l-sec { padding-top: 10px; }
+  .vc-right { padding: 24px 18px 40px; border-left: none; border-top: 1px solid var(--vc-border); }
+  .vc-r-steps { margin-bottom: 20px; }
+  .vc-r-title { font-size: 19px; }
+  .vc-plan-switcher { flex-wrap: wrap; }
+  .vc-plan-opt { min-width: calc(33% - 5px); }
+}
+@media (max-width: 480px) {
+  .vc-l-features { grid-template-columns: 1fr; }
+  .vc-right { padding: 20px 14px 32px; }
+  .vc-btn-pay { height: 50px; font-size: 13.5px; }
+  .vc-trust-row { flex-wrap: wrap; gap: 10px; }
+}
 .vc-left { background:linear-gradient(150deg,#0A1F5C 0%,#1240B8 55%,#1A56DB 100%); padding:36px 32px; display:flex; flex-direction:column; position:relative; overflow:hidden; color:#fff; }
 .vc-grid-bg { position:absolute; inset:0; background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px); background-size:48px 48px; pointer-events:none; }
 .vc-l-logo { display:flex; align-items:center; gap:10px; margin-bottom:32px; position:relative; z-index:1; }
@@ -466,9 +500,21 @@ const CSS = `
 .vc-trust-row { display:flex; justify-content:center; gap:18px; margin-top:14px; font-size:10px; color:var(--vc-text3); font-weight:600; }
 .vc-ti { display:flex; align-items:center; gap:3px; }
 
-.vc-stripe-wrap { margin-top: 4px; }
-.vc-back-btn { background:transparent; border:1.5px solid var(--vc-border); color:var(--vc-text2); padding:8px 14px; border-radius:9px; font-size:12px; font-weight:700; cursor:pointer; margin-bottom:14px; }
-.vc-back-btn:hover { border-color:var(--vc-blue); color:var(--vc-blue); }
-.vc-stripe-mount { background:#fff; border:1.5px solid var(--vc-border); border-radius:12px; padding:8px; min-height:560px; }
-.vc-stripe-mount iframe { border-radius: 8px; }
+.vc-stripe-wrap { margin-top: 4px; display:flex; flex-direction:column; gap:14px; }
+.vc-stripe-topbar { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; background:linear-gradient(135deg,var(--vc-blue-lt),#fff); border:1px solid var(--vc-border); border-radius:12px; padding:10px 12px; }
+.vc-back-btn { display:inline-flex; align-items:center; gap:6px; background:#fff; border:1.5px solid var(--vc-border); color:var(--vc-text2); padding:7px 12px; border-radius:9px; font-size:12px; font-weight:700; cursor:pointer; transition:all .15s; }
+.vc-back-btn svg { width:14px; height:14px; stroke:currentColor; }
+.vc-back-btn:hover { border-color:var(--vc-blue); color:var(--vc-blue); background:var(--vc-blue-lt); }
+.vc-stripe-mini { display:flex; align-items:center; gap:8px; font-size:12px; color:var(--vc-text2); font-weight:600; }
+.vc-sm-name { color:var(--vc-text); font-weight:800; }
+.vc-sm-sep { color:var(--vc-text3); }
+.vc-sm-price { background:var(--vc-blue); color:#fff; padding:3px 10px; border-radius:20px; font-weight:800; font-size:11.5px; margin-left:4px; }
+.vc-stripe-mount { background:transparent; border:none; border-radius:12px; padding:0; min-height:560px; }
+.vc-stripe-mount iframe { border-radius: 12px; }
+.vc-stripe-trust { display:flex; justify-content:center; gap:16px; font-size:10.5px; color:var(--vc-text3); font-weight:600; flex-wrap:wrap; }
+@media (max-width: 480px) {
+  .vc-stripe-topbar { padding:8px 10px; }
+  .vc-stripe-mini { font-size:11px; }
+  .vc-sm-price { font-size:11px; padding:2px 8px; }
+}
 `;
