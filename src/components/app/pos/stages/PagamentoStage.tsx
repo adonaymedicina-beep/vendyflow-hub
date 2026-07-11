@@ -464,6 +464,11 @@ export const PagamentoStage: React.FC<PagamentoStageProps> = ({
                   <span className="text-slate-500 font-bold">Líquido estimado</span>
                   <span className="text-emerald-600 font-black">{brl(Math.max(0, totalVenda - totalTaxaMulti))}</span>
                 </div>
+              {trocoAtual > 0 && (
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-slate-500 font-bold">Troco</span>
+                  <span className="text-emerald-600 font-black">{brl(trocoAtual)}</span>
+                </div>
               )}
             </div>
 
