@@ -206,6 +206,7 @@ export function DynamicKpiCard({ cardKey, tenantId, lojaId, vendedorId, dateFrom
             .from("produto_variantes")
             .select("id", { count: "exact", head: true })
             .eq("tenant_id", tenantId)
+            .eq("ativo", true)
             .lte("estoque", 3);
           return { value: String(count ?? 0), meta: "≤ 3 unidades" };
         }
@@ -216,7 +217,9 @@ export function DynamicKpiCard({ cardKey, tenantId, lojaId, vendedorId, dateFrom
           const { data: variantes } = await supabase
             .from("produto_variantes")
             .select("id")
-            .eq("tenant_id", tenantId);
+            .eq("tenant_id", tenantId)
+            .eq("ativo", true);
+
 
           let movQuery = supabase
             .from("movimentacoes_estoque")

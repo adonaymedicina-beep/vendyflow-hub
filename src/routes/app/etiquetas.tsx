@@ -127,7 +127,9 @@ function Etiquetas() {
         .select("id, nome, sku, ean, preco_venda, produto_variantes(estoque)")
         .eq("tenant_id", tenantId!)
         .eq("ativo", true)
+        .eq("produto_variantes.ativo", true)
         .order("nome");
+
       if (error) throw error;
       return data as Produto[];
     },

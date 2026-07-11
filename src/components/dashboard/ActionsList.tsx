@@ -38,8 +38,10 @@ export function ActionsList() {
         .from("produto_variantes")
         .select("id", { count: "exact", head: true })
         .eq("tenant_id", tenantId!)
+        .eq("ativo", true)
         .lte("estoque", 3)
         .gte("estoque", 0);
+
 
       if ((ruptura ?? 0) > 0) {
         resultado.push({

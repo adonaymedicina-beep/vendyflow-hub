@@ -74,6 +74,9 @@ function Produtos() {
             *
           )
         `)
+        .eq("produto_variantes.ativo", true)
+
+
         .eq("ativo", true)
         .order("created_at", { ascending: false });
 

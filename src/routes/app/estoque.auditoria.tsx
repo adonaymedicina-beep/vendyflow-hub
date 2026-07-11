@@ -180,8 +180,10 @@ function ContagemDetail({ contagem, onBack }: { contagem: Contagem; onBack: () =
       .from("produtos")
       .select("id, nome, sku, codigo_barras, produto_variantes(id, estoque)")
       .eq("tenant_id", tenantId)
+      .eq("produto_variantes.ativo", true)
       .or(`codigo_barras.eq.${cod},sku.eq.${cod},ean.eq.${cod}`)
       .limit(1);
+
 
     const prod: any = prods?.[0];
     const v: any = prod?.produto_variantes?.[0];

@@ -89,7 +89,9 @@ export const PosWizard = () => {
         .select('*, produto_variantes(*)')
         .eq('tenant_id', tid)
         .eq('ativo', true)
+        .eq('produto_variantes.ativo', true)
         .limit(100);
+
       if (prodsErr) throw prodsErr;
       if (prods) setProdutos(prods.map((p: any) => ({
         ...p,

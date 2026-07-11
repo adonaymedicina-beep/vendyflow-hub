@@ -6091,6 +6091,7 @@ export type Database = {
       }
       produto_variantes: {
         Row: {
+          ativo: boolean
           cor: string | null
           created_at: string
           estoque: number | null
@@ -6102,6 +6103,7 @@ export type Database = {
           tenant_id: string
         }
         Insert: {
+          ativo?: boolean
           cor?: string | null
           created_at?: string
           estoque?: number | null
@@ -6113,6 +6115,7 @@ export type Database = {
           tenant_id: string
         }
         Update: {
+          ativo?: boolean
           cor?: string | null
           created_at?: string
           estoque?: number | null
@@ -8052,6 +8055,7 @@ export type Database = {
         Returns: undefined
       }
       safe_unschedule: { Args: { job_name: string }; Returns: undefined }
+      salvar_produto: { Args: { _payload: Json }; Returns: string }
       seed_default_impostos: {
         Args: { new_tenant_id: string }
         Returns: undefined

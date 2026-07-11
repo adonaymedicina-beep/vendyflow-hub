@@ -30,9 +30,11 @@ export function buildLuBotTools(supabase: SupabaseClient, ctx: LuBotContext) {
           )
           .eq("tenant_id", ctx.tenantId)
           .eq("ativo", true)
+          .eq("produto_variantes.ativo", true)
           .or(`loja_id.eq.${ctx.lojaId},loja_id.is.null`)
           .or(`nome.ilike.%${termo}%,descricao.ilike.%${termo}%`)
           .limit(5);
+
         if (error) return { erro: error.message };
         return {
           produtos: (data || []).map((p: any) => ({
