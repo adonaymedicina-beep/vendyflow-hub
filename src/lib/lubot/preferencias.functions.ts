@@ -172,26 +172,29 @@ export const registrarEventoLu = createServerFn({ method: "POST" })
       if (novoSlug && !atual.includes(novoSlug)) {
         const novos = [...atual, novoSlug];
         if (pref?.id) {
-          await supabase.from("lu_preferencias").update({ widgets_ocultos: novos }).eq("id", pref.id);
+          const { error: updErr } = await supabase.from("lu_preferencias").update({ widgets_ocultos: novos }).eq("id", pref.id);
+          if (updErr) throw updErr;
         } else {
-          await supabase.from("lu_preferencias").insert({
+          const { error: insErr } = await supabase.from("lu_preferencias").insert({
             tenant_id: info.tenantId,
             user_id: userId,
             modo: "auto",
             widgets_ativos: [],
             widgets_ocultos: novos,
           });
+          if (insErr) throw insErr;
         }
       }
     }
 
-    await supabase.from("lu_eventos_uso").insert({
+    const { error: evErr } = await supabase.from("lu_eventos_uso").insert({
       tenant_id: info.tenantId,
       user_id: userId,
       tipo: data.tipo,
       categoria: data.categoria,
       payload: data.payload || null,
     });
+    if (evErr) throw evErr;
     return { ok: true };
   });
 
