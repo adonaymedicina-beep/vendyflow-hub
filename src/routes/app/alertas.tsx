@@ -79,8 +79,10 @@ function AlertasPage() {
         .from("produto_variantes")
         .select("id, nome, estoque, produto_id, produtos(nome)")
         .eq("tenant_id", tenantId)
+        .eq("ativo", true)
         .eq("estoque", 0)
         .limit(100);
+
       if (error) throw error;
       return (data ?? []) as unknown as VarianteRuptura[];
     },
