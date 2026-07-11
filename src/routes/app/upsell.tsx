@@ -57,11 +57,17 @@ function UpsellPage() {
   }
 
   async function toggle(id: string, ativo: boolean) {
-    await supabase.from("upsell_config").update({ ativo: !ativo }).eq("id", id); load();
+    const { error } = await supabase.from("upsell_config").update({ ativo: !ativo }).eq("id", id);
+    if (error) return toast.error(error.message);
+    load();
   }
   async function remover(id: string) {
-    await supabase.from("upsell_config").delete().eq("id", id); load();
+    const { error } = await supabase.from("upsell_config").delete().eq("id", id);
+    if (error) return toast.error(error.message);
+    toast.success("Regra removida");
+    load();
   }
+
 
   const aceitos = eventos.filter(e => e.aceito).length;
   const ganho = eventos.filter(e => e.aceito).reduce((s, e) => s + (e.valor_ganho || 0), 0);
