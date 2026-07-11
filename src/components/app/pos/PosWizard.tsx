@@ -53,26 +53,49 @@ export const PosWizard = () => {
   }, [tenantId]);
 
   const loadInitialData = async (tid: string) => {
+    if (!tid) return;
+
+    // Produtos — filtro explícito por tenant_id além da RLS
     try {
-      const { data: prods } = await supabase
+      const { data: prods, error: prodsErr } = await supabase
         .from('produtos')
         .select('*, produto_variantes(*)')
+        .eq('tenant_id', tid)
         .eq('ativo', true)
         .limit(100);
+      if (prodsErr) throw prodsErr;
       if (prods) setProdutos(prods.map((p: any) => ({
         ...p,
         variantes: p.variantes_produto || p.produto_variantes || [],
       })));
+    } catch (error) {
+      console.error('Error loading PDV produtos:', error);
+      toast.error('Não foi possível carregar os produtos desta loja.');
+    }
 
-      const { data: clis } = await supabase.from('clientes').select('*').limit(50);
+    // Clientes — filtro explícito por tenant_id
+    try {
+      const { data: clis, error: clisErr } = await supabase
+        .from('clientes')
+        .select('*')
+        .eq('tenant_id', tid)
+        .limit(50);
+      if (clisErr) throw clisErr;
       if (clis) setClientes(clis);
+    } catch (error) {
+      console.error('Error loading PDV clientes:', error);
+      toast.error('Não foi possível carregar os clientes desta loja.');
+    }
 
-      const { data: vends } = await supabase
+    // Vendedores (tenant_members) — já filtrado por tenant_id
+    try {
+      const { data: vends, error: vendsErr } = await supabase
         .from('tenant_members')
         .select('id, user_id, role, comissao_percentual, nome, avatar_url')
         .eq('tenant_id', tid)
         .in('role', ['vendedor', 'gerente', 'admin', 'owner'])
         .eq('ativo', true);
+      if (vendsErr) throw vendsErr;
 
       if (vends) {
         setVendedores(vends.map((v: any) => ({
@@ -86,7 +109,8 @@ export const PosWizard = () => {
         })));
       }
     } catch (error) {
-      console.error('Error loading PDV data:', error);
+      console.error('Error loading PDV vendedores:', error);
+      toast.error('Não foi possível carregar a equipe de vendas.');
     }
   };
 
