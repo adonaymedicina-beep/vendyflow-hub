@@ -91,6 +91,7 @@ function MarketingPage() {
   const [mensagem, setMensagem] = useState("");
   const [segmentacao, setSegmentacao] = useState("todos");
   const [agendado, setAgendado] = useState("");
+  const [pendingDelete, setPendingDelete] = useState<{ id: string; nome: string } | null>(null);
 
   const { data: automacoesData, isLoading: loadingAuto } = useQuery({
     queryKey: ["automacoes", tenantId],
