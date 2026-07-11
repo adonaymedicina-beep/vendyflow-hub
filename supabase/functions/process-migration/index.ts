@@ -5,6 +5,7 @@
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.42.0";
 import * as XLSX from "https://esm.sh/xlsx@0.18.5";
+import { getAuthUser, isTenantAdminOrPlatform } from "../_shared/authz.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -114,6 +115,15 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
     );
 
+    // Autenticação: exige JWT válido.
+    const user = await getAuthUser(req);
+    if (!user) {
+      return new Response(JSON.stringify({ error: "Unauthorized" }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     const { jobId, action } = await req.json();
     if (!jobId) throw new Error("Job ID missing");
 
@@ -123,6 +133,17 @@ Deno.serve(async (req) => {
       .eq("id", jobId)
       .single();
     if (jobError || !job) throw new Error("Job not found");
+
+    // Autorização: tenant_id vem SEMPRE do job carregado no servidor,
+    // nunca do corpo da requisição.
+    const allowed = await isTenantAdminOrPlatform(supabase, user.id, job.tenant_id);
+    if (!allowed) {
+      return new Response(JSON.stringify({ error: "Forbidden" }), {
+        status: 403,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
 
     const { data: fileData, error: fileError } = await supabase.storage
       .from("migrations")
