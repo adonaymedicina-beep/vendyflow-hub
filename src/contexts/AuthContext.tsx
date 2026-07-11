@@ -19,6 +19,27 @@ import {
 } from "react";
 import type { Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
+import { SESSION_COOKIE_NAME } from "@/lib/auth-ssr.functions";
+
+/**
+ * Espelha o access_token da sessão Supabase em um cookie same-site.
+ * Necessário para que o beforeLoad rodando no servidor (SSR) consiga verificar
+ * a sessão em /app antes de renderizar o shell autenticado. Não é httpOnly
+ * porque o próprio cliente precisa escrevê-lo — o cookie carrega apenas o
+ * access_token curto (já expirável), e o servidor revalida via Supabase Auth.
+ */
+function syncSessionCookie(session: Session | null) {
+  if (typeof document === "undefined") return;
+  const isHttps = typeof window !== "undefined" && window.location.protocol === "https:";
+  const secure = isHttps ? "; Secure" : "";
+  if (session?.access_token) {
+    const expMs = (session.expires_at ?? 0) * 1000;
+    const maxAge = Math.max(0, Math.floor((expMs - Date.now()) / 1000));
+    document.cookie = `${SESSION_COOKIE_NAME}=${session.access_token}; Path=/; SameSite=Lax; Max-Age=${maxAge}${secure}`;
+  } else {
+    document.cookie = `${SESSION_COOKIE_NAME}=; Path=/; SameSite=Lax; Max-Age=0${secure}`;
+  }
+}
 
 interface AuthContextValue {
   user: User | null;
@@ -40,6 +61,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       (_event, newSession) => {
         setSession(newSession);
         setUser(newSession?.user ?? null);
+        syncSessionCookie(newSession);
       },
     );
 
@@ -51,10 +73,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const s = result?.data?.session ?? null;
         setSession(s);
         setUser(s?.user ?? null);
+        syncSessionCookie(s);
       })
       .catch(() => {
         setSession(null);
         setUser(null);
+        syncSessionCookie(null);
       })
       .finally(() => setLoading(false));
 
