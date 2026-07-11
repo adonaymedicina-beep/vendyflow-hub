@@ -497,7 +497,11 @@ function CRMContent() {
         </div>
       </div>
 
-      <ClienteForm open={formOpen} onOpenChange={setFormOpen} onSuccess={() => qc.invalidateQueries({ queryKey: ["crm-clientes"] })} />
+      <ClienteForm open={formOpen} onOpenChange={setFormOpen} onSuccess={() => {
+        qc.invalidateQueries({ queryKey: ["crm-stats"] });
+        qc.invalidateQueries({ queryKey: ["crm-top-mes"] });
+        qc.invalidateQueries({ queryKey: ["crm-aniversariantes"] });
+      }} />
     </div>
   );
 }
