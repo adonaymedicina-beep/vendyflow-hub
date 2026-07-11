@@ -72,8 +72,15 @@ async function authorizeTenantAccess(admin: any, userId: string, tenantId: strin
 }
 
 serve(async (req) => {
+  const cors = buildCors(req);
+  const jsonResponse = (body: unknown, status: number) =>
+    new Response(JSON.stringify(body), {
+      headers: { ...cors, "Content-Type": "application/json" },
+      status,
+    });
+
   if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: CORS_HEADERS });
+    return new Response("ok", { headers: cors });
   }
 
   try {
@@ -94,7 +101,7 @@ serve(async (req) => {
         .eq("user_id", user.id)
         .maybeSingle();
       if (!pAdmin) return jsonResponse({ error: "Forbidden" }, 403);
-      return await handleBackupAllTenants(supabaseClient);
+      return await handleBackupAllTenants(supabaseClient, cors);
     }
 
     if (!["create", "restore", "cleanup"].includes(action)) {
@@ -122,17 +129,17 @@ serve(async (req) => {
     }
 
     if (action === "create") {
-      return await handleCreateBackup(supabaseClient, tenant_id, type);
+      return await handleCreateBackup(supabaseClient, tenant_id, type, cors);
     } else if (action === "restore") {
-      return await handleRestoreBackup(supabaseClient, tenant_id, backup_id);
+      return await handleRestoreBackup(supabaseClient, tenant_id, backup_id, cors);
     } else if (action === "cleanup") {
-      return await handleCleanupBackups(supabaseClient, tenant_id);
+      return await handleCleanupBackups(supabaseClient, tenant_id, cors);
     }
 
     return jsonResponse({ error: "Invalid action" }, 400);
   } catch (error) {
-    return new Response(JSON.stringify({ error: error.message }), {
-      headers: JSON_HEADERS,
+    return new Response(JSON.stringify({ error: (error as Error).message }), {
+      headers: { ...cors, "Content-Type": "application/json" },
       status: 500,
     });
   }
