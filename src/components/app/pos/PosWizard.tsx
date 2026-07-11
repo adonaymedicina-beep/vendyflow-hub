@@ -178,6 +178,7 @@ export const PosWizard = () => {
     setVendaNumero(null);
     setVendaId(null);
     setCupomAplicado(null);
+    setTotaisServidor(null);
   };
 
   // Dispara emissão de NFC-e de forma fire-and-forget (não bloqueia o recibo).
