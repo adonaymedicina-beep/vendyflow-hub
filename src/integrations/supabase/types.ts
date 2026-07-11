@@ -1478,6 +1478,7 @@ export type Database = {
         Row: {
           cashback_percentual: number | null
           created_at: string | null
+          estorno_automatico: boolean
           id: string
           loja_id: string | null
           modo_fidelidade: string | null
@@ -1489,6 +1490,7 @@ export type Database = {
         Insert: {
           cashback_percentual?: number | null
           created_at?: string | null
+          estorno_automatico?: boolean
           id?: string
           loja_id?: string | null
           modo_fidelidade?: string | null
@@ -1500,6 +1502,7 @@ export type Database = {
         Update: {
           cashback_percentual?: number | null
           created_at?: string | null
+          estorno_automatico?: boolean
           id?: string
           loja_id?: string | null
           modo_fidelidade?: string | null
