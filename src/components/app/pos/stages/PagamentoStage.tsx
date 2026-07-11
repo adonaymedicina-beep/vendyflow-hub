@@ -231,8 +231,15 @@ export const PagamentoStage: React.FC<PagamentoStageProps> = ({
               )}
             </div>
 
+            {saldoInvalido && (
+              <div className="mb-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-bold text-amber-800">
+                {precisaCliente
+                  ? 'Selecione um cliente para usar Crédito da Loja ou Saldo de Troca.'
+                  : `Saldo insuficiente. Disponível: ${brl(saldoCliente)} — solicitado: ${brl(usoSaldo)}.`}
+              </div>
+            )}
             <Button
-              disabled={loading || (forma === 'multiplas' && diferenca !== 0)}
+              disabled={loading || saldoInvalido || (forma === 'multiplas' && diferenca !== 0)}
               onClick={onContinue}
               className="w-full h-14 rounded-xl bg-blue-600 hover:bg-blue-700 font-black text-sm shadow-lg shadow-blue-600/20 gap-2"
             >
