@@ -982,18 +982,16 @@ function FuncionarioPerfil() {
                 onChange={(e) => setAdvForm((f) => ({ ...f, descricao: e.target.value }))} />
             </div>
           </div>
-          <AlertDialog>
-            <DialogFooter>
-              <Button variant="outline" onClick={() => setAdvOpen(false)}>Cancelar</Button>
-              <Button
-                onClick={() => advertenciaMutation.mutate()}
-                disabled={advertenciaMutation.isPending}
-                className="bg-red-600 hover:bg-red-700"
-              >
-                {advertenciaMutation.isPending ? "Registrando..." : "Registrar"}
-              </Button>
-            </DialogFooter>
-          </AlertDialog>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setAdvOpen(false)}>Cancelar</Button>
+            <Button
+              onClick={() => advertenciaMutation.mutate()}
+              disabled={advertenciaMutation.isPending}
+              className="bg-red-600 hover:bg-red-700"
+            >
+              {advertenciaMutation.isPending ? "Registrando..." : "Registrar"}
+            </Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </div>
