@@ -224,7 +224,7 @@ export function ProdutoForm({ open, onOpenChange, onSuccess, produto }: ProdutoF
 
     setLoading(true);
     try {
-      const payload: any = {
+      const produtoData: any = {
         nome,
         sku,
         preco_venda: Math.round(parseFloat(precoVenda.replace(",", ".")) * 100) || 0,
@@ -233,52 +233,36 @@ export function ProdutoForm({ open, onOpenChange, onSuccess, produto }: ProdutoF
         origem_mercadoria: parseInt(origemMercadoria, 10) || 0,
       };
       if (fiscalAtivo) {
-        if (ncm) payload.ncm = ncm;
-        if (csosn) payload.csosn = csosn;
+        if (ncm) produtoData.ncm = ncm;
+        if (csosn) produtoData.csosn = csosn;
       }
 
-
-      let produtoId: string;
-
-      if (isEdit) {
-        const { error: updErr } = await supabase
-          .from("produtos")
-          .update(payload)
-          .eq("id", produto.id);
-        if (updErr) throw updErr;
-        produtoId = produto.id;
-
-        // Replace variantes
-        await supabase.from("produto_variantes").delete().eq("produto_id", produtoId);
-      } else {
-        const { data: novo, error: produtoError } = await supabase
-          .from("produtos")
-          .insert({
-            ...payload,
-            tenant_id: tenantId,
-            ativo: true,
-            loja_id: selectedLojaId as any,
-          })
-          .select()
-          .single();
-        if (produtoError) throw produtoError;
-        produtoId = novo.id;
-      }
-
-      const variantesToInsert = variantes.map(v => ({
+      // Chama RPC transacional. Preserva IDs, marca variantes retiradas como
+      // ativo=false (soft-delete) e gera movimentacoes_estoque tipo='ajuste'
+      // apenas quando o campo estoque foi realmente alterado pelo usuário.
+      const rpcPayload = {
+        produto_id: isEdit ? produto.id : null,
         tenant_id: tenantId,
-        produto_id: produtoId,
-        nome: v.nome || `${nome} - ${v.cor} ${v.tamanho}`,
-        cor: v.cor,
-        tamanho: v.tamanho,
-        estoque: v.estoque,
-        estoque_minimo: v.estoque_minimo,
-      }));
+        loja_id: selectedLojaId ?? null,
+        produto: produtoData,
+        variantes: variantes.map((v) => ({
+          id: v.id ?? null,
+          nome: v.nome || `${nome} - ${v.cor} ${v.tamanho}`.trim(),
+          cor: v.cor,
+          tamanho: v.tamanho,
+          estoque: v.estoque,
+          estoque_minimo: v.estoque_minimo,
+          // true = usuário mexeu no campo (para variante existente); para nova
+          // variante, o estoque informado sempre entra como valor inicial.
+          estoque_alterado: v.id ? v.estoque !== v.estoque_inicial : true,
+        })),
+      };
 
-      const { error: variantesError } = await supabase
-        .from("produto_variantes")
-        .insert(variantesToInsert);
-      if (variantesError) throw variantesError;
+      const { error: rpcErr } = await supabase.rpc(
+        "salvar_produto" as any,
+        { _payload: rpcPayload as any }
+      );
+      if (rpcErr) throw rpcErr;
 
       toast.success(isEdit ? "Produto atualizado!" : "Produto cadastrado com sucesso!");
       onOpenChange(false);
@@ -290,6 +274,7 @@ export function ProdutoForm({ open, onOpenChange, onSuccess, produto }: ProdutoF
       setLoading(false);
     }
   };
+
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
