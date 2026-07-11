@@ -63,81 +63,132 @@ function CRMContent() {
   const [formOpen, setFormOpen] = useState(false);
   const [preCliente, setPreCliente] = useState<any>(null);
 
-  const { data: clientes, isLoading, error: clientesError } = useQuery({
-    queryKey: ["crm-clientes"],
+  // === Helpers de data ===
+  const { inicioMes, inicioMesAnt, fimMesAnt, d45, d30, d15, hojeM, hojeD } = useMemo(() => {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = now.getMonth();
+    return {
+      inicioMes: new Date(y, m, 1).toISOString(),
+      inicioMesAnt: new Date(y, m - 1, 1).toISOString(),
+      fimMesAnt: new Date(y, m, 0, 23, 59, 59).toISOString(),
+      d45: new Date(Date.now() - 45 * 86_400_000).toISOString(),
+      d30: new Date(Date.now() - 30 * 86_400_000).toISOString(),
+      d15: new Date(Date.now() - 15 * 86_400_000).toISOString(),
+      hojeM: now.getMonth(),
+      hojeD: now.getDate(),
+    };
+  }, []);
+
+  // === Stats agregadas: 11 head-counts em paralelo (não carrega linhas) ===
+  const {
+    data: stats,
+    isLoading,
+    error: clientesError,
+  } = useQuery({
+    queryKey: ["crm-stats", inicioMes],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("clientes")
-        .select("id,nome,whatsapp,total_compras,vendas_count,ultima_compra,data_nascimento,created_at,ticket_medio");
-      if (error) throw error;
-      return data || [];
+      const c = async (build: (q: any) => any) => {
+        const { count, error } = build(
+          supabase.from("clientes").select("id", { count: "exact", head: true }),
+        );
+        if (error) throw error;
+        return count ?? 0;
+      };
+
+      const [
+        total,
+        vips,
+        ativasMes,
+        novasMes,
+        novasMesAnt,
+        recompra,
+        semCompras,
+        ativas,
+        emRisco,
+        inativasCom,
+        vipsInativos,
+      ] = await Promise.all([
+        c((q) => q),
+        c((q) => q.gte("total_compras", 150000)),
+        c((q) => q.gte("ultima_compra", inicioMes)),
+        c((q) => q.gte("created_at", inicioMes)),
+        c((q) => q.gte("created_at", inicioMesAnt).lte("created_at", fimMesAnt)),
+        c((q) => q.gte("vendas_count", 2)),
+        c((q) => q.is("ultima_compra", null)),
+        c((q) => q.gte("ultima_compra", d15)),
+        c((q) => q.gte("ultima_compra", d45).lt("ultima_compra", d15)),
+        c((q) => q.lt("ultima_compra", d45)),
+        c((q) => q.gte("total_compras", 150000).or(`ultima_compra.lt.${d30},ultima_compra.is.null`)),
+      ]);
+
+      // inativas: sem compra há +45 dias OU nunca comprou (comportamento antigo)
+      const inativas = inativasCom + semCompras;
+      const deltaNovas =
+        novasMesAnt > 0
+          ? Math.round(((novasMes - novasMesAnt) / novasMesAnt) * 100)
+          : novasMes > 0
+          ? 100
+          : 0;
+      const taxaRecompra = total > 0 ? Math.round((recompra / total) * 100) : 0;
+
+      return {
+        total, vips, ativasMes, novasMes, novasMesAnt, deltaNovas,
+        recompra, taxaRecompra, inativas, ativas, emRisco, semCompras, vipsInativos,
+      };
     },
   });
 
-  const stats = useMemo(() => {
-    const list = clientes || [];
-    const now = new Date();
-    const mesAtual = now.getMonth();
-    const anoAtual = now.getFullYear();
-    const inicioMes = new Date(anoAtual, mesAtual, 1);
-    const inicioMesAnt = new Date(anoAtual, mesAtual - 1, 1);
-    const fimMesAnt = new Date(anoAtual, mesAtual, 0, 23, 59, 59);
+  // === Top 5 do mês (query dedicada com limit no banco) ===
+  const { data: topMes = [] } = useQuery({
+    queryKey: ["crm-top-mes", inicioMes],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("clientes")
+        .select("id,nome,whatsapp,total_compras,vendas_count,ultima_compra")
+        .gte("ultima_compra", inicioMes)
+        .order("total_compras", { ascending: false })
+        .limit(5);
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
 
-    const total = list.length;
-    const vips = list.filter(c => (c.total_compras || 0) >= 150000).length;
-    const ativasMes = list.filter(c => c.ultima_compra && new Date(c.ultima_compra) >= inicioMes).length;
-    const novasMes = list.filter(c => new Date(c.created_at) >= inicioMes).length;
-    const novasMesAnt = list.filter(c => {
-      const d = new Date(c.created_at);
-      return d >= inicioMesAnt && d <= fimMesAnt;
-    }).length;
-    const deltaNovas = novasMesAnt > 0 ? Math.round(((novasMes - novasMesAnt) / novasMesAnt) * 100) : (novasMes > 0 ? 100 : 0);
-
-    const recompra = list.filter(c => (c.vendas_count || 0) >= 2).length;
-    const taxaRecompra = total > 0 ? Math.round((recompra / total) * 100) : 0;
-
-    const inativas = list.filter(c => diasEntre(c.ultima_compra) > 45).length;
-    const emRisco = list.filter(c => {
-      const d = diasEntre(c.ultima_compra);
-      return d >= 15 && d <= 44;
-    }).length;
-    const ativas = list.filter(c => diasEntre(c.ultima_compra) < 15).length;
-    const semCompras = list.filter(c => !c.ultima_compra).length;
-
-    const vipsInativos = list.filter(c => (c.total_compras || 0) >= 150000 && diasEntre(c.ultima_compra) > 30).length;
-
-    // aniversariantes
-    const hojeM = now.getMonth();
-    const hojeD = now.getDate();
-    const anivHoje = list.filter(c => {
-      if (!c.data_nascimento) return false;
-      const d = new Date(c.data_nascimento + "T00:00:00");
-      return d.getMonth() === hojeM && d.getDate() === hojeD;
-    });
-    const anivMes = list
-      .filter(c => {
-        if (!c.data_nascimento) return false;
+  // === Aniversariantes: só quem tem data_nascimento (subset pequeno) ===
+  const { data: aniversariantes = [] } = useQuery({
+    queryKey: ["crm-aniversariantes", hojeM],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("clientes")
+        .select("id,nome,whatsapp,data_nascimento,total_compras")
+        .not("data_nascimento", "is", null)
+        .limit(1000);
+      if (error) throw error;
+      return (data ?? []).filter((c: any) => {
         const d = new Date(c.data_nascimento + "T00:00:00");
         return d.getMonth() === hojeM;
-      })
-      .sort((a, b) => {
-        const da = new Date(a.data_nascimento!).getDate();
-        const db = new Date(b.data_nascimento!).getDate();
-        return da - db;
       });
+    },
+  });
 
-    // top mês
-    const topMes = [...list]
-      .filter(c => c.ultima_compra && new Date(c.ultima_compra) >= inicioMes)
-      .sort((a, b) => (b.total_compras || 0) - (a.total_compras || 0))
-      .slice(0, 5);
+  const anivHoje = useMemo(
+    () => aniversariantes.filter((c: any) => new Date(c.data_nascimento + "T00:00:00").getDate() === hojeD),
+    [aniversariantes, hojeD],
+  );
+  const anivMes = useMemo(
+    () => [...aniversariantes].sort(
+      (a: any, b: any) =>
+        new Date(a.data_nascimento + "T00:00:00").getDate() -
+        new Date(b.data_nascimento + "T00:00:00").getDate(),
+    ),
+    [aniversariantes],
+  );
 
-    return {
-      total, vips, ativasMes, novasMes, deltaNovas, taxaRecompra,
-      inativas, emRisco, ativas, semCompras, vipsInativos,
-      anivHoje, anivMes, topMes,
-    };
-  }, [clientes]);
+  const s = stats ?? {
+    total: 0, vips: 0, ativasMes: 0, novasMes: 0, deltaNovas: 0,
+    taxaRecompra: 0, inativas: 0, ativas: 0, emRisco: 0, semCompras: 0, vipsInativos: 0,
+  };
+  const statsView = { ...s, anivHoje, anivMes, topMes };
 
   const segPct = (n: number) => stats.total > 0 ? Math.round((n / stats.total) * 100) : 0;
 
