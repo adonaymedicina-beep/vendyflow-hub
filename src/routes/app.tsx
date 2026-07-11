@@ -41,22 +41,22 @@ export const Route = createFileRoute("/app")({
       throw redirect({ to: "/", search: { redirect: location.href } });
     }
 
-    const { data: isPlatformAdmin } = await supabase
-      .from("platform_admins")
-      .select("user_id")
-      .eq("user_id", session.user.id)
-      .maybeSingle();
+    // Uma única RPC substitui 4 queries em cascata (platform_admins,
+    // tenant_members, subscriptions, tenants).
+    const { data: ctxRaw } = await supabase.rpc("get_app_context");
+    const ctx = (ctxRaw ?? {}) as {
+      is_platform_admin?: boolean;
+      tenant_id?: string | null;
+      role?: string | null;
+      trial_ends_at?: string | null;
+      subscription_status?: string | null;
+      current_period_end?: string | null;
+    };
 
-    const { data: members } = await supabase
-      .from("tenant_members")
-      .select("tenant_id, role")
-      .eq("user_id", session.user.id)
-      .eq("ativo", true)
-      .order("created_at", { ascending: true })
-      .limit(1);
-
-
-    const member = members && members.length > 0 ? members[0] : null;
+    const isPlatformAdmin = !!ctx.is_platform_admin;
+    const member = ctx.tenant_id
+      ? { tenant_id: ctx.tenant_id, role: ctx.role ?? null }
+      : null;
 
     if (!member && !isPlatformAdmin) {
       throw redirect({ to: "/completar-cadastro" });
@@ -79,29 +79,17 @@ export const Route = createFileRoute("/app")({
 
     if (!isPlatformAdmin) {
       const now = Date.now();
-      const { data: sub } = await supabase
-        .from("subscriptions")
-        .select("status, current_period_end")
-        .eq("tenant_id", member?.tenant_id ?? "")
-        .order("created_at", { ascending: false })
-        .limit(1)
-        .maybeSingle();
-
-      const subAtiva = sub && (
-        ["active", "trialing"].includes(sub.status) ||
-        (sub.status === "canceling" && sub.current_period_end && new Date(sub.current_period_end).getTime() > now)
+      const subAtiva = !!(
+        ctx.subscription_status &&
+        (["active", "trialing"].includes(ctx.subscription_status) ||
+          (ctx.subscription_status === "canceling" &&
+            ctx.current_period_end &&
+            new Date(ctx.current_period_end).getTime() > now))
       );
-
-      let trialAtivo = false;
-      if (!subAtiva && member?.tenant_id) {
-        const { data: t } = await supabase
-          .from("tenants")
-          .select("trial_ends_at")
-          .eq("id", member.tenant_id)
-          .maybeSingle();
-        trialAtivo = !!(t?.trial_ends_at && new Date(t.trial_ends_at).getTime() > now);
-      }
-
+      const trialAtivo = !!(
+        !subAtiva && ctx.trial_ends_at &&
+        new Date(ctx.trial_ends_at).getTime() > now
+      );
       if (!subAtiva && !trialAtivo) {
         throw redirect({ to: "/checkout" });
       }
