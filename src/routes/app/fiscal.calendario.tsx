@@ -2,7 +2,7 @@
  * VENDY360 — Calendário Fiscal
  */
 
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/hooks/use-tenant";
@@ -30,6 +30,8 @@ export const Route = createFileRoute("/app/fiscal/calendario")({ component: Cale
 const ATALHOS = ["DAS Simples", "DARF", "FGTS", "ISS Municipal", "DCTFWeb"];
 
 function CalendarioFiscal() {
+  const navigate = useNavigate();
+
   const { tenantId } = useTenant();
   const [rows, setRows] = useState<any[]>([]);
   const [open, setOpen] = useState(false);
@@ -144,7 +146,13 @@ function CalendarioFiscal() {
           <div className="text-sm font-semibold text-[#3C3489]">LuBot — Assistente fiscal</div>
           <div className="text-xs text-[#3C3489]/70">Tire dúvidas sobre multas, parcelamento e prazos</div>
         </div>
-        <Button size="sm" className="bg-[#4F3EF5] hover:bg-[#4334d4]">Conversar com LuBot</Button>
+        <Button
+          size="sm"
+          className="bg-[#4F3EF5] hover:bg-[#4334d4]"
+          onClick={() => navigate({ to: "/app/lubot" })}
+        >
+          Conversar com LuBot
+        </Button>
       </div>
 
       {/* KPIs */}
@@ -178,14 +186,24 @@ function CalendarioFiscal() {
             <span className="font-semibold text-amber-900">{primeiroVencido.nome_imposto}</span>
             <span className="text-amber-800"> está vencido há {Math.abs(diasAte(primeiroVencido.data_vencimento))} dias</span>
           </div>
-          <Button size="sm" variant="outline" className="border-amber-300 text-amber-900 hover:bg-amber-100">Ver imposto</Button>
+          <Button
+            size="sm"
+            variant="outline"
+            className="border-amber-300 text-amber-900 hover:bg-amber-100"
+            onClick={() => {
+              setTab("vencidos");
+              document.getElementById("lista-impostos")?.scrollIntoView({ behavior: "smooth", block: "start" });
+            }}
+          >
+            Ver imposto
+          </Button>
         </div>
       )}
 
       {/* Layout duas colunas */}
       <div className="flex flex-col lg:flex-row gap-6">
         {/* Coluna principal */}
-        <div className="flex-1 space-y-4">
+        <div id="lista-impostos" className="flex-1 space-y-4 scroll-mt-20">
           {/* Tabs */}
           <div className="flex items-center gap-2 border-b border-slate-200">
             {[

@@ -40,6 +40,13 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { format } from "date-fns";
@@ -145,6 +152,99 @@ function FuncionarioPerfil() {
     }
   };
 
+  const [editOpen, setEditOpen] = useState(false);
+  const [desligarOpen, setDesligarOpen] = useState(false);
+  const [bancoOpen, setBancoOpen] = useState(false);
+  const [editForm, setEditForm] = useState({
+    nome: "", cargo: "", departamento: "", email: "", telefone: "", salario: "",
+  });
+  const [bancoForm, setBancoForm] = useState({ banco: "", agencia: "", conta: "", pix: "" });
+
+  const abrirEdicao = () => {
+    if (!funcionario) return;
+    setEditForm({
+      nome: funcionario.nome ?? "",
+      cargo: funcionario.cargo ?? "",
+      departamento: funcionario.departamento ?? "",
+      email: funcionario.email ?? "",
+      telefone: funcionario.telefone ?? "",
+      salario: (((funcionario.salario_base ?? 0) as number) / 100).toFixed(2),
+    });
+    setEditOpen(true);
+  };
+
+  const abrirBanco = () => {
+    const b = (funcionario?.dados_bancarios as any) ?? {};
+    setBancoForm({ banco: b.banco ?? "", agencia: b.agencia ?? "", conta: b.conta ?? "", pix: b.pix ?? "" });
+    setBancoOpen(true);
+  };
+
+  const editarMutation = useMutation({
+    mutationFn: async () => {
+      const salarioCent = Math.round((parseFloat(editForm.salario.replace(",", ".")) || 0) * 100);
+      const payload = {
+        nome: editForm.nome.trim(),
+        cargo: editForm.cargo.trim(),
+        departamento: editForm.departamento.trim() || null,
+        email: editForm.email.trim() || null,
+        telefone: editForm.telefone.trim() || null,
+        salario_base: salarioCent,
+      };
+      if (!payload.nome) throw new Error("Nome é obrigatório");
+      if (!payload.cargo) throw new Error("Cargo é obrigatório");
+      const { error } = await supabase.from("funcionarios").update(payload).eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success("Perfil atualizado.");
+      setEditOpen(false);
+      queryClient.invalidateQueries({ queryKey: ["funcionario", id] });
+    },
+    onError: (e: unknown) => toast.error(e instanceof Error ? e.message : "Falha ao salvar"),
+  });
+
+  const desligarMutation = useMutation({
+    mutationFn: async () => {
+      const hoje = new Date().toISOString().slice(0, 10);
+      const { error } = await supabase
+        .from("funcionarios")
+        .update({ status: "demitido", data_demissao: hoje })
+        .eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success("Colaborador desligado.");
+      setDesligarOpen(false);
+      queryClient.invalidateQueries({ queryKey: ["funcionario", id] });
+    },
+    onError: (e: unknown) => toast.error(e instanceof Error ? e.message : "Falha ao desligar"),
+  });
+
+  const bancoMutation = useMutation({
+    mutationFn: async () => {
+      const payload = {
+        banco: bancoForm.banco.trim(),
+        agencia: bancoForm.agencia.trim(),
+        conta: bancoForm.conta.trim(),
+        pix: bancoForm.pix.trim() || null,
+      };
+      if (!payload.banco || !payload.agencia || !payload.conta) {
+        throw new Error("Banco, agência e conta são obrigatórios");
+      }
+      const { error } = await supabase
+        .from("funcionarios")
+        .update({ dados_bancarios: payload })
+        .eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success("Dados bancários salvos.");
+      setBancoOpen(false);
+      queryClient.invalidateQueries({ queryKey: ["funcionario", id] });
+    },
+    onError: (e: unknown) => toast.error(e instanceof Error ? e.message : "Falha ao salvar"),
+  });
+
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-[60vh]">
@@ -167,8 +267,14 @@ function FuncionarioPerfil() {
           <ArrowLeft className="w-4 h-4 mr-2" /> Voltar para lista
         </Button>
         <div className="flex gap-2">
-           <Button variant="outline" className="rounded-xl font-black border-slate-200">Editar Perfil</Button>
-           <Button className="bg-red-50 text-red-600 hover:bg-red-100 rounded-xl font-black border-none">Desligar</Button>
+           <Button variant="outline" className="rounded-xl font-black border-slate-200" onClick={abrirEdicao}>Editar Perfil</Button>
+           <Button
+             className="bg-red-50 text-red-600 hover:bg-red-100 rounded-xl font-black border-none"
+             disabled={funcionario.status === "demitido"}
+             onClick={() => setDesligarOpen(true)}
+           >
+             {funcionario.status === "demitido" ? "Desligado" : "Desligar"}
+           </Button>
         </div>
       </div>
 
@@ -282,7 +388,13 @@ function FuncionarioPerfil() {
                  ) : (
                    <div className="p-8 text-center border-2 border-dashed border-slate-100 rounded-[24px]">
                       <p className="text-slate-400 font-bold text-sm">Nenhum dado bancário registrado.</p>
-                      <Button variant="ghost" className="mt-4 text-indigo-600 font-black text-xs uppercase tracking-widest">Adicionar Dados</Button>
+                     <Button
+                       variant="ghost"
+                       className="mt-4 text-indigo-600 font-black text-xs uppercase tracking-widest"
+                       onClick={abrirBanco}
+                     >
+                       Adicionar Dados
+                     </Button>
                    </div>
                  )}
               </Card>
@@ -435,6 +547,116 @@ function FuncionarioPerfil() {
            </Card>
         </TabsContent>
       </Tabs>
+
+      {/* Editar perfil */}
+      <Dialog open={editOpen} onOpenChange={setEditOpen}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Editar perfil</DialogTitle>
+            <DialogDescription>Atualize os dados do colaborador.</DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-3">
+            <div className="grid gap-1">
+              <Label>Nome</Label>
+              <Input value={editForm.nome} onChange={(e) => setEditForm((f) => ({ ...f, nome: e.target.value }))} />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="grid gap-1">
+                <Label>Cargo</Label>
+                <Input value={editForm.cargo} onChange={(e) => setEditForm((f) => ({ ...f, cargo: e.target.value }))} />
+              </div>
+              <div className="grid gap-1">
+                <Label>Departamento</Label>
+                <Input value={editForm.departamento} onChange={(e) => setEditForm((f) => ({ ...f, departamento: e.target.value }))} />
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="grid gap-1">
+                <Label>Email</Label>
+                <Input type="email" value={editForm.email} onChange={(e) => setEditForm((f) => ({ ...f, email: e.target.value }))} />
+              </div>
+              <div className="grid gap-1">
+                <Label>Telefone</Label>
+                <Input value={editForm.telefone} onChange={(e) => setEditForm((f) => ({ ...f, telefone: e.target.value }))} />
+              </div>
+            </div>
+            <div className="grid gap-1">
+              <Label>Salário base (R$)</Label>
+              <Input
+                type="number"
+                step="0.01"
+                value={editForm.salario}
+                onChange={(e) => setEditForm((f) => ({ ...f, salario: e.target.value }))}
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setEditOpen(false)}>Cancelar</Button>
+            <Button onClick={() => editarMutation.mutate()} disabled={editarMutation.isPending}>
+              {editarMutation.isPending ? "Salvando..." : "Salvar"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Confirmar desligamento */}
+      <AlertDialog open={desligarOpen} onOpenChange={setDesligarOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Desligar colaborador?</AlertDialogTitle>
+            <AlertDialogDescription>
+              O status de {funcionario.nome} será alterado para "demitido" e a data de demissão será registrada como hoje. Esta ação pode ser revertida manualmente no banco de dados.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={(e) => { e.preventDefault(); desligarMutation.mutate(); }}
+              disabled={desligarMutation.isPending}
+              className="bg-red-600 hover:bg-red-700"
+            >
+              {desligarMutation.isPending ? "Desligando..." : "Confirmar desligamento"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Dados bancários */}
+      <Dialog open={bancoOpen} onOpenChange={setBancoOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Dados bancários</DialogTitle>
+            <DialogDescription>Usados para pagamento de folha.</DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-3">
+            <div className="grid gap-1">
+              <Label>Banco</Label>
+              <Input value={bancoForm.banco} onChange={(e) => setBancoForm((f) => ({ ...f, banco: e.target.value }))} placeholder="Ex: Nubank" />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="grid gap-1">
+                <Label>Agência</Label>
+                <Input value={bancoForm.agencia} onChange={(e) => setBancoForm((f) => ({ ...f, agencia: e.target.value }))} />
+              </div>
+              <div className="grid gap-1">
+                <Label>Conta</Label>
+                <Input value={bancoForm.conta} onChange={(e) => setBancoForm((f) => ({ ...f, conta: e.target.value }))} />
+              </div>
+            </div>
+            <div className="grid gap-1">
+              <Label>Chave PIX (opcional)</Label>
+              <Input value={bancoForm.pix} onChange={(e) => setBancoForm((f) => ({ ...f, pix: e.target.value }))} />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setBancoOpen(false)}>Cancelar</Button>
+            <Button onClick={() => bancoMutation.mutate()} disabled={bancoMutation.isPending}>
+              {bancoMutation.isPending ? "Salvando..." : "Salvar"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
+
