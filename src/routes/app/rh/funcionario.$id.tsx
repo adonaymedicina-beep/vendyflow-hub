@@ -267,8 +267,14 @@ function FuncionarioPerfil() {
           <ArrowLeft className="w-4 h-4 mr-2" /> Voltar para lista
         </Button>
         <div className="flex gap-2">
-           <Button variant="outline" className="rounded-xl font-black border-slate-200">Editar Perfil</Button>
-           <Button className="bg-red-50 text-red-600 hover:bg-red-100 rounded-xl font-black border-none">Desligar</Button>
+           <Button variant="outline" className="rounded-xl font-black border-slate-200" onClick={abrirEdicao}>Editar Perfil</Button>
+           <Button
+             className="bg-red-50 text-red-600 hover:bg-red-100 rounded-xl font-black border-none"
+             disabled={funcionario.status === "demitido"}
+             onClick={() => setDesligarOpen(true)}
+           >
+             {funcionario.status === "demitido" ? "Desligado" : "Desligar"}
+           </Button>
         </div>
       </div>
 
