@@ -58,6 +58,7 @@ export const Route = createFileRoute("/app/estoque/transferencias")({
 
 function TransferenciasEstoque() {
   const [isTransferModalOpen, setIsTransferModalOpen] = useState(false);
+  const [detalheTransferencia, setDetalheTransferencia] = useState<any | null>(null);
   const { tenantId } = useTenant();
   const queryClient = useQueryClient();
 
