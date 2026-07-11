@@ -98,7 +98,7 @@ function AdminPlatform() {
 
     if (loading) return;
     if (!user) {
-      navigate({ to: "/auth", search: { redirect: "/admin" } });
+      navigate({ to: "/login", search: { redirect: "/admin" } });
       return;
     }
 
