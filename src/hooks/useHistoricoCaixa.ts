@@ -99,7 +99,7 @@ export function useHistoricoCaixa(filtros: HistoricoCaixaFiltros) {
           .maybeSingle();
         currentRole = (me as any)?.role ?? null;
       }
-      const isAdmin = currentRole === "admin" || currentRole === "owner";
+      const isAdmin = currentRole === "admin";
 
       // Sessões no período
       let q = supabase

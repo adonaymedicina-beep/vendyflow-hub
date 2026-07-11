@@ -48,7 +48,7 @@ export const deactivateTeamMember = createServerFn({ method: "POST" })
       .eq("user_id", userId)
       .maybeSingle();
     if (callerErr) throw callerErr;
-    if (!caller || !caller.ativo || !["admin", "owner"].includes(caller.role)) {
+    if (!caller || !caller.ativo || caller.role !== "admin") {
       throw new Error("Sem permissão para desativar membros deste tenant");
     }
 

@@ -25,7 +25,7 @@ import { toast } from "sonner";
 
 export const Route = createFileRoute("/app/configuracoes/descontos")({ component: DescontosPage });
 
-const ROLES = ["owner", "manager", "cashier", "seller"];
+import { ROLES } from "@/lib/roles";
 
 function DescontosPage() {
   const { tenantId } = useTenant();

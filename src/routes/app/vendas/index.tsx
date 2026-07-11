@@ -307,7 +307,7 @@ function HistoricoVendas() {
         .from("tenant_members")
         .select("user_id, nome")
         .eq("tenant_id", tenantId!)
-        .in("role", ["vendedor", "gerente", "admin", "owner"])
+        .in("role", ["vendedor", "gerente", "admin", "caixa"])
         .eq("ativo", true)
         .order("nome");
       if (error) throw error;

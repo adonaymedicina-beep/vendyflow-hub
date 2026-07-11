@@ -13,7 +13,9 @@
  *  - caixa    → PDV, caixa; sem financeiro consolidado nem RH
  */
 
-export type Role = "admin" | "gerente" | "vendedor" | "caixa";
+export { ROLES, isRole } from "./roles";
+export type { Role } from "./roles";
+import type { Role } from "./roles";
 
 export type Resource =
   // Operação

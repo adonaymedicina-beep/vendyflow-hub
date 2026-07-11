@@ -31,7 +31,7 @@ export const Route = createFileRoute("/portal-contador/$tenantSlug")({
       .eq("user_id", session.user.id)
       .single();
 
-    if (error || !member || (member.role !== "contador" && member.role !== "owner" && member.role !== "admin")) {
+    if (error || !member || member.role !== "admin") {
        throw redirect({ to: "/app" });
     }
 

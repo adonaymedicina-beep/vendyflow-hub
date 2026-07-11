@@ -156,7 +156,7 @@ function MalinhaFashion() {
         supabase.from('tenant_members')
           .select('user_id, nome, role, ativo')
           .eq('tenant_id', tenantId)
-          .in('role', ['vendedor', 'gerente', 'admin', 'owner'])
+          .in('role', ['vendedor', 'gerente', 'admin', 'caixa'])
           .eq('ativo', true),
         supabase.from('produtos')
           .select('id, nome, preco, produto_variantes(id, nome, estoque, preco)')
