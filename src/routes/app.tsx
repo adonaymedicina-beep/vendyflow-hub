@@ -13,10 +13,21 @@ import { TrialBanner } from "@/components/TrialBanner";
 import { supabase } from "@/integrations/supabase/client";
 import { IconMenu2, IconX } from "@tabler/icons-react";
 import { Logo } from "@/components/Logo";
+import { verifyServerSession } from "@/lib/auth-ssr.functions";
 
 export const Route = createFileRoute("/app")({
   beforeLoad: async ({ location }) => {
-    if (typeof window === "undefined") return;
+    // Defesa em profundidade: no SSR não temos localStorage, então validamos
+    // a sessão pelo cookie `sb-access-token` mantido pelo AuthContext.
+    if (typeof window === "undefined") {
+      const { authenticated } = await verifyServerSession();
+      if (!authenticated) {
+        throw redirect({ to: "/", search: { redirect: location.href } });
+      }
+      // Sessão presente no servidor: as checagens profundas de
+      // tenant/MFA/subscription rodam no cliente na hidratação.
+      return;
+    }
 
     const sessionResult = await supabase.auth.getSession();
     const session = sessionResult?.data?.session ?? null;
