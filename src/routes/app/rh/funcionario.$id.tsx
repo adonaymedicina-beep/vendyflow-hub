@@ -388,7 +388,13 @@ function FuncionarioPerfil() {
                  ) : (
                    <div className="p-8 text-center border-2 border-dashed border-slate-100 rounded-[24px]">
                       <p className="text-slate-400 font-bold text-sm">Nenhum dado bancário registrado.</p>
-                      <Button variant="ghost" className="mt-4 text-indigo-600 font-black text-xs uppercase tracking-widest">Adicionar Dados</Button>
+                     <Button
+                       variant="ghost"
+                       className="mt-4 text-indigo-600 font-black text-xs uppercase tracking-widest"
+                       onClick={abrirBanco}
+                     >
+                       Adicionar Dados
+                     </Button>
                    </div>
                  )}
               </Card>
