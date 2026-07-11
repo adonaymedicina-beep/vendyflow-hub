@@ -357,7 +357,12 @@ function CRMContent() {
               <Trophy size={16} style={{ color: BRAND }} />
               <h3 className="font-medium text-sm">Top clientes do mês</h3>
             </div>
-            <button className="flex items-center gap-1 text-xs" style={{ color: BRAND }}>
+            <button
+              type="button"
+              onClick={() => navigate({ to: "/app/crm/clientes" })}
+              className="flex items-center gap-1 text-xs hover:underline"
+              style={{ color: BRAND }}
+            >
               Ver todas <ArrowRight size={12} />
             </button>
           </div>

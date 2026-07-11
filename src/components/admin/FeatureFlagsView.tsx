@@ -126,24 +126,18 @@ export function FeatureFlagsView() {
             <h3 className="text-lg font-bold mb-4 flex items-center gap-2">
               <Zap className="w-5 h-5 text-amber-400" /> Ativação Instantânea
             </h3>
-            <p className="text-xs text-slate-400 font-medium leading-relaxed mb-6">
+            <p className="text-xs text-slate-400 font-medium leading-relaxed">
               As alterações de feature flags são propagadas via Realtime e refletidas no frontend dos lojistas sem necessidade de refresh ou redeploy.
             </p>
-            <Button variant="outline" className="w-full h-11 border-white/10 hover:bg-white/5 text-white font-semibold text-xs uppercase tracking-widest rounded-xl">
-              Ver Documentação Técnica
-            </Button>
          </Card>
 
          <Card className="border-none shadow-sm bg-white rounded-[32px] p-8 border border-slate-100">
             <h3 className="text-lg font-bold mb-4 flex items-center gap-2 text-slate-900">
               <Layers className="w-5 h-5 text-blue-500" /> Regras de Planos
             </h3>
-            <p className="text-xs text-slate-500 font-medium leading-relaxed mb-6">
+            <p className="text-xs text-slate-500 font-medium leading-relaxed">
               Funcionalidades ativas no banco mas não inclusas no plano do lojista serão automaticamente ocultadas pela função `check_feature()`.
             </p>
-            <Button variant="ghost" className="w-full h-11 text-slate-400 hover:text-slate-900 font-semibold text-xs uppercase tracking-widest rounded-xl">
-              Gerenciar Planos e Preços
-            </Button>
          </Card>
       </div>
     </div>
