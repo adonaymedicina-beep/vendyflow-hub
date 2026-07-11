@@ -125,7 +125,15 @@ function UpsellPage() {
                   <TableCell><Badge variant="secondary">{r.desconto_percentual}%</Badge></TableCell>
                   <TableCell>{r.prioridade}</TableCell>
                   <TableCell><Switch checked={r.ativo} onCheckedChange={() => toggle(r.id, r.ativo)} /></TableCell>
-                  <TableCell><Button variant="ghost" size="icon" onClick={() => remover(r.id)}><Trash2 className="w-4 h-4 text-red-500" /></Button></TableCell>
+                  <TableCell>
+                    <ConfirmDelete
+                      item="regra de upsell"
+                      description="Esta regra será removida. Histórico de eventos é preservado."
+                      onConfirm={() => remover(r.id)}
+                    >
+                      <Button variant="ghost" size="icon"><Trash2 className="w-4 h-4 text-red-500" /></Button>
+                    </ConfirmDelete>
+                  </TableCell>
                 </TableRow>
               ))}
               {regras.length === 0 && <TableRow><TableCell colSpan={6} className="text-center text-slate-400 py-8">Nenhuma regra configurada</TableCell></TableRow>}
