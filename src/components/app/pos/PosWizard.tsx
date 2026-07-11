@@ -322,39 +322,21 @@ export const PosWizard = () => {
         throw new Error(`O produto "${itemSemVariante.nome ?? 'sem nome'}" não tem variante de estoque cadastrada.`);
       }
 
-      // 3) Loja principal — cria automaticamente se não existir
-      let { data: loja } = await supabase
-        .from('lojas').select('id, nome').eq('tenant_id', tenantId).eq('is_principal', true).maybeSingle();
+      // 3) Loja ativa — deve existir. Se não existe, é falha de onboarding,
+      //    NÃO algo para o PDV consertar em silêncio.
+      await loadLojaESessao();
+      const loja = lojaAtiva;
       if (!loja) {
-        const { data: t } = await supabase.from('tenants').select('store_name, slug').eq('id', tenantId).maybeSingle();
-        const nome = (t as any)?.store_name ?? 'Loja principal';
-        const slug = (t as any)?.slug ?? `loja-${Date.now()}`;
-        const { data: novaLoja, error: lojaErr } = await supabase
-          .from('lojas')
-          .insert({ tenant_id: tenantId, nome, slug, is_principal: true, ativa: true })
-          .select('id, nome').maybeSingle();
-        if (lojaErr) throw new Error(`Não foi possível criar a loja principal: ${lojaErr.message}`);
-        loja = novaLoja;
+        throw new Error('Nenhuma loja ativa configurada. Configure sua loja em Configurações antes de vender.');
       }
 
-      // 4) Caixa aberto — abre automaticamente se não houver
-      let { data: sessao } = await supabase
-        .from('caixa_sessoes').select('id').eq('tenant_id', tenantId).eq('status', 'aberto').maybeSingle();
-      if (!sessao) {
-        const { data: novaSessao, error: sessErr } = await supabase
-          .from('caixa_sessoes')
-          .insert({
-            tenant_id: tenantId,
-            loja_id: loja!.id,
-            usuario_id: currentUserId ?? vendedorId,
-            saldo_inicial: 0,
-            status: 'aberto',
-            aberto_em: new Date().toISOString(),
-          })
-          .select('id').maybeSingle();
-        if (sessErr) throw new Error(`Não foi possível abrir o caixa: ${sessErr.message}`);
-        sessao = novaSessao;
+      // 4) Caixa aberto — obrigatório para pagamentos em dinheiro/pix/cartão/boleto.
+      //    NÃO abre automaticamente com saldo 0 (destruiria o controle de caixa).
+      const precisaCaixa = pagamentosPrecisamCaixa(pagamentos);
+      if (precisaCaixa && !sessaoCaixa) {
+        throw new Error(`Abra o caixa da loja "${loja.nome}" antes de finalizar a venda.`);
       }
+      const sessao = sessaoCaixa;
 
       const pagamentosFinal = pagamentos.length > 0
         ? pagamentos
@@ -364,7 +346,7 @@ export const PosWizard = () => {
       // O banco recalcula tudo a partir de produto_variantes/produtos/cupons.
       const payload = {
         tenant_id: tenantId,
-        loja_id: loja!.id,
+        loja_id: loja.id,
         sessao_id: sessao?.id ?? null,
         cliente_id: clienteSelecionado?.id ?? null,
         vendedor_id: vendedorId,
