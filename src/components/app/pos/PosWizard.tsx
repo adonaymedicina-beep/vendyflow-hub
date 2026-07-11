@@ -38,6 +38,7 @@ export const PosWizard = () => {
   const [vendaId, setVendaId] = useState<string | null>(null);
   // Totais oficiais retornados pelo backend (fonte de verdade após finalizar)
   const [totaisServidor, setTotaisServidor] = useState<{ subtotal: number; desconto: number; total: number } | null>(null);
+  const [trocoServidor, setTrocoServidor] = useState<number>(0);
 
   const [clienteSelecionado, setClienteSelecionado] = useState<any>(null);
   const [cart, setCart] = useState<any[]>([]);
