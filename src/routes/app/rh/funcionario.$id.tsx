@@ -558,9 +558,12 @@ function FuncionarioPerfil() {
                     <CardTitle className="text-lg font-black">Documentos Digitais</CardTitle>
                     <CardDescription className="text-xs font-bold uppercase tracking-widest">Contratos, RG, CPF e Atestados</CardDescription>
                  </div>
-                 <Button className="bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-xl h-11 px-6 shadow-lg shadow-indigo-100 gap-2">
+                  <Button
+                    onClick={() => setDocOpen(true)}
+                    className="bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-xl h-11 px-6 shadow-lg shadow-indigo-100 gap-2"
+                  >
                     <Plus className="w-4 h-4" /> Adicionar Documento
-                 </Button>
+                  </Button>
               </CardHeader>
               <CardContent className="p-0">
                  <div className="divide-y divide-slate-50">
@@ -581,7 +584,12 @@ function FuncionarioPerfil() {
                             <Button variant="ghost" size="icon" className="h-10 w-10 text-slate-400 hover:text-indigo-600" onClick={() => window.open(doc.url, '_blank')}>
                                <Download className="w-4 h-4" />
                             </Button>
-                            <Button variant="ghost" size="icon" className="h-10 w-10 text-slate-400 hover:text-red-500">
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              onClick={() => setDelDocId(doc.id)}
+                              className="h-10 w-10 text-slate-400 hover:text-red-500"
+                            >
                                <Trash2 className="w-4 h-4" />
                             </Button>
                          </div>
