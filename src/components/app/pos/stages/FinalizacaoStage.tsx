@@ -15,6 +15,9 @@ import { CheckCircle2, Printer, MessageCircle, Plus, Eye, ChevronRight, Receipt,
 import { Receipt as ReceiptDialog } from '../Receipt';
 import { Button } from '@/components/ui/button';
 import { NfceBadge } from '@/components/fiscal/NfceBadge';
+import { toast } from 'sonner';
+import { useServerFn } from '@tanstack/react-start';
+import { sendVendaWhatsapp } from '@/lib/whatsapp.functions';
 
 interface FinalizacaoStageProps {
   venda: any;
@@ -29,6 +32,42 @@ export const FinalizacaoStage: React.FC<FinalizacaoStageProps> = ({ venda, onNov
   const formaPagamento = venda.pagamentos?.[0]?.forma_pagamento || 'dinheiro';
   const totalPago = venda.pagamentos?.reduce((a: number, p: any) => a + p.valor, 0) || venda.total;
   const [receiptOpen, setReceiptOpen] = useState(false);
+  const [sendingWa, setSendingWa] = useState(false);
+  const enviarWhatsapp = useServerFn(sendVendaWhatsapp);
+
+  const handleEnviarWhatsapp = async () => {
+    if (!venda?.id) {
+      toast.error('Venda ainda não foi registrada.');
+      return;
+    }
+    if (!venda.cliente?.id) {
+      toast.error('Selecione um cliente com WhatsApp para enviar o comprovante.');
+      return;
+    }
+    setSendingWa(true);
+    try {
+      const res: any = await enviarWhatsapp({ data: { venda_id: venda.id } });
+      if (!res?.ok) {
+        if (res?.reason === 'no_phone') {
+          toast.error('Este cliente não possui WhatsApp cadastrado.');
+        } else {
+          toast.error('Não foi possível enviar pelo WhatsApp.');
+        }
+        return;
+      }
+      if (res.mode === 'sent') {
+        toast.success('Comprovante enviado pelo WhatsApp! ✅');
+      } else if (res.mode === 'link' && res.waLink) {
+        window.open(res.waLink, '_blank', 'noopener,noreferrer');
+        toast.success('Abrindo conversa no WhatsApp…');
+      }
+    } catch (e: any) {
+      console.error('[wa] erro:', e);
+      toast.error(e?.message || 'Falha ao enviar WhatsApp.');
+    } finally {
+      setSendingWa(false);
+    }
+  };
 
   useEffect(() => {
     if (!loading) {
@@ -94,7 +133,7 @@ export const FinalizacaoStage: React.FC<FinalizacaoStageProps> = ({ venda, onNov
           <h3 className="text-lg font-black text-slate-900 mb-5">Próximas ações</h3>
           <div className="space-y-3">
             <ActionButton variant="primary" icon={Receipt} label="Ver comprovante" onClick={() => setReceiptOpen(true)} />
-            <ActionButton variant="success" icon={MessageCircle} label="Enviar por WhatsApp" onClick={() => setReceiptOpen(true)} />
+            <ActionButton variant="success" icon={MessageCircle} label={sendingWa ? 'Enviando…' : 'Enviar por WhatsApp'} onClick={handleEnviarWhatsapp} disabled={sendingWa} />
             <ActionButton variant="ghost" icon={Plus} label="Nova venda" onClick={onNovaVenda} />
             <ActionButton variant="ghost" icon={Eye} label="Ver detalhes da venda" onClick={() => setReceiptOpen(true)} />
           </div>
@@ -119,14 +158,14 @@ const InfoCard: React.FC<{ icon: any; label: string; value: string; valueClass?:
   </div>
 );
 
-const ActionButton: React.FC<{ variant: 'primary' | 'success' | 'ghost'; icon: any; label: string; onClick: () => void }> = ({ variant, icon: Icon, label, onClick }) => {
+const ActionButton: React.FC<{ variant: 'primary' | 'success' | 'ghost'; icon: any; label: string; onClick: () => void; disabled?: boolean }> = ({ variant, icon: Icon, label, onClick, disabled }) => {
   const styles = {
     primary: 'bg-blue-600 hover:bg-blue-700 text-white shadow-lg shadow-blue-600/20',
     success: 'bg-emerald-500 hover:bg-emerald-600 text-white shadow-lg shadow-emerald-500/20',
     ghost: 'bg-white hover:bg-slate-50 text-slate-900 border border-slate-100',
   } as const;
   return (
-    <button onClick={onClick} className={`w-full flex items-center gap-3 p-4 rounded-2xl font-black text-sm transition-all ${styles[variant]}`}>
+    <button onClick={onClick} disabled={disabled} className={`w-full flex items-center gap-3 p-4 rounded-2xl font-black text-sm transition-all disabled:opacity-60 disabled:cursor-not-allowed ${styles[variant]}`}>
       <Icon className="w-5 h-5" />
       <span className="flex-1 text-left">{label}</span>
       <ChevronRight className="w-4 h-4 opacity-70" />
