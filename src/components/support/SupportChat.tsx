@@ -211,9 +211,11 @@ export const SupportChat: React.FC<Props> = ({ role, compact }) => {
 
   const closeTicket = async () => {
     if (!activeId) return;
-    await supabase.from("support_tickets").update({ status: "closed" }).eq("id", activeId);
+    const { error } = await supabase.from("support_tickets").update({ status: "closed" }).eq("id", activeId);
+    if (error) { toast.error(error.message || "Erro ao fechar chamado"); return; }
     loadTickets();
   };
+
 
   const downloadAttachment = async (path: string, name: string) => {
     const { data, error } = await supabase.storage.from("support-attachments").createSignedUrl(path, 60);
