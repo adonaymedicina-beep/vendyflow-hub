@@ -30,6 +30,8 @@ export const Route = createFileRoute("/app/fiscal/calendario")({ component: Cale
 const ATALHOS = ["DAS Simples", "DARF", "FGTS", "ISS Municipal", "DCTFWeb"];
 
 function CalendarioFiscal() {
+  const navigate = useNavigate();
+
   const { tenantId } = useTenant();
   const [rows, setRows] = useState<any[]>([]);
   const [open, setOpen] = useState(false);
