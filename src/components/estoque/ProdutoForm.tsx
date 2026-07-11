@@ -115,8 +115,9 @@ export function ProdutoForm({ open, onOpenChange, onSuccess, produto }: ProdutoF
   const [precoVenda, setPrecoVenda] = useState("");
   const [precoCusto, setPrecoCusto] = useState("");
   const [variantes, setVariantes] = useState<Variante[]>([
-    { nome: "Padrão", cor: "", tamanho: "", estoque: 0, estoque_minimo: 0 }
+    { nome: "Padrão", cor: "", tamanho: "", estoque: 0, estoque_minimo: 0, estoque_inicial: 0 }
   ]);
+
 
   // Campos fiscais
   const [ncm, setNcm] = useState("");
