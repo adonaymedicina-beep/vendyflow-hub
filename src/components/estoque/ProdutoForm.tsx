@@ -180,23 +180,26 @@ export function ProdutoForm({ open, onOpenChange, onSuccess, produto }: ProdutoF
       setUnidadeMedida(produto.unidade_medida || "UN");
       const vs = produto.produto_variantes || produto.variantes || [];
       setVariantes(vs.length ? vs.map((v: any) => ({
+        id: v.id,
         nome: v.nome || "",
         cor: v.cor || "",
         tamanho: v.tamanho || "",
         estoque: v.estoque || 0,
         estoque_minimo: v.estoque_minimo || 0,
-      })) : [{ nome: "Padrão", cor: "", tamanho: "", estoque: 0, estoque_minimo: 0 }]);
+        estoque_inicial: v.estoque || 0,
+      })) : [{ nome: "Padrão", cor: "", tamanho: "", estoque: 0, estoque_minimo: 0, estoque_inicial: 0 }]);
     } else {
       setNome(""); setSku(""); setPrecoVenda(""); setPrecoCusto("");
       setNcm(""); setCsosn(""); setOrigemMercadoria("0"); setUnidadeMedida("UN");
-      setVariantes([{ nome: "Padrão", cor: "", tamanho: "", estoque: 0, estoque_minimo: 0 }]);
+      setVariantes([{ nome: "Padrão", cor: "", tamanho: "", estoque: 0, estoque_minimo: 0, estoque_inicial: 0 }]);
     }
   }, [open, produto]);
 
 
   const addVariante = () => {
-    setVariantes([...variantes, { nome: "", cor: "", tamanho: "", estoque: 0, estoque_minimo: 0 }]);
+    setVariantes([...variantes, { nome: "", cor: "", tamanho: "", estoque: 0, estoque_minimo: 0, estoque_inicial: 0 }]);
   };
+
 
   const removeVariante = (index: number) => {
     if (variantes.length === 1) return;
