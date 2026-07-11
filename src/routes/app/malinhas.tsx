@@ -162,7 +162,9 @@ function MalinhaFashion() {
           .select('id, nome, preco, produto_variantes(id, nome, estoque, preco)')
           .eq('tenant_id', tenantId)
           .eq('ativo', true)
+          .eq('produto_variantes.ativo', true)
           .limit(500),
+
       ]);
       if (lojasRes.error) throw lojasRes.error;
       if (clisRes.error) throw clisRes.error;
