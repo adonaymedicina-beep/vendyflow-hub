@@ -55,6 +55,8 @@ import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/hooks/use-tenant";
 import { inviteTeamMember } from "@/lib/team-invite.functions";
+import { deactivateTeamMember } from "@/lib/team-admin.functions";
+
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
