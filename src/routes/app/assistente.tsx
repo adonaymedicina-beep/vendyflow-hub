@@ -25,6 +25,8 @@ import { useMultiLojaStore } from "@/hooks/use-multi-loja";
 import { toast } from "sonner";
 import { LuInsightCards } from "@/components/lubot/LuInsightCards";
 import { LuPreferenciasEditor } from "@/components/lubot/LuPreferenciasEditor";
+import ReactMarkdown from "react-markdown";
+import type { ReactNode } from "react";
 
 export const Route = createFileRoute("/app/assistente")({ component: AssistentePage });
 
