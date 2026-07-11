@@ -26,8 +26,11 @@ import {
   Search,
   MoreVertical,
   Filter,
-  Check
+  Check,
+  Trash2,
+  Loader2,
 } from "lucide-react";
+import { useTenant } from "@/hooks/use-tenant";
 import { useEffect, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
