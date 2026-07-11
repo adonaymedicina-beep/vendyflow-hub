@@ -230,7 +230,7 @@ function FuncionarioPerfil() {
           <TabsTrigger value="perfil" className="rounded-xl font-black text-xs uppercase data-[state=active]:bg-white data-[state=active]:text-indigo-600 px-6">Perfil</TabsTrigger>
           <TabsTrigger value="documentos" className="rounded-xl font-black text-xs uppercase data-[state=active]:bg-white data-[state=active]:text-indigo-600 px-6">Documentos</TabsTrigger>
           <TabsTrigger value="ferias" className="rounded-xl font-black text-xs uppercase data-[state=active]:bg-white data-[state=active]:text-indigo-600 px-6">Férias</TabsTrigger>
-          <TabsTrigger value="ponto" className="rounded-xl font-black text-xs uppercase data-[state=active]:bg-white data-[state=active]:text-indigo-600 px-6">Ponto</TabsTrigger>
+          
           <TabsTrigger value="historico" className="rounded-xl font-black text-xs uppercase data-[state=active]:bg-white data-[state=active]:text-indigo-600 px-6">Histórico/Adv</TabsTrigger>
         </TabsList>
 
