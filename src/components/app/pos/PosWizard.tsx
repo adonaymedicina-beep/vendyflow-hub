@@ -86,6 +86,47 @@ export const PosWizard = () => {
     if (tenantId) loadInitialData(tenantId);
   }, [tenantId]);
 
+  // Carrega a loja ativa (principal) e a sessão de caixa ABERTA dessa loja.
+  // Filtrar por loja_id evita o crash de maybeSingle em tenants multi-loja
+  // e garante que a venda cai no caixa correto.
+  const loadLojaESessao = React.useCallback(async () => {
+    if (!tenantId) return;
+    setLojaError(null);
+    setCaixaError(null);
+    const { data: lojaRow, error: lojaErr } = await supabase
+      .from('lojas')
+      .select('id, nome, is_principal')
+      .eq('tenant_id', tenantId)
+      .eq('ativa', true)
+      .order('is_principal', { ascending: false })
+      .order('created_at', { ascending: true })
+      .limit(1)
+      .maybeSingle();
+    if (lojaErr) { setLojaError(lojaErr.message); setLojaAtiva(null); setSessaoCaixa(null); return; }
+    if (!lojaRow) { setLojaAtiva(null); setSessaoCaixa(null); return; }
+    setLojaAtiva({ id: (lojaRow as any).id, nome: (lojaRow as any).nome });
+
+    const { data: sessao, error: sessErr } = await supabase
+      .from('caixa_sessoes')
+      .select('id')
+      .eq('tenant_id', tenantId)
+      .eq('loja_id', (lojaRow as any).id)
+      .eq('status', 'aberto')
+      .order('aberto_em', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (sessErr) { setCaixaError(sessErr.message); setSessaoCaixa(null); return; }
+    setSessaoCaixa(sessao ? { id: (sessao as any).id } : null);
+  }, [tenantId]);
+
+  useEffect(() => { loadLojaESessao(); }, [loadLojaESessao]);
+
+  // Formas de pagamento que NÃO exigem caixa aberto (usam saldo/carteira/crediário).
+  const formasSemCaixa = ['credito_loja', 'credito_carteira', 'saldo_troca', 'crediario'];
+  const requiresCaixa = pagamentos.length === 0
+    ? true // default é dinheiro
+    : pagamentos.some((p: any) => !formasSemCaixa.includes(p.forma_pagamento));
+
   const loadInitialData = async (tid: string) => {
     if (!tid) return;
 
