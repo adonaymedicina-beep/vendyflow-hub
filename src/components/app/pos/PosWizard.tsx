@@ -502,17 +502,36 @@ export const PosWizard = () => {
         )}
 
         {currentStep === 4 && (
-          <PagamentoStage
-            totalVenda={totalVenda}
-            pagamentos={pagamentos}
-            setPagamentos={setPagamentos}
-            onContinue={finalizarVenda}
-            onBack={handleBack}
-            cliente={clienteSelecionado}
-            taxas={taxas}
-            saldoCliente={saldoCliente}
-            loading={loading}
-          />
+          !lojaAtiva ? (
+            <PreflightBlocker
+              titulo="Nenhuma loja configurada"
+              descricao={lojaError ?? 'Configure a loja da sua operação antes de vender. Isso é feito uma única vez, no onboarding.'}
+              acaoLabel="Ir para Configurações"
+              acaoHref="/app/configuracoes"
+              onBack={handleBack}
+            />
+          ) : requiresCaixa && !sessaoCaixa ? (
+            <PreflightBlocker
+              titulo={`Caixa da loja "${lojaAtiva.nome}" está fechado`}
+              descricao={caixaError ?? 'Abra o caixa (com o fundo de troco correto) antes de registrar vendas em dinheiro, pix, cartão ou boleto. Pagamentos por crédito da loja, saldo de troca e crediário não exigem caixa aberto.'}
+              acaoLabel="Abrir caixa"
+              acaoHref="/app/caixa"
+              onBack={handleBack}
+              onRefresh={loadLojaESessao}
+            />
+          ) : (
+            <PagamentoStage
+              totalVenda={totalVenda}
+              pagamentos={pagamentos}
+              setPagamentos={setPagamentos}
+              onContinue={finalizarVenda}
+              onBack={handleBack}
+              cliente={clienteSelecionado}
+              taxas={taxas}
+              saldoCliente={saldoCliente}
+              loading={loading}
+            />
+          )
         )}
 
         {currentStep === 5 && (
