@@ -69,7 +69,7 @@ export const Route = createFileRoute("/onboarding")({
       .eq("tenant_id", membership?.tenant_id ?? "")
       .order("created_at", { ascending: false })
       .limit(3);
-    const subAtiva = subscriptions.some((sub: any) =>
+    const subAtiva = (subscriptions ?? []).some((sub: any) =>
       ["active", "trialing"].includes(sub.status) ||
       (sub.status === "canceling" && sub.current_period_end && new Date(sub.current_period_end).getTime() > now),
     );
