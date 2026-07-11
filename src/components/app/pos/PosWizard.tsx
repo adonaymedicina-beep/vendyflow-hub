@@ -248,6 +248,62 @@ export const PosWizard = () => {
   const totalVenda = Math.max(0, subtotal - descontoVendaCents);
   const descontoTotalCents = Math.max(0, subtotalBruto - totalVenda);
 
+  // Sugestões "Compre Junto": produtos ativos com estoque que NÃO estão no cart.
+  // Heurística mínima (top por preço desc, limit 6) — pode evoluir para consultar
+  // upsell_config/eventos por co-ocorrência sem afetar o contrato do stage.
+  const sugestoesCompreJunto = React.useMemo(() => {
+    const idsNoCart = new Set(cart.map((i: any) => i.produto_id));
+    const comEstoque = produtos.filter((p: any) => {
+      if (idsNoCart.has(p.id)) return false;
+      const variantes = p.variantes ?? p.produto_variantes ?? [];
+      return variantes.some((v: any) => (v.estoque ?? 0) > 0);
+    });
+    return [...comEstoque]
+      .sort((a: any, b: any) => (b.preco_venda ?? 0) - (a.preco_venda ?? 0))
+      .slice(0, 6);
+  }, [produtos, cart]);
+
+  // Adiciona sugestão do Compre Junto na primeira variante com estoque disponível.
+  const adicionarSugestao = (produto: any) => {
+    const variantes = produto.variantes ?? produto.produto_variantes ?? [];
+    const variante = variantes.find((v: any) => (v.estoque ?? 0) > 0);
+    if (!variante) { toast.error('Sem estoque disponível para esta sugestão.'); return; }
+    const existing = cart.find((i: any) => i.variante_id === variante.id);
+    if (existing) {
+      if (existing.quantidade + 1 > variante.estoque) { toast.error('Estoque insuficiente.'); return; }
+      setCart(cart.map((i: any) => (i.variante_id === variante.id ? { ...i, quantidade: i.quantidade + 1 } : i)));
+    } else {
+      setCart([...cart, {
+        produto_id: produto.id,
+        variante_id: variante.id,
+        nome: produto.nome,
+        sku: produto.sku,
+        categoria: produto.categoria,
+        variante_nome: variante.nome ?? 'Padrão',
+        preco_unitario: produto.preco_venda,
+        quantidade: 1,
+        estoque: variante.estoque,
+        desconto_tipo: 'percent',
+        desconto_valor: 0,
+      }]);
+      toast.success(`${produto.nome} adicionado ao carrinho!`);
+    }
+  };
+
+  // Auto-inicializa vendedores com o usuário logado a 100% quando entra no step
+  // de Vendedores sem seleção prévia. Sem isso o operador é forçado a clicar
+  // para "vender para si mesmo", que é o caso mais comum.
+  useEffect(() => {
+    if (currentStep !== 5) return;
+    if (vendedoresSelecionados.length > 0) return;
+    if (!currentUserId) return;
+    const self = vendedores.find((v: any) => v.id === currentUserId);
+    if (self) {
+      setVendedoresSelecionados([{ ...self, participacao: 100 }]);
+    }
+  }, [currentStep, currentUserId, vendedores, vendedoresSelecionados.length]);
+
+
 
   const resetVenda = () => {
     setCurrentStep(1);
