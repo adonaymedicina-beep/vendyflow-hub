@@ -425,20 +425,24 @@ function NotasEmitidasTab({ tenantId }: { tenantId: string | undefined }) {
                     </TableCell>
                     <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
                       <div className="inline-flex items-center gap-2">
-                        {n.xml_url && (
-                          <a href={n.xml_url} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>
-                            <Button variant="outline" size="sm" className="rounded-[8px] font-semibold gap-1 border-black/[0.08]">
-                              <IconDownload className="w-3.5 h-3.5" stroke={1.75} /> XML
-                            </Button>
-                          </a>
-                        )}
-                        {n.danfe_url && (
+                        {n.xml_url ? (
+                          <XmlButton url={n.xml_url} chave={n.chave_acesso} />
+                        ) : n.status === "autorizada" ? (
+                          <Button variant="outline" size="sm" disabled title="XML ainda não disponível" className="rounded-[8px] font-semibold gap-1 border-black/[0.08] opacity-50">
+                            <IconDownload className="w-3.5 h-3.5" stroke={1.75} /> XML
+                          </Button>
+                        ) : null}
+                        {n.danfe_url ? (
                           <a href={n.danfe_url} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>
                             <Button variant="outline" size="sm" className="rounded-[8px] font-semibold gap-1 border-black/[0.08]">
                               <IconFileText className="w-3.5 h-3.5" stroke={1.75} /> DANFE
                             </Button>
                           </a>
-                        )}
+                        ) : n.status === "autorizada" ? (
+                          <Button variant="outline" size="sm" disabled title="DANFE ainda não disponível" className="rounded-[8px] font-semibold gap-1 border-black/[0.08] opacity-50">
+                            <IconFileText className="w-3.5 h-3.5" stroke={1.75} /> DANFE
+                          </Button>
+                        ) : null}
                         {n.status === "rejeitada" && (
                           <Button
                             size="sm"
