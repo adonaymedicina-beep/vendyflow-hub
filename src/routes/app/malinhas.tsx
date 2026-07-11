@@ -209,6 +209,35 @@ function MalinhaFashion() {
     }
   };
 
+  const handleGerarVenda = async () => {
+    if (!selectedMalinha || gerando) return;
+    if (!formaPagamento) {
+      toast.error("Selecione a forma de pagamento");
+      return;
+    }
+    setGerando(true);
+    try {
+      const { data, error } = await supabase.rpc('converter_malinha_em_venda', {
+        p_malinha_id: selectedMalinha.id,
+        p_forma_pagamento: formaPagamento,
+        p_parcelas: parcelas || 1,
+      });
+      if (error) throw error;
+      const result = data as { venda_id?: string; total?: number } | null;
+      toast.success(`Venda gerada com sucesso${result?.venda_id ? ` (#${result.venda_id.slice(0, 8)})` : ''}`);
+      setGerarVendaOpen(false);
+      setDetalhesOpen(false);
+      setSelectedMalinha(null);
+      await fetchMalinhas();
+    } catch (e: any) {
+      console.error("[malinhas] converter_malinha_em_venda", e);
+      toast.error(e?.message || "Falha ao gerar venda");
+    } finally {
+      setGerando(false);
+    }
+  };
+
+
   const getStatusBadge = (status: MalinhaStatus) => {
     const styles: Record<MalinhaStatus, string> = {
       'Preparando': 'bg-slate-100 text-slate-700 border-slate-200',
