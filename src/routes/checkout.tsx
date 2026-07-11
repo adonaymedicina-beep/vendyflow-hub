@@ -407,7 +407,25 @@ const CSS = `
               radial-gradient(ellipse 60% 50% at 100% 0%, rgba(26,86,219,.06), transparent 55%), var(--vc-bg);
   color:var(--vc-text);
 }
-@media (max-width: 900px) { .vc-page { grid-template-columns: 1fr; } }
+@media (max-width: 960px) {
+  .vc-page { grid-template-columns: 1fr; }
+  .vc-left { padding: 22px 20px 24px; }
+  .vc-l-plan-name { font-size: 22px; }
+  .vc-lp-v { font-size: 34px; }
+  .vc-l-features { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; }
+  .vc-l-sec { padding-top: 10px; }
+  .vc-right { padding: 24px 18px 40px; border-left: none; border-top: 1px solid var(--vc-border); }
+  .vc-r-steps { margin-bottom: 20px; }
+  .vc-r-title { font-size: 19px; }
+  .vc-plan-switcher { flex-wrap: wrap; }
+  .vc-plan-opt { min-width: calc(33% - 5px); }
+}
+@media (max-width: 480px) {
+  .vc-l-features { grid-template-columns: 1fr; }
+  .vc-right { padding: 20px 14px 32px; }
+  .vc-btn-pay { height: 50px; font-size: 13.5px; }
+  .vc-trust-row { flex-wrap: wrap; gap: 10px; }
+}
 .vc-left { background:linear-gradient(150deg,#0A1F5C 0%,#1240B8 55%,#1A56DB 100%); padding:36px 32px; display:flex; flex-direction:column; position:relative; overflow:hidden; color:#fff; }
 .vc-grid-bg { position:absolute; inset:0; background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px); background-size:48px 48px; pointer-events:none; }
 .vc-l-logo { display:flex; align-items:center; gap:10px; margin-bottom:32px; position:relative; z-index:1; }
