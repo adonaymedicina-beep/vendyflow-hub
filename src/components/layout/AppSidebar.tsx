@@ -278,7 +278,7 @@ export function AppSidebar({ onNavigate }: AppSidebarProps = {}) {
       {/* Navigation */}
       <ScrollArea className="flex-1 px-3 py-3">
         <div className="space-y-1">
-          {groups.map((group) => (
+          {visibleGroups.map((group) => (
             <Collapsible
               key={group.title}
               open={openGroup === group.title}
