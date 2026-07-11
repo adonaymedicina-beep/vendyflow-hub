@@ -211,6 +211,23 @@ export const PosWizard = () => {
     if (cart.length === 0) { toast.error("Carrinho vazio"); return; }
     if (!tenantId) { toast.error("Tenant não identificado"); return; }
 
+    // Validação de pagamentos que exigem saldo do cliente (credito_loja / saldo_troca)
+    const formasSaldo = ['credito_loja', 'credito_carteira', 'saldo_troca'];
+    const usoSaldo = (pagamentos || [])
+      .filter((p: any) => formasSaldo.includes(p.forma_pagamento))
+      .reduce((s: number, p: any) => s + (Number(p.valor) || 0), 0);
+    if (usoSaldo > 0) {
+      if (!clienteSelecionado?.id) {
+        toast.error('Selecione um cliente para usar Crédito da Loja ou Saldo de Troca.');
+        return;
+      }
+      if (usoSaldo > saldoCliente) {
+        toast.error(`Saldo insuficiente. Disponível: R$ ${(saldoCliente/100).toFixed(2)} — solicitado: R$ ${(usoSaldo/100).toFixed(2)}`);
+        return;
+      }
+    }
+
+
     setLoading(true);
     try {
       // 1) Vendedor obrigatório — usa o selecionado ou o usuário logado
