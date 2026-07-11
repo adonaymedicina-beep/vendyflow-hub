@@ -118,6 +118,8 @@ import { Route as ApiPublicHooksCheckPaymentDueRouteImport } from './routes/api/
 import { Route as ApiPublicHooksCheckNpsSendRouteImport } from './routes/api/public/hooks/check-nps-send'
 import { Route as ApiPublicHooksBackupDiarioRouteImport } from './routes/api/public/hooks/backup-diario'
 import { Route as ApiPublicHooksAutoCancelRouteImport } from './routes/api/public/hooks/auto-cancel'
+import { Route as ApiPublicAuthSignupRouteImport } from './routes/api/public/auth/signup'
+import { Route as ApiPublicAuthLoginRouteImport } from './routes/api/public/auth/login'
 
 const UnsubscribeRoute = UnsubscribeRouteImport.update({
   id: '/unsubscribe',
@@ -688,6 +690,16 @@ const ApiPublicHooksAutoCancelRoute =
     path: '/api/public/hooks/auto-cancel',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicAuthSignupRoute = ApiPublicAuthSignupRouteImport.update({
+  id: '/api/public/auth/signup',
+  path: '/api/public/auth/signup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicAuthLoginRoute = ApiPublicAuthLoginRouteImport.update({
+  id: '/api/public/auth/login',
+  path: '/api/public/auth/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -777,6 +789,8 @@ export interface FileRoutesByFullPath {
   '/app/rh/': typeof AppRhIndexRoute
   '/app/vendas/': typeof AppVendasIndexRoute
   '/portal-contador/$tenantSlug/': typeof PortalContadorTenantSlugIndexRoute
+  '/api/public/auth/login': typeof ApiPublicAuthLoginRoute
+  '/api/public/auth/signup': typeof ApiPublicAuthSignupRoute
   '/api/public/hooks/auto-cancel': typeof ApiPublicHooksAutoCancelRoute
   '/api/public/hooks/backup-diario': typeof ApiPublicHooksBackupDiarioRoute
   '/api/public/hooks/check-nps-send': typeof ApiPublicHooksCheckNpsSendRoute
@@ -883,6 +897,8 @@ export interface FileRoutesByTo {
   '/app/rh': typeof AppRhIndexRoute
   '/app/vendas': typeof AppVendasIndexRoute
   '/portal-contador/$tenantSlug': typeof PortalContadorTenantSlugIndexRoute
+  '/api/public/auth/login': typeof ApiPublicAuthLoginRoute
+  '/api/public/auth/signup': typeof ApiPublicAuthSignupRoute
   '/api/public/hooks/auto-cancel': typeof ApiPublicHooksAutoCancelRoute
   '/api/public/hooks/backup-diario': typeof ApiPublicHooksBackupDiarioRoute
   '/api/public/hooks/check-nps-send': typeof ApiPublicHooksCheckNpsSendRoute
@@ -995,6 +1011,8 @@ export interface FileRoutesById {
   '/app/rh/': typeof AppRhIndexRoute
   '/app/vendas/': typeof AppVendasIndexRoute
   '/portal-contador/$tenantSlug/': typeof PortalContadorTenantSlugIndexRoute
+  '/api/public/auth/login': typeof ApiPublicAuthLoginRoute
+  '/api/public/auth/signup': typeof ApiPublicAuthSignupRoute
   '/api/public/hooks/auto-cancel': typeof ApiPublicHooksAutoCancelRoute
   '/api/public/hooks/backup-diario': typeof ApiPublicHooksBackupDiarioRoute
   '/api/public/hooks/check-nps-send': typeof ApiPublicHooksCheckNpsSendRoute
@@ -1108,6 +1126,8 @@ export interface FileRouteTypes {
     | '/app/rh/'
     | '/app/vendas/'
     | '/portal-contador/$tenantSlug/'
+    | '/api/public/auth/login'
+    | '/api/public/auth/signup'
     | '/api/public/hooks/auto-cancel'
     | '/api/public/hooks/backup-diario'
     | '/api/public/hooks/check-nps-send'
@@ -1214,6 +1234,8 @@ export interface FileRouteTypes {
     | '/app/rh'
     | '/app/vendas'
     | '/portal-contador/$tenantSlug'
+    | '/api/public/auth/login'
+    | '/api/public/auth/signup'
     | '/api/public/hooks/auto-cancel'
     | '/api/public/hooks/backup-diario'
     | '/api/public/hooks/check-nps-send'
@@ -1325,6 +1347,8 @@ export interface FileRouteTypes {
     | '/app/rh/'
     | '/app/vendas/'
     | '/portal-contador/$tenantSlug/'
+    | '/api/public/auth/login'
+    | '/api/public/auth/signup'
     | '/api/public/hooks/auto-cancel'
     | '/api/public/hooks/backup-diario'
     | '/api/public/hooks/check-nps-send'
@@ -1369,6 +1393,8 @@ export interface RootRouteChildren {
   NpsTokenRoute: typeof NpsTokenRoute
   PortalContadorTenantSlugRoute: typeof PortalContadorTenantSlugRouteWithChildren
   LovableEmailSuppressionRoute: typeof LovableEmailSuppressionRoute
+  ApiPublicAuthLoginRoute: typeof ApiPublicAuthLoginRoute
+  ApiPublicAuthSignupRoute: typeof ApiPublicAuthSignupRoute
   ApiPublicHooksAutoCancelRoute: typeof ApiPublicHooksAutoCancelRoute
   ApiPublicHooksBackupDiarioRoute: typeof ApiPublicHooksBackupDiarioRoute
   ApiPublicHooksCheckNpsSendRoute: typeof ApiPublicHooksCheckNpsSendRoute
@@ -2154,6 +2180,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksAutoCancelRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/auth/signup': {
+      id: '/api/public/auth/signup'
+      path: '/api/public/auth/signup'
+      fullPath: '/api/public/auth/signup'
+      preLoaderRoute: typeof ApiPublicAuthSignupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/auth/login': {
+      id: '/api/public/auth/login'
+      path: '/api/public/auth/login'
+      fullPath: '/api/public/auth/login'
+      preLoaderRoute: typeof ApiPublicAuthLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -2389,6 +2429,8 @@ const rootRouteChildren: RootRouteChildren = {
   NpsTokenRoute: NpsTokenRoute,
   PortalContadorTenantSlugRoute: PortalContadorTenantSlugRouteWithChildren,
   LovableEmailSuppressionRoute: LovableEmailSuppressionRoute,
+  ApiPublicAuthLoginRoute: ApiPublicAuthLoginRoute,
+  ApiPublicAuthSignupRoute: ApiPublicAuthSignupRoute,
   ApiPublicHooksAutoCancelRoute: ApiPublicHooksAutoCancelRoute,
   ApiPublicHooksBackupDiarioRoute: ApiPublicHooksBackupDiarioRoute,
   ApiPublicHooksCheckNpsSendRoute: ApiPublicHooksCheckNpsSendRoute,
