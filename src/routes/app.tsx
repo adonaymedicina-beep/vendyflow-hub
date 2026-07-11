@@ -15,6 +15,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { IconMenu2, IconX } from "@tabler/icons-react";
 import { Logo } from "@/components/Logo";
 import { ImpersonationBanner } from "@/components/ImpersonationBanner";
+import { CommandPalette } from "@/components/layout/CommandPalette";
+import { PALETTE_ITEMS } from "@/lib/command-palette-items";
 import { verifyServerSession } from "@/lib/auth-ssr.functions";
 import { can, resourceForPath, type Role } from "@/lib/permissions";
 
