@@ -678,28 +678,14 @@ function HistoricoVendas() {
         </div>
 
         {/* PAGINAÇÃO */}
-        <div className="flex items-center justify-between px-6 py-4 border-t border-slate-100">
-          <span className="text-xs text-slate-500">
-            Exibindo {filtered.length} de {total} vendas
-          </span>
-          <div className="flex gap-1">
-            {Array.from({ length: totalPages }).slice(0, 7).map((_, i) => (
-              <button
-                key={i}
-                type="button"
-                onClick={() => setPage(i)}
-                className={cn(
-                  "w-8 h-8 rounded-lg text-xs font-semibold transition-colors",
-                  i === page
-                    ? "text-white"
-                    : "bg-white border border-slate-200 hover:bg-slate-50",
-                )}
-                style={i === page ? { background: BRAND } : undefined}
-              >
-                {i + 1}
-              </button>
-            ))}
-          </div>
+        <div className="px-6 py-4 border-t border-slate-100">
+          <ListPager
+            page={page}
+            pageSize={PAGE_SIZE}
+            total={total}
+            onPageChange={setPage}
+            isFetching={vendasQuery.isFetching}
+          />
         </div>
       </div>
 
