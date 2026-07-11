@@ -92,6 +92,15 @@ export const PagamentoStage: React.FC<PagamentoStageProps> = ({
 
   const formaSelecionada = formas.find(f => f.key === forma) || formas[1];
 
+  // Validações para credito_loja / saldo_troca (compartilham a mesma carteira)
+  const formasSaldo = ['credito_loja', 'credito_carteira', 'saldo_troca'];
+  const usoSaldo = (pagamentos || [])
+    .filter((p: any) => formasSaldo.includes(p.forma_pagamento))
+    .reduce((s: number, p: any) => s + (Number(p.valor) || 0), 0);
+  const precisaCliente = usoSaldo > 0 && !cliente?.id;
+  const saldoInsuficiente = usoSaldo > 0 && !!cliente?.id && usoSaldo > saldoCliente;
+  const saldoInvalido = precisaCliente || saldoInsuficiente;
+
   return (
     <div className="h-full flex flex-col gap-4">
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-4 flex-1 min-h-0 overflow-auto">
