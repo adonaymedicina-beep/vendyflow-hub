@@ -78,6 +78,7 @@ export function TrialBanner() {
       </button>
       <Link
         to="/checkout"
+        search={{ plano: undefined, ciclo: undefined }}
         className={cn(
           "col-span-3 sm:col-span-1 text-center px-4 py-2 rounded-xl text-xs font-black text-white shadow-sm whitespace-nowrap",
           critical ? "bg-red-600 hover:bg-red-700" : "bg-amber-600 hover:bg-amber-700"

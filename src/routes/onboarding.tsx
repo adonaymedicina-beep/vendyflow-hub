@@ -75,7 +75,7 @@ export const Route = createFileRoute("/onboarding")({
     );
 
     if (!subAtiva && !trialAtivo) {
-      throw redirect({ to: "/checkout", search: { plano: settings.selected_plan ?? "profissional" } });
+      throw redirect({ to: "/checkout", search: { plano: settings.selected_plan ?? "profissional", ciclo: undefined } });
     }
   },
   component: Onboarding,

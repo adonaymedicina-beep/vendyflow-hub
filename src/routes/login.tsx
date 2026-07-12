@@ -39,6 +39,7 @@ export const Route = createFileRoute("/login")({
   validateSearch: zodValidator(
     z.object({
       redirect: fallback(z.string(), "").default(""),
+      mfa_required: fallback(z.string().optional(), undefined).default(undefined),
     })
   ),
   head: () => ({

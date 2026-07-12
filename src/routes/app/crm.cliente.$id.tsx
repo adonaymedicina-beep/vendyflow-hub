@@ -288,7 +288,7 @@ function ClienteProfilePage() {
   if (!cliente) {
     return (
       <div className="p-8">
-        <Link to="/app/crm" className="text-xs font-semibold inline-flex items-center gap-1" style={{ color: PRIMARY }}>
+        <Link to="/app/crm" search={{ tipo: undefined, cliente_id: undefined }} className="text-xs font-semibold inline-flex items-center gap-1" style={{ color: PRIMARY }}>
           <IconArrowLeft size={14} /> Voltar para CRM
         </Link>
         <div className="mt-6 text-sm text-muted-foreground">Cliente não encontrado.</div>
@@ -306,7 +306,7 @@ function ClienteProfilePage() {
 
   return (
     <div className="p-6 max-w-[1400px] mx-auto space-y-6">
-      <Link to="/app/crm" className="text-xs font-semibold inline-flex items-center gap-1" style={{ color: PRIMARY }}>
+      <Link to="/app/crm" search={{ tipo: undefined, cliente_id: undefined }} className="text-xs font-semibold inline-flex items-center gap-1" style={{ color: PRIMARY }}>
         <IconArrowLeft size={14} /> Voltar para CRM
       </Link>
 
@@ -357,7 +357,7 @@ function ClienteProfilePage() {
                 </Button>
               </a>
             )}
-            <Link to="/app/crm">
+            <Link to="/app/crm" search={{ tipo: undefined, cliente_id: undefined }}>
               <Button className="font-semibold gap-2" style={{ background: PRIMARY }}>
                 <IconEdit size={16} /> Editar
               </Button>

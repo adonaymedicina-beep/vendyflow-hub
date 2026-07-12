@@ -118,7 +118,7 @@ export function ActionsList() {
           ))
         )}
       </div>
-      <Link to="/app/crm" className="mt-3 text-center text-[11.5px] font-bold text-[#1A56DB] hover:underline">
+      <Link to="/app/crm" search={{ tipo: undefined, cliente_id: undefined }} className="mt-3 text-center text-[11.5px] font-bold text-[#1A56DB] hover:underline">
         Ver todas as ações →
       </Link>
     </div>

@@ -168,7 +168,7 @@ function HistoricoClientesPage() {
                 <li key={c.id}>
                   <button
                     onClick={() =>
-                      navigate({ to: "/app/crm/cliente/$id", params: { id: c.id } })
+                      navigate({ to: "/app/crm/cliente/$id", params: { id: c.id }, search: { tipo: undefined, cliente_id: undefined } })
                     }
                     className="w-full grid grid-cols-[1fr_180px_180px_40px] gap-4 px-4 py-3 border-b border-border last:border-b-0 text-left hover:bg-muted/40 transition-colors"
                   >
@@ -231,7 +231,7 @@ function HistoricoClientesPage() {
       </div>
 
       {/* Link helper invisível p/ pré-cache de tipos */}
-      <Link to="/app/crm" className="hidden" />
+      <Link to="/app/crm" search={{ tipo: undefined, cliente_id: undefined }} className="hidden" />
     </div>
   );
 }

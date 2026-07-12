@@ -332,7 +332,7 @@ function CRMContent() {
               title={`${statsView.vipsInativos} VIPs sem comprar há +30 dias`} titleColor="#633806"
               desc="Risco de perda de clientes de alto valor" descColor="#854F0B"
               actionBg="#EF9F27" actionLabel="Enviar mensagem" actionIcon={<MessageCircle size={12} />}
-              onClick={() => navigate({ to: "/app/crm", search: { tipo: "vip_inativo" } })}
+              onClick={() => navigate({ to: "/app/crm", search: { tipo: "vip_inativo", cliente_id: undefined } })}
             />
             <AlertCard
               bg="#FCEBEB" border="#F09595"
@@ -340,7 +340,7 @@ function CRMContent() {
               title={`${statsView.inativas} clientes inativas há +45 dias`} titleColor="#791F1F"
               desc="Envie cupom de reativação automático" descColor="#A32D2D"
               actionBg="#E24B4A" actionLabel="Criar cupom" actionIcon={<Ticket size={12} />}
-              onClick={() => navigate({ to: "/app/cupons" })}
+              onClick={() => navigate({ to: "/app/cupons", search: { segmento_id: undefined } })}
             />
             <AlertCard
               bg="#EEEDFE" border="#AFA9EC"
@@ -348,7 +348,7 @@ function CRMContent() {
               title={`${statsView.novasMes} novas clientes este mês`} titleColor="#3C3489"
               desc="Envie boas-vindas e cupom de primeira recompra" descColor="#534AB7"
               actionBg={BRAND} actionLabel="Disparar campanha" actionIcon={<Send size={12} />}
-              onClick={() => navigate({ to: "/app/campanhas" })}
+              onClick={() => navigate({ to: "/app/campanhas", search: { segmento_id: undefined, segmento_nome: undefined } })}
             />
             <AlertCard
               bg="#E1F5EE" border="#5DCAA5"
@@ -369,7 +369,7 @@ function CRMContent() {
             <button
               className="flex items-center gap-1 text-xs font-medium hover:underline"
               style={{ color: BRAND, fontSize: 12 }}
-              onClick={() => navigate({ to: "/app/crm/segmentos" })}
+              onClick={() => navigate({ to: "/app/crm/segmentos", search: { tipo: undefined, cliente_id: undefined } })}
             >
               Ver mês <ArrowRight size={12} />
             </button>
@@ -384,7 +384,7 @@ function CRMContent() {
           ) : (
             <div className="space-y-2">
               {statsView.anivHoje.map((c: any) => (
-                <ClienteRow key={c.id} cliente={c} mostrarCupom onCupom={() => { setPreCliente(c); navigate({ to: "/app/cupons" }); }} onWpp={() => sendWhatsApp(c, "aniversario")} />
+                <ClienteRow key={c.id} cliente={c} mostrarCupom onCupom={() => { setPreCliente(c); navigate({ to: "/app/cupons", search: { segmento_id: undefined } }); }} onWpp={() => sendWhatsApp(c, "aniversario")} />
               ))}
             </div>
           )}
@@ -426,7 +426,7 @@ function CRMContent() {
             </div>
             <button
               type="button"
-              onClick={() => navigate({ to: "/app/crm/clientes" })}
+              onClick={() => navigate({ to: "/app/crm/historico", search: { tipo: undefined, cliente_id: undefined } })}
               className="flex items-center gap-1 text-xs hover:underline"
               style={{ color: BRAND }}
             >

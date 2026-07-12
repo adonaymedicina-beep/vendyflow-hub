@@ -669,7 +669,7 @@ function ClientesDoSegmento({
           return (
             <button
               key={c.id}
-              onClick={() => navigate({ to: "/app/crm", search: { cliente_id: c.id } })}
+              onClick={() => navigate({ to: "/app/crm", search: { tipo: undefined, cliente_id: c.id } })}
               className="w-full flex items-center gap-3 p-2.5 rounded-lg hover:bg-slate-50 border border-slate-100 text-left"
             >
               <div className="w-9 h-9 rounded-full bg-[#EEEDFE] text-[#4F3EF5] flex items-center justify-center text-xs font-semibold flex-shrink-0">

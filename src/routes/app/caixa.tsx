@@ -718,8 +718,10 @@ function Caixa() {
             <ShortcutRow
               icon={<Calendar className="w-5 h-5" />}
               title="Histórico de Caixas"
-              desc="Ver todos os caixas abertos e fechados"
-              onClick={() => navigate({ to: "/app/caixa/historico" })}
+              desc="Role até a seção 'Histórico' abaixo"
+              onClick={() => {
+                document.getElementById("historico-caixa")?.scrollIntoView({ behavior: "smooth", block: "start" });
+              }}
             />
             <ShortcutRow
               icon={<UserCog className="w-5 h-5" />}

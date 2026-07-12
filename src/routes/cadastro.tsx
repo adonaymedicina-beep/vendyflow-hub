@@ -301,7 +301,7 @@ function Cadastro() {
       if (!isPagamentoImediato) {
         navigate({ to: "/onboarding" });
       } else {
-        navigate({ to: "/checkout", search: { plano: selectedPlan } });
+        navigate({ to: "/checkout", search: { plano: selectedPlan, ciclo: undefined } });
       }
       return;
     } catch (error) {
@@ -657,7 +657,7 @@ function Cadastro() {
               </div>
 
               {modoContratacao === "pagar" ? (
-                <Link to="/checkout" search={{ plano: selectedPlan }} className="btn-next no-underline">💳 Ir para o pagamento →</Link>
+                <Link to="/checkout" search={{ plano: selectedPlan, ciclo: undefined }} className="btn-next no-underline">💳 Ir para o pagamento →</Link>
               ) : (
                 <Link to="/onboarding" className="btn-next no-underline">Configurar minha loja agora →</Link>
               )}
