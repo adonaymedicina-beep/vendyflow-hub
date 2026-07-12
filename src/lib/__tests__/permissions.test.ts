@@ -9,26 +9,27 @@
  */
 
 import { describe, it, expect } from "vitest";
-import { routeTree } from "@/routeTree.gen";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { APP_FREE_PATHS, resourceForPath } from "@/lib/permissions";
 
-type AnyRoute = {
-  fullPath?: string;
-  children?: Record<string, AnyRoute> | AnyRoute[];
-};
-
-function collectFullPaths(node: AnyRoute, acc: Set<string> = new Set()): Set<string> {
-  if (typeof node.fullPath === "string") acc.add(node.fullPath);
-  const children = node.children;
-  if (children) {
-    const list = Array.isArray(children) ? children : Object.values(children);
-    for (const child of list) collectFullPaths(child as AnyRoute, acc);
+// Extrai todos os fullPath declarados em routeTree.gen.ts. Parsear o arquivo
+// gerado é mais confiável que caminhar pelo objeto em runtime (a shape muda
+// entre versões do TanStack Router).
+function collectAppFullPaths(): string[] {
+  const file = resolve(__dirname, "../../routeTree.gen.ts");
+  const src = readFileSync(file, "utf8");
+  const re = /fullPath:\s*'([^']+)'/g;
+  const seen = new Set<string>();
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(src)) !== null) {
+    const p = m[1];
+    if (p === "/app" || p.startsWith("/app/")) seen.add(p);
   }
-  return acc;
+  return Array.from(seen);
 }
 
-// Substitui segmentos dinâmicos ($id, $token, $tenantSlug) por um valor concreto
-// para casar contra as regras de resourceForPath (que trabalham com pathnames reais).
+// Substitui segmentos dinâmicos ($id, $token, $tenantSlug) por um valor concreto.
 function concretize(fullPath: string): string {
   return fullPath.replace(/\$[a-zA-Z]+/g, "x");
 }
