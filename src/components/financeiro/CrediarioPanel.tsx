@@ -119,7 +119,7 @@ export function CrediarioPanel() {
     return acc;
   }, { aReceber: 0, recebido: 0, vencido: 0 }) || { aReceber: 0, recebido: 0, vencido: 0 };
 
-  const brl = (n: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(n);
+  const brl = (cents: number) => formatBRL(cents);
 
   return (
     <div className="space-y-6 animate-in fade-in duration-300">
