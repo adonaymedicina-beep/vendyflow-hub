@@ -95,7 +95,7 @@ export function CrediarioPanel() {
       const { data, error } = await supabase.rpc("baixar_parcela_crediario", {
         _parcela_id: id,
         _forma: forma,
-        _sessao_id: forma === "dinheiro" ? (sessaoAberta?.id ?? null) : null,
+        _sessao_id: forma === "dinheiro" ? (sessaoAberta?.id ?? undefined) : undefined,
       });
       if (error) throw error;
       return data;
