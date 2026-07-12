@@ -7195,6 +7195,7 @@ export type Database = {
           id: string
           idempotency_key: string | null
           loja_id: string
+          observacao: string | null
           sessao_id: string | null
           status: string
           subtotal: number
@@ -7211,6 +7212,7 @@ export type Database = {
           id?: string
           idempotency_key?: string | null
           loja_id: string
+          observacao?: string | null
           sessao_id?: string | null
           status?: string
           subtotal?: number
@@ -7227,6 +7229,7 @@ export type Database = {
           id?: string
           idempotency_key?: string | null
           loja_id?: string
+          observacao?: string | null
           sessao_id?: string | null
           status?: string
           subtotal?: number
