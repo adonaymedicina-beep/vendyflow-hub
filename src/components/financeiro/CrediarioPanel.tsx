@@ -30,6 +30,8 @@ import {
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { traduzirErro } from "@/lib/erros-pt";
+import { useServerFn } from "@tanstack/react-start";
+import { sendCrediarioCobrancaWhatsapp } from "@/lib/crediario-whatsapp.functions";
 
 export function CrediarioPanel() {
   const queryClient = useQueryClient();
@@ -110,19 +112,16 @@ export function CrediarioPanel() {
     onError: (err) => toast.error(traduzirErro(err)),
   });
 
+  const cobrarWhatsapp = useServerFn(sendCrediarioCobrancaWhatsapp);
   const sendWhatsAppMutation = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase
-        .from("crediario_parcelas")
-        .update({ status: 'enviado' })
-        .eq("id", id);
-      if (error) throw error;
-      return true;
+      return await cobrarWhatsapp({ data: { parcela_id: id } });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["crediario_parcelas"] });
-      toast.success("Boleto enviado via WhatsApp!");
+      toast.success("Cobrança enviada via WhatsApp.");
     },
+    onError: (err) => toast.error(traduzirErro(err)),
   });
 
   const statusMap = {
