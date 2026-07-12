@@ -56,7 +56,7 @@ export const sendCrediarioCobrancaWhatsapp = createServerFn({ method: "POST" })
     const { data: tenant } = await supabase
       .from("tenants")
       .select("store_name")
-      .eq("id", parcela.tenant_id)
+      .eq("id", parcela.tenant_id ?? "")
       .maybeSingle();
 
     const nomeLoja = (tenant as any)?.store_name ?? "Nossa Loja";
@@ -81,7 +81,7 @@ export const sendCrediarioCobrancaWhatsapp = createServerFn({ method: "POST" })
     const { data: zapi } = await supabase
       .from("configuracoes_zapi")
       .select("instance_id, token, client_token, is_active")
-      .eq("tenant_id", parcela.tenant_id)
+      .eq("tenant_id", parcela.tenant_id ?? "")
       .eq("is_active", true)
       .maybeSingle();
 
