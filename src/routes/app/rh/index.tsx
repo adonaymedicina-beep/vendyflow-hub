@@ -35,6 +35,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { notificarFeriasVencendo } from "@/lib/rh.functions";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { formatBRL } from "@/lib/format";
+
 
 export const Route = createFileRoute("/app/rh/")({
   component: RHDashboard,
