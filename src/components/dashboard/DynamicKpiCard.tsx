@@ -286,13 +286,12 @@ export function DynamicKpiCard({ cardKey, tenantId, lojaId, vendedorId, dateFrom
           return { value: fmtBRL(total), meta: "Próximos 7 dias" };
         }
         case "inadimplencia": {
-          const today = new Date().toISOString().slice(0, 10);
+          // R-02: enum 'vencido' é fonte da verdade
           const { data } = await supabase
             .from("crediario_parcelas")
             .select("valor")
             .eq("tenant_id", tenantId)
-            .eq("status", "pendente")
-            .lt("data_vencimento", today);
+            .eq("status", "vencido");
           const total = (data ?? []).reduce((s, r: any) => s + (r.valor ?? 0), 0);
           return { value: fmtBRL(total), meta: "Em atraso" };
         }

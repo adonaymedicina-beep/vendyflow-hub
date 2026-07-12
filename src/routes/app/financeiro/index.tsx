@@ -135,13 +135,12 @@ function FinanceiroDashboard() {
     queryKey: ["fin-inadimplencia", tenantId],
     queryFn: async () => {
       try {
-        const hoje = new Date().toISOString().slice(0, 10);
+        // R-02: enum 'vencido' é fonte da verdade
         const { data } = await supabase
           .from("crediario_parcelas")
           .select("valor, cliente_id")
           .eq("tenant_id", tenantId!)
-          .eq("status", "pendente")
-          .lt("data_vencimento", hoje);
+          .eq("status", "vencido");
         const clientes = new Set(data?.map((p: any) => p.cliente_id));
         return {
           total: data?.reduce((a: number, p: any) => a + (p.valor || 0), 0) ?? 0,
