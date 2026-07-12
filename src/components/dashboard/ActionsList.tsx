@@ -54,13 +54,12 @@ export function ActionsList() {
         });
       }
 
-      const hoje = new Date().toISOString().slice(0, 10);
+      // R-02: enum 'vencido' é fonte da verdade
       const { count: inadimplentes } = await supabase
         .from("crediario_parcelas")
         .select("id", { count: "exact", head: true })
         .eq("tenant_id", tenantId!)
-        .eq("status", "pendente")
-        .lt("data_vencimento", hoje);
+        .eq("status", "vencido");
 
       if ((inadimplentes ?? 0) > 0) {
         resultado.push({

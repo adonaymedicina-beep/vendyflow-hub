@@ -93,13 +93,12 @@ function AlertasPage() {
     queryKey: ["alertas-vencidas", tenantId],
     queryFn: async () => {
       if (!tenantId) return [];
-      const hoje = new Date().toISOString().slice(0, 10);
+      // R-02: enum 'vencido' é fonte da verdade (trigger + cron diário mantêm consistente)
       const { data, error } = await supabase
         .from("crediario_parcelas")
         .select("id, valor, data_vencimento, cliente_id, clientes(nome, telefone)")
         .eq("tenant_id", tenantId)
-        .eq("status", "pendente")
-        .lt("data_vencimento", hoje)
+        .eq("status", "vencido")
         .order("data_vencimento", { ascending: true });
       if (error) throw error;
       return (data ?? []) as unknown as ParcelaVencida[];
