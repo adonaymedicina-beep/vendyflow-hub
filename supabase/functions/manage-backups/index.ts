@@ -35,9 +35,8 @@ const TABLES_TO_BACKUP = [
   "metas_loja",
   "metas_vendedores",
   "automacoes_marketing",
-  "campanhas"
+  "campanhas",
 ];
-
 
 // Verifica JWT do requisitante e retorna user autenticado, ou null.
 async function getAuthUser(req: Request) {
@@ -46,9 +45,11 @@ async function getAuthUser(req: Request) {
   const authClient = createClient(
     Deno.env.get("SUPABASE_URL") ?? "",
     Deno.env.get("SUPABASE_ANON_KEY") ?? "",
-    { global: { headers: { Authorization: authHeader } } }
+    { global: { headers: { Authorization: authHeader } } },
   );
-  const { data: { user } } = await authClient.auth.getUser();
+  const {
+    data: { user },
+  } = await authClient.auth.getUser();
   return user ?? null;
 }
 
@@ -86,7 +87,7 @@ serve(async (req) => {
   try {
     const supabaseClient = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
 
     const { action, type = "manual", tenant_id, backup_id } = await req.json();
@@ -164,25 +165,22 @@ async function handleCreateBackup(supabase, tenantId, type, cors: Record<string,
 
     // 2. Fetch data from each table
     for (const table of TABLES_TO_BACKUP) {
-      const { data, error } = await supabase
-        .from(table)
-        .select("*")
-        .eq("tenant_id", tenantId);
-      
-      if (error && table !== 'tenants') {
+      const { data, error } = await supabase.from(table).select("*").eq("tenant_id", tenantId);
+
+      if (error && table !== "tenants") {
         console.error(`Error fetching ${table}:`, error);
         continue;
       }
 
       // Tenants table might not have tenant_id column if it's the primary key
-      if (table === 'tenants') {
-         const { data: tenantData, error: tenantError } = await supabase
-          .from('tenants')
-          .select('*')
-          .eq('id', tenantId);
-         backupData[table] = tenantData || [];
+      if (table === "tenants") {
+        const { data: tenantData, error: tenantError } = await supabase
+          .from("tenants")
+          .select("*")
+          .eq("id", tenantId);
+        backupData[table] = tenantData || [];
       } else {
-         backupData[table] = data || [];
+        backupData[table] = data || [];
       }
     }
 
@@ -215,11 +213,8 @@ async function handleCreateBackup(supabase, tenantId, type, cors: Record<string,
       headers: { ...cors, "Content-Type": "application/json" },
     });
   } catch (error) {
-    await supabase
-      .from("backup_logs")
-      .update({ status: "erro" })
-      .eq("id", log.id);
-    
+    await supabase.from("backup_logs").update({ status: "erro" }).eq("id", log.id);
+
     throw error;
   }
 }
@@ -251,12 +246,12 @@ async function handleRestoreBackup(supabase, tenantId, backupId, cors: Record<st
   const REVERSE_TABLES = [...TABLES_TO_BACKUP].reverse();
 
   for (const table of REVERSE_TABLES) {
-    if (table === 'tenants' || table === 'tenant_members') continue; // Don't delete these to avoid losing access
+    if (table === "tenants" || table === "tenant_members") continue; // Don't delete these to avoid losing access
     await supabase.from(table).delete().eq("tenant_id", tenantId);
   }
 
   for (const table of TABLES_TO_BACKUP) {
-    if (table === 'tenants' || table === 'tenant_members') continue;
+    if (table === "tenants" || table === "tenant_members") continue;
     const data = backupContent[table];
     if (data && data.length > 0) {
       const { error } = await supabase.from(table).insert(data);
@@ -283,12 +278,12 @@ async function handleCleanupBackups(supabase, tenantId, cors: Record<string, str
   if (!backups) return;
 
   const toDelete = [];
-  
+
   // Clean seguranca older than 7 days
   const sevenDaysAgo = new Date();
   sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
 
-  const segurancaBackups = backups.filter(b => b.tipo === 'seguranca');
+  const segurancaBackups = backups.filter((b) => b.tipo === "seguranca");
   for (const b of segurancaBackups) {
     if (new Date(b.created_at) < sevenDaysAgo) {
       toDelete.push(b);
@@ -296,7 +291,7 @@ async function handleCleanupBackups(supabase, tenantId, cors: Record<string, str
   }
 
   // Clean automatic/manual keeping only 30 most recent
-  const regularBackups = backups.filter(b => b.tipo !== 'seguranca');
+  const regularBackups = backups.filter((b) => b.tipo !== "seguranca");
   if (regularBackups.length > 30) {
     toDelete.push(...regularBackups.slice(30));
   }
@@ -316,9 +311,7 @@ async function handleCleanupBackups(supabase, tenantId, cors: Record<string, str
 }
 
 async function handleBackupAllTenants(supabase, cors: Record<string, string>) {
-  const { data: tenants, error } = await supabase
-    .from("tenants")
-    .select("id");
+  const { data: tenants, error } = await supabase.from("tenants").select("id");
 
   if (error) throw error;
 
@@ -337,4 +330,3 @@ async function handleBackupAllTenants(supabase, cors: Record<string, string>) {
     headers: { ...cors, "Content-Type": "application/json" },
   });
 }
-

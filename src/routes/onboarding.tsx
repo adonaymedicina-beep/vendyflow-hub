@@ -13,7 +13,15 @@
 import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Store, Package, MessageCircle, Users, LayoutDashboard, CreditCard, Check } from "lucide-react";
+import {
+  Store,
+  Package,
+  MessageCircle,
+  Users,
+  LayoutDashboard,
+  CreditCard,
+  Check,
+} from "lucide-react";
 import { toast } from "sonner";
 import { motion, AnimatePresence } from "framer-motion";
 // canvas-confetti é importado sob demanda no efeito de celebração para não pesar no bundle inicial.
@@ -22,7 +30,13 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
 import { Logo } from "@/components/Logo";
 import { StoreDataStep } from "@/components/onboarding/StoreDataStep";
 import { FirstProductStep } from "@/components/onboarding/FirstProductStep";
@@ -56,7 +70,9 @@ export const Route = createFileRoute("/onboarding")({
       .limit(1)
       .maybeSingle();
 
-    const tenant = Array.isArray((membership as any)?.tenants) ? (membership as any).tenants[0] : (membership as any)?.tenants;
+    const tenant = Array.isArray((membership as any)?.tenants)
+      ? (membership as any).tenants[0]
+      : (membership as any)?.tenants;
     const settings = tenant?.settings && typeof tenant.settings === "object" ? tenant.settings : {};
     const requiresPayment = settings.payment_required === true || settings.signup_mode === "pagar";
     if (!requiresPayment) return;
@@ -69,13 +85,19 @@ export const Route = createFileRoute("/onboarding")({
       .eq("tenant_id", membership?.tenant_id ?? "")
       .order("created_at", { ascending: false })
       .limit(3);
-    const subAtiva = (subscriptions ?? []).some((sub: any) =>
-      ["active", "trialing"].includes(sub.status) ||
-      (sub.status === "canceling" && sub.current_period_end && new Date(sub.current_period_end).getTime() > now),
+    const subAtiva = (subscriptions ?? []).some(
+      (sub: any) =>
+        ["active", "trialing"].includes(sub.status) ||
+        (sub.status === "canceling" &&
+          sub.current_period_end &&
+          new Date(sub.current_period_end).getTime() > now),
     );
 
     if (!subAtiva && !trialAtivo) {
-      throw redirect({ to: "/checkout", search: { plano: settings.selected_plan ?? "profissional", ciclo: undefined } });
+      throw redirect({
+        to: "/checkout",
+        search: { plano: settings.selected_plan ?? "profissional", ciclo: undefined },
+      });
     }
   },
   component: Onboarding,
@@ -84,12 +106,48 @@ export const Route = createFileRoute("/onboarding")({
 type StepKey = OnboardingStepKey;
 
 const STEPS: { id: number; key: StepKey; title: string; icon: ReactNode; desc: string }[] = [
-  { id: 1, key: "store_data",   title: "Dados da loja",        icon: <Store className="w-5 h-5" />,          desc: "Configure nome e informações" },
-  { id: 2, key: "first_product",title: "Primeiros produtos",   icon: <Package className="w-5 h-5" />,        desc: "Cadastre 3 itens" },
-  { id: 3, key: "payment",      title: "Formas de pagamento",  icon: <CreditCard className="w-5 h-5" />,     desc: "Selecione métodos" },
-  { id: 4, key: "pdv_tour",     title: "Aprenda o PDV",        icon: <LayoutDashboard className="w-5 h-5" />,desc: "Primeira venda" },
-  { id: 5, key: "team",         title: "Adicione sua equipe",  icon: <Users className="w-5 h-5" />,          desc: "Convide vendedores" },
-  { id: 6, key: "whatsapp",     title: "Conectar WhatsApp",    icon: <MessageCircle className="w-5 h-5" />,  desc: "Ative automações" },
+  {
+    id: 1,
+    key: "store_data",
+    title: "Dados da loja",
+    icon: <Store className="w-5 h-5" />,
+    desc: "Configure nome e informações",
+  },
+  {
+    id: 2,
+    key: "first_product",
+    title: "Primeiros produtos",
+    icon: <Package className="w-5 h-5" />,
+    desc: "Cadastre 3 itens",
+  },
+  {
+    id: 3,
+    key: "payment",
+    title: "Formas de pagamento",
+    icon: <CreditCard className="w-5 h-5" />,
+    desc: "Selecione métodos",
+  },
+  {
+    id: 4,
+    key: "pdv_tour",
+    title: "Aprenda o PDV",
+    icon: <LayoutDashboard className="w-5 h-5" />,
+    desc: "Primeira venda",
+  },
+  {
+    id: 5,
+    key: "team",
+    title: "Adicione sua equipe",
+    icon: <Users className="w-5 h-5" />,
+    desc: "Convide vendedores",
+  },
+  {
+    id: 6,
+    key: "whatsapp",
+    title: "Conectar WhatsApp",
+    icon: <MessageCircle className="w-5 h-5" />,
+    desc: "Ative automações",
+  },
 ];
 
 function Onboarding() {
@@ -102,7 +160,10 @@ function Onboarding() {
   const trackEvent = useServerFn(logOnboardingEvent);
   const navigate = useNavigate();
 
-  function track(event: "step_started" | "step_completed" | "step_skipped" | "onboarding_completed", step?: StepKey) {
+  function track(
+    event: "step_started" | "step_completed" | "step_skipped" | "onboarding_completed",
+    step?: StepKey,
+  ) {
     if (!tenant?.id) return;
     trackEvent({ data: { tenantId: tenant.id, event, step } }).catch(() => {});
   }
@@ -129,7 +190,9 @@ function Onboarding() {
       }
       const { data: membership } = await supabase
         .from("tenant_members")
-        .select("tenant_id, tenants(id, store_name, trial_ends_at, logo_url, whatsapp_phone, document, address, settings)")
+        .select(
+          "tenant_id, tenants(id, store_name, trial_ends_at, logo_url, whatsapp_phone, document, address, settings)",
+        )
         .eq("user_id", session.user.id)
         .maybeSingle();
       if (membership?.tenants) {
@@ -140,17 +203,29 @@ function Onboarding() {
 
         // Preferir estado persistido no banco (onboarding_phases); fallback para localStorage.
         const phases = await getOnboardingPhases(tenantId);
-        const dbSkipped = (phases?.skipped_steps ?? [])
-          .filter((s): s is StepKey => ONBOARDING_STEP_KEYS.includes(s as StepKey));
-        const lsSkipped = JSON.parse(window.localStorage.getItem(onboardingSkippedStepsKey(tenantId)) || "[]")
-          .filter((step: StepKey) => ONBOARDING_STEP_KEYS.includes(step));
+        const dbSkipped = (phases?.skipped_steps ?? []).filter((s): s is StepKey =>
+          ONBOARDING_STEP_KEYS.includes(s as StepKey),
+        );
+        const lsSkipped = JSON.parse(
+          window.localStorage.getItem(onboardingSkippedStepsKey(tenantId)) || "[]",
+        ).filter((step: StepKey) => ONBOARDING_STEP_KEYS.includes(step));
         const storedSkipped: StepKey[] = dbSkipped.length ? dbSkipped : lsSkipped;
 
-        const dbActive = phases?.active_step ? STEPS.find((s) => s.key === phases.active_step)?.id ?? 0 : 0;
-        const savedActive = dbActive || Number(window.localStorage.getItem(onboardingActiveStepKey(tenantId)) || "0");
-        const draftStep = STEPS.find((s) => hasOnboardingDraft(tenantId, s.key) && !done.includes(s.key));
-        const resumedStep = STEPS.find((s) => s.id === savedActive && !done.includes(s.key) && !storedSkipped.includes(s.key));
-        const nextStep = resumedStep ?? draftStep ?? STEPS.find((s) => !done.includes(s.key) && !storedSkipped.includes(s.key));
+        const dbActive = phases?.active_step
+          ? (STEPS.find((s) => s.key === phases.active_step)?.id ?? 0)
+          : 0;
+        const savedActive =
+          dbActive || Number(window.localStorage.getItem(onboardingActiveStepKey(tenantId)) || "0");
+        const draftStep = STEPS.find(
+          (s) => hasOnboardingDraft(tenantId, s.key) && !done.includes(s.key),
+        );
+        const resumedStep = STEPS.find(
+          (s) => s.id === savedActive && !done.includes(s.key) && !storedSkipped.includes(s.key),
+        );
+        const nextStep =
+          resumedStep ??
+          draftStep ??
+          STEPS.find((s) => !done.includes(s.key) && !storedSkipped.includes(s.key));
         setSkipped(storedSkipped);
         if (nextStep) setActiveStep(nextStep.id);
       }
@@ -173,7 +248,12 @@ function Onboarding() {
       void (async () => {
         const { default: confetti } = await import("canvas-confetti");
         const fire = (ratio: number, opts: Record<string, unknown>) =>
-          confetti({ particleCount: Math.floor(200 * ratio), spread: 70, origin: { y: 0.7 }, ...opts });
+          confetti({
+            particleCount: Math.floor(200 * ratio),
+            spread: 70,
+            origin: { y: 0.7 },
+            ...opts,
+          });
         fire(0.25, { startVelocity: 55 });
         fire(0.2, { spread: 60 });
         fire(0.35, { spread: 100, decay: 0.91, scalar: 0.8 });
@@ -191,17 +271,29 @@ function Onboarding() {
     setCompleted(nextCompleted);
     setSkipped(nextSkipped);
     if (tenant?.id) {
-      window.localStorage.setItem(onboardingSkippedStepsKey(tenant.id), JSON.stringify(nextSkipped));
-      const next = STEPS.find((s) => !nextCompleted.includes(s.key) && !nextSkipped.includes(s.key));
-      syncOnboardingPhases(tenant.id, nextCompleted, nextSkipped, next?.key ?? null).catch(() => {});
+      window.localStorage.setItem(
+        onboardingSkippedStepsKey(tenant.id),
+        JSON.stringify(nextSkipped),
+      );
+      const next = STEPS.find(
+        (s) => !nextCompleted.includes(s.key) && !nextSkipped.includes(s.key),
+      );
+      syncOnboardingPhases(tenant.id, nextCompleted, nextSkipped, next?.key ?? null).catch(
+        () => {},
+      );
     }
     toast.success("Etapa concluída!");
     track("step_completed", key);
     if ([...nextCompleted, ...nextSkipped].length >= STEPS.length && tenant?.id) {
-      supabase.from("tenants").update({ onboarding_completed_at: new Date().toISOString() }).eq("id", tenant.id);
+      supabase
+        .from("tenants")
+        .update({ onboarding_completed_at: new Date().toISOString() })
+        .eq("id", tenant.id);
     }
     setTimeout(() => {
-      const next = STEPS.find((s) => !nextCompleted.includes(s.key) && !nextSkipped.includes(s.key));
+      const next = STEPS.find(
+        (s) => !nextCompleted.includes(s.key) && !nextSkipped.includes(s.key),
+      );
       setActiveStep(next?.id ?? null);
     }, 500);
   }
@@ -210,11 +302,17 @@ function Onboarding() {
     const nextSkipped = skipped.includes(key) ? skipped : [...skipped, key];
     setSkipped(nextSkipped);
     if (tenant?.id) {
-      window.localStorage.setItem(onboardingSkippedStepsKey(tenant.id), JSON.stringify(nextSkipped));
+      window.localStorage.setItem(
+        onboardingSkippedStepsKey(tenant.id),
+        JSON.stringify(nextSkipped),
+      );
       const next = STEPS.find((s) => !completed.includes(s.key) && !nextSkipped.includes(s.key));
       syncOnboardingPhases(tenant.id, completed, nextSkipped, next?.key ?? null).catch(() => {});
       if ([...completed, ...nextSkipped].length >= STEPS.length) {
-        supabase.from("tenants").update({ onboarding_completed_at: new Date().toISOString() }).eq("id", tenant.id);
+        supabase
+          .from("tenants")
+          .update({ onboarding_completed_at: new Date().toISOString() })
+          .eq("id", tenant.id);
       }
     }
     toast.info("Etapa pulada. Você pode voltar nela depois.");
@@ -224,7 +322,11 @@ function Onboarding() {
   }
 
   if (loading) {
-    return <div className="min-h-screen bg-[#F7F8FA] flex items-center justify-center font-black text-slate-400">Carregando onboarding...</div>;
+    return (
+      <div className="min-h-screen bg-[#F7F8FA] flex items-center justify-center font-black text-slate-400">
+        Carregando onboarding...
+      </div>
+    );
   }
 
   return (
@@ -233,9 +335,19 @@ function Onboarding() {
         <Logo height={40} />
         <div className="flex items-center gap-4">
           <Badge className="bg-amber-100 text-amber-800 font-bold px-3 py-1 rounded-full">
-            ⏱️ {tenant?.trial_ends_at ? Math.max(0, Math.ceil((new Date(tenant.trial_ends_at).getTime() - Date.now()) / 86400000)) : 7} dias restantes
+            ⏱️{" "}
+            {tenant?.trial_ends_at
+              ? Math.max(
+                  0,
+                  Math.ceil((new Date(tenant.trial_ends_at).getTime() - Date.now()) / 86400000),
+                )
+              : 7}{" "}
+            dias restantes
           </Badge>
-          <Button onClick={() => navigate({ to: "/app" })} className="bg-blue-600 text-white rounded-full px-6 font-bold">
+          <Button
+            onClick={() => navigate({ to: "/app" })}
+            className="bg-blue-600 text-white rounded-full px-6 font-bold"
+          >
             Ir para o app →
           </Button>
         </div>
@@ -257,7 +369,8 @@ function Onboarding() {
             </div>
             <Progress value={progress} className="h-2" />
             <p className="text-slate-400 text-sm font-bold mt-2">
-              {completed.length} de 6 etapas concluídas{skipped.length ? ` · ${skipped.length} pulada(s)` : ""}
+              {completed.length} de 6 etapas concluídas
+              {skipped.length ? ` · ${skipped.length} pulada(s)` : ""}
             </p>
           </div>
 
@@ -312,10 +425,10 @@ function Onboarding() {
                       isDone
                         ? "border-green-500 bg-green-50"
                         : isSkipped
-                        ? "border-amber-300 bg-amber-50"
-                        : isActive
-                        ? "border-blue-600 bg-blue-50"
-                        : "border-slate-200 hover:border-slate-300"
+                          ? "border-amber-300 bg-amber-50"
+                          : isActive
+                            ? "border-blue-600 bg-blue-50"
+                            : "border-slate-200 hover:border-slate-300",
                     )}
                   >
                     <div
@@ -324,10 +437,10 @@ function Onboarding() {
                         isDone
                           ? "bg-green-500 text-white"
                           : isSkipped
-                          ? "bg-amber-400 text-white"
-                          : isActive
-                          ? "bg-blue-600 text-white"
-                          : "border-2 border-slate-300 text-slate-400"
+                            ? "bg-amber-400 text-white"
+                            : isActive
+                              ? "bg-blue-600 text-white"
+                              : "border-2 border-slate-300 text-slate-400",
                       )}
                     >
                       {isDone ? <Check className="w-4 h-4" /> : isSkipped ? "↷" : s.id}
@@ -335,9 +448,13 @@ function Onboarding() {
                     <div className="min-w-0">
                       <div className="font-black text-sm flex items-center gap-2">
                         {s.title}
-                        {hasDraft && !isDone && <span className="text-[9px] text-blue-600">rascunho</span>}
+                        {hasDraft && !isDone && (
+                          <span className="text-[9px] text-blue-600">rascunho</span>
+                        )}
                       </div>
-                      <div className="text-[10px] font-bold text-slate-400">{isSkipped ? "Pulada — retome quando quiser" : s.desc}</div>
+                      <div className="text-[10px] font-bold text-slate-400">
+                        {isSkipped ? "Pulada — retome quando quiser" : s.desc}
+                      </div>
                     </div>
                   </motion.button>
                 );
@@ -365,12 +482,19 @@ function Onboarding() {
                   {`Passo ${activeStepConfig.id} de 6`}
                 </Badge>
                 {!completed.includes(activeStepConfig.key) && (
-                  <Button variant="ghost" size="sm" onClick={() => handleStepSkip(activeStepConfig.key)} className="text-xs font-bold text-slate-500">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => handleStepSkip(activeStepConfig.key)}
+                    className="text-xs font-bold text-slate-500"
+                  >
                     Pular etapa
                   </Button>
                 )}
               </div>
-              <DialogTitle className="font-black text-2xl mt-2">{activeStepConfig.title}</DialogTitle>
+              <DialogTitle className="font-black text-2xl mt-2">
+                {activeStepConfig.title}
+              </DialogTitle>
               <DialogDescription className="text-slate-500 font-medium">
                 {activeStepConfig.desc}
               </DialogDescription>
@@ -381,17 +505,26 @@ function Onboarding() {
                 <StoreDataStep
                   tenantId={tenant.id}
                   initial={tenant}
-                  onComplete={async () => { await refresh(tenant.id); handleStepComplete("store_data"); }}
+                  onComplete={async () => {
+                    await refresh(tenant.id);
+                    handleStepComplete("store_data");
+                  }}
                 />
               ) : activeStepConfig.key === "first_product" && tenant ? (
                 <FirstProductStep
                   tenantId={tenant.id}
-                  onComplete={async () => { await refresh(tenant.id); handleStepComplete("first_product"); }}
+                  onComplete={async () => {
+                    await refresh(tenant.id);
+                    handleStepComplete("first_product");
+                  }}
                 />
               ) : activeStepConfig.key === "payment" && tenant ? (
                 <PaymentStep
                   tenantId={tenant.id}
-                  onComplete={async () => { await refresh(tenant.id); handleStepComplete("payment"); }}
+                  onComplete={async () => {
+                    await refresh(tenant.id);
+                    handleStepComplete("payment");
+                  }}
                 />
               ) : activeStepConfig.key === "pdv_tour" && tenant ? (
                 <PdvTourStep
@@ -399,7 +532,10 @@ function Onboarding() {
                   onComplete={async () => {
                     await supabase
                       .from("onboarding_steps")
-                      .upsert({ tenant_id: tenant.id, step: "pdv_tour" }, { onConflict: "tenant_id,step" });
+                      .upsert(
+                        { tenant_id: tenant.id, step: "pdv_tour" },
+                        { onConflict: "tenant_id,step" },
+                      );
                     await refresh(tenant.id);
                     handleStepComplete("pdv_tour");
                   }}
@@ -407,16 +543,21 @@ function Onboarding() {
               ) : activeStepConfig.key === "team" && tenant ? (
                 <TeamStep
                   tenantId={tenant.id}
-                  onComplete={async () => { await refresh(tenant.id); handleStepComplete("team"); }}
+                  onComplete={async () => {
+                    await refresh(tenant.id);
+                    handleStepComplete("team");
+                  }}
                 />
               ) : activeStepConfig.key === "whatsapp" && tenant ? (
                 <WhatsappStep
                   tenantId={tenant.id}
                   tenant={tenant}
-                  onComplete={async () => { await refresh(tenant.id); handleStepComplete("whatsapp"); }}
+                  onComplete={async () => {
+                    await refresh(tenant.id);
+                    handleStepComplete("whatsapp");
+                  }}
                 />
               ) : null}
-
             </div>
           </DialogContent>
         </Dialog>

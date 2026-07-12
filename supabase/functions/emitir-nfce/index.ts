@@ -8,7 +8,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { buildCors } from "../_shared/cors.ts";
 
-
 function basicAuth(token: string) {
   return `Basic ${btoa(`${token}:`)}`;
 }
@@ -161,17 +160,24 @@ Deno.serve(async (req) => {
       })
       .select("id")
       .single();
-    return json({ ok: false, status: "rejeitada", motivo: "certificado_invalido_ou_vencido", nota_id: notaRej?.id });
+    return json({
+      ok: false,
+      status: "rejeitada",
+      motivo: "certificado_invalido_ou_vencido",
+      nota_id: notaRej?.id,
+    });
   }
 
   const { data: itens, error: itensErr } = await admin
     .from("itens_venda")
-    .select(`
+    .select(
+      `
       id, quantidade, preco_unitario, total,
       produto:produto_id (
         id, nome, sku, ncm, csosn, cfop, origem_mercadoria, unidade_medida
       )
-    `)
+    `,
+    )
     .eq("venda_id", venda.id);
   if (itensErr) return json({ error: "itens_error", message: itensErr.message }, 500);
   if (!itens || itens.length === 0) return json({ error: "venda_sem_itens" }, 400);
@@ -191,10 +197,12 @@ Deno.serve(async (req) => {
       : [{ forma_pagamento: "01", valor_pagamento: (Number(venda.total) / 100).toFixed(2) }];
 
   // Indicador à vista (0) / a prazo (1)
-  const aPrazo =
-    (pagamentos || []).some(
-      (p: any) => ["credito_loja", "crediario", "boleto"].includes(p.forma_pagamento) || (p.parcelas || 1) > 1,
-    ) ? 1 : 0;
+  const aPrazo = (pagamentos || []).some(
+    (p: any) =>
+      ["credito_loja", "crediario", "boleto"].includes(p.forma_pagamento) || (p.parcelas || 1) > 1,
+  )
+    ? 1
+    : 0;
 
   let cliente: any = null;
   let clienteUF: string | null = null;
@@ -213,7 +221,9 @@ Deno.serve(async (req) => {
   const ufDestino = (clienteUF || "").toUpperCase();
   const cfopCalculado = ufDestino && ufDestino !== ufEmissor ? "6102" : "5102";
   const cfopFinal = isDevolucao
-    ? (ufDestino && ufDestino !== ufEmissor ? "2202" : "1202")
+    ? ufDestino && ufDestino !== ufEmissor
+      ? "2202"
+      : "1202"
     : cfopCalculado;
 
   let emitirOffline = isDevolucao === false && configFiscal.contingencia_manual === true;
@@ -236,14 +246,20 @@ Deno.serve(async (req) => {
     })
     .select("id")
     .single();
-  if (insErr || !novaNota) return json({ error: "nota_insert_failed", message: insErr?.message }, 500);
+  if (insErr || !novaNota)
+    return json({ error: "nota_insert_failed", message: insErr?.message }, 500);
 
   if (!FOCUS_KEY) {
     await admin
       .from("notas_fiscais")
       .update({ status: "rejeitada", motivo_rejeicao: "focus_nfe_api_key_nao_configurada" })
       .eq("id", novaNota.id);
-    return json({ ok: false, status: "rejeitada", motivo: "focus_nfe_api_key_nao_configurada", nota_id: novaNota.id });
+    return json({
+      ok: false,
+      status: "rejeitada",
+      motivo: "focus_nfe_api_key_nao_configurada",
+      nota_id: novaNota.id,
+    });
   }
 
   const itensTyped = itens as unknown as VendaItemRow[];
@@ -321,7 +337,11 @@ Deno.serve(async (req) => {
       clearTimeout(timeoutId);
       const text = await resp.text();
       let data: any = {};
-      try { data = JSON.parse(text); } catch { data = { raw: text }; }
+      try {
+        data = JSON.parse(text);
+      } catch {
+        data = { raw: text };
+      }
 
       if (resp.status === 200 || resp.status === 201) {
         const status = data.status === "autorizado" ? "autorizada" : "processando";
@@ -348,7 +368,9 @@ Deno.serve(async (req) => {
         numero: data.numero ?? null,
         serie: data.serie ?? null,
         chave_acesso: data.chave_nfe ?? data.chave_acesso ?? null,
-        xml_url: data.caminho_xml_nota_fiscal ? `${FOCUS_BASE}${data.caminho_xml_nota_fiscal}` : null,
+        xml_url: data.caminho_xml_nota_fiscal
+          ? `${FOCUS_BASE}${data.caminho_xml_nota_fiscal}`
+          : null,
         danfe_url: data.caminho_danfe ? `${FOCUS_BASE}${data.caminho_danfe}` : null,
       })
       .eq("id", novaNota.id);
@@ -356,7 +378,8 @@ Deno.serve(async (req) => {
 
   let outcome = await tentar(emitirOffline);
 
-  const podeFallback = !isDevolucao && endpoint === "nfce" && !emitirOffline && outcome.kind === "network_error";
+  const podeFallback =
+    !isDevolucao && endpoint === "nfce" && !emitirOffline && outcome.kind === "network_error";
   if (podeFallback) {
     console.warn("[emitir-nfce] fallback para contingência offline:", (outcome as any).message);
     emitirOffline = true;
@@ -373,18 +396,42 @@ Deno.serve(async (req) => {
 
   if (outcome.kind === "success") {
     await aplicarSucesso(outcome.data, outcome.status);
-    return json({ ok: true, status: outcome.status, nota_id: novaNota.id, focus_nfe_ref: refLocal, contingencia: emitirOffline });
+    return json({
+      ok: true,
+      status: outcome.status,
+      nota_id: novaNota.id,
+      focus_nfe_ref: refLocal,
+      contingencia: emitirOffline,
+    });
   }
   if (outcome.kind === "rejeitada") {
     await admin
       .from("notas_fiscais")
       .update({ status: "rejeitada", motivo_rejeicao: outcome.motivo })
       .eq("id", novaNota.id);
-    return json({ ok: false, status: "rejeitada", motivo: outcome.motivo, nota_id: novaNota.id, contingencia: emitirOffline });
+    return json({
+      ok: false,
+      status: "rejeitada",
+      motivo: outcome.motivo,
+      nota_id: novaNota.id,
+      contingencia: emitirOffline,
+    });
   }
   if (outcome.kind === "processando") {
-    return json({ ok: true, status: "processando", nota_id: novaNota.id, http_status: outcome.http_status, contingencia: emitirOffline });
+    return json({
+      ok: true,
+      status: "processando",
+      nota_id: novaNota.id,
+      http_status: outcome.http_status,
+      contingencia: emitirOffline,
+    });
   }
   console.error("[emitir-nfce] erro de rede final:", outcome.message);
-  return json({ ok: true, status: "processando", nota_id: novaNota.id, network_error: outcome.message, contingencia: emitirOffline });
+  return json({
+    ok: true,
+    status: "processando",
+    nota_id: novaNota.id,
+    network_error: outcome.message,
+    contingencia: emitirOffline,
+  });
 });

@@ -10,7 +10,16 @@
  *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
  */
 
-import { Search, Plus, Minus, QrCode, CreditCard, Check, Printer, MessageCircle } from "lucide-react";
+import {
+  Search,
+  Plus,
+  Minus,
+  QrCode,
+  CreditCard,
+  Check,
+  Printer,
+  MessageCircle,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useOnboardingDraft } from "@/lib/onboarding-progress";
@@ -21,10 +30,26 @@ interface Props {
 }
 
 const STEPS = [
-  { n: 1, title: "Busque e adicione produtos", desc: "Digite o nome ou código do produto e ele entra no carrinho." },
-  { n: 2, title: "Ajuste o carrinho", desc: "Aumente quantidades, aplique descontos e confira o total." },
-  { n: 3, title: "Escolha o pagamento", desc: "Selecione PIX, cartão ou outras formas e informe o valor." },
-  { n: 4, title: "Finalize e envie o comprovante", desc: "Imprima ou envie pelo WhatsApp direto para o cliente." },
+  {
+    n: 1,
+    title: "Busque e adicione produtos",
+    desc: "Digite o nome ou código do produto e ele entra no carrinho.",
+  },
+  {
+    n: 2,
+    title: "Ajuste o carrinho",
+    desc: "Aumente quantidades, aplique descontos e confira o total.",
+  },
+  {
+    n: 3,
+    title: "Escolha o pagamento",
+    desc: "Selecione PIX, cartão ou outras formas e informe o valor.",
+  },
+  {
+    n: 4,
+    title: "Finalize e envie o comprovante",
+    desc: "Imprima ou envie pelo WhatsApp direto para o cliente.",
+  },
 ];
 
 export function PdvTourStep({ tenantId, onComplete }: Props) {
@@ -46,7 +71,7 @@ export function PdvTourStep({ tenantId, onComplete }: Props) {
             key={s.n}
             className={cn(
               "h-2 rounded-full transition-all",
-              sub === s.n ? "w-8 bg-blue-600" : sub > s.n ? "w-2 bg-green-500" : "w-2 bg-slate-200"
+              sub === s.n ? "w-8 bg-blue-600" : sub > s.n ? "w-2 bg-green-500" : "w-2 bg-slate-200",
             )}
           />
         ))}
@@ -62,7 +87,13 @@ export function PdvTourStep({ tenantId, onComplete }: Props) {
             </div>
             <div className="grid grid-cols-2 gap-2">
               {["Vestido Floral", "Blusa Linho", "Calça Jeans", "Saia Midi"].map((p, i) => (
-                <div key={p} className={cn("bg-white rounded-xl p-3 border", i === 0 && "border-blue-600 animate-pulse")}>
+                <div
+                  key={p}
+                  className={cn(
+                    "bg-white rounded-xl p-3 border",
+                    i === 0 && "border-blue-600 animate-pulse",
+                  )}
+                >
                   <div className="font-bold text-xs">{p}</div>
                   <div className="text-xs text-blue-600 font-bold">R$ 1{i + 2}9,90</div>
                 </div>
@@ -73,19 +104,35 @@ export function PdvTourStep({ tenantId, onComplete }: Props) {
         {sub === 2 && (
           <div className="space-y-2">
             {["Vestido Floral", "Blusa Linho"].map((p, i) => (
-              <div key={p} className="bg-white rounded-xl p-3 border flex items-center justify-between">
+              <div
+                key={p}
+                className="bg-white rounded-xl p-3 border flex items-center justify-between"
+              >
                 <div className="font-bold text-sm">{p}</div>
                 <div className="flex items-center gap-2">
-                  <div className="w-6 h-6 rounded-full bg-slate-100 flex items-center justify-center"><Minus className="w-3 h-3" /></div>
+                  <div className="w-6 h-6 rounded-full bg-slate-100 flex items-center justify-center">
+                    <Minus className="w-3 h-3" />
+                  </div>
                   <span className="text-sm font-bold">{i + 1}</span>
-                  <div className="w-6 h-6 rounded-full bg-slate-100 flex items-center justify-center"><Plus className="w-3 h-3" /></div>
+                  <div className="w-6 h-6 rounded-full bg-slate-100 flex items-center justify-center">
+                    <Plus className="w-3 h-3" />
+                  </div>
                 </div>
               </div>
             ))}
             <div className="bg-white rounded-xl p-3 border space-y-1 text-sm">
-              <div className="flex justify-between text-slate-500"><span>Subtotal</span><span>R$ 269,80</span></div>
-              <div className="flex justify-between text-green-600"><span>Desconto</span><span>-R$ 20,00</span></div>
-              <div className="flex justify-between font-black text-blue-600 text-base"><span>Total</span><span>R$ 249,80</span></div>
+              <div className="flex justify-between text-slate-500">
+                <span>Subtotal</span>
+                <span>R$ 269,80</span>
+              </div>
+              <div className="flex justify-between text-green-600">
+                <span>Desconto</span>
+                <span>-R$ 20,00</span>
+              </div>
+              <div className="flex justify-between font-black text-blue-600 text-base">
+                <span>Total</span>
+                <span>R$ 249,80</span>
+              </div>
             </div>
           </div>
         )}
@@ -98,7 +145,13 @@ export function PdvTourStep({ tenantId, onComplete }: Props) {
                 { i: CreditCard, l: "Débito", active: false },
                 { i: QrCode, l: "Dinheiro", active: false },
               ].map(({ i: Ic, l, active }) => (
-                <div key={l} className={cn("bg-white rounded-xl p-4 border flex flex-col items-center gap-1", active && "border-blue-600 bg-blue-50")}>
+                <div
+                  key={l}
+                  className={cn(
+                    "bg-white rounded-xl p-4 border flex flex-col items-center gap-1",
+                    active && "border-blue-600 bg-blue-50",
+                  )}
+                >
                   <Ic className={cn("w-5 h-5", active ? "text-blue-600" : "text-slate-400")} />
                   <span className="text-xs font-bold">{l}</span>
                 </div>
@@ -135,11 +188,23 @@ export function PdvTourStep({ tenantId, onComplete }: Props) {
       </div>
 
       <div className="flex items-center justify-between pt-2">
-        <Button variant="outline" disabled={sub === 1} onClick={() => setSub((s) => s - 1)}>← Anterior</Button>
+        <Button variant="outline" disabled={sub === 1} onClick={() => setSub((s) => s - 1)}>
+          ← Anterior
+        </Button>
         {sub < 4 ? (
-          <Button onClick={() => setSub((s) => s + 1)} className="bg-blue-600 text-white">Próximo →</Button>
+          <Button onClick={() => setSub((s) => s + 1)} className="bg-blue-600 text-white">
+            Próximo →
+          </Button>
         ) : (
-          <Button onClick={() => { clearDraft(); onComplete(); }} className="bg-green-600 text-white">Concluir tour ✓</Button>
+          <Button
+            onClick={() => {
+              clearDraft();
+              onComplete();
+            }}
+            className="bg-green-600 text-white"
+          >
+            Concluir tour ✓
+          </Button>
         )}
       </div>
     </div>

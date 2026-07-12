@@ -64,16 +64,18 @@ export const LuFloatingButton: React.FC = () => {
             </p>
 
             <div className="grid grid-cols-2 gap-1.5">
-              {["Vendas de hoje", "Saldo do caixa", "Lançar despesa", "Contas pendentes"].map((s) => (
-                <Link
-                  key={s}
-                  to="/app/assistente"
-                  onClick={() => setOpen(false)}
-                  className="text-[9px] font-semibold text-slate-700 dark:text-slate-200 px-2 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-primary hover:text-primary hover:bg-primary/5 transition text-left"
-                >
-                  {s}
-                </Link>
-              ))}
+              {["Vendas de hoje", "Saldo do caixa", "Lançar despesa", "Contas pendentes"].map(
+                (s) => (
+                  <Link
+                    key={s}
+                    to="/app/assistente"
+                    onClick={() => setOpen(false)}
+                    className="text-[9px] font-semibold text-slate-700 dark:text-slate-200 px-2 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-primary hover:text-primary hover:bg-primary/5 transition text-left"
+                  >
+                    {s}
+                  </Link>
+                ),
+              )}
             </div>
 
             <Link

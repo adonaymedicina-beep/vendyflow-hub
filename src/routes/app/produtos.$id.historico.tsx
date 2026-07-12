@@ -20,19 +20,67 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import {
-  ArrowLeft, Package, Barcode, Tag, Building2, Truck, Activity,
-  Calendar, ShoppingCart, RotateCcw, Boxes, DollarSign, TrendingUp,
-  Clock, Award, Printer, FileDown, FileSpreadsheet, Share2, Search,
-  Plus, Minus, ArrowLeftRight, Edit, AlertTriangle, ClipboardCheck,
-  XCircle, History, Image as ImageIcon, ChevronRight
+  ArrowLeft,
+  Package,
+  Barcode,
+  Tag,
+  Building2,
+  Truck,
+  Activity,
+  Calendar,
+  ShoppingCart,
+  RotateCcw,
+  Boxes,
+  DollarSign,
+  TrendingUp,
+  Clock,
+  Award,
+  Printer,
+  FileDown,
+  FileSpreadsheet,
+  Share2,
+  Search,
+  Plus,
+  Minus,
+  ArrowLeftRight,
+  Edit,
+  AlertTriangle,
+  ClipboardCheck,
+  XCircle,
+  History,
+  Image as ImageIcon,
+  ChevronRight,
 } from "lucide-react";
 import {
-  LineChart, Line, BarChart, Bar, AreaChart, Area,
-  XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend
+  LineChart,
+  Line,
+  BarChart,
+  Bar,
+  AreaChart,
+  Area,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  Legend,
 } from "recharts";
 
 import { downloadXlsx, downloadPdfTable, withExportFeedback } from "@/lib/export-helpers";
@@ -43,29 +91,110 @@ export const Route = createFileRoute("/app/produtos/$id/historico")({
 });
 
 const brl = (v: number) => `R$ ${(v / 100).toLocaleString("pt-BR", { minimumFractionDigits: 2 })}`;
-const dt = (s?: string | null) => s ? new Date(s).toLocaleString("pt-BR") : "—";
-const dtShort = (s?: string | null) => s ? new Date(s).toLocaleDateString("pt-BR") : "—";
+const dt = (s?: string | null) => (s ? new Date(s).toLocaleString("pt-BR") : "—");
+const dtShort = (s?: string | null) => (s ? new Date(s).toLocaleDateString("pt-BR") : "—");
 
 type EventoTipo =
-  | "cadastro" | "entrada" | "compra" | "venda" | "devolucao" | "troca"
-  | "transferencia" | "ajuste" | "perda" | "preco" | "alteracao"
-  | "cancelamento" | "baixa" | "inventario";
+  | "cadastro"
+  | "entrada"
+  | "compra"
+  | "venda"
+  | "devolucao"
+  | "troca"
+  | "transferencia"
+  | "ajuste"
+  | "perda"
+  | "preco"
+  | "alteracao"
+  | "cancelamento"
+  | "baixa"
+  | "inventario";
 
 const eventoMeta: Record<EventoTipo, { label: string; icon: any; color: string; bg: string }> = {
-  cadastro:      { label: "Produto cadastrado",  icon: Plus,           color: "text-blue-600",    bg: "bg-blue-50 border-blue-200" },
-  entrada:       { label: "Entrada de estoque",  icon: Boxes,          color: "text-emerald-600", bg: "bg-emerald-50 border-emerald-200" },
-  compra:        { label: "Compra fornecedor",   icon: Truck,          color: "text-emerald-700", bg: "bg-emerald-50 border-emerald-200" },
-  venda:         { label: "Venda realizada",     icon: ShoppingCart,   color: "text-indigo-600",  bg: "bg-indigo-50 border-indigo-200" },
-  devolucao:     { label: "Devolução",           icon: RotateCcw,      color: "text-amber-600",   bg: "bg-amber-50 border-amber-200" },
-  troca:         { label: "Troca de produto",    icon: ArrowLeftRight, color: "text-purple-600",  bg: "bg-purple-50 border-purple-200" },
-  transferencia: { label: "Transferência",       icon: ArrowLeftRight, color: "text-cyan-600",    bg: "bg-cyan-50 border-cyan-200" },
-  ajuste:        { label: "Ajuste manual",       icon: Edit,           color: "text-slate-600",   bg: "bg-slate-50 border-slate-200" },
-  perda:         { label: "Perda / avaria",      icon: AlertTriangle,  color: "text-red-600",     bg: "bg-red-50 border-red-200" },
-  preco:         { label: "Alteração de preço",  icon: DollarSign,     color: "text-yellow-600",  bg: "bg-yellow-50 border-yellow-200" },
-  alteracao:     { label: "Cadastro alterado",   icon: Edit,           color: "text-slate-600",   bg: "bg-slate-50 border-slate-200" },
-  cancelamento:  { label: "Venda cancelada",     icon: XCircle,        color: "text-rose-600",    bg: "bg-rose-50 border-rose-200" },
-  baixa:         { label: "Baixa de estoque",    icon: Minus,          color: "text-orange-600",  bg: "bg-orange-50 border-orange-200" },
-  inventario:    { label: "Inventário",          icon: ClipboardCheck, color: "text-teal-600",    bg: "bg-teal-50 border-teal-200" },
+  cadastro: {
+    label: "Produto cadastrado",
+    icon: Plus,
+    color: "text-blue-600",
+    bg: "bg-blue-50 border-blue-200",
+  },
+  entrada: {
+    label: "Entrada de estoque",
+    icon: Boxes,
+    color: "text-emerald-600",
+    bg: "bg-emerald-50 border-emerald-200",
+  },
+  compra: {
+    label: "Compra fornecedor",
+    icon: Truck,
+    color: "text-emerald-700",
+    bg: "bg-emerald-50 border-emerald-200",
+  },
+  venda: {
+    label: "Venda realizada",
+    icon: ShoppingCart,
+    color: "text-indigo-600",
+    bg: "bg-indigo-50 border-indigo-200",
+  },
+  devolucao: {
+    label: "Devolução",
+    icon: RotateCcw,
+    color: "text-amber-600",
+    bg: "bg-amber-50 border-amber-200",
+  },
+  troca: {
+    label: "Troca de produto",
+    icon: ArrowLeftRight,
+    color: "text-purple-600",
+    bg: "bg-purple-50 border-purple-200",
+  },
+  transferencia: {
+    label: "Transferência",
+    icon: ArrowLeftRight,
+    color: "text-cyan-600",
+    bg: "bg-cyan-50 border-cyan-200",
+  },
+  ajuste: {
+    label: "Ajuste manual",
+    icon: Edit,
+    color: "text-slate-600",
+    bg: "bg-slate-50 border-slate-200",
+  },
+  perda: {
+    label: "Perda / avaria",
+    icon: AlertTriangle,
+    color: "text-red-600",
+    bg: "bg-red-50 border-red-200",
+  },
+  preco: {
+    label: "Alteração de preço",
+    icon: DollarSign,
+    color: "text-yellow-600",
+    bg: "bg-yellow-50 border-yellow-200",
+  },
+  alteracao: {
+    label: "Cadastro alterado",
+    icon: Edit,
+    color: "text-slate-600",
+    bg: "bg-slate-50 border-slate-200",
+  },
+  cancelamento: {
+    label: "Venda cancelada",
+    icon: XCircle,
+    color: "text-rose-600",
+    bg: "bg-rose-50 border-rose-200",
+  },
+  baixa: {
+    label: "Baixa de estoque",
+    icon: Minus,
+    color: "text-orange-600",
+    bg: "bg-orange-50 border-orange-200",
+  },
+  inventario: {
+    label: "Inventário",
+    icon: ClipboardCheck,
+    color: "text-teal-600",
+    bg: "bg-teal-50 border-teal-200",
+  },
 };
 
 function HistoricoProduto() {
@@ -77,7 +206,11 @@ function HistoricoProduto() {
   const [exportando, setExportando] = useState<null | "excel" | "pdf">(null);
 
   // Produto: valida que pertence ao tenant ativo (RLS + filtro explícito).
-  const { data: produto, isLoading, isError } = useQuery({
+  const {
+    data: produto,
+    isLoading,
+    isError,
+  } = useQuery({
     queryKey: ["produto-detalhe", id, tenantId],
     enabled: !!id && !!tenantId,
     queryFn: async () => {
@@ -116,7 +249,9 @@ function HistoricoProduto() {
       if (varianteIds.length === 0) return [];
       const { data, error } = await supabase
         .from("movimentacoes_estoque")
-        .select("id, tipo, quantidade, motivo, created_at, created_by, variante_id, loja_id, tenant_id")
+        .select(
+          "id, tipo, quantidade, motivo, created_at, created_by, variante_id, loja_id, tenant_id",
+        )
         .eq("tenant_id", tenantId!)
         .in("variante_id", varianteIds)
         .order("created_at", { ascending: false })
@@ -146,15 +281,20 @@ function HistoricoProduto() {
 
   const estoqueAtual = useMemo(
     () => produto?.produto_variantes?.reduce((s: number, v: any) => s + (v.estoque || 0), 0) || 0,
-    [produto]
+    [produto],
   );
 
   const stats = useMemo(() => {
-    const finalizadas = itensVenda.filter((i: any) => i.vendas?.status !== "cancelada" && i.vendas?.status !== "devolvida");
+    const finalizadas = itensVenda.filter(
+      (i: any) => i.vendas?.status !== "cancelada" && i.vendas?.status !== "devolvida",
+    );
     const vendidas = finalizadas.reduce((s: number, i: any) => s + (i.quantidade || 0), 0);
-    const faturado = finalizadas.reduce((s: number, i: any) => s + ((i.preco_unitario || 0) * (i.quantidade || 0)), 0);
+    const faturado = finalizadas.reduce(
+      (s: number, i: any) => s + (i.preco_unitario || 0) * (i.quantidade || 0),
+      0,
+    );
     const custoUnit = produto?.preco_custo || 0;
-    const lucro = faturado - (vendidas * custoUnit);
+    const lucro = faturado - vendidas * custoUnit;
     const ultimaVenda = itensVenda[0]?.vendas?.created_at;
     const ultimaMov = movs[0]?.created_at;
     return { vendidas, faturado, lucro, ultimaVenda, ultimaMov };
@@ -239,54 +379,89 @@ function HistoricoProduto() {
     return eventos.sort((a, b) => new Date(b.data).getTime() - new Date(a.data).getTime());
   }, [produto, movs, itensVenda, auditoria]);
 
-  const timelineFiltrada = timeline.filter(e => {
+  const timelineFiltrada = timeline.filter((e) => {
     if (tipoFiltro !== "todos" && e.tipo !== tipoFiltro) return false;
-    if (search && !`${eventoMeta[e.tipo].label} ${e.usuario} ${e.obs ?? ""} ${e.referencia ?? ""}`.toLowerCase().includes(search.toLowerCase())) return false;
+    if (
+      search &&
+      !`${eventoMeta[e.tipo].label} ${e.usuario} ${e.obs ?? ""} ${e.referencia ?? ""}`
+        .toLowerCase()
+        .includes(search.toLowerCase())
+    )
+      return false;
     return true;
   });
 
   // Gráficos mensais
   const chartData = useMemo(() => {
-    const meses: Record<string, { mes: string; vendas: number; faturamento: number; lucro: number; estoque: number }> = {};
+    const meses: Record<
+      string,
+      { mes: string; vendas: number; faturamento: number; lucro: number; estoque: number }
+    > = {};
     const custoUnit = produto?.preco_custo || 0;
     itensVenda.forEach((i: any) => {
       const d = new Date(i.vendas?.created_at || i.created_at);
       const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-      if (!meses[key]) meses[key] = { mes: key, vendas: 0, faturamento: 0, lucro: 0, estoque: estoqueAtual };
+      if (!meses[key])
+        meses[key] = { mes: key, vendas: 0, faturamento: 0, lucro: 0, estoque: estoqueAtual };
       meses[key].vendas += i.quantidade || 0;
       meses[key].faturamento += ((i.preco_unitario || 0) * (i.quantidade || 0)) / 100;
       meses[key].lucro += (((i.preco_unitario || 0) - custoUnit) * (i.quantidade || 0)) / 100;
     });
-    return Object.values(meses).sort((a, b) => a.mes.localeCompare(b.mes)).slice(-12);
+    return Object.values(meses)
+      .sort((a, b) => a.mes.localeCompare(b.mes))
+      .slice(-12);
   }, [itensVenda, produto, estoqueAtual]);
 
-  const devolucoes = itensVenda.filter((i: any) => i.vendas?.status === "devolvida" || i.vendas?.status === "cancelada");
+  const devolucoes = itensVenda.filter(
+    (i: any) => i.vendas?.status === "devolvida" || i.vendas?.status === "cancelada",
+  );
 
   if (isLoading) return <div className="p-8 text-slate-500">Carregando dossiê do produto...</div>;
-  if (isError) return (
-    <div className="p-8">
-      <Link to="/app/produtos"><Button variant="ghost"><ArrowLeft className="w-4 h-4 mr-2" />Voltar</Button></Link>
-      <Card className="mt-6 p-12 text-center"><p className="text-red-500">Erro ao carregar histórico do produto</p></Card>
-    </div>
-  );
-  if (!produto) return (
-    <div className="p-8">
-      <Link to="/app/produtos"><Button variant="ghost"><ArrowLeft className="w-4 h-4 mr-2" />Voltar</Button></Link>
-      <Card className="mt-6 p-12 text-center"><p className="text-slate-500">Produto não encontrado neste tenant</p></Card>
-    </div>
-  );
+  if (isError)
+    return (
+      <div className="p-8">
+        <Link to="/app/produtos">
+          <Button variant="ghost">
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            Voltar
+          </Button>
+        </Link>
+        <Card className="mt-6 p-12 text-center">
+          <p className="text-red-500">Erro ao carregar histórico do produto</p>
+        </Card>
+      </div>
+    );
+  if (!produto)
+    return (
+      <div className="p-8">
+        <Link to="/app/produtos">
+          <Button variant="ghost">
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            Voltar
+          </Button>
+        </Link>
+        <Card className="mt-6 p-12 text-center">
+          <p className="text-slate-500">Produto não encontrado neste tenant</p>
+        </Card>
+      </div>
+    );
 
   const fotoUrl = produto.fotos_produto?.[0]?.url_imagem;
-  const statusBadge = produto.ativo
-    ? <Badge className="bg-emerald-500 hover:bg-emerald-600">Ativo</Badge>
-    : <Badge variant="secondary">Inativo</Badge>;
+  const statusBadge = produto.ativo ? (
+    <Badge className="bg-emerald-500 hover:bg-emerald-600">Ativo</Badge>
+  ) : (
+    <Badge variant="secondary">Inativo</Badge>
+  );
 
   return (
     <div className="p-4 md:p-6 space-y-6 animate-in fade-in duration-500">
       {/* Breadcrumb / actions */}
       <div className="flex items-center justify-between flex-wrap gap-4">
         <div className="flex items-center gap-2 text-sm text-slate-500">
-          <Link to="/app/produtos" className="hover:text-slate-900 font-medium flex items-center gap-1">
+          <Link
+            to="/app/produtos"
+            className="hover:text-slate-900 font-medium flex items-center gap-1"
+          >
             <ArrowLeft className="w-4 h-4" /> Produtos
           </Link>
           <ChevronRight className="w-4 h-4" />
@@ -326,9 +501,12 @@ function HistoricoProduto() {
               )
             }
           >
-            {exportando === "excel"
-              ? <Loader2 className="w-4 h-4 animate-spin" />
-              : <FileSpreadsheet className="w-4 h-4" />} Excel
+            {exportando === "excel" ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <FileSpreadsheet className="w-4 h-4" />
+            )}{" "}
+            Excel
           </Button>
           <Button
             variant="outline"
@@ -355,9 +533,12 @@ function HistoricoProduto() {
               )
             }
           >
-            {exportando === "pdf"
-              ? <Loader2 className="w-4 h-4 animate-spin" />
-              : <FileDown className="w-4 h-4" />} PDF
+            {exportando === "pdf" ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <FileDown className="w-4 h-4" />
+            )}{" "}
+            PDF
           </Button>
         </div>
       </div>
@@ -366,23 +547,44 @@ function HistoricoProduto() {
       <div className="bg-white border border-slate-200 rounded-xl p-5 md:p-6">
         <div className="flex flex-col lg:flex-row gap-5">
           <div className="w-28 h-28 lg:w-32 lg:h-32 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center shrink-0 overflow-hidden">
-            {fotoUrl ? <img src={fotoUrl} alt={produto.nome} className="w-full h-full object-cover" />
-              : <ImageIcon className="w-12 h-12 text-slate-300" />}
+            {fotoUrl ? (
+              <img src={fotoUrl} alt={produto.nome} className="w-full h-full object-cover" />
+            ) : (
+              <ImageIcon className="w-12 h-12 text-slate-300" />
+            )}
           </div>
           <div className="flex-1 min-w-0">
             <div className="flex flex-wrap items-center gap-2 mb-2">
               {statusBadge}
-              <Badge variant="outline" className="font-medium text-slate-600">Dossiê completo</Badge>
+              <Badge variant="outline" className="font-medium text-slate-600">
+                Dossiê completo
+              </Badge>
             </div>
-            <h1 className="text-2xl lg:text-3xl font-bold tracking-tight text-slate-900 mb-1">{produto.nome}</h1>
-            {produto.descricao && <p className="text-sm text-slate-500 mb-4 line-clamp-2">{produto.descricao}</p>}
+            <h1 className="text-2xl lg:text-3xl font-bold tracking-tight text-slate-900 mb-1">
+              {produto.nome}
+            </h1>
+            {produto.descricao && (
+              <p className="text-sm text-slate-500 mb-4 line-clamp-2">{produto.descricao}</p>
+            )}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-4">
               <Info icon={Tag} label="SKU" value={produto.sku || "—"} />
-              <Info icon={Barcode} label="Cód. de barras" value={produto.codigo_barras || produto.ean || "—"} />
-              <Info icon={Building2} label="Categoria" value={produto.categorias?.nome || "Sem categoria"} />
+              <Info
+                icon={Barcode}
+                label="Cód. de barras"
+                value={produto.codigo_barras || produto.ean || "—"}
+              />
+              <Info
+                icon={Building2}
+                label="Categoria"
+                value={produto.categorias?.nome || "Sem categoria"}
+              />
               <Info icon={Award} label="NCM" value={produto.ncm || "—"} />
               <Info icon={Boxes} label="Estoque atual" value={`${estoqueAtual} un`} />
-              <Info icon={DollarSign} label="Preço de venda" value={brl(produto.preco_venda || 0)} />
+              <Info
+                icon={DollarSign}
+                label="Preço de venda"
+                value={brl(produto.preco_venda || 0)}
+              />
               <Info icon={Calendar} label="Cadastrado em" value={dtShort(produto.created_at)} />
               <Info icon={Clock} label="Última venda" value={dtShort(stats.ultimaVenda)} />
             </div>
@@ -392,26 +594,82 @@ function HistoricoProduto() {
 
       {/* Cards de resumo */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <Kpi icon={ShoppingCart} label="Qtd vendida" value={`${stats.vendidas}`} color="text-indigo-600" />
-        <Kpi icon={DollarSign} label="Faturado" value={brl(stats.faturado)} color="text-slate-900" />
-        <Kpi icon={TrendingUp} label="Lucro estimado" value={brl(stats.lucro)} color="text-emerald-600" />
-        <Kpi icon={RotateCcw} label="Devoluções" value={`${devolucoes.length}`} color="text-amber-600" />
+        <Kpi
+          icon={ShoppingCart}
+          label="Qtd vendida"
+          value={`${stats.vendidas}`}
+          color="text-indigo-600"
+        />
+        <Kpi
+          icon={DollarSign}
+          label="Faturado"
+          value={brl(stats.faturado)}
+          color="text-slate-900"
+        />
+        <Kpi
+          icon={TrendingUp}
+          label="Lucro estimado"
+          value={brl(stats.lucro)}
+          color="text-emerald-600"
+        />
+        <Kpi
+          icon={RotateCcw}
+          label="Devoluções"
+          value={`${devolucoes.length}`}
+          color="text-amber-600"
+        />
         <Kpi icon={Boxes} label="Estoque atual" value={`${estoqueAtual}`} color="text-slate-900" />
-        <Kpi icon={Activity} label="Movimentações" value={`${movs.length}`} color="text-slate-900" />
-        <Kpi icon={TrendingUp} label="Giro" value={estoqueAtual > 0 ? `${(stats.vendidas / estoqueAtual).toFixed(2)}x` : "—"} color="text-slate-900" />
-        <Kpi icon={Clock} label="Última mov." value={dtShort(stats.ultimaMov)} color="text-slate-900" />
+        <Kpi
+          icon={Activity}
+          label="Movimentações"
+          value={`${movs.length}`}
+          color="text-slate-900"
+        />
+        <Kpi
+          icon={TrendingUp}
+          label="Giro"
+          value={estoqueAtual > 0 ? `${(stats.vendidas / estoqueAtual).toFixed(2)}x` : "—"}
+          color="text-slate-900"
+        />
+        <Kpi
+          icon={Clock}
+          label="Última mov."
+          value={dtShort(stats.ultimaMov)}
+          color="text-slate-900"
+        />
       </div>
 
       {/* Tabs */}
       <Tabs value={tab} onValueChange={setTab} className="space-y-4">
         <TabsList className="bg-white border border-slate-200 p-1 h-11 rounded-xl flex-wrap justify-start">
-          <TabsTrigger value="timeline" className="rounded-lg font-medium gap-2"><History className="w-4 h-4" />Timeline</TabsTrigger>
-          <TabsTrigger value="vendas" className="rounded-lg font-medium gap-2"><ShoppingCart className="w-4 h-4" />Vendas</TabsTrigger>
-          <TabsTrigger value="devolucoes" className="rounded-lg font-medium gap-2"><RotateCcw className="w-4 h-4" />Devoluções</TabsTrigger>
-          <TabsTrigger value="estoque" className="rounded-lg font-medium gap-2"><Boxes className="w-4 h-4" />Estoque</TabsTrigger>
-          <TabsTrigger value="precos" className="rounded-lg font-medium gap-2"><DollarSign className="w-4 h-4" />Preços</TabsTrigger>
-          <TabsTrigger value="auditoria" className="rounded-lg font-medium gap-2"><ClipboardCheck className="w-4 h-4" />Auditoria</TabsTrigger>
-          <TabsTrigger value="graficos" className="rounded-lg font-medium gap-2"><TrendingUp className="w-4 h-4" />Indicadores</TabsTrigger>
+          <TabsTrigger value="timeline" className="rounded-lg font-medium gap-2">
+            <History className="w-4 h-4" />
+            Timeline
+          </TabsTrigger>
+          <TabsTrigger value="vendas" className="rounded-lg font-medium gap-2">
+            <ShoppingCart className="w-4 h-4" />
+            Vendas
+          </TabsTrigger>
+          <TabsTrigger value="devolucoes" className="rounded-lg font-medium gap-2">
+            <RotateCcw className="w-4 h-4" />
+            Devoluções
+          </TabsTrigger>
+          <TabsTrigger value="estoque" className="rounded-lg font-medium gap-2">
+            <Boxes className="w-4 h-4" />
+            Estoque
+          </TabsTrigger>
+          <TabsTrigger value="precos" className="rounded-lg font-medium gap-2">
+            <DollarSign className="w-4 h-4" />
+            Preços
+          </TabsTrigger>
+          <TabsTrigger value="auditoria" className="rounded-lg font-medium gap-2">
+            <ClipboardCheck className="w-4 h-4" />
+            Auditoria
+          </TabsTrigger>
+          <TabsTrigger value="graficos" className="rounded-lg font-medium gap-2">
+            <TrendingUp className="w-4 h-4" />
+            Indicadores
+          </TabsTrigger>
         </TabsList>
 
         {/* Timeline */}
@@ -419,21 +677,33 @@ function HistoricoProduto() {
           <Card className="border border-slate-200 shadow-none rounded-xl">
             <CardHeader className="flex flex-row items-center justify-between gap-4 flex-wrap">
               <div>
-                <CardTitle className="text-lg font-semibold text-slate-900">Linha do tempo</CardTitle>
-                <p className="text-sm text-slate-500 font-bold">{timelineFiltrada.length} eventos encontrados</p>
+                <CardTitle className="text-lg font-semibold text-slate-900">
+                  Linha do tempo
+                </CardTitle>
+                <p className="text-sm text-slate-500 font-bold">
+                  {timelineFiltrada.length} eventos encontrados
+                </p>
               </div>
               <div className="flex gap-2 flex-wrap">
                 <div className="relative">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                  <Input placeholder="Buscar evento..." value={search} onChange={e => setSearch(e.target.value)}
-                    className="pl-9 w-64 rounded-xl" />
+                  <Input
+                    placeholder="Buscar evento..."
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    className="pl-9 w-64 rounded-xl"
+                  />
                 </div>
                 <Select value={tipoFiltro} onValueChange={setTipoFiltro}>
-                  <SelectTrigger className="w-48 rounded-xl"><SelectValue /></SelectTrigger>
+                  <SelectTrigger className="w-48 rounded-xl">
+                    <SelectValue />
+                  </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="todos">Todos os eventos</SelectItem>
                     {Object.entries(eventoMeta).map(([k, v]) => (
-                      <SelectItem key={k} value={k}>{v.label}</SelectItem>
+                      <SelectItem key={k} value={k}>
+                        {v.label}
+                      </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
@@ -441,7 +711,9 @@ function HistoricoProduto() {
             </CardHeader>
             <CardContent>
               {timelineFiltrada.length === 0 ? (
-                <div className="text-center py-12 text-slate-400">Nenhum evento registrado ainda</div>
+                <div className="text-center py-12 text-slate-400">
+                  Nenhum evento registrado ainda
+                </div>
               ) : (
                 <div className="relative pl-8 space-y-4 before:content-[''] before:absolute before:left-3 before:top-2 before:bottom-2 before:w-0.5 before:bg-gradient-to-b before:from-indigo-200 before:via-purple-200 before:to-pink-200 dark:before:from-indigo-900 dark:before:via-purple-900 dark:before:to-pink-900">
                   {timelineFiltrada.map((e, i) => {
@@ -449,26 +721,50 @@ function HistoricoProduto() {
                     const Icon = meta.icon;
                     return (
                       <div key={i} className="relative group">
-                        <div className={`absolute -left-8 top-2 w-7 h-7 rounded-full ${meta.bg} border-2 flex items-center justify-center shadow-sm`}>
+                        <div
+                          className={`absolute -left-8 top-2 w-7 h-7 rounded-full ${meta.bg} border-2 flex items-center justify-center shadow-sm`}
+                        >
                           <Icon className={`w-3.5 h-3.5 ${meta.color}`} />
                         </div>
-                        <div className={`p-4 rounded-2xl border ${meta.bg} hover:shadow-md transition-all dark:bg-slate-800/50 dark:border-slate-700`}>
+                        <div
+                          className={`p-4 rounded-2xl border ${meta.bg} hover:shadow-md transition-all dark:bg-slate-800/50 dark:border-slate-700`}
+                        >
                           <div className="flex items-start justify-between gap-4 flex-wrap">
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center gap-2 flex-wrap">
-                                <span className={`font-black text-sm ${meta.color}`}>{meta.label}</span>
-                                {e.qtd != null && <Badge variant="outline" className="font-bold">{e.qtd > 0 ? `+${e.qtd}` : e.qtd} un</Badge>}
-                                {e.saldo != null && <Badge variant="secondary" className="font-bold">Saldo: {e.saldo}</Badge>}
+                                <span className={`font-black text-sm ${meta.color}`}>
+                                  {meta.label}
+                                </span>
+                                {e.qtd != null && (
+                                  <Badge variant="outline" className="font-bold">
+                                    {e.qtd > 0 ? `+${e.qtd}` : e.qtd} un
+                                  </Badge>
+                                )}
+                                {e.saldo != null && (
+                                  <Badge variant="secondary" className="font-bold">
+                                    Saldo: {e.saldo}
+                                  </Badge>
+                                )}
                               </div>
-                              {e.obs && <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">{e.obs}</p>}
+                              {e.obs && (
+                                <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">
+                                  {e.obs}
+                                </p>
+                              )}
                               <div className="flex items-center gap-2 mt-2 flex-wrap">
-                                <span className="text-xs text-slate-400 font-bold">por {e.usuario}</span>
+                                <span className="text-xs text-slate-400 font-bold">
+                                  por {e.usuario}
+                                </span>
                                 {e.referencia && (
-                                  <Badge variant="outline" className="font-mono text-[10px]">{e.referencia}</Badge>
+                                  <Badge variant="outline" className="font-mono text-[10px]">
+                                    {e.referencia}
+                                  </Badge>
                                 )}
                               </div>
                             </div>
-                            <span className="text-xs font-bold text-slate-500 whitespace-nowrap">{dt(e.data)}</span>
+                            <span className="text-xs font-bold text-slate-500 whitespace-nowrap">
+                              {dt(e.data)}
+                            </span>
                           </div>
                         </div>
                       </div>
@@ -483,24 +779,53 @@ function HistoricoProduto() {
         {/* Vendas */}
         <TabsContent value="vendas">
           <Card className="border border-slate-200 shadow-none rounded-xl">
-            <CardHeader><CardTitle className="text-lg font-semibold text-slate-900">Histórico de vendas</CardTitle></CardHeader>
+            <CardHeader>
+              <CardTitle className="text-lg font-semibold text-slate-900">
+                Histórico de vendas
+              </CardTitle>
+            </CardHeader>
             <CardContent>
               <Table>
-                <TableHeader><TableRow>
-                  <TableHead>Data</TableHead><TableHead>Pedido</TableHead><TableHead>Cliente</TableHead>
-                  <TableHead>Qtd</TableHead><TableHead>Vlr unit</TableHead><TableHead>Total</TableHead><TableHead>Status</TableHead>
-                </TableRow></TableHeader>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Data</TableHead>
+                    <TableHead>Pedido</TableHead>
+                    <TableHead>Cliente</TableHead>
+                    <TableHead>Qtd</TableHead>
+                    <TableHead>Vlr unit</TableHead>
+                    <TableHead>Total</TableHead>
+                    <TableHead>Status</TableHead>
+                  </TableRow>
+                </TableHeader>
                 <TableBody>
-                  {itensVenda.length === 0 && <TableRow><TableCell colSpan={7} className="text-center text-slate-400 py-8">Nenhuma venda registrada</TableCell></TableRow>}
+                  {itensVenda.length === 0 && (
+                    <TableRow>
+                      <TableCell colSpan={7} className="text-center text-slate-400 py-8">
+                        Nenhuma venda registrada
+                      </TableCell>
+                    </TableRow>
+                  )}
                   {itensVenda.map((i: any) => (
                     <TableRow key={i.id}>
                       <TableCell>{dtShort(i.vendas?.created_at)}</TableCell>
-                      <TableCell className="font-mono text-xs">#{(i.vendas?.id || "").slice(0, 8)}</TableCell>
-                      <TableCell className="font-semibold">{i.vendas?.clientes?.nome || "Venda balcão"}</TableCell>
+                      <TableCell className="font-mono text-xs">
+                        #{(i.vendas?.id || "").slice(0, 8)}
+                      </TableCell>
+                      <TableCell className="font-semibold">
+                        {i.vendas?.clientes?.nome || "Venda balcão"}
+                      </TableCell>
                       <TableCell>{i.quantidade}</TableCell>
                       <TableCell>{brl(i.preco_unitario || 0)}</TableCell>
-                      <TableCell className="font-bold">{brl((i.preco_unitario || 0) * (i.quantidade || 0))}</TableCell>
-                      <TableCell><Badge variant={i.vendas?.status === "finalizada" ? "default" : "secondary"}>{i.vendas?.status || "—"}</Badge></TableCell>
+                      <TableCell className="font-bold">
+                        {brl((i.preco_unitario || 0) * (i.quantidade || 0))}
+                      </TableCell>
+                      <TableCell>
+                        <Badge
+                          variant={i.vendas?.status === "finalizada" ? "default" : "secondary"}
+                        >
+                          {i.vendas?.status || "—"}
+                        </Badge>
+                      </TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
@@ -512,23 +837,43 @@ function HistoricoProduto() {
         {/* Devoluções */}
         <TabsContent value="devolucoes">
           <Card className="border border-slate-200 shadow-none rounded-xl">
-            <CardHeader><CardTitle className="text-lg font-semibold text-slate-900">Devoluções e cancelamentos</CardTitle></CardHeader>
+            <CardHeader>
+              <CardTitle className="text-lg font-semibold text-slate-900">
+                Devoluções e cancelamentos
+              </CardTitle>
+            </CardHeader>
             <CardContent>
               <Table>
-                <TableHeader><TableRow>
-                  <TableHead>Data</TableHead><TableHead>Pedido</TableHead><TableHead>Cliente</TableHead>
-                  <TableHead>Qtd</TableHead><TableHead>Motivo</TableHead><TableHead>Status</TableHead>
-                </TableRow></TableHeader>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Data</TableHead>
+                    <TableHead>Pedido</TableHead>
+                    <TableHead>Cliente</TableHead>
+                    <TableHead>Qtd</TableHead>
+                    <TableHead>Motivo</TableHead>
+                    <TableHead>Status</TableHead>
+                  </TableRow>
+                </TableHeader>
                 <TableBody>
-                  {devolucoes.length === 0 && <TableRow><TableCell colSpan={6} className="text-center text-slate-400 py-8">Nenhuma devolução registrada</TableCell></TableRow>}
+                  {devolucoes.length === 0 && (
+                    <TableRow>
+                      <TableCell colSpan={6} className="text-center text-slate-400 py-8">
+                        Nenhuma devolução registrada
+                      </TableCell>
+                    </TableRow>
+                  )}
                   {devolucoes.map((i: any) => (
                     <TableRow key={i.id}>
                       <TableCell>{dtShort(i.vendas?.created_at)}</TableCell>
-                      <TableCell className="font-mono text-xs">#{(i.vendas?.id || "").slice(0, 8)}</TableCell>
+                      <TableCell className="font-mono text-xs">
+                        #{(i.vendas?.id || "").slice(0, 8)}
+                      </TableCell>
                       <TableCell>{i.vendas?.clientes?.nome || "—"}</TableCell>
                       <TableCell>{i.quantidade}</TableCell>
                       <TableCell className="text-slate-500">—</TableCell>
-                      <TableCell><Badge variant="secondary">{i.vendas?.status}</Badge></TableCell>
+                      <TableCell>
+                        <Badge variant="secondary">{i.vendas?.status}</Badge>
+                      </TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
@@ -540,19 +885,39 @@ function HistoricoProduto() {
         {/* Estoque */}
         <TabsContent value="estoque">
           <Card className="border border-slate-200 shadow-none rounded-xl">
-            <CardHeader><CardTitle className="text-lg font-semibold text-slate-900">Movimentações de estoque</CardTitle></CardHeader>
+            <CardHeader>
+              <CardTitle className="text-lg font-semibold text-slate-900">
+                Movimentações de estoque
+              </CardTitle>
+            </CardHeader>
             <CardContent>
               <Table>
-                <TableHeader><TableRow>
-                  <TableHead>Data/Hora</TableHead><TableHead>Tipo</TableHead><TableHead>Quantidade</TableHead>
-                  <TableHead>Saldo anterior</TableHead><TableHead>Saldo atual</TableHead><TableHead>Observação</TableHead>
-                </TableRow></TableHeader>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Data/Hora</TableHead>
+                    <TableHead>Tipo</TableHead>
+                    <TableHead>Quantidade</TableHead>
+                    <TableHead>Saldo anterior</TableHead>
+                    <TableHead>Saldo atual</TableHead>
+                    <TableHead>Observação</TableHead>
+                  </TableRow>
+                </TableHeader>
                 <TableBody>
-                  {movs.length === 0 && <TableRow><TableCell colSpan={6} className="text-center text-slate-400 py-8">Nenhuma movimentação</TableCell></TableRow>}
+                  {movs.length === 0 && (
+                    <TableRow>
+                      <TableCell colSpan={6} className="text-center text-slate-400 py-8">
+                        Nenhuma movimentação
+                      </TableCell>
+                    </TableRow>
+                  )}
                   {movs.map((m: any) => (
                     <TableRow key={m.id}>
                       <TableCell>{dt(m.created_at)}</TableCell>
-                      <TableCell><Badge variant="outline" className="capitalize">{m.tipo}</Badge></TableCell>
+                      <TableCell>
+                        <Badge variant="outline" className="capitalize">
+                          {m.tipo}
+                        </Badge>
+                      </TableCell>
                       <TableCell className="font-bold">{m.quantidade}</TableCell>
                       <TableCell>{m.saldo_anterior ?? "—"}</TableCell>
                       <TableCell className="font-bold">{m.saldo_apos ?? "—"}</TableCell>
@@ -568,7 +933,11 @@ function HistoricoProduto() {
         {/* Preços */}
         <TabsContent value="precos">
           <Card className="border border-slate-200 shadow-none rounded-xl">
-            <CardHeader><CardTitle className="text-lg font-semibold text-slate-900">Histórico de preços</CardTitle></CardHeader>
+            <CardHeader>
+              <CardTitle className="text-lg font-semibold text-slate-900">
+                Histórico de preços
+              </CardTitle>
+            </CardHeader>
             <CardContent>
               {(() => {
                 const eventosPreco = auditoria.filter((a: any) => {
@@ -577,10 +946,16 @@ function HistoricoProduto() {
                 });
                 return (
                   <Table>
-                    <TableHeader><TableRow>
-                      <TableHead>Data</TableHead><TableHead>Preço anterior</TableHead><TableHead>Novo preço</TableHead>
-                      <TableHead>Diferença</TableHead><TableHead>Usuário</TableHead><TableHead>Motivo</TableHead>
-                    </TableRow></TableHeader>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Data</TableHead>
+                        <TableHead>Preço anterior</TableHead>
+                        <TableHead>Novo preço</TableHead>
+                        <TableHead>Diferença</TableHead>
+                        <TableHead>Usuário</TableHead>
+                        <TableHead>Motivo</TableHead>
+                      </TableRow>
+                    </TableHeader>
                     <TableBody>
                       {eventosPreco.length === 0 && (
                         <TableRow>
@@ -601,7 +976,8 @@ function HistoricoProduto() {
                             <TableCell className="font-bold">{novo ? brl(novo) : "—"}</TableCell>
                             <TableCell>
                               <Badge className={dif >= 0 ? "bg-emerald-500" : "bg-red-500"}>
-                                {dif >= 0 ? "+" : ""}{brl(dif)}
+                                {dif >= 0 ? "+" : ""}
+                                {brl(dif)}
                               </Badge>
                             </TableCell>
                             <TableCell className="font-mono text-xs">
@@ -622,13 +998,22 @@ function HistoricoProduto() {
         {/* Auditoria */}
         <TabsContent value="auditoria">
           <Card className="border border-slate-200 shadow-none rounded-xl">
-            <CardHeader><CardTitle className="text-lg font-semibold text-slate-900">Auditoria completa</CardTitle></CardHeader>
+            <CardHeader>
+              <CardTitle className="text-lg font-semibold text-slate-900">
+                Auditoria completa
+              </CardTitle>
+            </CardHeader>
             <CardContent>
               <Table>
-                <TableHeader><TableRow>
-                  <TableHead>Data/Hora</TableHead><TableHead>Usuário</TableHead><TableHead>Ação</TableHead>
-                  <TableHead>Detalhes</TableHead><TableHead>Referência</TableHead>
-                </TableRow></TableHeader>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Data/Hora</TableHead>
+                    <TableHead>Usuário</TableHead>
+                    <TableHead>Ação</TableHead>
+                    <TableHead>Detalhes</TableHead>
+                    <TableHead>Referência</TableHead>
+                  </TableRow>
+                </TableHeader>
                 <TableBody>
                   {auditoria.length === 0 && (
                     <TableRow>
@@ -643,11 +1028,15 @@ function HistoricoProduto() {
                       <TableCell className="font-mono text-xs">
                         {a.actor_user_id ? String(a.actor_user_id).slice(0, 8) : "Sistema"}
                       </TableCell>
-                      <TableCell><Badge variant="outline">{a.action}</Badge></TableCell>
+                      <TableCell>
+                        <Badge variant="outline">{a.action}</Badge>
+                      </TableCell>
                       <TableCell className="text-slate-500 text-xs max-w-md truncate">
                         {a.details ? JSON.stringify(a.details) : "—"}
                       </TableCell>
-                      <TableCell className="font-mono text-xs">{String(a.id).slice(0, 8)}</TableCell>
+                      <TableCell className="font-mono text-xs">
+                        {String(a.id).slice(0, 8)}
+                      </TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
@@ -663,7 +1052,8 @@ function HistoricoProduto() {
               <ResponsiveContainer width="100%" height={260}>
                 <BarChart data={chartData}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                  <XAxis dataKey="mes" fontSize={11} /><YAxis fontSize={11} />
+                  <XAxis dataKey="mes" fontSize={11} />
+                  <YAxis fontSize={11} />
                   <Tooltip />
                   <Bar dataKey="vendas" fill="hsl(var(--primary))" radius={[8, 8, 0, 0]} />
                 </BarChart>
@@ -680,9 +1070,16 @@ function HistoricoProduto() {
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                  <XAxis dataKey="mes" fontSize={11} /><YAxis fontSize={11} />
+                  <XAxis dataKey="mes" fontSize={11} />
+                  <YAxis fontSize={11} />
                   <Tooltip />
-                  <Area type="monotone" dataKey="faturamento" stroke="#8b5cf6" fill="url(#fat)" strokeWidth={2} />
+                  <Area
+                    type="monotone"
+                    dataKey="faturamento"
+                    stroke="#8b5cf6"
+                    fill="url(#fat)"
+                    strokeWidth={2}
+                  />
                 </AreaChart>
               </ResponsiveContainer>
             </ChartCard>
@@ -691,9 +1088,17 @@ function HistoricoProduto() {
               <ResponsiveContainer width="100%" height={260}>
                 <LineChart data={chartData}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                  <XAxis dataKey="mes" fontSize={11} /><YAxis fontSize={11} />
-                  <Tooltip /><Legend />
-                  <Line type="monotone" dataKey="lucro" stroke="#10b981" strokeWidth={3} dot={{ r: 4 }} />
+                  <XAxis dataKey="mes" fontSize={11} />
+                  <YAxis fontSize={11} />
+                  <Tooltip />
+                  <Legend />
+                  <Line
+                    type="monotone"
+                    dataKey="lucro"
+                    stroke="#10b981"
+                    strokeWidth={3}
+                    dot={{ r: 4 }}
+                  />
                 </LineChart>
               </ResponsiveContainer>
             </ChartCard>
@@ -708,18 +1113,44 @@ function HistoricoProduto() {
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                  <XAxis dataKey="mes" fontSize={11} /><YAxis fontSize={11} />
+                  <XAxis dataKey="mes" fontSize={11} />
+                  <YAxis fontSize={11} />
                   <Tooltip />
-                  <Area type="monotone" dataKey="estoque" stroke="#06b6d4" fill="url(#est)" strokeWidth={2} />
+                  <Area
+                    type="monotone"
+                    dataKey="estoque"
+                    stroke="#06b6d4"
+                    fill="url(#est)"
+                    strokeWidth={2}
+                  />
                 </AreaChart>
               </ResponsiveContainer>
             </ChartCard>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <Kpi icon={TrendingUp} label="Giro de estoque" value={estoqueAtual > 0 ? `${(stats.vendidas / estoqueAtual).toFixed(2)}x` : "—"} tone="emerald" />
-            <Kpi icon={RotateCcw} label="Taxa de devolução" value={stats.vendidas > 0 ? `${((devolucoes.length / stats.vendidas) * 100).toFixed(1)}%` : "0%"} tone="amber" />
-            <Kpi icon={DollarSign} label="Ticket médio" value={itensVenda.length > 0 ? brl(stats.faturado / itensVenda.length) : brl(0)} tone="purple" />
+            <Kpi
+              icon={TrendingUp}
+              label="Giro de estoque"
+              value={estoqueAtual > 0 ? `${(stats.vendidas / estoqueAtual).toFixed(2)}x` : "—"}
+              tone="emerald"
+            />
+            <Kpi
+              icon={RotateCcw}
+              label="Taxa de devolução"
+              value={
+                stats.vendidas > 0
+                  ? `${((devolucoes.length / stats.vendidas) * 100).toFixed(1)}%`
+                  : "0%"
+              }
+              tone="amber"
+            />
+            <Kpi
+              icon={DollarSign}
+              label="Ticket médio"
+              value={itensVenda.length > 0 ? brl(stats.faturado / itensVenda.length) : brl(0)}
+              tone="purple"
+            />
           </div>
         </TabsContent>
       </Tabs>

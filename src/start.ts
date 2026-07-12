@@ -40,20 +40,17 @@ const securityHeadersMiddleware = createMiddleware().server(async ({ next, reque
   setResponseHeader("Referrer-Policy", "strict-origin-when-cross-origin");
   setResponseHeader(
     "Permissions-Policy",
-    "camera=(), microphone=(), geolocation=(), payment=(self), usb=(), magnetometer=(), gyroscope=()"
+    "camera=(), microphone=(), geolocation=(), payment=(self), usb=(), magnetometer=(), gyroscope=()",
   );
 
   if (url.protocol === "https:") {
-    setResponseHeader(
-      "Strict-Transport-Security",
-      "max-age=31536000; includeSubDomains"
-    );
+    setResponseHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
   }
 
   // Anti-clickjacking. Permite o iframe do editor Lovable (preview).
   setResponseHeader(
     "Content-Security-Policy",
-    "frame-ancestors 'self' https://*.lovable.app https://*.lovable.dev"
+    "frame-ancestors 'self' https://*.lovable.app https://*.lovable.dev",
   );
 
   return next();

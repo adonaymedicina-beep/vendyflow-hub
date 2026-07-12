@@ -135,18 +135,12 @@ function ConfigLuPage() {
               Lu ativa
             </div>
             {form.ativa && (
-              <div
-                className="text-[12px] font-semibold"
-                style={{ color: C.success }}
-              >
+              <div className="text-[12px] font-semibold" style={{ color: C.success }}>
                 Atendendo agora
               </div>
             )}
           </div>
-          <Switch
-            checked={form.ativa}
-            onCheckedChange={(v) => patch("ativa", v)}
-          />
+          <Switch checked={form.ativa} onCheckedChange={(v) => patch("ativa", v)} />
         </div>
       </header>
 
@@ -252,10 +246,7 @@ function ConfigLuPage() {
               }`}
               style={{ borderColor: C.border, background: "#FAFAFF" }}
             >
-              <div
-                className="text-[12px] font-semibold mb-2"
-                style={{ color: C.accent }}
-              >
+              <div className="text-[12px] font-semibold mb-2" style={{ color: C.accent }}>
                 Dados a pedir de uma cliente nova
               </div>
               <div className="grid grid-cols-2 gap-2">
@@ -386,10 +377,8 @@ function ConfigLuPage() {
                     form.produto_nao_encontrado === v ? "" : "hover:bg-slate-50"
                   }`}
                   style={{
-                    borderColor:
-                      form.produto_nao_encontrado === v ? C.primary : C.border,
-                    background:
-                      form.produto_nao_encontrado === v ? C.primaryBg : "#fff",
+                    borderColor: form.produto_nao_encontrado === v ? C.primary : C.border,
+                    background: form.produto_nao_encontrado === v ? C.primaryBg : "#fff",
                     color: C.accent,
                   }}
                 >
@@ -463,18 +452,12 @@ function ConfigLuPage() {
               checked={form.recuperacao_ativa}
               onChange={(v) => patch("recuperacao_ativa", v)}
             />
-            <div
-              className={
-                form.recuperacao_ativa ? "" : "opacity-40 pointer-events-none"
-              }
-            >
+            <div className={form.recuperacao_ativa ? "" : "opacity-40 pointer-events-none"}>
               <div className="flex flex-wrap items-center gap-2 text-[13px] mt-2">
                 <span>Se ficar sem responder por</span>
                 <Select
                   value={String(form.recuperacao_minutos)}
-                  onValueChange={(v) =>
-                    patch("recuperacao_minutos", Number(v))
-                  }
+                  onValueChange={(v) => patch("recuperacao_minutos", Number(v))}
                 >
                   <SelectTrigger className="w-[150px] h-9 text-[13px]">
                     <SelectValue />
@@ -589,9 +572,7 @@ function ZapiStatusBanner({ onManage }: { onManage: () => void }) {
     queryFn: () => fetchInstancias(),
   });
 
-  const conectada = (instancias as any[]).find(
-    (i) => i.is_active && i.numero_whatsapp,
-  );
+  const conectada = (instancias as any[]).find((i) => i.is_active && i.numero_whatsapp);
 
   return (
     <div
@@ -729,10 +710,7 @@ function FaqSection() {
               style={{ borderColor: C.border, background: "#fff" }}
             >
               <div className="min-w-0">
-                <div
-                  className="text-[13px] font-semibold truncate"
-                  style={{ color: C.accent }}
-                >
+                <div className="text-[13px] font-semibold truncate" style={{ color: C.accent }}>
                   {f.pergunta}
                 </div>
                 <div className="text-[12px] mt-1" style={{ color: C.muted }}>
@@ -749,10 +727,7 @@ function FaqSection() {
                   <DropdownMenuItem onClick={() => iniciarEdicao(f)}>
                     <IconPencil size={14} stroke={1.75} className="mr-2" /> Editar
                   </DropdownMenuItem>
-                  <DropdownMenuItem
-                    onClick={() => excluir.mutate(f.id)}
-                    className="text-red-600"
-                  >
+                  <DropdownMenuItem onClick={() => excluir.mutate(f.id)} className="text-red-600">
                     <IconTrash size={14} stroke={1.75} className="mr-2" /> Excluir
                   </DropdownMenuItem>
                 </DropdownMenuContent>
@@ -780,12 +755,7 @@ function FaqSection() {
               className="text-[13px]"
             />
             <div className="flex justify-end gap-2">
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={resetNova}
-                className="text-[12px]"
-              >
+              <Button variant="ghost" size="sm" onClick={resetNova} className="text-[12px]">
                 Cancelar
               </Button>
               <Button
@@ -813,8 +783,6 @@ function FaqSection() {
     </SectionCard>
   );
 }
-
-
 
 // ============================================================
 // Componentes utilitários

@@ -8,14 +8,15 @@ import * as XLSX from "https://esm.sh/xlsx@0.18.5";
 import { getAuthUser, isTenantAdminOrPlatform } from "../_shared/authz.ts";
 import { buildCors } from "../_shared/cors.ts";
 
-
 // ----- Helpers -----
 
 /** Converte "20", "20,00", "20.00", "1.299,90" em centavos (integer). */
 function parseMoedaCentavos(v: any): number | null {
   if (v === null || v === undefined || v === "") return null;
   if (typeof v === "number") return Math.round(v * 100);
-  let s = String(v).trim().replace(/[R$\s]/g, "");
+  let s = String(v)
+    .trim()
+    .replace(/[R$\s]/g, "");
   if (!s) return null;
   const hasComma = s.includes(",");
   const hasDot = s.includes(".");
@@ -62,9 +63,7 @@ function slugify(s: string): string {
 }
 
 function gerarSKU(nome: string, cor: string, tamanho: string): string {
-  const base = [slugify(nome), slugify(cor), slugify(tamanho)]
-    .filter(Boolean)
-    .join("-");
+  const base = [slugify(nome), slugify(cor), slugify(tamanho)].filter(Boolean).join("-");
   const rand = Math.random().toString(36).slice(2, 6).toUpperCase();
   return `${base}-${rand}`;
 }
@@ -81,8 +80,7 @@ function pega(row: any, aliases: string[]): any {
   for (const alias of aliases) {
     const na = norm(alias);
     const k = keys.find((k) => norm(k) === na);
-    if (k && row[k] !== undefined && row[k] !== null && String(row[k]).trim() !== "")
-      return row[k];
+    if (k && row[k] !== undefined && row[k] !== null && String(row[k]).trim() !== "") return row[k];
   }
   return null;
 }
@@ -92,7 +90,14 @@ const ALIASES: Record<string, string[]> = {
   nome: ["Nome do Produto", "Nome", "Produto", "Descricao", "Descrição"],
   cor: ["Cor", "Color"],
   tamanho: ["Tamanho", "Size", "Numeração", "Numeracao"],
-  preco_venda: ["Valor de Venda", "Preco de Venda", "Preço de Venda", "Preco", "Preço", "Preco Venda"],
+  preco_venda: [
+    "Valor de Venda",
+    "Preco de Venda",
+    "Preço de Venda",
+    "Preco",
+    "Preço",
+    "Preco Venda",
+  ],
   preco_custo: ["Valor de Custo", "Preco de Custo", "Preço de Custo", "Custo", "Preco Custo"],
   estoque: ["Quantidade em Estoque", "Estoque", "Quantidade", "Qtd", "Qtde"],
   codigo_barras: ["Codigo de Barras", "Código de Barras", "EAN", "Barras"],
@@ -110,7 +115,7 @@ Deno.serve(async (req) => {
   try {
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
 
     // Autenticação: exige JWT válido.
@@ -142,7 +147,6 @@ Deno.serve(async (req) => {
       });
     }
 
-
     const { data: fileData, error: fileError } = await supabase.storage
       .from("migrations")
       .download(job.arquivo_url);
@@ -164,7 +168,7 @@ Deno.serve(async (req) => {
           totalRows: rows.length,
           columns: rows.length > 0 ? Object.keys(rows[0]) : [],
         }),
-        { headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        { headers: { ...corsHeaders, "Content-Type": "application/json" } },
       );
     }
 
@@ -319,11 +323,9 @@ Deno.serve(async (req) => {
           if (existente) {
             produtoId = existente.id;
           } else {
-            const codigoBarrasProduto =
-              primeira.codigo_barras || gerarEAN13();
+            const codigoBarrasProduto = primeira.codigo_barras || gerarEAN13();
             const skuProduto =
-              primeira.sku ||
-              gerarSKU(primeira.nome, primeira.cor, primeira.tamanho);
+              primeira.sku || gerarSKU(primeira.nome, primeira.cor, primeira.tamanho);
 
             const { data: novoProduto, error: eProd } = await supabase
               .from("produtos")
@@ -372,16 +374,14 @@ Deno.serve(async (req) => {
                 continue;
               }
 
-              const { error: eVar } = await supabase
-                .from("produto_variantes")
-                .insert({
-                  tenant_id: job.tenant_id,
-                  produto_id: produtoId,
-                  nome: l.nome,
-                  cor: l.cor,
-                  tamanho: l.tamanho,
-                  estoque: l.estoque,
-                });
+              const { error: eVar } = await supabase.from("produto_variantes").insert({
+                tenant_id: job.tenant_id,
+                produto_id: produtoId,
+                nome: l.nome,
+                cor: l.cor,
+                tamanho: l.tamanho,
+                estoque: l.estoque,
+              });
               if (eVar) throw eVar;
               importadas++;
             } catch (ev: any) {
@@ -412,10 +412,7 @@ Deno.serve(async (req) => {
         }
 
         // progresso
-        await supabase
-          .from("migration_jobs")
-          .update({ importadas, erros })
-          .eq("id", jobId);
+        await supabase.from("migration_jobs").update({ importadas, erros }).eq("id", jobId);
       }
 
       await supabase

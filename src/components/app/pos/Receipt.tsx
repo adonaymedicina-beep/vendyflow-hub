@@ -5,40 +5,40 @@
  * Layout minimalista preto e branco, fonte Inter, otimizado para impressão 80mm.
  */
 
-import React, { useEffect, useRef, useState } from 'react';
-import { Dialog, DialogContent } from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
-import { supabase } from '@/integrations/supabase/client';
-import { useTenant } from '@/hooks/use-tenant';
-import { toast } from 'sonner';
-import { NfceBadge } from '@/components/fiscal/NfceBadge';
+import React, { useEffect, useRef, useState } from "react";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { supabase } from "@/integrations/supabase/client";
+import { useTenant } from "@/hooks/use-tenant";
+import { toast } from "sonner";
+import { NfceBadge } from "@/components/fiscal/NfceBadge";
 
 const brl = (cents: number) =>
-  `R$ ${(cents / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
+  `R$ ${(cents / 100).toLocaleString("pt-BR", { minimumFractionDigits: 2 })}`;
 
 const formatNumero = (n: string | number | null | undefined) => {
-  if (!n) return '00000000';
-  const s = String(n).replace(/\D/g, '');
-  if (!s) return String(n).padStart(8, '0');
-  return s.padStart(8, '0');
+  if (!n) return "00000000";
+  const s = String(n).replace(/\D/g, "");
+  if (!s) return String(n).padStart(8, "0");
+  return s.padStart(8, "0");
 };
 
 const formatEndereco = (e: any): string => {
-  if (!e) return '';
-  if (typeof e === 'string') return e;
-  return [e.logradouro, e.numero, e.bairro, e.cidade, e.uf].filter(Boolean).join(', ');
+  if (!e) return "";
+  if (typeof e === "string") return e;
+  return [e.logradouro, e.numero, e.bairro, e.cidade, e.uf].filter(Boolean).join(", ");
 };
 
 const pagamentoLabel: Record<string, string> = {
-  pix: 'PIX',
-  dinheiro: 'Dinheiro',
-  cash: 'Dinheiro',
-  credito: 'Cartão de crédito',
-  credit_card: 'Cartão de crédito',
-  debito: 'Cartão de débito',
-  debit_card: 'Cartão de débito',
-  credito_loja: 'Crédito da loja',
-  saldo_troca: 'Saldo de troca',
+  pix: "PIX",
+  dinheiro: "Dinheiro",
+  cash: "Dinheiro",
+  credito: "Cartão de crédito",
+  credit_card: "Cartão de crédito",
+  debito: "Cartão de débito",
+  debit_card: "Cartão de débito",
+  credito_loja: "Crédito da loja",
+  saldo_troca: "Saldo de troca",
 };
 
 interface ReceiptProps {
@@ -68,36 +68,35 @@ export const Receipt: React.FC<ReceiptProps> = ({ open, onOpenChange, venda }) =
   useEffect(() => {
     if (!tenantId || !open) return;
     supabase
-      .from('lojas')
-      .select('nome, endereco, telefone_contato')
-      .eq('tenant_id', tenantId)
-      .eq('is_principal', true)
+      .from("lojas")
+      .select("nome, endereco, telefone_contato")
+      .eq("tenant_id", tenantId)
+      .eq("is_principal", true)
       .maybeSingle()
       .then(({ data }) => setLoja(data));
     supabase
-      .from('tenants')
-      .select('store_name, address, whatsapp_phone, document')
-      .eq('id', tenantId)
+      .from("tenants")
+      .select("store_name, address, whatsapp_phone, document")
+      .eq("id", tenantId)
       .maybeSingle()
       .then(({ data }) => setTenant(data));
   }, [tenantId, open]);
 
   const subtotal =
-    venda.subtotal ??
-    venda.cart.reduce((acc, i) => acc + i.preco_unitario * i.quantidade, 0);
+    venda.subtotal ?? venda.cart.reduce((acc, i) => acc + i.preco_unitario * i.quantidade, 0);
   const desconto = venda.desconto ?? Math.max(0, subtotal - venda.total);
 
-  const nomeLoja = (loja?.nome ?? tenant?.store_name ?? 'Minha Loja').toUpperCase();
+  const nomeLoja = (loja?.nome ?? tenant?.store_name ?? "Minha Loja").toUpperCase();
   const endereco = formatEndereco(loja?.endereco ?? tenant?.address);
-  const telefone = loja?.telefone_contato ?? tenant?.whatsapp_phone ?? '';
-  const documento = tenant?.document ?? '';
+  const telefone = loja?.telefone_contato ?? tenant?.whatsapp_phone ?? "";
+  const documento = tenant?.document ?? "";
 
-  const dataFmt = new Date().toLocaleString('pt-BR', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
+  const dataFmt = new Date().toLocaleString("pt-BR", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
   });
 
   const vendedorNome = venda.vendedores?.[0]?.nome ?? null;
@@ -106,7 +105,7 @@ export const Receipt: React.FC<ReceiptProps> = ({ open, onOpenChange, venda }) =
 
   const pagamentos = venda.pagamentos?.length
     ? venda.pagamentos
-    : [{ forma_pagamento: 'dinheiro' }];
+    : [{ forma_pagamento: "dinheiro" }];
 
   const handleImprimir = () => window.print();
 
@@ -114,46 +113,46 @@ export const Receipt: React.FC<ReceiptProps> = ({ open, onOpenChange, venda }) =
     if (!cardRef.current) return;
     try {
       const [{ default: html2canvas }, { default: jsPDF }] = await Promise.all([
-        import('html2canvas'),
-        import('jspdf'),
+        import("html2canvas"),
+        import("jspdf"),
       ]);
-      const canvas = await html2canvas(cardRef.current, { scale: 2, backgroundColor: '#ffffff' });
-      const img = canvas.toDataURL('image/png');
-      const pdf = new jsPDF({ unit: 'mm', format: [80, (canvas.height / canvas.width) * 80] });
-      pdf.addImage(img, 'PNG', 0, 0, 80, (canvas.height / canvas.width) * 80);
+      const canvas = await html2canvas(cardRef.current, { scale: 2, backgroundColor: "#ffffff" });
+      const img = canvas.toDataURL("image/png");
+      const pdf = new jsPDF({ unit: "mm", format: [80, (canvas.height / canvas.width) * 80] });
+      pdf.addImage(img, "PNG", 0, 0, 80, (canvas.height / canvas.width) * 80);
       pdf.save(`comprovante-${numero}.pdf`);
     } catch (e) {
       console.error(e);
-      toast.error('Erro ao gerar PDF');
+      toast.error("Erro ao gerar PDF");
     }
   };
 
   const handleWhats = () => {
-    const tel = (venda.cliente?.whatsapp ?? venda.cliente?.telefone ?? '').replace(/\D/g, '');
+    const tel = (venda.cliente?.whatsapp ?? venda.cliente?.telefone ?? "").replace(/\D/g, "");
     const linhas = [
       `*${nomeLoja}*`,
       `Nº da venda  ${numero}`,
       `Data  ${dataFmt}`,
-      '',
+      "",
       ...venda.cart.map(
         (i: any) =>
-          `${i.nome ?? i.produto?.nome ?? 'Item'}\n${i.quantidade} × ${brl(
+          `${i.nome ?? i.produto?.nome ?? "Item"}\n${i.quantidade} × ${brl(
             i.preco_unitario,
           )}  =  ${brl(i.preco_unitario * i.quantidade)}`,
       ),
-      '',
+      "",
       `TOTAL  ${brl(venda.total)}`,
-      '',
-      'Obrigada pela preferência!',
-    ].join('\n');
-    const url = `https://wa.me/${tel ? '55' + tel : ''}?text=${encodeURIComponent(linhas)}`;
-    window.open(url, '_blank');
+      "",
+      "Obrigada pela preferência!",
+    ].join("\n");
+    const url = `https://wa.me/${tel ? "55" + tel : ""}?text=${encodeURIComponent(linhas)}`;
+    window.open(url, "_blank");
   };
 
-  const dash: React.CSSProperties = { borderTop: '1px dashed #bbb' };
+  const dash: React.CSSProperties = { borderTop: "1px dashed #bbb" };
   const row: React.CSSProperties = {
-    display: 'flex',
-    justifyContent: 'space-between',
+    display: "flex",
+    justifyContent: "space-between",
     gap: 12,
   };
 
@@ -199,8 +198,8 @@ export const Receipt: React.FC<ReceiptProps> = ({ open, onOpenChange, venda }) =
             id="comprovante-impressao"
             ref={cardRef}
             style={{
-              background: '#fff',
-              color: '#000',
+              background: "#fff",
+              color: "#000",
               padding: 20,
               fontSize: 13,
               lineHeight: 1.5,
@@ -208,40 +207,42 @@ export const Receipt: React.FC<ReceiptProps> = ({ open, onOpenChange, venda }) =
             }}
           >
             {/* HEADER */}
-            <div style={{ textAlign: 'center' }}>
-              <div style={{ fontWeight: 700, fontSize: 14, textTransform: 'uppercase' }}>
+            <div style={{ textAlign: "center" }}>
+              <div style={{ fontWeight: 700, fontSize: 14, textTransform: "uppercase" }}>
                 {nomeLoja}
               </div>
               {endereco && (
-                <div style={{ fontSize: 11, color: '#666', marginTop: 4 }}>{endereco}</div>
+                <div style={{ fontSize: 11, color: "#666", marginTop: 4 }}>{endereco}</div>
               )}
               {telefone && (
-                <div style={{ fontSize: 11, color: '#666', marginTop: 2 }}>{telefone}</div>
+                <div style={{ fontSize: 11, color: "#666", marginTop: 2 }}>{telefone}</div>
               )}
               {documento && (
-                <div style={{ fontSize: 11, color: '#666', marginTop: 2 }}>CNPJ/CPF: {documento}</div>
+                <div style={{ fontSize: 11, color: "#666", marginTop: 2 }}>
+                  CNPJ/CPF: {documento}
+                </div>
               )}
             </div>
 
             <div style={{ ...dash, marginTop: 12, paddingTop: 12 }}>
               <div style={row}>
-                <span style={{ color: '#666' }}>Nº da venda</span>
-                <span style={{ color: '#000' }}>{numero}</span>
+                <span style={{ color: "#666" }}>Nº da venda</span>
+                <span style={{ color: "#000" }}>{numero}</span>
               </div>
               <div style={{ ...row, marginTop: 4 }}>
-                <span style={{ color: '#666' }}>Data</span>
-                <span style={{ color: '#000' }}>{dataFmt}</span>
+                <span style={{ color: "#666" }}>Data</span>
+                <span style={{ color: "#000" }}>{dataFmt}</span>
               </div>
               {clienteNome && (
                 <div style={{ ...row, marginTop: 4 }}>
-                  <span style={{ color: '#666' }}>Cliente</span>
-                  <span style={{ color: '#000' }}>{clienteNome}</span>
+                  <span style={{ color: "#666" }}>Cliente</span>
+                  <span style={{ color: "#000" }}>{clienteNome}</span>
                 </div>
               )}
               {vendedorNome && (
                 <div style={{ ...row, marginTop: 4 }}>
-                  <span style={{ color: '#666' }}>Vendedora</span>
-                  <span style={{ color: '#000' }}>{vendedorNome}</span>
+                  <span style={{ color: "#666" }}>Vendedora</span>
+                  <span style={{ color: "#000" }}>{vendedorNome}</span>
                 </div>
               )}
             </div>
@@ -251,8 +252,8 @@ export const Receipt: React.FC<ReceiptProps> = ({ open, onOpenChange, venda }) =
               <div
                 style={{
                   fontSize: 10,
-                  color: '#888',
-                  textTransform: 'uppercase',
+                  color: "#888",
+                  textTransform: "uppercase",
                   letterSpacing: 0.5,
                   marginBottom: 8,
                 }}
@@ -261,14 +262,14 @@ export const Receipt: React.FC<ReceiptProps> = ({ open, onOpenChange, venda }) =
               </div>
               {venda.cart.map((i: any, idx: number) => (
                 <div key={idx} className="item-row" style={{ marginBottom: 8 }}>
-                  <div style={{ fontWeight: 600, color: '#000' }}>
-                    {i.nome ?? i.produto?.nome ?? 'Item'}
+                  <div style={{ fontWeight: 600, color: "#000" }}>
+                    {i.nome ?? i.produto?.nome ?? "Item"}
                   </div>
                   <div style={row}>
-                    <span style={{ fontSize: 11, color: '#888' }}>
+                    <span style={{ fontSize: 11, color: "#888" }}>
                       {i.quantidade} × {brl(i.preco_unitario)}
                     </span>
-                    <span style={{ fontWeight: 600, color: '#000' }}>
+                    <span style={{ fontWeight: 600, color: "#000" }}>
                       {brl(i.preco_unitario * i.quantidade)}
                     </span>
                   </div>
@@ -281,18 +282,18 @@ export const Receipt: React.FC<ReceiptProps> = ({ open, onOpenChange, venda }) =
               {desconto > 0 && (
                 <>
                   <div style={row}>
-                    <span style={{ color: '#666' }}>Subtotal</span>
-                    <span style={{ color: '#000' }}>{brl(subtotal)}</span>
+                    <span style={{ color: "#666" }}>Subtotal</span>
+                    <span style={{ color: "#000" }}>{brl(subtotal)}</span>
                   </div>
                   <div style={{ ...row, marginTop: 4 }}>
-                    <span style={{ color: '#666' }}>Desconto</span>
-                    <span style={{ color: '#000' }}>− {brl(desconto)}</span>
+                    <span style={{ color: "#666" }}>Desconto</span>
+                    <span style={{ color: "#000" }}>− {brl(desconto)}</span>
                   </div>
                 </>
               )}
-              <div style={{ ...row, marginTop: 8, alignItems: 'baseline' }}>
-                <span style={{ fontWeight: 700, fontSize: 14, color: '#000' }}>TOTAL</span>
-                <span style={{ fontWeight: 700, fontSize: 20, color: '#000' }}>
+              <div style={{ ...row, marginTop: 8, alignItems: "baseline" }}>
+                <span style={{ fontWeight: 700, fontSize: 14, color: "#000" }}>TOTAL</span>
+                <span style={{ fontWeight: 700, fontSize: 20, color: "#000" }}>
                   {brl(venda.total)}
                 </span>
               </div>
@@ -303,63 +304,60 @@ export const Receipt: React.FC<ReceiptProps> = ({ open, onOpenChange, venda }) =
               <div
                 style={{
                   fontSize: 10,
-                  color: '#888',
-                  textTransform: 'uppercase',
+                  color: "#888",
+                  textTransform: "uppercase",
                   letterSpacing: 0.5,
                   marginBottom: 8,
                 }}
               >
-                {pagamentos.length > 1 ? 'Pagamentos' : 'Pagamento'}
+                {pagamentos.length > 1 ? "Pagamentos" : "Pagamento"}
               </div>
               {pagamentos.map((p: any, idx: number) => {
-                const valorCents = Number(
-                  p.valor_cents ?? p.valor ?? p.amount ?? 0,
-                );
+                const valorCents = Number(p.valor_cents ?? p.valor ?? p.amount ?? 0);
                 return (
-                  <div
-                    key={idx}
-                    style={{ marginBottom: idx < pagamentos.length - 1 ? 8 : 0 }}
-                  >
+                  <div key={idx} style={{ marginBottom: idx < pagamentos.length - 1 ? 8 : 0 }}>
                     <div style={row}>
-                      <span style={{ fontWeight: 600, color: '#000' }}>
-                        {pagamentoLabel[p.forma_pagamento] ?? p.forma_pagamento ?? 'Pagamento'}
+                      <span style={{ fontWeight: 600, color: "#000" }}>
+                        {pagamentoLabel[p.forma_pagamento] ?? p.forma_pagamento ?? "Pagamento"}
                       </span>
                       {valorCents > 0 && (
-                        <span style={{ fontWeight: 600, color: '#000' }}>
-                          {brl(valorCents)}
-                        </span>
+                        <span style={{ fontWeight: 600, color: "#000" }}>{brl(valorCents)}</span>
                       )}
                     </div>
-                    <div style={{ fontSize: 11, color: '#888' }}>Pagamento confirmado</div>
+                    <div style={{ fontSize: 11, color: "#888" }}>Pagamento confirmado</div>
                   </div>
                 );
               })}
               {pagamentos.length > 1 && (
-                <div style={{ ...row, marginTop: 8, paddingTop: 8, borderTop: '1px dashed #ddd' }}>
-                  <span style={{ fontWeight: 700, color: '#000' }}>Total pago</span>
-                  <span style={{ fontWeight: 700, color: '#000' }}>{brl(venda.total)}</span>
+                <div style={{ ...row, marginTop: 8, paddingTop: 8, borderTop: "1px dashed #ddd" }}>
+                  <span style={{ fontWeight: 700, color: "#000" }}>Total pago</span>
+                  <span style={{ fontWeight: 700, color: "#000" }}>{brl(venda.total)}</span>
                 </div>
               )}
               {(() => {
-                const trocoTotal = Number(venda.troco ?? 0)
-                  || pagamentos.reduce((s: number, p: any) => s + (Number(p.troco) || 0), 0);
+                const trocoTotal =
+                  Number(venda.troco ?? 0) ||
+                  pagamentos.reduce((s: number, p: any) => s + (Number(p.troco) || 0), 0);
                 const recebidoDinheiro = pagamentos.reduce(
-                  (s: number, p: any) => s + (p.forma_pagamento === 'dinheiro' && p.valor_recebido != null
-                    ? Number(p.valor_recebido) : 0),
+                  (s: number, p: any) =>
+                    s +
+                    (p.forma_pagamento === "dinheiro" && p.valor_recebido != null
+                      ? Number(p.valor_recebido)
+                      : 0),
                   0,
                 );
                 if (trocoTotal <= 0) return null;
                 return (
-                  <div style={{ marginTop: 8, paddingTop: 8, borderTop: '1px dashed #ddd' }}>
+                  <div style={{ marginTop: 8, paddingTop: 8, borderTop: "1px dashed #ddd" }}>
                     {recebidoDinheiro > 0 && (
                       <div style={row}>
-                        <span style={{ color: '#666' }}>Recebido em dinheiro</span>
-                        <span style={{ color: '#000' }}>{brl(recebidoDinheiro)}</span>
+                        <span style={{ color: "#666" }}>Recebido em dinheiro</span>
+                        <span style={{ color: "#000" }}>{brl(recebidoDinheiro)}</span>
                       </div>
                     )}
                     <div style={{ ...row, marginTop: 4 }}>
-                      <span style={{ fontWeight: 700, color: '#000' }}>Troco</span>
-                      <span style={{ fontWeight: 700, color: '#000' }}>{brl(trocoTotal)}</span>
+                      <span style={{ fontWeight: 700, color: "#000" }}>Troco</span>
+                      <span style={{ fontWeight: 700, color: "#000" }}>{brl(trocoTotal)}</span>
                     </div>
                   </div>
                 );
@@ -372,18 +370,18 @@ export const Receipt: React.FC<ReceiptProps> = ({ open, onOpenChange, venda }) =
                 ...dash,
                 marginTop: 12,
                 paddingTop: 12,
-                textAlign: 'center',
+                textAlign: "center",
               }}
             >
-              <div style={{ fontWeight: 600, color: '#000' }}>Obrigada pela preferência!</div>
-              <div style={{ fontSize: 11, color: '#777', marginTop: 4 }}>
+              <div style={{ fontWeight: 600, color: "#000" }}>Obrigada pela preferência!</div>
+              <div style={{ fontSize: 11, color: "#777", marginTop: 4 }}>
                 Troca em até 30 dias com nota fiscal.
               </div>
               <div
                 style={{
                   fontSize: 10,
-                  color: '#bbb',
-                  textTransform: 'uppercase',
+                  color: "#bbb",
+                  textTransform: "uppercase",
                   letterSpacing: 0.5,
                   marginTop: 12,
                 }}

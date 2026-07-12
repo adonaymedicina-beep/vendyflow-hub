@@ -28,7 +28,12 @@ const brl = (cents: number) =>
   `R$ ${(cents / 100).toLocaleString("pt-BR", { minimumFractionDigits: 2 })}`;
 
 const initials = (nome: string) =>
-  nome.split(" ").filter(Boolean).slice(0, 2).map((p) => p[0]?.toUpperCase() || "").join("");
+  nome
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase() || "")
+    .join("");
 
 function HistoricoClientesPage() {
   const { tenantId } = useTenant();
@@ -43,7 +48,7 @@ function HistoricoClientesPage() {
         .from("clientes")
         .select("id, nome, whatsapp, documento, segmento")
         .eq("tenant_id", tenantId!)
-        
+
         .order("nome", { ascending: true });
       if (error) throw error;
 
@@ -168,7 +173,11 @@ function HistoricoClientesPage() {
                 <li key={c.id}>
                   <button
                     onClick={() =>
-                      navigate({ to: "/app/crm/cliente/$id", params: { id: c.id }, search: { tipo: undefined, cliente_id: undefined } })
+                      navigate({
+                        to: "/app/crm/cliente/$id",
+                        params: { id: c.id },
+                        search: { tipo: undefined, cliente_id: undefined },
+                      })
                     }
                     className="w-full grid grid-cols-[1fr_180px_180px_40px] gap-4 px-4 py-3 border-b border-border last:border-b-0 text-left hover:bg-muted/40 transition-colors"
                   >
@@ -214,9 +223,7 @@ function HistoricoClientesPage() {
                         {c.num_compras ?? 0}
                       </p>
                       {last !== null && (
-                        <p className="text-[12px] text-muted-foreground">
-                          última há {last}d
-                        </p>
+                        <p className="text-[12px] text-muted-foreground">última há {last}d</p>
                       )}
                     </div>
                     <div className="self-center justify-self-end text-muted-foreground">

@@ -56,19 +56,8 @@ const CATEGORIAS: Record<string, string[]> = {
     "Cancelamento",
     "Nota fiscal",
   ],
-  Clientes: [
-    "Cadastro de cliente",
-    "Histórico de compras",
-    "Endereços",
-    "Exportar lista",
-  ],
-  Pagamentos: [
-    "PIX (Stripe)",
-    "Cartão (Stripe)",
-    "Boleto",
-    "Extrato de recebimentos",
-    "Estornos",
-  ],
+  Clientes: ["Cadastro de cliente", "Histórico de compras", "Endereços", "Exportar lista"],
+  Pagamentos: ["PIX (Stripe)", "Cartão (Stripe)", "Boleto", "Extrato de recebimentos", "Estornos"],
   Relatórios: [
     "Vendas por período",
     "Produtos mais vendidos",
@@ -110,10 +99,7 @@ function AbrirChamadoPage() {
     tempoMedioHoras: null,
   });
 
-  const submodulos = useMemo(
-    () => (categoria ? CATEGORIAS[categoria] ?? [] : []),
-    [categoria],
-  );
+  const submodulos = useMemo(() => (categoria ? (CATEGORIAS[categoria] ?? []) : []), [categoria]);
 
   // Carrega métricas reais da tabela `chamados` do usuário logado
   useEffect(() => {
@@ -137,8 +123,7 @@ function AbrirChamadoPage() {
       const tempos = resolvidos
         .map((r: any) =>
           r.resolved_at && r.created_at
-            ? (new Date(r.resolved_at).getTime() - new Date(r.created_at).getTime()) /
-              3_600_000
+            ? (new Date(r.resolved_at).getTime() - new Date(r.created_at).getTime()) / 3_600_000
             : null,
         )
         .filter((n): n is number => typeof n === "number");
@@ -160,8 +145,7 @@ function AbrirChamadoPage() {
     setFiles((prev) => [...prev, ...arr]);
   };
 
-  const removeFile = (idx: number) =>
-    setFiles((prev) => prev.filter((_, i) => i !== idx));
+  const removeFile = (idx: number) => setFiles((prev) => prev.filter((_, i) => i !== idx));
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -260,11 +244,7 @@ function AbrirChamadoPage() {
           icon={<Zap className="w-[18px] h-[18px]" />}
           iconBg="#E6F1FB"
           iconColor="#185FA5"
-          value={
-            metricas.tempoMedioHoras !== null
-              ? `${metricas.tempoMedioHoras}h`
-              : "—"
-          }
+          value={metricas.tempoMedioHoras !== null ? `${metricas.tempoMedioHoras}h` : "—"}
           label="Tempo médio de resposta"
           sub="-30min vs mês anterior"
         />
@@ -405,9 +385,7 @@ function AbrirChamadoPage() {
                 hidden
                 multiple
                 accept="image/png,image/jpeg,application/pdf"
-                onChange={(e) =>
-                  e.target.files && handleFiles(e.target.files)
-                }
+                onChange={(e) => e.target.files && handleFiles(e.target.files)}
               />
             </label>
 
@@ -453,11 +431,7 @@ function AbrirChamadoPage() {
             className="inline-flex items-center gap-2 h-10 px-5 rounded-lg text-sm font-semibold text-white transition-opacity disabled:opacity-60"
             style={{ background: "#1D9E75" }}
           >
-            {saving ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
-            ) : (
-              <Send className="w-4 h-4" />
-            )}
+            {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
             Abrir chamado
           </button>
         </div>

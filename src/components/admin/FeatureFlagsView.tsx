@@ -14,13 +14,7 @@ import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import { 
-  ShieldCheck, 
-  Zap, 
-  Layers,
-  CheckCircle2,
-  XCircle
-} from "lucide-react";
+import { ShieldCheck, Zap, Layers, CheckCircle2, XCircle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -29,7 +23,7 @@ export function FeatureFlagsView() {
   const [flags, setFlags] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const plans = ['starter', 'profissional', 'empresarial'];
+  const plans = ["starter", "profissional", "empresarial"];
 
   useEffect(() => {
     fetchFlags();
@@ -37,11 +31,8 @@ export function FeatureFlagsView() {
 
   const fetchFlags = async () => {
     setLoading(true);
-    const { data, error } = await supabase
-      .from('feature_flags')
-      .select('*')
-      .order('feature');
-    
+    const { data, error } = await supabase.from("feature_flags").select("*").order("feature");
+
     if (error) console.error(error);
     else setFlags(data || []);
     setLoading(false);
@@ -49,20 +40,20 @@ export function FeatureFlagsView() {
 
   const toggleFlag = async (id: string, current: boolean) => {
     const { error } = await supabase
-      .from('feature_flags')
+      .from("feature_flags")
       .update({ enabled: !current })
-      .eq('id', id);
+      .eq("id", id);
 
     if (error) {
       toast.error("Erro ao atualizar flag");
     } else {
       toast.success("Flag atualizada com sucesso");
-      setFlags(flags.map(f => f.id === id ? { ...f, enabled: !current } : f));
+      setFlags(flags.map((f) => (f.id === id ? { ...f, enabled: !current } : f)));
     }
   };
 
   // Agrupar flags por feature para exibição na tabela
-  const uniqueFeatures = Array.from(new Set(flags.map(f => f.feature)));
+  const uniqueFeatures = Array.from(new Set(flags.map((f) => f.feature)));
 
   return (
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
@@ -74,71 +65,88 @@ export function FeatureFlagsView() {
             </div>
             <CardTitle className="text-xl font-bold text-slate-900">Feature Flags</CardTitle>
           </div>
-          <CardDescription className="font-bold">Controle dinâmico de funcionalidades por plano</CardDescription>
+          <CardDescription className="font-bold">
+            Controle dinâmico de funcionalidades por plano
+          </CardDescription>
         </CardHeader>
 
         <div className="overflow-x-auto rounded-2xl border border-slate-50">
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-slate-50">
-                <th className="px-6 py-4 text-xs font-semibold uppercase text-slate-400 tracking-widest">Funcionalidade</th>
-                {plans.map(p => (
-                  <th key={p} className="px-6 py-4 text-xs font-semibold uppercase text-slate-400 tracking-widest text-center">{p}</th>
+                <th className="px-6 py-4 text-xs font-semibold uppercase text-slate-400 tracking-widest">
+                  Funcionalidade
+                </th>
+                {plans.map((p) => (
+                  <th
+                    key={p}
+                    className="px-6 py-4 text-xs font-semibold uppercase text-slate-400 tracking-widest text-center"
+                  >
+                    {p}
+                  </th>
                 ))}
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-50">
               {loading ? (
                 <tr>
-                  <td colSpan={plans.length + 1} className="p-12 text-center text-slate-400 text-xs font-medium animate-pulse">Consultando configuração de features...</td>
-                </tr>
-              ) : uniqueFeatures.map((featureName) => (
-                <tr key={featureName} className="hover:bg-slate-50/50 transition-colors">
-                  <td className="px-6 py-6">
-                    <div>
-                      <p className="font-semibold text-slate-900">{featureName}</p>
-                    </div>
+                  <td
+                    colSpan={plans.length + 1}
+                    className="p-12 text-center text-slate-400 text-xs font-medium animate-pulse"
+                  >
+                    Consultando configuração de features...
                   </td>
-                  {plans.map(p => {
-                    const flag = flags.find(f => f.feature === featureName && f.plan === p);
-                    return (
-                      <td key={p} className="px-6 py-6 text-center">
-                        <div className="flex justify-center">
-                          <Switch 
-                            checked={flag?.enabled || false} 
-                            onCheckedChange={() => flag && toggleFlag(flag.id, flag.enabled)}
-                            className="data-[state=checked]:bg-slate-900"
-                          />
-                        </div>
-                      </td>
-                    );
-                  })}
                 </tr>
-              ))}
+              ) : (
+                uniqueFeatures.map((featureName) => (
+                  <tr key={featureName} className="hover:bg-slate-50/50 transition-colors">
+                    <td className="px-6 py-6">
+                      <div>
+                        <p className="font-semibold text-slate-900">{featureName}</p>
+                      </div>
+                    </td>
+                    {plans.map((p) => {
+                      const flag = flags.find((f) => f.feature === featureName && f.plan === p);
+                      return (
+                        <td key={p} className="px-6 py-6 text-center">
+                          <div className="flex justify-center">
+                            <Switch
+                              checked={flag?.enabled || false}
+                              onCheckedChange={() => flag && toggleFlag(flag.id, flag.enabled)}
+                              className="data-[state=checked]:bg-slate-900"
+                            />
+                          </div>
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>
       </Card>
 
-
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-         <Card className="border-none shadow-sm bg-slate-900 text-white rounded-[32px] p-8">
-            <h3 className="text-lg font-bold mb-4 flex items-center gap-2">
-              <Zap className="w-5 h-5 text-amber-400" /> Ativação Instantânea
-            </h3>
-            <p className="text-xs text-slate-400 font-medium leading-relaxed">
-              As alterações de feature flags são propagadas via Realtime e refletidas no frontend dos lojistas sem necessidade de refresh ou redeploy.
-            </p>
-         </Card>
+        <Card className="border-none shadow-sm bg-slate-900 text-white rounded-[32px] p-8">
+          <h3 className="text-lg font-bold mb-4 flex items-center gap-2">
+            <Zap className="w-5 h-5 text-amber-400" /> Ativação Instantânea
+          </h3>
+          <p className="text-xs text-slate-400 font-medium leading-relaxed">
+            As alterações de feature flags são propagadas via Realtime e refletidas no frontend dos
+            lojistas sem necessidade de refresh ou redeploy.
+          </p>
+        </Card>
 
-         <Card className="border-none shadow-sm bg-white rounded-[32px] p-8 border border-slate-100">
-            <h3 className="text-lg font-bold mb-4 flex items-center gap-2 text-slate-900">
-              <Layers className="w-5 h-5 text-blue-500" /> Regras de Planos
-            </h3>
-            <p className="text-xs text-slate-500 font-medium leading-relaxed">
-              Funcionalidades ativas no banco mas não inclusas no plano do lojista serão automaticamente ocultadas pela função `check_feature()`.
-            </p>
-         </Card>
+        <Card className="border-none shadow-sm bg-white rounded-[32px] p-8 border border-slate-100">
+          <h3 className="text-lg font-bold mb-4 flex items-center gap-2 text-slate-900">
+            <Layers className="w-5 h-5 text-blue-500" /> Regras de Planos
+          </h3>
+          <p className="text-xs text-slate-500 font-medium leading-relaxed">
+            Funcionalidades ativas no banco mas não inclusas no plano do lojista serão
+            automaticamente ocultadas pela função `check_feature()`.
+          </p>
+        </Card>
       </div>
     </div>
   );

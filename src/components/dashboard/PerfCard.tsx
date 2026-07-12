@@ -76,24 +76,18 @@ export function PerfCard({ icon, title, meta, realizado, percent, falta }: Props
             strokeDashoffset={off}
             transform="rotate(-90 32 32)"
           />
-          <text
-            x="32"
-            y="36"
-            textAnchor="middle"
-            fill="white"
-            fontSize="12"
-            fontWeight="700"
-          >
-            {percent.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%
+          <text x="32" y="36" textAnchor="middle" fill="white" fontSize="12" fontWeight="700">
+            {percent.toLocaleString("pt-BR", {
+              minimumFractionDigits: 1,
+              maximumFractionDigits: 1,
+            })}
+            %
           </text>
         </svg>
       </div>
 
       <div className="mt-3 h-1 w-full rounded-full" style={{ background: "rgba(255,255,255,0.2)" }}>
-        <div
-          className="h-full rounded-full bg-white"
-          style={{ width: `${percent}%` }}
-        />
+        <div className="h-full rounded-full bg-white" style={{ width: `${percent}%` }} />
       </div>
 
       <div className="mt-3">

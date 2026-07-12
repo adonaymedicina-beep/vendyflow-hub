@@ -11,9 +11,14 @@ import { supabase } from "@/integrations/supabase/client";
 import { useQuery } from "@tanstack/react-query";
 import { useTenant } from "@/hooks/use-tenant";
 
-const brl = (n: number) => new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(n || 0);
+const brl = (n: number) =>
+  new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(n || 0);
 
-export function VisaoGeralPanel({ onGoToTab }: { onGoToTab?: (tab: "crediario" | "todos") => void }) {
+export function VisaoGeralPanel({
+  onGoToTab,
+}: {
+  onGoToTab?: (tab: "crediario" | "todos") => void;
+}) {
   const { tenantId } = useTenant();
 
   const { data, isLoading } = useQuery({
@@ -38,8 +43,13 @@ export function VisaoGeralPanel({ onGoToTab }: { onGoToTab?: (tab: "crediario" |
         (acc: any, p: any) => {
           const v = Number(p.valor) || 0;
           if (p.status === "pago") acc.recebido += v;
-          else if (p.status === "cancelado") {/* skip */}
-          else if (p.status === "vencido" || (p.data_vencimento && new Date(p.data_vencimento) < hoje)) acc.vencido += v;
+          else if (p.status === "cancelado") {
+            /* skip */
+          } else if (
+            p.status === "vencido" ||
+            (p.data_vencimento && new Date(p.data_vencimento) < hoje)
+          )
+            acc.vencido += v;
           else acc.aReceber += v;
           return acc;
         },
@@ -68,10 +78,31 @@ export function VisaoGeralPanel({ onGoToTab }: { onGoToTab?: (tab: "crediario" |
   });
 
   const kpis = [
-    { label: "A Receber (total)", value: data?.totalAReceber ?? 0, color: "text-blue-600", icon: <Clock className="w-4 h-4" /> },
-    { label: "Recebido", value: data?.totalRecebido ?? 0, color: "text-emerald-600", icon: <CheckCircle2 className="w-4 h-4" /> },
-    { label: "Vencido", value: data?.totalVencido ?? 0, color: "text-red-600", icon: <AlertCircle className="w-4 h-4" /> },
-    { label: "Inadimplência", value: data?.inadimplencia ?? 0, color: "text-amber-600", icon: <TrendingUp className="w-4 h-4" />, isPercent: true },
+    {
+      label: "A Receber (total)",
+      value: data?.totalAReceber ?? 0,
+      color: "text-blue-600",
+      icon: <Clock className="w-4 h-4" />,
+    },
+    {
+      label: "Recebido",
+      value: data?.totalRecebido ?? 0,
+      color: "text-emerald-600",
+      icon: <CheckCircle2 className="w-4 h-4" />,
+    },
+    {
+      label: "Vencido",
+      value: data?.totalVencido ?? 0,
+      color: "text-red-600",
+      icon: <AlertCircle className="w-4 h-4" />,
+    },
+    {
+      label: "Inadimplência",
+      value: data?.inadimplencia ?? 0,
+      color: "text-amber-600",
+      icon: <TrendingUp className="w-4 h-4" />,
+      isPercent: true,
+    },
   ];
 
   return (
@@ -87,7 +118,9 @@ export function VisaoGeralPanel({ onGoToTab }: { onGoToTab?: (tab: "crediario" |
           <Card key={i} className="border-none shadow-sm bg-white">
             <CardContent className="pt-6">
               <div className="flex items-center justify-between mb-1">
-                <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">{k.label}</span>
+                <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+                  {k.label}
+                </span>
                 <div className="text-slate-300">{k.icon}</div>
               </div>
               <div className={cn("text-2xl font-black", k.color)}>
@@ -110,20 +143,34 @@ export function VisaoGeralPanel({ onGoToTab }: { onGoToTab?: (tab: "crediario" |
               </div>
               <h3 className="font-black text-slate-900">Crediário (Carnê)</h3>
             </div>
-            <Badge className="bg-blue-100 text-blue-700 font-black text-[9px] uppercase tracking-widest border-none">Interno</Badge>
+            <Badge className="bg-blue-100 text-blue-700 font-black text-[9px] uppercase tracking-widest border-none">
+              Interno
+            </Badge>
           </div>
           <div className="grid grid-cols-3 gap-2 text-center pt-4 border-t border-slate-100">
             <div>
-              <div className="text-[9px] font-black uppercase text-slate-400 tracking-widest">A Receber</div>
-              <div className="text-sm font-black text-blue-600">{brl(data?.crediario.aReceber ?? 0)}</div>
+              <div className="text-[9px] font-black uppercase text-slate-400 tracking-widest">
+                A Receber
+              </div>
+              <div className="text-sm font-black text-blue-600">
+                {brl(data?.crediario.aReceber ?? 0)}
+              </div>
             </div>
             <div>
-              <div className="text-[9px] font-black uppercase text-slate-400 tracking-widest">Recebido</div>
-              <div className="text-sm font-black text-emerald-600">{brl(data?.crediario.recebido ?? 0)}</div>
+              <div className="text-[9px] font-black uppercase text-slate-400 tracking-widest">
+                Recebido
+              </div>
+              <div className="text-sm font-black text-emerald-600">
+                {brl(data?.crediario.recebido ?? 0)}
+              </div>
             </div>
             <div>
-              <div className="text-[9px] font-black uppercase text-slate-400 tracking-widest">Vencido</div>
-              <div className="text-sm font-black text-red-600">{brl(data?.crediario.vencido ?? 0)}</div>
+              <div className="text-[9px] font-black uppercase text-slate-400 tracking-widest">
+                Vencido
+              </div>
+              <div className="text-sm font-black text-red-600">
+                {brl(data?.crediario.vencido ?? 0)}
+              </div>
             </div>
           </div>
         </Card>
@@ -139,19 +186,31 @@ export function VisaoGeralPanel({ onGoToTab }: { onGoToTab?: (tab: "crediario" |
               </div>
               <h3 className="font-black text-slate-900">Outros Recebíveis</h3>
             </div>
-            <Badge className="bg-emerald-100 text-emerald-700 font-black text-[9px] uppercase tracking-widest border-none">Geral</Badge>
+            <Badge className="bg-emerald-100 text-emerald-700 font-black text-[9px] uppercase tracking-widest border-none">
+              Geral
+            </Badge>
           </div>
           <div className="grid grid-cols-3 gap-2 text-center pt-4 border-t border-slate-100">
             <div>
-              <div className="text-[9px] font-black uppercase text-slate-400 tracking-widest">A Vencer</div>
-              <div className="text-sm font-black text-blue-600">{brl(data?.todos.aReceber ?? 0)}</div>
+              <div className="text-[9px] font-black uppercase text-slate-400 tracking-widest">
+                A Vencer
+              </div>
+              <div className="text-sm font-black text-blue-600">
+                {brl(data?.todos.aReceber ?? 0)}
+              </div>
             </div>
             <div>
-              <div className="text-[9px] font-black uppercase text-slate-400 tracking-widest">Recebido</div>
-              <div className="text-sm font-black text-emerald-600">{brl(data?.todos.recebido ?? 0)}</div>
+              <div className="text-[9px] font-black uppercase text-slate-400 tracking-widest">
+                Recebido
+              </div>
+              <div className="text-sm font-black text-emerald-600">
+                {brl(data?.todos.recebido ?? 0)}
+              </div>
             </div>
             <div>
-              <div className="text-[9px] font-black uppercase text-slate-400 tracking-widest">Vencido</div>
+              <div className="text-[9px] font-black uppercase text-slate-400 tracking-widest">
+                Vencido
+              </div>
               <div className="text-sm font-black text-red-600">{brl(data?.todos.vencido ?? 0)}</div>
             </div>
           </div>

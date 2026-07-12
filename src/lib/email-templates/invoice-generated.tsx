@@ -10,26 +10,26 @@
  *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
  */
 
-import * as React from 'react'
-import type { TemplateEntry } from './registry'
-import { EmailShell, P, Strong, InfoBox } from './_layout'
+import * as React from "react";
+import type { TemplateEntry } from "./registry";
+import { EmailShell, P, Strong, InfoBox } from "./_layout";
 
 interface Props {
-  recipientEmail?: string
-  name?: string
-  invoiceNumber?: string
-  amount?: string
-  dueDate?: string
-  invoiceUrl?: string
+  recipientEmail?: string;
+  name?: string;
+  invoiceNumber?: string;
+  amount?: string;
+  dueDate?: string;
+  invoiceUrl?: string;
 }
 
 const InvoiceGeneratedEmail = ({
-  recipientEmail = 'voce@vendy360.com.br',
+  recipientEmail = "voce@vendy360.com.br",
   name,
   invoiceNumber,
-  amount = 'R$ 0,00',
+  amount = "R$ 0,00",
   dueDate,
-  invoiceUrl = 'https://vendy360.com.br/app/financeiro',
+  invoiceUrl = "https://vendy360.com.br/app/financeiro",
 }: Props) => (
   <EmailShell
     preview="Sua fatura mensal do Vendy360"
@@ -41,7 +41,16 @@ const InvoiceGeneratedEmail = ({
     ctaUrl={invoiceUrl}
   >
     <P>
-      Olá{name ? <> <Strong>{name}</Strong></> : ''}, geramos sua fatura mensal do Vendy360.
+      Olá
+      {name ? (
+        <>
+          {" "}
+          <Strong>{name}</Strong>
+        </>
+      ) : (
+        ""
+      )}
+      , geramos sua fatura mensal do Vendy360.
     </P>
     <InfoBox tone="info">
       {invoiceNumber ? (
@@ -59,20 +68,21 @@ const InvoiceGeneratedEmail = ({
       ) : null}
     </InfoBox>
     <P>
-      O pagamento será debitado automaticamente no método cadastrado. Caso queira revisar antes, acesse o painel.
+      O pagamento será debitado automaticamente no método cadastrado. Caso queira revisar antes,
+      acesse o painel.
     </P>
   </EmailShell>
-)
+);
 
 export const template = {
   component: InvoiceGeneratedEmail,
-  subject: 'Sua fatura mensal Vendy360 está disponível 🧾',
-  displayName: 'Fatura mensal',
+  subject: "Sua fatura mensal Vendy360 está disponível 🧾",
+  displayName: "Fatura mensal",
   previewData: {
-    recipientEmail: 'cliente@loja.com',
-    name: 'Patrícia',
-    invoiceNumber: '2026-06-001',
-    amount: 'R$ 97,00',
-    dueDate: '10/07/2026',
+    recipientEmail: "cliente@loja.com",
+    name: "Patrícia",
+    invoiceNumber: "2026-06-001",
+    amount: "R$ 97,00",
+    dueDate: "10/07/2026",
   },
-} satisfies TemplateEntry
+} satisfies TemplateEntry;

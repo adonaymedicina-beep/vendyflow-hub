@@ -31,8 +31,15 @@ type FormState = {
   cep: string;
 };
 const EMPTY: FormState = {
-  store_name: "", document: "", whatsapp_phone: "",
-  rua: "", numero: "", bairro: "", cidade: "", uf: "", cep: "",
+  store_name: "",
+  document: "",
+  whatsapp_phone: "",
+  rua: "",
+  numero: "",
+  bairro: "",
+  cidade: "",
+  uf: "",
+  cep: "",
 };
 
 function Configuracoes() {
@@ -87,8 +94,12 @@ function Configuracoes() {
           document: form.document || null,
           whatsapp_phone: form.whatsapp_phone || null,
           address: {
-            rua: form.rua, numero: form.numero, bairro: form.bairro,
-            cidade: form.cidade, uf: form.uf, cep: form.cep,
+            rua: form.rua,
+            numero: form.numero,
+            bairro: form.bairro,
+            cidade: form.cidade,
+            uf: form.uf,
+            cep: form.cep,
           },
         })
         .eq("id", tenantId);
@@ -102,8 +113,7 @@ function Configuracoes() {
     onError: (e: any) => toast.error(e?.message ?? "Erro ao salvar"),
   });
 
-  const set = <K extends keyof FormState>(k: K, v: string) =>
-    setForm((f) => ({ ...f, [k]: v }));
+  const set = <K extends keyof FormState>(k: K, v: string) => setForm((f) => ({ ...f, [k]: v }));
 
   const redefinirSenha = async () => {
     if (pw.length < 8) {
@@ -136,7 +146,9 @@ function Configuracoes() {
       {/* Cabeçalho */}
       <div>
         <h1 className="text-2xl font-semibold tracking-tight text-[#1A1A2E]">Configuração geral</h1>
-        <p className="text-sm text-[#7B7B8A] mt-1">Perfil da loja, endereço e segurança da sua conta.</p>
+        <p className="text-sm text-[#7B7B8A] mt-1">
+          Perfil da loja, endereço e segurança da sua conta.
+        </p>
       </div>
 
       {/* Perfil da loja */}
@@ -147,21 +159,35 @@ function Configuracoes() {
           </span>
           <div>
             <h3 className="text-sm font-semibold text-[#1A1A2E]">Perfil da loja</h3>
-            <p className="text-xs text-[#7B7B8A]">Dados que aparecem em recibos, etiquetas e notas.</p>
+            <p className="text-xs text-[#7B7B8A]">
+              Dados que aparecem em recibos, etiquetas e notas.
+            </p>
           </div>
         </div>
         <div className="p-[22px] grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label className={labelCls}>Nome comercial</label>
-            <Input value={form.store_name} onChange={(e) => set("store_name", e.target.value)} className={inputCls} />
+            <Input
+              value={form.store_name}
+              onChange={(e) => set("store_name", e.target.value)}
+              className={inputCls}
+            />
           </div>
           <div>
             <label className={labelCls}>CNPJ / CPF</label>
-            <Input value={form.document} onChange={(e) => set("document", e.target.value)} className={inputCls} />
+            <Input
+              value={form.document}
+              onChange={(e) => set("document", e.target.value)}
+              className={inputCls}
+            />
           </div>
           <div>
             <label className={labelCls}>WhatsApp de contato</label>
-            <Input value={form.whatsapp_phone} onChange={(e) => set("whatsapp_phone", e.target.value)} className={inputCls} />
+            <Input
+              value={form.whatsapp_phone}
+              onChange={(e) => set("whatsapp_phone", e.target.value)}
+              className={inputCls}
+            />
           </div>
         </div>
       </div>
@@ -180,27 +206,52 @@ function Configuracoes() {
         <div className="p-[22px] grid grid-cols-2 md:grid-cols-6 gap-4">
           <div className="col-span-2 md:col-span-3">
             <label className={labelCls}>Rua</label>
-            <Input value={form.rua} onChange={(e) => set("rua", e.target.value)} className={inputCls} />
+            <Input
+              value={form.rua}
+              onChange={(e) => set("rua", e.target.value)}
+              className={inputCls}
+            />
           </div>
           <div className="md:col-span-1">
             <label className={labelCls}>Número</label>
-            <Input value={form.numero} onChange={(e) => set("numero", e.target.value)} className={inputCls} />
+            <Input
+              value={form.numero}
+              onChange={(e) => set("numero", e.target.value)}
+              className={inputCls}
+            />
           </div>
           <div className="col-span-2 md:col-span-2">
             <label className={labelCls}>Bairro</label>
-            <Input value={form.bairro} onChange={(e) => set("bairro", e.target.value)} className={inputCls} />
+            <Input
+              value={form.bairro}
+              onChange={(e) => set("bairro", e.target.value)}
+              className={inputCls}
+            />
           </div>
           <div className="col-span-2 md:col-span-3">
             <label className={labelCls}>Cidade</label>
-            <Input value={form.cidade} onChange={(e) => set("cidade", e.target.value)} className={inputCls} />
+            <Input
+              value={form.cidade}
+              onChange={(e) => set("cidade", e.target.value)}
+              className={inputCls}
+            />
           </div>
           <div className="md:col-span-1">
             <label className={labelCls}>UF</label>
-            <Input value={form.uf} onChange={(e) => set("uf", e.target.value)} maxLength={2} className={inputCls} />
+            <Input
+              value={form.uf}
+              onChange={(e) => set("uf", e.target.value)}
+              maxLength={2}
+              className={inputCls}
+            />
           </div>
           <div className="col-span-2 md:col-span-2">
             <label className={labelCls}>CEP</label>
-            <Input value={form.cep} onChange={(e) => set("cep", e.target.value)} className={inputCls} />
+            <Input
+              value={form.cep}
+              onChange={(e) => set("cep", e.target.value)}
+              className={inputCls}
+            />
           </div>
         </div>
         <div className="flex justify-end px-[22px] py-4 bg-[#FBFBFD] border-t border-[#E7E7EC]">
@@ -229,11 +280,22 @@ function Configuracoes() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className={labelCls}>Nova senha</label>
-              <Input type="password" value={pw} onChange={(e) => setPw(e.target.value)} className={inputCls} placeholder="Mínimo 8 caracteres" />
+              <Input
+                type="password"
+                value={pw}
+                onChange={(e) => setPw(e.target.value)}
+                className={inputCls}
+                placeholder="Mínimo 8 caracteres"
+              />
             </div>
             <div>
               <label className={labelCls}>Confirmar nova senha</label>
-              <Input type="password" value={pw2} onChange={(e) => setPw2(e.target.value)} className={inputCls} />
+              <Input
+                type="password"
+                value={pw2}
+                onChange={(e) => setPw2(e.target.value)}
+                className={inputCls}
+              />
             </div>
           </div>
           <div className="flex items-start gap-2 mt-4 rounded-[10px] bg-[#EEF7F3] border border-[#CFE9DF] text-[#0F6E56] px-3.5 py-3 text-xs">
@@ -244,7 +306,10 @@ function Configuracoes() {
         <div className="flex justify-end gap-2.5 px-[22px] py-4 bg-[#FBFBFD] border-t border-[#E7E7EC]">
           <Button
             variant="ghost"
-            onClick={() => { setPw(""); setPw2(""); }}
+            onClick={() => {
+              setPw("");
+              setPw2("");
+            }}
             className="h-[42px] rounded-[10px] border border-[#E7E7EC] bg-white text-[#1A1A2E] font-semibold px-[18px] hover:bg-[#F6F6F9]"
           >
             Cancelar

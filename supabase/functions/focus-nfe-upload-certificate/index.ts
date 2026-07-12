@@ -24,7 +24,6 @@ interface Payload {
   cep?: string | null;
 }
 
-
 Deno.serve(async (req) => {
   const cors = buildCors(req);
   const json = (body: unknown, status = 200) =>
@@ -37,7 +36,10 @@ Deno.serve(async (req) => {
 
   const FOCUS_NFE_API_KEY = Deno.env.get("FOCUS_NFE_API_KEY");
   if (!FOCUS_NFE_API_KEY) {
-    return json({ error: "missing_focus_nfe_api_key", message: "FOCUS_NFE_API_KEY não configurada." }, 500);
+    return json(
+      { error: "missing_focus_nfe_api_key", message: "FOCUS_NFE_API_KEY não configurada." },
+      500,
+    );
   }
 
   // Autenticação: requer usuário logado e membro de tenant
@@ -73,7 +75,14 @@ Deno.serve(async (req) => {
     return json({ error: "invalid_json" }, 400);
   }
 
-  if (!payload.pfx_base64 || !payload.senha || !payload.cnpj || !payload.razao_social || !payload.regime_tributario || !payload.uf) {
+  if (
+    !payload.pfx_base64 ||
+    !payload.senha ||
+    !payload.cnpj ||
+    !payload.razao_social ||
+    !payload.regime_tributario ||
+    !payload.uf
+  ) {
     return json({ error: "missing_fields" }, 400);
   }
 
@@ -85,8 +94,11 @@ Deno.serve(async (req) => {
     cnpj: payload.cnpj.replace(/\D/g, ""),
     inscricao_estadual: payload.inscricao_estadual ?? "",
     regime_tributario:
-      payload.regime_tributario === "simples_nacional" ? 1 :
-      payload.regime_tributario === "lucro_presumido" ? 2 : 3,
+      payload.regime_tributario === "simples_nacional"
+        ? 1
+        : payload.regime_tributario === "lucro_presumido"
+          ? 2
+          : 3,
     uf: payload.uf,
     logradouro: payload.logradouro ?? "",
     numero: payload.numero ?? "",
@@ -108,14 +120,23 @@ Deno.serve(async (req) => {
 
   const focusText = await focusRes.text();
   let focusJson: any = {};
-  try { focusJson = JSON.parse(focusText); } catch { /* keep raw */ }
-
-  if (!focusRes.ok) {
-    return json({ error: "focus_nfe_error", status: focusRes.status, details: focusJson || focusText }, 502);
+  try {
+    focusJson = JSON.parse(focusText);
+  } catch {
+    /* keep raw */
   }
 
-  const empresaId: string | undefined = focusJson?.id?.toString() ?? focusJson?.token_producao ?? focusJson?.token_homologacao;
-  const validade: string | null = focusJson?.certificado_valido_ate ?? focusJson?.certificado_validade ?? null;
+  if (!focusRes.ok) {
+    return json(
+      { error: "focus_nfe_error", status: focusRes.status, details: focusJson || focusText },
+      502,
+    );
+  }
+
+  const empresaId: string | undefined =
+    focusJson?.id?.toString() ?? focusJson?.token_producao ?? focusJson?.token_homologacao;
+  const validade: string | null =
+    focusJson?.certificado_valido_ate ?? focusJson?.certificado_validade ?? null;
 
   if (!empresaId) {
     return json({ error: "focus_nfe_no_id", details: focusJson }, 502);

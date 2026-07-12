@@ -39,7 +39,13 @@ import {
 
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 
 export const Route = createFileRoute("/app/estoque/historico")({
@@ -108,11 +114,12 @@ function HistoricoEstoquePage() {
   const { data: autores = [] } = useAutoresHistorico();
   const { data, isFetching } = useHistoricoEstoque(aplicados);
 
-  const rangeLabel = range?.from && range?.to
-    ? `${format(range.from, "dd MMM", { locale: ptBR })} - ${format(range.to, "dd MMM", { locale: ptBR })}`
-    : range?.from
-    ? format(range.from, "dd 'de' MMMM", { locale: ptBR })
-    : "Selecionar período";
+  const rangeLabel =
+    range?.from && range?.to
+      ? `${format(range.from, "dd MMM", { locale: ptBR })} - ${format(range.to, "dd MMM", { locale: ptBR })}`
+      : range?.from
+        ? format(range.from, "dd 'de' MMMM", { locale: ptBR })
+        : "Selecionar período";
 
   function aplicar() {
     if (!range?.from || !range?.to) return;
@@ -143,7 +150,14 @@ function HistoricoEstoquePage() {
 
   // Agrupamento por dia
   const diasOrdenados = useMemo(() => {
-    if (!data) return [] as Array<{ chave: string; dataRef: Date; eventos: DiaEvento[]; cadastros: number; movs: number }>;
+    if (!data)
+      return [] as Array<{
+        chave: string;
+        dataRef: Date;
+        eventos: DiaEvento[];
+        cadastros: number;
+        movs: number;
+      }>;
 
     const mapa = new Map<string, DiaEvento[]>();
     const push = (ev: DiaEvento) => {
@@ -173,7 +187,9 @@ function HistoricoEstoquePage() {
     <div className="p-4 md:p-6 space-y-4">
       {/* Header */}
       <div>
-        <h1 className="text-[20px] font-semibold text-[#0D1117] leading-tight">Histórico de Estoque</h1>
+        <h1 className="text-[20px] font-semibold text-[#0D1117] leading-tight">
+          Histórico de Estoque
+        </h1>
         <p className="text-[13px] text-[#6B7280] mt-0.5">
           Filtre para ver produtos cadastrados e movimentações de estoque, por dia e por quem fez
         </p>
@@ -200,9 +216,14 @@ function HistoricoEstoquePage() {
                 mode="range"
                 selected={range}
                 onSelect={(next) => {
-                  if (!next?.from) { setRange(undefined); return; }
-                  const from = new Date(next.from); from.setHours(0,0,0,0);
-                  const to = new Date(next.to ?? next.from); to.setHours(23,59,59,999);
+                  if (!next?.from) {
+                    setRange(undefined);
+                    return;
+                  }
+                  const from = new Date(next.from);
+                  from.setHours(0, 0, 0, 0);
+                  const to = new Date(next.to ?? next.from);
+                  to.setHours(23, 59, 59, 999);
                   setRange({ from, to });
                 }}
                 numberOfMonths={typeof window !== "undefined" && window.innerWidth < 768 ? 1 : 2}
@@ -226,7 +247,9 @@ function HistoricoEstoquePage() {
                 <SelectContent>
                   <SelectItem value="todas">Todas as lojas</SelectItem>
                   {lojas.map((l: any) => (
-                    <SelectItem key={l.id} value={l.id}>{l.nome}</SelectItem>
+                    <SelectItem key={l.id} value={l.id}>
+                      {l.nome}
+                    </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
@@ -234,7 +257,9 @@ function HistoricoEstoquePage() {
           )}
 
           <div className={cn("md:col-span-3", lojas.length <= 1 && "md:col-span-4")}>
-            <label className="text-[12px] font-semibold text-[#3C3489] block mb-1.5">Quem fez</label>
+            <label className="text-[12px] font-semibold text-[#3C3489] block mb-1.5">
+              Quem fez
+            </label>
             <Select value={autorId} onValueChange={setAutorId}>
               <SelectTrigger className="h-9 rounded-[10px] border-[#E5E7EB] bg-white text-[13px]">
                 <SelectValue />
@@ -242,16 +267,25 @@ function HistoricoEstoquePage() {
               <SelectContent>
                 <SelectItem value="todos">Todos</SelectItem>
                 {autores.map((a) => (
-                  <SelectItem key={a.id!} value={a.id!}>{a.nome}</SelectItem>
+                  <SelectItem key={a.id!} value={a.id!}>
+                    {a.nome}
+                  </SelectItem>
                 ))}
               </SelectContent>
             </Select>
           </div>
 
           <div className={cn("md:col-span-6", lojas.length <= 1 && "md:col-span-8")}>
-            <label className="text-[12px] font-semibold text-[#3C3489] block mb-1.5">Produto, SKU ou código de barras</label>
+            <label className="text-[12px] font-semibold text-[#3C3489] block mb-1.5">
+              Produto, SKU ou código de barras
+            </label>
             <div className="relative">
-              <IconSearch size={14} stroke={1.75} color="#9CA3AF" className="absolute left-3 top-1/2 -translate-y-1/2" />
+              <IconSearch
+                size={14}
+                stroke={1.75}
+                color="#9CA3AF"
+                className="absolute left-3 top-1/2 -translate-y-1/2"
+              />
               <Input
                 value={termoBusca}
                 onChange={(e) => setTermoBusca(e.target.value)}
@@ -298,7 +332,8 @@ function HistoricoEstoquePage() {
             Selecione os filtros e clique em Filtrar
           </div>
           <div className="text-[12px] text-[#6B7280] mt-1 max-w-md">
-            As informações de cadastros e movimentações aparecem aqui depois que você aplicar um filtro.
+            As informações de cadastros e movimentações aparecem aqui depois que você aplicar um
+            filtro.
           </div>
         </div>
       )}
@@ -324,7 +359,13 @@ function ResultadosSection({
   totais,
   isFetching,
 }: {
-  diasOrdenados: Array<{ chave: string; dataRef: Date; eventos: DiaEvento[]; cadastros: number; movs: number }>;
+  diasOrdenados: Array<{
+    chave: string;
+    dataRef: Date;
+    eventos: DiaEvento[];
+    cadastros: number;
+    movs: number;
+  }>;
   totais: { produtos: number; movimentacoes: number };
   isFetching: boolean;
 }) {
@@ -340,14 +381,25 @@ function ResultadosSection({
     <div className="space-y-4">
       {/* KPIs */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-        <KpiCard label="Produtos cadastrados" value={totais.produtos} icon={<IconPackage size={20} stroke={1.75} color={PRIMARY} />} />
-        <KpiCard label="Movimentações de estoque" value={totais.movimentacoes} icon={<IconArrowsExchange size={20} stroke={1.75} color={PRIMARY} />} />
+        <KpiCard
+          label="Produtos cadastrados"
+          value={totais.produtos}
+          icon={<IconPackage size={20} stroke={1.75} color={PRIMARY} />}
+        />
+        <KpiCard
+          label="Movimentações de estoque"
+          value={totais.movimentacoes}
+          icon={<IconArrowsExchange size={20} stroke={1.75} color={PRIMARY} />}
+        />
       </div>
 
       {/* Lista por dia */}
       {diasOrdenados.length === 0 ? (
         <div className="bg-white border border-[#E5E7EB] rounded-[14px] p-10 flex flex-col items-center text-center">
-          <div className="w-14 h-14 rounded-[14px] flex items-center justify-center mb-3" style={{ backgroundColor: PRIMARY_BG }}>
+          <div
+            className="w-14 h-14 rounded-[14px] flex items-center justify-center mb-3"
+            style={{ backgroundColor: PRIMARY_BG }}
+          >
             <IconSearch size={26} stroke={1.75} color={PRIMARY} />
           </div>
           <div className="text-[13px] text-[#6B7280]">
@@ -454,7 +506,12 @@ function EventoLinha({ evento }: { evento: DiaEvento }) {
           </div>
         </div>
         <TipoTag tipo="cadastro" />
-        <AutorInline nome={p.autor.nome} iniciais={p.autor.iniciais} hora={hora} temAutor={!!p.autor.id} />
+        <AutorInline
+          nome={p.autor.nome}
+          iniciais={p.autor.iniciais}
+          hora={hora}
+          temAutor={!!p.autor.id}
+        />
       </div>
     );
   }
@@ -463,31 +520,40 @@ function EventoLinha({ evento }: { evento: DiaEvento }) {
   const hora = format(new Date(m.created_at), "HH:mm", { locale: ptBR });
   const tipoLower = String(m.tipo || "").toLowerCase();
   const kind: "entrada" | "saida" | "ajuste" =
-    tipoLower === "entrada" ? "entrada" :
-    tipoLower === "saida" ? "saida" :
-    "ajuste";
+    tipoLower === "entrada" ? "entrada" : tipoLower === "saida" ? "saida" : "ajuste";
 
   return (
     <div className="flex items-center gap-3 px-4 py-3">
       <Thumb kind={kind} />
       <div className="flex-1 min-w-0">
-        <div className="text-[14px] font-medium text-[#0D1117] truncate">{m.produto.nome || "Produto"}</div>
+        <div className="text-[14px] font-medium text-[#0D1117] truncate">
+          {m.produto.nome || "Produto"}
+        </div>
         <div className="text-[12px] text-[#6B7280] truncate">
-          SKU {m.produto.sku || "—"} · {m.produto.codigo_barras || "—"} · {m.produto.categoria || (m.motivo ?? m.tipo)}
+          SKU {m.produto.sku || "—"} · {m.produto.codigo_barras || "—"} ·{" "}
+          {m.produto.categoria || (m.motivo ?? m.tipo)}
         </div>
       </div>
       <TipoTag tipo={kind} qtd={m.quantidade} />
-      <AutorInline nome={m.autor.nome} iniciais={m.autor.iniciais} hora={hora} temAutor={!!m.autor.id} />
+      <AutorInline
+        nome={m.autor.nome}
+        iniciais={m.autor.iniciais}
+        hora={hora}
+        temAutor={!!m.autor.id}
+      />
     </div>
   );
 }
 
 function Thumb({ kind }: { kind: "cadastro" | "entrada" | "saida" | "ajuste" }) {
   const Icon =
-    kind === "cadastro" ? IconPackage :
-    kind === "entrada" ? IconArrowDown :
-    kind === "saida" ? IconArrowUp :
-    IconAdjustments;
+    kind === "cadastro"
+      ? IconPackage
+      : kind === "entrada"
+        ? IconArrowDown
+        : kind === "saida"
+          ? IconArrowUp
+          : IconAdjustments;
   return (
     <div
       className="w-11 h-11 rounded-[12px] flex items-center justify-center shrink-0"
@@ -498,7 +564,13 @@ function Thumb({ kind }: { kind: "cadastro" | "entrada" | "saida" | "ajuste" }) 
   );
 }
 
-function TipoTag({ tipo, qtd }: { tipo: "cadastro" | "entrada" | "saida" | "ajuste"; qtd?: number }) {
+function TipoTag({
+  tipo,
+  qtd,
+}: {
+  tipo: "cadastro" | "entrada" | "saida" | "ajuste";
+  qtd?: number;
+}) {
   if (tipo === "cadastro") {
     return (
       <span

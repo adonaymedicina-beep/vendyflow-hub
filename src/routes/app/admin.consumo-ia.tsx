@@ -63,15 +63,40 @@ type Cota = {
 function statusBadge(status: string) {
   switch (status) {
     case "bloqueada":
-      return <Badge variant="destructive" className="gap-1"><Ban className="w-3 h-3" />Bloqueada</Badge>;
+      return (
+        <Badge variant="destructive" className="gap-1">
+          <Ban className="w-3 h-3" />
+          Bloqueada
+        </Badge>
+      );
     case "pausada_manual":
-      return <Badge variant="outline" className="gap-1 border-orange-500 text-orange-600"><Pause className="w-3 h-3" />Pausada</Badge>;
+      return (
+        <Badge variant="outline" className="gap-1 border-orange-500 text-orange-600">
+          <Pause className="w-3 h-3" />
+          Pausada
+        </Badge>
+      );
     case "aviso_95":
-      return <Badge className="gap-1 bg-red-100 text-red-700 hover:bg-red-100"><AlertTriangle className="w-3 h-3" />95%</Badge>;
+      return (
+        <Badge className="gap-1 bg-red-100 text-red-700 hover:bg-red-100">
+          <AlertTriangle className="w-3 h-3" />
+          95%
+        </Badge>
+      );
     case "aviso_80":
-      return <Badge className="gap-1 bg-amber-100 text-amber-700 hover:bg-amber-100"><AlertTriangle className="w-3 h-3" />80%</Badge>;
+      return (
+        <Badge className="gap-1 bg-amber-100 text-amber-700 hover:bg-amber-100">
+          <AlertTriangle className="w-3 h-3" />
+          80%
+        </Badge>
+      );
     default:
-      return <Badge variant="secondary" className="gap-1"><Activity className="w-3 h-3" />Ativa</Badge>;
+      return (
+        <Badge variant="secondary" className="gap-1">
+          <Activity className="w-3 h-3" />
+          Ativa
+        </Badge>
+      );
   }
 }
 
@@ -112,7 +137,9 @@ function ConsumoIaPage() {
 
   const totalMsgs = cotas.reduce((acc, c) => acc + c.consumido_mensagens, 0);
   const totalCusto = cotas.reduce((acc, c) => acc + Number(c.consumido_custo_brl), 0);
-  const totalLojasBloqueadas = cotas.filter((c) => c.status === "bloqueada" || c.status === "pausada_manual").length;
+  const totalLojasBloqueadas = cotas.filter(
+    (c) => c.status === "bloqueada" || c.status === "pausada_manual",
+  ).length;
 
   return (
     <div className="space-y-6">
@@ -142,7 +169,11 @@ function ConsumoIaPage() {
           </CardHeader>
           <CardContent>
             <div className="text-3xl font-black">
-              R$ {totalCusto.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+              R${" "}
+              {totalCusto.toLocaleString("pt-BR", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+              })}
             </div>
           </CardContent>
         </Card>
@@ -168,9 +199,7 @@ function ConsumoIaPage() {
           {isLoading ? (
             <p className="text-sm text-muted-foreground">Carregando...</p>
           ) : cotas.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              Nenhuma loja consumiu IA este mês.
-            </p>
+            <p className="text-sm text-muted-foreground">Nenhuma loja consumiu IA este mês.</p>
           ) : (
             <Table>
               <TableHeader>
@@ -185,8 +214,12 @@ function ConsumoIaPage() {
               </TableHeader>
               <TableBody>
                 {cotas.map((c) => {
-                  const pctMsgs = c.cota_mensagens > 0 ? (c.consumido_mensagens / c.cota_mensagens) * 100 : 0;
-                  const pctCusto = c.cota_custo_brl > 0 ? (Number(c.consumido_custo_brl) / Number(c.cota_custo_brl)) * 100 : 0;
+                  const pctMsgs =
+                    c.cota_mensagens > 0 ? (c.consumido_mensagens / c.cota_mensagens) * 100 : 0;
+                  const pctCusto =
+                    c.cota_custo_brl > 0
+                      ? (Number(c.consumido_custo_brl) / Number(c.cota_custo_brl)) * 100
+                      : 0;
                   const pct = Math.max(pctMsgs, pctCusto);
                   return (
                     <TableRow key={c.id}>
@@ -194,7 +227,8 @@ function ConsumoIaPage() {
                       <TableCell>{statusBadge(c.status)}</TableCell>
                       <TableCell>
                         <div className="text-sm">
-                          {c.consumido_mensagens.toLocaleString("pt-BR")} / {c.cota_mensagens.toLocaleString("pt-BR")}
+                          {c.consumido_mensagens.toLocaleString("pt-BR")} /{" "}
+                          {c.cota_mensagens.toLocaleString("pt-BR")}
                         </div>
                         <Progress value={Math.min(pct, 100)} className="h-1 mt-1" />
                       </TableCell>
@@ -215,7 +249,11 @@ function ConsumoIaPage() {
                             onClick={() =>
                               updateMut.mutate({
                                 id: c.id,
-                                patch: { status: "ativa", bloqueada_em: null, motivo_bloqueio: null },
+                                patch: {
+                                  status: "ativa",
+                                  bloqueada_em: null,
+                                  motivo_bloqueio: null,
+                                },
                               })
                             }
                           >
@@ -252,13 +290,7 @@ function ConsumoIaPage() {
   );
 }
 
-function CotaEditor({
-  cota,
-  onSave,
-}: {
-  cota: Cota;
-  onSave: (patch: Partial<Cota>) => void;
-}) {
+function CotaEditor({ cota, onSave }: { cota: Cota; onSave: (patch: Partial<Cota>) => void }) {
   const [valor, setValor] = useState(String(cota.cota_custo_brl));
   const [msgs, setMsgs] = useState(String(cota.cota_mensagens));
 

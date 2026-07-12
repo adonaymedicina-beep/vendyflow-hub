@@ -46,18 +46,29 @@ function CsatPage() {
       p_nota: nota,
       p_comentario: comentario || "",
     });
-    if (error) { setErro(error.message); return; }
-    if (data === false) { setErro("Link inválido ou já respondido."); return; }
+    if (error) {
+      setErro(error.message);
+      return;
+    }
+    if (data === false) {
+      setErro("Link inválido ou já respondido.");
+      return;
+    }
     setEnviado(true);
   };
 
-  if (loading) return <div className="min-h-screen flex items-center justify-center">Carregando…</div>;
+  if (loading)
+    return <div className="min-h-screen flex items-center justify-center">Carregando…</div>;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 flex items-center justify-center p-4">
       <Card className="max-w-md w-full shadow-xl rounded-3xl border-none">
         <CardContent className="p-8">
-          {erro && <div className="text-center py-8"><p className="text-slate-600">{erro}</p></div>}
+          {erro && (
+            <div className="text-center py-8">
+              <p className="text-slate-600">{erro}</p>
+            </div>
+          )}
           {!erro && enviado && (
             <div className="text-center py-8 space-y-3">
               <CheckCircle2 className="w-16 h-16 text-emerald-500 mx-auto" />
@@ -68,16 +79,37 @@ function CsatPage() {
           {!erro && !enviado && (
             <>
               <h1 className="text-2xl font-black text-center mb-2">Como foi seu atendimento?</h1>
-              <p className="text-sm text-slate-500 text-center mb-6">{info?.contexto || "Sua opinião é muito importante para nós."}</p>
+              <p className="text-sm text-slate-500 text-center mb-6">
+                {info?.contexto || "Sua opinião é muito importante para nós."}
+              </p>
               <div className="flex justify-center gap-2 mb-6">
-                {[1, 2, 3, 4, 5].map(n => (
-                  <button key={n} onClick={() => setNota(n)} className="transition transform hover:scale-110">
-                    <Star className={`w-12 h-12 ${nota >= n ? "fill-amber-400 text-amber-400" : "text-slate-200"}`} />
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <button
+                    key={n}
+                    onClick={() => setNota(n)}
+                    className="transition transform hover:scale-110"
+                  >
+                    <Star
+                      className={`w-12 h-12 ${nota >= n ? "fill-amber-400 text-amber-400" : "text-slate-200"}`}
+                    />
                   </button>
                 ))}
               </div>
-              <Textarea placeholder="Deixe um comentário (opcional)" value={comentario} onChange={e => setComentario(e.target.value)} className="mb-4" rows={3} />
-              <Button className="w-full font-black" size="lg" disabled={nota === 0} onClick={enviar}>Enviar avaliação</Button>
+              <Textarea
+                placeholder="Deixe um comentário (opcional)"
+                value={comentario}
+                onChange={(e) => setComentario(e.target.value)}
+                className="mb-4"
+                rows={3}
+              />
+              <Button
+                className="w-full font-black"
+                size="lg"
+                disabled={nota === 0}
+                onClick={enviar}
+              >
+                Enviar avaliação
+              </Button>
             </>
           )}
         </CardContent>

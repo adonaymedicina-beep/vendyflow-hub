@@ -19,7 +19,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { Percent, Save } from "lucide-react";
 import { toast } from "sonner";
 
@@ -33,18 +40,32 @@ function DescontosPage() {
 
   async function load() {
     if (!tenantId) return;
-    const { data } = await supabase.from("role_discount_limits").select("*").eq("tenant_id", tenantId);
+    const { data } = await supabase
+      .from("role_discount_limits")
+      .select("*")
+      .eq("tenant_id", tenantId);
     const map: any = {};
-    ROLES.forEach(r => { map[r] = { max: 0, aprovacao: false }; });
-    (data || []).forEach((d: any) => { map[d.role] = { max: Number(d.desconto_max_percentual), aprovacao: d.exige_aprovacao }; });
+    ROLES.forEach((r) => {
+      map[r] = { max: 0, aprovacao: false };
+    });
+    (data || []).forEach((d: any) => {
+      map[d.role] = { max: Number(d.desconto_max_percentual), aprovacao: d.exige_aprovacao };
+    });
     setLimites(map);
   }
-  useEffect(() => { load(); }, [tenantId]);
+  useEffect(() => {
+    load();
+  }, [tenantId]);
 
   async function salvar(role: string) {
     if (!tenantId) return;
     const v = limites[role];
-    const { error } = await supabase.from("role_discount_limits").upsert({ tenant_id: tenantId, role, desconto_max_percentual: v.max, exige_aprovacao: v.aprovacao }, { onConflict: "tenant_id,role" });
+    const { error } = await supabase
+      .from("role_discount_limits")
+      .upsert(
+        { tenant_id: tenantId, role, desconto_max_percentual: v.max, exige_aprovacao: v.aprovacao },
+        { onConflict: "tenant_id,role" },
+      );
     if (error) return toast.error(error.message);
     toast.success(`Limite de ${role} salvo`);
   }
@@ -52,22 +73,52 @@ function DescontosPage() {
   return (
     <div className="p-8 space-y-6">
       <div>
-        <h1 className="text-3xl font-black flex items-center gap-3"><Percent className="w-8 h-8 text-blue-600" /> Limites de Desconto</h1>
-        
+        <h1 className="text-3xl font-black flex items-center gap-3">
+          <Percent className="w-8 h-8 text-blue-600" /> Limites de Desconto
+        </h1>
       </div>
 
       <Card>
-        <CardHeader><CardTitle>Por cargo</CardTitle></CardHeader>
+        <CardHeader>
+          <CardTitle>Por cargo</CardTitle>
+        </CardHeader>
         <CardContent>
           <Table>
-            <TableHeader><TableRow><TableHead>Cargo</TableHead><TableHead>Desconto máx (%)</TableHead><TableHead>Exige aprovação</TableHead><TableHead></TableHead></TableRow></TableHeader>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Cargo</TableHead>
+                <TableHead>Desconto máx (%)</TableHead>
+                <TableHead>Exige aprovação</TableHead>
+                <TableHead></TableHead>
+              </TableRow>
+            </TableHeader>
             <TableBody>
-              {ROLES.map(role => (
+              {ROLES.map((role) => (
                 <TableRow key={role}>
                   <TableCell className="font-bold capitalize">{role}</TableCell>
-                  <TableCell><Input type="number" className="w-24" value={limites[role]?.max ?? 0} onChange={e => setLimites(l => ({ ...l, [role]: { ...l[role], max: +e.target.value } }))} /></TableCell>
-                  <TableCell><Switch checked={limites[role]?.aprovacao ?? false} onCheckedChange={v => setLimites(l => ({ ...l, [role]: { ...l[role], aprovacao: v } }))} /></TableCell>
-                  <TableCell><Button size="sm" onClick={() => salvar(role)} className="gap-2"><Save className="w-3 h-3" /> Salvar</Button></TableCell>
+                  <TableCell>
+                    <Input
+                      type="number"
+                      className="w-24"
+                      value={limites[role]?.max ?? 0}
+                      onChange={(e) =>
+                        setLimites((l) => ({ ...l, [role]: { ...l[role], max: +e.target.value } }))
+                      }
+                    />
+                  </TableCell>
+                  <TableCell>
+                    <Switch
+                      checked={limites[role]?.aprovacao ?? false}
+                      onCheckedChange={(v) =>
+                        setLimites((l) => ({ ...l, [role]: { ...l[role], aprovacao: v } }))
+                      }
+                    />
+                  </TableCell>
+                  <TableCell>
+                    <Button size="sm" onClick={() => salvar(role)} className="gap-2">
+                      <Save className="w-3 h-3" /> Salvar
+                    </Button>
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>

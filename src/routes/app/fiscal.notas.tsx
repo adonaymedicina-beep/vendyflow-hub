@@ -15,27 +15,63 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from "@/components/ui/select";
 import {
-  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
 } from "@/components/ui/table";
 import {
-  Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription,
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetDescription,
 } from "@/components/ui/sheet";
 import {
-  Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter,
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
 } from "@/components/ui/dialog";
 import {
-  IconFileInvoice, IconFileText, IconFileX, IconDownload, IconRefresh,
-  IconSearch, IconX, IconCheck, IconClock, IconLoader2, IconSend,
-  IconAlertTriangle, IconCircleCheck,
+  IconFileInvoice,
+  IconFileText,
+  IconFileX,
+  IconDownload,
+  IconRefresh,
+  IconSearch,
+  IconX,
+  IconCheck,
+  IconClock,
+  IconLoader2,
+  IconSend,
+  IconAlertTriangle,
+  IconCircleCheck,
 } from "@tabler/icons-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { downloadXml, withExportFeedback } from "@/lib/export-helpers";
 
-function XmlButton({ url, chave, size = "sm" }: { url: string; chave?: string | null; size?: "sm" }) {
+function XmlButton({
+  url,
+  chave,
+  size = "sm",
+}: {
+  url: string;
+  chave?: string | null;
+  size?: "sm";
+}) {
   const [loading, setLoading] = useState(false);
   const filename = `nfce-${(chave || "sem-chave").slice(0, 44)}.xml`;
   return (
@@ -49,9 +85,12 @@ function XmlButton({ url, chave, size = "sm" }: { url: string; chave?: string | 
       }}
       className="rounded-[8px] font-semibold gap-1 border-black/[0.08]"
     >
-      {loading
-        ? <IconLoader2 className="w-3.5 h-3.5 animate-spin" stroke={1.75} />
-        : <IconDownload className="w-3.5 h-3.5" stroke={1.75} />} XML
+      {loading ? (
+        <IconLoader2 className="w-3.5 h-3.5 animate-spin" stroke={1.75} />
+      ) : (
+        <IconDownload className="w-3.5 h-3.5" stroke={1.75} />
+      )}{" "}
+      XML
     </Button>
   );
 }
@@ -69,11 +108,16 @@ function brl(cents: number | null | undefined) {
 
 function tipoLabel(tipo: string | null | undefined) {
   switch (tipo) {
-    case "nfce": return "NFC-e";
-    case "nfe": return "NF-e";
-    case "nfe_devolucao": return "NF-e devolução";
-    case "nfe_complementar": return "NF-e complementar";
-    default: return tipo || "—";
+    case "nfce":
+      return "NFC-e";
+    case "nfe":
+      return "NF-e";
+    case "nfe_devolucao":
+      return "NF-e devolução";
+    case "nfe_complementar":
+      return "NF-e complementar";
+    default:
+      return tipo || "—";
   }
 }
 
@@ -122,8 +166,17 @@ function NotasFiscaisPage() {
     enabled: !!tenantId,
     queryFn: async () => {
       const [vendasRes, notasRes] = await Promise.all([
-        supabase.from("vendas").select("id").eq("tenant_id", tenantId as string).eq("status", "finalizada").limit(500),
-        supabase.from("notas_fiscais").select("venda_id").eq("tenant_id", tenantId as string).in("status", ["autorizada", "processando"]),
+        supabase
+          .from("vendas")
+          .select("id")
+          .eq("tenant_id", tenantId as string)
+          .eq("status", "finalizada")
+          .limit(500),
+        supabase
+          .from("notas_fiscais")
+          .select("venda_id")
+          .eq("tenant_id", tenantId as string)
+          .in("status", ["autorizada", "processando"]),
       ]);
       const comNota = new Set((notasRes.data || []).map((n: any) => n.venda_id).filter(Boolean));
       return (vendasRes.data || []).filter((v: any) => !comNota.has(v.id)).length;
@@ -222,7 +275,9 @@ function NotasEmitidasTab({ tenantId }: { tenantId: string | undefined }) {
     queryFn: async () => {
       let q = supabase
         .from("notas_fiscais")
-        .select("id, tipo, status, numero, serie, chave_acesso, valor_total, data_emissao, data_cancelamento, xml_url, danfe_url, motivo_rejeicao, venda_id, created_at, focus_nfe_ref")
+        .select(
+          "id, tipo, status, numero, serie, chave_acesso, valor_total, data_emissao, data_cancelamento, xml_url, danfe_url, motivo_rejeicao, venda_id, created_at, focus_nfe_ref",
+        )
         .eq("tenant_id", tenantId as string)
         .order("created_at", { ascending: false })
         .limit(500);
@@ -244,9 +299,10 @@ function NotasEmitidasTab({ tenantId }: { tenantId: string | undefined }) {
     if (!notas) return [];
     const term = busca.trim().toLowerCase();
     if (!term) return notas;
-    return notas.filter((n: any) =>
-      (n.numero || "").toLowerCase().includes(term) ||
-      (n.chave_acesso || "").toLowerCase().includes(term),
+    return notas.filter(
+      (n: any) =>
+        (n.numero || "").toLowerCase().includes(term) ||
+        (n.chave_acesso || "").toLowerCase().includes(term),
     );
   }, [notas, busca]);
 
@@ -256,19 +312,27 @@ function NotasEmitidasTab({ tenantId }: { tenantId: string | undefined }) {
       total: list.length,
       autorizadas: list.filter((n: any) => n.status === "autorizada").length,
       rejeitadas: list.filter((n: any) => n.status === "rejeitada").length,
-      valor: list.filter((n: any) => n.status === "autorizada").reduce((s: number, n: any) => s + Number(n.valor_total || 0), 0),
+      valor: list
+        .filter((n: any) => n.status === "autorizada")
+        .reduce((s: number, n: any) => s + Number(n.valor_total || 0), 0),
     };
   }, [notas]);
 
   const reemitirMutation = useMutation({
     mutationFn: async (venda_id: string) => {
-      const { data, error } = await supabase.functions.invoke("emitir-nfce", { body: { venda_id } });
+      const { data, error } = await supabase.functions.invoke("emitir-nfce", {
+        body: { venda_id },
+      });
       if (error) throw error;
       return data;
     },
     onSuccess: (data: any) => {
       const status = data?.status || "processando";
-      toast.success(status === "autorizada" ? "Nota reemitida com sucesso." : "Reemissão enviada. Aguarde processamento.");
+      toast.success(
+        status === "autorizada"
+          ? "Nota reemitida com sucesso."
+          : "Reemissão enviada. Aguarde processamento.",
+      );
       queryClient.invalidateQueries({ queryKey: ["notas_fiscais"] });
       queryClient.invalidateQueries({ queryKey: ["notas_pendentes_count"] });
     },
@@ -306,7 +370,10 @@ function NotasEmitidasTab({ tenantId }: { tenantId: string | undefined }) {
       <Card className={cn(CARD_CLS, "p-4")}>
         <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
           <div className="md:col-span-5 relative">
-            <IconSearch className="w-4 h-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" stroke={1.75} />
+            <IconSearch
+              className="w-4 h-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2"
+              stroke={1.75}
+            />
             <Input
               value={busca}
               onChange={(e) => setBusca(e.target.value)}
@@ -363,7 +430,9 @@ function NotasEmitidasTab({ tenantId }: { tenantId: string | undefined }) {
         ) : filtered.length === 0 ? (
           <div className="p-16 text-center">
             <IconFileX className="w-12 h-12 text-muted-foreground/60 mx-auto mb-4" stroke={1.5} />
-            <h3 className="text-base font-semibold text-foreground mb-1">Nenhuma nota encontrada</h3>
+            <h3 className="text-base font-semibold text-foreground mb-1">
+              Nenhuma nota encontrada
+            </h3>
             <p className="text-sm font-semibold text-muted-foreground">
               {(notas?.length ?? 0) === 0
                 ? "Você ainda não emitiu notas fiscais neste período."
@@ -374,13 +443,27 @@ function NotasEmitidasTab({ tenantId }: { tenantId: string | undefined }) {
           <Table>
             <TableHeader>
               <TableRow className="bg-slate-50/60">
-                <TableHead className="font-semibold text-muted-foreground text-xs uppercase">Número / Série</TableHead>
-                <TableHead className="font-semibold text-muted-foreground text-xs uppercase">Tipo</TableHead>
-                <TableHead className="font-semibold text-muted-foreground text-xs uppercase">Status</TableHead>
-                <TableHead className="font-semibold text-muted-foreground text-xs uppercase">Valor</TableHead>
-                <TableHead className="font-semibold text-muted-foreground text-xs uppercase">Emissão</TableHead>
-                <TableHead className="font-semibold text-muted-foreground text-xs uppercase">Chave de Acesso</TableHead>
-                <TableHead className="font-semibold text-muted-foreground text-xs uppercase text-right">Ações</TableHead>
+                <TableHead className="font-semibold text-muted-foreground text-xs uppercase">
+                  Número / Série
+                </TableHead>
+                <TableHead className="font-semibold text-muted-foreground text-xs uppercase">
+                  Tipo
+                </TableHead>
+                <TableHead className="font-semibold text-muted-foreground text-xs uppercase">
+                  Status
+                </TableHead>
+                <TableHead className="font-semibold text-muted-foreground text-xs uppercase">
+                  Valor
+                </TableHead>
+                <TableHead className="font-semibold text-muted-foreground text-xs uppercase">
+                  Emissão
+                </TableHead>
+                <TableHead className="font-semibold text-muted-foreground text-xs uppercase">
+                  Chave de Acesso
+                </TableHead>
+                <TableHead className="font-semibold text-muted-foreground text-xs uppercase text-right">
+                  Ações
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -396,10 +479,15 @@ function NotasEmitidasTab({ tenantId }: { tenantId: string | undefined }) {
                   >
                     <TableCell>
                       <div className="font-semibold text-foreground text-sm">{n.numero || "—"}</div>
-                      <div className="text-xs font-semibold text-muted-foreground">Série {n.serie || "—"}</div>
+                      <div className="text-xs font-semibold text-muted-foreground">
+                        Série {n.serie || "—"}
+                      </div>
                     </TableCell>
                     <TableCell>
-                      <Badge variant="outline" className="font-semibold bg-primary/10 text-primary border-primary/20">
+                      <Badge
+                        variant="outline"
+                        className="font-semibold bg-primary/10 text-primary border-primary/20"
+                      >
                         {tipoLabel(n.tipo)}
                       </Badge>
                     </TableCell>
@@ -409,17 +497,25 @@ function NotasEmitidasTab({ tenantId }: { tenantId: string | undefined }) {
                         {s.label}
                       </Badge>
                       {n.status === "rejeitada" && n.motivo_rejeicao && (
-                        <div className="text-xs text-red-500 mt-1 max-w-xs truncate font-semibold" title={n.motivo_rejeicao}>
+                        <div
+                          className="text-xs text-red-500 mt-1 max-w-xs truncate font-semibold"
+                          title={n.motivo_rejeicao}
+                        >
                           {n.motivo_rejeicao}
                         </div>
                       )}
                     </TableCell>
-                    <TableCell className="font-semibold text-foreground text-sm">{brl(n.valor_total)}</TableCell>
+                    <TableCell className="font-semibold text-foreground text-sm">
+                      {brl(n.valor_total)}
+                    </TableCell>
                     <TableCell className="font-semibold text-muted-foreground text-sm">
                       {dt ? new Date(dt).toLocaleString("pt-BR") : "—"}
                     </TableCell>
                     <TableCell>
-                      <div className="font-mono text-xs text-muted-foreground max-w-[220px] truncate" title={n.chave_acesso || ""}>
+                      <div
+                        className="font-mono text-xs text-muted-foreground max-w-[220px] truncate"
+                        title={n.chave_acesso || ""}
+                      >
                         {n.chave_acesso || "—"}
                       </div>
                     </TableCell>
@@ -428,18 +524,39 @@ function NotasEmitidasTab({ tenantId }: { tenantId: string | undefined }) {
                         {n.xml_url ? (
                           <XmlButton url={n.xml_url} chave={n.chave_acesso} />
                         ) : n.status === "autorizada" ? (
-                          <Button variant="outline" size="sm" disabled title="XML ainda não disponível" className="rounded-[8px] font-semibold gap-1 border-black/[0.08] opacity-50">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            disabled
+                            title="XML ainda não disponível"
+                            className="rounded-[8px] font-semibold gap-1 border-black/[0.08] opacity-50"
+                          >
                             <IconDownload className="w-3.5 h-3.5" stroke={1.75} /> XML
                           </Button>
                         ) : null}
                         {n.danfe_url ? (
-                          <a href={n.danfe_url} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>
-                            <Button variant="outline" size="sm" className="rounded-[8px] font-semibold gap-1 border-black/[0.08]">
+                          <a
+                            href={n.danfe_url}
+                            target="_blank"
+                            rel="noreferrer"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              className="rounded-[8px] font-semibold gap-1 border-black/[0.08]"
+                            >
                               <IconFileText className="w-3.5 h-3.5" stroke={1.75} /> DANFE
                             </Button>
                           </a>
                         ) : n.status === "autorizada" ? (
-                          <Button variant="outline" size="sm" disabled title="DANFE ainda não disponível" className="rounded-[8px] font-semibold gap-1 border-black/[0.08] opacity-50">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            disabled
+                            title="DANFE ainda não disponível"
+                            className="rounded-[8px] font-semibold gap-1 border-black/[0.08] opacity-50"
+                          >
                             <IconFileText className="w-3.5 h-3.5" stroke={1.75} /> DANFE
                           </Button>
                         ) : null}
@@ -450,9 +567,11 @@ function NotasEmitidasTab({ tenantId }: { tenantId: string | undefined }) {
                             onClick={(e) => handleReemitir(e, n)}
                             className="rounded-[8px] font-semibold gap-1 bg-primary hover:bg-primary/90 text-primary-foreground"
                           >
-                            {reemitindo === n.id
-                              ? <IconLoader2 className="w-3.5 h-3.5 animate-spin" stroke={1.75} />
-                              : <IconRefresh className="w-3.5 h-3.5" stroke={1.75} />}
+                            {reemitindo === n.id ? (
+                              <IconLoader2 className="w-3.5 h-3.5 animate-spin" stroke={1.75} />
+                            ) : (
+                              <IconRefresh className="w-3.5 h-3.5" stroke={1.75} />
+                            )}
                             Reemitir
                           </Button>
                         )}
@@ -481,8 +600,14 @@ function NotasEmitidasTab({ tenantId }: { tenantId: string | undefined }) {
 // ============================================================================
 
 function NotaDrawer({
-  nota, open, onOpenChange,
-}: { nota: any | null; open: boolean; onOpenChange: (o: boolean) => void }) {
+  nota,
+  open,
+  onOpenChange,
+}: {
+  nota: any | null;
+  open: boolean;
+  onOpenChange: (o: boolean) => void;
+}) {
   const queryClient = useQueryClient();
   const [enviando, setEnviando] = useState(false);
   const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
@@ -506,10 +631,16 @@ function NotaDrawer({
     }
     setEnviando(true);
     try {
-      const { data, error } = await supabase.functions.invoke("emitir-nfce", { body: { venda_id: nota.venda_id } });
+      const { data, error } = await supabase.functions.invoke("emitir-nfce", {
+        body: { venda_id: nota.venda_id },
+      });
       if (error) throw error;
       const status = data?.status || "processando";
-      toast.success(status === "autorizada" ? "Nota emitida com sucesso." : "Emissão enviada. Aguarde processamento.");
+      toast.success(
+        status === "autorizada"
+          ? "Nota emitida com sucesso."
+          : "Emissão enviada. Aguarde processamento.",
+      );
       queryClient.invalidateQueries({ queryKey: ["notas_fiscais"] });
       queryClient.invalidateQueries({ queryKey: ["notas_pendentes_count"] });
     } catch (err: any) {
@@ -548,16 +679,33 @@ function NotaDrawer({
   const eventos: Array<{ label: string; date: string | null; cls: string; detail?: string }> = [];
   eventos.push({ label: "Emitida", date: nota.created_at, cls: "bg-primary" });
   if (nota.status === "autorizada" && nota.data_emissao) {
-    eventos.push({ label: "Autorizada pela SEFAZ", date: nota.data_emissao, cls: "bg-emerald-500" });
+    eventos.push({
+      label: "Autorizada pela SEFAZ",
+      date: nota.data_emissao,
+      cls: "bg-emerald-500",
+    });
   }
   if (nota.status === "rejeitada") {
-    eventos.push({ label: "Rejeitada pela SEFAZ", date: nota.data_emissao || nota.created_at, cls: "bg-red-500", detail: nota.motivo_rejeicao || undefined });
+    eventos.push({
+      label: "Rejeitada pela SEFAZ",
+      date: nota.data_emissao || nota.created_at,
+      cls: "bg-red-500",
+      detail: nota.motivo_rejeicao || undefined,
+    });
   }
   if (nota.status === "processando") {
-    eventos.push({ label: "Aguardando retorno da SEFAZ", date: nota.data_emissao || nota.created_at, cls: "bg-amber-500" });
+    eventos.push({
+      label: "Aguardando retorno da SEFAZ",
+      date: nota.data_emissao || nota.created_at,
+      cls: "bg-amber-500",
+    });
   }
   if (nota.data_cancelamento) {
-    eventos.push({ label: "Cancelamento homologado", date: nota.data_cancelamento, cls: "bg-red-500" });
+    eventos.push({
+      label: "Cancelamento homologado",
+      date: nota.data_cancelamento,
+      cls: "bg-red-500",
+    });
   }
   eventos.sort((a, b) => new Date(b.date || 0).getTime() - new Date(a.date || 0).getTime());
 
@@ -586,7 +734,9 @@ function NotaDrawer({
               </div>
               <div>
                 <div className="text-xs font-semibold text-muted-foreground">Valor</div>
-                <div className="text-sm font-semibold text-foreground mt-1">{brl(nota.valor_total)}</div>
+                <div className="text-sm font-semibold text-foreground mt-1">
+                  {brl(nota.valor_total)}
+                </div>
               </div>
               <div>
                 <div className="text-xs font-semibold text-muted-foreground">Emissão</div>
@@ -613,18 +763,34 @@ function NotaDrawer({
               {nota.xml_url ? (
                 <XmlButton url={nota.xml_url} chave={nota.chave_acesso} />
               ) : nota.status === "autorizada" ? (
-                <Button variant="outline" size="sm" disabled title="XML ainda não disponível" className="rounded-[8px] font-semibold gap-1 border-black/[0.08] opacity-50">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled
+                  title="XML ainda não disponível"
+                  className="rounded-[8px] font-semibold gap-1 border-black/[0.08] opacity-50"
+                >
                   <IconDownload className="w-4 h-4" stroke={1.75} /> Baixar XML
                 </Button>
               ) : null}
               {nota.danfe_url ? (
                 <a href={nota.danfe_url} target="_blank" rel="noreferrer">
-                  <Button variant="outline" size="sm" className="rounded-[8px] font-semibold gap-1 border-black/[0.08]">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="rounded-[8px] font-semibold gap-1 border-black/[0.08]"
+                  >
                     <IconFileText className="w-4 h-4" stroke={1.75} /> Ver DANFE
                   </Button>
                 </a>
               ) : nota.status === "autorizada" ? (
-                <Button variant="outline" size="sm" disabled title="DANFE ainda não disponível" className="rounded-[8px] font-semibold gap-1 border-black/[0.08] opacity-50">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled
+                  title="DANFE ainda não disponível"
+                  className="rounded-[8px] font-semibold gap-1 border-black/[0.08] opacity-50"
+                >
                   <IconFileText className="w-4 h-4" stroke={1.75} /> Ver DANFE
                 </Button>
               ) : null}
@@ -635,9 +801,11 @@ function NotaDrawer({
                   disabled={enviando || !nota.venda_id}
                   className="rounded-[8px] font-semibold gap-1 bg-primary hover:bg-primary/90 text-primary-foreground"
                 >
-                  {enviando
-                    ? <IconLoader2 className="w-4 h-4 animate-spin" stroke={1.75} />
-                    : <IconSend className="w-4 h-4" stroke={1.75} />}
+                  {enviando ? (
+                    <IconLoader2 className="w-4 h-4 animate-spin" stroke={1.75} />
+                  ) : (
+                    <IconSend className="w-4 h-4" stroke={1.75} />
+                  )}
                   Enviar manualmente
                 </Button>
               )}
@@ -655,17 +823,25 @@ function NotaDrawer({
 
             {nota.status === "autorizada" && !podeCancelar && (
               <p className="text-xs text-muted-foreground font-semibold">
-                Autorizada há mais de 24h. Para regularizar, use Trocas e Devoluções para emitir uma nota de devolução.
+                Autorizada há mais de 24h. Para regularizar, use Trocas e Devoluções para emitir uma
+                nota de devolução.
               </p>
             )}
 
             {/* Timeline */}
             <div>
-              <div className="text-xs font-semibold text-muted-foreground uppercase mb-3">Histórico</div>
+              <div className="text-xs font-semibold text-muted-foreground uppercase mb-3">
+                Histórico
+              </div>
               <ol className="relative border-l border-black/[0.08] pl-4 space-y-4">
                 {eventos.map((ev, i) => (
                   <li key={i} className="relative">
-                    <span className={cn("absolute -left-[22px] top-1 w-3 h-3 rounded-full ring-2 ring-white", ev.cls)} />
+                    <span
+                      className={cn(
+                        "absolute -left-[22px] top-1 w-3 h-3 rounded-full ring-2 ring-white",
+                        ev.cls,
+                      )}
+                    />
                     <div className="text-sm font-semibold text-foreground">{ev.label}</div>
                     <div className="text-xs text-muted-foreground font-semibold">
                       {ev.date ? new Date(ev.date).toLocaleString("pt-BR") : "—"}
@@ -714,9 +890,11 @@ function NotaDrawer({
               disabled={cancelando || justificativa.trim().length < 15}
               className="rounded-[8px] font-semibold gap-1 bg-red-600 hover:bg-red-700 text-white"
             >
-              {cancelando
-                ? <IconLoader2 className="w-4 h-4 animate-spin" stroke={1.75} />
-                : <IconX className="w-4 h-4" stroke={1.75} />}
+              {cancelando ? (
+                <IconLoader2 className="w-4 h-4 animate-spin" stroke={1.75} />
+              ) : (
+                <IconX className="w-4 h-4" stroke={1.75} />
+              )}
               Confirmar cancelamento
             </Button>
           </DialogFooter>
@@ -787,7 +965,7 @@ function PendentesTab({ tenantId }: { tenantId: string | undefined }) {
       }
       return pend.map((v: any) => ({
         ...v,
-        cliente_nome: v.cliente_id ? (clientesMap[v.cliente_id] || "—") : "Consumidor final",
+        cliente_nome: v.cliente_id ? clientesMap[v.cliente_id] || "—" : "Consumidor final",
       }));
     },
   });
@@ -804,7 +982,11 @@ function PendentesTab({ tenantId }: { tenantId: string | undefined }) {
     try {
       const data = await emitirVenda(venda_id);
       const status = data?.status || "processando";
-      toast.success(status === "autorizada" ? "Nota emitida com sucesso." : "Emissão enviada. Aguarde processamento.");
+      toast.success(
+        status === "autorizada"
+          ? "Nota emitida com sucesso."
+          : "Emissão enviada. Aguarde processamento.",
+      );
       queryClient.invalidateQueries({ queryKey: ["notas_fiscais"] });
       queryClient.invalidateQueries({ queryKey: ["vendas_pendentes_nfce"] });
       queryClient.invalidateQueries({ queryKey: ["notas_pendentes_count"] });
@@ -852,7 +1034,8 @@ function PendentesTab({ tenantId }: { tenantId: string | undefined }) {
         <IconFileInvoice className="w-12 h-12 text-muted-foreground/60 mx-auto mb-4" stroke={1.5} />
         <h3 className="text-base font-semibold text-foreground mb-1">Módulo fiscal desativado</h3>
         <p className="text-sm font-semibold text-muted-foreground mb-4">
-          O módulo fiscal está desativado. Ative a emissão em Configurações para acompanhar pendências.
+          O módulo fiscal está desativado. Ative a emissão em Configurações para acompanhar
+          pendências.
         </p>
         <Link
           to="/app/configuracoes/fiscal"
@@ -885,9 +1068,16 @@ function PendentesTab({ tenantId }: { tenantId: string | undefined }) {
             disabled={!!bulkEmitindo}
             className="rounded-[8px] font-semibold gap-1 bg-primary hover:bg-primary/90 text-primary-foreground"
           >
-            {bulkEmitindo
-              ? <><IconLoader2 className="w-4 h-4 animate-spin" stroke={1.75} /> Emitindo... {bulkEmitindo.i}/{bulkEmitindo.total}</>
-              : <><IconSend className="w-4 h-4" stroke={1.75} /> Emitir todas</>}
+            {bulkEmitindo ? (
+              <>
+                <IconLoader2 className="w-4 h-4 animate-spin" stroke={1.75} /> Emitindo...{" "}
+                {bulkEmitindo.i}/{bulkEmitindo.total}
+              </>
+            ) : (
+              <>
+                <IconSend className="w-4 h-4" stroke={1.75} /> Emitir todas
+              </>
+            )}
           </Button>
         </div>
       )}
@@ -900,7 +1090,9 @@ function PendentesTab({ tenantId }: { tenantId: string | undefined }) {
         ) : count === 0 ? (
           <div className="p-16 text-center">
             <IconCircleCheck className="w-12 h-12 text-emerald-500 mx-auto mb-4" stroke={1.5} />
-            <h3 className="text-base font-semibold text-foreground mb-1">Nenhuma pendência fiscal</h3>
+            <h3 className="text-base font-semibold text-foreground mb-1">
+              Nenhuma pendência fiscal
+            </h3>
             <p className="text-sm font-semibold text-muted-foreground">
               Todas as vendas finalizadas possuem nota fiscal.
             </p>
@@ -909,11 +1101,21 @@ function PendentesTab({ tenantId }: { tenantId: string | undefined }) {
           <Table>
             <TableHeader>
               <TableRow className="bg-slate-50/60">
-                <TableHead className="font-semibold text-muted-foreground text-xs uppercase">Venda</TableHead>
-                <TableHead className="font-semibold text-muted-foreground text-xs uppercase">Cliente</TableHead>
-                <TableHead className="font-semibold text-muted-foreground text-xs uppercase">Valor</TableHead>
-                <TableHead className="font-semibold text-muted-foreground text-xs uppercase">Data</TableHead>
-                <TableHead className="font-semibold text-muted-foreground text-xs uppercase text-right">Ações</TableHead>
+                <TableHead className="font-semibold text-muted-foreground text-xs uppercase">
+                  Venda
+                </TableHead>
+                <TableHead className="font-semibold text-muted-foreground text-xs uppercase">
+                  Cliente
+                </TableHead>
+                <TableHead className="font-semibold text-muted-foreground text-xs uppercase">
+                  Valor
+                </TableHead>
+                <TableHead className="font-semibold text-muted-foreground text-xs uppercase">
+                  Data
+                </TableHead>
+                <TableHead className="font-semibold text-muted-foreground text-xs uppercase text-right">
+                  Ações
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -927,8 +1129,12 @@ function PendentesTab({ tenantId }: { tenantId: string | undefined }) {
                         {new Date(v.created_at).toLocaleDateString("pt-BR")}
                       </div>
                     </TableCell>
-                    <TableCell className="font-semibold text-foreground text-sm">{v.cliente_nome}</TableCell>
-                    <TableCell className="font-semibold text-foreground text-sm">{brl(v.total)}</TableCell>
+                    <TableCell className="font-semibold text-foreground text-sm">
+                      {v.cliente_nome}
+                    </TableCell>
+                    <TableCell className="font-semibold text-foreground text-sm">
+                      {brl(v.total)}
+                    </TableCell>
                     <TableCell className="font-semibold text-muted-foreground text-sm">
                       {new Date(v.created_at).toLocaleString("pt-BR")}
                     </TableCell>
@@ -939,9 +1145,11 @@ function PendentesTab({ tenantId }: { tenantId: string | undefined }) {
                         disabled={emitindoId === v.id || !!bulkEmitindo}
                         className="rounded-[8px] font-semibold gap-1 bg-primary hover:bg-primary/90 text-primary-foreground"
                       >
-                        {emitindoId === v.id
-                          ? <IconLoader2 className="w-3.5 h-3.5 animate-spin" stroke={1.75} />
-                          : <IconSend className="w-3.5 h-3.5" stroke={1.75} />}
+                        {emitindoId === v.id ? (
+                          <IconLoader2 className="w-3.5 h-3.5 animate-spin" stroke={1.75} />
+                        ) : (
+                          <IconSend className="w-3.5 h-3.5" stroke={1.75} />
+                        )}
                         Emitir nota
                       </Button>
                     </TableCell>

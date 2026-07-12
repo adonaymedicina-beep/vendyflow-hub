@@ -71,7 +71,9 @@ function Conferencia() {
       });
 
     return () => {
-      try { controlsRef.current?.stop?.(); } catch {}
+      try {
+        controlsRef.current?.stop?.();
+      } catch {}
       controlsRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -176,7 +178,10 @@ function Conferencia() {
         <div className="flex items-center gap-4">
           <Button
             variant="ghost"
-            onClick={() => { setScannerActive(false); setStep("init"); }}
+            onClick={() => {
+              setScannerActive(false);
+              setStep("init");
+            }}
             className="h-12 w-12 rounded-xl text-slate-400"
           >
             <RotateCcw className="w-6 h-6" />
@@ -241,7 +246,10 @@ function Conferencia() {
                 />
                 <Button
                   variant="outline"
-                  onClick={() => { registerEan(eanManual); setEanManual(""); }}
+                  onClick={() => {
+                    registerEan(eanManual);
+                    setEanManual("");
+                  }}
                   className="h-10 px-4 rounded-xl font-bold border-slate-100"
                 >
                   <Plus className="w-4 h-4" />
@@ -259,15 +267,28 @@ function Conferencia() {
                     {lista.map((it) => {
                       const ok = it.conferido === it.esperado || it.esperado === 0;
                       return (
-                        <div key={it.produto_id} className="p-6 flex items-center justify-between hover:bg-slate-50">
+                        <div
+                          key={it.produto_id}
+                          className="p-6 flex items-center justify-between hover:bg-slate-50"
+                        >
                           <div className="flex items-center gap-4">
-                            <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center",
-                              ok ? "bg-emerald-50 text-emerald-600" : "bg-red-50 text-red-600")}>
-                              {ok ? <CheckCircle2 className="w-5 h-5" /> : <AlertTriangle className="w-5 h-5" />}
+                            <div
+                              className={cn(
+                                "w-10 h-10 rounded-xl flex items-center justify-center",
+                                ok ? "bg-emerald-50 text-emerald-600" : "bg-red-50 text-red-600",
+                              )}
+                            >
+                              {ok ? (
+                                <CheckCircle2 className="w-5 h-5" />
+                              ) : (
+                                <AlertTriangle className="w-5 h-5" />
+                              )}
                             </div>
                             <div>
                               <h4 className="font-black text-slate-900">{it.nome}</h4>
-                              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">EAN {it.ean}</p>
+                              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                                EAN {it.ean}
+                              </p>
                             </div>
                           </div>
                           <div className="flex items-center gap-3">

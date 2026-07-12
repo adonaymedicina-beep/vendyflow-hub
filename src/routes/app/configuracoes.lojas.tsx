@@ -96,10 +96,7 @@ function LojasPage() {
         ativa: payload.ativa ?? true,
       };
       if (editing) {
-        const { error } = await supabase
-          .from("lojas")
-          .update(base)
-          .eq("id", editing.id);
+        const { error } = await supabase.from("lojas").update(base).eq("id", editing.id);
         if (error) throw error;
       } else {
         const { error } = await supabase.from("lojas").insert({
@@ -135,14 +132,8 @@ function LojasPage() {
   const setPrincipalMut = useMutation({
     mutationFn: async (id: string) => {
       if (!tenantId) throw new Error("Sem tenant");
-      await supabase
-        .from("lojas")
-        .update({ is_principal: false })
-        .eq("tenant_id", tenantId);
-      const { error } = await supabase
-        .from("lojas")
-        .update({ is_principal: true })
-        .eq("id", id);
+      await supabase.from("lojas").update({ is_principal: false }).eq("tenant_id", tenantId);
+      const { error } = await supabase.from("lojas").update({ is_principal: true }).eq("id", id);
       if (error) throw error;
     },
     onSuccess: () => {
@@ -187,17 +178,15 @@ function LojasPage() {
           <CardContent className="p-4 flex items-center gap-3">
             <Lock className="w-5 h-5 text-amber-600 shrink-0" />
             <div className="text-sm">
-              <strong>Multi-loja é exclusivo do plano Empresarial.</strong>{" "}
-              Faça upgrade para cadastrar mais unidades.
+              <strong>Multi-loja é exclusivo do plano Empresarial.</strong> Faça upgrade para
+              cadastrar mais unidades.
             </div>
           </CardContent>
         </Card>
       )}
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {isLoading && (
-          <p className="text-sm text-muted-foreground">Carregando...</p>
-        )}
+        {isLoading && <p className="text-sm text-muted-foreground">Carregando...</p>}
         {!isLoading && lojasList.length === 0 && (
           <Card className="col-span-full">
             <CardContent className="p-12 text-center">
@@ -223,9 +212,7 @@ function LojasPage() {
                   </div>
                   <div>
                     <CardTitle className="text-base">{loja.nome}</CardTitle>
-                    <p className="text-xs text-muted-foreground">
-                      {loja.slug}
-                    </p>
+                    <p className="text-xs text-muted-foreground">{loja.slug}</p>
                   </div>
                 </div>
                 {loja.is_principal && (
@@ -238,20 +225,15 @@ function LojasPage() {
             <CardContent className="space-y-2 text-sm">
               {loja.telefone_contato && (
                 <p>
-                  <span className="text-muted-foreground">Telefone:</span>{" "}
-                  {loja.telefone_contato}
+                  <span className="text-muted-foreground">Telefone:</span> {loja.telefone_contato}
                 </p>
               )}
               {loja.cnpj_especifico && (
                 <p>
-                  <span className="text-muted-foreground">CNPJ:</span>{" "}
-                  {loja.cnpj_especifico}
+                  <span className="text-muted-foreground">CNPJ:</span> {loja.cnpj_especifico}
                 </p>
               )}
-              <Badge
-                variant={loja.ativa ? "default" : "outline"}
-                className="text-[10px]"
-              >
+              <Badge variant={loja.ativa ? "default" : "outline"} className="text-[10px]">
                 {loja.ativa ? "Ativa" : "Inativa"}
               </Badge>
 
@@ -281,8 +263,7 @@ function LojasPage() {
                     variant="ghost"
                     className="text-destructive hover:text-destructive"
                     onClick={() => {
-                      if (confirm(`Remover loja "${loja.nome}"?`))
-                        deleteMut.mutate(loja.id);
+                      if (confirm(`Remover loja "${loja.nome}"?`)) deleteMut.mutate(loja.id);
                     }}
                   >
                     <Trash2 className="w-3 h-3" />

@@ -37,7 +37,7 @@ interface ClienteFormProps {
 export function ClienteForm({ open, onOpenChange, onSuccess }: ClienteFormProps) {
   const { tenantId } = useTenant();
   const [loading, setLoading] = useState(false);
-  
+
   const [nome, setNome] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
   const [email, setEmail] = useState("");
@@ -50,30 +50,27 @@ export function ClienteForm({ open, onOpenChange, onSuccess }: ClienteFormProps)
 
     setLoading(true);
     try {
-      const { error } = await supabase
-        .from("clientes")
-        .insert({
-          tenant_id: tenantId,
-          nome,
-          whatsapp,
-          email,
-          documento,
-          data_nascimento: dataNascimento || null
-        });
+      const { error } = await supabase.from("clientes").insert({
+        tenant_id: tenantId,
+        nome,
+        whatsapp,
+        email,
+        documento,
+        data_nascimento: dataNascimento || null,
+      });
 
       if (error) throw error;
 
       toast.success("Cliente cadastrado com sucesso!");
       onOpenChange(false);
       onSuccess();
-      
+
       // Reset
       setNome("");
       setWhatsapp("");
       setEmail("");
       setDocumento("");
       setDataNascimento("");
-      
     } catch (error: any) {
       toast.error(error.message || "Erro ao cadastrar cliente");
     } finally {
@@ -95,69 +92,101 @@ export function ClienteForm({ open, onOpenChange, onSuccess }: ClienteFormProps)
           <ScrollArea className="max-h-[70vh] p-8 pt-6">
             <div className="space-y-6">
               <div className="space-y-2">
-                <Label htmlFor="cli-nome" className="text-xs font-black uppercase tracking-widest text-slate-400">Nome Completo</Label>
-                <Input 
+                <Label
+                  htmlFor="cli-nome"
+                  className="text-xs font-black uppercase tracking-widest text-slate-400"
+                >
+                  Nome Completo
+                </Label>
+                <Input
                   id="cli-nome"
                   required
                   value={nome}
                   onChange={(e) => setNome(e.target.value)}
-                  placeholder="Ex: Maria Silva" 
-                  className="h-12 bg-slate-50 border-none font-bold rounded-xl" 
+                  placeholder="Ex: Maria Silva"
+                  className="h-12 bg-slate-50 border-none font-bold rounded-xl"
                 />
               </div>
-              
+
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="cli-whatsapp" className="text-xs font-black uppercase tracking-widest text-slate-400">WhatsApp</Label>
-                  <Input 
+                  <Label
+                    htmlFor="cli-whatsapp"
+                    className="text-xs font-black uppercase tracking-widest text-slate-400"
+                  >
+                    WhatsApp
+                  </Label>
+                  <Input
                     id="cli-whatsapp"
                     value={whatsapp}
                     onChange={(e) => setWhatsapp(e.target.value)}
-                    placeholder="(00) 00000-0000" 
-                    className="h-12 bg-slate-50 border-none font-bold rounded-xl" 
+                    placeholder="(00) 00000-0000"
+                    className="h-12 bg-slate-50 border-none font-bold rounded-xl"
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="cli-doc" className="text-xs font-black uppercase tracking-widest text-slate-400">CPF / CNPJ</Label>
-                  <Input 
+                  <Label
+                    htmlFor="cli-doc"
+                    className="text-xs font-black uppercase tracking-widest text-slate-400"
+                  >
+                    CPF / CNPJ
+                  </Label>
+                  <Input
                     id="cli-doc"
                     value={documento}
                     onChange={(e) => setDocumento(e.target.value)}
-                    placeholder="000.000.000-00" 
-                    className="h-12 bg-slate-50 border-none font-bold rounded-xl" 
+                    placeholder="000.000.000-00"
+                    className="h-12 bg-slate-50 border-none font-bold rounded-xl"
                   />
                 </div>
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="cli-email" className="text-xs font-black uppercase tracking-widest text-slate-400">E-mail</Label>
-                <Input 
+                <Label
+                  htmlFor="cli-email"
+                  className="text-xs font-black uppercase tracking-widest text-slate-400"
+                >
+                  E-mail
+                </Label>
+                <Input
                   id="cli-email"
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="maria@exemplo.com" 
-                  className="h-12 bg-slate-50 border-none font-bold rounded-xl" 
+                  placeholder="maria@exemplo.com"
+                  className="h-12 bg-slate-50 border-none font-bold rounded-xl"
                 />
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="cli-nasc" className="text-xs font-black uppercase tracking-widest text-slate-400">Data de Nascimento</Label>
-                <Input 
+                <Label
+                  htmlFor="cli-nasc"
+                  className="text-xs font-black uppercase tracking-widest text-slate-400"
+                >
+                  Data de Nascimento
+                </Label>
+                <Input
                   id="cli-nasc"
                   type="date"
                   value={dataNascimento}
                   onChange={(e) => setDataNascimento(e.target.value)}
-                  className="h-12 bg-slate-50 border-none font-bold rounded-xl" 
+                  className="h-12 bg-slate-50 border-none font-bold rounded-xl"
                 />
               </div>
             </div>
           </ScrollArea>
 
           <DialogFooter className="p-8 bg-slate-50/50 border-t border-slate-50">
-            <Button type="button" variant="ghost" onClick={() => onOpenChange(false)} className="font-black text-slate-500">Cancelar</Button>
-            <Button 
-              type="submit" 
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => onOpenChange(false)}
+              className="font-black text-slate-500"
+            >
+              Cancelar
+            </Button>
+            <Button
+              type="submit"
               disabled={loading}
               className="bg-blue-600 hover:bg-blue-700 text-white font-black h-12 px-8 rounded-xl shadow-lg shadow-blue-100"
             >

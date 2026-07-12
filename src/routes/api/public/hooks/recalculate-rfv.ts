@@ -10,28 +10,28 @@
  *  - Botões/ícones sem ação implementada são marcados com "SEM FUNÇÃO".
  */
 
-import { createFileRoute } from '@tanstack/react-router';
-import { requireCronSecret } from '@/lib/cron-auth.server';
+import { createFileRoute } from "@tanstack/react-router";
+import { requireCronSecret } from "@/lib/cron-auth.server";
 
-export const Route = createFileRoute('/api/public/hooks/recalculate-rfv')({
+export const Route = createFileRoute("/api/public/hooks/recalculate-rfv")({
   server: {
     handlers: {
       POST: async ({ request }) => {
         const guard = requireCronSecret(request);
         if (guard) return guard;
 
-        const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
         const { data: tenants } = await supabaseAdmin
-          .from('tenants')
-          .select('id')
-          .in('status', ['trial', 'active']);
+          .from("tenants")
+          .select("id")
+          .in("status", ["trial", "active"]);
 
         let processed = 0;
         const errors: string[] = [];
 
         for (const tenant of tenants ?? []) {
-          const { error } = await supabaseAdmin.rpc('recalc_rfv_tenant' as any, {
+          const { error } = await supabaseAdmin.rpc("recalc_rfv_tenant" as any, {
             _tenant_id: tenant.id,
           });
           if (error) errors.push(`${tenant.id}: ${error.message}`);

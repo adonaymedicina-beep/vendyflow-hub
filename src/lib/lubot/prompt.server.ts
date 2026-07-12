@@ -25,8 +25,16 @@ export async function buildSystemPrompt(
   resumoConversa: string | null,
 ) {
   const [{ data: loja }, { data: tenant }, { data: cfg }] = await Promise.all([
-    supabase.from("lojas").select("nome, endereco, telefone_contato").eq("id", ctx.lojaId).maybeSingle(),
-    supabase.from("tenants").select("nome_empresa, nome_fantasia").eq("id", ctx.tenantId).maybeSingle(),
+    supabase
+      .from("lojas")
+      .select("nome, endereco, telefone_contato")
+      .eq("id", ctx.lojaId)
+      .maybeSingle(),
+    supabase
+      .from("tenants")
+      .select("nome_empresa, nome_fantasia")
+      .eq("id", ctx.tenantId)
+      .maybeSingle(),
     supabase
       .from("lubot_config")
       .select("nome_bot, tom, instrucoes_extras, horario_inicio, horario_fim, mensagem_ausencia")

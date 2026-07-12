@@ -68,7 +68,10 @@ export function ListPager({
       )}
     >
       <div className="text-xs text-slate-500 text-center md:text-left">
-        Mostrando <span className="font-semibold text-slate-700">{from}–{to}</span>{" "}
+        Mostrando{" "}
+        <span className="font-semibold text-slate-700">
+          {from}–{to}
+        </span>{" "}
         de <span className="font-semibold text-slate-700">{total}</span>
       </div>
 

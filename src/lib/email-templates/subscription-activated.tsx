@@ -10,24 +10,24 @@
  *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
  */
 
-import * as React from 'react'
-import type { TemplateEntry } from './registry'
-import { EmailShell, P, Strong, InfoBox } from './_layout'
+import * as React from "react";
+import type { TemplateEntry } from "./registry";
+import { EmailShell, P, Strong, InfoBox } from "./_layout";
 
 interface Props {
-  recipientEmail?: string
-  name?: string
-  planName?: string
-  amount?: string
-  nextChargeDate?: string
-  invoiceUrl?: string
+  recipientEmail?: string;
+  name?: string;
+  planName?: string;
+  amount?: string;
+  nextChargeDate?: string;
+  invoiceUrl?: string;
 }
 
 const SubscriptionActivatedEmail = ({
-  recipientEmail = 'voce@vendy360.com.br',
+  recipientEmail = "voce@vendy360.com.br",
   name,
-  planName = 'Plano Pro',
-  amount = 'R$ 0,00',
+  planName = "Plano Pro",
+  amount = "R$ 0,00",
   nextChargeDate,
   invoiceUrl,
 }: Props) => (
@@ -38,11 +38,20 @@ const SubscriptionActivatedEmail = ({
     subtitle="Recebemos seu pagamento e liberamos todos os recursos."
     recipient={recipientEmail}
     variant="success"
-    ctaLabel={invoiceUrl ? 'Ver comprovante' : undefined}
+    ctaLabel={invoiceUrl ? "Ver comprovante" : undefined}
     ctaUrl={invoiceUrl}
   >
     <P>
-      Olá{name ? <> <Strong>{name}</Strong></> : ''}, seu pagamento foi confirmado e sua assinatura do Vendy360 está ativa.
+      Olá
+      {name ? (
+        <>
+          {" "}
+          <Strong>{name}</Strong>
+        </>
+      ) : (
+        ""
+      )}
+      , seu pagamento foi confirmado e sua assinatura do Vendy360 está ativa.
     </P>
     <InfoBox tone="success">
       📦 Plano: <Strong>{planName}</Strong>
@@ -57,17 +66,17 @@ const SubscriptionActivatedEmail = ({
     </InfoBox>
     <P>Obrigado por escolher o Vendy360. Bons negócios! 🚀</P>
   </EmailShell>
-)
+);
 
 export const template = {
   component: SubscriptionActivatedEmail,
-  subject: 'Pagamento confirmado — Vendy360 ativado ✅',
-  displayName: 'Assinatura ativada',
+  subject: "Pagamento confirmado — Vendy360 ativado ✅",
+  displayName: "Assinatura ativada",
   previewData: {
-    recipientEmail: 'cliente@loja.com',
-    name: 'Carlos',
-    planName: 'Plano Pro',
-    amount: 'R$ 97,00',
-    nextChargeDate: '10/07/2026',
+    recipientEmail: "cliente@loja.com",
+    name: "Carlos",
+    planName: "Plano Pro",
+    amount: "R$ 97,00",
+    nextChargeDate: "10/07/2026",
   },
-} satisfies TemplateEntry
+} satisfies TemplateEntry;

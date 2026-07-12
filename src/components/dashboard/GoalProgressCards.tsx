@@ -18,11 +18,9 @@ interface Props {
   vendedorId?: string | null;
 }
 
-const fmtBRL = (v: number) =>
-  v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const fmtBRL = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
-const pct = (real: number, meta: number) =>
-  meta > 0 ? Math.min((real / meta) * 100, 100) : 0;
+const pct = (real: number, meta: number) => (meta > 0 ? Math.min((real / meta) * 100, 100) : 0);
 
 export function GoalProgressCards({ tenantId, lojaId, vendedorId }: Props) {
   const today = new Date();
@@ -81,8 +79,7 @@ export function GoalProgressCards({ tenantId, lojaId, vendedorId }: Props) {
       if (vendedorId) vq = vq.eq("vendedor_id", vendedorId);
       const { data: vendas } = await vq;
 
-      const sumCentavos = (rows: any[]) =>
-        rows.reduce((s, v) => s + (v.total ?? 0), 0);
+      const sumCentavos = (rows: any[]) => rows.reduce((s, v) => s + (v.total ?? 0), 0);
       const totalMesC = sumCentavos(vendas ?? []);
       const totalSemanaC = sumCentavos(
         (vendas ?? []).filter((v: any) => new Date(v.created_at) >= startOfWeek),

@@ -148,10 +148,7 @@ export function CustomizeDashboardSheet({ open, onOpenChange, selected, lojaId }
                             {card.label}
                           </span>
                         </div>
-                        <Switch
-                          checked={isOn}
-                          onCheckedChange={(v) => toggle(card.key, v)}
-                        />
+                        <Switch checked={isOn} onCheckedChange={(v) => toggle(card.key, v)} />
                       </div>
                     );
                   })}

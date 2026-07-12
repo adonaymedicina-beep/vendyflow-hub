@@ -10,32 +10,32 @@
  *  - Botões/ícones sem ação implementada são marcados com "SEM FUNÇÃO".
  */
 
-import { createFileRoute } from '@tanstack/react-router';
-import { requireCronSecret } from '@/lib/cron-auth.server';
+import { createFileRoute } from "@tanstack/react-router";
+import { requireCronSecret } from "@/lib/cron-auth.server";
 
-export const Route = createFileRoute('/api/public/hooks/backup-diario')({
+export const Route = createFileRoute("/api/public/hooks/backup-diario")({
   server: {
     handlers: {
       POST: async ({ request }) => {
         const guard = requireCronSecret(request);
         if (guard) return guard;
 
-        const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
         const { data: tenants } = await supabaseAdmin
-          .from('tenants')
-          .select('id')
-          .in('status', ['trial', 'active']);
+          .from("tenants")
+          .select("id")
+          .in("status", ["trial", "active"]);
 
         let count = 0;
         for (const t of tenants ?? []) {
           try {
-            await supabaseAdmin.functions.invoke('manage-backups', {
-              body: { action: 'create', tenant_id: t.id, tipo: 'automatico' },
+            await supabaseAdmin.functions.invoke("manage-backups", {
+              body: { action: "create", tenant_id: t.id, tipo: "automatico" },
             });
             count++;
           } catch (e) {
-            console.error('backup falhou', t.id, e);
+            console.error("backup falhou", t.id, e);
           }
         }
 

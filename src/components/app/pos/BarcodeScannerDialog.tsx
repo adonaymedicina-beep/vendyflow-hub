@@ -7,7 +7,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import {
-  Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription,
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Loader2, Camera, X } from "lucide-react";
@@ -44,34 +48,39 @@ export function BarcodeScannerDialog({ open, onOpenChange, produtos, onMatch }: 
         if (!deviceId) throw new Error("Nenhuma câmera encontrada");
         if (cancelled || !videoRef.current) return;
 
-        const controls = await reader.decodeFromVideoDevice(deviceId, videoRef.current, (result) => {
-          if (!result) return;
-          const code = result.getText().trim();
-          if (!code) return;
-          const match = produtos.find((p) => {
-            const cb = String(p.codigo_barras ?? "").trim();
-            const ean = String(p.ean ?? "").trim();
-            const sku = String(p.sku ?? "").trim();
-            return cb === code || ean === code || sku === code;
-          });
-          if (match) {
-            controls.stop();
-            controlsRef.current = null;
-            onMatch(match);
-            onOpenChange(false);
-          } else {
-            // Feedback discreto — segue lendo
-            toast.error(`Código ${code} não encontrado no catálogo`, { id: `scan-${code}` });
-          }
-        });
+        const controls = await reader.decodeFromVideoDevice(
+          deviceId,
+          videoRef.current,
+          (result) => {
+            if (!result) return;
+            const code = result.getText().trim();
+            if (!code) return;
+            const match = produtos.find((p) => {
+              const cb = String(p.codigo_barras ?? "").trim();
+              const ean = String(p.ean ?? "").trim();
+              const sku = String(p.sku ?? "").trim();
+              return cb === code || ean === code || sku === code;
+            });
+            if (match) {
+              controls.stop();
+              controlsRef.current = null;
+              onMatch(match);
+              onOpenChange(false);
+            } else {
+              // Feedback discreto — segue lendo
+              toast.error(`Código ${code} não encontrado no catálogo`, { id: `scan-${code}` });
+            }
+          },
+        );
         controlsRef.current = controls;
         if (cancelled) controls.stop();
         else setStatus("scanning");
       } catch (err: any) {
         console.error("[scanner]", err);
-        const msg = err?.name === "NotAllowedError"
-          ? "Permissão de câmera negada. Habilite nas configurações do navegador."
-          : err?.message || "Falha ao iniciar a câmera";
+        const msg =
+          err?.name === "NotAllowedError"
+            ? "Permissão de câmera negada. Habilite nas configurações do navegador."
+            : err?.message || "Falha ao iniciar a câmera";
         setErrMsg(msg);
         setStatus("error");
       }
@@ -115,7 +124,9 @@ export function BarcodeScannerDialog({ open, onOpenChange, produtos, onMatch }: 
         </div>
 
         <div className="flex justify-end">
-          <Button variant="outline" onClick={() => onOpenChange(false)}>Fechar</Button>
+          <Button variant="outline" onClick={() => onOpenChange(false)}>
+            Fechar
+          </Button>
         </div>
       </DialogContent>
     </Dialog>

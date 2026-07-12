@@ -36,9 +36,7 @@ export function ContadorLayout() {
                   Portal do Contador
                 </p>
               </div>
-              <h3 className="text-lg font-black leading-tight">
-                Bem-vindo ao painel fiscal
-              </h3>
+              <h3 className="text-lg font-black leading-tight">Bem-vindo ao painel fiscal</h3>
               <p className="text-xs font-medium text-slate-300 mt-2 leading-relaxed">
                 Acesso somente leitura aos dados financeiros e fiscais da empresa.
               </p>
@@ -98,8 +96,8 @@ export function ContadorLayout() {
                 </p>
               </div>
               <p className="text-xs font-bold text-slate-700 leading-relaxed">
-                Todos os seus acessos são registrados para garantir conformidade
-                fiscal e segurança dos dados.
+                Todos os seus acessos são registrados para garantir conformidade fiscal e segurança
+                dos dados.
               </p>
             </div>
           </aside>

@@ -23,8 +23,20 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 export const Route = createFileRoute("/app/encomendas")({
   component: EncomendasPage,
@@ -68,7 +80,9 @@ function EncomendasPage() {
       if (!tenantId) return [];
       const { data, error } = await supabase
         .from("encomendas")
-        .select("id, status, total_estimado, prazo_entrega, created_at, detalhes, cliente_id, clientes(nome, telefone)")
+        .select(
+          "id, status, total_estimado, prazo_entrega, created_at, detalhes, cliente_id, clientes(nome, telefone)",
+        )
         .eq("tenant_id", tenantId)
         .order("created_at", { ascending: false });
       if (error) throw error;
@@ -143,24 +157,35 @@ function EncomendasPage() {
       ) : filtradas.length === 0 ? (
         <div className="bg-white p-12 rounded-2xl border border-dashed text-center">
           <Package className="w-12 h-12 mx-auto text-slate-300 mb-2" />
-          <p className="font-black text-slate-500">Nenhuma encomenda {STATUS_LABEL[filtro].toLowerCase()}</p>
+          <p className="font-black text-slate-500">
+            Nenhuma encomenda {STATUS_LABEL[filtro].toLowerCase()}
+          </p>
         </div>
       ) : (
         <div className="space-y-3">
           {filtradas.map((e) => (
-            <div key={e.id} className="bg-white p-4 rounded-2xl border flex items-center justify-between gap-4">
+            <div
+              key={e.id}
+              className="bg-white p-4 rounded-2xl border flex items-center justify-between gap-4"
+            >
               <div className="min-w-0">
                 <div className="font-black truncate">{e.clientes?.nome ?? "Cliente"}</div>
                 <div className="text-xs font-bold text-slate-500">
-                  {e.detalhes?.observacoes ? String(e.detalhes.observacoes).slice(0, 80) : "Sem observações"}
+                  {e.detalhes?.observacoes
+                    ? String(e.detalhes.observacoes).slice(0, 80)
+                    : "Sem observações"}
                 </div>
                 <div className="text-xs font-bold text-slate-400 mt-1">
-                  {e.prazo_entrega ? `Prazo: ${new Date(e.prazo_entrega).toLocaleDateString("pt-BR")}` : ""}
+                  {e.prazo_entrega
+                    ? `Prazo: ${new Date(e.prazo_entrega).toLocaleDateString("pt-BR")}`
+                    : ""}
                   {e.total_estimado ? ` · R$ ${(e.total_estimado / 100).toFixed(2)}` : ""}
                 </div>
               </div>
               <div className="flex items-center gap-2 shrink-0">
-                <Badge className={`${STATUS_CLASS[e.status as Status] ?? "bg-slate-100"} font-black`}>
+                <Badge
+                  className={`${STATUS_CLASS[e.status as Status] ?? "bg-slate-100"} font-black`}
+                >
                   {STATUS_LABEL[e.status as Status] ?? e.status}
                 </Badge>
                 <Select
@@ -267,11 +292,21 @@ function NovaEncomendaDialog({
         <div className="grid grid-cols-2 gap-3">
           <div>
             <Label className="font-bold">Valor total (R$)</Label>
-            <Input type="number" step="0.01" value={valorTotal} onChange={(e) => setValorTotal(e.target.value)} />
+            <Input
+              type="number"
+              step="0.01"
+              value={valorTotal}
+              onChange={(e) => setValorTotal(e.target.value)}
+            />
           </div>
           <div>
             <Label className="font-bold">Sinal (R$)</Label>
-            <Input type="number" step="0.01" value={valorSinal} onChange={(e) => setValorSinal(e.target.value)} />
+            <Input
+              type="number"
+              step="0.01"
+              value={valorSinal}
+              onChange={(e) => setValorSinal(e.target.value)}
+            />
           </div>
         </div>
         <div>

@@ -10,20 +10,20 @@
  *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
  */
 
-import * as React from 'react'
-import type { TemplateEntry } from './registry'
-import { EmailShell, P, Strong, InfoBox } from './_layout'
+import * as React from "react";
+import type { TemplateEntry } from "./registry";
+import { EmailShell, P, Strong, InfoBox } from "./_layout";
 
 interface Props {
-  recipientEmail?: string
-  name?: string
-  subscribeUrl?: string
+  recipientEmail?: string;
+  name?: string;
+  subscribeUrl?: string;
 }
 
 const TrialExpiredEmail = ({
-  recipientEmail = 'voce@vendy360.com.br',
+  recipientEmail = "voce@vendy360.com.br",
   name,
-  subscribeUrl = 'https://vendy360.com.br/app/assinar',
+  subscribeUrl = "https://vendy360.com.br/app/assinar",
 }: Props) => (
   <EmailShell
     preview="Seu teste do Vendy360 acabou — assine para continuar"
@@ -36,20 +36,30 @@ const TrialExpiredEmail = ({
     ctaUrl={subscribeUrl}
   >
     <P>
-      Olá{name ? <> <Strong>{name}</Strong></> : ''}, seu período de teste chegou ao fim e o acesso aos recursos foi pausado.
+      Olá
+      {name ? (
+        <>
+          {" "}
+          <Strong>{name}</Strong>
+        </>
+      ) : (
+        ""
+      )}
+      , seu período de teste chegou ao fim e o acesso aos recursos foi pausado.
     </P>
     <P>
-      Boa notícia: <Strong>seus dados estão seguros</Strong>. Basta escolher um plano para voltar exatamente de onde parou — vendas, estoque, clientes e relatórios.
+      Boa notícia: <Strong>seus dados estão seguros</Strong>. Basta escolher um plano para voltar
+      exatamente de onde parou — vendas, estoque, clientes e relatórios.
     </P>
     <InfoBox tone="info">
       💼 Planos a partir de poucos reais por dia, com suporte humanizado e atualizações constantes.
     </InfoBox>
   </EmailShell>
-)
+);
 
 export const template = {
   component: TrialExpiredEmail,
-  subject: 'Seu teste do Vendy360 acabou — reative em 1 clique 🔒',
-  displayName: 'Trial expirado',
-  previewData: { recipientEmail: 'cliente@loja.com', name: 'Ana' },
-} satisfies TemplateEntry
+  subject: "Seu teste do Vendy360 acabou — reative em 1 clique 🔒",
+  displayName: "Trial expirado",
+  previewData: { recipientEmail: "cliente@loja.com", name: "Ana" },
+} satisfies TemplateEntry;

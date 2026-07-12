@@ -57,7 +57,7 @@ export const inviteTeamMember = createServerFn({ method: "POST" })
     } else {
       const { data: invited, error: inviteErr } = await supabaseAdmin.auth.admin.inviteUserByEmail(
         data.email,
-        { data: { nome: data.nome, tenant_id: data.tenantId, role: data.role } }
+        { data: { nome: data.nome, tenant_id: data.tenantId, role: data.role } },
       );
       if (inviteErr) throw new Error(inviteErr.message);
       if (!invited.user) throw new Error("Falha ao criar usuário.");

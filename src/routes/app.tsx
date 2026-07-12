@@ -54,9 +54,7 @@ export const Route = createFileRoute("/app")({
     };
 
     const isPlatformAdmin = !!ctx.is_platform_admin;
-    const member = ctx.tenant_id
-      ? { tenant_id: ctx.tenant_id, role: ctx.role ?? null }
-      : null;
+    const member = ctx.tenant_id ? { tenant_id: ctx.tenant_id, role: ctx.role ?? null } : null;
 
     if (!member && !isPlatformAdmin) {
       throw redirect({ to: "/completar-cadastro" });
@@ -87,7 +85,8 @@ export const Route = createFileRoute("/app")({
             new Date(ctx.current_period_end).getTime() > now))
       );
       const trialAtivo = !!(
-        !subAtiva && ctx.trial_ends_at &&
+        !subAtiva &&
+        ctx.trial_ends_at &&
         new Date(ctx.trial_ends_at).getTime() > now
       );
       if (!subAtiva && !trialAtivo) {

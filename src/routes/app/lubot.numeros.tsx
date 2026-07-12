@@ -25,10 +25,18 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from "@/components/ui/select";
 import {
-  Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter,
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
 } from "@/components/ui/dialog";
 import { Copy, Bot, Phone, Store, Webhook, Plus, Pencil, Trash2, KeyRound } from "lucide-react";
 import { toast } from "sonner";
@@ -227,7 +235,9 @@ function NumerosPage() {
                   value={inst.modo}
                   onValueChange={(v) => modoM.mutate({ id: inst.id, modo: v as any })}
                 >
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="ambos">Vendas + Atendimento</SelectItem>
                     <SelectItem value="vendas">Apenas Vendas</SelectItem>
@@ -267,11 +277,15 @@ function NumerosPage() {
                 value={form.loja_id ?? "none"}
                 onValueChange={(v) => setForm({ ...form, loja_id: v === "none" ? null : v })}
               >
-                <SelectTrigger><SelectValue placeholder="Selecione..." /></SelectTrigger>
+                <SelectTrigger>
+                  <SelectValue placeholder="Selecione..." />
+                </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="none">Sem loja</SelectItem>
                   {(lojas as any[]).map((l) => (
-                    <SelectItem key={l.id} value={l.id}>{l.nome}</SelectItem>
+                    <SelectItem key={l.id} value={l.id}>
+                      {l.nome}
+                    </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
@@ -310,7 +324,9 @@ function NumerosPage() {
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setDialogOpen(false)}>Cancelar</Button>
+            <Button variant="outline" onClick={() => setDialogOpen(false)}>
+              Cancelar
+            </Button>
             <Button onClick={submit} disabled={upsertM.isPending}>
               {upsertM.isPending ? "Salvando..." : "Salvar"}
             </Button>

@@ -29,7 +29,9 @@ export const listarInstancias = createServerFn({ method: "GET" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data, error } = await supabaseAdmin
       .from("configuracoes_zapi")
-      .select("id, tenant_id, loja_id, instance_id, token, client_token, numero_whatsapp, ia_ativa, modo, is_active, webhook_secret, lojas(nome)")
+      .select(
+        "id, tenant_id, loja_id, instance_id, token, client_token, numero_whatsapp, ia_ativa, modo, is_active, webhook_secret, lojas(nome)",
+      )
       .in("tenant_id", tenantIds)
       .order("created_at", { ascending: true });
     if (error) throw error;
@@ -55,14 +57,16 @@ export const listarLojasParaZapi = createServerFn({ method: "GET" })
 export const upsertInstanciaZapi = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) =>
-    z.object({
-      id: z.string().uuid().optional(),
-      loja_id: z.string().uuid().nullable().optional(),
-      instance_id: z.string().min(1),
-      token: z.string().min(1),
-      client_token: z.string().min(1),
-      numero_whatsapp: z.string().optional().nullable(),
-    }).parse(input),
+    z
+      .object({
+        id: z.string().uuid().optional(),
+        loja_id: z.string().uuid().nullable().optional(),
+        instance_id: z.string().min(1),
+        token: z.string().min(1),
+        client_token: z.string().min(1),
+        numero_whatsapp: z.string().optional().nullable(),
+      })
+      .parse(input),
   )
   .handler(async ({ context, data }) => {
     // Descobre tenant do usuário
@@ -114,10 +118,7 @@ export const excluirInstanciaZapi = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => z.object({ id: z.string().uuid() }).parse(input))
   .handler(async ({ context, data }) => {
-    const { error } = await context.supabase
-      .from("configuracoes_zapi")
-      .delete()
-      .eq("id", data.id);
+    const { error } = await context.supabase.from("configuracoes_zapi").delete().eq("id", data.id);
     if (error) throw error;
     return { ok: true };
   });
@@ -139,10 +140,12 @@ export const toggleIaInstancia = createServerFn({ method: "POST" })
 export const atualizarModoInstancia = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) =>
-    z.object({
-      id: z.string().uuid(),
-      modo: z.enum(["vendas", "atendimento", "ambos"]),
-    }).parse(input),
+    z
+      .object({
+        id: z.string().uuid(),
+        modo: z.enum(["vendas", "atendimento", "ambos"]),
+      })
+      .parse(input),
   )
   .handler(async ({ context, data }) => {
     const { error } = await context.supabase

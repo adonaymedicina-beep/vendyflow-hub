@@ -38,22 +38,65 @@ const SEGMENTOS = [
   { v: "infantil", l: "👶 Moda Infantil" },
 ];
 
-const UFS = ["AC","AL","AP","AM","BA","CE","DF","ES","GO","MA","MT","MS","MG","PA","PB","PR","PE","PI","RJ","RN","RS","RO","RR","SC","SP","SE","TO"];
+const UFS = [
+  "AC",
+  "AL",
+  "AP",
+  "AM",
+  "BA",
+  "CE",
+  "DF",
+  "ES",
+  "GO",
+  "MA",
+  "MT",
+  "MS",
+  "MG",
+  "PA",
+  "PB",
+  "PR",
+  "PE",
+  "PI",
+  "RJ",
+  "RN",
+  "RS",
+  "RO",
+  "RR",
+  "SC",
+  "SP",
+  "SE",
+  "TO",
+];
 
 function maskPhone(v: string) {
   const d = v.replace(/\D/g, "").slice(0, 11);
-  if (d.length <= 10) return d.replace(/^(\d{0,2})(\d{0,4})(\d{0,4}).*/, (_, a, b, c) => [a && `(${a}`, a && a.length === 2 ? ") " : "", b, c && `-${c}`].filter(Boolean).join(""));
+  if (d.length <= 10)
+    return d.replace(/^(\d{0,2})(\d{0,4})(\d{0,4}).*/, (_, a, b, c) =>
+      [a && `(${a}`, a && a.length === 2 ? ") " : "", b, c && `-${c}`].filter(Boolean).join(""),
+    );
   return d.replace(/^(\d{2})(\d{5})(\d{0,4}).*/, "($1) $2-$3");
 }
 function maskCep(v: string) {
-  return v.replace(/\D/g, "").slice(0, 8).replace(/^(\d{5})(\d)/, "$1-$2");
+  return v
+    .replace(/\D/g, "")
+    .slice(0, 8)
+    .replace(/^(\d{5})(\d)/, "$1-$2");
 }
 function maskCpfCnpj(v: string, tipo: "cpf" | "cnpj") {
   const d = v.replace(/\D/g, "");
   if (tipo === "cpf") {
-    return d.slice(0, 11).replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d{1,2})$/, "$1-$2");
+    return d
+      .slice(0, 11)
+      .replace(/(\d{3})(\d)/, "$1.$2")
+      .replace(/(\d{3})(\d)/, "$1.$2")
+      .replace(/(\d{3})(\d{1,2})$/, "$1-$2");
   }
-  return d.slice(0, 14).replace(/^(\d{2})(\d)/, "$1.$2").replace(/^(\d{2})\.(\d{3})(\d)/, "$1.$2.$3").replace(/\.(\d{3})(\d)/, ".$1/$2").replace(/(\d{4})(\d)/, "$1-$2");
+  return d
+    .slice(0, 14)
+    .replace(/^(\d{2})(\d)/, "$1.$2")
+    .replace(/^(\d{2})\.(\d{3})(\d)/, "$1.$2.$3")
+    .replace(/\.(\d{3})(\d)/, ".$1/$2")
+    .replace(/(\d{4})(\d)/, "$1-$2");
 }
 
 interface Props {
@@ -87,16 +130,20 @@ export function StoreDataStep({ tenantId, initial, onComplete }: Props) {
     estado: address.estado ?? "",
     abre: settings.horario?.abre ?? "08:00",
     fecha: settings.horario?.fecha ?? "18:00",
-    tipo_doc: (initial?.document?.replace(/\D/g, "").length ?? 0) > 11 ? "cnpj" : "cpf" as "cpf" | "cnpj",
+    tipo_doc:
+      (initial?.document?.replace(/\D/g, "").length ?? 0) > 11 ? "cnpj" : ("cpf" as "cpf" | "cnpj"),
     documento: initial?.document ?? "",
   });
 
   useEffect(() => {
     // Load preview signed URL if logoPath exists
     if (logoPath && !logoPreview) {
-      supabase.storage.from("tenant-assets").createSignedUrl(logoPath, 3600).then(({ data }) => {
-        if (data?.signedUrl) setLogoPreview(data.signedUrl);
-      });
+      supabase.storage
+        .from("tenant-assets")
+        .createSignedUrl(logoPath, 3600)
+        .then(({ data }) => {
+          if (data?.signedUrl) setLogoPreview(data.signedUrl);
+        });
     }
   }, [logoPath]);
 
@@ -115,7 +162,9 @@ export function StoreDataStep({ tenantId, initial, onComplete }: Props) {
     try {
       const ext = file.name.split(".").pop() || "png";
       const path = `logos/${tenantId}/logo-${Date.now()}.${ext}`;
-      const { error } = await supabase.storage.from("tenant-assets").upload(path, file, { upsert: true });
+      const { error } = await supabase.storage
+        .from("tenant-assets")
+        .upload(path, file, { upsert: true });
       if (error) throw error;
       setLogoPath(path);
       const { data } = await supabase.storage.from("tenant-assets").createSignedUrl(path, 3600);
@@ -226,7 +275,9 @@ export function StoreDataStep({ tenantId, initial, onComplete }: Props) {
           ) : (
             <>
               <Camera className="w-6 h-6 text-slate-400" />
-              <span className="text-[11px] text-slate-400 font-medium mt-1">Clique para enviar</span>
+              <span className="text-[11px] text-slate-400 font-medium mt-1">
+                Clique para enviar
+              </span>
             </>
           )}
         </button>
@@ -252,7 +303,9 @@ export function StoreDataStep({ tenantId, initial, onComplete }: Props) {
             </SelectTrigger>
             <SelectContent>
               {SEGMENTOS.map((s) => (
-                <SelectItem key={s.v} value={s.v}>{s.l}</SelectItem>
+                <SelectItem key={s.v} value={s.v}>
+                  {s.l}
+                </SelectItem>
               ))}
             </SelectContent>
           </Select>
@@ -307,15 +360,27 @@ export function StoreDataStep({ tenantId, initial, onComplete }: Props) {
         </div>
         <div className="col-span-2">
           <Label>Rua / Logradouro</Label>
-          <Input value={form.rua} onChange={(e) => set("rua", e.target.value)} className="h-11 mt-1" />
+          <Input
+            value={form.rua}
+            onChange={(e) => set("rua", e.target.value)}
+            className="h-11 mt-1"
+          />
         </div>
         <div>
           <Label>Bairro</Label>
-          <Input value={form.bairro} onChange={(e) => set("bairro", e.target.value)} className="h-11 mt-1" />
+          <Input
+            value={form.bairro}
+            onChange={(e) => set("bairro", e.target.value)}
+            className="h-11 mt-1"
+          />
         </div>
         <div>
           <Label>Cidade</Label>
-          <Input value={form.cidade} onChange={(e) => set("cidade", e.target.value)} className="h-11 mt-1" />
+          <Input
+            value={form.cidade}
+            onChange={(e) => set("cidade", e.target.value)}
+            className="h-11 mt-1"
+          />
         </div>
         <div className="col-span-2">
           <Label>Estado</Label>
@@ -325,7 +390,9 @@ export function StoreDataStep({ tenantId, initial, onComplete }: Props) {
             </SelectTrigger>
             <SelectContent>
               {UFS.map((u) => (
-                <SelectItem key={u} value={u}>{u}</SelectItem>
+                <SelectItem key={u} value={u}>
+                  {u}
+                </SelectItem>
               ))}
             </SelectContent>
           </Select>
@@ -336,11 +403,21 @@ export function StoreDataStep({ tenantId, initial, onComplete }: Props) {
       <div className="grid grid-cols-2 gap-4">
         <div>
           <Label>Abre às</Label>
-          <Input type="time" value={form.abre} onChange={(e) => set("abre", e.target.value)} className="h-11 mt-1" />
+          <Input
+            type="time"
+            value={form.abre}
+            onChange={(e) => set("abre", e.target.value)}
+            className="h-11 mt-1"
+          />
         </div>
         <div>
           <Label>Fecha às</Label>
-          <Input type="time" value={form.fecha} onChange={(e) => set("fecha", e.target.value)} className="h-11 mt-1" />
+          <Input
+            type="time"
+            value={form.fecha}
+            onChange={(e) => set("fecha", e.target.value)}
+            className="h-11 mt-1"
+          />
         </div>
       </div>
 
@@ -355,7 +432,9 @@ export function StoreDataStep({ tenantId, initial, onComplete }: Props) {
               onClick={() => setForm((f) => ({ ...f, tipo_doc: t, documento: "" }))}
               className={cn(
                 "flex-1 h-10 rounded-lg border text-sm font-medium transition-colors",
-                form.tipo_doc === t ? "border-blue-600 bg-blue-50 text-blue-700" : "border-slate-200 text-slate-600"
+                form.tipo_doc === t
+                  ? "border-blue-600 bg-blue-50 text-blue-700"
+                  : "border-slate-200 text-slate-600",
               )}
             >
               {t === "cpf" ? "Pessoa Física (CPF)" : "Pessoa Jurídica (CNPJ)"}

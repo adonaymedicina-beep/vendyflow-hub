@@ -23,8 +23,7 @@ export function VendyRobot({ size = 220 }: { size?: number }) {
         aria-hidden
         className="absolute inset-0 rounded-full blur-2xl opacity-60"
         style={{
-          background:
-            "radial-gradient(circle, rgba(26,86,219,0.35) 0%, rgba(26,86,219,0) 70%)",
+          background: "radial-gradient(circle, rgba(26,86,219,0.35) 0%, rgba(26,86,219,0) 70%)",
         }}
       />
       <img

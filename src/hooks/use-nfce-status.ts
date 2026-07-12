@@ -30,12 +30,7 @@ export function useFiscalAtivo() {
   return !!data;
 }
 
-export type NotaFiscalStatus =
-  | "processando"
-  | "autorizada"
-  | "rejeitada"
-  | "cancelada"
-  | null;
+export type NotaFiscalStatus = "processando" | "autorizada" | "rejeitada" | "cancelada" | null;
 
 export interface NotaFiscalResumo {
   id: string;

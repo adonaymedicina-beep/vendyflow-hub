@@ -8,15 +8,20 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/app/financeiro/taxas")({
   component: TaxasMaquininhas,
 });
 
-const BRL = (v: number) =>
-  v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const BRL = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
 function corTaxa(t: number) {
   if (t <= 2) return "text-slate-700";
@@ -136,14 +141,11 @@ function TaxasMaquininhas() {
       if (!p.maquininha_nome || !taxasRaw) return null;
       const forma = p.forma_pagamento ?? "";
       const parcelas = Math.max(1, p.parcelas ?? 1);
-      const doAdquirente = taxasRaw.filter(
-        (t) => t.nome_maquininha === p.maquininha_nome,
-      );
+      const doAdquirente = taxasRaw.filter((t) => t.nome_maquininha === p.maquininha_nome);
       if (forma === "pix") return doAdquirente.find((t) => t.metodo === "pix") ?? null;
       if (forma === "debito") return doAdquirente.find((t) => t.metodo === "debito") ?? null;
       if (forma.startsWith("credito")) {
-        if (parcelas <= 1)
-          return doAdquirente.find((t) => t.metodo === "credito_vista") ?? null;
+        if (parcelas <= 1) return doAdquirente.find((t) => t.metodo === "credito_vista") ?? null;
         const faixas = doAdquirente
           .filter((t) => t.metodo === "credito_parcelado")
           .sort((a, b) => (a.parcelas ?? 0) - (b.parcelas ?? 0));
@@ -156,8 +158,7 @@ function TaxasMaquininhas() {
     let custoCent = 0;
     for (const p of pagos) {
       const forma = p.forma_pagamento;
-      const ehMaquininha =
-        forma === "debito" || forma === "pix" || forma?.startsWith("credito");
+      const ehMaquininha = forma === "debito" || forma === "pix" || forma?.startsWith("credito");
       if (!ehMaquininha) continue;
 
       // 1) Snapshot histórico gravado no pagamento (fonte primária).
@@ -166,10 +167,7 @@ function TaxasMaquininhas() {
         custoCent += p.taxa_valor;
         continue;
       }
-      if (
-        p.taxa_porcentagem_aplicada != null ||
-        (p.taxa_fixa_aplicada_centavos ?? 0) > 0
-      ) {
+      if (p.taxa_porcentagem_aplicada != null || (p.taxa_fixa_aplicada_centavos ?? 0) > 0) {
         const pct = Number(p.taxa_porcentagem_aplicada ?? 0);
         const fixa = Number(p.taxa_fixa_aplicada_centavos ?? 0);
         volumeCent += p.valor;
@@ -206,11 +204,41 @@ function TaxasMaquininhas() {
     const inserts: any[] = [
       { ...base, metodo: "pix", parcelas: 1, taxa_porcentagem: parseFloat(form.taxa_pix || "0") },
     ];
-    if (form.taxa_debito) inserts.push({ ...base, metodo: "debito", parcelas: 1, taxa_porcentagem: parseFloat(form.taxa_debito) });
-    if (form.taxa_credito_vista) inserts.push({ ...base, metodo: "credito_vista", parcelas: 1, taxa_porcentagem: parseFloat(form.taxa_credito_vista) });
-    if (form.taxa_credito_2_3) inserts.push({ ...base, metodo: "credito_parcelado", parcelas: 3, taxa_porcentagem: parseFloat(form.taxa_credito_2_3) });
-    if (form.taxa_credito_4_6) inserts.push({ ...base, metodo: "credito_parcelado", parcelas: 6, taxa_porcentagem: parseFloat(form.taxa_credito_4_6) });
-    if (form.taxa_credito_7_12) inserts.push({ ...base, metodo: "credito_parcelado", parcelas: 12, taxa_porcentagem: parseFloat(form.taxa_credito_7_12) });
+    if (form.taxa_debito)
+      inserts.push({
+        ...base,
+        metodo: "debito",
+        parcelas: 1,
+        taxa_porcentagem: parseFloat(form.taxa_debito),
+      });
+    if (form.taxa_credito_vista)
+      inserts.push({
+        ...base,
+        metodo: "credito_vista",
+        parcelas: 1,
+        taxa_porcentagem: parseFloat(form.taxa_credito_vista),
+      });
+    if (form.taxa_credito_2_3)
+      inserts.push({
+        ...base,
+        metodo: "credito_parcelado",
+        parcelas: 3,
+        taxa_porcentagem: parseFloat(form.taxa_credito_2_3),
+      });
+    if (form.taxa_credito_4_6)
+      inserts.push({
+        ...base,
+        metodo: "credito_parcelado",
+        parcelas: 6,
+        taxa_porcentagem: parseFloat(form.taxa_credito_4_6),
+      });
+    if (form.taxa_credito_7_12)
+      inserts.push({
+        ...base,
+        metodo: "credito_parcelado",
+        parcelas: 12,
+        taxa_porcentagem: parseFloat(form.taxa_credito_7_12),
+      });
 
     const { error } = await supabase.from("financeiro_taxas_maquininhas").insert(inserts);
     setSaving(false);
@@ -298,7 +326,8 @@ function TaxasMaquininhas() {
                 <Inbox className="h-6 w-6 text-[#4F3EF5]" />
               </div>
               <p className="text-[13px] text-slate-600 max-w-sm">
-                Nenhuma maquininha cadastrada. Adicione a sua primeira para calcular margens automaticamente.
+                Nenhuma maquininha cadastrada. Adicione a sua primeira para calcular margens
+                automaticamente.
               </p>
               <Button
                 onClick={() => setOpen(true)}
@@ -338,25 +367,22 @@ function TaxasMaquininhas() {
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                   <Bloco titulo="PIX">
-                    <LinhaTaxa
-                      label="À vista"
-                      taxa={m.pix ?? 0}
-                      gratis={m.pix === 0}
-                    />
+                    <LinhaTaxa label="À vista" taxa={m.pix ?? 0} gratis={m.pix === 0} />
                   </Bloco>
                   <Bloco titulo="Débito">
-                    {m.debito != null ? (
-                      <LinhaTaxa label="À vista" taxa={m.debito} />
-                    ) : (
-                      <Vazio />
-                    )}
+                    {m.debito != null ? <LinhaTaxa label="À vista" taxa={m.debito} /> : <Vazio />}
                   </Bloco>
                   <Bloco titulo="Crédito">
                     {m.credito.length === 0 ? (
                       <Vazio />
                     ) : (
                       m.credito.map((c) => (
-                        <LinhaTaxa key={c.label} label={c.label} taxa={c.taxa} alerta={c.taxa > 4} />
+                        <LinhaTaxa
+                          key={c.label}
+                          label={c.label}
+                          taxa={c.taxa}
+                          alerta={c.taxa > 4}
+                        />
                       ))
                     )}
                   </Bloco>
@@ -580,9 +606,7 @@ function LinhaTaxa({
           </Badge>
         )}
         {alerta && (
-          <Badge className="bg-red-50 text-red-600 border-0 text-[10px] font-semibold">
-            alto
-          </Badge>
+          <Badge className="bg-red-50 text-red-600 border-0 text-[10px] font-semibold">alto</Badge>
         )}
       </div>
     </div>

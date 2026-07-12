@@ -60,8 +60,7 @@ export function ContasReceberPanel() {
   const hoje = new Date();
   const computed = contas.map((c: any) => {
     const venc = c.data_vencimento ? new Date(c.data_vencimento) : null;
-    const status =
-      c.status === "pago" ? "pago" : venc && venc < hoje ? "vencido" : "pendente";
+    const status = c.status === "pago" ? "pago" : venc && venc < hoje ? "vencido" : "pendente";
     return { ...c, statusComputed: status };
   });
 
@@ -91,19 +90,38 @@ export function ContasReceberPanel() {
         <h2 className="text-xl font-black tracking-tight text-slate-900 flex items-center gap-2">
           <DollarSign className="w-5 h-5 text-emerald-600" /> Todos os Recebíveis
         </h2>
-        <p className="text-slate-500 font-bold text-xs">Cartão, Pix, boleto, crediário e outras entradas previstas (visão financeira/DRE)</p>
+        <p className="text-slate-500 font-bold text-xs">
+          Cartão, Pix, boleto, crediário e outras entradas previstas (visão financeira/DRE)
+        </p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {[
-          { label: "A Vencer", value: totals.aVencer, color: "text-blue-600", icon: <Clock className="w-4 h-4" /> },
-          { label: "Recebido", value: totals.recebido, color: "text-emerald-600", icon: <CheckCircle2 className="w-4 h-4" /> },
-          { label: "Vencido", value: totals.vencido, color: "text-red-600", icon: <AlertCircle className="w-4 h-4" /> },
+          {
+            label: "A Vencer",
+            value: totals.aVencer,
+            color: "text-blue-600",
+            icon: <Clock className="w-4 h-4" />,
+          },
+          {
+            label: "Recebido",
+            value: totals.recebido,
+            color: "text-emerald-600",
+            icon: <CheckCircle2 className="w-4 h-4" />,
+          },
+          {
+            label: "Vencido",
+            value: totals.vencido,
+            color: "text-red-600",
+            icon: <AlertCircle className="w-4 h-4" />,
+          },
         ].map((s, i) => (
           <Card key={i} className="border-none shadow-sm">
             <CardContent className="pt-6">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">{s.label}</span>
+                <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+                  {s.label}
+                </span>
                 <div className={s.color}>{s.icon}</div>
               </div>
               <div className={cn("text-2xl font-black", s.color)}>{fmt(s.value)}</div>
@@ -126,26 +144,43 @@ export function ContasReceberPanel() {
         </div>
         <ScrollArea className="h-[560px]">
           {isLoading ? (
-            <div className="p-12 text-center text-slate-400 font-bold uppercase text-xs">Carregando...</div>
+            <div className="p-12 text-center text-slate-400 font-bold uppercase text-xs">
+              Carregando...
+            </div>
           ) : filtered.length === 0 ? (
-            <div className="p-12 text-center text-slate-400 font-bold uppercase text-xs">Nenhuma conta a receber</div>
+            <div className="p-12 text-center text-slate-400 font-bold uppercase text-xs">
+              Nenhuma conta a receber
+            </div>
           ) : (
             <div className="divide-y divide-slate-50">
               {filtered.map((p: any) => (
-                <div key={p.id} className="p-4 flex items-center justify-between hover:bg-slate-50 transition-all gap-4">
+                <div
+                  key={p.id}
+                  className="p-4 flex items-center justify-between hover:bg-slate-50 transition-all gap-4"
+                >
                   <div className="flex items-center gap-3 min-w-0 flex-1">
                     <div className="w-10 h-10 bg-slate-100 rounded-xl flex items-center justify-center">
                       <DollarSign className="w-4 h-4 text-slate-400" />
                     </div>
                     <div className="min-w-0">
-                      <h4 className="font-black text-slate-900 truncate">{p.descricao || "Recebível"}</h4>
+                      <h4 className="font-black text-slate-900 truncate">
+                        {p.descricao || "Recebível"}
+                      </h4>
                       <p className="text-[10px] font-bold text-slate-400 uppercase">
-                        {p.categoria || "—"} · Vence {p.data_vencimento ? format(new Date(p.data_vencimento), "dd/MM/yyyy") : "—"}
+                        {p.categoria || "—"} · Vence{" "}
+                        {p.data_vencimento
+                          ? format(new Date(p.data_vencimento), "dd/MM/yyyy")
+                          : "—"}
                       </p>
                     </div>
                   </div>
                   <span className="text-sm font-black">{fmt(p.valor)}</span>
-                  <Badge className={cn("font-black uppercase tracking-widest text-[9px]", statusColor[p.statusComputed])}>
+                  <Badge
+                    className={cn(
+                      "font-black uppercase tracking-widest text-[9px]",
+                      statusColor[p.statusComputed],
+                    )}
+                  >
                     {p.statusComputed}
                   </Badge>
                   {p.statusComputed !== "pago" && (

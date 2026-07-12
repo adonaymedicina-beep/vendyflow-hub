@@ -23,7 +23,13 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useTenant } from "@/hooks/use-tenant";
 import { supabase } from "@/integrations/supabase/client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -36,8 +42,33 @@ export const Route = createFileRoute("/app/configuracoes/fiscal")({
 // ---------- Constantes ----------
 
 const UFS = [
-  "AC","AL","AP","AM","BA","CE","DF","ES","GO","MA","MT","MS","MG","PA","PB",
-  "PR","PE","PI","RJ","RN","RS","RO","RR","SC","SP","SE","TO",
+  "AC",
+  "AL",
+  "AP",
+  "AM",
+  "BA",
+  "CE",
+  "DF",
+  "ES",
+  "GO",
+  "MA",
+  "MT",
+  "MS",
+  "MG",
+  "PA",
+  "PB",
+  "PR",
+  "PE",
+  "PI",
+  "RJ",
+  "RN",
+  "RS",
+  "RO",
+  "RR",
+  "SC",
+  "SP",
+  "SE",
+  "TO",
 ];
 
 const REGIMES = [
@@ -60,7 +91,10 @@ function maskCNPJ(v: string): string {
 }
 
 function maskCEP(v: string): string {
-  return v.replace(/\D/g, "").slice(0, 8).replace(/^(\d{5})(\d)/, "$1-$2");
+  return v
+    .replace(/\D/g, "")
+    .slice(0, 8)
+    .replace(/^(\d{5})(\d)/, "$1-$2");
 }
 
 function validaCNPJ(cnpj: string): boolean {
@@ -71,8 +105,8 @@ function validaCNPJ(cnpj: string): boolean {
     const r = sum % 11;
     return r < 2 ? 0 : 11 - r;
   };
-  const p1 = [5,4,3,2,9,8,7,6,5,4,3,2];
-  const p2 = [6,5,4,3,2,9,8,7,6,5,4,3,2];
+  const p1 = [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
+  const p2 = [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
   const d1 = calc(d.slice(0, 12), p1);
   const d2 = calc(d.slice(0, 12) + d1, p2);
   return d1 === parseInt(d[12], 10) && d2 === parseInt(d[13], 10);
@@ -270,13 +304,33 @@ function ConfiguracoesFiscalPage() {
   const badge = (() => {
     switch (status) {
       case "valido":
-        return { label: "Certificado válido", bg: "bg-[#4F3EF5]/10", fg: "text-[#4F3EF5]", border: "border-[#4F3EF5]/30" };
+        return {
+          label: "Certificado válido",
+          bg: "bg-[#4F3EF5]/10",
+          fg: "text-[#4F3EF5]",
+          border: "border-[#4F3EF5]/30",
+        };
       case "vencido":
-        return { label: "Certificado vencido", bg: "bg-red-50", fg: "text-red-700", border: "border-red-200" };
+        return {
+          label: "Certificado vencido",
+          bg: "bg-red-50",
+          fg: "text-red-700",
+          border: "border-red-200",
+        };
       case "invalido":
-        return { label: "Certificado inválido", bg: "bg-red-50", fg: "text-red-700", border: "border-red-200" };
+        return {
+          label: "Certificado inválido",
+          bg: "bg-red-50",
+          fg: "text-red-700",
+          border: "border-red-200",
+        };
       default:
-        return { label: "Certificado pendente", bg: "bg-amber-50", fg: "text-amber-700", border: "border-amber-200" };
+        return {
+          label: "Certificado pendente",
+          bg: "bg-amber-50",
+          fg: "text-amber-700",
+          border: "border-amber-200",
+        };
     }
   })();
 
@@ -288,7 +342,9 @@ function ConfiguracoesFiscalPage() {
           <IconBuildingStore className="w-6 h-6" stroke={1.5} />
         </div>
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Configuração Fiscal</h1>
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
+            Configuração Fiscal
+          </h1>
           <p className="text-sm text-slate-500">Emissão de NFC-e via Focus NFe</p>
         </div>
       </div>
@@ -297,7 +353,9 @@ function ConfiguracoesFiscalPage() {
       <Card className="border border-slate-200 rounded-2xl p-6">
         <div className="flex items-start justify-between gap-6">
           <div className="space-y-1">
-            <Label className="text-sm font-semibold text-slate-900">Ativar emissão de notas fiscais</Label>
+            <Label className="text-sm font-semibold text-slate-900">
+              Ativar emissão de notas fiscais
+            </Label>
             <p className="text-xs text-slate-500">
               Quando desligado, a loja não emite NFC-e. Você pode preparar os dados e ativar depois.
             </p>
@@ -323,7 +381,9 @@ function ConfiguracoesFiscalPage() {
             onCheckedChange={(v) => {
               set("ambiente", v ? "producao" : "homologacao");
               if (v) {
-                toast.message("Ao ativar produção, reenvie o certificado para registrá-lo no ambiente de produção.");
+                toast.message(
+                  "Ao ativar produção, reenvie o certificado para registrá-lo no ambiente de produção.",
+                );
               }
             }}
           />
@@ -334,7 +394,8 @@ function ConfiguracoesFiscalPage() {
       {!form.ativo ? (
         <Card className="border border-amber-200 bg-amber-50/40 rounded-2xl p-6">
           <p className="text-sm text-amber-800 font-semibold">
-            Emissão de notas desativada. Ative no topo desta página para configurar e começar a emitir NFC-e.
+            Emissão de notas desativada. Ative no topo desta página para configurar e começar a
+            emitir NFC-e.
           </p>
         </Card>
       ) : (
@@ -358,7 +419,10 @@ function ConfiguracoesFiscalPage() {
                   className="h-10"
                 />
               </Field>
-              <Field label="CNPJ *" hint={form.cnpj && !validaCNPJ(form.cnpj) ? "CNPJ inválido" : undefined}>
+              <Field
+                label="CNPJ *"
+                hint={form.cnpj && !validaCNPJ(form.cnpj) ? "CNPJ inválido" : undefined}
+              >
                 <Input
                   value={form.cnpj}
                   onChange={(e) => set("cnpj", maskCNPJ(e.target.value))}
@@ -374,32 +438,94 @@ function ConfiguracoesFiscalPage() {
                 />
               </Field>
               <Field label="Regime tributário *">
-                <Select value={form.regime_tributario} onValueChange={(v) => set("regime_tributario", v as Regime)}>
-                  <SelectTrigger className="h-10"><SelectValue placeholder="Selecione" /></SelectTrigger>
+                <Select
+                  value={form.regime_tributario}
+                  onValueChange={(v) => set("regime_tributario", v as Regime)}
+                >
+                  <SelectTrigger className="h-10">
+                    <SelectValue placeholder="Selecione" />
+                  </SelectTrigger>
                   <SelectContent>
                     {REGIMES.map((r) => (
-                      <SelectItem key={r.value} value={r.value}>{r.label}</SelectItem>
+                      <SelectItem key={r.value} value={r.value}>
+                        {r.label}
+                      </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
               </Field>
               <Field label="UF *">
                 <Select value={form.uf} onValueChange={(v) => set("uf", v)}>
-                  <SelectTrigger className="h-10"><SelectValue placeholder="Selecione" /></SelectTrigger>
+                  <SelectTrigger className="h-10">
+                    <SelectValue placeholder="Selecione" />
+                  </SelectTrigger>
                   <SelectContent>
-                    {UFS.map((u) => <SelectItem key={u} value={u}>{u}</SelectItem>)}
+                    {UFS.map((u) => (
+                      <SelectItem key={u} value={u}>
+                        {u}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </Field>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-6 gap-4">
-              <div className="md:col-span-3"><Field label="Logradouro"><Input value={form.logradouro} onChange={(e) => set("logradouro", e.target.value)} className="h-10" /></Field></div>
-              <div className="md:col-span-1"><Field label="Número"><Input value={form.numero} onChange={(e) => set("numero", e.target.value)} className="h-10" /></Field></div>
-              <div className="md:col-span-2"><Field label="Complemento"><Input value={form.complemento} onChange={(e) => set("complemento", e.target.value)} className="h-10" /></Field></div>
-              <div className="md:col-span-2"><Field label="Bairro"><Input value={form.bairro} onChange={(e) => set("bairro", e.target.value)} className="h-10" /></Field></div>
-              <div className="md:col-span-2"><Field label="Cidade"><Input value={form.cidade} onChange={(e) => set("cidade", e.target.value)} className="h-10" /></Field></div>
-              <div className="md:col-span-2"><Field label="CEP"><Input value={form.cep} onChange={(e) => set("cep", maskCEP(e.target.value))} placeholder="00000-000" className="h-10" /></Field></div>
+              <div className="md:col-span-3">
+                <Field label="Logradouro">
+                  <Input
+                    value={form.logradouro}
+                    onChange={(e) => set("logradouro", e.target.value)}
+                    className="h-10"
+                  />
+                </Field>
+              </div>
+              <div className="md:col-span-1">
+                <Field label="Número">
+                  <Input
+                    value={form.numero}
+                    onChange={(e) => set("numero", e.target.value)}
+                    className="h-10"
+                  />
+                </Field>
+              </div>
+              <div className="md:col-span-2">
+                <Field label="Complemento">
+                  <Input
+                    value={form.complemento}
+                    onChange={(e) => set("complemento", e.target.value)}
+                    className="h-10"
+                  />
+                </Field>
+              </div>
+              <div className="md:col-span-2">
+                <Field label="Bairro">
+                  <Input
+                    value={form.bairro}
+                    onChange={(e) => set("bairro", e.target.value)}
+                    className="h-10"
+                  />
+                </Field>
+              </div>
+              <div className="md:col-span-2">
+                <Field label="Cidade">
+                  <Input
+                    value={form.cidade}
+                    onChange={(e) => set("cidade", e.target.value)}
+                    className="h-10"
+                  />
+                </Field>
+              </div>
+              <div className="md:col-span-2">
+                <Field label="CEP">
+                  <Input
+                    value={form.cep}
+                    onChange={(e) => set("cep", maskCEP(e.target.value))}
+                    placeholder="00000-000"
+                    className="h-10"
+                  />
+                </Field>
+              </div>
             </div>
 
             <div className="flex justify-end pt-2">
@@ -409,9 +535,13 @@ function ConfiguracoesFiscalPage() {
                 className="bg-[#4F3EF5] hover:bg-[#3d30d4] text-white font-semibold h-10 rounded-xl"
               >
                 {saveMutation.isPending ? (
-                  <><IconLoader2 className="w-4 h-4 mr-2 animate-spin" stroke={1.5} /> Salvando...</>
+                  <>
+                    <IconLoader2 className="w-4 h-4 mr-2 animate-spin" stroke={1.5} /> Salvando...
+                  </>
                 ) : (
-                  <><IconCheck className="w-4 h-4 mr-2" stroke={1.5} /> Salvar</>
+                  <>
+                    <IconCheck className="w-4 h-4 mr-2" stroke={1.5} /> Salvar
+                  </>
                 )}
               </Button>
             </div>
@@ -422,16 +552,24 @@ function ConfiguracoesFiscalPage() {
             <div className="flex items-center justify-between gap-4 flex-wrap">
               <div className="flex items-center gap-3">
                 <IconCertificate className="w-5 h-5 text-slate-600" stroke={1.5} />
-                <h2 className="text-sm font-semibold text-slate-900">Certificado Digital A1 (.pfx)</h2>
+                <h2 className="text-sm font-semibold text-slate-900">
+                  Certificado Digital A1 (.pfx)
+                </h2>
               </div>
-              <span className={`text-xs font-semibold px-3 py-1 rounded-full border ${badge.bg} ${badge.fg} ${badge.border}`}>
-                {badge.label}{cfg?.certificado_validade ? ` · até ${new Date(cfg.certificado_validade).toLocaleDateString("pt-BR")}` : ""}
+              <span
+                className={`text-xs font-semibold px-3 py-1 rounded-full border ${badge.bg} ${badge.fg} ${badge.border}`}
+              >
+                {badge.label}
+                {cfg?.certificado_validade
+                  ? ` · até ${new Date(cfg.certificado_validade).toLocaleDateString("pt-BR")}`
+                  : ""}
               </span>
             </div>
 
             <p className="text-xs text-slate-500">
-              O arquivo e a senha são enviados diretamente para o Focus NFe e <strong>não são armazenados</strong> no Vendy360.
-              Após o envio, mantemos somente o identificador e a validade do certificado.
+              O arquivo e a senha são enviados diretamente para o Focus NFe e{" "}
+              <strong>não são armazenados</strong> no Vendy360. Após o envio, mantemos somente o
+              identificador e a validade do certificado.
             </p>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -461,9 +599,13 @@ function ConfiguracoesFiscalPage() {
                 className="bg-slate-900 hover:bg-slate-800 text-white font-semibold h-10 rounded-xl"
               >
                 {uploadMutation.isPending ? (
-                  <><IconLoader2 className="w-4 h-4 mr-2 animate-spin" stroke={1.5} /> Enviando...</>
+                  <>
+                    <IconLoader2 className="w-4 h-4 mr-2 animate-spin" stroke={1.5} /> Enviando...
+                  </>
                 ) : (
-                  <><IconUpload className="w-4 h-4 mr-2" stroke={1.5} /> Enviar certificado</>
+                  <>
+                    <IconUpload className="w-4 h-4 mr-2" stroke={1.5} /> Enviar certificado
+                  </>
                 )}
               </Button>
             </div>
@@ -490,7 +632,15 @@ function ConfiguracoesFiscalPage() {
 
 // ---------- Field helper ----------
 
-function Field({ label, children, hint }: { label: string; children: React.ReactNode; hint?: string }) {
+function Field({
+  label,
+  children,
+  hint,
+}: {
+  label: string;
+  children: React.ReactNode;
+  hint?: string;
+}) {
   return (
     <div className="space-y-1.5">
       <Label className="text-xs font-semibold text-slate-700">{label}</Label>

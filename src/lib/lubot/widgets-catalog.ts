@@ -197,8 +197,12 @@ export const WIDGETS: WidgetDef[] = [
         .gte("data_pagamento", ini);
       if (ctx.lojaId) q = q.eq("loja_id", ctx.lojaId);
       const { data } = await q;
-      const rec = (data || []).filter((l: any) => l.tipo === "receita").reduce((s, l: any) => s + l.valor, 0);
-      const des = (data || []).filter((l: any) => l.tipo === "despesa").reduce((s, l: any) => s + l.valor, 0);
+      const rec = (data || [])
+        .filter((l: any) => l.tipo === "receita")
+        .reduce((s, l: any) => s + l.valor, 0);
+      const des = (data || [])
+        .filter((l: any) => l.tipo === "despesa")
+        .reduce((s, l: any) => s + l.valor, 0);
       const resultado = rec - des;
       return {
         slug: "resumo_mes",

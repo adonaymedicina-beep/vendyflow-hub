@@ -28,7 +28,6 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/hooks/use-tenant";
 
-
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -50,11 +49,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
 export const Route = createFileRoute("/app/compras")({
   component: ComprasPage,
@@ -65,7 +60,10 @@ const brl = (cents: number) =>
   (cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
 const parseBrlToCents = (raw: string): number => {
-  const clean = raw.replace(/[^\d,.-]/g, "").replace(/\./g, "").replace(",", ".");
+  const clean = raw
+    .replace(/[^\d,.-]/g, "")
+    .replace(/\./g, "")
+    .replace(",", ".");
   const n = Number(clean);
   return Number.isFinite(n) ? Math.round(n * 100) : 0;
 };
@@ -108,7 +106,7 @@ function ComprasPage() {
       const { data, error } = await supabase
         .from("compras")
         .select(
-          "id, data_compra, valor_total_cents, possui_documento_fiscal, numero_nota_fiscal, processada, fornecedor:fornecedores(nome)"
+          "id, data_compra, valor_total_cents, possui_documento_fiscal, numero_nota_fiscal, processada, fornecedor:fornecedores(nome)",
         )
         .eq("tenant_id", tenantId!)
         .order("data_compra", { ascending: false })
@@ -161,13 +159,9 @@ function ComprasPage() {
                 className="grid grid-cols-12 px-4 py-3 items-center text-sm hover:bg-slate-50"
               >
                 <div className="col-span-4">
-                  <div className="font-semibold text-slate-800">
-                    {c.fornecedor?.nome ?? "—"}
-                  </div>
+                  <div className="font-semibold text-slate-800">{c.fornecedor?.nome ?? "—"}</div>
                   {!c.processada && (
-                    <div className="text-xs text-amber-600 mt-0.5">
-                      Pendente de processamento
-                    </div>
+                    <div className="text-xs text-amber-600 mt-0.5">Pendente de processamento</div>
                   )}
                 </div>
                 <div className="col-span-2 text-slate-600 text-xs">
@@ -197,11 +191,7 @@ function ComprasPage() {
       </Card>
 
       {dialogOpen && (
-        <NovaCompraDialog
-          open={dialogOpen}
-          onOpenChange={setDialogOpen}
-          tenantId={tenantId}
-        />
+        <NovaCompraDialog open={dialogOpen} onOpenChange={setDialogOpen} tenantId={tenantId} />
       )}
     </div>
   );
@@ -257,19 +247,14 @@ function NovaCompraDialog({
 
   const [fornecedorId, setFornecedorId] = React.useState<string | null>(null);
   const [lojaId, setLojaId] = React.useState<string>("");
-  const [dataCompra, setDataCompra] = React.useState<string>(
-    new Date().toISOString().slice(0, 10)
-  );
+  const [dataCompra, setDataCompra] = React.useState<string>(new Date().toISOString().slice(0, 10));
   const [possuiNF, setPossuiNF] = React.useState(false);
   const [numeroNF, setNumeroNF] = React.useState("");
   const [chaveAcesso, setChaveAcesso] = React.useState("");
   const [observacoes, setObservacoes] = React.useState("");
   const [itens, setItens] = React.useState<CompraItemDraft[]>([]);
 
-  const total = itens.reduce(
-    (s, i) => s + i.quantidade * i.custo_unitario_cents,
-    0
-  );
+  const total = itens.reduce((s, i) => s + i.quantidade * i.custo_unitario_cents, 0);
 
   const salvar = useMutation({
     mutationFn: async () => {
@@ -308,14 +293,13 @@ function NovaCompraDialog({
           variante_id: it.variante_id,
           quantidade: it.quantidade,
           custo_unitario_cents: it.custo_unitario_cents,
-        }))
+        })),
       );
       if (e2) throw e2;
 
-      const { data: rpcData, error: e3 } = await supabase.rpc(
-        "fn_registrar_entrada_compra",
-        { p_compra_id: compra.id }
-      );
+      const { data: rpcData, error: e3 } = await supabase.rpc("fn_registrar_entrada_compra", {
+        p_compra_id: compra.id,
+      });
       if (e3) throw e3;
       return rpcData;
     },
@@ -338,11 +322,7 @@ function NovaCompraDialog({
         </DialogHeader>
 
         <div className="space-y-5">
-          <FornecedorSelector
-            tenantId={tenantId}
-            value={fornecedorId}
-            onChange={setFornecedorId}
-          />
+          <FornecedorSelector tenantId={tenantId} value={fornecedorId} onChange={setFornecedorId} />
 
           <div className="grid grid-cols-2 gap-3">
             <div>
@@ -378,8 +358,7 @@ function NovaCompraDialog({
                   Esta compra possui nota fiscal do fornecedor?
                 </div>
                 <div className="text-xs text-slate-500">
-                  Compras sem documento fiscal são registradas normalmente para
-                  controle interno.
+                  Compras sem documento fiscal são registradas normalmente para controle interno.
                 </div>
               </div>
               <Switch checked={possuiNF} onCheckedChange={setPossuiNF} />
@@ -396,9 +375,7 @@ function NovaCompraDialog({
                   />
                 </div>
                 <div>
-                  <Label className="text-xs font-semibold">
-                    Chave de acesso (opcional)
-                  </Label>
+                  <Label className="text-xs font-semibold">Chave de acesso (opcional)</Label>
                   <Input
                     value={chaveAcesso}
                     onChange={(e) => setChaveAcesso(e.target.value)}
@@ -409,12 +386,7 @@ function NovaCompraDialog({
             )}
           </div>
 
-          <ItensSection
-            tenantId={tenantId}
-            itens={itens}
-            setItens={setItens}
-            total={total}
-          />
+          <ItensSection tenantId={tenantId} itens={itens} setItens={setItens} total={total} />
 
           <div>
             <Label className="text-xs font-semibold">Observações</Label>
@@ -428,11 +400,7 @@ function NovaCompraDialog({
         </div>
 
         <DialogFooter className="mt-6">
-          <Button
-            variant="outline"
-            onClick={() => onOpenChange(false)}
-            className="font-semibold"
-          >
+          <Button variant="outline" onClick={() => onOpenChange(false)} className="font-semibold">
             Cancelar
           </Button>
           <Button
@@ -440,9 +408,7 @@ function NovaCompraDialog({
             disabled={salvar.isPending}
             className="bg-[#4F3EF5] hover:bg-[#4335d1] text-white font-semibold"
           >
-            {salvar.isPending && (
-              <IconLoader2 className="w-4 h-4 mr-1 animate-spin" stroke={1.5} />
-            )}
+            {salvar.isPending && <IconLoader2 className="w-4 h-4 mr-1 animate-spin" stroke={1.5} />}
             Registrar Compra
           </Button>
         </DialogFooter>
@@ -522,10 +488,7 @@ function FornecedorSelector({
       <div className="flex gap-2 mt-1">
         <Popover>
           <PopoverTrigger asChild>
-            <Button
-              variant="outline"
-              className="flex-1 justify-start font-normal"
-            >
+            <Button variant="outline" className="flex-1 justify-start font-normal">
               <IconSearch className="w-4 h-4 mr-2" stroke={1.5} />
               {selecionado ? selecionado.nome : "Buscar fornecedor…"}
             </Button>
@@ -549,9 +512,7 @@ function FornecedorSelector({
                     onClick={() => onChange(f.id)}
                     className="w-full text-left px-3 py-2 hover:bg-slate-50 rounded-md"
                   >
-                    <div className="font-semibold text-sm text-slate-800">
-                      {f.nome}
-                    </div>
+                    <div className="font-semibold text-sm text-slate-800">{f.nome}</div>
                     <div className="text-xs text-slate-500">
                       {f.documento ?? "sem doc"} · {f.telefone ?? "sem tel"}
                     </div>
@@ -561,11 +522,7 @@ function FornecedorSelector({
             </div>
           </PopoverContent>
         </Popover>
-        <Button
-          variant="outline"
-          onClick={() => setCriando(true)}
-          className="font-semibold"
-        >
+        <Button variant="outline" onClick={() => setCriando(true)} className="font-semibold">
           <IconUserPlus className="w-4 h-4 mr-1" stroke={1.5} />
           Novo
         </Button>
@@ -586,9 +543,7 @@ function FornecedorSelector({
               />
             </div>
             <div>
-              <Label className="text-xs font-semibold">
-                Documento (CNPJ/CPF)
-              </Label>
+              <Label className="text-xs font-semibold">Documento (CNPJ/CPF)</Label>
               <Input
                 value={novoDoc}
                 onChange={(e) => setNovoDoc(e.target.value)}
@@ -605,11 +560,7 @@ function FornecedorSelector({
             </div>
           </div>
           <DialogFooter>
-            <Button
-              variant="outline"
-              onClick={() => setCriando(false)}
-              className="font-semibold"
-            >
+            <Button variant="outline" onClick={() => setCriando(false)} className="font-semibold">
               Cancelar
             </Button>
             <Button
@@ -647,9 +598,7 @@ function ItensSection({
     queryFn: async () => {
       const { data, error } = await supabase
         .from("produto_variantes")
-        .select(
-          "id, nome, cor, tamanho, produto_id, produto:produtos!inner(nome, sku, tenant_id)"
-        )
+        .select("id, nome, cor, tamanho, produto_id, produto:produtos!inner(nome, sku, tenant_id)")
         .eq("tenant_id", tenantId!)
         .eq("ativo", true)
         .limit(20);
@@ -669,7 +618,7 @@ function ItensSection({
           (v: VarianteBusca) =>
             v.produto_nome.toLowerCase().includes(termo) ||
             (v.produto_sku ?? "").toLowerCase().includes(termo) ||
-            (v.nome ?? "").toLowerCase().includes(termo)
+            (v.nome ?? "").toLowerCase().includes(termo),
         ) as VarianteBusca[];
     },
   });
@@ -679,9 +628,7 @@ function ItensSection({
       toast.info("Item já adicionado. Edite a quantidade abaixo.");
       return;
     }
-    const label = [v.produto_nome, v.cor, v.tamanho, v.nome]
-      .filter(Boolean)
-      .join(" · ");
+    const label = [v.produto_nome, v.cor, v.tamanho, v.nome].filter(Boolean).join(" · ");
     setItens((prev) => [
       ...prev,
       {
@@ -696,13 +643,10 @@ function ItensSection({
     setPopoverOpen(false);
   };
 
-  const removeItem = (id: string) =>
-    setItens((prev) => prev.filter((i) => i.variante_id !== id));
+  const removeItem = (id: string) => setItens((prev) => prev.filter((i) => i.variante_id !== id));
 
   const updateItem = (id: string, patch: Partial<CompraItemDraft>) =>
-    setItens((prev) =>
-      prev.map((i) => (i.variante_id === id ? { ...i, ...patch } : i))
-    );
+    setItens((prev) => prev.map((i) => (i.variante_id === id ? { ...i, ...patch } : i)));
 
   return (
     <div className="border border-slate-200 rounded-xl p-4 space-y-3">
@@ -730,9 +674,7 @@ function ItensSection({
           />
           <div className="max-h-64 overflow-y-auto">
             {busca.length < 2 ? (
-              <div className="text-xs text-slate-400 p-3 text-center">
-                Digite para buscar.
-              </div>
+              <div className="text-xs text-slate-400 p-3 text-center">Digite para buscar.</div>
             ) : variantes.length === 0 ? (
               <div className="text-xs text-slate-400 p-3 text-center">
                 Nenhuma variante encontrada.
@@ -744,12 +686,9 @@ function ItensSection({
                   onClick={() => addItem(v)}
                   className="w-full text-left px-3 py-2 hover:bg-slate-50 rounded-md"
                 >
-                  <div className="font-semibold text-sm text-slate-800">
-                    {v.produto_nome}
-                  </div>
+                  <div className="font-semibold text-sm text-slate-800">{v.produto_nome}</div>
                   <div className="text-xs text-slate-500">
-                    {[v.cor, v.tamanho, v.nome].filter(Boolean).join(" · ") ||
-                      "sem variação"}
+                    {[v.cor, v.tamanho, v.nome].filter(Boolean).join(" · ") || "sem variação"}
                     {v.produto_sku ? ` · SKU ${v.produto_sku}` : ""}
                   </div>
                 </button>

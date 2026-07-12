@@ -29,9 +29,7 @@ export function PlanGate({ feature, featureName, children }: PlanGateProps) {
   if (isLoading) {
     return (
       <div className="p-6 flex items-center justify-center min-h-[40vh]">
-        <div className="animate-pulse text-muted-foreground text-sm">
-          Verificando seu plano...
-        </div>
+        <div className="animate-pulse text-muted-foreground text-sm">Verificando seu plano...</div>
       </div>
     );
   }
@@ -50,8 +48,8 @@ export function PlanGate({ feature, featureName, children }: PlanGateProps) {
                 Disponível em planos superiores
               </h2>
               <p className="text-muted-foreground mt-2 max-w-md">
-                A funcionalidade <strong>{featureName ?? feature}</strong> não está
-                incluída no seu plano atual. Faça upgrade para liberar agora.
+                A funcionalidade <strong>{featureName ?? feature}</strong> não está incluída no seu
+                plano atual. Faça upgrade para liberar agora.
               </p>
             </div>
             <Button asChild size="lg">

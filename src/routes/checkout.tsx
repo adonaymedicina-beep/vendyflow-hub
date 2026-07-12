@@ -10,98 +10,103 @@
  *  - Botões/ícones sem ação implementada são marcados com "SEM FUNÇÃO".
  */
 
-import { createFileRoute, useNavigate, useSearch } from '@tanstack/react-router';
-import { useEffect, useMemo, useState } from 'react';
-import { EmbeddedCheckoutProvider, EmbeddedCheckout } from '@stripe/react-stripe-js';
-import { Logo } from '@/components/Logo';
-import { PaymentTestModeBanner } from '@/components/PaymentTestModeBanner';
-import { getStripe, getStripeEnvironment } from '@/lib/stripe';
-import { createCheckoutSession } from '@/lib/payments.functions';
-import { supabase } from '@/integrations/supabase/client';
-import { toast } from 'sonner';
+import { createFileRoute, useNavigate, useSearch } from "@tanstack/react-router";
+import { useEffect, useMemo, useState } from "react";
+import { EmbeddedCheckoutProvider, EmbeddedCheckout } from "@stripe/react-stripe-js";
+import { Logo } from "@/components/Logo";
+import { PaymentTestModeBanner } from "@/components/PaymentTestModeBanner";
+import { getStripe, getStripeEnvironment } from "@/lib/stripe";
+import { createCheckoutSession } from "@/lib/payments.functions";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 
-type PlanKey = 'starter' | 'pro' | 'emp';
-type Cycle = 'mensal' | 'anual';
+type PlanKey = "starter" | "pro" | "emp";
+type Cycle = "mensal" | "anual";
 
-const planos: Record<PlanKey, { nome: string; sub: string; mensal: number; anual: number; anualTotal: number; feats: string[] }> = {
+const planos: Record<
+  PlanKey,
+  { nome: string; sub: string; mensal: number; anual: number; anualTotal: number; feats: string[] }
+> = {
   starter: {
-    nome: 'Starter',
-    sub: 'até 3 usuários · sem Z-API',
+    nome: "Starter",
+    sub: "até 3 usuários · sem Z-API",
     mensal: 129.9,
     anual: 103.92,
     anualTotal: 1246.8,
     feats: [
-      '<strong>PDV completo</strong> com múltiplas formas',
-      'Estoque e variantes por grade',
-      'CRM básico de clientes',
-      'Financeiro e contas a receber',
-      'Boletos automáticos (30/mês)',
-      'Portal do contador',
-      'Alertas fiscais automáticos',
+      "<strong>PDV completo</strong> com múltiplas formas",
+      "Estoque e variantes por grade",
+      "CRM básico de clientes",
+      "Financeiro e contas a receber",
+      "Boletos automáticos (30/mês)",
+      "Portal do contador",
+      "Alertas fiscais automáticos",
     ],
   },
   pro: {
-    nome: 'Profissional',
-    sub: 'até 5 usuários · Z-API incluída',
+    nome: "Profissional",
+    sub: "até 5 usuários · Z-API incluída",
     mensal: 249.9,
     anual: 199.92,
     anualTotal: 2399.04,
     feats: [
-      '<strong>PDV completo</strong> com múltiplas formas',
-      '<strong>Z-API WhatsApp</strong> da loja inclusa',
-      '<strong>Lu-Bot IA</strong> de atendimento automático',
-      'CRM completo + Fidelidade + Malinha',
-      'RH completo · Ponto · Folha de pagamento',
-      'Boletos automáticos ilimitados (Asaas)',
+      "<strong>PDV completo</strong> com múltiplas formas",
+      "<strong>Z-API WhatsApp</strong> da loja inclusa",
+      "<strong>Lu-Bot IA</strong> de atendimento automático",
+      "CRM completo + Fidelidade + Malinha",
+      "RH completo · Ponto · Folha de pagamento",
+      "Boletos automáticos ilimitados (Asaas)",
     ],
   },
   emp: {
-    nome: 'Empresarial',
-    sub: 'usuários ilimitados · multi-loja',
+    nome: "Empresarial",
+    sub: "usuários ilimitados · multi-loja",
     mensal: 399.9,
     anual: 319.92,
     anualTotal: 3839.04,
     feats: [
-      '<strong>Tudo do Profissional</strong>',
-      '<strong>Multi-loja</strong> com dashboard consolidado',
-      '<strong>Central IA</strong> — insights e previsões',
-      'API + Webhooks para integrações',
-      'Gerente de conta dedicado',
-      'SLA prioritário e suporte VIP',
+      "<strong>Tudo do Profissional</strong>",
+      "<strong>Multi-loja</strong> com dashboard consolidado",
+      "<strong>Central IA</strong> — insights e previsões",
+      "API + Webhooks para integrações",
+      "Gerente de conta dedicado",
+      "SLA prioritário e suporte VIP",
     ],
   },
 };
 
 const PRICE_IDS: Record<PlanKey, Record<Cycle, string>> = {
-  starter: { mensal: 'starter_monthly_once', anual: 'starter_annual_once' },
-  pro: { mensal: 'pro_monthly_once', anual: 'pro_annual_once' },
-  emp: { mensal: 'emp_monthly_once', anual: 'emp_annual_once' },
+  starter: { mensal: "starter_monthly_once", anual: "starter_annual_once" },
+  pro: { mensal: "pro_monthly_once", anual: "pro_annual_once" },
+  emp: { mensal: "emp_monthly_once", anual: "emp_annual_once" },
 };
 
-const fmt = (v: number) => v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmt = (v: number) =>
+  v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 const aliasToKey = (s?: string): PlanKey => {
-  const v = (s || '').toLowerCase();
-  if (v === 'starter') return 'starter';
-  if (v === 'empresarial' || v === 'emp' || v === 'enterprise') return 'emp';
-  return 'pro';
+  const v = (s || "").toLowerCase();
+  if (v === "starter") return "starter";
+  if (v === "empresarial" || v === "emp" || v === "enterprise") return "emp";
+  return "pro";
 };
 
-const keyToCadastroPlan = (p: PlanKey) => (p === 'pro' ? 'profissional' : p === 'emp' ? 'empresarial' : 'starter');
+const keyToCadastroPlan = (p: PlanKey) =>
+  p === "pro" ? "profissional" : p === "emp" ? "empresarial" : "starter";
 
-export const Route = createFileRoute('/checkout')({
+export const Route = createFileRoute("/checkout")({
   validateSearch: (s: Record<string, unknown>) => ({
-    plano: typeof s.plano === 'string' ? s.plano : undefined,
-    ciclo: typeof s.ciclo === 'string' ? s.ciclo : undefined,
+    plano: typeof s.plano === "string" ? s.plano : undefined,
+    ciclo: typeof s.ciclo === "string" ? s.ciclo : undefined,
   }),
   component: CheckoutPage,
 });
 
 function CheckoutPage() {
-  const search = useSearch({ from: '/checkout' });
+  const search = useSearch({ from: "/checkout" });
   const navigate = useNavigate();
   const [plan, setPlan] = useState<PlanKey>(aliasToKey(search.plano));
-  const [cycle, setCycle] = useState<Cycle>(search.ciclo === 'anual' ? 'anual' : 'mensal');
+  const [cycle, setCycle] = useState<Cycle>(search.ciclo === "anual" ? "anual" : "mensal");
   const [showCheckout, setShowCheckout] = useState(false);
   const [loading, setLoading] = useState(false);
   const [preparingAccount, setPreparingAccount] = useState(true);
@@ -119,38 +124,52 @@ function CheckoutPage() {
 
       const authUser = data.user;
       const meta = (authUser.user_metadata ?? {}) as Record<string, any>;
-      const selectedPlan = typeof meta.selected_plan === 'string' ? meta.selected_plan : keyToCadastroPlan(aliasToKey(search.plano));
+      const selectedPlan =
+        typeof meta.selected_plan === "string"
+          ? meta.selected_plan
+          : keyToCadastroPlan(aliasToKey(search.plano));
 
       const { data: membership } = await supabase
-        .from('tenant_members')
-        .select('tenant_id, tenants(id, trial_ends_at, settings)')
-        .eq('user_id', authUser.id)
+        .from("tenant_members")
+        .select("tenant_id, tenants(id, trial_ends_at, settings)")
+        .eq("user_id", authUser.id)
         .limit(1)
         .maybeSingle();
 
-      if (!membership?.tenant_id && meta.signup_mode === 'pagar' && typeof meta.store_name === 'string') {
-        const address = meta.address && typeof meta.address === 'object' ? meta.address : {};
-        const segments = Array.isArray(meta.segments) ? meta.segments : ['moda'];
-        const { error } = await supabase.rpc('create_tenant_for_signup', {
+      if (
+        !membership?.tenant_id &&
+        meta.signup_mode === "pagar" &&
+        typeof meta.store_name === "string"
+      ) {
+        const address = meta.address && typeof meta.address === "object" ? meta.address : {};
+        const segments = Array.isArray(meta.segments) ? meta.segments : ["moda"];
+        const { error } = await supabase.rpc("create_tenant_for_signup", {
           _store_name: meta.store_name,
-          _document: typeof meta.document === 'string' ? meta.document : '',
+          _document: typeof meta.document === "string" ? meta.document : "",
           _plan: selectedPlan,
           _segments: segments,
           _address: { ...address, start_trial: false },
-          _email: authUser.email ?? '',
+          _email: authUser.email ?? "",
         });
-        if (error && !error.message?.includes('já possui uma loja vinculada')) {
-          toast.error(error.message || 'Não foi possível preparar sua conta para pagamento.');
+        if (error && !error.message?.includes("já possui uma loja vinculada")) {
+          toast.error(error.message || "Não foi possível preparar sua conta para pagamento.");
         }
       }
 
-      const tenant = Array.isArray((membership as any)?.tenants) ? (membership as any).tenants[0] : (membership as any)?.tenants;
-      const settings = tenant?.settings && typeof tenant.settings === 'object' ? tenant.settings : {};
-      if (membership?.tenant_id && (settings.payment_required === true || settings.signup_mode === 'pagar') && tenant?.trial_ends_at) {
+      const tenant = Array.isArray((membership as any)?.tenants)
+        ? (membership as any).tenants[0]
+        : (membership as any)?.tenants;
+      const settings =
+        tenant?.settings && typeof tenant.settings === "object" ? tenant.settings : {};
+      if (
+        membership?.tenant_id &&
+        (settings.payment_required === true || settings.signup_mode === "pagar") &&
+        tenant?.trial_ends_at
+      ) {
         await supabase
-          .from('tenants')
-          .update({ trial_ends_at: null, status: 'suspended' })
-          .eq('id', membership.tenant_id);
+          .from("tenants")
+          .update({ trial_ends_at: null, status: "suspended" })
+          .eq("id", membership.tenant_id);
       }
 
       if (!cancelled) {
@@ -169,13 +188,13 @@ function CheckoutPage() {
   }, [plan, cycle]);
 
   const p = planos[plan];
-  const price = cycle === 'mensal' ? p.mensal : p.anual;
+  const price = cycle === "mensal" ? p.mensal : p.anual;
   const ecoVal = p.mensal * 12 - p.anualTotal;
   const priceId = PRICE_IDS[plan][cycle];
 
   const fetchClientSecret = useMemo(
     () => async (): Promise<string> => {
-      if (!user) throw new Error('Você precisa estar logado para assinar.');
+      if (!user) throw new Error("Você precisa estar logado para assinar.");
       const result = await createCheckoutSession({
         data: {
           priceId,
@@ -185,8 +204,8 @@ function CheckoutPage() {
           environment: getStripeEnvironment(),
         },
       });
-      if ('error' in result) throw new Error(result.error);
-      if (!result.clientSecret) throw new Error('Falha ao criar sessão de pagamento.');
+      if ("error" in result) throw new Error(result.error);
+      if (!result.clientSecret) throw new Error("Falha ao criar sessão de pagamento.");
       return result.clientSecret;
     },
     // showCheckout incluído para garantir nova session quando reabrir
@@ -196,12 +215,12 @@ function CheckoutPage() {
 
   const iniciarPagamento = async () => {
     if (preparingAccount) {
-      toast.info('Preparando sua conta para pagamento. Aguarde um instante.');
+      toast.info("Preparando sua conta para pagamento. Aguarde um instante.");
       return;
     }
     if (!user) {
-      toast.error('Você precisa estar logado. Redirecionando...');
-      setTimeout(() => navigate({ to: '/login' }), 800);
+      toast.error("Você precisa estar logado. Redirecionando...");
+      setTimeout(() => navigate({ to: "/login" }), 800);
       return;
     }
     setLoading(true);
@@ -230,14 +249,16 @@ function CheckoutPage() {
             <div className="vc-l-plan-sub">{p.sub}</div>
             <div className="vc-l-price">
               <span className="vc-lp-c">R$</span>
-              <span className="vc-lp-v">{price.toFixed(2).split('.')[0]}</span>
-              <span className="vc-lp-ct">,{price.toFixed(2).split('.')[1]}</span>
+              <span className="vc-lp-v">{price.toFixed(2).split(".")[0]}</span>
+              <span className="vc-lp-ct">,{price.toFixed(2).split(".")[1]}</span>
               <span className="vc-lp-p">/mês</span>
             </div>
             <div className="vc-l-bill">
-              {cycle === 'anual' ? `pagamento único · R$ ${fmt(p.anualTotal)} · acesso por 365 dias` : `pagamento único · acesso por 30 dias`}
+              {cycle === "anual"
+                ? `pagamento único · R$ ${fmt(p.anualTotal)} · acesso por 365 dias`
+                : `pagamento único · acesso por 30 dias`}
             </div>
-            {cycle === 'anual' && (
+            {cycle === "anual" && (
               <div className="vc-l-eco">
                 <svg viewBox="0 0 24 24" fill="none" strokeWidth="2" strokeLinecap="round">
                   <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
@@ -253,7 +274,13 @@ function CheckoutPage() {
             {p.feats.map((f, i) => (
               <li key={i} className="vc-l-feat">
                 <div className="vc-l-feat-ck">
-                  <svg viewBox="0 0 12 12" fill="none" stroke="#6EE7B7" strokeWidth="2.5" strokeLinecap="round">
+                  <svg
+                    viewBox="0 0 12 12"
+                    fill="none"
+                    stroke="#6EE7B7"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                  >
                     <polyline points="2 6 5 9 10 3" />
                   </svg>
                 </div>
@@ -261,9 +288,15 @@ function CheckoutPage() {
                     Trocado por split em tokens seguros — futura vinda do banco não
                     executa HTML injetado. */}
                 <span>
-                  {f.split(/<strong>(.*?)<\/strong>/g).map((seg, idx) =>
-                    idx % 2 === 1 ? <strong key={idx}>{seg}</strong> : <span key={idx}>{seg}</span>
-                  )}
+                  {f
+                    .split(/<strong>(.*?)<\/strong>/g)
+                    .map((seg, idx) =>
+                      idx % 2 === 1 ? (
+                        <strong key={idx}>{seg}</strong>
+                      ) : (
+                        <span key={idx}>{seg}</span>
+                      ),
+                    )}
                 </span>
               </li>
             ))}
@@ -282,7 +315,15 @@ function CheckoutPage() {
           <div className="vc-r-steps">
             <div className="vc-r-step done">
               <div className="vc-r-step-n">
-                <svg width="9" height="9" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+                <svg
+                  width="9"
+                  height="9"
+                  viewBox="0 0 12 12"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                >
                   <polyline points="2 6 5 9 10 3" />
                 </svg>
               </div>
@@ -301,14 +342,20 @@ function CheckoutPage() {
           </div>
 
           <div className="vc-r-title">Finalizar assinatura</div>
-          <div className="vc-r-sub">Escolha seu plano e ciclo, depois preencha o pagamento abaixo</div>
+          <div className="vc-r-sub">
+            Escolha seu plano e ciclo, depois preencha o pagamento abaixo
+          </div>
 
           {!showCheckout && (
             <>
               <div className="vc-sec-label">Plano</div>
               <div className="vc-plan-switcher">
-                {(['starter', 'pro', 'emp'] as PlanKey[]).map((k) => (
-                  <div key={k} className={`vc-plan-opt ${plan === k ? 'active' : ''}`} onClick={() => setPlan(k)}>
+                {(["starter", "pro", "emp"] as PlanKey[]).map((k) => (
+                  <div
+                    key={k}
+                    className={`vc-plan-opt ${plan === k ? "active" : ""}`}
+                    onClick={() => setPlan(k)}
+                  >
                     <div className="vc-po-name">{planos[k].nome}</div>
                     <div className="vc-po-price">R${fmt(planos[k].mensal)}/mês</div>
                   </div>
@@ -317,11 +364,17 @@ function CheckoutPage() {
 
               <div className="vc-sec-label">Ciclo</div>
               <div className="vc-cycle-toggle">
-                <div className={`vc-cycle-opt ${cycle === 'mensal' ? 'active' : ''}`} onClick={() => setCycle('mensal')}>
+                <div
+                  className={`vc-cycle-opt ${cycle === "mensal" ? "active" : ""}`}
+                  onClick={() => setCycle("mensal")}
+                >
                   <div className="vc-co-lbl">Mensal</div>
                   <div className="vc-co-sub">Acesso por 30 dias</div>
                 </div>
-                <div className={`vc-cycle-opt ${cycle === 'anual' ? 'active' : ''}`} onClick={() => setCycle('anual')}>
+                <div
+                  className={`vc-cycle-opt ${cycle === "anual" ? "active" : ""}`}
+                  onClick={() => setCycle("anual")}
+                >
                   <div className="vc-co-lbl">Anual</div>
                   <div className="vc-co-sub">Acesso por 365 dias</div>
                   <div className="vc-co-save">Economize 20%</div>
@@ -331,28 +384,40 @@ function CheckoutPage() {
               <div className="vc-sec-label">Resumo</div>
               <div className="vc-summary">
                 <div className="vc-sum-row">
-                  <span className="vc-sum-lbl">Plano {p.nome} ({cycle})</span>
+                  <span className="vc-sum-lbl">
+                    Plano {p.nome} ({cycle})
+                  </span>
                   <span className="vc-sum-val">R$ {fmt(p.mensal)}</span>
                 </div>
-                {cycle === 'anual' && (
+                {cycle === "anual" && (
                   <div className="vc-sum-row disc">
                     <span className="vc-sum-lbl">Desconto anual (20%)</span>
                     <span className="vc-sum-val">− R$ {fmt(ecoVal)}</span>
                   </div>
                 )}
                 <div className="vc-sum-row total">
-                  <span className="vc-sum-lbl">{cycle === 'anual' ? 'Total/ano' : 'Total/mês'}</span>
-                  <span className="vc-sum-val">R$ {fmt(cycle === 'anual' ? p.anualTotal : p.mensal)}</span>
+                  <span className="vc-sum-lbl">
+                    {cycle === "anual" ? "Total/ano" : "Total/mês"}
+                  </span>
+                  <span className="vc-sum-val">
+                    R$ {fmt(cycle === "anual" ? p.anualTotal : p.mensal)}
+                  </span>
                 </div>
               </div>
 
-              <button className={`vc-btn-pay ${loading ? 'loading' : ''}`} onClick={iniciarPagamento} disabled={loading || preparingAccount}>
+              <button
+                className={`vc-btn-pay ${loading ? "loading" : ""}`}
+                onClick={iniciarPagamento}
+                disabled={loading || preparingAccount}
+              >
                 {!loading ? (
                   <>
                     <svg viewBox="0 0 24 24" fill="none" strokeWidth="2.5" strokeLinecap="round">
                       <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
                     </svg>
-                    <span>{preparingAccount ? 'Preparando pagamento...' : 'Continuar para pagamento'}</span>
+                    <span>
+                      {preparingAccount ? "Preparando pagamento..." : "Continuar para pagamento"}
+                    </span>
                   </>
                 ) : (
                   <div className="vc-spinner" />
@@ -369,8 +434,19 @@ function CheckoutPage() {
           {showCheckout && (
             <div className="vc-stripe-wrap">
               <div className="vc-stripe-topbar">
-                <button className="vc-back-btn" onClick={() => setShowCheckout(false)} type="button">
-                  <svg viewBox="0 0 24 24" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <button
+                  className="vc-back-btn"
+                  onClick={() => setShowCheckout(false)}
+                  type="button"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
                     <path d="M15 18l-6-6 6-6" />
                   </svg>
                   Alterar plano
@@ -378,8 +454,10 @@ function CheckoutPage() {
                 <div className="vc-stripe-mini">
                   <span className="vc-sm-name">{p.nome}</span>
                   <span className="vc-sm-sep">·</span>
-                  <span className="vc-sm-cycle">{cycle === 'anual' ? 'Anual' : 'Mensal'}</span>
-                  <span className="vc-sm-price">R$ {fmt(cycle === 'anual' ? p.anualTotal : p.mensal)}</span>
+                  <span className="vc-sm-cycle">{cycle === "anual" ? "Anual" : "Mensal"}</span>
+                  <span className="vc-sm-price">
+                    R$ {fmt(cycle === "anual" ? p.anualTotal : p.mensal)}
+                  </span>
                 </div>
               </div>
               <div className="vc-stripe-mount">

@@ -28,13 +28,18 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: "Vendy360 — Gestão Completa para Lojas de Moda" },
       {
         property: "og:description",
-        content:
-          "PDV, Estoque, CRM, Financeiro, Fidelidade e muito mais. Teste grátis por 7 dias.",
+        content: "PDV, Estoque, CRM, Financeiro, Fidelidade e muito mais. Teste grátis por 7 dias.",
       },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://vendy360.com.br/" },
-      { property: "og:image", content: "https://vendy360.com.br/vendy-dashboard-preview-upload.png" },
-      { name: "twitter:image", content: "https://vendy360.com.br/vendy-dashboard-preview-upload.png" },
+      {
+        property: "og:image",
+        content: "https://vendy360.com.br/vendy-dashboard-preview-upload.png",
+      },
+      {
+        name: "twitter:image",
+        content: "https://vendy360.com.br/vendy-dashboard-preview-upload.png",
+      },
     ],
     links: [{ rel: "canonical", href: "https://vendy360.com.br/" }],
     scripts: [
@@ -405,43 +410,194 @@ const CSS = `
 `;
 
 const PROBLEMS = [
-  ["", "Estoque que ninguém confia", "O sistema diz que tem quatro, você vai na arara e encontra uma. Ou pior: vende uma peça que já foi embora ontem.", "Peça parada é dinheiro dormindo"],
-  ["", "Cliente que compra e some", "Sem histórico e sem um jeito simples de voltar a falar, cada mês é começar do zero atrás de gente nova.", "Vender para quem já te conhece custa menos"],
-  ["", "Caixa embolado entre PIX, cartão e fiado", "No fim do mês você olha o extrato e não sabe dizer se sobrou ou se ficou no vermelho.", "Sem número, sem clareza"],
-  ["", "Vendedor sem meta e sem placar", "Ninguém sabe se o dia tá bom ou ruim antes de fechar o caixa — e aí já era.", "Meta clara muda o clima da equipe"],
-  ["", "Relatório que ninguém entende", "Você quer saber quem vendeu mais e em qual horário, e acaba brigando com uma planilha travada.", "Decisão no escuro"],
-  ["", "Fila no caixa em dia de movimento", "Código de barras que não bate, sistema lento, cliente bufando na fila. Aí ele desiste e vai embora.", "Cliente cansado não volta"],
-  ["", "Comissão feita na mão toda semana", "Você perde a tarde de segunda-feira conferindo planilha e ainda ouve reclamação.", "Discussão de comissão desgasta"],
-  ["", "Cada dia um improviso diferente", "Nada anotado, nada padronizado — se você tira uma folga, a loja balança.", "Loja não pode depender só de você"],
+  [
+    "",
+    "Estoque que ninguém confia",
+    "O sistema diz que tem quatro, você vai na arara e encontra uma. Ou pior: vende uma peça que já foi embora ontem.",
+    "Peça parada é dinheiro dormindo",
+  ],
+  [
+    "",
+    "Cliente que compra e some",
+    "Sem histórico e sem um jeito simples de voltar a falar, cada mês é começar do zero atrás de gente nova.",
+    "Vender para quem já te conhece custa menos",
+  ],
+  [
+    "",
+    "Caixa embolado entre PIX, cartão e fiado",
+    "No fim do mês você olha o extrato e não sabe dizer se sobrou ou se ficou no vermelho.",
+    "Sem número, sem clareza",
+  ],
+  [
+    "",
+    "Vendedor sem meta e sem placar",
+    "Ninguém sabe se o dia tá bom ou ruim antes de fechar o caixa — e aí já era.",
+    "Meta clara muda o clima da equipe",
+  ],
+  [
+    "",
+    "Relatório que ninguém entende",
+    "Você quer saber quem vendeu mais e em qual horário, e acaba brigando com uma planilha travada.",
+    "Decisão no escuro",
+  ],
+  [
+    "",
+    "Fila no caixa em dia de movimento",
+    "Código de barras que não bate, sistema lento, cliente bufando na fila. Aí ele desiste e vai embora.",
+    "Cliente cansado não volta",
+  ],
+  [
+    "",
+    "Comissão feita na mão toda semana",
+    "Você perde a tarde de segunda-feira conferindo planilha e ainda ouve reclamação.",
+    "Discussão de comissão desgasta",
+  ],
+  [
+    "",
+    "Cada dia um improviso diferente",
+    "Nada anotado, nada padronizado — se você tira uma folga, a loja balança.",
+    "Loja não pode depender só de você",
+  ],
 ];
 
 const FEATURES = [
-  ["", "PDV que acompanha o ritmo da loja", "Leitor de código, várias formas de pagamento no mesmo cupom, troco calculado e recibo pronto sem travar em dia cheio.", "Venda em segundos"],
-  ["", "Estoque que bate com a arara", "Entrada por nota, saída por venda, transferência entre lojas e aviso antes de a peça acabar.", "Sem surpresa no inventário"],
-  ["", "CRM e fidelidade que funcionam de verdade", "Ficha completa por cliente, pontos, cashback e a mensagem certa na hora certa pelo WhatsApp.", "Cliente volta mais"],
-  ["", "Financeiro do jeito de quem tem loja", "Contas a pagar e a receber, conciliação e um DRE que você entende sem precisar ligar pro contador.", "Você no controle"],
-  ["", "Relatórios que respondem sua pergunta", "Quem vendeu mais, o que saiu mais, qual dia rendeu — em telas curtas, sem exportar pra Excel.", "Decidir com dado, não com achismo"],
-  ["", "WhatsApp integrado ao sistema", "Confirmação de compra, cobrança de crediário e campanha de recompra saem sozinhas, com a sua marca.", "Atendimento no automático"],
-  ["", "Equipe com meta, comissão e ponto", "Placar de vendas ao vivo, comissão calculada na hora e controle de ponto sem planilha paralela.", "Time engajado"],
-  ["", "Multi-loja com visão consolidada", "Cada filial no seu ritmo e você enxergando o todo — sem abrir três sistemas em três abas.", "Do plano Empresarial"],
-  ["", "Assistente de IA no dia a dia", "Sugere o que repor, aponta o cliente sumido e antecipa demanda usando a sua própria venda como base.", "IA que trabalha pra você"],
+  [
+    "",
+    "PDV que acompanha o ritmo da loja",
+    "Leitor de código, várias formas de pagamento no mesmo cupom, troco calculado e recibo pronto sem travar em dia cheio.",
+    "Venda em segundos",
+  ],
+  [
+    "",
+    "Estoque que bate com a arara",
+    "Entrada por nota, saída por venda, transferência entre lojas e aviso antes de a peça acabar.",
+    "Sem surpresa no inventário",
+  ],
+  [
+    "",
+    "CRM e fidelidade que funcionam de verdade",
+    "Ficha completa por cliente, pontos, cashback e a mensagem certa na hora certa pelo WhatsApp.",
+    "Cliente volta mais",
+  ],
+  [
+    "",
+    "Financeiro do jeito de quem tem loja",
+    "Contas a pagar e a receber, conciliação e um DRE que você entende sem precisar ligar pro contador.",
+    "Você no controle",
+  ],
+  [
+    "",
+    "Relatórios que respondem sua pergunta",
+    "Quem vendeu mais, o que saiu mais, qual dia rendeu — em telas curtas, sem exportar pra Excel.",
+    "Decidir com dado, não com achismo",
+  ],
+  [
+    "",
+    "WhatsApp integrado ao sistema",
+    "Confirmação de compra, cobrança de crediário e campanha de recompra saem sozinhas, com a sua marca.",
+    "Atendimento no automático",
+  ],
+  [
+    "",
+    "Equipe com meta, comissão e ponto",
+    "Placar de vendas ao vivo, comissão calculada na hora e controle de ponto sem planilha paralela.",
+    "Time engajado",
+  ],
+  [
+    "",
+    "Multi-loja com visão consolidada",
+    "Cada filial no seu ritmo e você enxergando o todo — sem abrir três sistemas em três abas.",
+    "Do plano Empresarial",
+  ],
+  [
+    "",
+    "Assistente de IA no dia a dia",
+    "Sugere o que repor, aponta o cliente sumido e antecipa demanda usando a sua própria venda como base.",
+    "IA que trabalha pra você",
+  ],
 ];
 
 const TABS = [
-  ["pdv", "PDV", "", "A tela onde a venda acontece", "Uma linha só, atalhos no teclado e nada que trave na hora do movimento."],
-  ["estoque", "Estoque", "", "Estoque em tempo real", "Você vê o que tem, o que tá acabando e o que empacou — sem abrir planilha."],
-  ["relatorios", "Relatórios", "", "Dashboards que cabem na sua cabeça", "Poucos números certos, no lugar de dez gráficos que ninguém lê."],
-  ["crm", "CRM", "", "Ficha do cliente completa", "Compras, preferências, aniversário e a última conversa no WhatsApp, tudo junto."],
-  ["financeiro", "Financeiro", "", "Fluxo de caixa sem enrolar", "Entradas, saídas, contas do mês e DRE numa tela só."],
+  [
+    "pdv",
+    "PDV",
+    "",
+    "A tela onde a venda acontece",
+    "Uma linha só, atalhos no teclado e nada que trave na hora do movimento.",
+  ],
+  [
+    "estoque",
+    "Estoque",
+    "",
+    "Estoque em tempo real",
+    "Você vê o que tem, o que tá acabando e o que empacou — sem abrir planilha.",
+  ],
+  [
+    "relatorios",
+    "Relatórios",
+    "",
+    "Dashboards que cabem na sua cabeça",
+    "Poucos números certos, no lugar de dez gráficos que ninguém lê.",
+  ],
+  [
+    "crm",
+    "CRM",
+    "",
+    "Ficha do cliente completa",
+    "Compras, preferências, aniversário e a última conversa no WhatsApp, tudo junto.",
+  ],
+  [
+    "financeiro",
+    "Financeiro",
+    "",
+    "Fluxo de caixa sem enrolar",
+    "Entradas, saídas, contas do mês e DRE numa tela só.",
+  ],
 ];
 
 const TESTIMONIALS = [
-  ["A", "Ana Paula", "Boutique Elegance · São Paulo", "Levei uma semana pra confiar de verdade. Hoje abro o dashboard antes do café e já sei como foi o dia anterior — e o que preciso puxar hoje.", "+45% no faturamento"],
-  ["C", "Carlos Silva", "Calçados Estilo · Belo Horizonte", "Parei de comprar no feeling. Compro o que gira e coloco em promoção o que empaca antes de virar prejuízo.", "+28% na margem"],
-  ["F", "Fernanda Costa", "Cosméticos Belle · Rio de Janeiro", "Eu tinha três sistemas que não conversavam. Agora é um só, e sobra tempo pra atender de verdade quem entra na loja.", "2h a mais no meu dia"],
-  ["R", "Roberto Almeida", "Moda Masculina RS · Porto Alegre", "A automação de WhatsApp trouxe gente que eu já tinha dado como perdida. Simples, sem soar robô.", "+60% de recompra"],
-  ["J", "Juliana Martins", "Fashion Kids · Brasília", "Descobri que meu melhor horário era justamente o que eu menos investia. Ajustei a escala e o mês virou.", "+38% de lucro"],
-  ["M", "Marcos Oliveira", "Outlet Modas · Fortaleza", "Comissão automática acabou com a discussão de sexta. A equipe passou a olhar o placar e correr atrás da meta.", "Meta batida em 3 meses"],
+  [
+    "A",
+    "Ana Paula",
+    "Boutique Elegance · São Paulo",
+    "Levei uma semana pra confiar de verdade. Hoje abro o dashboard antes do café e já sei como foi o dia anterior — e o que preciso puxar hoje.",
+    "+45% no faturamento",
+  ],
+  [
+    "C",
+    "Carlos Silva",
+    "Calçados Estilo · Belo Horizonte",
+    "Parei de comprar no feeling. Compro o que gira e coloco em promoção o que empaca antes de virar prejuízo.",
+    "+28% na margem",
+  ],
+  [
+    "F",
+    "Fernanda Costa",
+    "Cosméticos Belle · Rio de Janeiro",
+    "Eu tinha três sistemas que não conversavam. Agora é um só, e sobra tempo pra atender de verdade quem entra na loja.",
+    "2h a mais no meu dia",
+  ],
+  [
+    "R",
+    "Roberto Almeida",
+    "Moda Masculina RS · Porto Alegre",
+    "A automação de WhatsApp trouxe gente que eu já tinha dado como perdida. Simples, sem soar robô.",
+    "+60% de recompra",
+  ],
+  [
+    "J",
+    "Juliana Martins",
+    "Fashion Kids · Brasília",
+    "Descobri que meu melhor horário era justamente o que eu menos investia. Ajustei a escala e o mês virou.",
+    "+38% de lucro",
+  ],
+  [
+    "M",
+    "Marcos Oliveira",
+    "Outlet Modas · Fortaleza",
+    "Comissão automática acabou com a discussão de sexta. A equipe passou a olhar o placar e correr atrás da meta.",
+    "Meta batida em 3 meses",
+  ],
 ];
 
 const CMP = [
@@ -458,16 +614,39 @@ const CMP = [
 ];
 
 const FAQS = [
-  ["Funciona no celular e no tablet?", "Sim. O Vendy360 roda no navegador do computador, do tablet e do celular. Você acompanha caixa, estoque, financeiro e metas de qualquer lugar, desde que tenha internet."],
-  ["Preciso instalar alguma coisa?", "Não. É tudo online, pelo navegador. Abre a conta, faz login e já começa — não tem instalador, licença de máquina nem servidor pra manter."],
-  ["E se eu travar no meio do caminho?", "A gente te acompanha na implantação e responde no chat quando surgir dúvida. Você também tem tutoriais em vídeo e uma central de ajuda escrita em português direto."],
-  ["Consigo trazer meus dados do sistema antigo?", "Sim. A gente ajuda a importar clientes, produtos, estoque e histórico de venda pra você não recomeçar do zero."],
-  ["Como é o teste grátis?", "Você usa o sistema inteiro por 7 dias, sem cartão de crédito. Se fizer sentido, contrata. Se não, é só não seguir — sem cobrança, sem ligação de cobrador."],
-  ["O sistema emite nota fiscal?", "Temos integração para emissão de nota fiscal de venda, conforme a configuração fiscal da sua loja e da sua região. Fale com a gente pra confirmar o que se aplica ao seu caso."],
-  ["Dá pra usar em mais de uma loja?", "Dá. O Vendy360 é multi-loja: cada filial trabalha no seu ritmo e você enxerga o consolidado numa única conta."],
-  ["Quais formas de pagamento vocês aceitam?", "Aceitamos cartão de crédito e boleto bancário. Você escolhe entre plano mensal ou anual — no anual, sai com 20% de desconto."],
+  [
+    "Funciona no celular e no tablet?",
+    "Sim. O Vendy360 roda no navegador do computador, do tablet e do celular. Você acompanha caixa, estoque, financeiro e metas de qualquer lugar, desde que tenha internet.",
+  ],
+  [
+    "Preciso instalar alguma coisa?",
+    "Não. É tudo online, pelo navegador. Abre a conta, faz login e já começa — não tem instalador, licença de máquina nem servidor pra manter.",
+  ],
+  [
+    "E se eu travar no meio do caminho?",
+    "A gente te acompanha na implantação e responde no chat quando surgir dúvida. Você também tem tutoriais em vídeo e uma central de ajuda escrita em português direto.",
+  ],
+  [
+    "Consigo trazer meus dados do sistema antigo?",
+    "Sim. A gente ajuda a importar clientes, produtos, estoque e histórico de venda pra você não recomeçar do zero.",
+  ],
+  [
+    "Como é o teste grátis?",
+    "Você usa o sistema inteiro por 7 dias, sem cartão de crédito. Se fizer sentido, contrata. Se não, é só não seguir — sem cobrança, sem ligação de cobrador.",
+  ],
+  [
+    "O sistema emite nota fiscal?",
+    "Temos integração para emissão de nota fiscal de venda, conforme a configuração fiscal da sua loja e da sua região. Fale com a gente pra confirmar o que se aplica ao seu caso.",
+  ],
+  [
+    "Dá pra usar em mais de uma loja?",
+    "Dá. O Vendy360 é multi-loja: cada filial trabalha no seu ritmo e você enxerga o consolidado numa única conta.",
+  ],
+  [
+    "Quais formas de pagamento vocês aceitam?",
+    "Aceitamos cartão de crédito e boleto bancário. Você escolhe entre plano mensal ou anual — no anual, sai com 20% de desconto.",
+  ],
 ];
-
 
 function cmpCell(v: string) {
   if (v === "v") return <td className="cv">✓</td>;
@@ -487,7 +666,6 @@ function Landing() {
   const [urgCd, setUrgCd] = useState({ h: "23", m: "59", s: "59" });
   const [isAnnual, setIsAnnual] = useState(false);
   const navigate = useNavigate();
-
 
   // Cronômetro diário: zera todo dia às 00:00 (mesma fonte para os 2 blocos)
   useEffect(() => {
@@ -510,7 +688,6 @@ function Landing() {
     return () => clearInterval(id);
   }, []);
 
-
   // Scroll reveal
   useEffect(() => {
     const obs = new IntersectionObserver(
@@ -519,12 +696,11 @@ function Landing() {
           if (e.isIntersecting) e.target.classList.add("visible");
         });
       },
-      { threshold: 0.1 }
+      { threshold: 0.1 },
     );
     document.querySelectorAll(".vendy-landing .reveal").forEach((el) => obs.observe(el));
     return () => obs.disconnect();
   }, []);
-
 
   return (
     <div className="vendy-landing">
@@ -535,13 +711,10 @@ function Landing() {
         <span>Condição de lançamento válida hoje até:</span>
         <span className="urgency-tag">TEMPO LIMITADO</span>
         <span className="cd">
-          <span className="cd-unit">{navCd.h}</span>:
-          <span className="cd-unit">{navCd.m}</span>:
+          <span className="cd-unit">{navCd.h}</span>:<span className="cd-unit">{navCd.m}</span>:
           <span className="cd-unit">{navCd.s}</span>
         </span>
       </div>
-
-
 
       {/* Navbar */}
       <nav className="nav">
@@ -554,335 +727,538 @@ function Landing() {
             <a href="#depo">Depoimentos</a>
           </div>
           <div className="nav-actions">
-            <Link to="/login" className="btn-outline">Entrar</Link>
-            <Link to="/cadastro" className="btn-pink">Teste grátis →</Link>
+            <Link to="/login" className="btn-outline">
+              Entrar
+            </Link>
+            <Link to="/cadastro" className="btn-pink">
+              Teste grátis →
+            </Link>
           </div>
-          <button type="button" className="hamburger" aria-label="Menu de navegação" onClick={() => setMenuOpen(!menuOpen)}>
-            <span></span><span></span><span></span>
+          <button
+            type="button"
+            className="hamburger"
+            aria-label="Menu de navegação"
+            onClick={() => setMenuOpen(!menuOpen)}
+          >
+            <span></span>
+            <span></span>
+            <span></span>
           </button>
         </div>
       </nav>
       <div className={`mobile-menu${menuOpen ? " open" : ""}`}>
-        <a href="#features" onClick={() => setMenuOpen(false)}>Funcionalidades</a>
-        <a href="#how" onClick={() => setMenuOpen(false)}>Como funciona</a>
-        <a href="#planos" onClick={() => setMenuOpen(false)}>Planos</a>
-        <a href="#depo" onClick={() => setMenuOpen(false)}>Depoimentos</a>
-        <Link to="/login" className="btn-outline" onClick={() => setMenuOpen(false)}>Entrar</Link>
-        <Link to="/cadastro" className="btn-pink" onClick={() => setMenuOpen(false)}>Teste grátis →</Link>
+        <a href="#features" onClick={() => setMenuOpen(false)}>
+          Funcionalidades
+        </a>
+        <a href="#how" onClick={() => setMenuOpen(false)}>
+          Como funciona
+        </a>
+        <a href="#planos" onClick={() => setMenuOpen(false)}>
+          Planos
+        </a>
+        <a href="#depo" onClick={() => setMenuOpen(false)}>
+          Depoimentos
+        </a>
+        <Link to="/login" className="btn-outline" onClick={() => setMenuOpen(false)}>
+          Entrar
+        </Link>
+        <Link to="/cadastro" className="btn-pink" onClick={() => setMenuOpen(false)}>
+          Teste grátis →
+        </Link>
       </div>
 
       <main>
-      {/* Hero */}
-      <section className="hero">
-        <div className="container">
-          <div className="hero-grid">
-            <div className="reveal">
-              <div className="hero-badge"><span className="dot"></span>Feito no Brasil para lojas de moda que querem crescer</div>
-              <h1>Toda a operação da <em>sua loja em um só sistema</em></h1>
-              <p className="hero-sub">PDV, estoque, financeiro, CRM, WhatsApp e equipe conversando entre si num sistema só. Você para de correr atrás de número e volta a olhar pra frente da loja.</p>
-              <ul className="hero-bullets">
-                <li><span className="check-circle">✓</span>Você sabe, em tempo real, o que entrou no caixa e o que saiu do estoque</li>
-                <li><span className="check-circle">✓</span>Cada peça vendida atualiza estoque, comissão e ficha do cliente na hora</li>
-                <li><span className="check-circle">✓</span>Relatórios curtos, do jeito que dono de loja gosta: direto ao ponto</li>
-              </ul>
-              <div className="hero-cta">
-                <Link to="/cadastro" className="btn-hero">Começar teste grátis de 7 dias →</Link>
-                <a href="#how" className="btn-hero-ghost">Ver como funciona</a>
+        {/* Hero */}
+        <section className="hero">
+          <div className="container">
+            <div className="hero-grid">
+              <div className="reveal">
+                <div className="hero-badge">
+                  <span className="dot"></span>Feito no Brasil para lojas de moda que querem crescer
+                </div>
+                <h1>
+                  Toda a operação da <em>sua loja em um só sistema</em>
+                </h1>
+                <p className="hero-sub">
+                  PDV, estoque, financeiro, CRM, WhatsApp e equipe conversando entre si num sistema
+                  só. Você para de correr atrás de número e volta a olhar pra frente da loja.
+                </p>
+                <ul className="hero-bullets">
+                  <li>
+                    <span className="check-circle">✓</span>Você sabe, em tempo real, o que entrou no
+                    caixa e o que saiu do estoque
+                  </li>
+                  <li>
+                    <span className="check-circle">✓</span>Cada peça vendida atualiza estoque,
+                    comissão e ficha do cliente na hora
+                  </li>
+                  <li>
+                    <span className="check-circle">✓</span>Relatórios curtos, do jeito que dono de
+                    loja gosta: direto ao ponto
+                  </li>
+                </ul>
+                <div className="hero-cta">
+                  <Link to="/cadastro" className="btn-hero">
+                    Começar teste grátis de 7 dias →
+                  </Link>
+                  <a href="#how" className="btn-hero-ghost">
+                    Ver como funciona
+                  </a>
+                </div>
+                <div className="hero-trust">
+                  <span>Sem cartão de crédito</span>
+                  <span className="tdot"></span>
+                  <span>Cancele quando quiser</span>
+                  <span className="tdot"></span>
+                  <span>Atendimento em português</span>
+                </div>
               </div>
-              <div className="hero-trust">
-                <span>Sem cartão de crédito</span><span className="tdot"></span>
-                <span>Cancele quando quiser</span><span className="tdot"></span>
-                <span>Atendimento em português</span>
+              <div className="hero-visual reveal reveal-delay-2">
+                <div
+                  className="hero-screen"
+                  style={{ padding: 0, overflow: "hidden", background: "#fff" }}
+                >
+                  <img
+                    src={dashboardPreview.url}
+                    alt="Painel do Vendy360 — visão geral da loja"
+                    className="w-full h-full object-contain"
+                  />
+                </div>
+                <div className="float-badge bl">
+                  <div>
+                    <div className="fb-val">Tempo real</div>
+                    <div className="fb-label">estoque e caixa sempre em dia</div>
+                  </div>
+                </div>
+                <div className="float-badge tr">
+                  <span className="fb-icon">★</span>
+                  <div>
+                    <div className="fb-val">4.9/5</div>
+                    <div className="fb-label">avaliação dos lojistas</div>
+                  </div>
+                </div>
               </div>
             </div>
-            <div className="hero-visual reveal reveal-delay-2">
-              <div className="hero-screen" style={{ padding: 0, overflow: 'hidden', background: '#fff' }}>
-                <img 
-                  src={dashboardPreview.url}
-                  alt="Painel do Vendy360 — visão geral da loja" 
-                  className="w-full h-full object-contain"
-                />
-              </div>
-              <div className="float-badge bl">
-                <div><div className="fb-val">Tempo real</div><div className="fb-label">estoque e caixa sempre em dia</div></div>
-              </div>
-              <div className="float-badge tr">
-                <span className="fb-icon">★</span>
-                <div><div className="fb-val">4.9/5</div><div className="fb-label">avaliação dos lojistas</div></div>
-              </div>
+          </div>
+        </section>
+
+        {/* Problems */}
+        <section className="section problems" id="how">
+          <div className="container">
+            <div className="s-head reveal">
+              <span className="s-tag">A rotina que a gente conhece</span>
+              <h2 className="s-title">
+                Alguma dessas cenas <em>parece com o seu dia?</em>
+              </h2>
             </div>
-          </div>
-        </div>
-      </section>
-
-
-      {/* Problems */}
-      <section className="section problems" id="how">
-        <div className="container">
-          <div className="s-head reveal">
-            <span className="s-tag">A rotina que a gente conhece</span>
-            <h2 className="s-title">Alguma dessas cenas <em>parece com o seu dia?</em></h2>
-          </div>
-          <div className="problems-grid">
-            {PROBLEMS.map(([icon, title, desc, tag], i) => (
-              <div key={i} className={`prob-card reveal reveal-delay-${i % 4}`}>
-                <div className="prob-icon">{icon}</div>
-                <h3>{title}</h3>
-                <p>{desc}</p>
-                <span className="prob-tag">{tag}</span>
-              </div>
-            ))}
-          </div>
-          <div className="cta-inline reveal">
-            <div>
-              <h3>Com o Vendy360, tudo isso passa a ficar no mesmo lugar — e no seu controle.</h3>
-              <div className="price">A partir de <strong>R$129,90/mês</strong> · sem fidelidade · configuração em até 24h</div>
-            </div>
-            <Link to="/cadastro" className="btn-pink">Testar grátis por 7 dias →</Link>
-          </div>
-        </div>
-      </section>
-
-      {/* Before / After */}
-      <section className="section">
-        <div className="container">
-          <div className="s-head reveal">
-            <span className="s-tag">Antes e depois</span>
-            <h2 className="s-title">Como muda a rotina da sua loja <em>com o Vendy360</em></h2>
-          </div>
-          <div className="ba-grid">
-            <div className="ba-card before reveal">
-              <div className="ba-label">ANTES — a rotina sem o Vendy360</div>
-              <ul className="ba-list">
-                {["Planilhas espalhadas em vários arquivos","Estoque no achismo, peças que somem sem explicação","Caixa embolado, sem noção do fluxo real","Cliente que compra uma vez e some","Vendedor sem meta clara nem placar do dia","Horas por semana perdidas em retrabalho manual","Decisão no feeling, sem número pra sustentar"].map((t,i)=>(
-                  <li key={i}><span className="ba-mark">✕</span>{t}</li>
-                ))}
-              </ul>
-            </div>
-            <div className="ba-card after reveal reveal-delay-2">
-              <div className="ba-label">DEPOIS — a rotina com o Vendy360</div>
-              <ul className="ba-list">
-                {["Tudo num sistema só, sem abrir mil abas","Estoque em tempo real, com aviso antes de faltar","Caixa, contas e DRE claros na mesma tela","CRM com fidelidade e WhatsApp saindo no automático","Meta, comissão e ranking do time atualizados ao vivo","Processos automatizados que devolvem tempo pro seu dia","Decisões apoiadas em dado da sua própria loja"].map((t,i)=>(
-                  <li key={i}><span className="ba-mark">✓</span>{t}</li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Features */}
-      <section className="section" id="features" style={{ background: "#fff" }}>
-        <div className="container">
-          <div className="s-head reveal">
-            <span className="s-tag">O que tem dentro</span>
-            <h2 className="s-title">Tudo que sua loja usa no dia a dia, <em>num sistema só</em></h2>
-          </div>
-          <div className="feat-grid">
-            {FEATURES.map(([icon, title, desc, badge], i) => (
-              <div key={i} className={`feat-card reveal reveal-delay-${i % 3}`}>
-                <div className="feat-icon">{icon}</div>
-                <h3>{title}</h3>
-                <p>{desc}</p>
-                <span className="feat-badge">{badge}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Tabs */}
-      <section className="section tabs-section">
-        <div className="container">
-          <div className="s-head reveal">
-            <span className="s-tag">Por dentro do sistema</span>
-            <h2 className="s-title">Uma interface simples que <em>qualquer vendedor domina</em></h2>
-          </div>
-          <div className="tab-nav reveal">
-            {TABS.map(([id, label]) => (
-              <button key={id} className={`tab-btn${tab === id ? " active" : ""}`} onClick={() => setTab(id)}>{label}</button>
-            ))}
-          </div>
-          <div className="reveal">
-            {TABS.map(([id, , icon, title, desc]) => (
-              <div key={id} className={`tab-panel${tab === id ? " active" : ""}`}>
-                <div className="tab-screen">
-                  <div className="tsi">{icon}</div>
+            <div className="problems-grid">
+              {PROBLEMS.map(([icon, title, desc, tag], i) => (
+                <div key={i} className={`prob-card reveal reveal-delay-${i % 4}`}>
+                  <div className="prob-icon">{icon}</div>
                   <h3>{title}</h3>
                   <p>{desc}</p>
+                  <span className="prob-tag">{tag}</span>
+                </div>
+              ))}
+            </div>
+            <div className="cta-inline reveal">
+              <div>
+                <h3>Com o Vendy360, tudo isso passa a ficar no mesmo lugar — e no seu controle.</h3>
+                <div className="price">
+                  A partir de <strong>R$129,90/mês</strong> · sem fidelidade · configuração em até
+                  24h
                 </div>
               </div>
-            ))}
+              <Link to="/cadastro" className="btn-pink">
+                Testar grátis por 7 dias →
+              </Link>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-
-      {/* Testimonials */}
-      <section className="section" id="depo">
-        <div className="container">
-          <div className="s-head reveal">
-            <span className="s-tag">Quem já usa</span>
-            <h2 className="s-title">Lojistas contando como o Vendy360 <em>mudou o dia a dia</em></h2>
-          </div>
-          <div className="test-grid">
-            {TESTIMONIALS.map(([i, name, loc, quote, result], k) => (
-              <div key={k} className={`test-card reveal reveal-delay-${k % 3}`}>
-                <div className="stars">★★★★★</div>
-                <p className="test-quote">"{quote}"</p>
-                <div className="test-author">
-                  <div className="avatar">{i}</div>
-                  <div><div className="ti">{name}</div><div className="tl">{loc}</div></div>
-                </div>
-                <span className="test-result">{result}</span>
+        {/* Before / After */}
+        <section className="section">
+          <div className="container">
+            <div className="s-head reveal">
+              <span className="s-tag">Antes e depois</span>
+              <h2 className="s-title">
+                Como muda a rotina da sua loja <em>com o Vendy360</em>
+              </h2>
+            </div>
+            <div className="ba-grid">
+              <div className="ba-card before reveal">
+                <div className="ba-label">ANTES — a rotina sem o Vendy360</div>
+                <ul className="ba-list">
+                  {[
+                    "Planilhas espalhadas em vários arquivos",
+                    "Estoque no achismo, peças que somem sem explicação",
+                    "Caixa embolado, sem noção do fluxo real",
+                    "Cliente que compra uma vez e some",
+                    "Vendedor sem meta clara nem placar do dia",
+                    "Horas por semana perdidas em retrabalho manual",
+                    "Decisão no feeling, sem número pra sustentar",
+                  ].map((t, i) => (
+                    <li key={i}>
+                      <span className="ba-mark">✕</span>
+                      {t}
+                    </li>
+                  ))}
+                </ul>
               </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-
-      {/* Plans */}
-      <section className="section plans" id="planos">
-        <div className="container">
-          <div className="s-head reveal">
-            <span className="s-tag">Planos</span>
-            <h2 className="s-title">Escolha o tamanho certo <em>pra sua loja</em></h2>
-          </div>
-          <div className="pricing-toggle reveal" onClick={() => setIsAnnual(!isAnnual)} style={{ cursor: 'pointer' }}>
-            <span className={!isAnnual ? "active" : ""}>Mensal</span>
-            <div className={`toggle-btn ${isAnnual ? "annual" : ""}`}></div>
-            <span className={isAnnual ? "active" : ""}>
-              Anual <span className="discount-badge">20% OFF</span>
-            </span>
-          </div>
-
-
-          <div className="plans-grid">
-            <div className="plan reveal">
-              <div className="plan-icon"></div>
-              <h3>Starter</h3>
-              <div className="plan-users">até 2 usuários</div>
-              <div className="plan-price">{isAnnual ? "R$ 103,90" : "R$ 129,90"}<small>/mês</small></div>
-              <div className="plan-period">{isAnnual ? "cobrança anual · 20% de desconto" : "cobrança mensal · sem fidelidade"}</div>
-              <ul className="plan-list">
-                <li>PDV completo</li><li>Estoque básico</li><li>Relatórios essenciais</li>
-                <li>Suporte por chat</li><li>1 loja</li><li>Até 500 produtos</li>
-              </ul>
-              <Link to="/cadastro" className="btn-outline">Testar grátis</Link>
-            </div>
-            <div className="plan featured reveal reveal-delay-1">
-              <div className="plan-pop">Mais escolhido</div>
-              <div className="plan-icon"></div>
-              <h3>Profissional</h3>
-              <div className="plan-users">até 5 usuários</div>
-              <div className="plan-price">{isAnnual ? "R$ 199,90" : "R$ 249,90"}<small>/mês</small></div>
-              <div className="plan-period">{isAnnual ? "cobrança anual · 20% de desconto" : "cobrança mensal · sem fidelidade"}</div>
-              <ul className="plan-list">
-                <li>Tudo do Starter</li><li>CRM completo</li><li>WhatsApp integrado</li>
-                <li>Metas e comissões</li><li>Financeiro completo</li>
-                <li>Multi-caixa</li><li>Produtos ilimitados</li>
-              </ul>
-              <Link to="/cadastro" className="btn-pink">Começar agora →</Link>
-            </div>
-            <div className="plan reveal reveal-delay-2">
-              <div className="plan-icon"></div>
-              <h3>Empresarial</h3>
-              <div className="plan-users">usuários ilimitados</div>
-              <div className="plan-price">{isAnnual ? "R$ 319,90" : "R$ 399,90"}<small>/mês</small></div>
-              <div className="plan-period">{isAnnual ? "cobrança anual · 20% de desconto" : "cobrança mensal · sem fidelidade"}</div>
-              <ul className="plan-list">
-                <li>Tudo do Profissional</li><li>Multi-loja</li><li>IA e insights</li>
-                <li>API e integrações</li><li>Gerente de conta</li>
-                <li>SLA prioritário</li><li>Personalização</li>
-              </ul>
-              <a href="#cta-final" className="btn-outline">Falar com um consultor</a>
+              <div className="ba-card after reveal reveal-delay-2">
+                <div className="ba-label">DEPOIS — a rotina com o Vendy360</div>
+                <ul className="ba-list">
+                  {[
+                    "Tudo num sistema só, sem abrir mil abas",
+                    "Estoque em tempo real, com aviso antes de faltar",
+                    "Caixa, contas e DRE claros na mesma tela",
+                    "CRM com fidelidade e WhatsApp saindo no automático",
+                    "Meta, comissão e ranking do time atualizados ao vivo",
+                    "Processos automatizados que devolvem tempo pro seu dia",
+                    "Decisões apoiadas em dado da sua própria loja",
+                  ].map((t, i) => (
+                    <li key={i}>
+                      <span className="ba-mark">✓</span>
+                      {t}
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </div>
           </div>
+        </section>
 
-        </div>
-      </section>
-
-      {/* Guarantee */}
-      <section className="section guarantee">
-        <div className="container">
-          <div className="reveal">
-            <div className="guar-seal">
-              <div className="gs-i"></div>
-              <div className="gs-d">7 DIAS</div>
-              <div className="gs-l">GRÁTIS</div>
+        {/* Features */}
+        <section className="section" id="features" style={{ background: "#fff" }}>
+          <div className="container">
+            <div className="s-head reveal">
+              <span className="s-tag">O que tem dentro</span>
+              <h2 className="s-title">
+                Tudo que sua loja usa no dia a dia, <em>num sistema só</em>
+              </h2>
             </div>
-            <h2 className="s-title">Sete dias pra testar sem <em>pressa nenhuma</em></h2>
-            <p className="s-sub">Você abre a conta, usa o sistema inteiro por sete dias e decide. Não pedimos cartão de crédito, não tem letra miúda. Se não fizer sentido pra sua loja, é só não seguir — a gente entende.</p>
-            <ul className="guar-bullets">
-              <li>Acesso completo durante os 7 dias</li>
-              <li>Sem cartão de crédito para começar</li>
-              <li>Cancelamento na hora, sem multa nem ligação</li>
-            </ul>
-            <Link to="/cadastro" className="btn-pink">Quero testar sem risco →</Link>
+            <div className="feat-grid">
+              {FEATURES.map(([icon, title, desc, badge], i) => (
+                <div key={i} className={`feat-card reveal reveal-delay-${i % 3}`}>
+                  <div className="feat-icon">{icon}</div>
+                  <h3>{title}</h3>
+                  <p>{desc}</p>
+                  <span className="feat-badge">{badge}</span>
+                </div>
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* FAQ */}
-      <section className="section" style={{ background: "#fff" }}>
-        <div className="container">
-          <div className="s-head reveal">
-            <span className="s-tag">Perguntas frequentes</span>
-            <h2 className="s-title">Aquilo que a gente <em>sempre ouve</em></h2>
-          </div>
-          <div className="faq-list">
-            {FAQS.map(([q, a], i) => (
-              <div key={i} className={`faq-item reveal visible${faqOpen === i ? " open" : ""}`}>
-                <button type="button" className="faq-q" onClick={(e) => { e.preventDefault(); e.stopPropagation(); setFaqOpen(faqOpen === i ? null : i); }}>
-
-                  {q}<span className="faq-icon">+</span>
+        {/* Tabs */}
+        <section className="section tabs-section">
+          <div className="container">
+            <div className="s-head reveal">
+              <span className="s-tag">Por dentro do sistema</span>
+              <h2 className="s-title">
+                Uma interface simples que <em>qualquer vendedor domina</em>
+              </h2>
+            </div>
+            <div className="tab-nav reveal">
+              {TABS.map(([id, label]) => (
+                <button
+                  key={id}
+                  className={`tab-btn${tab === id ? " active" : ""}`}
+                  onClick={() => setTab(id)}
+                >
+                  {label}
                 </button>
-                <div className="faq-a">{a}</div>
+              ))}
+            </div>
+            <div className="reveal">
+              {TABS.map(([id, , icon, title, desc]) => (
+                <div key={id} className={`tab-panel${tab === id ? " active" : ""}`}>
+                  <div className="tab-screen">
+                    <div className="tsi">{icon}</div>
+                    <h3>{title}</h3>
+                    <p>{desc}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Testimonials */}
+        <section className="section" id="depo">
+          <div className="container">
+            <div className="s-head reveal">
+              <span className="s-tag">Quem já usa</span>
+              <h2 className="s-title">
+                Lojistas contando como o Vendy360 <em>mudou o dia a dia</em>
+              </h2>
+            </div>
+            <div className="test-grid">
+              {TESTIMONIALS.map(([i, name, loc, quote, result], k) => (
+                <div key={k} className={`test-card reveal reveal-delay-${k % 3}`}>
+                  <div className="stars">★★★★★</div>
+                  <p className="test-quote">"{quote}"</p>
+                  <div className="test-author">
+                    <div className="avatar">{i}</div>
+                    <div>
+                      <div className="ti">{name}</div>
+                      <div className="tl">{loc}</div>
+                    </div>
+                  </div>
+                  <span className="test-result">{result}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Plans */}
+        <section className="section plans" id="planos">
+          <div className="container">
+            <div className="s-head reveal">
+              <span className="s-tag">Planos</span>
+              <h2 className="s-title">
+                Escolha o tamanho certo <em>pra sua loja</em>
+              </h2>
+            </div>
+            <div
+              className="pricing-toggle reveal"
+              onClick={() => setIsAnnual(!isAnnual)}
+              style={{ cursor: "pointer" }}
+            >
+              <span className={!isAnnual ? "active" : ""}>Mensal</span>
+              <div className={`toggle-btn ${isAnnual ? "annual" : ""}`}></div>
+              <span className={isAnnual ? "active" : ""}>
+                Anual <span className="discount-badge">20% OFF</span>
+              </span>
+            </div>
+
+            <div className="plans-grid">
+              <div className="plan reveal">
+                <div className="plan-icon"></div>
+                <h3>Starter</h3>
+                <div className="plan-users">até 2 usuários</div>
+                <div className="plan-price">
+                  {isAnnual ? "R$ 103,90" : "R$ 129,90"}
+                  <small>/mês</small>
+                </div>
+                <div className="plan-period">
+                  {isAnnual
+                    ? "cobrança anual · 20% de desconto"
+                    : "cobrança mensal · sem fidelidade"}
+                </div>
+                <ul className="plan-list">
+                  <li>PDV completo</li>
+                  <li>Estoque básico</li>
+                  <li>Relatórios essenciais</li>
+                  <li>Suporte por chat</li>
+                  <li>1 loja</li>
+                  <li>Até 500 produtos</li>
+                </ul>
+                <Link to="/cadastro" className="btn-outline">
+                  Testar grátis
+                </Link>
               </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Urgency block */}
-      <section className="section urg-block">
-        <div className="container">
-          <div className="reveal">
-            <h2>A condição de lançamento vale por <em>tempo limitado</em></h2>
-            <p style={{ color: "#cfd4dc" }}>Depois desse período, os planos voltam ao valor cheio. Se hoje faz sentido pra sua loja, aproveita — a gente reserva a condição no seu cadastro.</p>
-            <div className="urg-cd">
-              <div className="cd-box"><div className="cd-num">{urgCd.h}</div><div className="cd-lbl">Horas</div></div>
-              <div className="cd-box"><div className="cd-num">{urgCd.m}</div><div className="cd-lbl">Minutos</div></div>
-              <div className="cd-box"><div className="cd-num">{urgCd.s}</div><div className="cd-lbl">Segundos</div></div>
+              <div className="plan featured reveal reveal-delay-1">
+                <div className="plan-pop">Mais escolhido</div>
+                <div className="plan-icon"></div>
+                <h3>Profissional</h3>
+                <div className="plan-users">até 5 usuários</div>
+                <div className="plan-price">
+                  {isAnnual ? "R$ 199,90" : "R$ 249,90"}
+                  <small>/mês</small>
+                </div>
+                <div className="plan-period">
+                  {isAnnual
+                    ? "cobrança anual · 20% de desconto"
+                    : "cobrança mensal · sem fidelidade"}
+                </div>
+                <ul className="plan-list">
+                  <li>Tudo do Starter</li>
+                  <li>CRM completo</li>
+                  <li>WhatsApp integrado</li>
+                  <li>Metas e comissões</li>
+                  <li>Financeiro completo</li>
+                  <li>Multi-caixa</li>
+                  <li>Produtos ilimitados</li>
+                </ul>
+                <Link to="/cadastro" className="btn-pink">
+                  Começar agora →
+                </Link>
+              </div>
+              <div className="plan reveal reveal-delay-2">
+                <div className="plan-icon"></div>
+                <h3>Empresarial</h3>
+                <div className="plan-users">usuários ilimitados</div>
+                <div className="plan-price">
+                  {isAnnual ? "R$ 319,90" : "R$ 399,90"}
+                  <small>/mês</small>
+                </div>
+                <div className="plan-period">
+                  {isAnnual
+                    ? "cobrança anual · 20% de desconto"
+                    : "cobrança mensal · sem fidelidade"}
+                </div>
+                <ul className="plan-list">
+                  <li>Tudo do Profissional</li>
+                  <li>Multi-loja</li>
+                  <li>IA e insights</li>
+                  <li>API e integrações</li>
+                  <li>Gerente de conta</li>
+                  <li>SLA prioritário</li>
+                  <li>Personalização</li>
+                </ul>
+                <a href="#cta-final" className="btn-outline">
+                  Falar com um consultor
+                </a>
+              </div>
             </div>
-            <div className="urg-plans">
-              <div className="urg-pl"><h4>Starter</h4><div className="pr">{isAnnual ? "R$ 103,90" : "R$ 129,90"}<small style={{fontSize:13,color:"#cfd4dc",fontWeight:600}}>/mês</small></div></div>
-              <div className="urg-pl feat"><h4>Profissional</h4><div className="pr">{isAnnual ? "R$ 199,90" : "R$ 249,90"}<small style={{fontSize:13,color:"#cfd4dc",fontWeight:600}}>/mês</small></div></div>
-              <div className="urg-pl"><h4>Empresarial</h4><div className="pr">{isAnnual ? "R$ 319,90" : "R$ 399,90"}<small style={{fontSize:13,color:"#cfd4dc",fontWeight:600}}>/mês</small></div></div>
+          </div>
+        </section>
+
+        {/* Guarantee */}
+        <section className="section guarantee">
+          <div className="container">
+            <div className="reveal">
+              <div className="guar-seal">
+                <div className="gs-i"></div>
+                <div className="gs-d">7 DIAS</div>
+                <div className="gs-l">GRÁTIS</div>
+              </div>
+              <h2 className="s-title">
+                Sete dias pra testar sem <em>pressa nenhuma</em>
+              </h2>
+              <p className="s-sub">
+                Você abre a conta, usa o sistema inteiro por sete dias e decide. Não pedimos cartão
+                de crédito, não tem letra miúda. Se não fizer sentido pra sua loja, é só não seguir
+                — a gente entende.
+              </p>
+              <ul className="guar-bullets">
+                <li>Acesso completo durante os 7 dias</li>
+                <li>Sem cartão de crédito para começar</li>
+                <li>Cancelamento na hora, sem multa nem ligação</li>
+              </ul>
+              <Link to="/cadastro" className="btn-pink">
+                Quero testar sem risco →
+              </Link>
             </div>
-
-            <Link to="/cadastro" className="btn-hero">Garantir a condição agora →</Link>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Final CTA */}
-      <section className="cta-final" id="cta-final">
-        <div className="container reveal">
-          <h2>Bora conhecer o Vendy360 na sua loja?</h2>
-          <p>Deixe seu e-mail. Em menos de dois minutos você abre a conta e já começa a testar — sem cartão, sem instalação.</p>
-          <form className="cta-form" onSubmit={(e) => { e.preventDefault(); navigate({ to: "/cadastro" }); }}>
-            <input type="email" placeholder="Seu melhor e-mail" required />
-            <button type="submit">Começar meu teste grátis →</button>
-          </form>
-          <div className="cta-trust">
-            <span>Sem cartão</span><span>·</span>
-            <span>7 dias grátis</span><span>·</span>
-            <span>Cancele quando quiser</span>
+        {/* FAQ */}
+        <section className="section" style={{ background: "#fff" }}>
+          <div className="container">
+            <div className="s-head reveal">
+              <span className="s-tag">Perguntas frequentes</span>
+              <h2 className="s-title">
+                Aquilo que a gente <em>sempre ouve</em>
+              </h2>
+            </div>
+            <div className="faq-list">
+              {FAQS.map(([q, a], i) => (
+                <div key={i} className={`faq-item reveal visible${faqOpen === i ? " open" : ""}`}>
+                  <button
+                    type="button"
+                    className="faq-q"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      setFaqOpen(faqOpen === i ? null : i);
+                    }}
+                  >
+                    {q}
+                    <span className="faq-icon">+</span>
+                  </button>
+                  <div className="faq-a">{a}</div>
+                </div>
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+
+        {/* Urgency block */}
+        <section className="section urg-block">
+          <div className="container">
+            <div className="reveal">
+              <h2>
+                A condição de lançamento vale por <em>tempo limitado</em>
+              </h2>
+              <p style={{ color: "#cfd4dc" }}>
+                Depois desse período, os planos voltam ao valor cheio. Se hoje faz sentido pra sua
+                loja, aproveita — a gente reserva a condição no seu cadastro.
+              </p>
+              <div className="urg-cd">
+                <div className="cd-box">
+                  <div className="cd-num">{urgCd.h}</div>
+                  <div className="cd-lbl">Horas</div>
+                </div>
+                <div className="cd-box">
+                  <div className="cd-num">{urgCd.m}</div>
+                  <div className="cd-lbl">Minutos</div>
+                </div>
+                <div className="cd-box">
+                  <div className="cd-num">{urgCd.s}</div>
+                  <div className="cd-lbl">Segundos</div>
+                </div>
+              </div>
+              <div className="urg-plans">
+                <div className="urg-pl">
+                  <h4>Starter</h4>
+                  <div className="pr">
+                    {isAnnual ? "R$ 103,90" : "R$ 129,90"}
+                    <small style={{ fontSize: 13, color: "#cfd4dc", fontWeight: 600 }}>/mês</small>
+                  </div>
+                </div>
+                <div className="urg-pl feat">
+                  <h4>Profissional</h4>
+                  <div className="pr">
+                    {isAnnual ? "R$ 199,90" : "R$ 249,90"}
+                    <small style={{ fontSize: 13, color: "#cfd4dc", fontWeight: 600 }}>/mês</small>
+                  </div>
+                </div>
+                <div className="urg-pl">
+                  <h4>Empresarial</h4>
+                  <div className="pr">
+                    {isAnnual ? "R$ 319,90" : "R$ 399,90"}
+                    <small style={{ fontSize: 13, color: "#cfd4dc", fontWeight: 600 }}>/mês</small>
+                  </div>
+                </div>
+              </div>
+
+              <Link to="/cadastro" className="btn-hero">
+                Garantir a condição agora →
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        {/* Final CTA */}
+        <section className="cta-final" id="cta-final">
+          <div className="container reveal">
+            <h2>Bora conhecer o Vendy360 na sua loja?</h2>
+            <p>
+              Deixe seu e-mail. Em menos de dois minutos você abre a conta e já começa a testar —
+              sem cartão, sem instalação.
+            </p>
+            <form
+              className="cta-form"
+              onSubmit={(e) => {
+                e.preventDefault();
+                navigate({ to: "/cadastro" });
+              }}
+            >
+              <input type="email" placeholder="Seu melhor e-mail" required />
+              <button type="submit">Começar meu teste grátis →</button>
+            </form>
+            <div className="cta-trust">
+              <span>Sem cartão</span>
+              <span>·</span>
+              <span>7 dias grátis</span>
+              <span>·</span>
+              <span>Cancele quando quiser</span>
+            </div>
+          </div>
+        </section>
       </main>
 
       {/* Footer */}
@@ -891,32 +1267,49 @@ function Landing() {
           <div className="footer-grid">
             <div>
               <Logo height={160} className="brightness-0 invert mb-3" />
-              <p className="f-desc">Um sistema pensado do começo ao fim para simplificar a gestão do seu negócio. Tudo o que a sua operação precisa, em um só lugar.</p>
+              <p className="f-desc">
+                Um sistema pensado do começo ao fim para simplificar a gestão do seu negócio. Tudo o
+                que a sua operação precisa, em um só lugar.
+              </p>
               <p className="f-cnpj">CNPJ: 56.190.634/0001-09</p>
             </div>
             <div>
               <h4>Produto</h4>
               <ul>
-                <li><a href="#features">Funcionalidades</a></li>
-                <li><a href="#planos">Planos</a></li>
-                <li><a href="#integracoes">Integrações</a></li>
+                <li>
+                  <a href="#features">Funcionalidades</a>
+                </li>
+                <li>
+                  <a href="#planos">Planos</a>
+                </li>
+                <li>
+                  <a href="#integracoes">Integrações</a>
+                </li>
               </ul>
             </div>
             <div>
               <h4>Empresa</h4>
               <ul>
-                <li><a href="/sobre">Sobre nós</a></li>
-                
+                <li>
+                  <a href="/sobre">Sobre nós</a>
+                </li>
               </ul>
             </div>
             <div>
               <h4>Legal & Suporte</h4>
               <ul>
-                
-                <li><a href="/termos">Termos de uso</a></li>
-                <li><a href="/privacidade">Privacidade (LGPD)</a></li>
-                <li><a href="/etica">Código de Ética</a></li>
-                <li><a href="mailto:contato@vendy360.com.br">Contato</a></li>
+                <li>
+                  <a href="/termos">Termos de uso</a>
+                </li>
+                <li>
+                  <a href="/privacidade">Privacidade (LGPD)</a>
+                </li>
+                <li>
+                  <a href="/etica">Código de Ética</a>
+                </li>
+                <li>
+                  <a href="mailto:contato@vendy360.com.br">Contato</a>
+                </li>
               </ul>
             </div>
           </div>

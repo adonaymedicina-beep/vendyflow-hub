@@ -59,7 +59,13 @@ export function LuInsightCards({ lojaId, onAskLu }: Props) {
             <button
               key={ins.slug}
               onClick={() => {
-                reg({ data: { tipo: "card_clicado", categoria: ins.categoria, payload: { slug: ins.slug } } }).catch(() => {});
+                reg({
+                  data: {
+                    tipo: "card_clicado",
+                    categoria: ins.categoria,
+                    payload: { slug: ins.slug },
+                  },
+                }).catch(() => {});
                 if (ins.cta_pergunta) onAskLu(ins.cta_pergunta);
               }}
               className={`relative text-left p-3 rounded-xl border transition hover:shadow-md hover:-translate-y-0.5 ${tone}`}
@@ -85,7 +91,9 @@ export function LuInsightCards({ lojaId, onAskLu }: Props) {
               <div className="flex items-start gap-2">
                 <Icon className="w-4 h-4 mt-0.5 shrink-0" />
                 <div className="flex-1 min-w-0 pr-4">
-                  <p className="text-[10px] font-bold uppercase tracking-wider opacity-70">{ins.label}</p>
+                  <p className="text-[10px] font-bold uppercase tracking-wider opacity-70">
+                    {ins.label}
+                  </p>
                   <p className="text-sm font-bold mt-0.5 leading-tight">{ins.titulo}</p>
                   <p className="text-lg font-black leading-none mt-1">{ins.valor}</p>
                   {ins.descricao && <p className="text-[10px] opacity-70 mt-1">{ins.descricao}</p>}

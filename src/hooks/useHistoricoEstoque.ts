@@ -16,7 +16,7 @@ import { useTenant } from "@/hooks/use-tenant";
 
 export interface HistoricoFiltros {
   dataInicio: string; // ISO date (yyyy-mm-dd)
-  dataFim: string;    // ISO date (yyyy-mm-dd)
+  dataFim: string; // ISO date (yyyy-mm-dd)
   lojaId: string | null;
   autorId: string | null;
   termoBusca: string;
@@ -77,7 +77,8 @@ function inicioDoDia(dataISO: string): string {
 
 export function useHistoricoEstoque(filtros: HistoricoFiltros) {
   const { tenantId } = useTenant();
-  const enabled = !!tenantId && filtros.filtrosAplicados && !!filtros.dataInicio && !!filtros.dataFim;
+  const enabled =
+    !!tenantId && filtros.filtrosAplicados && !!filtros.dataInicio && !!filtros.dataFim;
 
   return useQuery<HistoricoResult>({
     queryKey: [
@@ -113,7 +114,9 @@ export function useHistoricoEstoque(filtros: HistoricoFiltros) {
       // ============ PRODUTOS CADASTRADOS ============
       let prodQuery = supabase
         .from("produtos")
-        .select("id, nome, sku, codigo_barras, ean, created_at, created_by, loja_id, categorias(nome)")
+        .select(
+          "id, nome, sku, codigo_barras, ean, created_at, created_by, loja_id, categorias(nome)",
+        )
         .eq("tenant_id", tenantId!)
         .gte("created_at", de)
         .lte("created_at", ate)
@@ -124,7 +127,7 @@ export function useHistoricoEstoque(filtros: HistoricoFiltros) {
       if (termo) {
         const t = `%${termo}%`;
         prodQuery = prodQuery.or(
-          `nome.ilike.${t},sku.ilike.${t},codigo_barras.ilike.${t},ean.ilike.${t}`
+          `nome.ilike.${t},sku.ilike.${t},codigo_barras.ilike.${t},ean.ilike.${t}`,
         );
       }
 
@@ -147,7 +150,7 @@ export function useHistoricoEstoque(filtros: HistoricoFiltros) {
         let movQuery = supabase
           .from("movimentacoes_estoque")
           .select(
-            "id, tipo, quantidade, motivo, created_at, loja_id, variante_id, created_by, produto_variantes!inner(id, produto_id, produtos!inner(id, nome, sku, codigo_barras, ean, tenant_id, categorias(nome)))"
+            "id, tipo, quantidade, motivo, created_at, loja_id, variante_id, created_by, produto_variantes!inner(id, produto_id, produtos!inner(id, nome, sku, codigo_barras, ean, tenant_id, categorias(nome)))",
           )
           .eq("tenant_id", tenantId!)
           .gte("created_at", de)
@@ -229,11 +232,7 @@ export function useAutoresHistorico() {
       if (movErr) throw movErr;
 
       const ids = Array.from(
-        new Set(
-          [...(prods ?? []), ...(movs ?? [])]
-            .map((r: any) => r.created_by)
-            .filter(Boolean)
-        )
+        new Set([...(prods ?? []), ...(movs ?? [])].map((r: any) => r.created_by).filter(Boolean)),
       );
       if (ids.length === 0) return [];
 

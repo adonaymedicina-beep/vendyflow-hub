@@ -20,14 +20,21 @@ import { CheckCircle2, Heart } from "lucide-react";
 
 export const Route = createFileRoute("/nps/$token")({ component: NpsPage });
 
-const labelFor = (n: number) =>
-  n <= 6 ? "Detrator" : n <= 8 ? "Neutro" : "Promotor";
+const labelFor = (n: number) => (n <= 6 ? "Detrator" : n <= 8 ? "Neutro" : "Promotor");
 
 const colorFor = (n: number, selected: number) => {
   const active = selected === n;
-  if (n <= 6) return active ? "bg-rose-500 text-white border-rose-500" : "bg-white text-rose-500 border-rose-200 hover:border-rose-400";
-  if (n <= 8) return active ? "bg-amber-400 text-white border-amber-400" : "bg-white text-amber-500 border-amber-200 hover:border-amber-400";
-  return active ? "bg-emerald-500 text-white border-emerald-500" : "bg-white text-emerald-600 border-emerald-200 hover:border-emerald-400";
+  if (n <= 6)
+    return active
+      ? "bg-rose-500 text-white border-rose-500"
+      : "bg-white text-rose-500 border-rose-200 hover:border-rose-400";
+  if (n <= 8)
+    return active
+      ? "bg-amber-400 text-white border-amber-400"
+      : "bg-white text-amber-500 border-amber-200 hover:border-amber-400";
+  return active
+    ? "bg-emerald-500 text-white border-emerald-500"
+    : "bg-white text-emerald-600 border-emerald-200 hover:border-emerald-400";
 };
 
 function NpsPage() {
@@ -45,7 +52,8 @@ function NpsPage() {
       const { data, error } = await (supabase as any).rpc("get_nps_by_token", { p_token: token });
       const row = Array.isArray(data) ? data[0] : data;
       if (error || !row) setErro("Link inválido ou expirado.");
-      else if (row.respondido_em) setErro("Esta pesquisa já foi respondida. Obrigado pelo seu tempo! 💚");
+      else if (row.respondido_em)
+        setErro("Esta pesquisa já foi respondida. Obrigado pelo seu tempo! 💚");
       else setInfo(row);
       setLoading(false);
     })();
@@ -60,12 +68,23 @@ function NpsPage() {
       p_comentario: comentario || "",
     });
     setEnviando(false);
-    if (error) { setErro(error.message); return; }
-    if (data === false) { setErro("Link inválido ou já respondido."); return; }
+    if (error) {
+      setErro(error.message);
+      return;
+    }
+    if (data === false) {
+      setErro("Link inválido ou já respondido.");
+      return;
+    }
     setEnviado(true);
   };
 
-  if (loading) return <div className="min-h-screen flex items-center justify-center text-slate-500">Carregando…</div>;
+  if (loading)
+    return (
+      <div className="min-h-screen flex items-center justify-center text-slate-500">
+        Carregando…
+      </div>
+    );
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-emerald-50 flex items-center justify-center p-4">
@@ -82,7 +101,9 @@ function NpsPage() {
             <div className="text-center py-8 space-y-3">
               <CheckCircle2 className="w-16 h-16 text-emerald-500 mx-auto" />
               <h2 className="text-2xl font-black text-slate-900">Obrigado! 💚</h2>
-              <p className="text-slate-500">Sua avaliação foi registrada. Sua opinião nos ajuda a melhorar cada vez mais.</p>
+              <p className="text-slate-500">
+                Sua avaliação foi registrada. Sua opinião nos ajuda a melhorar cada vez mais.
+              </p>
             </div>
           )}
 
@@ -98,11 +119,13 @@ function NpsPage() {
                 <p className="text-2xl sm:text-3xl font-black text-slate-900 leading-tight">
                   o quanto você recomendaria a nossa loja?
                 </p>
-                <p className="text-sm text-slate-500 mt-3">Sua resposta é anônima e leva menos de 1 minuto.</p>
+                <p className="text-sm text-slate-500 mt-3">
+                  Sua resposta é anônima e leva menos de 1 minuto.
+                </p>
               </div>
 
               <div className="grid grid-cols-11 gap-1.5 mb-2">
-                {[0,1,2,3,4,5,6,7,8,9,10].map((n) => (
+                {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => (
                   <button
                     key={n}
                     onClick={() => setNota(n)}
@@ -119,18 +142,26 @@ function NpsPage() {
 
               {nota !== null && (
                 <div className="mb-4 text-center">
-                  <span className={`inline-block px-3 py-1 rounded-full text-xs font-black ${
-                    nota <= 6 ? "bg-rose-100 text-rose-700" : nota <= 8 ? "bg-amber-100 text-amber-700" : "bg-emerald-100 text-emerald-700"
-                  }`}>
+                  <span
+                    className={`inline-block px-3 py-1 rounded-full text-xs font-black ${
+                      nota <= 6
+                        ? "bg-rose-100 text-rose-700"
+                        : nota <= 8
+                          ? "bg-amber-100 text-amber-700"
+                          : "bg-emerald-100 text-emerald-700"
+                    }`}
+                  >
                     {labelFor(nota)}
                   </span>
                 </div>
               )}
 
               <Textarea
-                placeholder={nota !== null && nota <= 6
-                  ? "O que podemos melhorar? (sua opinião é muito importante)"
-                  : "Deixe um comentário (opcional)"}
+                placeholder={
+                  nota !== null && nota <= 6
+                    ? "O que podemos melhorar? (sua opinião é muito importante)"
+                    : "Deixe um comentário (opcional)"
+                }
                 value={comentario}
                 onChange={(e) => setComentario(e.target.value)}
                 className="mb-4 rounded-xl"

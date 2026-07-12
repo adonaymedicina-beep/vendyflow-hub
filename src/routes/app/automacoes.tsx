@@ -72,7 +72,8 @@ const CATALOGO: TemplateDef[] = [
     label: "Agradecimento pós-compra (30 min)",
     icon: IconShoppingBag,
     vars: ["{nome}", "{vendedora}"],
-    mensagem: "Oi {nome}! 💕 Muito obrigada pela sua compra! Esperamos que ame seus produtos. Qualquer dúvida estamos aqui!",
+    mensagem:
+      "Oi {nome}! 💕 Muito obrigada pela sua compra! Esperamos que ame seus produtos. Qualquer dúvida estamos aqui!",
     ativa: true,
     delay_dias: 0,
   },
@@ -81,7 +82,8 @@ const CATALOGO: TemplateDef[] = [
     label: "Aniversário",
     icon: IconCake,
     vars: ["{nome}"],
-    mensagem: "Olá {nome}! 🎉 Desejamos que seu novo ciclo seja repleto de felicidade, amor e muitas conquistas! Como presente, você ganha 10% de desconto durante toda a sua semana de aniversário. 🎁",
+    mensagem:
+      "Olá {nome}! 🎉 Desejamos que seu novo ciclo seja repleto de felicidade, amor e muitas conquistas! Como presente, você ganha 10% de desconto durante toda a sua semana de aniversário. 🎁",
     ativa: true,
     delay_dias: 0,
   },
@@ -90,7 +92,8 @@ const CATALOGO: TemplateDef[] = [
     label: "Aniversário de casamento",
     icon: IconHeartHandshake,
     vars: ["{nome}", "{parceiro}"],
-    mensagem: "Olá {nome}! Parabéns pelo seu aniversário de casamento com {parceiro}! 💍 Temos sugestões especiais te esperando.",
+    mensagem:
+      "Olá {nome}! Parabéns pelo seu aniversário de casamento com {parceiro}! 💍 Temos sugestões especiais te esperando.",
     ativa: true,
     delay_dias: 0,
   },
@@ -99,7 +102,8 @@ const CATALOGO: TemplateDef[] = [
     label: "Aniversário de namoro",
     icon: IconCalendarHeart,
     vars: ["{nome}", "{parceiro}"],
-    mensagem: "Olá {nome}! Hoje é uma data especial — seu aniversário de namoro com {parceiro}! Que tal um presente especial? 💕",
+    mensagem:
+      "Olá {nome}! Hoje é uma data especial — seu aniversário de namoro com {parceiro}! Que tal um presente especial? 💕",
     ativa: true,
     delay_dias: 0,
   },
@@ -108,7 +112,8 @@ const CATALOGO: TemplateDef[] = [
     label: "Aniversário do parceiro(a)",
     icon: IconHeart,
     vars: ["{nome}", "{parceiro}"],
-    mensagem: "Olá {nome}! O aniversário do(a) {parceiro} está chegando! Que tal preparar uma surpresa? Temos ideias incríveis. 🎁",
+    mensagem:
+      "Olá {nome}! O aniversário do(a) {parceiro} está chegando! Que tal preparar uma surpresa? Temos ideias incríveis. 🎁",
     ativa: true,
     delay_dias: 0,
   },
@@ -126,7 +131,8 @@ const CATALOGO: TemplateDef[] = [
     label: "Campanha agressiva (D+90)",
     icon: IconAlertTriangle,
     vars: ["{nome}"],
-    mensagem: "Oi {nome}! Queremos você de volta! 🎁 Cupom EXCLUSIVO de 20% OFF + frete grátis válido só por 48h. Código: VOLTA20",
+    mensagem:
+      "Oi {nome}! Queremos você de volta! 🎁 Cupom EXCLUSIVO de 20% OFF + frete grátis válido só por 48h. Código: VOLTA20",
     ativa: true,
     delay_dias: 90,
   },
@@ -144,7 +150,8 @@ const CATALOGO: TemplateDef[] = [
     label: "Pós-venda — 3 dias",
     icon: IconClock,
     vars: ["{nome}"],
-    mensagem: "Oi {nome}! Já faz 3 dias da sua compra. Está tudo certo com seu produto? Conta pra gente!",
+    mensagem:
+      "Oi {nome}! Já faz 3 dias da sua compra. Está tudo certo com seu produto? Conta pra gente!",
     ativa: true,
     delay_dias: 3,
   },
@@ -153,7 +160,8 @@ const CATALOGO: TemplateDef[] = [
     label: "Pós-venda — 15 dias",
     icon: IconClock,
     vars: ["{nome}"],
-    mensagem: "Olá {nome}! Como está sendo a experiência com sua compra? Adoraríamos ouvir você. 💛",
+    mensagem:
+      "Olá {nome}! Como está sendo a experiência com sua compra? Adoraríamos ouvir você. 💛",
     ativa: true,
     delay_dias: 15,
   },
@@ -162,7 +170,8 @@ const CATALOGO: TemplateDef[] = [
     label: "Pós-venda — 30 dias",
     icon: IconClock,
     vars: ["{nome}"],
-    mensagem: "Oi {nome}! Já tem 30 dias que você nos visitou. Temos novidades incríveis esperando por você! ✨",
+    mensagem:
+      "Oi {nome}! Já tem 30 dias que você nos visitou. Temos novidades incríveis esperando por você! ✨",
     ativa: true,
     delay_dias: 30,
   },
@@ -180,7 +189,8 @@ const CATALOGO: TemplateDef[] = [
     label: "Pós-venda — 60 dias",
     icon: IconClock,
     vars: ["{nome}"],
-    mensagem: "Oi {nome}! Faz 60 dias que você não nos visita. Preparamos ofertas especiais pra você! 🎁",
+    mensagem:
+      "Oi {nome}! Faz 60 dias que você não nos visita. Preparamos ofertas especiais pra você! 🎁",
     ativa: true,
     delay_dias: 60,
   },
@@ -198,7 +208,8 @@ const CATALOGO: TemplateDef[] = [
     label: "Reativação de cliente inativo",
     icon: IconRefresh,
     vars: ["{nome}"],
-    mensagem: "Oi {nome}! Faz tempo que não nos vemos. Voltamos com novidades e um mimo especial pra você. 🌟",
+    mensagem:
+      "Oi {nome}! Faz tempo que não nos vemos. Voltamos com novidades e um mimo especial pra você. 🌟",
     ativa: true,
     delay_dias: 0,
   },
@@ -207,7 +218,8 @@ const CATALOGO: TemplateDef[] = [
     label: "Carrinho abandonado",
     icon: IconShoppingBag,
     vars: ["{nome}"],
-    mensagem: "Oi {nome}! Você esqueceu alguns itens no carrinho. Quer finalizar agora? Garantimos pra você! 🛍️",
+    mensagem:
+      "Oi {nome}! Você esqueceu alguns itens no carrinho. Quer finalizar agora? Garantimos pra você! 🛍️",
     ativa: false,
     delay_dias: 1,
   },
@@ -225,7 +237,8 @@ const CATALOGO: TemplateDef[] = [
     label: "Produto de volta no estoque",
     icon: IconTag,
     vars: ["{nome}", "{produto}"],
-    mensagem: "Oi {nome}! O {produto} que você queria voltou pro estoque! Corre que é por tempo limitado. ⚡",
+    mensagem:
+      "Oi {nome}! O {produto} que você queria voltou pro estoque! Corre que é por tempo limitado. ⚡",
     ativa: true,
     delay_dias: 0,
   },
@@ -243,7 +256,8 @@ const CATALOGO: TemplateDef[] = [
     label: "Programa de indicação",
     icon: IconUsers,
     vars: ["{nome}"],
-    mensagem: "Oi {nome}! Indique uma amiga e ganhe 10% OFF na próxima compra. Compartilha esse mimo! 💝",
+    mensagem:
+      "Oi {nome}! Indique uma amiga e ganhe 10% OFF na próxima compra. Compartilha esse mimo! 💝",
     ativa: false,
     delay_dias: 0,
   },
@@ -252,7 +266,8 @@ const CATALOGO: TemplateDef[] = [
     label: "Pontos de fidelidade",
     icon: IconSparkles,
     vars: ["{nome}", "{pontos}"],
-    mensagem: "{nome}, você já tem {pontos} pontos no nosso programa de fidelidade! Troque por descontos. ✨",
+    mensagem:
+      "{nome}, você já tem {pontos} pontos no nosso programa de fidelidade! Troque por descontos. ✨",
     ativa: true,
     delay_dias: 0,
   },
@@ -353,9 +368,15 @@ function AutomacoesPage() {
           <IconRobot size={22} style={{ color: "#4F3EF5" }} />
         </div>
         <div className="flex-1">
-          <h1 className="font-semibold" style={{ fontSize: 18 }}>Automações</h1>
+          <h1 className="font-semibold" style={{ fontSize: 18 }}>
+            Automações
+          </h1>
           <p className="text-muted-foreground" style={{ fontSize: 13 }}>
-            Mensagens automáticas para seus clientes. Use <code className="px-1 rounded" style={{ background: "#EEEDFE" }}>{"{nome}"}</code> para personalizar.
+            Mensagens automáticas para seus clientes. Use{" "}
+            <code className="px-1 rounded" style={{ background: "#EEEDFE" }}>
+              {"{nome}"}
+            </code>{" "}
+            para personalizar.
           </p>
         </div>
       </div>
@@ -366,7 +387,8 @@ function AutomacoesPage() {
       >
         <IconInfoCircle size={18} className="shrink-0 mt-0.5" />
         <p style={{ fontSize: 12 }}>
-          Pronto para enviar via WhatsApp — as mensagens são geradas e ficam no histórico do cliente. Para envio automático real, conecte a API do WhatsApp em uma próxima etapa.
+          Pronto para enviar via WhatsApp — as mensagens são geradas e ficam no histórico do
+          cliente. Para envio automático real, conecte a API do WhatsApp em uma próxima etapa.
         </p>
       </div>
 
@@ -466,7 +488,9 @@ function AutomacaoCard({
       </div>
 
       <div>
-        <label className="block mb-1" style={{ fontSize: 11, color: "#888" }}>Mensagem</label>
+        <label className="block mb-1" style={{ fontSize: 11, color: "#888" }}>
+          Mensagem
+        </label>
         <Textarea
           value={msg}
           onChange={(e) => setMsg(e.target.value)}
@@ -476,9 +500,7 @@ function AutomacaoCard({
         />
       </div>
 
-      <p style={{ fontSize: 11, color: "#888" }}>
-        Variáveis: {template.vars.join(", ")}
-      </p>
+      <p style={{ fontSize: 11, color: "#888" }}>Variáveis: {template.vars.join(", ")}</p>
 
       {(template.gatilho === "csat" || template.gatilho === "nps") && (
         <div
@@ -494,7 +516,13 @@ function AutomacaoCard({
           onClick={() => mutation.mutate()}
           disabled={!dirty || mutation.isPending}
           className="gap-1.5"
-          style={{ background: "#4F3EF5", color: "#fff", borderRadius: 8, padding: "6px 16px", fontSize: 13 }}
+          style={{
+            background: "#4F3EF5",
+            color: "#fff",
+            borderRadius: 8,
+            padding: "6px 16px",
+            fontSize: 13,
+          }}
         >
           <IconDeviceFloppy size={16} />
           {mutation.isPending ? "Salvando..." : "Salvar"}

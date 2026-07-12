@@ -10,9 +10,17 @@
  *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
  */
 
-import React from 'react';
-import { User, Package, ShoppingCart, CreditCard, CheckCircle2, Check, ChevronRight } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import React from "react";
+import {
+  User,
+  Package,
+  ShoppingCart,
+  CreditCard,
+  CheckCircle2,
+  Check,
+  ChevronRight,
+} from "lucide-react";
+import { cn } from "@/lib/utils";
 
 interface WizardProgressProps {
   currentStep: number;
@@ -38,8 +46,8 @@ export const WizardProgress: React.FC<WizardProgressProps> = ({ currentStep, ste
                 isCurrent
                   ? "bg-blue-600 border-blue-600 shadow-lg shadow-blue-600/30"
                   : isCompleted
-                  ? "bg-white border-slate-100"
-                  : "bg-white border-slate-100"
+                    ? "bg-white border-slate-100"
+                    : "bg-white border-slate-100",
               )}
             >
               <div
@@ -48,8 +56,8 @@ export const WizardProgress: React.FC<WizardProgressProps> = ({ currentStep, ste
                   isCurrent
                     ? "bg-white/20 text-white"
                     : isCompleted
-                    ? "bg-emerald-500 text-white"
-                    : "bg-slate-100 text-slate-400"
+                      ? "bg-emerald-500 text-white"
+                      : "bg-slate-100 text-slate-400",
                 )}
               >
                 {isCompleted ? <Check className="w-5 h-5" /> : stepNumber}
@@ -58,7 +66,7 @@ export const WizardProgress: React.FC<WizardProgressProps> = ({ currentStep, ste
                 <div
                   className={cn(
                     "flex items-center gap-1.5 text-[9px] font-black uppercase tracking-[0.2em]",
-                    isCurrent ? "text-white/70" : "text-slate-400"
+                    isCurrent ? "text-white/70" : "text-slate-400",
                   )}
                 >
                   <Icon className="w-3 h-3" /> Etapa {stepNumber}
@@ -66,7 +74,7 @@ export const WizardProgress: React.FC<WizardProgressProps> = ({ currentStep, ste
                 <p
                   className={cn(
                     "font-black text-base truncate mt-0.5",
-                    isCurrent ? "text-white" : isCompleted ? "text-slate-900" : "text-slate-900"
+                    isCurrent ? "text-white" : isCompleted ? "text-slate-900" : "text-slate-900",
                   )}
                 >
                   {step}

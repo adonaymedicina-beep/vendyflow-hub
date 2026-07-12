@@ -146,7 +146,6 @@ function Equipe() {
     onError: (e: any) => toast.error(e.message || "Erro"),
   });
 
-
   const filtered = useMemo(() => {
     const list = membros ?? [];
     if (!search) return list;
@@ -163,7 +162,6 @@ function Equipe() {
           </div>
           <div>
             <h1 className="text-3xl font-black tracking-tight text-slate-900">Equipe & Acessos</h1>
-            
           </div>
         </div>
         <Button
@@ -205,7 +203,10 @@ function Equipe() {
                   const r = ROLE_MAP[m.role] ?? ROLE_MAP.vendedor;
                   const Icon = r.Icon;
                   return (
-                    <div key={m.id} className="p-6 flex items-center justify-between hover:bg-slate-50 transition-all">
+                    <div
+                      key={m.id}
+                      className="p-6 flex items-center justify-between hover:bg-slate-50 transition-all"
+                    >
                       <div className="flex items-center gap-4">
                         <div className="w-12 h-12 bg-slate-100 rounded-2xl flex items-center justify-center text-slate-400 font-black">
                           {(m.nome ?? "?")[0]?.toUpperCase()}
@@ -213,7 +214,12 @@ function Equipe() {
                         <div>
                           <h4 className="font-black text-slate-900 flex items-center gap-2">
                             {m.nome ?? "Sem nome"}
-                            <Badge className={cn("font-black text-[9px] uppercase tracking-widest px-2 py-0.5 border-none flex items-center gap-1", r.color)}>
+                            <Badge
+                              className={cn(
+                                "font-black text-[9px] uppercase tracking-widest px-2 py-0.5 border-none flex items-center gap-1",
+                                r.color,
+                              )}
+                            >
                               <Icon className="w-3 h-3" /> {r.label}
                             </Badge>
                           </h4>
@@ -223,15 +229,23 @@ function Equipe() {
                         </div>
                       </div>
                       <div className="flex items-center gap-4">
-                        <Badge className={cn(
-                          "font-black text-[10px] uppercase tracking-widest px-3 py-1 border-none",
-                          m.ativo ? "bg-emerald-100 text-emerald-600" : "bg-slate-100 text-slate-400"
-                        )}>
+                        <Badge
+                          className={cn(
+                            "font-black text-[10px] uppercase tracking-widest px-3 py-1 border-none",
+                            m.ativo
+                              ? "bg-emerald-100 text-emerald-600"
+                              : "bg-slate-100 text-slate-400",
+                          )}
+                        >
                           {m.ativo ? "ativo" : "inativo"}
                         </Badge>
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon" className="h-10 w-10 text-slate-400">
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-10 w-10 text-slate-400"
+                            >
                               <MoreVertical className="w-4 h-4" />
                             </Button>
                           </DropdownMenuTrigger>
@@ -272,7 +286,11 @@ function Equipe() {
           <div className="space-y-4">
             <div>
               <label className="text-xs font-bold text-slate-500 mb-1 block">Nome</label>
-              <Input value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Ex: Juliana" />
+              <Input
+                value={nome}
+                onChange={(e) => setNome(e.target.value)}
+                placeholder="Ex: Juliana"
+              />
             </div>
             <div>
               <label className="text-xs font-bold text-slate-500 mb-1 block">E-mail</label>
@@ -286,7 +304,9 @@ function Equipe() {
             <div>
               <label className="text-xs font-bold text-slate-500 mb-1 block">Cargo</label>
               <Select value={role} onValueChange={(v) => setRole(v as any)}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="admin">Administrador</SelectItem>
                   <SelectItem value="gerente">Gerente</SelectItem>
@@ -307,13 +327,19 @@ function Equipe() {
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setOpen(false)}>Cancelar</Button>
+            <Button variant="outline" onClick={() => setOpen(false)}>
+              Cancelar
+            </Button>
             <Button
               onClick={() => inviteMutation.mutate()}
               disabled={inviteMutation.isPending || !email || !nome}
               className="bg-slate-900 hover:bg-slate-800 text-white"
             >
-              {inviteMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : "Enviar Convite"}
+              {inviteMutation.isPending ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                "Enviar Convite"
+              )}
             </Button>
           </DialogFooter>
         </DialogContent>

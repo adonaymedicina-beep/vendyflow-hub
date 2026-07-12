@@ -15,7 +15,8 @@ import { requireInternalSecret } from "../_shared/authz.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-internal-secret",
+  "Access-Control-Allow-Headers":
+    "authorization, x-client-info, apikey, content-type, x-internal-secret",
 };
 
 const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
@@ -31,10 +32,11 @@ Deno.serve(async (req) => {
   try {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
-    
+
     const { data: vencimentos, error: vError } = await supabase
       .from("impostos_vencimentos")
-      .select(`
+      .select(
+        `
         *,
         tenants (
           id,
@@ -44,7 +46,8 @@ Deno.serve(async (req) => {
         impostos_config (
           alerta_dias
         )
-      `)
+      `,
+      )
       .eq("status", "pendente");
 
     if (vError) throw vError;
@@ -53,10 +56,10 @@ Deno.serve(async (req) => {
 
     for (const v of vencimentos) {
       if (!v.data_vencimento) continue;
-      
+
       const dueDate = new Date(v.data_vencimento);
       dueDate.setHours(0, 0, 0, 0);
-      
+
       const diffTime = dueDate.getTime() - today.getTime();
       const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
 
@@ -64,10 +67,10 @@ Deno.serve(async (req) => {
 
       if (alertDays.includes(diffDays)) {
         const { data: members } = await supabase
-          .from('tenant_members')
-          .select('user_id, role, nome')
-          .eq('tenant_id', v.tenant_id)
-          .in('role', ['admin', 'contador']);
+          .from("tenant_members")
+          .select("user_id, role, nome")
+          .eq("tenant_id", v.tenant_id)
+          .in("role", ["admin", "contador"]);
 
         if (members) {
           for (const recipient of members) {
@@ -80,7 +83,7 @@ Deno.serve(async (req) => {
               dias_restantes: diffDays,
               user_id: recipient.user_id,
               role: recipient.role,
-              whatsapp_phone: v.tenants?.whatsapp_phone
+              whatsapp_phone: v.tenants?.whatsapp_phone,
             });
           }
         }
@@ -88,12 +91,12 @@ Deno.serve(async (req) => {
     }
 
     if (notifications.length > 0) {
-      const historyEntries = notifications.map(n => ({
+      const historyEntries = notifications.map((n) => ({
         tenant_id: n.tenant_id,
         vencimento_id: n.vencimento_id,
-        tipo_alerta: 'system_check',
+        tipo_alerta: "system_check",
         destinatario: `${n.role}:${n.user_id}`,
-        dias_antes: n.dias_restantes
+        dias_antes: n.dias_restantes,
       }));
 
       await supabase.from("alertas_impostos_historico").insert(historyEntries);

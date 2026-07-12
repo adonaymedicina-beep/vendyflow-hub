@@ -14,13 +14,26 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
-  Select, SelectContent, SelectGroup, SelectItem, SelectLabel,
-  SelectTrigger, SelectValue,
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectTrigger,
+  SelectValue,
 } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import {
-  IconListDetails, IconPlus, IconPencil, IconTrash, IconFilter,
-  IconEye, IconSend, IconTicket, IconX, IconDeviceFloppy,
+  IconListDetails,
+  IconPlus,
+  IconPencil,
+  IconTrash,
+  IconFilter,
+  IconEye,
+  IconSend,
+  IconTicket,
+  IconX,
+  IconDeviceFloppy,
 } from "@tabler/icons-react";
 
 export const Route = createFileRoute("/app/crm/segmentos")({ component: SegmentosPage });
@@ -53,21 +66,69 @@ type Segmento = {
 };
 
 const CAMPOS = [
-  { value: "ticket_medio",       label: "Ticket médio",        tipo: "numero",   unidade: "R$",    grupo: "Compras" },
-  { value: "total_gasto",        label: "Total gasto",         tipo: "numero",   unidade: "R$",    grupo: "Compras" },
-  { value: "vendas_count",       label: "Número de compras",   tipo: "numero",   unidade: "vezes", grupo: "Compras" },
-  { value: "dias_sem_comprar",   label: "Dias sem comprar",    tipo: "numero",   unidade: "dias",  grupo: "Compras" },
-  { value: "score_rfv",          label: "Score RFV",           tipo: "numero",   unidade: "pts",   grupo: "Compras" },
-  { value: "categoria_comprada", label: "Categoria comprada",  tipo: "texto",    unidade: "",      grupo: "Produtos" },
-  { value: "produto_comprado",   label: "Produto comprado",    tipo: "texto",    unidade: "",      grupo: "Produtos" },
-  { value: "forma_pagamento",    label: "Forma de pagamento",  tipo: "select",   unidade: "",      grupo: "Produtos",
-    opcoes: ["PIX", "Dinheiro", "Crédito", "Débito", "Crediário"] },
-  { value: "aniversario_mes",    label: "Aniversário no mês",  tipo: "mes",      unidade: "",      grupo: "Cadastro" },
-  { value: "cidade",             label: "Cidade",              tipo: "texto",    unidade: "",      grupo: "Cadastro" },
-  { value: "saldo_fidelidade",   label: "Saldo de pontos",     tipo: "numero",   unidade: "pts",   grupo: "Análise" },
-  { value: "segmento_rfv",       label: "Segmento RFV",        tipo: "select",   unidade: "",      grupo: "Análise",
-    opcoes: ["novo", "recorrente", "vip", "premium", "inativo", "em_risco"] },
-  { value: "inadimplente",       label: "Inadimplente",        tipo: "booleano", unidade: "",      grupo: "Análise" },
+  { value: "ticket_medio", label: "Ticket médio", tipo: "numero", unidade: "R$", grupo: "Compras" },
+  { value: "total_gasto", label: "Total gasto", tipo: "numero", unidade: "R$", grupo: "Compras" },
+  {
+    value: "vendas_count",
+    label: "Número de compras",
+    tipo: "numero",
+    unidade: "vezes",
+    grupo: "Compras",
+  },
+  {
+    value: "dias_sem_comprar",
+    label: "Dias sem comprar",
+    tipo: "numero",
+    unidade: "dias",
+    grupo: "Compras",
+  },
+  { value: "score_rfv", label: "Score RFV", tipo: "numero", unidade: "pts", grupo: "Compras" },
+  {
+    value: "categoria_comprada",
+    label: "Categoria comprada",
+    tipo: "texto",
+    unidade: "",
+    grupo: "Produtos",
+  },
+  {
+    value: "produto_comprado",
+    label: "Produto comprado",
+    tipo: "texto",
+    unidade: "",
+    grupo: "Produtos",
+  },
+  {
+    value: "forma_pagamento",
+    label: "Forma de pagamento",
+    tipo: "select",
+    unidade: "",
+    grupo: "Produtos",
+    opcoes: ["PIX", "Dinheiro", "Crédito", "Débito", "Crediário"],
+  },
+  {
+    value: "aniversario_mes",
+    label: "Aniversário no mês",
+    tipo: "mes",
+    unidade: "",
+    grupo: "Cadastro",
+  },
+  { value: "cidade", label: "Cidade", tipo: "texto", unidade: "", grupo: "Cadastro" },
+  {
+    value: "saldo_fidelidade",
+    label: "Saldo de pontos",
+    tipo: "numero",
+    unidade: "pts",
+    grupo: "Análise",
+  },
+  {
+    value: "segmento_rfv",
+    label: "Segmento RFV",
+    tipo: "select",
+    unidade: "",
+    grupo: "Análise",
+    opcoes: ["novo", "recorrente", "vip", "premium", "inativo", "em_risco"],
+  },
+  { value: "inadimplente", label: "Inadimplente", tipo: "booleano", unidade: "", grupo: "Análise" },
 ] as const;
 
 const CAMPOS_MONETARIOS = new Set(["ticket_medio", "total_gasto"]);
@@ -88,12 +149,18 @@ const OPERADORES_SELECT = [
   { value: "neq", label: "não é" },
 ];
 const MESES = [
-  { value: "1", label: "Janeiro" }, { value: "2", label: "Fevereiro" },
-  { value: "3", label: "Março" }, { value: "4", label: "Abril" },
-  { value: "5", label: "Maio" }, { value: "6", label: "Junho" },
-  { value: "7", label: "Julho" }, { value: "8", label: "Agosto" },
-  { value: "9", label: "Setembro" }, { value: "10", label: "Outubro" },
-  { value: "11", label: "Novembro" }, { value: "12", label: "Dezembro" },
+  { value: "1", label: "Janeiro" },
+  { value: "2", label: "Fevereiro" },
+  { value: "3", label: "Março" },
+  { value: "4", label: "Abril" },
+  { value: "5", label: "Maio" },
+  { value: "6", label: "Junho" },
+  { value: "7", label: "Julho" },
+  { value: "8", label: "Agosto" },
+  { value: "9", label: "Setembro" },
+  { value: "10", label: "Outubro" },
+  { value: "11", label: "Novembro" },
+  { value: "12", label: "Dezembro" },
 ];
 
 const GRUPOS = ["Compras", "Produtos", "Cadastro", "Análise"] as const;
@@ -104,7 +171,12 @@ function brl(cents: number | null | undefined) {
 }
 
 function initials(name: string) {
-  return name.split(" ").filter(Boolean).slice(0, 2).map((s) => s[0]?.toUpperCase()).join("");
+  return name
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((s) => s[0]?.toUpperCase())
+    .join("");
 }
 
 function SegmentosPage() {
@@ -220,7 +292,6 @@ function SegmentosPage() {
       }
     }, 600);
     return () => clearTimeout(handle);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [regras, tenantId, editando]);
 
   async function salvar() {
@@ -239,7 +310,9 @@ function SegmentosPage() {
       const { error } = await supabase.from("segmentos").update(payload).eq("id", editando.id);
       if (error) return toast.error(error.message);
     } else {
-      const { error } = await supabase.from("segmentos").insert({ ...payload, tenant_id: tenantId });
+      const { error } = await supabase
+        .from("segmentos")
+        .insert({ ...payload, tenant_id: tenantId });
       if (error) return toast.error(error.message);
     }
     toast.success("Segmento salvo");
@@ -249,7 +322,11 @@ function SegmentosPage() {
 
   async function excluir(id: string) {
     if (!window.confirm("Excluir segmento?")) return;
-    const { error } = await supabase.from("segmentos").delete().eq("id", id).eq("tenant_id", tenantId!);
+    const { error } = await supabase
+      .from("segmentos")
+      .delete()
+      .eq("id", id)
+      .eq("tenant_id", tenantId!);
     if (error) return toast.error(error.message);
     toast.success("Segmento excluído");
     qc.invalidateQueries({ queryKey: ["segmentos"] });
@@ -280,7 +357,10 @@ function SegmentosPage() {
             Grupos dinâmicos de clientes para campanhas, cupons e automações
           </p>
         </div>
-        <Button onClick={abrirNovo} className="gap-2 bg-[#4F3EF5] hover:bg-[#3C3489] text-white border-0">
+        <Button
+          onClick={abrirNovo}
+          className="gap-2 bg-[#4F3EF5] hover:bg-[#3C3489] text-white border-0"
+        >
           <IconPlus className="w-4 h-4" /> Novo segmento
         </Button>
       </div>
@@ -293,12 +373,23 @@ function SegmentosPage() {
             style={{ borderLeftWidth: 3, borderLeftColor: seg.cor }}
           >
             <div className="flex items-center gap-2 mb-3">
-              <div className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ background: seg.cor }} />
+              <div
+                className="w-2.5 h-2.5 rounded-full flex-shrink-0"
+                style={{ background: seg.cor }}
+              />
               <span className="font-medium text-sm flex-1 truncate text-slate-900">{seg.nome}</span>
-              <button onClick={() => abrirEditar(seg)} className="text-slate-400 hover:text-slate-600 p-0.5 rounded" aria-label="Editar">
+              <button
+                onClick={() => abrirEditar(seg)}
+                className="text-slate-400 hover:text-slate-600 p-0.5 rounded"
+                aria-label="Editar"
+              >
                 <IconPencil className="w-3.5 h-3.5" />
               </button>
-              <button onClick={() => excluir(seg.id)} className="text-slate-300 hover:text-red-500 p-0.5 rounded" aria-label="Excluir">
+              <button
+                onClick={() => excluir(seg.id)}
+                className="text-slate-300 hover:text-red-500 p-0.5 rounded"
+                aria-label="Excluir"
+              >
                 <IconTrash className="w-3.5 h-3.5" />
               </button>
             </div>
@@ -310,7 +401,10 @@ function SegmentosPage() {
               {(seg.regras?.conditions ?? []).slice(0, 3).map((c, i) => {
                 const campo = CAMPOS.find((x) => x.value === c.field);
                 return (
-                  <span key={i} className="text-xs px-2 py-0.5 bg-slate-100 text-slate-600 rounded-full">
+                  <span
+                    key={i}
+                    className="text-xs px-2 py-0.5 bg-slate-100 text-slate-600 rounded-full"
+                  >
                     {campo?.label ?? c.field}
                   </span>
                 );
@@ -326,13 +420,28 @@ function SegmentosPage() {
             </div>
 
             <div className="flex gap-2 mt-3 pt-3 border-t border-slate-100">
-              <Button variant="outline" size="sm" className="flex-1 text-xs h-7 gap-1" onClick={() => verLista(seg)}>
+              <Button
+                variant="outline"
+                size="sm"
+                className="flex-1 text-xs h-7 gap-1"
+                onClick={() => verLista(seg)}
+              >
                 <IconEye className="w-3 h-3" /> Ver lista
               </Button>
-              <Button variant="outline" size="sm" className="flex-1 text-xs h-7 gap-1" onClick={() => irParaCampanha(seg)}>
+              <Button
+                variant="outline"
+                size="sm"
+                className="flex-1 text-xs h-7 gap-1"
+                onClick={() => irParaCampanha(seg)}
+              >
                 <IconSend className="w-3 h-3" /> Campanha
               </Button>
-              <Button variant="outline" size="sm" className="flex-1 text-xs h-7 gap-1" onClick={() => irParaCupom(seg)}>
+              <Button
+                variant="outline"
+                size="sm"
+                className="flex-1 text-xs h-7 gap-1"
+                onClick={() => irParaCupom(seg)}
+              >
                 <IconTicket className="w-3 h-3" /> Cupom
               </Button>
             </div>
@@ -389,7 +498,9 @@ function SegmentosPage() {
           </div>
 
           <div className="mb-4">
-            <Label className="text-xs text-slate-500 mb-2 block uppercase tracking-wider">Combinar</Label>
+            <Label className="text-xs text-slate-500 mb-2 block uppercase tracking-wider">
+              Combinar
+            </Label>
             <div className="flex gap-2">
               {(["all", "any"] as const).map((m) => (
                 <button
@@ -399,7 +510,7 @@ function SegmentosPage() {
                     "px-3 py-1.5 text-xs rounded-full border transition-colors",
                     regras.match === m
                       ? "bg-[#4F3EF5] text-white border-[#4F3EF5]"
-                      : "border-slate-200 text-slate-500 hover:border-slate-300"
+                      : "border-slate-200 text-slate-500 hover:border-slate-300",
                   )}
                 >
                   {m === "all" ? "Todas as regras (E)" : "Qualquer regra (OU)"}
@@ -412,10 +523,13 @@ function SegmentosPage() {
             {regras.conditions.map((cond, idx) => {
               const campoInfo = CAMPOS.find((c) => c.value === cond.field);
               const ops =
-                campoInfo?.tipo === "numero" ? OPERADORES_NUMERO
-                : campoInfo?.tipo === "booleano" ? []
-                : campoInfo?.tipo === "select" || campoInfo?.tipo === "mes" ? OPERADORES_SELECT
-                : OPERADORES_TEXTO;
+                campoInfo?.tipo === "numero"
+                  ? OPERADORES_NUMERO
+                  : campoInfo?.tipo === "booleano"
+                    ? []
+                    : campoInfo?.tipo === "select" || campoInfo?.tipo === "mes"
+                      ? OPERADORES_SELECT
+                      : OPERADORES_TEXTO;
 
               return (
                 <div key={cond.id}>
@@ -457,8 +571,12 @@ function SegmentosPage() {
                           <SelectValue placeholder="..." />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="is_true" className="text-xs">Sim</SelectItem>
-                          <SelectItem value="is_false" className="text-xs">Não</SelectItem>
+                          <SelectItem value="is_true" className="text-xs">
+                            Sim
+                          </SelectItem>
+                          <SelectItem value="is_false" className="text-xs">
+                            Não
+                          </SelectItem>
                         </SelectContent>
                       </Select>
                     ) : (
@@ -480,45 +598,58 @@ function SegmentosPage() {
                     )}
 
                     {campoInfo?.tipo === "select" && (
-                      <Select value={cond.value} onValueChange={(v) => atualizarRegra(cond.id, { value: v })}>
+                      <Select
+                        value={cond.value}
+                        onValueChange={(v) => atualizarRegra(cond.id, { value: v })}
+                      >
                         <SelectTrigger className="flex-1 min-w-32 h-8 text-xs">
                           <SelectValue placeholder="Selecionar..." />
                         </SelectTrigger>
                         <SelectContent>
                           {(campoInfo as any).opcoes?.map((o: string) => (
-                            <SelectItem key={o} value={o} className="text-xs">{o}</SelectItem>
+                            <SelectItem key={o} value={o} className="text-xs">
+                              {o}
+                            </SelectItem>
                           ))}
                         </SelectContent>
                       </Select>
                     )}
 
                     {campoInfo?.tipo === "mes" && (
-                      <Select value={cond.value} onValueChange={(v) => atualizarRegra(cond.id, { value: v })}>
+                      <Select
+                        value={cond.value}
+                        onValueChange={(v) => atualizarRegra(cond.id, { value: v })}
+                      >
                         <SelectTrigger className="flex-1 min-w-32 h-8 text-xs">
                           <SelectValue placeholder="Selecionar mês..." />
                         </SelectTrigger>
                         <SelectContent>
                           {MESES.map((m) => (
-                            <SelectItem key={m.value} value={m.value} className="text-xs">{m.label}</SelectItem>
+                            <SelectItem key={m.value} value={m.value} className="text-xs">
+                              {m.label}
+                            </SelectItem>
                           ))}
                         </SelectContent>
                       </Select>
                     )}
 
-                    {(campoInfo?.tipo === "numero" || campoInfo?.tipo === "texto") && cond.op !== "between" && (
-                      <div className="flex items-center gap-1 flex-1 min-w-32">
-                        <Input
-                          value={cond.value}
-                          onChange={(e) => atualizarRegra(cond.id, { value: e.target.value })}
-                          className="h-8 text-xs flex-1"
-                          type={campoInfo.tipo === "numero" ? "number" : "text"}
-                          placeholder={campoInfo.tipo === "numero" ? "0" : "Texto..."}
-                        />
-                        {campoInfo.unidade && (
-                          <span className="text-xs text-slate-400 whitespace-nowrap">{campoInfo.unidade}</span>
-                        )}
-                      </div>
-                    )}
+                    {(campoInfo?.tipo === "numero" || campoInfo?.tipo === "texto") &&
+                      cond.op !== "between" && (
+                        <div className="flex items-center gap-1 flex-1 min-w-32">
+                          <Input
+                            value={cond.value}
+                            onChange={(e) => atualizarRegra(cond.id, { value: e.target.value })}
+                            className="h-8 text-xs flex-1"
+                            type={campoInfo.tipo === "numero" ? "number" : "text"}
+                            placeholder={campoInfo.tipo === "numero" ? "0" : "Texto..."}
+                          />
+                          {campoInfo.unidade && (
+                            <span className="text-xs text-slate-400 whitespace-nowrap">
+                              {campoInfo.unidade}
+                            </span>
+                          )}
+                        </div>
+                      )}
 
                     {campoInfo?.tipo === "numero" && cond.op === "between" && (
                       <div className="flex items-center gap-1 flex-1 min-w-32">
@@ -538,7 +669,9 @@ function SegmentosPage() {
                           placeholder="até"
                         />
                         {campoInfo.unidade && (
-                          <span className="text-xs text-slate-400 whitespace-nowrap">{campoInfo.unidade}</span>
+                          <span className="text-xs text-slate-400 whitespace-nowrap">
+                            {campoInfo.unidade}
+                          </span>
                         )}
                       </div>
                     )}
@@ -636,8 +769,14 @@ function SegmentosPage() {
 }
 
 function ClientesDoSegmento({
-  segmento, tenantId, onCampanha,
-}: { segmento: Segmento; tenantId: string; onCampanha: () => void }) {
+  segmento,
+  tenantId,
+  onCampanha,
+}: {
+  segmento: Segmento;
+  tenantId: string;
+  onCampanha: () => void;
+}) {
   const navigate = useNavigate();
   const { data: clientes = [], isLoading } = useQuery({
     queryKey: ["clientes-segmento", segmento.id],
@@ -648,8 +787,12 @@ function ClientesDoSegmento({
       });
       if (error) throw error;
       return (data ?? []) as Array<{
-        id: string; nome: string; whatsapp: string | null;
-        total_compras: number | null; ultima_compra: string | null; segmento: string | null;
+        id: string;
+        nome: string;
+        whatsapp: string | null;
+        total_compras: number | null;
+        ultima_compra: string | null;
+        segmento: string | null;
       }>;
     },
     enabled: !!segmento.id && !!tenantId,
@@ -660,7 +803,9 @@ function ClientesDoSegmento({
       <div className="flex-1 overflow-y-auto space-y-2">
         {isLoading && <div className="text-sm text-slate-400">Carregando...</div>}
         {!isLoading && clientes.length === 0 && (
-          <div className="text-sm text-slate-400 text-center py-8">Nenhum cliente neste segmento.</div>
+          <div className="text-sm text-slate-400 text-center py-8">
+            Nenhum cliente neste segmento.
+          </div>
         )}
         {clientes.map((c) => {
           const dias = c.ultima_compra
@@ -669,7 +814,9 @@ function ClientesDoSegmento({
           return (
             <button
               key={c.id}
-              onClick={() => navigate({ to: "/app/crm", search: { tipo: undefined, cliente_id: c.id } })}
+              onClick={() =>
+                navigate({ to: "/app/crm", search: { tipo: undefined, cliente_id: c.id } })
+              }
               className="w-full flex items-center gap-3 p-2.5 rounded-lg hover:bg-slate-50 border border-slate-100 text-left"
             >
               <div className="w-9 h-9 rounded-full bg-[#EEEDFE] text-[#4F3EF5] flex items-center justify-center text-xs font-semibold flex-shrink-0">
@@ -687,7 +834,10 @@ function ClientesDoSegmento({
         })}
       </div>
       <div className="pt-3 border-t border-slate-100 mt-3">
-        <Button onClick={onCampanha} className="w-full gap-2 bg-[#4F3EF5] hover:bg-[#3C3489] text-white border-0">
+        <Button
+          onClick={onCampanha}
+          className="w-full gap-2 bg-[#4F3EF5] hover:bg-[#3C3489] text-white border-0"
+        >
           <IconSend className="w-4 h-4" /> Criar campanha para este segmento
         </Button>
       </div>

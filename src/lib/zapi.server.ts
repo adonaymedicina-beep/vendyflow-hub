@@ -57,11 +57,7 @@ export async function sendAdminText(phone: string, message: string) {
   });
 }
 
-export async function sendTenantText(
-  creds: ZapiCreds,
-  phone: string,
-  message: string,
-) {
+export async function sendTenantText(creds: ZapiCreds, phone: string, message: string) {
   return zapiFetch(creds, "/send-text", {
     method: "POST",
     body: JSON.stringify({ phone, message }),

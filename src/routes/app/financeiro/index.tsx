@@ -11,22 +11,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/hooks/use-tenant";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { ReactNode } from "react";
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  Tooltip,
-  ResponsiveContainer,
-  CartesianGrid,
-} from "recharts";
-import {
-  startOfMonth,
-  endOfMonth,
-  subMonths,
-  addDays,
-  format,
-} from "date-fns";
+import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
+import { startOfMonth, endOfMonth, subMonths, addDays, format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import {
   IconCurrencyDollar,
@@ -188,12 +174,8 @@ function FinanceiroDashboard() {
           ]);
           return {
             mes: m.mes,
-            receita: Math.round(
-              (vendas?.reduce((a, v: any) => a + (v.total || 0), 0) ?? 0) / 100,
-            ),
-            despesas: Math.round(
-              (desp?.reduce((a, d: any) => a + (d.valor || 0), 0) ?? 0) / 100,
-            ),
+            receita: Math.round((vendas?.reduce((a, v: any) => a + (v.total || 0), 0) ?? 0) / 100),
+            despesas: Math.round((desp?.reduce((a, d: any) => a + (d.valor || 0), 0) ?? 0) / 100),
           };
         }),
       );
@@ -210,9 +192,7 @@ function FinanceiroDashboard() {
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
       <div>
-        <h1 className="text-3xl font-semibold tracking-tight text-slate-900">
-          Financeiro
-        </h1>
+        <h1 className="text-3xl font-semibold tracking-tight text-slate-900">Financeiro</h1>
         <p className="text-sm text-slate-500 mt-1 capitalize">{subtitulo}</p>
       </div>
 
@@ -265,12 +245,8 @@ function FinanceiroDashboard() {
 
       <div className="border border-slate-200 rounded-xl bg-white p-5">
         <div className="mb-4">
-          <h2 className="text-sm font-semibold text-slate-900">
-            Fluxo de caixa
-          </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Receita vs Despesas · últimos 6 meses
-          </p>
+          <h2 className="text-sm font-semibold text-slate-900">Fluxo de caixa</h2>
+          <p className="text-xs text-slate-500 mt-0.5">Receita vs Despesas · últimos 6 meses</p>
         </div>
         {lFluxo ? (
           <Skeleton className="h-[240px] w-full" />
@@ -278,11 +254,7 @@ function FinanceiroDashboard() {
           <>
             <ResponsiveContainer width="100%" height={240}>
               <BarChart data={fluxo} barGap={4} barCategoryGap="30%">
-                <CartesianGrid
-                  strokeDasharray="3 3"
-                  vertical={false}
-                  stroke="#f1f5f9"
-                />
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
                 <XAxis
                   dataKey="mes"
                   axisLine={false}
@@ -293,9 +265,7 @@ function FinanceiroDashboard() {
                   axisLine={false}
                   tickLine={false}
                   tick={{ fontSize: 12, fill: "#94a3b8" }}
-                  tickFormatter={(v) =>
-                    `R$${v >= 1000 ? (v / 1000).toFixed(0) + "k" : v}`
-                  }
+                  tickFormatter={(v) => `R$${v >= 1000 ? (v / 1000).toFixed(0) + "k" : v}`}
                 />
                 <Tooltip
                   formatter={(value: number, name: string) => [
@@ -308,18 +278,8 @@ function FinanceiroDashboard() {
                     fontSize: 12,
                   }}
                 />
-                <Bar
-                  dataKey="receita"
-                  name="receita"
-                  fill="#4F3EF5"
-                  radius={[4, 4, 0, 0]}
-                />
-                <Bar
-                  dataKey="despesas"
-                  name="despesas"
-                  fill="#FCA5A5"
-                  radius={[4, 4, 0, 0]}
-                />
+                <Bar dataKey="receita" name="receita" fill="#4F3EF5" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="despesas" name="despesas" fill="#FCA5A5" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
             <div className="flex gap-4 mt-3">
@@ -348,14 +308,7 @@ interface KpiCardProps {
   isLoading: boolean;
 }
 
-function KpiCard({
-  label,
-  value,
-  sub,
-  subColor = "muted",
-  icon,
-  isLoading,
-}: KpiCardProps) {
+function KpiCard({ label, value, sub, subColor = "muted", icon, isLoading }: KpiCardProps) {
   const subClass =
     subColor === "up"
       ? "text-emerald-600"
@@ -374,9 +327,7 @@ function KpiCard({
       {isLoading ? (
         <Skeleton className="h-7 w-28 mt-2" />
       ) : (
-        <div className="text-2xl font-semibold text-slate-900 mt-2">
-          {value}
-        </div>
+        <div className="text-2xl font-semibold text-slate-900 mt-2">{value}</div>
       )}
       <div className={`text-sm mt-1 ${subClass}`}>{sub}</div>
     </div>

@@ -63,14 +63,16 @@ export function InactiveClients() {
                 <div className="text-[12px] font-bold text-[#0D1117] truncate">{c.nome}</div>
                 <div className="text-[10px] text-[#6B7280]">
                   Última compra:{" "}
-                  {c.ultima_compra
-                    ? new Date(c.ultima_compra).toLocaleDateString("pt-BR")
-                    : "—"}
+                  {c.ultima_compra ? new Date(c.ultima_compra).toLocaleDateString("pt-BR") : "—"}
                 </div>
               </div>
               <button
                 type="button"
-                title={c.whatsapp ? `Reativar via WhatsApp: ${c.whatsapp}` : "Cliente sem WhatsApp cadastrado"}
+                title={
+                  c.whatsapp
+                    ? `Reativar via WhatsApp: ${c.whatsapp}`
+                    : "Cliente sem WhatsApp cadastrado"
+                }
                 disabled={!c.whatsapp}
                 onClick={() => {
                   const digits = String(c.whatsapp || "").replace(/\D/g, "");
@@ -82,7 +84,11 @@ export function InactiveClients() {
                   const texto = encodeURIComponent(
                     `Olá ${c.nome?.split(" ")[0] || ""}! Sentimos sua falta por aqui. Que tal dar uma passada para conferir as novidades?`,
                   );
-                  window.open(`https://wa.me/${numero}?text=${texto}`, "_blank", "noopener,noreferrer");
+                  window.open(
+                    `https://wa.me/${numero}?text=${texto}`,
+                    "_blank",
+                    "noopener,noreferrer",
+                  );
                 }}
                 className="h-6 w-6 rounded-md flex items-center justify-center text-[#1A56DB] hover:bg-[#EBF5FF] disabled:opacity-40 disabled:cursor-not-allowed"
               >

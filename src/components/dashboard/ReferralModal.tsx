@@ -110,8 +110,8 @@ export function ReferralModal() {
             Indique e ganhe 1 mês grátis
           </DialogTitle>
           <DialogDescription className="text-sm text-muted-foreground text-center">
-            Para cada amigo que assinar qualquer plano, você ganha 1 mês de Premium
-            automaticamente. Sem limite de indicações.
+            Para cada amigo que assinar qualquer plano, você ganha 1 mês de Premium automaticamente.
+            Sem limite de indicações.
           </DialogDescription>
         </DialogHeader>
 

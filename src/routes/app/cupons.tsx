@@ -18,9 +18,23 @@ import { useTenant } from "@/hooks/use-tenant";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import {
-  IconTicket, IconPlus, IconPercentage, IconCurrencyDollar, IconCalendar,
-  IconBrandWhatsapp, IconMail, IconDevices, IconUsers, IconCake, IconUserPlus,
-  IconClockOff, IconStar, IconCalendarEvent, IconHandStop, IconRefresh, IconCheck,
+  IconTicket,
+  IconPlus,
+  IconPercentage,
+  IconCurrencyDollar,
+  IconCalendar,
+  IconBrandWhatsapp,
+  IconMail,
+  IconDevices,
+  IconUsers,
+  IconCake,
+  IconUserPlus,
+  IconClockOff,
+  IconStar,
+  IconCalendarEvent,
+  IconHandStop,
+  IconRefresh,
+  IconCheck,
 } from "@tabler/icons-react";
 
 export const Route = createFileRoute("/app/cupons")({
@@ -67,11 +81,13 @@ const STATUS_BADGES: Record<string, { label: string; bg: string; text: string }>
 
 function genCode(prefix?: string) {
   const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-  const rand = (n: number) => Array.from({ length: n }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
+  const rand = (n: number) =>
+    Array.from({ length: n }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
   return `${(prefix || rand(4)).toUpperCase()}-${rand(4)}`;
 }
 
-const brl = (n: number) => `R$ ${Number(n || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2 })}`;
+const brl = (n: number) =>
+  `R$ ${Number(n || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2 })}`;
 
 type FormState = {
   nome: string;
@@ -124,14 +140,19 @@ function CuponsPage() {
     queryKey: ["cupons-stats", tenantId],
     enabled: !!tenantId,
     queryFn: async () => {
-      const start = new Date(); start.setDate(1); start.setHours(0, 0, 0, 0);
+      const start = new Date();
+      start.setDate(1);
+      start.setHours(0, 0, 0, 0);
       const { data: usos } = await supabase
         .from("cupom_usos" as any)
         .select("discount_amount, used_at")
         .eq("tenant_id", tenantId!)
         .gte("used_at", start.toISOString());
       const usedMonth = usos?.length || 0;
-      const discount = (usos || []).reduce((a: number, u: any) => a + Number(u.discount_amount || 0), 0);
+      const discount = (usos || []).reduce(
+        (a: number, u: any) => a + Number(u.discount_amount || 0),
+        0,
+      );
       return { usedMonth, discount };
     },
   });
@@ -149,7 +170,10 @@ function CuponsPage() {
   const activeCount = cupons.filter((c) => c.status === "active").length;
 
   useEffect(() => {
-    if (!selectedId) { setForm(emptyForm()); return; }
+    if (!selectedId) {
+      setForm(emptyForm());
+      return;
+    }
     const c = cupons.find((x) => x.id === selectedId);
     if (!c) return;
     setForm({
@@ -168,12 +192,20 @@ function CuponsPage() {
 
   const isEditing = !!selectedId;
 
-  const handleNew = () => { setSelectedId(null); setForm(emptyForm()); };
+  const handleNew = () => {
+    setSelectedId(null);
+    setForm(emptyForm());
+  };
 
   const handleRegenCode = async () => {
     let code = genCode(form.trigger_type === "birthday" ? "ANIV" : undefined);
     // ensure uniqueness
-    const { data } = await supabase.from("cupons" as any).select("id").eq("tenant_id", tenantId!).eq("codigo", code).maybeSingle();
+    const { data } = await supabase
+      .from("cupons" as any)
+      .select("id")
+      .eq("tenant_id", tenantId!)
+      .eq("codigo", code)
+      .maybeSingle();
     if (data) code = genCode();
     setForm({ ...form, codigo: code });
   };
@@ -182,7 +214,8 @@ function CuponsPage() {
     if (!tenantId) return;
     if (!form.nome.trim()) return toast.error("Informe o nome do cupom");
     if (!form.trigger_type) return toast.error("Selecione um gatilho");
-    if (!form.discount_value || Number(form.discount_value) <= 0) return toast.error("Informe o valor do desconto");
+    if (!form.discount_value || Number(form.discount_value) <= 0)
+      return toast.error("Informe o valor do desconto");
 
     const payload: any = {
       tenant_id: tenantId,
@@ -199,7 +232,10 @@ function CuponsPage() {
     };
 
     const { error } = isEditing
-      ? await supabase.from("cupons" as any).update(payload).eq("id", selectedId!)
+      ? await supabase
+          .from("cupons" as any)
+          .update(payload)
+          .eq("id", selectedId!)
       : await supabase.from("cupons" as any).insert(payload);
 
     if (error) return toast.error(error.message);
@@ -211,7 +247,10 @@ function CuponsPage() {
   return (
     <div className="flex flex-col h-full bg-white">
       {/* Topbar */}
-      <div className="flex items-center justify-between px-5 py-3.5" style={{ background: "#4F3EF5" }}>
+      <div
+        className="flex items-center justify-between px-5 py-3.5"
+        style={{ background: "#4F3EF5" }}
+      >
         <div className="flex items-center gap-3">
           <IconTicket size={20} className="text-white" />
           <div>
@@ -236,11 +275,23 @@ function CuponsPage() {
           { label: "Total de cupons", value: totalCount, color: "#4F3EF5" },
           { label: "Ativos", value: activeCount, color: "#0F6E56" },
           { label: "Usados este mês", value: stats?.usedMonth ?? 0, color: "#0F172A" },
-          { label: "Desconto concedido", value: brl((stats?.discount ?? 0) / 100), color: "#0F172A" },
+          {
+            label: "Desconto concedido",
+            value: brl((stats?.discount ?? 0) / 100),
+            color: "#0F172A",
+          },
         ].map((s, i) => (
-          <div key={i} className={cn("px-5 py-3.5", i > 0 && "border-l")} style={{ borderColor: "rgba(0,0,0,0.06)" }}>
-            <div className="text-[11px] uppercase tracking-wider text-slate-500 font-medium">{s.label}</div>
-            <div className="text-[20px] font-semibold mt-1" style={{ color: s.color }}>{s.value}</div>
+          <div
+            key={i}
+            className={cn("px-5 py-3.5", i > 0 && "border-l")}
+            style={{ borderColor: "rgba(0,0,0,0.06)" }}
+          >
+            <div className="text-[11px] uppercase tracking-wider text-slate-500 font-medium">
+              {s.label}
+            </div>
+            <div className="text-[20px] font-semibold mt-1" style={{ color: s.color }}>
+              {s.value}
+            </div>
           </div>
         ))}
       </div>
@@ -249,20 +300,32 @@ function CuponsPage() {
       <div className="grid grid-cols-[1fr_440px] flex-1 min-h-0">
         {/* LEFT */}
         <div className="flex flex-col min-h-0 border-r" style={{ borderColor: "rgba(0,0,0,0.06)" }}>
-          <div className="px-5 py-3.5 flex items-center justify-between border-b" style={{ borderColor: "rgba(0,0,0,0.06)" }}>
+          <div
+            className="px-5 py-3.5 flex items-center justify-between border-b"
+            style={{ borderColor: "rgba(0,0,0,0.06)" }}
+          >
             <h2 className="text-[14px] font-medium text-slate-900">Cupons cadastrados</h2>
             <div className="flex gap-1.5">
-              {([
-                ["all", "Todos"], ["active", "Ativos"], ["auto", "Automáticos"], ["expired", "Expirados"],
-              ] as const).map(([k, label]) => (
+              {(
+                [
+                  ["all", "Todos"],
+                  ["active", "Ativos"],
+                  ["auto", "Automáticos"],
+                  ["expired", "Expirados"],
+                ] as const
+              ).map(([k, label]) => (
                 <button
                   key={k}
                   onClick={() => setFilter(k)}
                   className={cn(
                     "px-2.5 py-1 rounded-full text-[11px] font-medium border transition",
-                    filter === k ? "" : "border-slate-200 text-slate-500 hover:bg-slate-50"
+                    filter === k ? "" : "border-slate-200 text-slate-500 hover:bg-slate-50",
                   )}
-                  style={filter === k ? { background: "#EEEDFE", color: "#3C3489", borderColor: "#AFA9EC" } : {}}
+                  style={
+                    filter === k
+                      ? { background: "#EEEDFE", color: "#3C3489", borderColor: "#AFA9EC" }
+                      : {}
+                  }
                 >
                   {label}
                 </button>
@@ -280,7 +343,9 @@ function CuponsPage() {
               const selected = selectedId === c.id;
               const badge = STATUS_BADGES[c.status];
               const isAuto = c.trigger_type !== "manual";
-              const pct = c.usage_limit ? Math.min(100, Math.round((c.usage_count / c.usage_limit) * 100)) : 0;
+              const pct = c.usage_limit
+                ? Math.min(100, Math.round((c.usage_count / c.usage_limit) * 100))
+                : 0;
               return (
                 <div
                   key={c.id}
@@ -292,15 +357,23 @@ function CuponsPage() {
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <div className="text-[14px] font-medium text-slate-900 truncate">{c.nome}</div>
+                      <div className="text-[14px] font-medium text-slate-900 truncate">
+                        {c.nome}
+                      </div>
                       <div className="text-[11px] font-mono text-slate-400 mt-0.5">{c.codigo}</div>
                     </div>
                     <div className="flex items-center gap-1.5 shrink-0">
-                      <span className="text-[10px] font-medium px-2 py-0.5 rounded-full" style={{ background: badge.bg, color: badge.text }}>
+                      <span
+                        className="text-[10px] font-medium px-2 py-0.5 rounded-full"
+                        style={{ background: badge.bg, color: badge.text }}
+                      >
                         {badge.label}
                       </span>
                       {isAuto && (
-                        <span className="text-[10px] font-medium px-2 py-0.5 rounded-full" style={{ background: "#EEEDFE", color: "#3C3489" }}>
+                        <span
+                          className="text-[10px] font-medium px-2 py-0.5 rounded-full"
+                          style={{ background: "#EEEDFE", color: "#3C3489" }}
+                        >
                           Automático
                         </span>
                       )}
@@ -310,32 +383,57 @@ function CuponsPage() {
                   <div className="flex items-center gap-3 mt-2.5 text-[11px] text-slate-500 flex-wrap">
                     <span className="inline-flex items-center gap-1">
                       <IconPercentage size={13} />
-                      {c.discount_type === "percentage" ? `${c.discount_value}%` : brl(c.discount_value)}
+                      {c.discount_type === "percentage"
+                        ? `${c.discount_value}%`
+                        : brl(c.discount_value)}
                     </span>
                     {!!c.min_purchase && Number(c.min_purchase) > 0 && (
-                      <span className="inline-flex items-center gap-1"><IconCurrencyDollar size={13} /> mín. {brl(Number(c.min_purchase))}</span>
+                      <span className="inline-flex items-center gap-1">
+                        <IconCurrencyDollar size={13} /> mín. {brl(Number(c.min_purchase))}
+                      </span>
                     )}
                     <span className="inline-flex items-center gap-1">
                       <IconCalendar size={13} />
-                      {c.validity_date ? new Date(c.validity_date).toLocaleDateString("pt-BR") : c.validity_days ? `${c.validity_days} dias` : "sem prazo"}
+                      {c.validity_date
+                        ? new Date(c.validity_date).toLocaleDateString("pt-BR")
+                        : c.validity_days
+                          ? `${c.validity_days} dias`
+                          : "sem prazo"}
                     </span>
                     <span className="inline-flex items-center gap-1">
-                      {c.channel === "email" ? <IconMail size={13} /> : c.channel === "both" ? <IconDevices size={13} /> : <IconBrandWhatsapp size={13} />}
-                      {c.channel === "both" ? "WhatsApp + E-mail" : c.channel === "email" ? "E-mail" : "WhatsApp"}
+                      {c.channel === "email" ? (
+                        <IconMail size={13} />
+                      ) : c.channel === "both" ? (
+                        <IconDevices size={13} />
+                      ) : (
+                        <IconBrandWhatsapp size={13} />
+                      )}
+                      {c.channel === "both"
+                        ? "WhatsApp + E-mail"
+                        : c.channel === "email"
+                          ? "E-mail"
+                          : "WhatsApp"}
                     </span>
                     {c.status === "expired" && (
-                      <span className="inline-flex items-center gap-1"><IconUsers size={13} /> {c.usage_count} usos</span>
+                      <span className="inline-flex items-center gap-1">
+                        <IconUsers size={13} /> {c.usage_count} usos
+                      </span>
                     )}
                   </div>
 
                   {c.status === "active" && c.usage_limit ? (
                     <div className="mt-3">
                       <div className="flex items-center justify-between text-[11px] text-slate-500 mb-1">
-                        <span>Usados: {c.usage_count} de {c.usage_limit} emitidos</span>
+                        <span>
+                          Usados: {c.usage_count} de {c.usage_limit} emitidos
+                        </span>
                         <span>{pct}%</span>
                       </div>
                       <div className="h-1 rounded-full bg-slate-100 overflow-hidden">
-                        <div className="h-full rounded-full" style={{ width: `${pct}%`, background: "#4F3EF5" }} />
+                        <div
+                          className="h-full rounded-full"
+                          style={{ width: `${pct}%`, background: "#4F3EF5" }}
+                        />
                       </div>
                     </div>
                   ) : null}
@@ -347,9 +445,16 @@ function CuponsPage() {
 
         {/* RIGHT (form) */}
         <div className="flex flex-col min-h-0" style={{ background: "#FAFAFB" }}>
-          <div className="px-5 py-3.5 bg-white border-b" style={{ borderColor: "rgba(0,0,0,0.06)" }}>
-            <div className="text-[13px] font-medium text-slate-900">{isEditing ? "Editar cupom" : "Novo cupom"}</div>
-            <div className="text-[11px] text-slate-500">Configure as regras e o disparo automático</div>
+          <div
+            className="px-5 py-3.5 bg-white border-b"
+            style={{ borderColor: "rgba(0,0,0,0.06)" }}
+          >
+            <div className="text-[13px] font-medium text-slate-900">
+              {isEditing ? "Editar cupom" : "Novo cupom"}
+            </div>
+            <div className="text-[11px] text-slate-500">
+              Configure as regras e o disparo automático
+            </div>
           </div>
 
           <div className="flex-1 overflow-y-auto p-5 space-y-4">
@@ -383,7 +488,12 @@ function CuponsPage() {
                     >
                       <div className="flex items-center gap-2">
                         <Icon size={14} style={{ color: active ? "#4F3EF5" : "#64748b" }} />
-                        <div className="text-[12px] font-medium" style={{ color: active ? "#3C3489" : "#0F172A" }}>{t.label}</div>
+                        <div
+                          className="text-[12px] font-medium"
+                          style={{ color: active ? "#3C3489" : "#0F172A" }}
+                        >
+                          {t.label}
+                        </div>
                       </div>
                       <div className="text-[10px] text-slate-500 ml-6">{t.desc}</div>
                     </button>
@@ -395,9 +505,12 @@ function CuponsPage() {
             {/* Tipo de desconto */}
             <Field label="Tipo de desconto">
               <div className="flex gap-2">
-                {([
-                  ["percentage", "Percentual (%)"], ["fixed", "Valor fixo (R$)"],
-                ] as const).map(([k, label]) => {
+                {(
+                  [
+                    ["percentage", "Percentual (%)"],
+                    ["fixed", "Valor fixo (R$)"],
+                  ] as const
+                ).map(([k, label]) => {
                   const active = form.discount_type === k;
                   return (
                     <button
@@ -471,11 +584,13 @@ function CuponsPage() {
             {/* Canal */}
             <Field label="Canal de envio">
               <div className="flex gap-2">
-                {([
-                  ["whatsapp", "WhatsApp", IconBrandWhatsapp],
-                  ["email", "E-mail", IconMail],
-                  ["both", "Ambos", IconDevices],
-                ] as const).map(([k, label, Icon]) => {
+                {(
+                  [
+                    ["whatsapp", "WhatsApp", IconBrandWhatsapp],
+                    ["email", "E-mail", IconMail],
+                    ["both", "Ambos", IconDevices],
+                  ] as const
+                ).map(([k, label, Icon]) => {
                   const active = form.channel === k;
                   return (
                     <button
@@ -511,8 +626,14 @@ function CuponsPage() {
 
             {/* Código */}
             <Field label="Código do cupom">
-              <div className="flex items-center justify-between rounded-md px-3.5 py-2.5 bg-white" style={{ border: "0.5px solid rgba(0,0,0,0.1)" }}>
-                <div className="font-mono text-[15px] font-medium tracking-wider" style={{ color: "#4F3EF5" }}>
+              <div
+                className="flex items-center justify-between rounded-md px-3.5 py-2.5 bg-white"
+                style={{ border: "0.5px solid rgba(0,0,0,0.1)" }}
+              >
+                <div
+                  className="font-mono text-[15px] font-medium tracking-wider"
+                  style={{ color: "#4F3EF5" }}
+                >
                   {form.codigo}
                 </div>
                 <button
@@ -526,7 +647,10 @@ function CuponsPage() {
             </Field>
           </div>
 
-          <div className="flex items-center justify-end gap-2 px-5 py-3 bg-white border-t" style={{ borderColor: "rgba(0,0,0,0.06)" }}>
+          <div
+            className="flex items-center justify-end gap-2 px-5 py-3 bg-white border-t"
+            style={{ borderColor: "rgba(0,0,0,0.06)" }}
+          >
             <button
               onClick={handleNew}
               className="text-[12px] font-medium px-3.5 py-2 rounded-md text-slate-600 hover:bg-slate-100"
@@ -547,7 +671,15 @@ function CuponsPage() {
   );
 }
 
-function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
+function Field({
+  label,
+  hint,
+  children,
+}: {
+  label: string;
+  hint?: string;
+  children: React.ReactNode;
+}) {
   return (
     <div>
       <div className="text-[12px] font-medium text-slate-700">{label}</div>

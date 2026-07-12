@@ -71,7 +71,7 @@ export function CommandPalette({ items, showTrigger = false }: CommandPalettePro
           onClick={() => setOpen(true)}
           className={cn(
             "w-full justify-between gap-2 text-xs text-muted-foreground",
-            "border-slate-200 dark:border-slate-800"
+            "border-slate-200 dark:border-slate-800",
           )}
         >
           <span className="flex items-center gap-2">

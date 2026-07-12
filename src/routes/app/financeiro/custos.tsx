@@ -26,8 +26,7 @@ export const Route = createFileRoute("/app/financeiro/custos")({
   component: CustosPage,
 });
 
-const BRL = (v: number) =>
-  v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const BRL = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const PCT = (v: number) =>
   `${v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%`;
 
@@ -47,20 +46,9 @@ function IconBadge({ children }: { children: React.ReactNode }) {
   );
 }
 
-function KpiCard({
-  icon,
-  label,
-  value,
-}: {
-  icon: React.ReactNode;
-  label: string;
-  value: string;
-}) {
+function KpiCard({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
   return (
-    <div
-      className="min-w-[160px] rounded-xl border bg-white p-4"
-      style={{ borderWidth: "0.5px" }}
-    >
+    <div className="min-w-[160px] rounded-xl border bg-white p-4" style={{ borderWidth: "0.5px" }}>
       <div className="flex items-center gap-3">
         <IconBadge>{icon}</IconBadge>
         <span className="text-[12px] text-slate-500">{label}</span>
@@ -82,10 +70,7 @@ function SectionCard({
   children: React.ReactNode;
 }) {
   return (
-    <section
-      className="rounded-xl border bg-white p-5"
-      style={{ borderWidth: "0.5px" }}
-    >
+    <section className="rounded-xl border bg-white p-5" style={{ borderWidth: "0.5px" }}>
       <div className="mb-4 flex items-start gap-3">
         <IconBadge>{icon}</IconBadge>
         <div>
@@ -150,7 +135,12 @@ function CustosPage() {
   };
 
   const onAdicionar = async (tipo: CustoTipo) => {
-    const nome = tipo === "fixo" ? "Novo custo fixo" : tipo === "variavel" ? "Novo custo variável" : "Novo CMV";
+    const nome =
+      tipo === "fixo"
+        ? "Novo custo fixo"
+        : tipo === "variavel"
+          ? "Novo custo variável"
+          : "Novo CMV";
     await criar.mutateAsync({ nome, tipo });
   };
 
@@ -207,7 +197,10 @@ function CustosPage() {
       </div>
 
       {isLoading ? (
-        <div className="rounded-xl border bg-white p-8 text-center text-[12px] text-slate-500" style={{ borderWidth: "0.5px" }}>
+        <div
+          className="rounded-xl border bg-white p-8 text-center text-[12px] text-slate-500"
+          style={{ borderWidth: "0.5px" }}
+        >
           Carregando custos…
         </div>
       ) : (
@@ -218,7 +211,10 @@ function CustosPage() {
             title="Custos fixos mensais"
             description="Valores em reais que se repetem todo mês, independente do quanto vender"
           >
-            <div className="grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))" }}>
+            <div
+              className="grid gap-3"
+              style={{ gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))" }}
+            >
               {grouped.fixo.map((c) => {
                 const d = drafts[c.id] ?? { nome: c.nome, valor: Number(c.valor) };
                 return (
@@ -244,7 +240,9 @@ function CustosPage() {
                       step="0.01"
                       min="0"
                       value={Number.isFinite(d.valor) ? d.valor : 0}
-                      onChange={(e) => updateDraft(c.id, { valor: parseFloat(e.target.value) || 0 })}
+                      onChange={(e) =>
+                        updateDraft(c.id, { valor: parseFloat(e.target.value) || 0 })
+                      }
                       className="h-10 text-[13px]"
                     />
                   </div>
@@ -270,7 +268,10 @@ function CustosPage() {
             title="Custos variáveis"
             description="Percentuais que incidem sobre cada venda — variam conforme o faturamento"
           >
-            <div className="grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))" }}>
+            <div
+              className="grid gap-3"
+              style={{ gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))" }}
+            >
               {grouped.variavel.map((c) => {
                 const d = drafts[c.id] ?? { nome: c.nome, valor: Number(c.valor) };
                 return (
@@ -298,7 +299,9 @@ function CustosPage() {
                         min="0"
                         max="100"
                         value={Number.isFinite(d.valor) ? d.valor : 0}
-                        onChange={(e) => updateDraft(c.id, { valor: parseFloat(e.target.value) || 0 })}
+                        onChange={(e) =>
+                          updateDraft(c.id, { valor: parseFloat(e.target.value) || 0 })
+                        }
                         className="h-10 pr-8 text-[13px]"
                       />
                       <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[12px] text-slate-400">
@@ -328,7 +331,10 @@ function CustosPage() {
             title="Custo da mercadoria (CMV)"
             description="Quanto você gastou com fornecedor no mês — compra de mercadoria mais frete de entrada"
           >
-            <div className="grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))" }}>
+            <div
+              className="grid gap-3"
+              style={{ gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))" }}
+            >
               {grouped.cmv.map((c) => {
                 const d = drafts[c.id] ?? { nome: c.nome, valor: Number(c.valor) };
                 return (
@@ -354,7 +360,9 @@ function CustosPage() {
                       step="0.01"
                       min="0"
                       value={Number.isFinite(d.valor) ? d.valor : 0}
-                      onChange={(e) => updateDraft(c.id, { valor: parseFloat(e.target.value) || 0 })}
+                      onChange={(e) =>
+                        updateDraft(c.id, { valor: parseFloat(e.target.value) || 0 })
+                      }
                       className="h-10 text-[13px]"
                     />
                   </div>

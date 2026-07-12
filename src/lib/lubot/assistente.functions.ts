@@ -152,8 +152,10 @@ export const assistenteChat = createServerFn({ method: "POST" })
       };
     } catch (e: any) {
       const msg = String(e?.message || e);
-      if (msg.includes("429")) return { error: "Muitas requisições. Tente novamente em alguns segundos." };
-      if (msg.includes("402")) return { error: "Créditos de IA esgotados. Adicione créditos no workspace." };
+      if (msg.includes("429"))
+        return { error: "Muitas requisições. Tente novamente em alguns segundos." };
+      if (msg.includes("402"))
+        return { error: "Créditos de IA esgotados. Adicione créditos no workspace." };
       return { error: msg };
     }
   });

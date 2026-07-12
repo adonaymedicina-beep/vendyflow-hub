@@ -47,7 +47,12 @@ const brlNum = (n: number | null | undefined) =>
   `R$ ${(n ?? 0).toLocaleString("pt-BR", { minimumFractionDigits: 2 })}`;
 
 const initials = (nome: string) =>
-  nome.split(" ").filter(Boolean).slice(0, 2).map((p) => p[0]?.toUpperCase() || "").join("");
+  nome
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase() || "")
+    .join("");
 
 const maskCpf = (cpf?: string | null) => {
   if (!cpf) return "—";
@@ -91,12 +96,15 @@ type TimelineEvent = {
   value?: string;
 };
 
-const TYPE_STYLE: Record<TimelineEvent["type"], { bg: string; color: string; Icon: any; label: string }> = {
-  compra:       { bg: "#EEEDFE", color: "#534AB7", Icon: IconShoppingBag,    label: "Compras" },
-  troca:        { bg: "#FAEEDA", color: "#854F0B", Icon: IconArrowsExchange, label: "Trocas" },
-  pagamento:    { bg: "#EAF3DE", color: "#3B6D11", Icon: IconCash,           label: "Pagamentos" },
-  mensagem:     { bg: "#E6F1FB", color: "#185FA5", Icon: IconMessage,        label: "Mensagens" },
-  cancelamento: { bg: "#FCEBEB", color: "#A32D2D", Icon: IconX,              label: "Cancelamentos" },
+const TYPE_STYLE: Record<
+  TimelineEvent["type"],
+  { bg: string; color: string; Icon: any; label: string }
+> = {
+  compra: { bg: "#EEEDFE", color: "#534AB7", Icon: IconShoppingBag, label: "Compras" },
+  troca: { bg: "#FAEEDA", color: "#854F0B", Icon: IconArrowsExchange, label: "Trocas" },
+  pagamento: { bg: "#EAF3DE", color: "#3B6D11", Icon: IconCash, label: "Pagamentos" },
+  mensagem: { bg: "#E6F1FB", color: "#185FA5", Icon: IconMessage, label: "Mensagens" },
+  cancelamento: { bg: "#FCEBEB", color: "#A32D2D", Icon: IconX, label: "Cancelamentos" },
 };
 
 function ClienteProfilePage() {
@@ -218,10 +226,16 @@ function ClienteProfilePage() {
 
   // KPIs
   const totalGasto = useMemo(
-    () => vendas.filter((v: any) => v.status !== "cancelada").reduce((s: number, v: any) => s + (v.total || 0), 0),
+    () =>
+      vendas
+        .filter((v: any) => v.status !== "cancelada")
+        .reduce((s: number, v: any) => s + (v.total || 0), 0),
     [vendas],
   );
-  const numCompras = useMemo(() => vendas.filter((v: any) => v.status !== "cancelada").length, [vendas]);
+  const numCompras = useMemo(
+    () => vendas.filter((v: any) => v.status !== "cancelada").length,
+    [vendas],
+  );
   const ticketMedio = numCompras ? totalGasto / numCompras : 0;
 
   // Timeline
@@ -265,30 +279,53 @@ function ClienteProfilePage() {
 
   // Badges dinâmicos
   const badges: { label: string; tone: "vip" | "loyal" | "bday" }[] = [];
-  if ((cliente as any)?.segmento === "vip" || (cliente as any)?.segmento === "premium" || totalGasto >= 1_500_000) {
+  if (
+    (cliente as any)?.segmento === "vip" ||
+    (cliente as any)?.segmento === "premium" ||
+    totalGasto >= 1_500_000
+  ) {
     badges.push({ label: "VIP", tone: "vip" });
   }
   if (numCompras >= 5) badges.push({ label: "Cliente fiel", tone: "loyal" });
   const bdayIn = daysToBirthday(cliente?.data_nascimento as any);
   if (bdayIn !== null && bdayIn <= 15) {
-    badges.push({ label: bdayIn === 0 ? "Aniversário hoje" : `Aniversário em ${bdayIn} ${bdayIn === 1 ? "dia" : "dias"}`, tone: "bday" });
+    badges.push({
+      label:
+        bdayIn === 0
+          ? "Aniversário hoje"
+          : `Aniversário em ${bdayIn} ${bdayIn === 1 ? "dia" : "dias"}`,
+      tone: "bday",
+    });
   }
 
   const lastNps = nps[0];
-  const npsClass = lastNps ? (lastNps.nota >= 9 ? "Promotor" : lastNps.nota >= 7 ? "Neutro" : "Detrator") : null;
+  const npsClass = lastNps
+    ? lastNps.nota >= 9
+      ? "Promotor"
+      : lastNps.nota >= 7
+        ? "Neutro"
+        : "Detrator"
+    : null;
   const avgCsat = csat.length ? csat.reduce((s: number, r: any) => s + r.nota, 0) / csat.length : 0;
-  const lastComment = (csat.find((r: any) => r.comentario)?.comentario || nps.find((r: any) => r.comentario)?.comentario || "").trim();
+  const lastComment = (
+    csat.find((r: any) => r.comentario)?.comentario ||
+    nps.find((r: any) => r.comentario)?.comentario ||
+    ""
+  ).trim();
 
   if (isLoading) {
-    return (
-      <div className="p-8 text-sm text-muted-foreground">Carregando perfil...</div>
-    );
+    return <div className="p-8 text-sm text-muted-foreground">Carregando perfil...</div>;
   }
 
   if (!cliente) {
     return (
       <div className="p-8">
-        <Link to="/app/crm" search={{ tipo: undefined, cliente_id: undefined }} className="text-xs font-semibold inline-flex items-center gap-1" style={{ color: PRIMARY }}>
+        <Link
+          to="/app/crm"
+          search={{ tipo: undefined, cliente_id: undefined }}
+          className="text-xs font-semibold inline-flex items-center gap-1"
+          style={{ color: PRIMARY }}
+        >
           <IconArrowLeft size={14} /> Voltar para CRM
         </Link>
         <div className="mt-6 text-sm text-muted-foreground">Cliente não encontrado.</div>
@@ -297,7 +334,14 @@ function ClienteProfilePage() {
   }
 
   const endereco = (cliente.endereco || {}) as any;
-  const enderecoStr = [endereco.rua, endereco.numero, endereco.bairro, endereco.cidade, endereco.uf, endereco.cep]
+  const enderecoStr = [
+    endereco.rua,
+    endereco.numero,
+    endereco.bairro,
+    endereco.cidade,
+    endereco.uf,
+    endereco.cep,
+  ]
     .filter(Boolean)
     .join(", ");
 
@@ -306,7 +350,12 @@ function ClienteProfilePage() {
 
   return (
     <div className="p-6 max-w-[1400px] mx-auto space-y-6">
-      <Link to="/app/crm" search={{ tipo: undefined, cliente_id: undefined }} className="text-xs font-semibold inline-flex items-center gap-1" style={{ color: PRIMARY }}>
+      <Link
+        to="/app/crm"
+        search={{ tipo: undefined, cliente_id: undefined }}
+        className="text-xs font-semibold inline-flex items-center gap-1"
+        style={{ color: PRIMARY }}
+      >
         <IconArrowLeft size={14} /> Voltar para CRM
       </Link>
 
@@ -330,8 +379,8 @@ function ClienteProfilePage() {
                     b.tone === "vip"
                       ? { background: "#EEEDFE", color: "#534AB7" }
                       : b.tone === "loyal"
-                      ? { background: "#EAF3DE", color: "#3B6D11" }
-                      : { background: "#FAEEDA", color: "#854F0B" }
+                        ? { background: "#EAF3DE", color: "#3B6D11" }
+                        : { background: "#FAEEDA", color: "#854F0B" }
                   }
                 >
                   {b.tone === "vip" && <IconCrown size={12} className="mr-1" />}
@@ -384,7 +433,12 @@ function ClienteProfilePage() {
               : "sem compras"
           }
         />
-        <KpiCard icon={<IconReceipt size={18} />} label="Ticket médio" value={brl(ticketMedio)} sub="por compra" />
+        <KpiCard
+          icon={<IconReceipt size={18} />}
+          label="Ticket médio"
+          value={brl(ticketMedio)}
+          sub="por compra"
+        />
         <KpiCard
           icon={<IconCoins size={18} />}
           label="Pontos de fidelidade"
@@ -401,11 +455,23 @@ function ClienteProfilePage() {
           <Field
             icon={<IconCake size={14} />}
             label="Nascimento"
-            value={cliente.data_nascimento ? `${fmtDate(cliente.data_nascimento)} (${calcAge(cliente.data_nascimento)} anos)` : "—"}
+            value={
+              cliente.data_nascimento
+                ? `${fmtDate(cliente.data_nascimento)} (${calcAge(cliente.data_nascimento)} anos)`
+                : "—"
+            }
           />
           <Field icon={<IconMapPin size={14} />} label="Endereço" value={enderecoStr || "—"} />
-          <Field icon={<IconCalendar size={14} />} label="Cadastrado em" value={fmtDate(cliente.created_at)} />
-          <Field icon={<IconTag size={14} />} label="Segmento principal" value={cliente.segmento || "—"} />
+          <Field
+            icon={<IconCalendar size={14} />}
+            label="Cadastrado em"
+            value={fmtDate(cliente.created_at)}
+          />
+          <Field
+            icon={<IconTag size={14} />}
+            label="Segmento principal"
+            value={cliente.segmento || "—"}
+          />
           <Field
             icon={<IconCircleCheck size={14} />}
             label="Status"
@@ -418,7 +484,11 @@ function ClienteProfilePage() {
             <p className="text-[12px] font-semibold text-muted-foreground mb-2">Segmentos</p>
             <div className="flex flex-wrap gap-2">
               {segmentos.map((s) => (
-                <Badge key={s} className="font-semibold text-[12px] border-none" style={{ background: "#EEEDFE", color: "#534AB7" }}>
+                <Badge
+                  key={s}
+                  className="font-semibold text-[12px] border-none"
+                  style={{ background: "#EEEDFE", color: "#534AB7" }}
+                >
                   {s}
                 </Badge>
               ))}
@@ -428,8 +498,12 @@ function ClienteProfilePage() {
 
         {(cliente.metadata as any)?.preferencias && (
           <div className="mt-4">
-            <p className="text-[12px] font-semibold text-muted-foreground mb-2">Preferências e anotações</p>
-            <p className="text-[13px] text-foreground whitespace-pre-wrap">{(cliente.metadata as any).preferencias}</p>
+            <p className="text-[12px] font-semibold text-muted-foreground mb-2">
+              Preferências e anotações
+            </p>
+            <p className="text-[13px] text-foreground whitespace-pre-wrap">
+              {(cliente.metadata as any).preferencias}
+            </p>
           </div>
         )}
       </section>
@@ -439,20 +513,25 @@ function ClienteProfilePage() {
         <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
           <h2 className="text-base font-semibold text-foreground">Histórico completo</h2>
           <div className="flex flex-wrap gap-2">
-            {(["tudo", "compra", "troca", "pagamento", "mensagem", "cancelamento"] as const).map((f) => (
-              <button
-                key={f}
-                onClick={() => { setFilter(f); setLimit(10); }}
-                className="px-3 py-1.5 rounded-full text-[12px] font-semibold border transition-colors"
-                style={
-                  filter === f
-                    ? { background: PRIMARY, color: "#fff", borderColor: PRIMARY }
-                    : { background: "transparent", color: "#475569", borderColor: "#e2e8f0" }
-                }
-              >
-                {f === "tudo" ? "Tudo" : TYPE_STYLE[f].label}
-              </button>
-            ))}
+            {(["tudo", "compra", "troca", "pagamento", "mensagem", "cancelamento"] as const).map(
+              (f) => (
+                <button
+                  key={f}
+                  onClick={() => {
+                    setFilter(f);
+                    setLimit(10);
+                  }}
+                  className="px-3 py-1.5 rounded-full text-[12px] font-semibold border transition-colors"
+                  style={
+                    filter === f
+                      ? { background: PRIMARY, color: "#fff", borderColor: PRIMARY }
+                      : { background: "transparent", color: "#475569", borderColor: "#e2e8f0" }
+                  }
+                >
+                  {f === "tudo" ? "Tudo" : TYPE_STYLE[f].label}
+                </button>
+              ),
+            )}
           </div>
         </div>
 
@@ -466,7 +545,10 @@ function ClienteProfilePage() {
               const st = TYPE_STYLE[e.type];
               const Icon = st.Icon;
               return (
-                <li key={e.id} className="flex items-start gap-3 p-3 rounded-xl border border-border">
+                <li
+                  key={e.id}
+                  className="flex items-start gap-3 p-3 rounded-xl border border-border"
+                >
                   <div
                     className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0"
                     style={{ background: st.bg, color: st.color }}
@@ -479,14 +561,22 @@ function ClienteProfilePage() {
                       {e.value && (
                         <p
                           className="text-[13px] font-semibold"
-                          style={e.type === "cancelamento" ? { color: "#aaa", textDecoration: "line-through" } : undefined}
+                          style={
+                            e.type === "cancelamento"
+                              ? { color: "#aaa", textDecoration: "line-through" }
+                              : undefined
+                          }
                         >
                           {e.value}
                         </p>
                       )}
                     </div>
-                    {e.detail && <p className="text-[12px] text-muted-foreground mt-0.5">{e.detail}</p>}
-                    <p className="text-[12px] text-muted-foreground mt-0.5">{fmtDateTime(e.date)}</p>
+                    {e.detail && (
+                      <p className="text-[12px] text-muted-foreground mt-0.5">{e.detail}</p>
+                    )}
+                    <p className="text-[12px] text-muted-foreground mt-0.5">
+                      {fmtDateTime(e.date)}
+                    </p>
                   </div>
                 </li>
               );
@@ -496,7 +586,11 @@ function ClienteProfilePage() {
 
         {filtered.length > visible.length && (
           <div className="mt-4 flex justify-center">
-            <Button variant="outline" className="font-semibold" onClick={() => setLimit((l) => l + 10)}>
+            <Button
+              variant="outline"
+              className="font-semibold"
+              onClick={() => setLimit((l) => l + 10)}
+            >
               Carregar mais
             </Button>
           </div>
@@ -510,7 +604,9 @@ function ClienteProfilePage() {
           <div className="rounded-xl border border-border p-4">
             <p className="text-[12px] font-semibold text-muted-foreground">Média CSAT</p>
             <div className="flex items-center gap-2 mt-2">
-              <span className="text-xl font-semibold text-foreground">{avgCsat ? avgCsat.toFixed(1) : "—"}</span>
+              <span className="text-xl font-semibold text-foreground">
+                {avgCsat ? avgCsat.toFixed(1) : "—"}
+              </span>
               <div className="flex gap-0.5">
                 {[1, 2, 3, 4, 5].map((i) => (
                   <IconStarFilled
@@ -527,7 +623,9 @@ function ClienteProfilePage() {
           <div className="rounded-xl border border-border p-4">
             <p className="text-[12px] font-semibold text-muted-foreground">Última nota NPS</p>
             <div className="flex items-center gap-2 mt-2">
-              <span className="text-xl font-semibold text-foreground">{lastNps ? `${lastNps.nota}/10` : "—"}</span>
+              <span className="text-xl font-semibold text-foreground">
+                {lastNps ? `${lastNps.nota}/10` : "—"}
+              </span>
               {npsClass && (
                 <Badge
                   className="font-semibold text-[12px] border-none"
@@ -535,8 +633,8 @@ function ClienteProfilePage() {
                     npsClass === "Promotor"
                       ? { background: "#EAF3DE", color: "#3B6D11" }
                       : npsClass === "Neutro"
-                      ? { background: "#FAEEDA", color: "#854F0B" }
-                      : { background: "#FCEBEB", color: "#A32D2D" }
+                        ? { background: "#FAEEDA", color: "#854F0B" }
+                        : { background: "#FCEBEB", color: "#A32D2D" }
                   }
                 >
                   {npsClass}
@@ -558,7 +656,17 @@ function ClienteProfilePage() {
   );
 }
 
-function KpiCard({ icon, label, value, sub }: { icon: React.ReactNode; label: string; value: string; sub?: string }) {
+function KpiCard({
+  icon,
+  label,
+  value,
+  sub,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  value: string;
+  sub?: string;
+}) {
   return (
     <div className="rounded-xl border border-border bg-card p-4">
       <div className="flex items-center gap-2 text-muted-foreground">

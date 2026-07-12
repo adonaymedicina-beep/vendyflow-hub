@@ -10,7 +10,6 @@
  *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
  */
 
-
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
@@ -25,19 +24,11 @@ serve(async (req) => {
   }
 
   try {
-    const { 
-      email, 
-      name, 
-      planName, 
-      startDate, 
-      endDate, 
-      accessLink, 
-      supportInfo 
-    } = await req.json();
+    const { email, name, planName, startDate, endDate, accessLink, supportInfo } = await req.json();
 
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
 
     // Logging the intent
@@ -47,7 +38,7 @@ serve(async (req) => {
         recipient_email: email,
         subject: "Bem-vindo à Vendy360!",
         type: "welcome_email",
-        status: "pending"
+        status: "pending",
       })
       .select()
       .single();
@@ -56,16 +47,16 @@ serve(async (req) => {
 
     // Here you would integrate with Resend, Postmark, or Lovable Emails
     // For now, we simulate the send and update the log
-    
+
     // const res = await fetch("https://api.resend.com/emails", { ... });
-    
+
     const success = true; // Simulation
 
     await supabase
       .from("email_logs")
       .update({
         status: success ? "sent" : "failed",
-        error_message: success ? null : "Failed to send email"
+        error_message: success ? null : "Failed to send email",
       })
       .eq("id", logData.id);
 
@@ -73,7 +64,6 @@ serve(async (req) => {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
       status: 200,
     });
-
   } catch (error) {
     return new Response(JSON.stringify({ error: error.message }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },

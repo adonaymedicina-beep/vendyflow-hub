@@ -42,7 +42,10 @@ export function buildLuBotOperacionalTools(supabase: SupabaseClient, ctx: Operac
         metodo_pagamento: z
           .enum(["dinheiro", "pix", "cartao_debito", "cartao_credito", "boleto", "transferencia"])
           .optional(),
-        pago: z.boolean().default(true).describe("True = já foi pago hoje. False = é uma conta a pagar futura"),
+        pago: z
+          .boolean()
+          .default(true)
+          .describe("True = já foi pago hoje. False = é uma conta a pagar futura"),
         data_vencimento: z.string().optional().describe("YYYY-MM-DD se for futura"),
       }),
       execute: async (i) => {
@@ -66,7 +69,11 @@ export function buildLuBotOperacionalTools(supabase: SupabaseClient, ctx: Operac
           .select("id")
           .single();
         if (error) return { erro: error.message };
-        return { ok: true, id: data.id, mensagem: `Despesa de ${fmt(valor)} lançada (${i.descricao}).` };
+        return {
+          ok: true,
+          id: data.id,
+          mensagem: `Despesa de ${fmt(valor)} lançada (${i.descricao}).`,
+        };
       },
     }),
 
@@ -107,13 +114,24 @@ export function buildLuBotOperacionalTools(supabase: SupabaseClient, ctx: Operac
       description: "Resumo de vendas do dia atual (quantidade e total).",
       inputSchema: z.object({}),
       execute: async () => {
-        const inicio = new Date(); inicio.setHours(0, 0, 0, 0);
-        let q = supabase.from("vendas").select("total").eq("tenant_id", ctx.tenantId).eq("status", "finalizada").neq("status", "cancelada").gte("created_at", inicio.toISOString());
+        const inicio = new Date();
+        inicio.setHours(0, 0, 0, 0);
+        let q = supabase
+          .from("vendas")
+          .select("total")
+          .eq("tenant_id", ctx.tenantId)
+          .eq("status", "finalizada")
+          .neq("status", "cancelada")
+          .gte("created_at", inicio.toISOString());
         if (ctx.lojaId) q = q.eq("loja_id", ctx.lojaId);
         const { data, error } = await q;
         if (error) return { erro: error.message };
         const total = (data || []).reduce((s, v: any) => s + (v.total || 0), 0);
-        return { quantidade: data?.length || 0, total_centavos: total, total_formatado: fmt(total) };
+        return {
+          quantidade: data?.length || 0,
+          total_centavos: total,
+          total_formatado: fmt(total),
+        };
       },
     }),
 
@@ -121,16 +139,27 @@ export function buildLuBotOperacionalTools(supabase: SupabaseClient, ctx: Operac
       description: "Saldo do caixa atual (sessão aberta) + entradas/saídas do dia.",
       inputSchema: z.object({}),
       execute: async () => {
-        let qS = supabase.from("caixa_sessoes").select("id, saldo_inicial, aberto_em").eq("tenant_id", ctx.tenantId).eq("status", "aberto");
+        let qS = supabase
+          .from("caixa_sessoes")
+          .select("id, saldo_inicial, aberto_em")
+          .eq("tenant_id", ctx.tenantId)
+          .eq("status", "aberto");
         if (ctx.lojaId) qS = qS.eq("loja_id", ctx.lojaId);
-        const { data: sessao } = await qS.order("aberto_em", { ascending: false }).limit(1).maybeSingle();
+        const { data: sessao } = await qS
+          .order("aberto_em", { ascending: false })
+          .limit(1)
+          .maybeSingle();
         if (!sessao) return { mensagem: "Não há caixa aberto no momento." };
         const { data: movs } = await supabase
           .from("caixa_movimentacoes")
           .select("tipo, valor")
           .eq("sessao_id", sessao.id);
-        const entradas = (movs || []).filter((m: any) => m.tipo === "entrada" || m.tipo === "venda").reduce((s, m: any) => s + (m.valor || 0), 0);
-        const saidas = (movs || []).filter((m: any) => m.tipo === "saida" || m.tipo === "sangria").reduce((s, m: any) => s + (m.valor || 0), 0);
+        const entradas = (movs || [])
+          .filter((m: any) => m.tipo === "entrada" || m.tipo === "venda")
+          .reduce((s, m: any) => s + (m.valor || 0), 0);
+        const saidas = (movs || [])
+          .filter((m: any) => m.tipo === "saida" || m.tipo === "sangria")
+          .reduce((s, m: any) => s + (m.valor || 0), 0);
         const saldo = (sessao.saldo_inicial || 0) + entradas - saidas;
         return {
           aberto_desde: sessao.aberto_em,
@@ -179,7 +208,9 @@ export function buildLuBotOperacionalTools(supabase: SupabaseClient, ctx: Operac
       }),
       execute: async ({ data_inicio, data_fim }) => {
         const hoje = new Date();
-        const ini = data_inicio || new Date(hoje.getFullYear(), hoje.getMonth(), 1).toISOString().slice(0, 10);
+        const ini =
+          data_inicio ||
+          new Date(hoje.getFullYear(), hoje.getMonth(), 1).toISOString().slice(0, 10);
         const fim = data_fim || hoje.toISOString().slice(0, 10);
         let q = supabase
           .from("lancamentos_financeiros")
@@ -191,8 +222,12 @@ export function buildLuBotOperacionalTools(supabase: SupabaseClient, ctx: Operac
         if (ctx.lojaId) q = q.eq("loja_id", ctx.lojaId);
         const { data, error } = await q;
         if (error) return { erro: error.message };
-        const receitas = (data || []).filter((l: any) => l.tipo === "receita").reduce((s, l: any) => s + (l.valor || 0), 0);
-        const despesas = (data || []).filter((l: any) => l.tipo === "despesa").reduce((s, l: any) => s + (l.valor || 0), 0);
+        const receitas = (data || [])
+          .filter((l: any) => l.tipo === "receita")
+          .reduce((s, l: any) => s + (l.valor || 0), 0);
+        const despesas = (data || [])
+          .filter((l: any) => l.tipo === "despesa")
+          .reduce((s, l: any) => s + (l.valor || 0), 0);
         return {
           periodo: { inicio: ini, fim },
           receitas: fmt(receitas),
@@ -206,8 +241,20 @@ export function buildLuBotOperacionalTools(supabase: SupabaseClient, ctx: Operac
       description:
         "Lista clientes que não compram há mais de N dias. Use quando o usuário perguntar sobre clientes inativos, quem sumiu, quem não volta, clientes em risco.",
       inputSchema: z.object({
-        dias: z.number().int().min(1).max(365).default(60).describe("Mínimo de dias sem compra. Default: 60"),
-        limite: z.number().int().min(1).max(20).default(10).describe("Quantidade máxima de clientes"),
+        dias: z
+          .number()
+          .int()
+          .min(1)
+          .max(365)
+          .default(60)
+          .describe("Mínimo de dias sem compra. Default: 60"),
+        limite: z
+          .number()
+          .int()
+          .min(1)
+          .max(20)
+          .default(10)
+          .describe("Quantidade máxima de clientes"),
       }),
       execute: async ({ dias, limite }) => {
         const corte = new Date(Date.now() - dias * 86400000).toISOString();
@@ -243,12 +290,20 @@ export function buildLuBotOperacionalTools(supabase: SupabaseClient, ctx: Operac
       description:
         "Lista produtos com estoque baixo (abaixo de um limite). Use quando o usuário perguntar sobre produtos acabando, estoque crítico, o que está em falta, risco de ruptura.",
       inputSchema: z.object({
-        limite_estoque: z.number().int().min(0).max(20).default(5).describe("Estoque máximo para considerar crítico. Default: 5"),
+        limite_estoque: z
+          .number()
+          .int()
+          .min(0)
+          .max(20)
+          .default(5)
+          .describe("Estoque máximo para considerar crítico. Default: 5"),
       }),
       execute: async ({ limite_estoque }) => {
         const { data, error } = await supabase
           .from("produto_variantes")
-          .select("id, nome, cor, tamanho, estoque, produtos(id, nome, tenant_id, ativo, preco_venda, categoria_id, categorias(nome))")
+          .select(
+            "id, nome, cor, tamanho, estoque, produtos(id, nome, tenant_id, ativo, preco_venda, categoria_id, categorias(nome))",
+          )
           .eq("ativo", true)
           .lte("estoque", limite_estoque)
           .gte("estoque", 0)
@@ -278,7 +333,13 @@ export function buildLuBotOperacionalTools(supabase: SupabaseClient, ctx: Operac
       description:
         "Lista os clientes que mais compraram (por valor total). Use quando o usuário perguntar sobre top clientes, melhores clientes, clientes VIP, quem mais compra.",
       inputSchema: z.object({
-        limite: z.number().int().min(1).max(20).default(10).describe("Quantidade de clientes. Default: 10"),
+        limite: z
+          .number()
+          .int()
+          .min(1)
+          .max(20)
+          .default(10)
+          .describe("Quantidade de clientes. Default: 10"),
       }),
       execute: async ({ limite }) => {
         const { data, error } = await supabase
@@ -311,7 +372,13 @@ export function buildLuBotOperacionalTools(supabase: SupabaseClient, ctx: Operac
       description:
         "Calcula a margem de contribuição do período: receita de vendas menos despesas lançadas. Use quando o usuário perguntar sobre margem, lucro, resultado, quanto sobrou, análise financeira.",
       inputSchema: z.object({
-        dias: z.number().int().min(1).max(365).default(30).describe("Período em dias a analisar. Default: 30 (último mês)"),
+        dias: z
+          .number()
+          .int()
+          .min(1)
+          .max(365)
+          .default(30)
+          .describe("Período em dias a analisar. Default: 30 (último mês)"),
       }),
       execute: async ({ dias }) => {
         const corte = new Date(Date.now() - dias * 86400000).toISOString();

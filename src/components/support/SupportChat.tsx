@@ -103,10 +103,8 @@ export const SupportChat: React.FC<Props> = ({ role, compact }) => {
     // realtime: tickets
     const ch = supabase
       .channel(`support-tickets-${role}`)
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "support_tickets" },
-        () => loadTickets(),
+      .on("postgres_changes", { event: "*", schema: "public", table: "support_tickets" }, () =>
+        loadTickets(),
       )
       .subscribe();
     return () => {
@@ -134,13 +132,22 @@ export const SupportChat: React.FC<Props> = ({ role, compact }) => {
 
     // Reset unread counter for this side
     const resetField = role === "admin" ? { unread_admin: 0 } : { unread_user: 0 };
-    supabase.from("support_tickets").update(resetField).eq("id", activeId).then(() => {});
+    supabase
+      .from("support_tickets")
+      .update(resetField)
+      .eq("id", activeId)
+      .then(() => {});
 
     const ch = supabase
       .channel(`support-msg-${activeId}`)
       .on(
         "postgres_changes",
-        { event: "INSERT", schema: "public", table: "support_messages", filter: `ticket_id=eq.${activeId}` },
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "support_messages",
+          filter: `ticket_id=eq.${activeId}`,
+        },
         (payload) => {
           setMessages((prev) => [...prev, payload.new as Message]);
         },
@@ -211,14 +218,21 @@ export const SupportChat: React.FC<Props> = ({ role, compact }) => {
 
   const closeTicket = async () => {
     if (!activeId) return;
-    const { error } = await supabase.from("support_tickets").update({ status: "closed" }).eq("id", activeId);
-    if (error) { toast.error(error.message || "Erro ao fechar chamado"); return; }
+    const { error } = await supabase
+      .from("support_tickets")
+      .update({ status: "closed" })
+      .eq("id", activeId);
+    if (error) {
+      toast.error(error.message || "Erro ao fechar chamado");
+      return;
+    }
     loadTickets();
   };
 
-
   const downloadAttachment = async (path: string, name: string) => {
-    const { data, error } = await supabase.storage.from("support-attachments").createSignedUrl(path, 60);
+    const { data, error } = await supabase.storage
+      .from("support-attachments")
+      .createSignedUrl(path, 60);
     if (error || !data) {
       toast.error("Não foi possível abrir anexo");
       return;
@@ -231,7 +245,9 @@ export const SupportChat: React.FC<Props> = ({ role, compact }) => {
   return (
     <div className="flex h-full min-h-0 bg-white rounded-2xl border border-slate-100 overflow-hidden">
       {/* SIDEBAR DE TICKETS */}
-      <aside className={cn("w-72 border-r border-slate-100 flex flex-col min-h-0", compact && "w-60")}>
+      <aside
+        className={cn("w-72 border-r border-slate-100 flex flex-col min-h-0", compact && "w-60")}
+      >
         <div className="p-4 border-b border-slate-100 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <LifeBuoy className="w-4 h-4 text-blue-600" />
@@ -240,7 +256,12 @@ export const SupportChat: React.FC<Props> = ({ role, compact }) => {
             </p>
           </div>
           {role === "user" && (
-            <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => setShowNew((s) => !s)}>
+            <Button
+              size="icon"
+              variant="ghost"
+              className="h-7 w-7"
+              onClick={() => setShowNew((s) => !s)}
+            >
               {showNew ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
             </Button>
           )}
@@ -256,7 +277,10 @@ export const SupportChat: React.FC<Props> = ({ role, compact }) => {
               onKeyDown={(e) => e.key === "Enter" && createTicket()}
               className="h-9 text-sm"
             />
-            <Button onClick={createTicket} className="w-full h-9 text-xs font-black bg-blue-600 hover:bg-blue-700">
+            <Button
+              onClick={createTicket}
+              className="w-full h-9 text-xs font-black bg-blue-600 hover:bg-blue-700"
+            >
               Abrir chamado
             </Button>
           </div>
@@ -280,7 +304,9 @@ export const SupportChat: React.FC<Props> = ({ role, compact }) => {
                 )}
               >
                 <div className="flex items-start justify-between gap-2 mb-1">
-                  <p className="font-black text-xs text-slate-900 line-clamp-1 flex-1">{t.subject}</p>
+                  <p className="font-black text-xs text-slate-900 line-clamp-1 flex-1">
+                    {t.subject}
+                  </p>
                   {unread > 0 && (
                     <span className="bg-red-500 text-white text-[9px] font-black rounded-full px-1.5 py-0.5 shrink-0">
                       {unread}
@@ -288,7 +314,12 @@ export const SupportChat: React.FC<Props> = ({ role, compact }) => {
                   )}
                 </div>
                 <div className="flex items-center justify-between">
-                  <Badge className={cn("text-[9px] font-black border-none rounded", statusColor[t.status])}>
+                  <Badge
+                    className={cn(
+                      "text-[9px] font-black border-none rounded",
+                      statusColor[t.status],
+                    )}
+                  >
                     {statusLabel[t.status]}
                   </Badge>
                   <span className="text-[10px] font-semibold text-slate-400">
@@ -319,7 +350,12 @@ export const SupportChat: React.FC<Props> = ({ role, compact }) => {
                 </p>
               </div>
               {active.status !== "closed" && (
-                <Button variant="ghost" size="sm" onClick={closeTicket} className="text-xs font-black text-slate-400">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={closeTicket}
+                  className="text-xs font-black text-slate-400"
+                >
                   Fechar
                 </Button>
               )}
@@ -376,9 +412,15 @@ export const SupportChat: React.FC<Props> = ({ role, compact }) => {
                 {files.length > 0 && (
                   <div className="flex flex-wrap gap-1">
                     {files.map((f, i) => (
-                      <Badge key={i} className="bg-slate-100 text-slate-700 border-none text-[10px] font-bold">
+                      <Badge
+                        key={i}
+                        className="bg-slate-100 text-slate-700 border-none text-[10px] font-bold"
+                      >
                         {f.name}
-                        <button onClick={() => setFiles(files.filter((_, j) => j !== i))} className="ml-1">
+                        <button
+                          onClick={() => setFiles(files.filter((_, j) => j !== i))}
+                          className="ml-1"
+                        >
                           <X className="w-3 h-3" />
                         </button>
                       </Badge>
@@ -413,7 +455,11 @@ export const SupportChat: React.FC<Props> = ({ role, compact }) => {
                     disabled={sending}
                     className="h-10 bg-blue-600 hover:bg-blue-700"
                   >
-                    {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
+                    {sending ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : (
+                      <Send className="w-4 h-4" />
+                    )}
                   </Button>
                 </div>
               </div>

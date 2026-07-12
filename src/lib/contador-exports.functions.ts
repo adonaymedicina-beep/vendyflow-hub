@@ -15,13 +15,20 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 export const exportarXmlNotasFiscaisServer = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: { ano?: number }) => ({
-    ano: data?.ano && Number.isInteger(data.ano) && data.ano > 2000 && data.ano < 3000
-      ? data.ano
-      : undefined,
+    ano:
+      data?.ano && Number.isInteger(data.ano) && data.ano > 2000 && data.ano < 3000
+        ? data.ano
+        : undefined,
   }))
   .handler(async ({ data, context }) => {
     const { gerarZipXmlNotasFiscais } = await import("./contador-exports.server");
-    const ip = (() => { try { return getRequestIP({ xForwardedFor: true }) ?? null; } catch { return null; } })();
+    const ip = (() => {
+      try {
+        return getRequestIP({ xForwardedFor: true }) ?? null;
+      } catch {
+        return null;
+      }
+    })();
     return gerarZipXmlNotasFiscais({
       userId: context.userId,
       contadorEmail: (context.claims as { email?: string } | null)?.email ?? null,
@@ -33,13 +40,20 @@ export const exportarXmlNotasFiscaisServer = createServerFn({ method: "POST" })
 export const exportarRelatorioAnualServer = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: { ano?: number }) => ({
-    ano: data?.ano && Number.isInteger(data.ano) && data.ano > 2000 && data.ano < 3000
-      ? data.ano
-      : undefined,
+    ano:
+      data?.ano && Number.isInteger(data.ano) && data.ano > 2000 && data.ano < 3000
+        ? data.ano
+        : undefined,
   }))
   .handler(async ({ data, context }) => {
     const { gerarRelatorioAnual } = await import("./contador-exports.server");
-    const ip = (() => { try { return getRequestIP({ xForwardedFor: true }) ?? null; } catch { return null; } })();
+    const ip = (() => {
+      try {
+        return getRequestIP({ xForwardedFor: true }) ?? null;
+      } catch {
+        return null;
+      }
+    })();
     return gerarRelatorioAnual({
       userId: context.userId,
       contadorEmail: (context.claims as { email?: string } | null)?.email ?? null,
@@ -58,7 +72,13 @@ export const gerarLinkArquivoContadorServer = createServerFn({ method: "POST" })
   })
   .handler(async ({ data, context }) => {
     const { gerarLinkArquivoContador } = await import("./contador-exports.server");
-    const ip = (() => { try { return getRequestIP({ xForwardedFor: true }) ?? null; } catch { return null; } })();
+    const ip = (() => {
+      try {
+        return getRequestIP({ xForwardedFor: true }) ?? null;
+      } catch {
+        return null;
+      }
+    })();
     return gerarLinkArquivoContador({
       userId: context.userId,
       contadorEmail: (context.claims as { email?: string } | null)?.email ?? null,

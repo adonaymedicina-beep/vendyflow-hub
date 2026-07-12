@@ -52,8 +52,18 @@ const COLOR_DANGER = "#A32D2D";
 
 const MESES = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
 const MESES_LONGO = [
-  "janeiro", "fevereiro", "março", "abril", "maio", "junho",
-  "julho", "agosto", "setembro", "outubro", "novembro", "dezembro",
+  "janeiro",
+  "fevereiro",
+  "março",
+  "abril",
+  "maio",
+  "junho",
+  "julho",
+  "agosto",
+  "setembro",
+  "outubro",
+  "novembro",
+  "dezembro",
 ];
 
 function brl(v: number) {
@@ -183,13 +193,13 @@ function DashboardContador() {
 
   const faturamentoBruto = useMemo(
     () => (vendasMes ?? []).reduce((s, v) => s + Number(v.total ?? 0), 0) / 100,
-    [vendasMes]
+    [vendasMes],
   );
 
   const chartData = useMemo(() => {
     return Array.from({ length: 6 }, (_, i) => {
       const m = mesAtual - 5 + i;
-      const mesIdx = ((m - 1) % 12 + 12) % 12;
+      const mesIdx = (((m - 1) % 12) + 12) % 12;
       const anoRef = m <= 0 ? anoAtual - 1 : anoAtual;
       const total =
         (vendasAno ?? [])
@@ -219,7 +229,7 @@ function DashboardContador() {
       ? ((faturamentoBruto - cargaTributaria - faturamentoBruto * 0.4) / faturamentoBruto) * 100
       : 0;
   const vencidos = (vencimentos ?? []).filter(
-    (v) => v.status !== "pago" && v.data_vencimento < hojeStr
+    (v) => v.status !== "pago" && v.data_vencimento < hojeStr,
   );
   const impostosVencidos = vencidos.length;
   const valorVencido = vencidos.reduce((s, v) => s + Number(v.valor ?? 0), 0);
@@ -278,10 +288,34 @@ function DashboardContador() {
   }
 
   const documentos = [
-    { t: "Notas Fiscais (XML)", d: "Exportar todas as NFes emitidas", icon: FileText, bg: "#EEF2FF", color: COLOR_PRIMARY },
-    { t: "Extratos Bancários", d: "Movimentações do período", icon: DollarSign, bg: "#ECFDF5", color: COLOR_SUCCESS },
-    { t: "GIA / SPED Parcial", d: "Apuração fiscal consolidada", icon: Database, bg: "#FFFBEB", color: COLOR_AMBER },
-    { t: "Comprovantes Despesa", d: "Recibos e notas digitalizadas", icon: Receipt, bg: "#EFF6FF", color: "#1E40AF" },
+    {
+      t: "Notas Fiscais (XML)",
+      d: "Exportar todas as NFes emitidas",
+      icon: FileText,
+      bg: "#EEF2FF",
+      color: COLOR_PRIMARY,
+    },
+    {
+      t: "Extratos Bancários",
+      d: "Movimentações do período",
+      icon: DollarSign,
+      bg: "#ECFDF5",
+      color: COLOR_SUCCESS,
+    },
+    {
+      t: "GIA / SPED Parcial",
+      d: "Apuração fiscal consolidada",
+      icon: Database,
+      bg: "#FFFBEB",
+      color: COLOR_AMBER,
+    },
+    {
+      t: "Comprovantes Despesa",
+      d: "Recibos e notas digitalizadas",
+      icon: Receipt,
+      bg: "#EFF6FF",
+      color: "#1E40AF",
+    },
   ];
 
   return (
@@ -308,7 +342,9 @@ function DashboardContador() {
               try {
                 const res = await exportarXmlNotasFiscaisServer({ data: { ano: anoAtual } });
                 downloadBase64(res.contentBase64, res.filename, res.mime);
-                toast.success(`ZIP gerado: ${res.baixados}/${res.total} XML(s)${res.pendentes > 0 ? ` — ${res.pendentes} pendente(s)` : ""}`);
+                toast.success(
+                  `ZIP gerado: ${res.baixados}/${res.total} XML(s)${res.pendentes > 0 ? ` — ${res.pendentes} pendente(s)` : ""}`,
+                );
               } catch (e: any) {
                 toast.error(e?.message || "Erro ao exportar NFes");
               }
@@ -333,13 +369,14 @@ function DashboardContador() {
         </div>
       </div>
 
-
-
       {/* KPIs */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
         <div className="rounded-xl border border-slate-100 bg-white p-4">
           <div className="flex items-center gap-2 mb-3">
-            <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: "#EEF2FF" }}>
+            <div
+              className="w-7 h-7 rounded-lg flex items-center justify-center"
+              style={{ background: "#EEF2FF" }}
+            >
               <TrendingUp className="w-3.5 h-3.5" style={{ color: COLOR_PRIMARY }} />
             </div>
             <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
@@ -347,45 +384,63 @@ function DashboardContador() {
             </span>
           </div>
           <div className="text-2xl font-semibold text-slate-900">{brl(faturamentoBruto)}</div>
-          <div className="text-[11px] text-slate-500 mt-1">{MESES_LONGO[mesAtual - 1]} / {anoAtual}</div>
+          <div className="text-[11px] text-slate-500 mt-1">
+            {MESES_LONGO[mesAtual - 1]} / {anoAtual}
+          </div>
         </div>
 
         <div className="rounded-xl border border-slate-100 bg-white p-4">
           <div className="flex items-center gap-2 mb-3">
-            <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: "#FFFBEB" }}>
+            <div
+              className="w-7 h-7 rounded-lg flex items-center justify-center"
+              style={{ background: "#FFFBEB" }}
+            >
               <BarChart3 className="w-3.5 h-3.5" style={{ color: COLOR_AMBER }} />
             </div>
             <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
               Carga tributária
             </span>
           </div>
-          <div className="text-2xl font-semibold" style={{ color: COLOR_AMBER }}>{brl(cargaTributaria)}</div>
+          <div className="text-2xl font-semibold" style={{ color: COLOR_AMBER }}>
+            {brl(cargaTributaria)}
+          </div>
           <div className="text-[11px] text-slate-500 mt-1">≈ 6,2% do faturamento</div>
         </div>
 
         <div className="rounded-xl border border-slate-100 bg-white p-4">
           <div className="flex items-center gap-2 mb-3">
-            <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: "#ECFDF5" }}>
+            <div
+              className="w-7 h-7 rounded-lg flex items-center justify-center"
+              style={{ background: "#ECFDF5" }}
+            >
               <TrendingDown className="w-3.5 h-3.5" style={{ color: COLOR_SUCCESS }} />
             </div>
             <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
               Margem líquida
             </span>
           </div>
-          <div className="text-2xl font-semibold" style={{ color: COLOR_SUCCESS }}>{margemLiquida.toFixed(1)}%</div>
+          <div className="text-2xl font-semibold" style={{ color: COLOR_SUCCESS }}>
+            {margemLiquida.toFixed(1)}%
+          </div>
           <div className="text-[11px] text-slate-500 mt-1">Após impostos e custos est.</div>
         </div>
 
         <div className="rounded-xl border border-slate-100 bg-white p-4">
           <div className="flex items-center gap-2 mb-3">
-            <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: "#FEF2F2" }}>
+            <div
+              className="w-7 h-7 rounded-lg flex items-center justify-center"
+              style={{ background: "#FEF2F2" }}
+            >
               <AlertCircle className="w-3.5 h-3.5" style={{ color: COLOR_DANGER }} />
             </div>
             <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
               Impostos vencidos
             </span>
           </div>
-          <div className="text-2xl font-semibold" style={{ color: impostosVencidos > 0 ? COLOR_DANGER : "#0F172A" }}>
+          <div
+            className="text-2xl font-semibold"
+            style={{ color: impostosVencidos > 0 ? COLOR_DANGER : "#0F172A" }}
+          >
             {impostosVencidos}
           </div>
           {impostosVencidos > 0 && (
@@ -409,22 +464,39 @@ function DashboardContador() {
                 <h3 className="text-sm font-semibold text-slate-900">
                   Desempenho fiscal — {anoAtual}
                 </h3>
-                <p className="text-[11px] text-slate-500">Faturamento bruto vs impostos estimados</p>
+                <p className="text-[11px] text-slate-500">
+                  Faturamento bruto vs impostos estimados
+                </p>
               </div>
             </div>
             <div className="h-[200px]">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={chartData} margin={{ top: 4, right: 8, left: 0, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" />
-                  <XAxis dataKey="mes" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: "#64748B" }} />
-                  <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: "#64748B" }} tickFormatter={(v) => `R$${(v / 1000).toFixed(0)}k`} />
+                  <XAxis
+                    dataKey="mes"
+                    axisLine={false}
+                    tickLine={false}
+                    tick={{ fontSize: 11, fill: "#64748B" }}
+                  />
+                  <YAxis
+                    axisLine={false}
+                    tickLine={false}
+                    tick={{ fontSize: 11, fill: "#64748B" }}
+                    tickFormatter={(v) => `R$${(v / 1000).toFixed(0)}k`}
+                  />
                   <Tooltip
                     cursor={{ fill: "#F8FAFC" }}
                     contentStyle={{ borderRadius: 12, border: "1px solid #E2E8F0", fontSize: 12 }}
                     formatter={(value: number) => brl(value)}
                   />
                   <Legend wrapperStyle={{ fontSize: 11 }} iconType="circle" />
-                  <Bar dataKey="faturamento" name="Faturamento" fill={COLOR_PRIMARY} radius={[4, 4, 0, 0]} />
+                  <Bar
+                    dataKey="faturamento"
+                    name="Faturamento"
+                    fill={COLOR_PRIMARY}
+                    radius={[4, 4, 0, 0]}
+                  />
                   <Bar dataKey="impostos" name="Impostos" fill={COLOR_TAX} radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
@@ -495,7 +567,9 @@ function DashboardContador() {
               <div className="space-y-2">
                 {vencimentosOrdenados.map((v) => {
                   const dias = diasAteHoje(v.data_vencimento);
-                  const dataFmt = new Date(v.data_vencimento + "T00:00:00").toLocaleDateString("pt-BR");
+                  const dataFmt = new Date(v.data_vencimento + "T00:00:00").toLocaleDateString(
+                    "pt-BR",
+                  );
                   let infoDias = "";
                   if (v.status === "pago") infoDias = "Quitado";
                   else if (dias < 0) infoDias = `${Math.abs(dias)}d em atraso`;
