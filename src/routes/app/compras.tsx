@@ -651,6 +651,7 @@ function ItensSection({
           "id, nome, cor, tamanho, produto_id, produto:produtos!inner(nome, sku, tenant_id)"
         )
         .eq("tenant_id", tenantId!)
+        .eq("ativo", true)
         .limit(20);
       if (error) throw error;
       const termo = busca.toLowerCase();
