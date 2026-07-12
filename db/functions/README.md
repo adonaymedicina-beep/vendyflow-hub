@@ -1,34 +1,32 @@
 # Funções SQL versionadas
 
-Cada arquivo aqui é a **fonte da verdade** do corpo de uma função Postgres crítica.
-Toda alteração vira um diff legível no git, em vez de reaparecer como uma
-migration nova reescrevendo tudo do zero (foi assim que a `finalizar_venda`
-reintroduziu 6 defeitos críticos).
+Este diretório contém definições de funções SQL cujo corpo canônico vive
+em migrations e é espelhado aqui só para revisão em code review.
 
-## Fluxo para alterar `finalizar_venda`
+## `encrypt_sensitive_data` / `decrypt_sensitive_data`
 
-1. Edite **`db/functions/finalizar_venda.sql`** — o arquivo inteiro é passado
-   ao Postgres como um `CREATE OR REPLACE FUNCTION`. Não crie migrations
-   soltas com o corpo da função inline.
-2. Gere uma migration que aplica esse arquivo:
+Estas funções usam uma chave simétrica lida do GUC `app.settings.encryption_key`
+(fallback literal em ambientes antigos — em processo de rotação).
 
-   ```bash
-   bash scripts/sync-sql-function.sh finalizar_venda
-   ```
+### Rotação de chave — procedimento obrigatório
 
-   Isso cria `supabase/migrations/<timestamp>_sync_finalizar_venda.sql` contendo
-   exatamente o conteúdo atual de `db/functions/finalizar_venda.sql`.
-3. Commit **os dois arquivos juntos** (o `.sql` da função + a migration gerada).
-   O PR mostra o diff real da função — não um paredão de 500 linhas novas.
-4. Rode `bun run test:integration` antes de subir. A suíte de integração
-   (`src/lib/__tests__/integration/finalizar-venda.test.ts`) é a rede que
-   pega regressões.
+**Alterar a chave sem re-encriptar dados existentes deixa todos os registros
+antigos ilegíveis (retornam `NULL` no `decrypt_sensitive_data`).** Por isso a
+rotação exige o seguinte fluxo, em uma migration única e transacional:
 
-## Regras
+1. Ler todos os registros criptografados de cada tabela que use as funções
+   (ex.: `configuracoes_zapi.instance_token`, `funcionarios.cpf`, etc.).
+2. Decriptar com a chave antiga.
+3. Trocar a chave (`ALTER DATABASE ... SET app.settings.encryption_key = ...`
+   ou equivalente via `set_config`).
+4. Re-encriptar cada registro com a chave nova e escrever de volta.
+5. Só depois disso remover a chave antiga do vault/segredo.
 
-- Nunca edite migrations antigas de `finalizar_venda` — elas são histórico.
-- Nunca crie uma migration nova com `CREATE OR REPLACE FUNCTION public.finalizar_venda`
-  inline. Passe sempre pelo arquivo canônico.
-- Se precisar de uma alteração que não seja só corpo (assinatura, grants,
-  policies), coloque isso em uma migration separada, mas mantenha o corpo
-  aqui.
+O passo 1-4 deve rodar dentro da mesma transação: se a escrita falhar, o
+`ROLLBACK` restaura o estado anterior (chave antiga + dados na chave antiga).
+
+### Permissões
+
+`EXECUTE` está revogado de `PUBLIC`, `anon` e `authenticated`. Apenas
+`service_role` pode invocar estas funções (via edge functions ou
+migrations administrativas).
