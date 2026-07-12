@@ -81,20 +81,47 @@ function RHDashboard() {
     queryKey: ['rh-dashboard-stats', membership?.tenant_id],
     queryFn: async () => {
       if (!membership?.tenant_id) return null;
-      const { count: total } = await supabase.from('funcionarios').select('id', { count: 'exact', head: true }).eq('tenant_id', membership.tenant_id);
-      const { count: ativos } = await supabase.from('funcionarios').select('id', { count: 'exact', head: true }).eq('status', 'ativo').eq('tenant_id', membership.tenant_id);
-      const { count: ferias } = await supabase.from('funcionarios').select('id', { count: 'exact', head: true }).eq('status', 'ferias').eq('tenant_id', membership.tenant_id);
-      
+      const tId = membership.tenant_id;
+      const hoje = new Date();
+      const em30 = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
+      const hojeISO = hoje.toISOString().slice(0, 10);
+      const mes = hoje.getMonth() + 1;
+      const ano = hoje.getFullYear();
+
+      const [totalRes, ativosRes, feriasRes, docsRes, feriasVencRes, folhasRes] = await Promise.all([
+        supabase.from('funcionarios').select('id', { count: 'exact', head: true }).eq('tenant_id', tId),
+        supabase.from('funcionarios').select('id', { count: 'exact', head: true }).eq('status', 'ativo').eq('tenant_id', tId),
+        supabase.from('funcionarios').select('id', { count: 'exact', head: true }).eq('status', 'ferias').eq('tenant_id', tId),
+        supabase.from('funcionario_documentos').select('id', { count: 'exact', head: true }).eq('tenant_id', tId).not('vencimento', 'is', null).gte('vencimento', hojeISO).lte('vencimento', em30),
+        supabase.from('funcionario_ferias').select('id', { count: 'exact', head: true }).eq('tenant_id', tId).neq('status', 'concluido').lte('periodo_aquisitivo_fim', em30),
+        supabase.from('folhas_pagamento').select('id').eq('tenant_id', tId).eq('mes', mes).eq('ano', ano),
+      ]);
+
+      const folhaIds = (folhasRes.data ?? []).map((f) => f.id);
+      let folhaMes: number | null = null;
+      if (folhaIds.length > 0) {
+        const { data: itens } = await supabase
+          .from('itens_folha_pagamento')
+          .select('valor, tipo')
+          .eq('tenant_id', tId)
+          .in('folha_id', folhaIds);
+        folhaMes = (itens ?? []).reduce((acc, it: any) => {
+          const v = Number(it.valor) || 0;
+          return acc + (it.tipo === 'desconto' ? -v : v);
+        }, 0);
+      }
+
       return {
-        total: total || 0,
-        ativos: ativos || 0,
-        ferias: ferias || 0,
-        docsVencendo: 3, // Mock
-        folhaMes: 3245000, // R$ 32.450,00
+        total: totalRes.count ?? 0,
+        ativos: ativosRes.count ?? 0,
+        ferias: feriasRes.count ?? 0,
+        docsVencendo: (docsRes.count ?? 0) + (feriasVencRes.count ?? 0),
+        folhaMes,
       };
     },
     enabled: !!membership?.tenant_id
   });
+
 
   const tenantId = membership?.tenant_id;
 
