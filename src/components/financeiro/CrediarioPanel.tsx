@@ -20,6 +20,7 @@ import { useTenant } from "@/hooks/use-tenant";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { format } from "date-fns";
+import { formatBRL } from "@/lib/format";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
@@ -54,7 +55,7 @@ export function CrediarioPanel() {
       p.cliente?.nome ?? "—",
       p.numero_parcela,
       p.data_vencimento ? new Date(p.data_vencimento).toLocaleDateString("pt-BR") : "—",
-      Number(p.valor).toFixed(2),
+      ((Number(p.valor) || 0) / 100).toFixed(2),
       p.status,
     ].join(";"));
     const csv = [header.join(";"), ...rows].join("\n");
@@ -118,7 +119,7 @@ export function CrediarioPanel() {
     return acc;
   }, { aReceber: 0, recebido: 0, vencido: 0 }) || { aReceber: 0, recebido: 0, vencido: 0 };
 
-  const brl = (n: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(n);
+  const brl = (cents: number) => formatBRL(cents);
 
   return (
     <div className="space-y-6 animate-in fade-in duration-300">
