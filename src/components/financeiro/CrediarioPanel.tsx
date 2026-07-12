@@ -90,18 +90,24 @@ export function CrediarioPanel() {
     URL.revokeObjectURL(url);
   }
 
-  const updateStatusMutation = useMutation({
-    mutationFn: async ({ id, status }: { id: string; status: any }) => {
-      const { error } = await supabase
-        .from("crediario_parcelas")
-        .update({ status, data_pagamento: status === 'pago' ? new Date().toISOString() : null })
-        .eq("id", id);
+  const baixarParcelaMutation = useMutation({
+    mutationFn: async ({ id, forma }: { id: string; forma: string }) => {
+      const { data, error } = await supabase.rpc("baixar_parcela_crediario", {
+        _parcela_id: id,
+        _forma: forma,
+        _sessao_id: forma === "dinheiro" ? (sessaoAberta?.id ?? null) : null,
+      });
       if (error) throw error;
+      return data;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["crediario_parcelas"] });
-      toast.success("Status atualizado com sucesso!");
+      queryClient.invalidateQueries({ queryKey: ["lancamentos_financeiros"] });
+      queryClient.invalidateQueries({ queryKey: ["caixa_movimentacoes"] });
+      toast.success("Parcela baixada e receita registrada no financeiro.");
+      setBaixaParcela(null);
     },
+    onError: (err) => toast.error(traduzirErro(err)),
   });
 
   const sendWhatsAppMutation = useMutation({
