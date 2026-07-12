@@ -7758,7 +7758,6 @@ export type Database = {
           total_vendas: number
         }[]
       }
-      is_contador: { Args: never; Returns: boolean }
       is_impersonating: { Args: never; Returns: boolean }
       is_platform_admin: { Args: never; Returns: boolean }
       is_superadmin: { Args: never; Returns: boolean }
