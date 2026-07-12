@@ -101,7 +101,7 @@ export function DashboardView() {
                 {[
                   { t: "Database Latency", v: "42ms", status: "ok" },
                   { t: "Z-API Admin", v: "Conectado", status: "ok" },
-                  { t: "Abacatepay API", v: "Operacional", status: "ok" },
+                  { t: "Stripe API", v: "Operacional", status: "ok" },
                   { t: "WhatsApp Bridge", v: "Estável", status: "ok" },
                 ].map((h, i) => (
                   <div key={i} className="flex justify-between items-center p-3 bg-white/10 rounded-xl border border-white/10">

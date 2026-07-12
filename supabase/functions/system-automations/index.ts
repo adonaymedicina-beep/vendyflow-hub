@@ -149,7 +149,7 @@ serve(async (req) => {
         break
 
       case 'monthly-invoice':
-        // Gera cobranças no Abacatepay (fora do escopo deste prompt)
+        // Gera cobranças via Stripe (fora do escopo deste prompt)
         break
 
       case 'process-referrals':

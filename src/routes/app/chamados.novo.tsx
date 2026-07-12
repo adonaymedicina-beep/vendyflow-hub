@@ -63,7 +63,7 @@ const CATEGORIAS: Record<string, string[]> = {
     "Exportar lista",
   ],
   Pagamentos: [
-    "PIX (AbacatePay)",
+    "PIX (Stripe)",
     "Cartão (Stripe)",
     "Boleto",
     "Extrato de recebimentos",

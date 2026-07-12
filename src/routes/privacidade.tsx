@@ -318,7 +318,7 @@ function Privacidade() {
             <p>O Vendy360 compartilha dados apenas quando estritamente necessário, com parceiros sob acordos de confidencialidade:</p>
             <div className="share-list">
               {[
-                {t:"Gateways de pagamento",d:"Abacatepay (PIX), Asaas (boleto) e Stripe (cartão) — para processamento das cobranças.",icon:<><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></>},
+                {t:"Gateways de pagamento",d:"Stripe — para processamento das cobranças (cartão, PIX e boleto).",icon:<><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></>},
                 {t:"Serviços fiscais",d:"Focus NFe — para emissão de notas fiscais eletrônicas (NFC-e e NF-e).",icon:<><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></>},
                 {t:"Infraestrutura e hospedagem",d:"Supabase (banco de dados) e Lovable Cloud (infraestrutura de aplicação).",icon:<><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></>},
                 {t:"Comunicação via WhatsApp",d:"Z-API — para envio de mensagens automatizadas pelo Lu Bot e campanhas autorizadas.",icon:<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>},
