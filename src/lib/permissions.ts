@@ -116,11 +116,26 @@ export function can(role: Role | null | undefined, resource: Resource): boolean 
 }
 
 /**
- * Casa um pathname a um recurso. Retorna null quando a rota é pública dentro
- * do /app (dashboard, alertas, ajuda etc.) e não exige gate.
+ * Rotas /app/* que NÃO exigem gate de recurso (dashboard, ajuda, suporte).
+ * Qualquer outra rota /app/* precisa retornar um Resource em resourceForPath().
+ * Regressão é prevenida por src/lib/__tests__/permissions.test.ts.
+ */
+export const APP_FREE_PATHS: ReadonlySet<string> = new Set([
+  "/app",
+  "/app/alertas",
+  "/app/central-ajuda",
+  "/app/chamados/novo",
+]);
+
+/**
+ * Casa um pathname a um recurso. Retorna null SOMENTE para rotas em
+ * APP_FREE_PATHS. Toda nova rota /app/* precisa ser mapeada aqui — o teste
+ * permissions.test.ts falha se alguém adicionar rota sem gate.
  */
 export function resourceForPath(pathname: string): Resource | null {
-  const p = pathname.replace(/\/+$/, "");
+  const p = pathname.replace(/\/+$/, "") || "/app";
+
+  if (APP_FREE_PATHS.has(p)) return null;
 
   // RH
   if (p === "/app/rh/folha") return "rh.folha";
@@ -152,6 +167,41 @@ export function resourceForPath(pathname: string): Resource | null {
   // Fiscal
   if (p === "/app/fiscal/notas") return "fiscal.notas";
   if (p === "/app/fiscal/calendario") return "fiscal.calendario";
+
+  // Operação
+  if (p === "/app/pdv") return "pdv";
+  if (p === "/app/caixa") return "caixa";
+  if (p === "/app/vendas" || p.startsWith("/app/vendas/")) return "vendas.historico";
+  if (p === "/app/malinhas") return "malinhas";
+  if (p === "/app/trocas") return "vendas.historico";
+  if (p === "/app/encomendas") return "vendas.historico";
+
+  // CRM & engajamento
+  if (p.startsWith("/app/crm")) return "crm";
+  if (p === "/app/campanhas") return "campanhas";
+  if (p === "/app/cupons") return "cupons";
+  if (p === "/app/fidelidade") return "fidelidade";
+  if (p === "/app/automacoes") return "automacoes";
+  if (p === "/app/upsell") return "crm";
+  if (p === "/app/indicacoes") return "crm";
+  if (p === "/app/nps") return "crm";
+  if (p === "/app/csat") return "crm";
+
+  // Estoque / produtos
+  if (p === "/app/produtos" || p.startsWith("/app/produtos/")) return "produtos";
+  if (p === "/app/compras") return "compras";
+  if (p === "/app/conferencia") return "conferencia";
+  if (p === "/app/etiquetas") return "etiquetas";
+  if (p === "/app/estoque-inteligente") return "estoque.leitura";
+  if (p === "/app/estoque/historico") return "estoque.leitura";
+  if (p.startsWith("/app/estoque")) return "estoque.escrita";
+
+  // Metas
+  if (p === "/app/metas" || p.startsWith("/app/metas/")) return "metas";
+
+  // IA / Lubot / Assistente
+  if (p === "/app/assistente") return "assistente";
+  if (p === "/app/lubot" || p.startsWith("/app/lubot/")) return "lubot";
 
   return null;
 }
