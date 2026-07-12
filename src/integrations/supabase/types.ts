@@ -7550,6 +7550,10 @@ export type Database = {
         Returns: undefined
       }
       auto_cancel_tenants: { Args: never; Returns: undefined }
+      baixar_parcela_crediario: {
+        Args: { _forma: string; _parcela_id: string; _sessao_id?: string }
+        Returns: Json
+      }
       bater_ponto: {
         Args: { _funcionario_id: string; _loja_id?: string; _tenant_id: string }
         Returns: Json
