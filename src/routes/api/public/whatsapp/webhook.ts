@@ -144,7 +144,7 @@ export const Route = createFileRoute("/api/public/whatsapp/webhook")({
           }
         })();
 
-        // @ts-ignore - waitUntil disponível em Workers
+        // @ts-expect-error waitUntil disponível em Workers, não no tipo global padrão
         if (typeof (globalThis as any).waitUntil === "function") {
           (globalThis as any).waitUntil(run);
         } else {

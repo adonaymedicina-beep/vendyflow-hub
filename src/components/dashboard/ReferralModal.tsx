@@ -77,7 +77,9 @@ export function ReferralModal() {
       await navigator.clipboard.writeText(link);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
-    } catch {}
+    } catch {
+      // clipboard indisponível — ignora silenciosamente
+    }
   };
 
   const handleShare = () => {

@@ -73,7 +73,9 @@ function Conferencia() {
     return () => {
       try {
         controlsRef.current?.stop?.();
-      } catch {}
+      } catch {
+        // scanner já parado — ignora
+      }
       controlsRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps

@@ -55,6 +55,9 @@ import {
 import { getOnboardingPhases, syncOnboardingPhases } from "@/lib/onboarding-phases";
 
 export const Route = createFileRoute("/onboarding")({
+  validateSearch: (s: Record<string, unknown>) => ({
+    phase: typeof s.phase === "string" ? s.phase : undefined,
+  }),
   beforeLoad: async () => {
     if (typeof window === "undefined") return;
 

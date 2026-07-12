@@ -62,7 +62,7 @@ export function OnboardingResumeBanner() {
       </div>
       <Link
         to="/onboarding"
-        search={{ phase: nextPhase } as any}
+        search={{ phase: nextPhase }}
         className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-[13px] font-bold rounded-[9px] px-5 py-2.5 transition-colors shrink-0"
       >
         Retomar
