@@ -36,7 +36,26 @@ export function CrediarioPanel() {
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<string | null>(null);
   const [novoRecOpen, setNovoRecOpen] = useState(false);
+  const [baixaParcela, setBaixaParcela] = useState<any>(null);
+  const [formaBaixa, setFormaBaixa] = useState<string>("dinheiro");
   const { tenantId } = useTenant();
+
+  // Busca a sessão de caixa aberta do tenant (para lançar entrada em dinheiro)
+  const { data: sessaoAberta } = useQuery({
+    queryKey: ["caixa_sessao_aberta", tenantId],
+    enabled: !!tenantId,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("caixa_sessoes")
+        .select("id, loja_id")
+        .eq("tenant_id", tenantId!)
+        .eq("status", "aberto")
+        .order("aberto_em", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      return data;
+    },
+  });
 
   const { data: parcelas, isLoading } = useQuery({
     queryKey: ["crediario_parcelas", tenantId],
