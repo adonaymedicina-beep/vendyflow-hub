@@ -180,6 +180,55 @@ export function CrediarioPanel() {
         </DialogContent>
       </Dialog>
 
+      <Dialog open={!!baixaParcela} onOpenChange={(o) => !o && setBaixaParcela(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Baixar parcela</DialogTitle>
+            <DialogDescription>
+              {baixaParcela ? (
+                <>Parcela {baixaParcela.numero_parcela} — {baixaParcela.cliente?.nome ?? "cliente"} · {brl(Number(baixaParcela.valor) || 0)}</>
+              ) : null}
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-3 py-2">
+            <p className="text-xs font-black uppercase tracking-widest text-slate-500">Forma de recebimento</p>
+            <RadioGroup value={formaBaixa} onValueChange={setFormaBaixa} className="space-y-2">
+              {[
+                { v: "dinheiro", l: "Dinheiro" },
+                { v: "pix", l: "Pix" },
+                { v: "debito", l: "Cartão de débito" },
+                { v: "credito_vista", l: "Cartão de crédito" },
+                { v: "transferencia", l: "Transferência" },
+              ].map((o) => (
+                <div key={o.v} className="flex items-center gap-2">
+                  <RadioGroupItem value={o.v} id={`forma-${o.v}`} />
+                  <Label htmlFor={`forma-${o.v}`} className="font-bold text-sm cursor-pointer">{o.l}</Label>
+                </div>
+              ))}
+            </RadioGroup>
+            {formaBaixa === "dinheiro" && !sessaoAberta && (
+              <p className="text-xs font-bold text-amber-600">
+                Nenhum caixa aberto. A baixa vai registrar apenas a receita no financeiro (sem entrada no caixa).
+              </p>
+            )}
+          </div>
+
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setBaixaParcela(null)} disabled={baixarParcelaMutation.isPending}>
+              Cancelar
+            </Button>
+            <Button
+              className="bg-emerald-600 hover:bg-emerald-700 text-white font-black"
+              disabled={baixarParcelaMutation.isPending || !baixaParcela}
+              onClick={() => baixaParcela && baixarParcelaMutation.mutate({ id: baixaParcela.id, forma: formaBaixa })}
+            >
+              {baixarParcelaMutation.isPending ? "Baixando..." : "Confirmar baixa"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {[
           { label: "A Receber", value: totals.aReceber, color: "text-blue-600", icon: <DollarSign className="w-4 h-4" /> },
