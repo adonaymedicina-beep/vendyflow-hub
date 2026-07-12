@@ -7632,6 +7632,7 @@ export type Database = {
       expire_overdue_trials: { Args: never; Returns: number }
       finalizar_inventario: { Args: { _contagem_id: string }; Returns: Json }
       finalizar_venda: { Args: { _payload: Json }; Returns: Json }
+      flip_parcelas_vencidas: { Args: never; Returns: number }
       fn_auditar_tenant: { Args: { _tenant_id: string }; Returns: Json }
       fn_auditar_todos_tenants: {
         Args: never
