@@ -9,8 +9,18 @@ import JSZip from "jszip";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 const MESES_LONGO = [
-  "janeiro", "fevereiro", "março", "abril", "maio", "junho",
-  "julho", "agosto", "setembro", "outubro", "novembro", "dezembro",
+  "janeiro",
+  "fevereiro",
+  "março",
+  "abril",
+  "maio",
+  "junho",
+  "julho",
+  "agosto",
+  "setembro",
+  "outubro",
+  "novembro",
+  "dezembro",
 ];
 
 function csvEscape(v: unknown): string {
@@ -23,7 +33,10 @@ function toCsv(rows: (string | number | null | undefined)[][]): string {
   return rows.map((r) => r.map(csvEscape).join(";")).join("\n");
 }
 function safeName(s: string | null | undefined, fallback: string): string {
-  const v = (s ?? "").toString().replace(/[^A-Za-z0-9._-]+/g, "_").replace(/^_+|_+$/g, "");
+  const v = (s ?? "")
+    .toString()
+    .replace(/[^A-Za-z0-9._-]+/g, "_")
+    .replace(/^_+|_+$/g, "");
   return v.length > 0 ? v.slice(0, 80) : fallback;
 }
 function toBase64(bytes: Uint8Array): string {
@@ -33,7 +46,7 @@ function toBase64(bytes: Uint8Array): string {
   if (B?.from) return B.from(bytes).toString("base64");
   let bin = "";
   for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-  // eslint-disable-next-line no-undef
+
   return btoa(bin);
 }
 
@@ -94,7 +107,9 @@ async function auditar(params: {
 async function baixarXml(supabase: SupabaseClient, xmlUrl: string | null): Promise<string | null> {
   if (!xmlUrl) return null;
   try {
-    const m = xmlUrl.match(/\/storage\/v1\/object\/(?:public|sign|authenticated)\/([^/]+)\/(.+?)(?:\?.*)?$/);
+    const m = xmlUrl.match(
+      /\/storage\/v1\/object\/(?:public|sign|authenticated)\/([^/]+)\/(.+?)(?:\?.*)?$/,
+    );
     if (m) {
       const [, bucket, path] = m;
       const { data, error } = await supabase.storage.from(bucket).createSignedUrl(path, 300);
@@ -138,7 +153,9 @@ export async function gerarZipXmlNotasFiscais(opts: {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   let q = supabaseAdmin
     .from("notas_fiscais")
-    .select("numero, serie, chave_acesso, tipo, status, valor_total, data_emissao, ambiente, xml_url")
+    .select(
+      "numero, serie, chave_acesso, tipo, status, valor_total, data_emissao, ambiente, xml_url",
+    )
     .eq("tenant_id", tenantId)
     .eq("status", "autorizada")
     .order("data_emissao", { ascending: true });
@@ -155,7 +172,17 @@ export async function gerarZipXmlNotasFiscais(opts: {
   const zip = new JSZip();
   const pasta = zip.folder("xmls")!;
   const manifesto: (string | number | null | undefined)[][] = [
-    ["numero", "serie", "chave_acesso", "tipo", "status", "valor_total", "data_emissao", "ambiente", "arquivo_xml"],
+    [
+      "numero",
+      "serie",
+      "chave_acesso",
+      "tipo",
+      "status",
+      "valor_total",
+      "data_emissao",
+      "ambiente",
+      "arquivo_xml",
+    ],
   ];
   const pendentes: (string | number | null | undefined)[][] = [
     ["numero", "serie", "chave_acesso", "tipo", "data_emissao", "motivo"],
@@ -165,26 +192,46 @@ export async function gerarZipXmlNotasFiscais(opts: {
   const LOTE = 6;
   for (let i = 0; i < rows.length; i += LOTE) {
     const slice = rows.slice(i, i + LOTE);
-    const resultados = await Promise.all(slice.map(async (r) => ({
-      row: r,
-      xml: await baixarXml(supabaseAdmin, r.xml_url as string | null),
-    })));
+    const resultados = await Promise.all(
+      slice.map(async (r) => ({
+        row: r,
+        xml: await baixarXml(supabaseAdmin, r.xml_url as string | null),
+      })),
+    );
     for (const { row, xml } of resultados) {
       const nome = `NFe-${safeName(row.numero as string | null, "sem-numero")}-${safeName(row.chave_acesso as string | null, "sem-chave")}.xml`;
       if (xml) {
         pasta.file(nome, xml);
         manifesto.push([
-          row.numero, row.serie, row.chave_acesso, row.tipo, row.status,
-          row.valor_total, row.data_emissao, row.ambiente, `xmls/${nome}`,
+          row.numero,
+          row.serie,
+          row.chave_acesso,
+          row.tipo,
+          row.status,
+          row.valor_total,
+          row.data_emissao,
+          row.ambiente,
+          `xmls/${nome}`,
         ]);
         baixados++;
       } else {
         manifesto.push([
-          row.numero, row.serie, row.chave_acesso, row.tipo, row.status,
-          row.valor_total, row.data_emissao, row.ambiente, "PENDENTE",
+          row.numero,
+          row.serie,
+          row.chave_acesso,
+          row.tipo,
+          row.status,
+          row.valor_total,
+          row.data_emissao,
+          row.ambiente,
+          "PENDENTE",
         ]);
         pendentes.push([
-          row.numero, row.serie, row.chave_acesso, row.tipo, row.data_emissao,
+          row.numero,
+          row.serie,
+          row.chave_acesso,
+          row.tipo,
+          row.data_emissao,
           row.xml_url ? "XML inacessível (verifique acesso ao provedor)" : "Sem xml_url registrada",
         ]);
       }
@@ -193,20 +240,25 @@ export async function gerarZipXmlNotasFiscais(opts: {
 
   zip.file("manifesto.csv", "\ufeff" + toCsv(manifesto));
   if (pendentes.length > 1) zip.file("pendentes.csv", "\ufeff" + toCsv(pendentes));
-  zip.file("LEIA-ME.txt", [
-    "Exportação de NFes — Portal do Contador",
-    `Tenant: ${tenantId}`,
-    `Período: ${ano ?? "todos"}`,
-    `Total: ${rows.length} | XMLs baixados: ${baixados} | Pendentes: ${rows.length - baixados}`,
-    "",
-    "Gerado em: " + new Date().toISOString(),
-  ].join("\n"));
+  zip.file(
+    "LEIA-ME.txt",
+    [
+      "Exportação de NFes — Portal do Contador",
+      `Tenant: ${tenantId}`,
+      `Período: ${ano ?? "todos"}`,
+      `Total: ${rows.length} | XMLs baixados: ${baixados} | Pendentes: ${rows.length - baixados}`,
+      "",
+      "Gerado em: " + new Date().toISOString(),
+    ].join("\n"),
+  );
 
   const bytes = await zip.generateAsync({ type: "uint8array" });
   const filename = `nfe-${ano ?? new Date().getFullYear()}.zip`;
 
   await auditar({
-    tenantId, contadorEmail, ip,
+    tenantId,
+    contadorEmail,
+    ip,
     action: `export_xml_nfe:${ano ?? "all"}:${rows.length}/${baixados}`,
   });
 
@@ -243,26 +295,38 @@ export async function gerarRelatorioAnual(opts: {
 
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const [vendasRes, lancRes, vencimentosRes] = await Promise.all([
-    supabaseAdmin.from("vendas")
-      .select("total, created_at, status").eq("tenant_id", tenantId)
+    supabaseAdmin
+      .from("vendas")
+      .select("total, created_at, status")
+      .eq("tenant_id", tenantId)
       .in("status", ["finalizada", "concluida", "paga"])
-      .gte("created_at", inicio).lt("created_at", fim),
-    supabaseAdmin.from("lancamentos_financeiros")
-      .select("valor, data_vencimento, tipo").eq("tenant_id", tenantId)
-      .gte("data_vencimento", inicio.slice(0, 10)).lt("data_vencimento", fim.slice(0, 10)),
-    supabaseAdmin.from("impostos_vencimentos")
-      .select("valor, data_vencimento, status").eq("tenant_id", tenantId)
-      .gte("data_vencimento", inicio.slice(0, 10)).lt("data_vencimento", fim.slice(0, 10)),
+      .gte("created_at", inicio)
+      .lt("created_at", fim),
+    supabaseAdmin
+      .from("lancamentos_financeiros")
+      .select("valor, data_vencimento, tipo")
+      .eq("tenant_id", tenantId)
+      .gte("data_vencimento", inicio.slice(0, 10))
+      .lt("data_vencimento", fim.slice(0, 10)),
+    supabaseAdmin
+      .from("impostos_vencimentos")
+      .select("valor, data_vencimento, status")
+      .eq("tenant_id", tenantId)
+      .gte("data_vencimento", inicio.slice(0, 10))
+      .lt("data_vencimento", fim.slice(0, 10)),
   ]);
   if (vendasRes.error) throw new Error("Falha ao consultar vendas");
 
   const vendas = vendasRes.data ?? [];
-  const lancamentos = lancRes.error ? [] : lancRes.data ?? [];
-  const impostos = vencimentosRes.error ? [] : vencimentosRes.data ?? [];
+  const lancamentos = lancRes.error ? [] : (lancRes.data ?? []);
+  const impostos = vencimentosRes.error ? [] : (vencimentosRes.data ?? []);
 
   const meses = Array.from({ length: 12 }, () => ({
-    faturamento: 0, receitas: 0, despesas: 0,
-    impostosPagos: 0, impostosAPagar: 0,
+    faturamento: 0,
+    receitas: 0,
+    despesas: 0,
+    impostosPagos: 0,
+    impostosAPagar: 0,
   }));
   for (const v of vendas) {
     const d = new Date(v.created_at as string);
@@ -291,9 +355,8 @@ export async function gerarRelatorioAnual(opts: {
   const totalImpPagos = meses.reduce((s, m) => s + m.impostosPagos, 0);
   const totalImpAPagar = meses.reduce((s, m) => s + m.impostosAPagar, 0);
   // Margem operacional gerencial — NÃO é margem líquida fiscal.
-  const margemOperacional = totalFat > 0
-    ? ((totalFat - totalDesp - totalImpPagos) / totalFat) * 100
-    : 0;
+  const margemOperacional =
+    totalFat > 0 ? ((totalFat - totalDesp - totalImpPagos) / totalFat) * 100 : 0;
 
   const rows: (string | number)[][] = [
     [`Relatório anual — ${ano}`],
@@ -304,17 +367,29 @@ export async function gerarRelatorioAnual(opts: {
     ["está lançado em impostos_vencimentos. Não constitui apuração fiscal."],
     [],
     [
-      "Mês", "Faturamento (R$)", "Receitas lançadas (R$)",
-      "Despesas lançadas (R$)", "Impostos pagos (R$)", "Impostos a pagar (R$)",
+      "Mês",
+      "Faturamento (R$)",
+      "Receitas lançadas (R$)",
+      "Despesas lançadas (R$)",
+      "Impostos pagos (R$)",
+      "Impostos a pagar (R$)",
     ],
     ...meses.map((m, i) => [
-      MESES_LONGO[i], m.faturamento.toFixed(2), m.receitas.toFixed(2),
-      m.despesas.toFixed(2), m.impostosPagos.toFixed(2), m.impostosAPagar.toFixed(2),
+      MESES_LONGO[i],
+      m.faturamento.toFixed(2),
+      m.receitas.toFixed(2),
+      m.despesas.toFixed(2),
+      m.impostosPagos.toFixed(2),
+      m.impostosAPagar.toFixed(2),
     ]),
     [],
     [
-      "TOTAL", totalFat.toFixed(2), totalRec.toFixed(2),
-      totalDesp.toFixed(2), totalImpPagos.toFixed(2), totalImpAPagar.toFixed(2),
+      "TOTAL",
+      totalFat.toFixed(2),
+      totalRec.toFixed(2),
+      totalDesp.toFixed(2),
+      totalImpPagos.toFixed(2),
+      totalImpAPagar.toFixed(2),
     ],
     [],
     ["Indicadores gerenciais"],
@@ -329,12 +404,13 @@ export async function gerarRelatorioAnual(opts: {
     ["Impostos a pagar", "impostos_vencimentos.status IN ('pendente','atrasado')"],
   ];
 
-
   const csv = "\ufeff" + toCsv(rows);
   const bytes = new TextEncoder().encode(csv);
 
   await auditar({
-    tenantId, contadorEmail, ip,
+    tenantId,
+    contadorEmail,
+    ip,
     action: `export_relatorio_anual:${ano}`,
   });
 
@@ -373,7 +449,9 @@ export async function gerarLinkArquivoContador(opts: {
   if (error || !data?.signedUrl) throw new Error("Falha ao gerar link temporário");
 
   await auditar({
-    tenantId, contadorEmail, ip,
+    tenantId,
+    contadorEmail,
+    ip,
     action: `signed_url:${bucket}:${path}`,
   });
 

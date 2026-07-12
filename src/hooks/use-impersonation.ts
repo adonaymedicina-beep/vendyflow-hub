@@ -47,10 +47,13 @@ export function useImpersonation() {
     return () => clearInterval(id);
   }, [refresh]);
 
-  const end = useCallback(async (reason = "manual") => {
-    await callAdminApi("end-impersonation", { reason });
-    await refresh();
-  }, [refresh]);
+  const end = useCallback(
+    async (reason = "manual") => {
+      await callAdminApi("end-impersonation", { reason });
+      await refresh();
+    },
+    [refresh],
+  );
 
   return { ...state, refresh, end };
 }

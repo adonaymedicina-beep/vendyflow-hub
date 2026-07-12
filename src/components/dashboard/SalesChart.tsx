@@ -58,7 +58,14 @@ const CustomTooltip = ({ active, payload, label, media }: any) => {
   );
 };
 
-export function SalesChart({ tenantId, lojaId, vendedorId, dateFrom, dateTo, period }: SalesChartProps) {
+export function SalesChart({
+  tenantId,
+  lojaId,
+  vendedorId,
+  dateFrom,
+  dateTo,
+  period,
+}: SalesChartProps) {
   // Se `period` for definido, ele tem precedência sobre dateFrom/dateTo.
   const effectiveFrom = period
     ? (() => {
@@ -113,12 +120,8 @@ export function SalesChart({ tenantId, lojaId, vendedorId, dateFrom, dateTo, per
     },
   });
 
-  const media = rawData.length
-    ? rawData.reduce((s, p) => s + p.v, 0) / rawData.length
-    : 0;
-  const maxIdx = rawData.length
-    ? rawData.reduce((m, p, i) => (p.v > rawData[m].v ? i : m), 0)
-    : 0;
+  const media = rawData.length ? rawData.reduce((s, p) => s + p.v, 0) / rawData.length : 0;
+  const maxIdx = rawData.length ? rawData.reduce((m, p, i) => (p.v > rawData[m].v ? i : m), 0) : 0;
 
   const CustomDot = (props: any) => {
     const { cx, cy, index } = props;

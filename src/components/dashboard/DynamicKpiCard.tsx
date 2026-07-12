@@ -55,7 +55,15 @@ export function DynamicKpiCard({ cardKey, tenantId, lojaId, vendedorId, dateFrom
   const def = CARDS_MAP[cardKey];
 
   const { data, isLoading } = useQuery({
-    queryKey: ["kpi-card", cardKey, tenantId, lojaId, vendedorId, dateFrom?.toISOString(), dateTo?.toISOString()],
+    queryKey: [
+      "kpi-card",
+      cardKey,
+      tenantId,
+      lojaId,
+      vendedorId,
+      dateFrom?.toISOString(),
+      dateTo?.toISOString(),
+    ],
     enabled: !!tenantId,
     staleTime: 0,
     refetchOnMount: "always",
@@ -68,7 +76,6 @@ export function DynamicKpiCard({ cardKey, tenantId, lojaId, vendedorId, dateFrom
       const isoFrom = dateFrom ? startOfDayIso(dateFrom) : todayStart.toISOString();
       const isoTo = dateTo ? endOfDayIso(dateTo) : null;
       const metaLabel = dateFrom || dateTo ? "No período" : "Hoje";
-
 
       switch (cardKey) {
         case "faturamento_hoje": {
@@ -148,7 +155,6 @@ export function DynamicKpiCard({ cardKey, tenantId, lojaId, vendedorId, dateFrom
           if (vendedorId) q = q.eq("vendedor_id", vendedorId);
           const { count } = await q;
           return { value: String(count ?? 0), meta: metaLabel };
-
         }
         case "novos_clientes": {
           const weekAgo = new Date();
@@ -220,7 +226,6 @@ export function DynamicKpiCard({ cardKey, tenantId, lojaId, vendedorId, dateFrom
             .eq("tenant_id", tenantId)
             .eq("ativo", true);
 
-
           let movQuery = supabase
             .from("movimentacoes_estoque")
             .select("variante_id")
@@ -256,7 +261,10 @@ export function DynamicKpiCard({ cardKey, tenantId, lojaId, vendedorId, dateFrom
           const saldoInicial = (sessoes ?? []).reduce((s, c: any) => s + (c.saldo_inicial ?? 0), 0);
           const saldoMovimentos = movimentos.reduce((s, m: any) => s + getCashMoveValue(m), 0);
 
-          return { value: fmtBRL(saldoInicial + saldoMovimentos), meta: `${(sessoes ?? []).length} caixas abertos` };
+          return {
+            value: fmtBRL(saldoInicial + saldoMovimentos),
+            meta: `${(sessoes ?? []).length} caixas abertos`,
+          };
         }
         case "contas_receber": {
           const in7 = new Date();
@@ -313,15 +321,8 @@ export function DynamicKpiCard({ cardKey, tenantId, lojaId, vendedorId, dateFrom
     },
   });
 
-  const value = isLoading ? "…" : data?.value ?? "—";
+  const value = isLoading ? "…" : (data?.value ?? "—");
   const meta = data?.meta ?? "";
 
-  return (
-    <KpiCard
-      icon={def.icon}
-      label={def.label}
-      value={value}
-      meta={meta}
-    />
-  );
+  return <KpiCard icon={def.icon} label={def.label} value={value} meta={meta} />;
 }

@@ -110,10 +110,16 @@ function Dashboard() {
       const ticket = qtd > 0 ? Math.round(totalMes / qtd) : 0;
 
       if (qtd > 0) {
-        msgs.push(`${qtd} venda${qtd > 1 ? "s" : ""} registrada${qtd > 1 ? "s" : ""} este mês · faturamento de ${(totalMes / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}.`);
-        msgs.push(`Ticket médio do mês: ${(ticket / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })} por venda.`);
+        msgs.push(
+          `${qtd} venda${qtd > 1 ? "s" : ""} registrada${qtd > 1 ? "s" : ""} este mês · faturamento de ${(totalMes / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}.`,
+        );
+        msgs.push(
+          `Ticket médio do mês: ${(ticket / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })} por venda.`,
+        );
       } else {
-        msgs.push("Nenhuma venda registrada este mês ainda. Use o PDV para registrar sua primeira venda.");
+        msgs.push(
+          "Nenhuma venda registrada este mês ainda. Use o PDV para registrar sua primeira venda.",
+        );
       }
 
       const corte = new Date(Date.now() - 45 * 86400000).toISOString();
@@ -124,13 +130,14 @@ function Dashboard() {
         .lt("ultima_compra", corte);
 
       if ((inativos ?? 0) > 0) {
-        msgs.push(`${inativos} cliente${(inativos ?? 0) > 1 ? "s" : ""} sem comprar há mais de 45 dias. Considere uma campanha de reativação.`);
+        msgs.push(
+          `${inativos} cliente${(inativos ?? 0) > 1 ? "s" : ""} sem comprar há mais de 45 dias. Considere uma campanha de reativação.`,
+        );
       }
 
       return msgs;
     },
   });
-
 
   const hora = new Date().getHours();
   const saudacao = hora < 12 ? "Bom dia" : hora < 18 ? "Boa tarde" : "Boa noite";
@@ -170,8 +177,8 @@ function Dashboard() {
     range?.from && range?.to
       ? `${format(range.from, "dd MMM", { locale: ptBR })} - ${format(range.to, "dd MMM", { locale: ptBR })}`
       : range?.from
-      ? format(range.from, "dd 'de' MMMM", { locale: ptBR })
-      : "Selecionar período";
+        ? format(range.from, "dd 'de' MMMM", { locale: ptBR })
+        : "Selecionar período";
 
   return (
     <div className="-mx-8 -mb-8 -mt-4 bg-[#F9FAFB] min-h-[calc(100vh-0px)]">
@@ -182,9 +189,7 @@ function Dashboard() {
             {saudacao}, {nomeUsuario}
           </h1>
 
-          <p className="text-[12px] text-[#6B7280]">
-            Hoje, {dataAtual}
-          </p>
+          <p className="text-[12px] text-[#6B7280]">Hoje, {dataAtual}</p>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
           <button
@@ -224,7 +229,7 @@ function Dashboard() {
                   to.setHours(23, 59, 59, 999);
                   setRange({ from, to });
                 }}
-                numberOfMonths={typeof window !== 'undefined' && window.innerWidth < 768 ? 1 : 2}
+                numberOfMonths={typeof window !== "undefined" && window.innerWidth < 768 ? 1 : 2}
                 locale={ptBR}
                 initialFocus
                 className={cn("p-3 pointer-events-auto")}
@@ -241,11 +246,13 @@ function Dashboard() {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="todas">Todas as vendedoras</SelectItem>
-                {(membros ?? []).filter((m: any) => !!m.user_id).map((m: any) => (
-                  <SelectItem key={m.id} value={m.user_id}>
-                    {m.nome ?? m.role ?? m.user_id?.slice(0, 8) ?? "Usuário"}
-                  </SelectItem>
-                ))}
+                {(membros ?? [])
+                  .filter((m: any) => !!m.user_id)
+                  .map((m: any) => (
+                    <SelectItem key={m.id} value={m.user_id}>
+                      {m.nome ?? m.role ?? m.user_id?.slice(0, 8) ?? "Usuário"}
+                    </SelectItem>
+                  ))}
               </SelectContent>
             </Select>
           )}
@@ -270,8 +277,6 @@ function Dashboard() {
         </div>
       </div>
 
-
-
       {/* Main content */}
       <div className="p-5 flex flex-col gap-3.5">
         <OnboardingResumeBanner />
@@ -287,7 +292,6 @@ function Dashboard() {
               dateFrom={range?.from}
               dateTo={range?.to}
             />
-
           ))}
         </div>
 
@@ -297,7 +301,6 @@ function Dashboard() {
           selected={selectedCards}
           lojaId={lojaIdParam}
         />
-
 
         {/* Metas + IA */}
         <div className="grid grid-cols-1 xl:grid-cols-[1.3fr_1fr] gap-3">
@@ -309,9 +312,12 @@ function Dashboard() {
               </span>
               <HelpCircle className="h-3.5 w-3.5 text-white/70" />
             </div>
-            <GoalProgressCards tenantId={tenant?.id} lojaId={lojaIdParam} vendedorId={vendedorIdParam} />
+            <GoalProgressCards
+              tenantId={tenant?.id}
+              lojaId={lojaIdParam}
+              vendedorId={vendedorIdParam}
+            />
           </div>
-
 
           {/* Assistente IA */}
           <div className="rounded-[14px] border border-[#E5E7EB] bg-white p-5">
@@ -319,9 +325,7 @@ function Dashboard() {
               <div className="flex flex-col gap-3">
                 <div className="flex items-center gap-2">
                   <Sparkles className="h-[22px] w-[22px] text-[#1A56DB]" />
-                  <span className="text-[15px] font-bold text-[#0D1117]">
-                    Assistente Vendy IA
-                  </span>
+                  <span className="text-[15px] font-bold text-[#0D1117]">Assistente Vendy IA</span>
                   <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#EBF5FF] text-[#1A56DB]">
                     BETA
                   </span>
@@ -338,10 +342,10 @@ function Dashboard() {
 
                 <div className="rounded-[9px] bg-[#F0F7FF] px-3 py-2.5">
                   <div className="text-[12.5px] text-[#374151]">
-                    Acesse Campanhas para disparar uma mensagem de reativação para os clientes inativos.
+                    Acesse Campanhas para disparar uma mensagem de reativação para os clientes
+                    inativos.
                   </div>
                 </div>
-
 
                 <button
                   type="button"
@@ -366,7 +370,10 @@ function Dashboard() {
               <span className="text-[12px] font-bold uppercase tracking-wider text-[#6B7280]">
                 Evolução de vendas
               </span>
-              <Select value={chartPeriod} onValueChange={(v) => setChartPeriod(v as "7d" | "14d" | "30d")}>
+              <Select
+                value={chartPeriod}
+                onValueChange={(v) => setChartPeriod(v as "7d" | "14d" | "30d")}
+              >
                 <SelectTrigger className="bg-[#F9FAFB] border border-[#E5E7EB] rounded-[7px] px-2.5 py-1 text-[11px] font-semibold text-[#374151] h-auto w-auto">
                   <SelectValue />
                 </SelectTrigger>
@@ -402,7 +409,10 @@ function Dashboard() {
               </span>
             </div>
             <div className="text-center mt-3">
-              <Link to="/app/vendas" className="text-[12px] font-bold text-[#1A56DB] hover:underline">
+              <Link
+                to="/app/vendas"
+                className="text-[12px] font-bold text-[#1A56DB] hover:underline"
+              >
                 Ver relatório completo →
               </Link>
             </div>

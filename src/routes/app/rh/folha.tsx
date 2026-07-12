@@ -14,8 +14,22 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+  DialogDescription,
+} from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import {
@@ -38,7 +52,20 @@ const SUCCESS = "#0F6E56";
 
 const fmt = (v: number) =>
   (v / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-const mesNomes = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
+const mesNomes = [
+  "Jan",
+  "Fev",
+  "Mar",
+  "Abr",
+  "Mai",
+  "Jun",
+  "Jul",
+  "Ago",
+  "Set",
+  "Out",
+  "Nov",
+  "Dez",
+];
 
 // Converte string em reais ("1.500,00" / "1500,5" / "1500.50") para centavos int
 function reaisToCentavos(input: string): number {
@@ -65,13 +92,25 @@ function FolhaPage() {
   async function load() {
     if (!tenantId) return;
     const [{ data: fs }, { data: ff }] = await Promise.all([
-      supabase.from("funcionarios").select("*").eq("tenant_id", tenantId).eq("status", "ativo").order("nome"),
-      supabase.from("folhas_pagamento").select("*, funcionarios(nome, cargo)").eq("tenant_id", tenantId).eq("mes", mes).eq("ano", ano),
+      supabase
+        .from("funcionarios")
+        .select("*")
+        .eq("tenant_id", tenantId)
+        .eq("status", "ativo")
+        .order("nome"),
+      supabase
+        .from("folhas_pagamento")
+        .select("*, funcionarios(nome, cargo)")
+        .eq("tenant_id", tenantId)
+        .eq("mes", mes)
+        .eq("ano", ano),
     ]);
     setFuncionarios(fs || []);
     setFolhas(ff || []);
   }
-  useEffect(() => { load(); }, [tenantId, mes, ano]);
+  useEffect(() => {
+    load();
+  }, [tenantId, mes, ano]);
 
   function abrirGerar(f: any) {
     setGerarAlvo(f);
@@ -84,13 +123,16 @@ function FolhaPage() {
     const _bonus = reaisToCentavos(bonusInput);
     const _outros_descontos = reaisToCentavos(descontoInput);
     setLoading(true);
-    const { error } = await supabase.rpc("gerar_folha_pagamento" as any, {
-      _funcionario_id: gerarAlvo.id,
-      _mes: mes,
-      _ano: ano,
-      _bonus,
-      _outros_descontos,
-    } as any);
+    const { error } = await supabase.rpc(
+      "gerar_folha_pagamento" as any,
+      {
+        _funcionario_id: gerarAlvo.id,
+        _mes: mes,
+        _ano: ano,
+        _bonus,
+        _outros_descontos,
+      } as any,
+    );
     setLoading(false);
     if (error) return toast.error(error.message);
     toast.success("Folha gerada");
@@ -99,13 +141,20 @@ function FolhaPage() {
   }
 
   async function gerarTodas() {
-    const semFolha = funcionarios.filter(f => !folhas.find(fp => fp.funcionario_id === f.id));
+    const semFolha = funcionarios.filter((f) => !folhas.find((fp) => fp.funcionario_id === f.id));
     if (!semFolha.length) return toast.info("Todos já têm folha neste mês");
     setLoading(true);
     for (const f of semFolha) {
-      await supabase.rpc("gerar_folha_pagamento" as any, {
-        _funcionario_id: f.id, _mes: mes, _ano: ano, _bonus: 0, _outros_descontos: 0,
-      } as any);
+      await supabase.rpc(
+        "gerar_folha_pagamento" as any,
+        {
+          _funcionario_id: f.id,
+          _mes: mes,
+          _ano: ano,
+          _bonus: 0,
+          _outros_descontos: 0,
+        } as any,
+      );
     }
     setLoading(false);
     toast.success(`${semFolha.length} folhas geradas`);
@@ -114,7 +163,8 @@ function FolhaPage() {
 
   async function aprovar(folhaId: string) {
     const userId = (await supabase.auth.getUser()).data.user?.id;
-    const { error } = await supabase.from("folhas_pagamento")
+    const { error } = await supabase
+      .from("folhas_pagamento")
       .update({ status: "aprovada", aprovado_por: userId })
       .eq("id", folhaId);
     if (error) return toast.error(error.message);
@@ -123,7 +173,8 @@ function FolhaPage() {
   }
 
   async function pagar(folhaId: string) {
-    const { error } = await supabase.from("folhas_pagamento")
+    const { error } = await supabase
+      .from("folhas_pagamento")
       .update({ status: "paga", pago_em: new Date().toISOString().slice(0, 10) })
       .eq("id", folhaId);
     if (error) return toast.error(error.message);
@@ -132,8 +183,11 @@ function FolhaPage() {
   }
 
   async function verHolerite(folha: any) {
-    const { data: itens } = await supabase.from("itens_folha_pagamento")
-      .select("*").eq("folha_id", folha.id).order("tipo", { ascending: false });
+    const { data: itens } = await supabase
+      .from("itens_folha_pagamento")
+      .select("*")
+      .eq("folha_id", folha.id)
+      .order("tipo", { ascending: false });
     setHolerite({ ...folha, itens: itens || [] });
   }
 
@@ -145,8 +199,8 @@ function FolhaPage() {
   const isDeducao = (t: string) => t === "deducao" || t === "desconto";
 
   // Item específico de atrasos/faltas (se existir)
-  const itemAtrasos = holerite?.itens?.find((i: any) =>
-    isDeducao(i.tipo) && /atras|falta/i.test(i.descricao || "")
+  const itemAtrasos = holerite?.itens?.find(
+    (i: any) => isDeducao(i.tipo) && /atras|falta/i.test(i.descricao || ""),
   );
 
   return (
@@ -157,7 +211,8 @@ function FolhaPage() {
             <IconWallet size={22} stroke={1.75} /> Folha de Pagamento
           </h1>
           <p className="text-xs" style={{ color: TEXT, opacity: 0.7 }}>
-            Cálculo automático: salário + horas extras + comissões − INSS/IRRF, com bônus e descontos opcionais.
+            Cálculo automático: salário + horas extras + comissões − INSS/IRRF, com bônus e
+            descontos opcionais.
           </p>
         </div>
         <div className="flex gap-2 items-end flex-wrap">
@@ -166,14 +221,23 @@ function FolhaPage() {
             <select
               className="border rounded p-2 bg-background text-xs h-10"
               value={mes}
-              onChange={e => setMes(+e.target.value)}
+              onChange={(e) => setMes(+e.target.value)}
             >
-              {mesNomes.map((n, i) => <option key={i} value={i + 1}>{n}</option>)}
+              {mesNomes.map((n, i) => (
+                <option key={i} value={i + 1}>
+                  {n}
+                </option>
+              ))}
             </select>
           </div>
           <div>
             <Label className="text-xs font-semibold">Ano</Label>
-            <Input type="number" value={ano} onChange={e => setAno(+e.target.value)} className="w-24 text-xs h-10" />
+            <Input
+              type="number"
+              value={ano}
+              onChange={(e) => setAno(+e.target.value)}
+              className="w-24 text-xs h-10"
+            />
           </div>
           <Link to="/app/rh/jornada">
             <Button
@@ -199,19 +263,25 @@ function FolhaPage() {
         <Card style={{ borderColor: SURFACE }}>
           <CardHeader className="pb-2">
             <CardDescription className="text-xs">Proventos</CardDescription>
-            <CardTitle className="text-xl font-semibold" style={{ color: TEXT }}>{fmt(totalProventos)}</CardTitle>
+            <CardTitle className="text-xl font-semibold" style={{ color: TEXT }}>
+              {fmt(totalProventos)}
+            </CardTitle>
           </CardHeader>
         </Card>
         <Card style={{ borderColor: SURFACE }}>
           <CardHeader className="pb-2">
             <CardDescription className="text-xs">Deduções</CardDescription>
-            <CardTitle className="text-xl font-semibold text-red-600">−{fmt(totalDeducoes)}</CardTitle>
+            <CardTitle className="text-xl font-semibold text-red-600">
+              −{fmt(totalDeducoes)}
+            </CardTitle>
           </CardHeader>
         </Card>
         <Card style={{ borderColor: SURFACE }}>
           <CardHeader className="pb-2">
             <CardDescription className="text-xs">Líquido a pagar</CardDescription>
-            <CardTitle className="text-xl font-semibold" style={{ color: SUCCESS }}>{fmt(totalLiquido)}</CardTitle>
+            <CardTitle className="text-xl font-semibold" style={{ color: SUCCESS }}>
+              {fmt(totalLiquido)}
+            </CardTitle>
           </CardHeader>
         </Card>
       </div>
@@ -237,22 +307,44 @@ function FolhaPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {funcionarios.map(f => {
-                const folha = folhas.find(fp => fp.funcionario_id === f.id);
+              {funcionarios.map((f) => {
+                const folha = folhas.find((fp) => fp.funcionario_id === f.id);
                 return (
                   <TableRow key={f.id}>
-                    <TableCell className="text-xs font-semibold" style={{ color: TEXT }}>{f.nome}</TableCell>
+                    <TableCell className="text-xs font-semibold" style={{ color: TEXT }}>
+                      {f.nome}
+                    </TableCell>
                     <TableCell className="text-xs text-muted-foreground">{f.cargo}</TableCell>
                     <TableCell className="text-xs text-right">{fmt(f.salario_base || 0)}</TableCell>
-                    <TableCell className="text-xs text-right">{folha ? fmt(folha.valor_horas_extras || 0) : "—"}</TableCell>
-                    <TableCell className="text-xs text-right">{folha ? fmt(folha.comissoes || 0) : "—"}</TableCell>
-                    <TableCell className="text-xs text-right font-semibold">{folha ? fmt(folha.salario_liquido || 0) : "—"}</TableCell>
+                    <TableCell className="text-xs text-right">
+                      {folha ? fmt(folha.valor_horas_extras || 0) : "—"}
+                    </TableCell>
+                    <TableCell className="text-xs text-right">
+                      {folha ? fmt(folha.comissoes || 0) : "—"}
+                    </TableCell>
+                    <TableCell className="text-xs text-right font-semibold">
+                      {folha ? fmt(folha.salario_liquido || 0) : "—"}
+                    </TableCell>
                     <TableCell>
-                      {!folha && <Badge variant="outline" className="text-[12px] gap-1"><IconClock size={12} stroke={1.75} /> Pendente</Badge>}
-                      {folha?.status === "rascunho" && <Badge variant="secondary" className="text-[12px]">Rascunho</Badge>}
-                      {folha?.status === "aprovada" && <Badge className="text-[12px]">Aprovada</Badge>}
+                      {!folha && (
+                        <Badge variant="outline" className="text-[12px] gap-1">
+                          <IconClock size={12} stroke={1.75} /> Pendente
+                        </Badge>
+                      )}
+                      {folha?.status === "rascunho" && (
+                        <Badge variant="secondary" className="text-[12px]">
+                          Rascunho
+                        </Badge>
+                      )}
+                      {folha?.status === "aprovada" && (
+                        <Badge className="text-[12px]">Aprovada</Badge>
+                      )}
                       {folha?.status === "paga" && (
-                        <Badge variant="outline" className="text-[12px] gap-1" style={{ color: SUCCESS, borderColor: SUCCESS }}>
+                        <Badge
+                          variant="outline"
+                          className="text-[12px] gap-1"
+                          style={{ color: SUCCESS, borderColor: SUCCESS }}
+                        >
                           <IconCircleCheck size={12} stroke={1.75} /> Paga
                         </Badge>
                       )}
@@ -272,17 +364,32 @@ function FolhaPage() {
                           </Button>
                         )}
                         {folha && (
-                          <Button size="sm" variant="ghost" onClick={() => verHolerite(folha)} className="text-xs">
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => verHolerite(folha)}
+                            className="text-xs"
+                          >
                             <IconFileDownload size={16} stroke={1.75} />
                           </Button>
                         )}
                         {folha?.status === "rascunho" && (
-                          <Button size="sm" onClick={() => aprovar(folha.id)} className="text-xs font-semibold" style={{ background: PRIMARY, color: "white" }}>
+                          <Button
+                            size="sm"
+                            onClick={() => aprovar(folha.id)}
+                            className="text-xs font-semibold"
+                            style={{ background: PRIMARY, color: "white" }}
+                          >
                             Aprovar
                           </Button>
                         )}
                         {folha?.status === "aprovada" && (
-                          <Button size="sm" onClick={() => pagar(folha.id)} className="text-xs font-semibold" style={{ background: SUCCESS, color: "white" }}>
+                          <Button
+                            size="sm"
+                            onClick={() => pagar(folha.id)}
+                            className="text-xs font-semibold"
+                            style={{ background: SUCCESS, color: "white" }}
+                          >
                             Pagar
                           </Button>
                         )}
@@ -311,12 +418,15 @@ function FolhaPage() {
               Gerar folha · {gerarAlvo?.nome}
             </DialogTitle>
             <DialogDescription className="text-xs">
-              {mesNomes[mes - 1]}/{ano}. Informe bônus e outros descontos opcionais (em reais). Deixe em branco para zerar.
+              {mesNomes[mes - 1]}/{ano}. Informe bônus e outros descontos opcionais (em reais).
+              Deixe em branco para zerar.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-1.5">
-              <Label className="text-xs font-semibold" style={{ color: TEXT }}>Bônus (R$)</Label>
+              <Label className="text-xs font-semibold" style={{ color: TEXT }}>
+                Bônus (R$)
+              </Label>
               <Input
                 type="text"
                 inputMode="decimal"
@@ -327,7 +437,9 @@ function FolhaPage() {
               />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs font-semibold" style={{ color: TEXT }}>Outros descontos (R$)</Label>
+              <Label className="text-xs font-semibold" style={{ color: TEXT }}>
+                Outros descontos (R$)
+              </Label>
               <Input
                 type="text"
                 inputMode="decimal"
@@ -339,7 +451,12 @@ function FolhaPage() {
             </div>
           </div>
           <DialogFooter className="gap-2">
-            <Button variant="outline" onClick={() => setGerarAlvo(null)} className="text-xs font-semibold" style={{ borderColor: SURFACE, color: TEXT }}>
+            <Button
+              variant="outline"
+              onClick={() => setGerarAlvo(null)}
+              className="text-xs font-semibold"
+              style={{ borderColor: SURFACE, color: TEXT }}
+            >
               Cancelar
             </Button>
             <Button
@@ -374,21 +491,33 @@ function FolhaPage() {
                 style={{ background: SURFACE }}
               >
                 <div>
-                  <p className="text-[12px]" style={{ color: TEXT, opacity: 0.7 }}>Horas trabalhadas</p>
+                  <p className="text-[12px]" style={{ color: TEXT, opacity: 0.7 }}>
+                    Horas trabalhadas
+                  </p>
                   <p className="font-semibold" style={{ color: TEXT }}>
-                    {Number(holerite.horas_trabalhadas || 0).toLocaleString("pt-BR", { maximumFractionDigits: 2 })}h
+                    {Number(holerite.horas_trabalhadas || 0).toLocaleString("pt-BR", {
+                      maximumFractionDigits: 2,
+                    })}
+                    h
                   </p>
                 </div>
                 <div>
-                  <p className="text-[12px]" style={{ color: TEXT, opacity: 0.7 }}>Horas extras</p>
+                  <p className="text-[12px]" style={{ color: TEXT, opacity: 0.7 }}>
+                    Horas extras
+                  </p>
                   <p className="font-semibold" style={{ color: SUCCESS }}>
-                    {Number(holerite.horas_extras || 0).toLocaleString("pt-BR", { maximumFractionDigits: 2 })}h
+                    {Number(holerite.horas_extras || 0).toLocaleString("pt-BR", {
+                      maximumFractionDigits: 2,
+                    })}
+                    h
                   </p>
                 </div>
                 <div>
-                  <p className="text-[12px]" style={{ color: TEXT, opacity: 0.7 }}>Atrasos / faltas</p>
+                  <p className="text-[12px]" style={{ color: TEXT, opacity: 0.7 }}>
+                    Atrasos / faltas
+                  </p>
                   <p className="font-semibold text-red-600">
-                    {itemAtrasos ? (itemAtrasos.referencia || fmt(itemAtrasos.valor)) : "—"}
+                    {itemAtrasos ? itemAtrasos.referencia || fmt(itemAtrasos.valor) : "—"}
                   </p>
                 </div>
               </div>
@@ -396,32 +525,49 @@ function FolhaPage() {
               <Separator />
 
               <div>
-                <h4 className="font-semibold text-xs mb-2" style={{ color: SUCCESS }}>Proventos</h4>
-                {holerite.itens.filter((i: any) => i.tipo === "provento").map((i: any) => (
-                  <div key={i.id} className="flex justify-between py-1 text-xs border-b">
-                    <span>
-                      {i.descricao}
-                      {i.referencia && <span className="text-[12px] text-muted-foreground"> ({i.referencia})</span>}
-                    </span>
-                    <span className="font-semibold">{fmt(i.valor)}</span>
-                  </div>
-                ))}
+                <h4 className="font-semibold text-xs mb-2" style={{ color: SUCCESS }}>
+                  Proventos
+                </h4>
+                {holerite.itens
+                  .filter((i: any) => i.tipo === "provento")
+                  .map((i: any) => (
+                    <div key={i.id} className="flex justify-between py-1 text-xs border-b">
+                      <span>
+                        {i.descricao}
+                        {i.referencia && (
+                          <span className="text-[12px] text-muted-foreground">
+                            {" "}
+                            ({i.referencia})
+                          </span>
+                        )}
+                      </span>
+                      <span className="font-semibold">{fmt(i.valor)}</span>
+                    </div>
+                  ))}
                 <div className="flex justify-between py-2 text-xs font-semibold">
-                  <span>Total proventos</span><span>{fmt(holerite.total_proventos)}</span>
+                  <span>Total proventos</span>
+                  <span>{fmt(holerite.total_proventos)}</span>
                 </div>
               </div>
 
               <div>
                 <h4 className="font-semibold text-xs mb-2 text-red-600">Deduções</h4>
-                {holerite.itens.filter((i: any) => isDeducao(i.tipo)).map((i: any) => (
-                  <div key={i.id} className="flex justify-between py-1 text-xs border-b">
-                    <span>
-                      {i.descricao}
-                      {i.referencia && <span className="text-[12px] text-muted-foreground"> ({i.referencia})</span>}
-                    </span>
-                    <span className="font-semibold text-red-600">−{fmt(i.valor)}</span>
-                  </div>
-                ))}
+                {holerite.itens
+                  .filter((i: any) => isDeducao(i.tipo))
+                  .map((i: any) => (
+                    <div key={i.id} className="flex justify-between py-1 text-xs border-b">
+                      <span>
+                        {i.descricao}
+                        {i.referencia && (
+                          <span className="text-[12px] text-muted-foreground">
+                            {" "}
+                            ({i.referencia})
+                          </span>
+                        )}
+                      </span>
+                      <span className="font-semibold text-red-600">−{fmt(i.valor)}</span>
+                    </div>
+                  ))}
                 <div className="flex justify-between py-2 text-xs font-semibold">
                   <span>Total deduções</span>
                   <span className="text-red-600">−{fmt(holerite.total_deducoes)}</span>
@@ -434,7 +580,8 @@ function FolhaPage() {
                 className="flex justify-between text-base font-semibold p-3 rounded-xl"
                 style={{ background: SURFACE, color: SUCCESS }}
               >
-                <span>Líquido a receber</span><span>{fmt(holerite.salario_liquido)}</span>
+                <span>Líquido a receber</span>
+                <span>{fmt(holerite.salario_liquido)}</span>
               </div>
             </div>
           )}

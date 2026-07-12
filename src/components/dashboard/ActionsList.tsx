@@ -14,7 +14,15 @@ export function ActionsList() {
     refetchOnWindowFocus: true,
     refetchInterval: 120 * 1000,
     queryFn: async () => {
-      const resultado: { emoji: string; bg: string; title: string; desc: string; link: string; href: string; isEmpty?: boolean }[] = [];
+      const resultado: {
+        emoji: string;
+        bg: string;
+        title: string;
+        desc: string;
+        link: string;
+        href: string;
+        isEmpty?: boolean;
+      }[] = [];
 
       const corte45 = new Date(Date.now() - 45 * 86400000).toISOString();
       const { count: inativos } = await supabase
@@ -41,7 +49,6 @@ export function ActionsList() {
         .eq("ativo", true)
         .lte("estoque", 3)
         .gte("estoque", 0);
-
 
       if ((ruptura ?? 0) > 0) {
         resultado.push({
@@ -118,7 +125,11 @@ export function ActionsList() {
           ))
         )}
       </div>
-      <Link to="/app/crm" className="mt-3 text-center text-[11.5px] font-bold text-[#1A56DB] hover:underline">
+      <Link
+        to="/app/crm"
+        search={{ tipo: undefined, cliente_id: undefined }}
+        className="mt-3 text-center text-[11.5px] font-bold text-[#1A56DB] hover:underline"
+      >
         Ver todas as ações →
       </Link>
     </div>

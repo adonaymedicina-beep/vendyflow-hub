@@ -11,12 +11,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
-import {
-  WIDGETS,
-  WIDGET_SLUGS,
-  type WidgetResult,
-  type WidgetCtx,
-} from "./widgets-catalog";
+import { WIDGETS, WIDGET_SLUGS, type WidgetResult, type WidgetCtx } from "./widgets-catalog";
 
 // ---------------- Helpers ----------------
 
@@ -64,11 +59,12 @@ export const getPreferenciaLu = createServerFn({ method: "GET" })
     const pessoal = (rows || []).find((r: any) => r.user_id === userId) || null;
     const defaultTenant = (rows || []).find((r: any) => r.user_id === null) || null;
 
-    const efetiva = pessoal || defaultTenant || {
-      modo: "auto",
-      widgets_ativos: [],
-      widgets_ocultos: [],
-    };
+    const efetiva = pessoal ||
+      defaultTenant || {
+        modo: "auto",
+        widgets_ativos: [],
+        widgets_ocultos: [],
+      };
 
     return {
       pessoal,
@@ -115,10 +111,7 @@ export const salvarPreferenciaLu = createServerFn({ method: "POST" })
     const userField = data.escopo === "tenant" ? null : userId;
 
     // Busca linha existente respeitando NULL user_id
-    let q = supabase
-      .from("lu_preferencias")
-      .select("id")
-      .eq("tenant_id", info.tenantId);
+    let q = supabase.from("lu_preferencias").select("id").eq("tenant_id", info.tenantId);
     q = userField === null ? q.is("user_id", null) : q.eq("user_id", userField);
     const { data: row } = await q.maybeSingle();
 
@@ -172,7 +165,10 @@ export const registrarEventoLu = createServerFn({ method: "POST" })
       if (novoSlug && !atual.includes(novoSlug)) {
         const novos = [...atual, novoSlug];
         if (pref?.id) {
-          const { error: updErr } = await supabase.from("lu_preferencias").update({ widgets_ocultos: novos }).eq("id", pref.id);
+          const { error: updErr } = await supabase
+            .from("lu_preferencias")
+            .update({ widgets_ocultos: novos })
+            .eq("id", pref.id);
           if (updErr) throw updErr;
         } else {
           const { error: insErr } = await supabase.from("lu_preferencias").insert({
@@ -242,7 +238,8 @@ export const getInsightsLu = createServerFn({ method: "POST" })
       for (const e of eventos || []) {
         const cat = (e as any).categoria as string;
         const t = (e as any).tipo as string;
-        const inc = t === "card_clicado" ? 3 : t === "card_dispensado" ? -5 : t === "pergunta" ? 2 : 1;
+        const inc =
+          t === "card_clicado" ? 3 : t === "card_dispensado" ? -5 : t === "pergunta" ? 2 : 1;
         scores[cat] = (scores[cat] || 0) + inc;
       }
       candidatos = candidatos

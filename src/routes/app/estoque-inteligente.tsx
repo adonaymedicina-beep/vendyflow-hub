@@ -58,7 +58,9 @@ function EstoqueInteligente() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("estoque_classificacao")
-        .select("id, recomendacao, classificacao, justificativa, estoque_atual, vendas_30d, giro_dias, calculado_em, produtos(nome)")
+        .select(
+          "id, recomendacao, classificacao, justificativa, estoque_atual, vendas_30d, giro_dias, calculado_em, produtos(nome)",
+        )
         .eq("tenant_id", tenantId!)
         .order("calculado_em", { ascending: false });
       if (error) throw error;
@@ -98,7 +100,12 @@ function EstoqueInteligente() {
     const csv = [
       "Produto,Estoque,Vendas 30d,Justificativa",
       ...list.map((i: any) =>
-        [`"${(i.produtos as any)?.nome ?? "—"}"`, i.estoque_atual, i.vendas_30d, `"${i.justificativa ?? ""}"`].join(",")
+        [
+          `"${(i.produtos as any)?.nome ?? "—"}"`,
+          i.estoque_atual,
+          i.vendas_30d,
+          `"${i.justificativa ?? ""}"`,
+        ].join(","),
       ),
     ].join("\n");
     const blob = new Blob([csv], { type: "text/csv" });
@@ -111,16 +118,24 @@ function EstoqueInteligente() {
   };
 
   const badgeClass = (rec: string) =>
-    rec === "repor_urgente" ? "bg-red-100 text-red-600" :
-    rec === "liquidar" ? "bg-amber-100 text-amber-600" :
-    rec === "promover" ? "bg-blue-100 text-blue-600" :
-    "bg-emerald-100 text-emerald-600";
+    rec === "repor_urgente"
+      ? "bg-red-100 text-red-600"
+      : rec === "liquidar"
+        ? "bg-amber-100 text-amber-600"
+        : rec === "promover"
+          ? "bg-blue-100 text-blue-600"
+          : "bg-emerald-100 text-emerald-600";
 
   const iconFor = (rec: string) =>
-    rec === "repor_urgente" ? <AlertCircle className="w-5 h-5 text-red-500" /> :
-    rec === "liquidar" ? <TrendingDown className="w-5 h-5 text-amber-500" /> :
-    rec === "promover" ? <TrendingUp className="w-5 h-5 text-blue-500" /> :
-    <CheckCircle2 className="w-5 h-5 text-emerald-500" />;
+    rec === "repor_urgente" ? (
+      <AlertCircle className="w-5 h-5 text-red-500" />
+    ) : rec === "liquidar" ? (
+      <TrendingDown className="w-5 h-5 text-amber-500" />
+    ) : rec === "promover" ? (
+      <TrendingUp className="w-5 h-5 text-blue-500" />
+    ) : (
+      <CheckCircle2 className="w-5 h-5 text-emerald-500" />
+    );
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
@@ -130,12 +145,17 @@ function EstoqueInteligente() {
             <BrainCircuit className="w-6 h-6" />
           </div>
           <div>
-            <h1 className="text-3xl font-black tracking-tight text-slate-900 dark:text-white">Estoque Inteligente</h1>
-            
+            <h1 className="text-3xl font-black tracking-tight text-slate-900 dark:text-white">
+              Estoque Inteligente
+            </h1>
           </div>
         </div>
         <div className="flex items-center gap-3">
-          <Button onClick={exportar} variant="outline" className="font-black gap-2 h-12 rounded-xl border-slate-200">
+          <Button
+            onClick={exportar}
+            variant="outline"
+            className="font-black gap-2 h-12 rounded-xl border-slate-200"
+          >
             <Download className="w-5 h-5" /> Exportar Lista
           </Button>
           <Button
@@ -143,7 +163,11 @@ function EstoqueInteligente() {
             disabled={recalcular.isPending}
             className="bg-purple-600 hover:bg-purple-700 text-white font-black gap-2 h-12 rounded-xl shadow-lg shadow-purple-100"
           >
-            {recalcular.isPending ? <RefreshCw className="w-5 h-5 animate-spin" /> : <Sparkles className="w-5 h-5" />}
+            {recalcular.isPending ? (
+              <RefreshCw className="w-5 h-5 animate-spin" />
+            ) : (
+              <Sparkles className="w-5 h-5" />
+            )}
             Atualizar Análise
           </Button>
         </div>
@@ -167,8 +191,12 @@ function EstoqueInteligente() {
         <div className="lg:col-span-2">
           <Card className="border-none shadow-sm bg-white rounded-3xl overflow-hidden">
             <CardHeader className="p-6">
-              <CardTitle className="text-lg font-black flex items-center gap-2">Recomendações da Lu-Bot</CardTitle>
-              <CardDescription className="font-bold">Ações sugeridas baseadas no giro e vendas reais</CardDescription>
+              <CardTitle className="text-lg font-black flex items-center gap-2">
+                Recomendações da Lu-Bot
+              </CardTitle>
+              <CardDescription className="font-bold">
+                Ações sugeridas baseadas no giro e vendas reais
+              </CardDescription>
             </CardHeader>
             <CardContent className="p-0">
               <ScrollArea className="h-[500px]">
@@ -177,28 +205,42 @@ function EstoqueInteligente() {
                 ) : filtered.length === 0 ? (
                   <div className="p-10 text-center text-slate-400 font-bold flex flex-col items-center gap-3">
                     <Package className="w-10 h-10" />
-                    {items.length === 0 ? "Nenhuma análise ainda. Clique em Atualizar." : "Nenhum produto neste filtro."}
+                    {items.length === 0
+                      ? "Nenhuma análise ainda. Clique em Atualizar."
+                      : "Nenhum produto neste filtro."}
                   </div>
                 ) : (
                   <div className="divide-y divide-slate-50">
                     {filtered.map((rec: any) => (
-                      <div key={rec.id} className="p-6 flex items-center justify-between hover:bg-slate-50 transition-all">
+                      <div
+                        key={rec.id}
+                        className="p-6 flex items-center justify-between hover:bg-slate-50 transition-all"
+                      >
                         <div className="flex items-center gap-4">
                           <div className="w-10 h-10 bg-slate-100 rounded-xl flex items-center justify-center">
                             {iconFor(rec.recomendacao)}
                           </div>
                           <div>
-                            <h4 className="font-black text-slate-900">{(rec.produtos as any)?.nome ?? "Produto"}</h4>
+                            <h4 className="font-black text-slate-900">
+                              {(rec.produtos as any)?.nome ?? "Produto"}
+                            </h4>
                             <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">
                               Estoque: {rec.estoque_atual} • 30d: {rec.vendas_30d}
                             </p>
                           </div>
                         </div>
                         <div className="text-right max-w-[240px]">
-                          <Badge className={cn("font-black text-[10px] uppercase tracking-widest px-3 py-1 mb-2 border-none", badgeClass(rec.recomendacao))}>
+                          <Badge
+                            className={cn(
+                              "font-black text-[10px] uppercase tracking-widest px-3 py-1 mb-2 border-none",
+                              badgeClass(rec.recomendacao),
+                            )}
+                          >
                             {rec.recomendacao.replace("_", " ")}
                           </Badge>
-                          <p className="text-[10px] font-bold text-slate-400 italic">{rec.justificativa}</p>
+                          <p className="text-[10px] font-bold text-slate-400 italic">
+                            {rec.justificativa}
+                          </p>
                         </div>
                       </div>
                     ))}
@@ -220,15 +262,21 @@ function EstoqueInteligente() {
               </h3>
               <div className="space-y-4">
                 <div className="p-4 bg-white/5 rounded-2xl border border-white/10">
-                  <div className="text-[10px] font-black uppercase tracking-widest text-white/50 mb-1">Total Analisado</div>
+                  <div className="text-[10px] font-black uppercase tracking-widest text-white/50 mb-1">
+                    Total Analisado
+                  </div>
                   <div className="text-2xl font-black">{stats.total}</div>
                 </div>
                 <div className="p-4 bg-white/5 rounded-2xl border border-white/10">
-                  <div className="text-[10px] font-black uppercase tracking-widest text-white/50 mb-1">Repor Urgente</div>
+                  <div className="text-[10px] font-black uppercase tracking-widest text-white/50 mb-1">
+                    Repor Urgente
+                  </div>
                   <div className="text-2xl font-black">{stats.urgentes}</div>
                 </div>
                 <div className="p-4 bg-white/5 rounded-2xl border border-white/10">
-                  <div className="text-[10px] font-black uppercase tracking-widest text-white/50 mb-1">Produtos Parados</div>
+                  <div className="text-[10px] font-black uppercase tracking-widest text-white/50 mb-1">
+                    Produtos Parados
+                  </div>
                   <div className="text-2xl font-black">{stats.pctParados}%</div>
                   <p className="text-[10px] font-bold text-red-400 mt-1 uppercase tracking-widest">
                     {stats.parados} produtos sem giro

@@ -18,14 +18,14 @@ import { useTenant } from "@/hooks/use-tenant";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { 
-  DollarSign, 
-  CreditCard, 
-  FileText, 
-  PieChart, 
-  TrendingUp, 
+import {
+  DollarSign,
+  CreditCard,
+  FileText,
+  PieChart,
+  TrendingUp,
   AlertCircle,
-  Plus
+  Plus,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -35,7 +35,9 @@ export const Route = createFileRoute("/app/financeiro")({
 
 function FinanceiroLayout() {
   const matches = useMatches();
-  const isChild = matches.some((m) => m.routeId !== "/app/financeiro" && m.routeId.startsWith("/app/financeiro/"));
+  const isChild = matches.some(
+    (m) => m.routeId !== "/app/financeiro" && m.routeId.startsWith("/app/financeiro/"),
+  );
   if (isChild) return <Outlet />;
   return <Financeiro />;
 }
@@ -81,34 +83,64 @@ function Financeiro() {
 
   const saldo = receita - despesas;
   const margem = receita > 0 ? ((saldo / receita) * 100).toFixed(1) : "0.0";
-  const brl = (v: number) => (v / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  const brl = (v: number) =>
+    (v / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold text-slate-900">Financeiro</h1>
-          
         </div>
       </div>
 
       <Tabs defaultValue="dashboard" className="space-y-6">
         <TabsList className="bg-white p-1 rounded-2xl shadow-sm">
-          <TabsTrigger value="dashboard" className="font-semibold">Dashboard</TabsTrigger>
-          <TabsTrigger value="crediario" className="font-semibold">Crediário & Boletos</TabsTrigger>
-          <TabsTrigger value="dre" className="font-semibold">DRE & Fluxo</TabsTrigger>
-          <TabsTrigger value="metas" className="font-semibold">Metas</TabsTrigger>
+          <TabsTrigger value="dashboard" className="font-semibold">
+            Dashboard
+          </TabsTrigger>
+          <TabsTrigger value="crediario" className="font-semibold">
+            Crediário & Boletos
+          </TabsTrigger>
+          <TabsTrigger value="dre" className="font-semibold">
+            DRE & Fluxo
+          </TabsTrigger>
+          <TabsTrigger value="metas" className="font-semibold">
+            Metas
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="dashboard" className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-            <StatCard label="Receita (Mês)" value={brl(receita)} icon={<DollarSign className="w-4 h-4" />} color="text-emerald-600" />
-            <StatCard label="Despesas (Mês)" value={brl(despesas)} icon={<DollarSign className="w-4 h-4" />} color="text-red-600" />
-            <StatCard label="Saldo" value={brl(saldo)} icon={<CreditCard className="w-4 h-4" />} color="text-blue-600" />
-            <StatCard label="Margem" value={`${margem}%`} icon={<PieChart className="w-4 h-4" />} color="text-purple-600" />
+            <StatCard
+              label="Receita (Mês)"
+              value={brl(receita)}
+              icon={<DollarSign className="w-4 h-4" />}
+              color="text-emerald-600"
+            />
+            <StatCard
+              label="Despesas (Mês)"
+              value={brl(despesas)}
+              icon={<DollarSign className="w-4 h-4" />}
+              color="text-red-600"
+            />
+            <StatCard
+              label="Saldo"
+              value={brl(saldo)}
+              icon={<CreditCard className="w-4 h-4" />}
+              color="text-blue-600"
+            />
+            <StatCard
+              label="Margem"
+              value={`${margem}%`}
+              icon={<PieChart className="w-4 h-4" />}
+              color="text-purple-600"
+            />
           </div>
           <Card className="border-none shadow-sm rounded-[32px]">
-            <CardHeader><CardTitle className="font-semibold">Fluxo de Caixa (Últimos 30 dias)</CardTitle></CardHeader>
+            <CardHeader>
+              <CardTitle className="font-semibold">Fluxo de Caixa (Últimos 30 dias)</CardTitle>
+            </CardHeader>
             <CardContent className="h-64 flex items-center justify-center text-slate-400 font-bold">
               [Gráfico de Fluxo de Caixa]
             </CardContent>
@@ -116,28 +148,34 @@ function Financeiro() {
         </TabsContent>
 
         <TabsContent value="crediario" className="space-y-6">
-           <Card className="border-none shadow-sm rounded-[32px] p-8">
-             <h2 className="font-semibold text-xl mb-6">Gestão de Crediário</h2>
-             
-           </Card>
+          <Card className="border-none shadow-sm rounded-[32px] p-8">
+            <h2 className="font-semibold text-xl mb-6">Gestão de Crediário</h2>
+          </Card>
         </TabsContent>
 
         <TabsContent value="dre" className="space-y-6">
-           <Card className="border-none shadow-sm rounded-[32px] p-8">
-             <h2 className="font-semibold text-xl mb-6">Demonstrativo de Resultado (DRE)</h2>
-             <div className="space-y-4">
-                 <div className="flex justify-between p-4 bg-slate-50 rounded-xl font-bold"><span>Receita Bruta</span><span>{brl(receita)}</span></div>
-                 <div className="flex justify-between p-4 bg-slate-50 rounded-xl font-bold text-red-600"><span>Despesas</span><span>- {brl(despesas)}</span></div>
-                 <div className="flex justify-between p-6 bg-emerald-600 text-white rounded-xl font-bold text-lg"><span>Lucro Líquido</span><span>{brl(saldo)}</span></div>
-             </div>
-           </Card>
+          <Card className="border-none shadow-sm rounded-[32px] p-8">
+            <h2 className="font-semibold text-xl mb-6">Demonstrativo de Resultado (DRE)</h2>
+            <div className="space-y-4">
+              <div className="flex justify-between p-4 bg-slate-50 rounded-xl font-bold">
+                <span>Receita Bruta</span>
+                <span>{brl(receita)}</span>
+              </div>
+              <div className="flex justify-between p-4 bg-slate-50 rounded-xl font-bold text-red-600">
+                <span>Despesas</span>
+                <span>- {brl(despesas)}</span>
+              </div>
+              <div className="flex justify-between p-6 bg-emerald-600 text-white rounded-xl font-bold text-lg">
+                <span>Lucro Líquido</span>
+                <span>{brl(saldo)}</span>
+              </div>
+            </div>
+          </Card>
         </TabsContent>
 
-        
         <TabsContent value="metas" className="space-y-6">
           <Card className="border-none shadow-sm rounded-[32px] p-8">
-             <h2 className="font-semibold text-xl mb-6">Metas de Vendas</h2>
-             
+            <h2 className="font-semibold text-xl mb-6">Metas de Vendas</h2>
           </Card>
         </TabsContent>
       </Tabs>
@@ -145,7 +183,17 @@ function Financeiro() {
   );
 }
 
-function StatCard({ label, value, icon, color }: { label: string, value: string, icon: any, color: string }) {
+function StatCard({
+  label,
+  value,
+  icon,
+  color,
+}: {
+  label: string;
+  value: string;
+  icon: any;
+  color: string;
+}) {
   return (
     <Card className="border-none shadow-sm">
       <CardContent className="pt-6">

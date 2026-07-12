@@ -163,14 +163,12 @@ function Termos() {
         entries.forEach((e) => {
           if (e.isIntersecting) {
             links.forEach((l) => l.classList.remove("active"));
-            const active = document.querySelector(
-              `.toc a[href="#${e.target.id}"]`
-            );
+            const active = document.querySelector(`.toc a[href="#${e.target.id}"]`);
             if (active) active.classList.add("active");
           }
         });
       },
-      { rootMargin: "-20% 0px -70% 0px" }
+      { rootMargin: "-20% 0px -70% 0px" },
     );
     sectionsRef.current.forEach((s) => observer.observe(s));
     return () => observer.disconnect();
@@ -215,10 +213,20 @@ function Termos() {
   );
 
   const tocItems = [
-    "Introdução","Definições","Cadastro","Utilização da plataforma",
-    "Responsabilidades do usuário","Planos e assinaturas","Disponibilidade",
-    "Segurança","Propriedade intelectual","Limitação de responsabilidade",
-    "Cancelamento","Alterações","Legislação aplicável","Contato",
+    "Introdução",
+    "Definições",
+    "Cadastro",
+    "Utilização da plataforma",
+    "Responsabilidades do usuário",
+    "Planos e assinaturas",
+    "Disponibilidade",
+    "Segurança",
+    "Propriedade intelectual",
+    "Limitação de responsabilidade",
+    "Cancelamento",
+    "Alterações",
+    "Legislação aplicável",
+    "Contato",
   ];
 
   return (
@@ -228,9 +236,13 @@ function Termos() {
       {/* NAV */}
       <nav className="tnav">
         <div className="tnav-in">
-          <Link to="/" className="tlogo" aria-label="Vendy360"><Logo height={108} /></Link>
+          <Link to="/" className="tlogo" aria-label="Vendy360">
+            <Logo height={108} />
+          </Link>
           <Link to="/" className="tback">
-            <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6" /></svg>
+            <svg viewBox="0 0 24 24">
+              <polyline points="15 18 9 12 15 6" />
+            </svg>
             Voltar ao início
           </Link>
         </div>
@@ -241,10 +253,18 @@ function Termos() {
         <div className="phero-in">
           <span className="ptag">Documento Legal</span>
           <h1>Termos de Uso</h1>
-          <p className="phero-sub">Ao utilizar a plataforma Vendy360, você concorda com as condições descritas neste documento. Leia com atenção antes de criar sua conta.</p>
+          <p className="phero-sub">
+            Ao utilizar a plataforma Vendy360, você concorda com as condições descritas neste
+            documento. Leia com atenção antes de criar sua conta.
+          </p>
           <div className="pmeta">
             <span>
-              <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              <svg viewBox="0 0 24 24">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                <line x1="16" y1="2" x2="16" y2="6" />
+                <line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+              </svg>
               Última atualização: 26 de junho de 2026
             </span>
             <span className="pmeta-dot" />
@@ -258,11 +278,12 @@ function Termos() {
 
       {/* BODY */}
       <div className="pbody">
-
         {/* SIDEBAR */}
         <aside className="sidebar">
           <div className="scard">
-            <div className="scard-head"><h3>Sumário</h3></div>
+            <div className="scard-head">
+              <h3>Sumário</h3>
+            </div>
             <ul className="toc">
               {tocItems.map((label, i) => (
                 <li key={i}>
@@ -276,7 +297,21 @@ function Termos() {
             <div className="scta">
               <p>Dúvidas sobre estes termos? Fale com nosso time jurídico.</p>
               <a href="mailto:juridico@vendy360.com.br">
-                <svg style={{width:16,height:16,stroke:"#fff",fill:"none",strokeWidth:2,strokeLinecap:"round",strokeLinejoin:"round"}} viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                <svg
+                  style={{
+                    width: 16,
+                    height: 16,
+                    stroke: "#fff",
+                    fill: "none",
+                    strokeWidth: 2,
+                    strokeLinecap: "round",
+                    strokeLinejoin: "round",
+                  }}
+                  viewBox="0 0 24 24"
+                >
+                  <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+                  <polyline points="22,6 12,13 2,6" />
+                </svg>
                 Falar com o jurídico
               </a>
             </div>
@@ -285,15 +320,33 @@ function Termos() {
 
         {/* CONTEÚDO */}
         <div>
-
           {/* 1 */}
           <div className="section" id="s1">
             <span className="sec-num">01 — Introdução</span>
             <h2 className="sec-h2">Introdução</h2>
-            <p>Estes Termos de Uso ("Termos") regulam o acesso e a utilização da plataforma Vendy360, desenvolvida e operada pela <strong>Vendy360 Tecnologia Ltda.</strong>, com sede no Brasil ("Vendy360", "nós" ou "nosso").</p>
-            <p>Ao criar uma conta, acessar ou utilizar qualquer funcionalidade da plataforma, o usuário declara ter lido, compreendido e concordado integralmente com estes Termos e com nossa <Link to="/privacidade">Política de Privacidade</Link>, que é parte integrante deste documento.</p>
-            <p>Caso não concorde com alguma das condições, não prossiga com o cadastro ou a utilização da plataforma.</p>
-            <div className="callout">{info}<p>O Vendy360 é destinado exclusivamente a pessoas jurídicas e empresários individuais que atuam no varejo. O uso por menores de 18 anos não é permitido sem representação legal.</p></div>
+            <p>
+              Estes Termos de Uso ("Termos") regulam o acesso e a utilização da plataforma Vendy360,
+              desenvolvida e operada pela <strong>Vendy360 Tecnologia Ltda.</strong>, com sede no
+              Brasil ("Vendy360", "nós" ou "nosso").
+            </p>
+            <p>
+              Ao criar uma conta, acessar ou utilizar qualquer funcionalidade da plataforma, o
+              usuário declara ter lido, compreendido e concordado integralmente com estes Termos e
+              com nossa <Link to="/privacidade">Política de Privacidade</Link>, que é parte
+              integrante deste documento.
+            </p>
+            <p>
+              Caso não concorde com alguma das condições, não prossiga com o cadastro ou a
+              utilização da plataforma.
+            </p>
+            <div className="callout">
+              {info}
+              <p>
+                O Vendy360 é destinado exclusivamente a pessoas jurídicas e empresários individuais
+                que atuam no varejo. O uso por menores de 18 anos não é permitido sem representação
+                legal.
+              </p>
+            </div>
           </div>
 
           {/* 2 */}
@@ -303,13 +356,34 @@ function Termos() {
             <p>Para fins destes Termos, os termos a seguir têm os significados indicados:</p>
             <div className="def-list">
               {[
-                ["Plataforma","O sistema Vendy360 acessado via navegador web ou aplicativo, incluindo todas as suas funcionalidades, interfaces e serviços associados."],
-                ["Assinante","A pessoa jurídica ou empresário individual que contrata um dos planos pagos do Vendy360 e é responsável financeiro pela conta."],
-                ["Usuário","Qualquer pessoa com acesso autorizado à conta do Assinante, incluindo administradores, vendedoras, gerentes e outros colaboradores cadastrados."],
-                ["Loja","Estabelecimento comercial cadastrado pelo Assinante na plataforma, podendo haver múltiplas lojas em planos que permitem multi-filiais."],
-                ["Conta","Ambiente isolado criado para o Assinante na plataforma, protegido por credenciais de acesso e separado dos demais tenants."],
-                ["Sistema","Conjunto de código, banco de dados, infraestrutura e serviços que compõem o Vendy360."],
-                ["Serviços","Todas as funcionalidades disponibilizadas pela plataforma ao Assinante conforme o plano contratado."],
+                [
+                  "Plataforma",
+                  "O sistema Vendy360 acessado via navegador web ou aplicativo, incluindo todas as suas funcionalidades, interfaces e serviços associados.",
+                ],
+                [
+                  "Assinante",
+                  "A pessoa jurídica ou empresário individual que contrata um dos planos pagos do Vendy360 e é responsável financeiro pela conta.",
+                ],
+                [
+                  "Usuário",
+                  "Qualquer pessoa com acesso autorizado à conta do Assinante, incluindo administradores, vendedoras, gerentes e outros colaboradores cadastrados.",
+                ],
+                [
+                  "Loja",
+                  "Estabelecimento comercial cadastrado pelo Assinante na plataforma, podendo haver múltiplas lojas em planos que permitem multi-filiais.",
+                ],
+                [
+                  "Conta",
+                  "Ambiente isolado criado para o Assinante na plataforma, protegido por credenciais de acesso e separado dos demais tenants.",
+                ],
+                [
+                  "Sistema",
+                  "Conjunto de código, banco de dados, infraestrutura e serviços que compõem o Vendy360.",
+                ],
+                [
+                  "Serviços",
+                  "Todas as funcionalidades disponibilizadas pela plataforma ao Assinante conforme o plano contratado.",
+                ],
               ].map(([term, desc]) => (
                 <div className="def-item" key={term}>
                   <span className="def-term">{term}</span>
@@ -323,90 +397,222 @@ function Termos() {
           <div className="section" id="s3">
             <span className="sec-num">03 — Cadastro</span>
             <h2 className="sec-h2">Cadastro e Acesso</h2>
-            <p>Para utilizar o Vendy360, é necessário criar uma conta fornecendo informações verdadeiras, completas e atualizadas. O Assinante é integralmente responsável por todos os dados informados no cadastro.</p>
+            <p>
+              Para utilizar o Vendy360, é necessário criar uma conta fornecendo informações
+              verdadeiras, completas e atualizadas. O Assinante é integralmente responsável por
+              todos os dados informados no cadastro.
+            </p>
             <ul className="rule-list">
-              <li>{chk}Fornecer dados verdadeiros, completos e atualizados, incluindo CNPJ, razão social e informações de contato.</li>
-              <li>{chk}Manter suas credenciais de acesso (e-mail e senha) em sigilo, sendo responsável por qualquer uso feito com sua conta.</li>
-              <li>{chk}Utilizar senha segura e, preferencialmente, habilitar a autenticação em dois fatores quando disponível.</li>
-              <li>{chk}Comunicar imediatamente ao Vendy360 qualquer acesso não autorizado à sua conta.</li>
-              <li>{chk}Autorizar formalmente o acesso de colaboradores, definindo papéis e permissões adequados dentro da plataforma.</li>
+              <li>
+                {chk}Fornecer dados verdadeiros, completos e atualizados, incluindo CNPJ, razão
+                social e informações de contato.
+              </li>
+              <li>
+                {chk}Manter suas credenciais de acesso (e-mail e senha) em sigilo, sendo responsável
+                por qualquer uso feito com sua conta.
+              </li>
+              <li>
+                {chk}Utilizar senha segura e, preferencialmente, habilitar a autenticação em dois
+                fatores quando disponível.
+              </li>
+              <li>
+                {chk}Comunicar imediatamente ao Vendy360 qualquer acesso não autorizado à sua conta.
+              </li>
+              <li>
+                {chk}Autorizar formalmente o acesso de colaboradores, definindo papéis e permissões
+                adequados dentro da plataforma.
+              </li>
             </ul>
-            <div className="callout warn">{warn}<p>O compartilhamento de credenciais fora dos mecanismos oficiais da plataforma é vedado e pode resultar em suspensão da conta sem aviso prévio.</p></div>
+            <div className="callout warn">
+              {warn}
+              <p>
+                O compartilhamento de credenciais fora dos mecanismos oficiais da plataforma é
+                vedado e pode resultar em suspensão da conta sem aviso prévio.
+              </p>
+            </div>
           </div>
 
           {/* 4 */}
           <div className="section" id="s4">
             <span className="sec-num">04 — Utilização</span>
             <h2 className="sec-h2">Utilização da Plataforma</h2>
-            <p>O Vendy360 oferece um ecossistema completo de gestão para lojas de moda, calçados e varejo em geral. As funcionalidades disponíveis variam de acordo com o plano contratado:</p>
+            <p>
+              O Vendy360 oferece um ecossistema completo de gestão para lojas de moda, calçados e
+              varejo em geral. As funcionalidades disponíveis variam de acordo com o plano
+              contratado:
+            </p>
             <div className="feat-grid">
               {[
-                ["PDV Inteligente","M 2 3h20v14H2z M8 21h8 M12 17v4"],
-                ["Estoque","M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"],
-                ["CRM","M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2 M9 7a4 4 0 1 0 0-8 M23 21v-2a4 4 0 0 0-3-3.87 M16 3.13a4 4 0 0 1 0 7.75"],
-                ["Financeiro","M12 1v22 M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"],
-                ["Fidelidade","M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"],
-                ["Lu Bot IA","M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"],
-                ["Relatórios","M18 20V10 M12 20V4 M6 20v-6"],
-                ["Malinha Fashion","M1 3h15v13H1z M16 8h4l3 3v5h-7z M5.5 21a2.5 2.5 0 1 0 0-5 M18.5 21a2.5 2.5 0 1 0 0-5"],
-                ["Etiquetas","M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z M7 7h.01"],
+                ["PDV Inteligente", "M 2 3h20v14H2z M8 21h8 M12 17v4"],
+                [
+                  "Estoque",
+                  "M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z",
+                ],
+                [
+                  "CRM",
+                  "M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2 M9 7a4 4 0 1 0 0-8 M23 21v-2a4 4 0 0 0-3-3.87 M16 3.13a4 4 0 0 1 0 7.75",
+                ],
+                ["Financeiro", "M12 1v22 M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"],
+                [
+                  "Fidelidade",
+                  "M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z",
+                ],
+                ["Lu Bot IA", "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"],
+                ["Relatórios", "M18 20V10 M12 20V4 M6 20v-6"],
+                [
+                  "Malinha Fashion",
+                  "M1 3h15v13H1z M16 8h4l3 3v5h-7z M5.5 21a2.5 2.5 0 1 0 0-5 M18.5 21a2.5 2.5 0 1 0 0-5",
+                ],
+                [
+                  "Etiquetas",
+                  "M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z M7 7h.01",
+                ],
               ].map(([label]) => (
                 <div className="feat-card" key={label as string}>
                   <div className="fic">
-                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/></svg>
+                    <svg viewBox="0 0 24 24">
+                      <circle cx="12" cy="12" r="4" />
+                    </svg>
                   </div>
                   {label}
                 </div>
               ))}
             </div>
-            <p style={{marginTop:18}}>O Vendy360 reserva-se o direito de adicionar, modificar ou descontinuar funcionalidades a qualquer momento, comunicando os Assinantes com prazo razoável.</p>
+            <p style={{ marginTop: 18 }}>
+              O Vendy360 reserva-se o direito de adicionar, modificar ou descontinuar
+              funcionalidades a qualquer momento, comunicando os Assinantes com prazo razoável.
+            </p>
           </div>
 
           {/* 5 */}
           <div className="section" id="s5">
             <span className="sec-num">05 — Responsabilidades</span>
             <h2 className="sec-h2">Responsabilidades do Usuário</h2>
-            <p>O uso da plataforma deve ocorrer de forma legal, ética e nos limites estabelecidos por estes Termos. São expressamente vedadas as seguintes condutas:</p>
+            <p>
+              O uso da plataforma deve ocorrer de forma legal, ética e nos limites estabelecidos por
+              estes Termos. São expressamente vedadas as seguintes condutas:
+            </p>
             <ul className="rule-list warn">
-              <li>{x}Utilizar a plataforma para fins ilícitos, fraudulentos ou que violem direitos de terceiros.</li>
-              <li>{x}Tentar acessar áreas restritas do sistema, realizar engenharia reversa ou explorar vulnerabilidades da plataforma.</li>
-              <li>{x}Copiar, reproduzir ou distribuir o código-fonte, layout, design ou qualquer componente protegido do sistema.</li>
-              <li>{x}Utilizar robôs, scrapers, crawlers ou qualquer ferramenta automatizada para coletar dados da plataforma sem autorização prévia.</li>
-              <li>{x}Compartilhar credenciais de acesso com pessoas não autorizadas ou fora dos mecanismos oficiais de convite da plataforma.</li>
-              <li>{x}Inserir dados falsos, maliciosos ou que violem direitos de privacidade de terceiros na plataforma.</li>
+              <li>
+                {x}Utilizar a plataforma para fins ilícitos, fraudulentos ou que violem direitos de
+                terceiros.
+              </li>
+              <li>
+                {x}Tentar acessar áreas restritas do sistema, realizar engenharia reversa ou
+                explorar vulnerabilidades da plataforma.
+              </li>
+              <li>
+                {x}Copiar, reproduzir ou distribuir o código-fonte, layout, design ou qualquer
+                componente protegido do sistema.
+              </li>
+              <li>
+                {x}Utilizar robôs, scrapers, crawlers ou qualquer ferramenta automatizada para
+                coletar dados da plataforma sem autorização prévia.
+              </li>
+              <li>
+                {x}Compartilhar credenciais de acesso com pessoas não autorizadas ou fora dos
+                mecanismos oficiais de convite da plataforma.
+              </li>
+              <li>
+                {x}Inserir dados falsos, maliciosos ou que violem direitos de privacidade de
+                terceiros na plataforma.
+              </li>
             </ul>
-            <p style={{marginTop:16}}>O descumprimento pode resultar em suspensão imediata do acesso à conta, sem direito a reembolso pelo período restante da assinatura.</p>
+            <p style={{ marginTop: 16 }}>
+              O descumprimento pode resultar em suspensão imediata do acesso à conta, sem direito a
+              reembolso pelo período restante da assinatura.
+            </p>
           </div>
 
           {/* 6 */}
           <div className="section" id="s6">
             <span className="sec-num">06 — Planos</span>
             <h2 className="sec-h2">Planos e Assinaturas</h2>
-            <p>O Vendy360 é oferecido em planos pagos com cobrança recorrente, após um período de avaliação gratuita de <strong>7 dias</strong>, sem necessidade de cartão de crédito.</p>
+            <p>
+              O Vendy360 é oferecido em planos pagos com cobrança recorrente, após um período de
+              avaliação gratuita de <strong>7 dias</strong>, sem necessidade de cartão de crédito.
+            </p>
             <div className="plan-grid">
-              <div className="plan-card"><div className="plan-name">Starter</div><div className="plan-price">R$ 149<span>/mês</span></div><div className="plan-desc">Ideal para lojas iniciando a digitalização</div></div>
-              <div className="plan-card" style={{borderColor:"#1A56DB"}}><div className="plan-name" style={{color:"#1A56DB"}}>Profissional</div><div className="plan-price">R$ 249<span>/mês</span></div><div className="plan-desc">Para lojas em crescimento com equipe</div></div>
-              <div className="plan-card"><div className="plan-name">Empresarial</div><div className="plan-price">R$ 399<span>/mês</span></div><div className="plan-desc">Multi-lojas e recursos avançados</div></div>
+              <div className="plan-card">
+                <div className="plan-name">Starter</div>
+                <div className="plan-price">
+                  R$ 149<span>/mês</span>
+                </div>
+                <div className="plan-desc">Ideal para lojas iniciando a digitalização</div>
+              </div>
+              <div className="plan-card" style={{ borderColor: "#1A56DB" }}>
+                <div className="plan-name" style={{ color: "#1A56DB" }}>
+                  Profissional
+                </div>
+                <div className="plan-price">
+                  R$ 249<span>/mês</span>
+                </div>
+                <div className="plan-desc">Para lojas em crescimento com equipe</div>
+              </div>
+              <div className="plan-card">
+                <div className="plan-name">Empresarial</div>
+                <div className="plan-price">
+                  R$ 399<span>/mês</span>
+                </div>
+                <div className="plan-desc">Multi-lojas e recursos avançados</div>
+              </div>
             </div>
-            <ul className="rule-list" style={{marginTop:18}}>
-              <li>{chk}A cobrança é realizada mensalmente ou anualmente, de forma recorrente, conforme o ciclo escolhido pelo Assinante.</li>
-              <li>{chk}O cancelamento pode ser feito a qualquer momento em <strong>Configurações → Cancelamento</strong>, sem multa rescisória.</li>
-              <li>{chk}Após o cancelamento, o acesso é mantido até o fim do período já pago. Não há reembolso proporcional.</li>
-              <li>{chk}A falta de pagamento resultará em suspensão do acesso após notificação prévia por e-mail e WhatsApp.</li>
-              <li>{chk}Contas suspensas por inadimplência têm os dados preservados por até 30 dias para regularização.</li>
+            <ul className="rule-list" style={{ marginTop: 18 }}>
+              <li>
+                {chk}A cobrança é realizada mensalmente ou anualmente, de forma recorrente, conforme
+                o ciclo escolhido pelo Assinante.
+              </li>
+              <li>
+                {chk}O cancelamento pode ser feito a qualquer momento em{" "}
+                <strong>Configurações → Cancelamento</strong>, sem multa rescisória.
+              </li>
+              <li>
+                {chk}Após o cancelamento, o acesso é mantido até o fim do período já pago. Não há
+                reembolso proporcional.
+              </li>
+              <li>
+                {chk}A falta de pagamento resultará em suspensão do acesso após notificação prévia
+                por e-mail e WhatsApp.
+              </li>
+              <li>
+                {chk}Contas suspensas por inadimplência têm os dados preservados por até 30 dias
+                para regularização.
+              </li>
             </ul>
-            <div className="callout green">{shield}<p>Planos anuais têm desconto de 20% sobre o valor mensal. O desconto é aplicado automaticamente no momento da contratação.</p></div>
+            <div className="callout green">
+              {shield}
+              <p>
+                Planos anuais têm desconto de 20% sobre o valor mensal. O desconto é aplicado
+                automaticamente no momento da contratação.
+              </p>
+            </div>
           </div>
 
           {/* 7 */}
           <div className="section" id="s7">
             <span className="sec-num">07 — Disponibilidade</span>
             <h2 className="sec-h2">Disponibilidade do Serviço</h2>
-            <p>O Vendy360 empreende esforços para manter a plataforma disponível 24 horas por dia, 7 dias por semana, com meta de disponibilidade (SLA) de <strong>99,5% ao mês</strong>.</p>
+            <p>
+              O Vendy360 empreende esforços para manter a plataforma disponível 24 horas por dia, 7
+              dias por semana, com meta de disponibilidade (SLA) de <strong>99,5% ao mês</strong>.
+            </p>
             <ul className="rule-list">
-              <li>{chk}<strong>Manutenções programadas:</strong> comunicadas com antecedência mínima de 48 horas por e-mail e/ou notificação na plataforma.</li>
-              <li>{chk}<strong>Manutenções emergenciais:</strong> necessárias para correção de falhas críticas de segurança ou estabilidade, sem aviso prévio quando a urgência não permitir.</li>
-              <li>{chk}<strong>Instabilidades de infraestrutura:</strong> relacionadas a serviços de terceiros (provedores de nuvem, redes de internet, gateways de pagamento).</li>
+              <li>
+                {chk}
+                <strong>Manutenções programadas:</strong> comunicadas com antecedência mínima de 48
+                horas por e-mail e/ou notificação na plataforma.
+              </li>
+              <li>
+                {chk}
+                <strong>Manutenções emergenciais:</strong> necessárias para correção de falhas
+                críticas de segurança ou estabilidade, sem aviso prévio quando a urgência não
+                permitir.
+              </li>
+              <li>
+                {chk}
+                <strong>Instabilidades de infraestrutura:</strong> relacionadas a serviços de
+                terceiros (provedores de nuvem, redes de internet, gateways de pagamento).
+              </li>
             </ul>
           </div>
 
@@ -414,13 +620,24 @@ function Termos() {
           <div className="section" id="s8">
             <span className="sec-num">08 — Segurança</span>
             <h2 className="sec-h2">Segurança da Informação</h2>
-            <p>O Vendy360 adota práticas modernas de segurança da informação para proteger os dados dos Assinantes e dos clientes finais das lojas, incluindo:</p>
+            <p>
+              O Vendy360 adota práticas modernas de segurança da informação para proteger os dados
+              dos Assinantes e dos clientes finais das lojas, incluindo:
+            </p>
             <ul className="rule-list">
-              <li>{chk}Criptografia de dados em trânsito via protocolo TLS/HTTPS em todas as comunicações.</li>
-              <li>{chk}Isolamento de dados entre tenants (Row Level Security), garantindo que cada Assinante acesse apenas suas próprias informações.</li>
+              <li>
+                {chk}Criptografia de dados em trânsito via protocolo TLS/HTTPS em todas as
+                comunicações.
+              </li>
+              <li>
+                {chk}Isolamento de dados entre tenants (Row Level Security), garantindo que cada
+                Assinante acesse apenas suas próprias informações.
+              </li>
               <li>{chk}Backups automáticos diários com retenção de 30 dias.</li>
               <li>{chk}Monitoramento contínuo de acessos e atividades suspeitas.</li>
-              <li>{chk}Tratamento de dados pessoais em conformidade com a LGPD (Lei nº 13.709/2018).</li>
+              <li>
+                {chk}Tratamento de dados pessoais em conformidade com a LGPD (Lei nº 13.709/2018).
+              </li>
             </ul>
           </div>
 
@@ -428,15 +645,30 @@ function Termos() {
           <div className="section" id="s9">
             <span className="sec-num">09 — Propriedade Intelectual</span>
             <h2 className="sec-h2">Propriedade Intelectual</h2>
-            <p>Todos os elementos que compõem o Vendy360 são de propriedade exclusiva da <strong>Vendy360 Tecnologia Ltda.</strong> e estão protegidos pelas leis brasileiras de propriedade intelectual.</p>
+            <p>
+              Todos os elementos que compõem o Vendy360 são de propriedade exclusiva da{" "}
+              <strong>Vendy360 Tecnologia Ltda.</strong> e estão protegidos pelas leis brasileiras
+              de propriedade intelectual.
+            </p>
             <ul className="rule-list">
-              <li>{chk}Marca "Vendy360" e todas as suas variações, logotipos e símbolos associados.</li>
-              <li>{chk}Código-fonte, algoritmos, estruturas de banco de dados e arquitetura do sistema.</li>
+              <li>
+                {chk}Marca "Vendy360" e todas as suas variações, logotipos e símbolos associados.
+              </li>
+              <li>
+                {chk}Código-fonte, algoritmos, estruturas de banco de dados e arquitetura do
+                sistema.
+              </li>
               <li>{chk}Interfaces gráficas, design, layout e experiência do usuário.</li>
               <li>{chk}Documentações, manuais, materiais de suporte e conteúdos de treinamento.</li>
               <li>{chk}Funcionalidades, fluxos e regras de negócio implementadas na plataforma.</li>
             </ul>
-            <div className="callout green">{doc}<p>Os dados inseridos pelo Assinante na plataforma — cadastro de clientes, produtos e vendas — pertencem ao próprio Assinante e podem ser exportados a qualquer momento.</p></div>
+            <div className="callout green">
+              {doc}
+              <p>
+                Os dados inseridos pelo Assinante na plataforma — cadastro de clientes, produtos e
+                vendas — pertencem ao próprio Assinante e podem ser exportados a qualquer momento.
+              </p>
+            </div>
           </div>
 
           {/* 10 */}
@@ -445,26 +677,64 @@ function Termos() {
             <h2 className="sec-h2">Limitação de Responsabilidade</h2>
             <p>O Vendy360 não se responsabiliza por:</p>
             <ul className="rule-list warn">
-              <li>{warn}Uso inadequado ou indevido da plataforma pelo Assinante ou por seus colaboradores.</li>
-              <li>{warn}Veracidade, exatidão ou legalidade dos dados inseridos pelo Assinante no sistema.</li>
-              <li>{warn}Falhas, instabilidades ou indisponibilidades de serviços de terceiros (gateways de pagamento, WhatsApp, APIs fiscais).</li>
-              <li>{warn}Qualidade ou velocidade da conexão de internet utilizada pelo Assinante para acessar a plataforma.</li>
-              <li>{warn}Compatibilidade ou desempenho dos equipamentos e dispositivos do Assinante.</li>
-              <li>{warn}Decisões de negócio tomadas com base em sugestões geradas pela inteligência artificial da plataforma sem revisão humana.</li>
+              <li>
+                {warn}Uso inadequado ou indevido da plataforma pelo Assinante ou por seus
+                colaboradores.
+              </li>
+              <li>
+                {warn}Veracidade, exatidão ou legalidade dos dados inseridos pelo Assinante no
+                sistema.
+              </li>
+              <li>
+                {warn}Falhas, instabilidades ou indisponibilidades de serviços de terceiros
+                (gateways de pagamento, WhatsApp, APIs fiscais).
+              </li>
+              <li>
+                {warn}Qualidade ou velocidade da conexão de internet utilizada pelo Assinante para
+                acessar a plataforma.
+              </li>
+              <li>
+                {warn}Compatibilidade ou desempenho dos equipamentos e dispositivos do Assinante.
+              </li>
+              <li>
+                {warn}Decisões de negócio tomadas com base em sugestões geradas pela inteligência
+                artificial da plataforma sem revisão humana.
+              </li>
             </ul>
-            <p style={{marginTop:14}}>Em nenhuma hipótese a responsabilidade total do Vendy360 perante o Assinante por danos diretos excederá o valor das mensalidades pagas nos últimos 3 meses, ressalvados os casos de dolo, culpa grave ou de violação de dados decorrente de falha comprovada de segurança atribuível exclusivamente ao Vendy360, nos quais se aplicará a responsabilidade prevista em lei.</p>
+            <p style={{ marginTop: 14 }}>
+              Em nenhuma hipótese a responsabilidade total do Vendy360 perante o Assinante por danos
+              diretos excederá o valor das mensalidades pagas nos últimos 3 meses, ressalvados os
+              casos de dolo, culpa grave ou de violação de dados decorrente de falha comprovada de
+              segurança atribuível exclusivamente ao Vendy360, nos quais se aplicará a
+              responsabilidade prevista em lei.
+            </p>
           </div>
 
           {/* 11 */}
           <div className="section" id="s11">
             <span className="sec-num">11 — Cancelamento</span>
             <h2 className="sec-h2">Cancelamento e Encerramento</h2>
-            <p>O Assinante pode encerrar sua conta a qualquer momento, sem cobrança de multa rescisória:</p>
+            <p>
+              O Assinante pode encerrar sua conta a qualquer momento, sem cobrança de multa
+              rescisória:
+            </p>
             <ul className="rule-list">
-              <li>{chk}Acesse <strong>Configurações → Cancelamento</strong> dentro da plataforma e siga as instruções.</li>
-              <li>{chk}O acesso é mantido até o último dia do período já pago, mesmo após a solicitação de cancelamento.</li>
-              <li>{chk}Os dados do Assinante ficam disponíveis para exportação por <strong>30 dias</strong> após o encerramento da conta.</li>
-              <li>{chk}Após os 30 dias, os dados são permanentemente excluídos de nossos servidores, exceto nas hipóteses legais de retenção.</li>
+              <li>
+                {chk}Acesse <strong>Configurações → Cancelamento</strong> dentro da plataforma e
+                siga as instruções.
+              </li>
+              <li>
+                {chk}O acesso é mantido até o último dia do período já pago, mesmo após a
+                solicitação de cancelamento.
+              </li>
+              <li>
+                {chk}Os dados do Assinante ficam disponíveis para exportação por{" "}
+                <strong>30 dias</strong> após o encerramento da conta.
+              </li>
+              <li>
+                {chk}Após os 30 dias, os dados são permanentemente excluídos de nossos servidores,
+                exceto nas hipóteses legais de retenção.
+              </li>
             </ul>
           </div>
 
@@ -472,12 +742,27 @@ function Termos() {
           <div className="section" id="s12">
             <span className="sec-num">12 — Alterações</span>
             <h2 className="sec-h2">Alterações nestes Termos</h2>
-            <p>O Vendy360 pode atualizar estes Termos periodicamente para refletir mudanças nas funcionalidades, na legislação aplicável ou nas práticas do serviço.</p>
+            <p>
+              O Vendy360 pode atualizar estes Termos periodicamente para refletir mudanças nas
+              funcionalidades, na legislação aplicável ou nas práticas do serviço.
+            </p>
             <ul className="rule-list">
-              <li>{chk}Alterações significativas serão comunicadas com antecedência mínima de <strong>30 dias</strong> por e-mail e notificação dentro da plataforma.</li>
-              <li>{chk}A data da última atualização no topo deste documento sempre indicará quando os Termos foram revisados pela última vez.</li>
-              <li>{chk}O uso continuado da plataforma após a entrada em vigor das alterações constitui concordância com os novos Termos.</li>
-              <li>{chk}Caso o Assinante não concorde com as alterações, poderá cancelar a conta sem ônus dentro do prazo de notificação.</li>
+              <li>
+                {chk}Alterações significativas serão comunicadas com antecedência mínima de{" "}
+                <strong>30 dias</strong> por e-mail e notificação dentro da plataforma.
+              </li>
+              <li>
+                {chk}A data da última atualização no topo deste documento sempre indicará quando os
+                Termos foram revisados pela última vez.
+              </li>
+              <li>
+                {chk}O uso continuado da plataforma após a entrada em vigor das alterações constitui
+                concordância com os novos Termos.
+              </li>
+              <li>
+                {chk}Caso o Assinante não concorde com as alterações, poderá cancelar a conta sem
+                ônus dentro do prazo de notificação.
+              </li>
             </ul>
           </div>
 
@@ -485,43 +770,105 @@ function Termos() {
           <div className="section" id="s13">
             <span className="sec-num">13 — Legislação</span>
             <h2 className="sec-h2">Legislação Aplicável e Foro</h2>
-            <p>Estes Termos são regidos e interpretados exclusivamente pela legislação brasileira, com destaque para:</p>
+            <p>
+              Estes Termos são regidos e interpretados exclusivamente pela legislação brasileira,
+              com destaque para:
+            </p>
             <ul className="rule-list">
-              <li>{chk}<strong>Lei nº 13.709/2018</strong> — Lei Geral de Proteção de Dados (LGPD)</li>
-              <li>{chk}<strong>Lei nº 12.965/2014</strong> — Marco Civil da Internet</li>
-              <li>{chk}<strong>Lei nº 8.078/1990</strong> — Código de Defesa do Consumidor (CDC)</li>
-              <li>{chk}<strong>Lei nº 9.610/1998</strong> — Lei de Direitos Autorais</li>
-              <li>{chk}<strong>Lei nº 10.406/2002</strong> — Código Civil Brasileiro</li>
+              <li>
+                {chk}
+                <strong>Lei nº 13.709/2018</strong> — Lei Geral de Proteção de Dados (LGPD)
+              </li>
+              <li>
+                {chk}
+                <strong>Lei nº 12.965/2014</strong> — Marco Civil da Internet
+              </li>
+              <li>
+                {chk}
+                <strong>Lei nº 8.078/1990</strong> — Código de Defesa do Consumidor (CDC)
+              </li>
+              <li>
+                {chk}
+                <strong>Lei nº 9.610/1998</strong> — Lei de Direitos Autorais
+              </li>
+              <li>
+                {chk}
+                <strong>Lei nº 10.406/2002</strong> — Código Civil Brasileiro
+              </li>
             </ul>
-            <p style={{marginTop:14}}>Para dirimir quaisquer controvérsias oriundas destes Termos, fica eleito o foro do domicílio do consumidor, conforme previsto no artigo 101 do Código de Defesa do Consumidor.</p>
+            <p style={{ marginTop: 14 }}>
+              Para dirimir quaisquer controvérsias oriundas destes Termos, fica eleito o foro do
+              domicílio do consumidor, conforme previsto no artigo 101 do Código de Defesa do
+              Consumidor.
+            </p>
           </div>
 
           {/* 14 */}
           <div className="section" id="s14">
             <span className="sec-num">14 — Contato</span>
             <h2 className="sec-h2">Contato</h2>
-            <p>Para dúvidas, solicitações ou comunicações relacionadas a estes Termos de Uso, utilize os canais abaixo:</p>
+            <p>
+              Para dúvidas, solicitações ou comunicações relacionadas a estes Termos de Uso, utilize
+              os canais abaixo:
+            </p>
             <div className="contact-grid">
               <div className="contact-card">
-                <div className="cic"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
-                <div><h4>Jurídico e Compliance</h4><p>Para questões legais e notificações formais.</p><a href="mailto:juridico@vendy360.com.br">juridico@vendy360.com.br</a></div>
+                <div className="cic">
+                  <svg viewBox="0 0 24 24">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                    <circle cx="12" cy="7" r="4" />
+                  </svg>
+                </div>
+                <div>
+                  <h4>Jurídico e Compliance</h4>
+                  <p>Para questões legais e notificações formais.</p>
+                  <a href="mailto:juridico@vendy360.com.br">juridico@vendy360.com.br</a>
+                </div>
               </div>
               <div className="contact-card">
-                <div className="cic"><svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div>
-                <div><h4>Suporte Geral</h4><p>Para dúvidas sobre a plataforma e planos.</p><a href="mailto:contato@vendy360.com.br">contato@vendy360.com.br</a></div>
+                <div className="cic">
+                  <svg viewBox="0 0 24 24">
+                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+                    <polyline points="22,6 12,13 2,6" />
+                  </svg>
+                </div>
+                <div>
+                  <h4>Suporte Geral</h4>
+                  <p>Para dúvidas sobre a plataforma e planos.</p>
+                  <a href="mailto:contato@vendy360.com.br">contato@vendy360.com.br</a>
+                </div>
               </div>
               <div className="contact-card">
                 <div className="cic">{shield}</div>
-                <div><h4>DPO — Proteção de Dados</h4><p>Responsável pelo tratamento de dados pessoais (LGPD).</p><a href="mailto:privacidade@vendy360.com.br">privacidade@vendy360.com.br</a></div>
+                <div>
+                  <h4>DPO — Proteção de Dados</h4>
+                  <p>Responsável pelo tratamento de dados pessoais (LGPD).</p>
+                  <a href="mailto:privacidade@vendy360.com.br">privacidade@vendy360.com.br</a>
+                </div>
               </div>
               <div className="contact-card">
-                <div className="cic"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
-                <div><h4>Canal de Ética</h4><p>Denúncias e comunicações relacionadas à conduta ética.</p><a href="mailto:etica@vendy360.com.br">etica@vendy360.com.br</a></div>
+                <div className="cic">
+                  <svg viewBox="0 0 24 24">
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                    <circle cx="12" cy="10" r="3" />
+                  </svg>
+                </div>
+                <div>
+                  <h4>Canal de Ética</h4>
+                  <p>Denúncias e comunicações relacionadas à conduta ética.</p>
+                  <a href="mailto:etica@vendy360.com.br">etica@vendy360.com.br</a>
+                </div>
               </div>
             </div>
-            <div className="callout" style={{marginTop:24}}>{info}<p>Tentaremos responder todas as solicitações em até <strong>5 dias úteis</strong>. Para solicitações relacionadas à LGPD, o prazo máximo de resposta é de <strong>15 dias</strong>, conforme previsto em lei.</p></div>
+            <div className="callout" style={{ marginTop: 24 }}>
+              {info}
+              <p>
+                Tentaremos responder todas as solicitações em até <strong>5 dias úteis</strong>.
+                Para solicitações relacionadas à LGPD, o prazo máximo de resposta é de{" "}
+                <strong>15 dias</strong>, conforme previsto em lei.
+              </p>
+            </div>
           </div>
-
         </div>
       </div>
 
@@ -529,22 +876,55 @@ function Termos() {
       <footer className="tft">
         <div className="tftg">
           <div>
-            <div className="tflogo"><Logo height={160} className="brightness-0 invert" /></div>
-            <p className="tfdesc">Sistema de gestão completo para lojas de moda, calçados e cosméticos. Tudo em um só lugar.</p>
-            <p style={{fontSize:11,color:"#667085",marginTop:8}}>CNPJ: 56.190.634/0001-09</p>
+            <div className="tflogo">
+              <Logo height={160} className="brightness-0 invert" />
+            </div>
+            <p className="tfdesc">
+              Sistema de gestão completo para lojas de moda, calçados e cosméticos. Tudo em um só
+              lugar.
+            </p>
+            <p style={{ fontSize: 11, color: "#667085", marginTop: 8 }}>CNPJ: 56.190.634/0001-09</p>
           </div>
-          <div><h4>Produto</h4><ul><li><a href="/#features">Funcionalidades</a></li><li><a href="/#planos">Planos</a></li></ul></div>
-          <div><h4>Empresa</h4><ul><li><a href="/sobre">Sobre nós</a></li></ul></div>
-          <div><h4>Legal</h4><ul>
-            <li><a href="/termos">Termos de uso</a></li>
-            <li><a href="/privacidade">Privacidade (LGPD)</a></li>
-            <li><a href="mailto:juridico@vendy360.com.br">Jurídico</a></li>
-          </ul></div>
+          <div>
+            <h4>Produto</h4>
+            <ul>
+              <li>
+                <a href="/#features">Funcionalidades</a>
+              </li>
+              <li>
+                <a href="/#planos">Planos</a>
+              </li>
+            </ul>
+          </div>
+          <div>
+            <h4>Empresa</h4>
+            <ul>
+              <li>
+                <a href="/sobre">Sobre nós</a>
+              </li>
+            </ul>
+          </div>
+          <div>
+            <h4>Legal</h4>
+            <ul>
+              <li>
+                <a href="/termos">Termos de uso</a>
+              </li>
+              <li>
+                <a href="/privacidade">Privacidade (LGPD)</a>
+              </li>
+              <li>
+                <a href="mailto:juridico@vendy360.com.br">Jurídico</a>
+              </li>
+            </ul>
+          </div>
         </div>
         <div className="tftb">
           <div>© 2026 Vendy360 Tecnologia Ltda. Todos os direitos reservados.</div>
           <div className="tftbs">
-            <span>SSL Seguro</span><span>LGPD</span><span>Lei Brasileira</span>
+            <span>SSL Seguro</span>
+            <span>LGPD</span>
+            <span>Lei Brasileira</span>
           </div>
         </div>
       </footer>

@@ -60,7 +60,9 @@ function AssistentePage() {
     scrollerRef.current?.scrollTo({ top: scrollerRef.current.scrollHeight, behavior: "smooth" });
   }, [messages, loading]);
 
-  useEffect(() => { inputRef.current?.focus(); }, []);
+  useEffect(() => {
+    inputRef.current?.focus();
+  }, []);
 
   async function enviar(texto?: string) {
     const userText = (texto ?? input).trim();
@@ -136,10 +138,7 @@ function AssistentePage() {
 
       <Card className="flex-1 flex flex-col overflow-hidden">
         {messages.length <= 1 && (
-          <LuInsightCards
-            lojaId={selectedLojaId}
-            onAskLu={(p) => enviar(p)}
-          />
+          <LuInsightCards lojaId={selectedLojaId} onAskLu={(p) => enviar(p)} />
         )}
         <ScrollArea className="flex-1" ref={scrollerRef as any}>
           <div className="p-6 space-y-5">
@@ -181,14 +180,22 @@ function AssistentePage() {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); enviar(); }
+              if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                enviar();
+              }
             }}
             placeholder="Ex: gastei 200 com fornecedor hoje no pix"
             rows={1}
             className="resize-none min-h-[44px] max-h-32"
             disabled={loading}
           />
-          <Button onClick={() => enviar()} disabled={loading || !input.trim()} size="icon" className="h-11 w-11 shrink-0">
+          <Button
+            onClick={() => enviar()}
+            disabled={loading || !input.trim()}
+            size="icon"
+            className="h-11 w-11 shrink-0"
+          >
             <Send className="w-4 h-4" />
           </Button>
         </div>

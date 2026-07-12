@@ -6,7 +6,13 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
 import {
   IconArrowLeft,
   IconClock,
@@ -128,7 +134,10 @@ function TerminalPonto() {
   const hora = agora.toLocaleTimeString("pt-BR", { hour12: false });
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center p-6" style={{ background: BG_SEC }}>
+    <div
+      className="min-h-[calc(100vh-4rem)] flex items-center justify-center p-6"
+      style={{ background: BG_SEC }}
+    >
       <div className="w-full max-w-md">
         <div className="flex items-center justify-between mb-4">
           <Button variant="ghost" size="sm" style={{ color: TEXT }} asChild>
@@ -237,11 +246,7 @@ function TerminalPonto() {
         </Card>
       </div>
 
-      <TrocarSenhaDialog
-        open={trocarOpen}
-        onOpenChange={setTrocarOpen}
-        tenantId={tenantId}
-      />
+      <TrocarSenhaDialog open={trocarOpen} onOpenChange={setTrocarOpen} tenantId={tenantId} />
     </div>
   );
 }
@@ -305,7 +310,9 @@ function TrocarSenhaDialog({
         </DialogHeader>
         <div className="space-y-3">
           <div className="space-y-1">
-            <Label className="text-xs font-semibold" style={{ color: TEXT }}>CPF</Label>
+            <Label className="text-xs font-semibold" style={{ color: TEXT }}>
+              CPF
+            </Label>
             <Input
               inputMode="numeric"
               placeholder="000.000.000-00"
@@ -314,11 +321,15 @@ function TrocarSenhaDialog({
             />
           </div>
           <div className="space-y-1">
-            <Label className="text-xs font-semibold" style={{ color: TEXT }}>Senha atual</Label>
+            <Label className="text-xs font-semibold" style={{ color: TEXT }}>
+              Senha atual
+            </Label>
             <Input type="password" value={atual} onChange={(e) => setAtual(e.target.value)} />
           </div>
           <div className="space-y-1">
-            <Label className="text-xs font-semibold" style={{ color: TEXT }}>Nova senha (mín. 4 caracteres)</Label>
+            <Label className="text-xs font-semibold" style={{ color: TEXT }}>
+              Nova senha (mín. 4 caracteres)
+            </Label>
             <Input type="password" value={nova} onChange={(e) => setNova(e.target.value)} />
           </div>
           {msg && (
@@ -334,7 +345,9 @@ function TrocarSenhaDialog({
           )}
         </div>
         <DialogFooter>
-          <Button variant="ghost" onClick={() => onOpenChange(false)}>Cancelar</Button>
+          <Button variant="ghost" onClick={() => onOpenChange(false)}>
+            Cancelar
+          </Button>
           <Button
             onClick={enviar}
             disabled={loading || !cpf || !atual || nova.length < 4}

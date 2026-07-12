@@ -12,28 +12,23 @@
  * não refletem o modelo real).
  */
 
-import { createFileRoute } from '@tanstack/react-router';
-import { requireCronSecret } from '@/lib/cron-auth.server';
+import { createFileRoute } from "@tanstack/react-router";
+import { requireCronSecret } from "@/lib/cron-auth.server";
 
-export const Route = createFileRoute('/api/public/hooks/recalculate-stock')({
+export const Route = createFileRoute("/api/public/hooks/recalculate-stock")({
   server: {
     handlers: {
       POST: async ({ request }) => {
         const guard = requireCronSecret(request);
         if (guard) return guard;
 
-        const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
-        const { data, error } = await supabaseAdmin.rpc(
-          'recalc_estoque_classificacao' as never,
-        );
+        const { data, error } = await supabaseAdmin.rpc("recalc_estoque_classificacao" as never);
 
         if (error) {
-          console.error('recalc_estoque_classificacao failed:', error);
-          return Response.json(
-            { ok: false, error: error.message },
-            { status: 500 },
-          );
+          console.error("recalc_estoque_classificacao failed:", error);
+          return Response.json({ ok: false, error: error.message }, { status: 500 });
         }
 
         return Response.json({ ok: true, processed: Number(data ?? 0) });

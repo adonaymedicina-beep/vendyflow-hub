@@ -18,10 +18,26 @@ import { ClienteForm } from "@/components/crm/ClienteForm";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
-  Users, UserPlus, Download, Crown, Repeat, Clock, BellRing,
-  AlertTriangle, Sparkles, Send, Ticket, TrendingUp, Cake,
-  ArrowRight, PieChart, Trophy, CalendarRange, CalendarOff,
-  MessageCircle, AlertCircle,
+  Users,
+  UserPlus,
+  Download,
+  Crown,
+  Repeat,
+  Clock,
+  BellRing,
+  AlertTriangle,
+  Sparkles,
+  Send,
+  Ticket,
+  TrendingUp,
+  Cake,
+  ArrowRight,
+  PieChart,
+  Trophy,
+  CalendarRange,
+  CalendarOff,
+  MessageCircle,
+  AlertCircle,
 } from "lucide-react";
 
 export const Route = createFileRoute("/app/crm")({
@@ -43,7 +59,8 @@ function getInitials(nome: string) {
 
 function brl(cents: number) {
   return (cents / 100).toLocaleString("pt-BR", {
-    style: "currency", currency: "BRL",
+    style: "currency",
+    currency: "BRL",
   });
 }
 
@@ -119,7 +136,9 @@ function CRMContent() {
         c((q) => q.gte("ultima_compra", d15)),
         c((q) => q.gte("ultima_compra", d45).lt("ultima_compra", d15)),
         c((q) => q.lt("ultima_compra", d45)),
-        c((q) => q.gte("total_compras", 150000).or(`ultima_compra.lt.${d30},ultima_compra.is.null`)),
+        c((q) =>
+          q.gte("total_compras", 150000).or(`ultima_compra.lt.${d30},ultima_compra.is.null`),
+        ),
       ]);
 
       // inativas: sem compra há +45 dias OU nunca comprou (comportamento antigo)
@@ -128,13 +147,24 @@ function CRMContent() {
         novasMesAnt > 0
           ? Math.round(((novasMes - novasMesAnt) / novasMesAnt) * 100)
           : novasMes > 0
-          ? 100
-          : 0;
+            ? 100
+            : 0;
       const taxaRecompra = total > 0 ? Math.round((recompra / total) * 100) : 0;
 
       return {
-        total, vips, ativasMes, novasMes, novasMesAnt, deltaNovas,
-        recompra, taxaRecompra, inativas, ativas, emRisco, semCompras, vipsInativos,
+        total,
+        vips,
+        ativasMes,
+        novasMes,
+        novasMesAnt,
+        deltaNovas,
+        recompra,
+        taxaRecompra,
+        inativas,
+        ativas,
+        emRisco,
+        semCompras,
+        vipsInativos,
       };
     },
   });
@@ -172,25 +202,38 @@ function CRMContent() {
   });
 
   const anivHoje = useMemo(
-    () => aniversariantes.filter((c: any) => new Date(c.data_nascimento + "T00:00:00").getDate() === hojeD),
+    () =>
+      aniversariantes.filter(
+        (c: any) => new Date(c.data_nascimento + "T00:00:00").getDate() === hojeD,
+      ),
     [aniversariantes, hojeD],
   );
   const anivMes = useMemo(
-    () => [...aniversariantes].sort(
-      (a: any, b: any) =>
-        new Date(a.data_nascimento + "T00:00:00").getDate() -
-        new Date(b.data_nascimento + "T00:00:00").getDate(),
-    ),
+    () =>
+      [...aniversariantes].sort(
+        (a: any, b: any) =>
+          new Date(a.data_nascimento + "T00:00:00").getDate() -
+          new Date(b.data_nascimento + "T00:00:00").getDate(),
+      ),
     [aniversariantes],
   );
 
   const s = stats ?? {
-    total: 0, vips: 0, ativasMes: 0, novasMes: 0, deltaNovas: 0,
-    taxaRecompra: 0, inativas: 0, ativas: 0, emRisco: 0, semCompras: 0, vipsInativos: 0,
+    total: 0,
+    vips: 0,
+    ativasMes: 0,
+    novasMes: 0,
+    deltaNovas: 0,
+    taxaRecompra: 0,
+    inativas: 0,
+    ativas: 0,
+    emRisco: 0,
+    semCompras: 0,
+    vipsInativos: 0,
   };
   const statsView = { ...s, anivHoje, anivMes, topMes };
 
-  const segPct = (n: number) => statsView.total > 0 ? Math.round((n / statsView.total) * 100) : 0;
+  const segPct = (n: number) => (statsView.total > 0 ? Math.round((n / statsView.total) * 100) : 0);
 
   const segmentos = [
     { label: "VIPs", count: statsView.vips, color: "#4F3EF5" },
@@ -205,9 +248,10 @@ function CRMContent() {
   const sendWhatsApp = (cliente: any, tipo: "aniversario" | "generico" = "generico") => {
     if (!cliente.whatsapp) return;
     const phone = cliente.whatsapp.replace(/\D/g, "");
-    const msg = tipo === "aniversario"
-      ? `Olá ${cliente.nome.split(" ")[0]}! 🎉 Feliz aniversário! Preparamos um presente especial para você.`
-      : `Olá ${cliente.nome.split(" ")[0]}! Tudo bem?`;
+    const msg =
+      tipo === "aniversario"
+        ? `Olá ${cliente.nome.split(" ")[0]}! 🎉 Feliz aniversário! Preparamos um presente especial para você.`
+        : `Olá ${cliente.nome.split(" ")[0]}! Tudo bem?`;
     window.open(`https://wa.me/55${phone}?text=${encodeURIComponent(msg)}`, "_blank");
   };
 
@@ -229,14 +273,16 @@ function CRMContent() {
       offset += chunk;
     }
     const header = ["Nome", "WhatsApp", "Email", "Segmento", "Total compras", "Última compra"];
-    const rows = all.map((c: any) => [
-      c.nome ?? "",
-      c.whatsapp ?? "",
-      c.email ?? "",
-      c.segmento ?? "",
-      ((c.total_compras ?? 0) / 100).toFixed(2),
-      c.ultima_compra ? new Date(c.ultima_compra).toLocaleDateString("pt-BR") : "",
-    ].join(";"));
+    const rows = all.map((c: any) =>
+      [
+        c.nome ?? "",
+        c.whatsapp ?? "",
+        c.email ?? "",
+        c.segmento ?? "",
+        ((c.total_compras ?? 0) / 100).toFixed(2),
+        c.ultima_compra ? new Date(c.ultima_compra).toLocaleDateString("pt-BR") : "",
+      ].join(";"),
+    );
     const csv = [header.join(";"), ...rows].join("\n");
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);
@@ -257,11 +303,47 @@ function CRMContent() {
   }
 
   const kpis = [
-    { icon: Users, label: "Total de clientes", value: statsView.total, valColor: BRAND, sub: `${statsView.ativasMes} ativas este mês` },
+    {
+      icon: Users,
+      label: "Total de clientes",
+      value: statsView.total,
+      valColor: BRAND,
+      sub: `${statsView.ativasMes} ativas este mês`,
+    },
     { icon: Crown, label: "VIPs", value: statsView.vips, sub: "Acima de R$ 1.500 no ano" },
-    { icon: UserPlus, label: "Novas no mês", value: statsView.novasMes, valColor: "#0F6E56", sub: `${statsView.deltaNovas >= 0 ? "+" : ""}${statsView.deltaNovas}% vs mês anterior`, badge: statsView.deltaNovas !== 0 ? { text: `${statsView.deltaNovas >= 0 ? "+" : ""}${statsView.deltaNovas}%`, bg: statsView.deltaNovas >= 0 ? "#E1F5EE" : "#FCEBEB", fg: statsView.deltaNovas >= 0 ? "#085041" : "#791F1F" } : null },
-    { icon: Repeat, label: "Taxa de recompra", value: `${statsView.taxaRecompra}%`, sub: "Meta: 35%", badge: { text: `${statsView.taxaRecompra - 35 >= 0 ? "+" : ""}${statsView.taxaRecompra - 35}pp`, bg: statsView.taxaRecompra - 35 >= 0 ? "#E1F5EE" : "#FCEBEB", fg: statsView.taxaRecompra - 35 >= 0 ? "#085041" : "#791F1F" } },
-    { icon: Clock, label: "Inativas", value: statsView.inativas, valColor: "#A32D2D", sub: "Sem compra há +45 dias" },
+    {
+      icon: UserPlus,
+      label: "Novas no mês",
+      value: statsView.novasMes,
+      valColor: "#0F6E56",
+      sub: `${statsView.deltaNovas >= 0 ? "+" : ""}${statsView.deltaNovas}% vs mês anterior`,
+      badge:
+        statsView.deltaNovas !== 0
+          ? {
+              text: `${statsView.deltaNovas >= 0 ? "+" : ""}${statsView.deltaNovas}%`,
+              bg: statsView.deltaNovas >= 0 ? "#E1F5EE" : "#FCEBEB",
+              fg: statsView.deltaNovas >= 0 ? "#085041" : "#791F1F",
+            }
+          : null,
+    },
+    {
+      icon: Repeat,
+      label: "Taxa de recompra",
+      value: `${statsView.taxaRecompra}%`,
+      sub: "Meta: 35%",
+      badge: {
+        text: `${statsView.taxaRecompra - 35 >= 0 ? "+" : ""}${statsView.taxaRecompra - 35}pp`,
+        bg: statsView.taxaRecompra - 35 >= 0 ? "#E1F5EE" : "#FCEBEB",
+        fg: statsView.taxaRecompra - 35 >= 0 ? "#085041" : "#791F1F",
+      },
+    },
+    {
+      icon: Clock,
+      label: "Inativas",
+      value: statsView.inativas,
+      valColor: "#A32D2D",
+      sub: "Sem compra há +45 dias",
+    },
   ];
 
   return (
@@ -270,14 +352,16 @@ function CRMContent() {
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4 sm:flex sm:flex-wrap sm:justify-between">
         <div className="min-w-0">
           <h1 className="text-3xl font-bold tracking-tight text-slate-900">CRM — Clientes</h1>
-          
         </div>
         <div className="flex items-center gap-2 flex-wrap">
           <Button variant="outline" className="h-10 rounded-xl gap-2" onClick={exportarClientes}>
             <Download size={16} /> Exportar
           </Button>
           <Button
-            onClick={() => { setPreCliente(null); setFormOpen(true); }}
+            onClick={() => {
+              setPreCliente(null);
+              setFormOpen(true);
+            }}
             className="h-10 rounded-xl gap-2 text-white"
             style={{ background: BRAND }}
           >
@@ -327,34 +411,59 @@ function CRMContent() {
           </div>
           <div className="space-y-2">
             <AlertCard
-              bg="#FAEEDA" border="#EF9F27"
+              bg="#FAEEDA"
+              border="#EF9F27"
               icon={<Crown size={16} style={{ color: "#854F0B" }} />}
-              title={`${statsView.vipsInativos} VIPs sem comprar há +30 dias`} titleColor="#633806"
-              desc="Risco de perda de clientes de alto valor" descColor="#854F0B"
-              actionBg="#EF9F27" actionLabel="Enviar mensagem" actionIcon={<MessageCircle size={12} />}
-              onClick={() => navigate({ to: "/app/crm", search: { tipo: "vip_inativo" } })}
+              title={`${statsView.vipsInativos} VIPs sem comprar há +30 dias`}
+              titleColor="#633806"
+              desc="Risco de perda de clientes de alto valor"
+              descColor="#854F0B"
+              actionBg="#EF9F27"
+              actionLabel="Enviar mensagem"
+              actionIcon={<MessageCircle size={12} />}
+              onClick={() =>
+                navigate({ to: "/app/crm", search: { tipo: "vip_inativo", cliente_id: undefined } })
+              }
             />
             <AlertCard
-              bg="#FCEBEB" border="#F09595"
+              bg="#FCEBEB"
+              border="#F09595"
               icon={<AlertTriangle size={16} style={{ color: "#A32D2D" }} />}
-              title={`${statsView.inativas} clientes inativas há +45 dias`} titleColor="#791F1F"
-              desc="Envie cupom de reativação automático" descColor="#A32D2D"
-              actionBg="#E24B4A" actionLabel="Criar cupom" actionIcon={<Ticket size={12} />}
-              onClick={() => navigate({ to: "/app/cupons" })}
+              title={`${statsView.inativas} clientes inativas há +45 dias`}
+              titleColor="#791F1F"
+              desc="Envie cupom de reativação automático"
+              descColor="#A32D2D"
+              actionBg="#E24B4A"
+              actionLabel="Criar cupom"
+              actionIcon={<Ticket size={12} />}
+              onClick={() => navigate({ to: "/app/cupons", search: { segmento_id: undefined } })}
             />
             <AlertCard
-              bg="#EEEDFE" border="#AFA9EC"
+              bg="#EEEDFE"
+              border="#AFA9EC"
               icon={<Sparkles size={16} style={{ color: "#534AB7" }} />}
-              title={`${statsView.novasMes} novas clientes este mês`} titleColor="#3C3489"
-              desc="Envie boas-vindas e cupom de primeira recompra" descColor="#534AB7"
-              actionBg={BRAND} actionLabel="Disparar campanha" actionIcon={<Send size={12} />}
-              onClick={() => navigate({ to: "/app/campanhas" })}
+              title={`${statsView.novasMes} novas clientes este mês`}
+              titleColor="#3C3489"
+              desc="Envie boas-vindas e cupom de primeira recompra"
+              descColor="#534AB7"
+              actionBg={BRAND}
+              actionLabel="Disparar campanha"
+              actionIcon={<Send size={12} />}
+              onClick={() =>
+                navigate({
+                  to: "/app/campanhas",
+                  search: { segmento_id: undefined, segmento_nome: undefined },
+                })
+              }
             />
             <AlertCard
-              bg="#E1F5EE" border="#5DCAA5"
+              bg="#E1F5EE"
+              border="#5DCAA5"
               icon={<TrendingUp size={16} style={{ color: "#0F6E56" }} />}
-              title="Ticket médio saudável" titleColor="#085041"
-              desc="Acima da média dos últimos 30 dias" descColor="#0F6E56"
+              title="Ticket médio saudável"
+              titleColor="#085041"
+              desc="Acima da média dos últimos 30 dias"
+              descColor="#0F6E56"
             />
           </div>
         </div>
@@ -369,7 +478,12 @@ function CRMContent() {
             <button
               className="flex items-center gap-1 text-xs font-medium hover:underline"
               style={{ color: BRAND, fontSize: 12 }}
-              onClick={() => navigate({ to: "/app/crm/segmentos" })}
+              onClick={() =>
+                navigate({
+                  to: "/app/crm/segmentos",
+                  search: { tipo: undefined, cliente_id: undefined },
+                })
+              }
             >
               Ver mês <ArrowRight size={12} />
             </button>
@@ -384,7 +498,16 @@ function CRMContent() {
           ) : (
             <div className="space-y-2">
               {statsView.anivHoje.map((c: any) => (
-                <ClienteRow key={c.id} cliente={c} mostrarCupom onCupom={() => { setPreCliente(c); navigate({ to: "/app/cupons" }); }} onWpp={() => sendWhatsApp(c, "aniversario")} />
+                <ClienteRow
+                  key={c.id}
+                  cliente={c}
+                  mostrarCupom
+                  onCupom={() => {
+                    setPreCliente(c);
+                    navigate({ to: "/app/cupons", search: { segmento_id: undefined } });
+                  }}
+                  onWpp={() => sendWhatsApp(c, "aniversario")}
+                />
               ))}
             </div>
           )}
@@ -400,17 +523,25 @@ function CRMContent() {
             <h3 className="font-medium text-sm">Segmentação</h3>
           </div>
           <div className="space-y-2.5">
-            {segmentos.map(s => {
+            {segmentos.map((s) => {
               const pct = segPct(s.count);
               return (
                 <div key={s.label} className="flex items-center gap-2">
-                  <span className="rounded-full" style={{ width: 8, height: 8, background: s.color, flexShrink: 0 }} />
+                  <span
+                    className="rounded-full"
+                    style={{ width: 8, height: 8, background: s.color, flexShrink: 0 }}
+                  />
                   <span className="text-xs flex-1 truncate">{s.label}</span>
                   <span className="text-[11px] text-muted-foreground">{s.count}</span>
-                  <div className="rounded-full overflow-hidden" style={{ width: 80, height: 5, background: "#EEF0F3" }}>
+                  <div
+                    className="rounded-full overflow-hidden"
+                    style={{ width: 80, height: 5, background: "#EEF0F3" }}
+                  >
                     <div style={{ width: `${pct}%`, height: "100%", background: s.color }} />
                   </div>
-                  <span style={{ fontSize: 12, fontWeight: 500, minWidth: 32, textAlign: "right" }}>{pct}%</span>
+                  <span style={{ fontSize: 12, fontWeight: 500, minWidth: 32, textAlign: "right" }}>
+                    {pct}%
+                  </span>
                 </div>
               );
             })}
@@ -426,7 +557,12 @@ function CRMContent() {
             </div>
             <button
               type="button"
-              onClick={() => navigate({ to: "/app/crm/clientes" })}
+              onClick={() =>
+                navigate({
+                  to: "/app/crm/historico",
+                  search: { tipo: undefined, cliente_id: undefined },
+                })
+              }
               className="flex items-center gap-1 text-xs hover:underline"
               style={{ color: BRAND }}
             >
@@ -434,20 +570,31 @@ function CRMContent() {
             </button>
           </div>
           {statsView.topMes.length === 0 ? (
-            <p className="text-xs text-muted-foreground text-center py-6">Nenhuma venda este mês ainda.</p>
+            <p className="text-xs text-muted-foreground text-center py-6">
+              Nenhuma venda este mês ainda.
+            </p>
           ) : (
             <div className="space-y-2.5">
               {statsView.topMes.map((c: any, i: number) => (
                 <div key={c.id} className="flex items-center gap-2.5">
-                  <span className="text-xs text-muted-foreground" style={{ minWidth: 16 }}>{i + 1}</span>
+                  <span className="text-xs text-muted-foreground" style={{ minWidth: 16 }}>
+                    {i + 1}
+                  </span>
                   <Avatar nome={c.nome} size={28} fontSize={10} />
                   <div className="flex-1 flex items-center gap-1.5 min-w-0">
                     <span className="text-[13px] truncate">{c.nome}</span>
                     {(c.total_compras || 0) >= 150000 && (
-                      <span className="rounded-full px-1.5 py-0.5" style={{ background: "#EEEDFE", color: "#3C3489", fontSize: 10 }}>VIP</span>
+                      <span
+                        className="rounded-full px-1.5 py-0.5"
+                        style={{ background: "#EEEDFE", color: "#3C3489", fontSize: 10 }}
+                      >
+                        VIP
+                      </span>
                     )}
                   </div>
-                  <span style={{ color: BRAND, fontSize: 13, fontWeight: 500 }}>{brl(c.total_compras || 0)}</span>
+                  <span style={{ color: BRAND, fontSize: 13, fontWeight: 500 }}>
+                    {brl(c.total_compras || 0)}
+                  </span>
                 </div>
               ))}
             </div>
@@ -461,14 +608,18 @@ function CRMContent() {
             <h3 className="font-medium text-sm">Aniversariantes do mês</h3>
           </div>
           {statsView.anivMes.length === 0 ? (
-            <p className="text-xs text-muted-foreground text-center py-6">Nenhuma aniversariante este mês.</p>
+            <p className="text-xs text-muted-foreground text-center py-6">
+              Nenhuma aniversariante este mês.
+            </p>
           ) : (
             <div className="space-y-2 max-h-[260px] overflow-y-auto">
               {statsView.anivMes.map((c: any) => {
                 const d = new Date(c.data_nascimento + "T00:00:00");
                 const hoje = new Date();
                 const isHoje = d.getDate() === hoje.getDate();
-                const dataFmt = isHoje ? "Hoje" : d.toLocaleDateString("pt-BR", { day: "2-digit", month: "short" });
+                const dataFmt = isHoje
+                  ? "Hoje"
+                  : d.toLocaleDateString("pt-BR", { day: "2-digit", month: "short" });
                 return (
                   <div key={c.id} className="flex items-center gap-2.5">
                     <Avatar nome={c.nome} size={34} fontSize={12} />
@@ -477,7 +628,12 @@ function CRMContent() {
                       <div className="text-[11px] text-muted-foreground flex items-center gap-1.5">
                         {dataFmt}
                         {(c.total_compras || 0) >= 150000 && (
-                          <span className="rounded-full px-1.5" style={{ background: "#EEEDFE", color: "#3C3489", fontSize: 10 }}>VIP</span>
+                          <span
+                            className="rounded-full px-1.5"
+                            style={{ background: "#EEEDFE", color: "#3C3489", fontSize: 10 }}
+                          >
+                            VIP
+                          </span>
                         )}
                       </div>
                     </div>
@@ -497,20 +653,39 @@ function CRMContent() {
         </div>
       </div>
 
-      <ClienteForm open={formOpen} onOpenChange={setFormOpen} onSuccess={() => {
-        qc.invalidateQueries({ queryKey: ["crm-stats"] });
-        qc.invalidateQueries({ queryKey: ["crm-top-mes"] });
-        qc.invalidateQueries({ queryKey: ["crm-aniversariantes"] });
-      }} />
+      <ClienteForm
+        open={formOpen}
+        onOpenChange={setFormOpen}
+        onSuccess={() => {
+          qc.invalidateQueries({ queryKey: ["crm-stats"] });
+          qc.invalidateQueries({ queryKey: ["crm-top-mes"] });
+          qc.invalidateQueries({ queryKey: ["crm-aniversariantes"] });
+        }}
+      />
     </div>
   );
 }
 
-function Avatar({ nome, size = 34, fontSize = 12 }: { nome: string; size?: number; fontSize?: number }) {
+function Avatar({
+  nome,
+  size = 34,
+  fontSize = 12,
+}: {
+  nome: string;
+  size?: number;
+  fontSize?: number;
+}) {
   return (
     <div
       className="rounded-full flex items-center justify-center flex-shrink-0"
-      style={{ width: size, height: size, background: "#EEEDFE", color: "#3C3489", fontSize, fontWeight: 500 }}
+      style={{
+        width: size,
+        height: size,
+        background: "#EEEDFE",
+        color: "#3C3489",
+        fontSize,
+        fontWeight: 500,
+      }}
     >
       {getInitials(nome)}
     </div>
@@ -544,7 +719,19 @@ function ClienteRow({ cliente, mostrarCupom, onCupom, onWpp }: any) {
   );
 }
 
-function AlertCard({ bg, border, icon, title, titleColor, desc, descColor, actionBg, actionLabel, actionIcon, onClick }: any) {
+function AlertCard({
+  bg,
+  border,
+  icon,
+  title,
+  titleColor,
+  desc,
+  descColor,
+  actionBg,
+  actionLabel,
+  actionIcon,
+  onClick,
+}: any) {
   return (
     <div
       className="flex items-center gap-3 rounded-md"

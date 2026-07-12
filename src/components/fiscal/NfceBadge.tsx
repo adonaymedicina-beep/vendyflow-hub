@@ -44,11 +44,15 @@ export const NfceBadge: React.FC<Props> = ({ vendaId, size = "sm", showWhenEmpty
   const cls = styles[status] ?? styles.pendente;
   const label = labels[status] ?? "NFC-e";
   const Icon =
-    status === "processando" ? IconLoader2
-      : status === "autorizada" ? IconCircleCheck
-      : status === "rejeitada" ? IconX
-      : status === "cancelada" ? IconBan
-      : IconFileText;
+    status === "processando"
+      ? IconLoader2
+      : status === "autorizada"
+        ? IconCircleCheck
+        : status === "rejeitada"
+          ? IconX
+          : status === "cancelada"
+            ? IconBan
+            : IconFileText;
 
   const sizeCls = size === "md" ? "text-xs px-2.5 py-1" : "text-xs px-2 py-0.5";
 

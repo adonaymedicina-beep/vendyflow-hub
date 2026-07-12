@@ -53,9 +53,7 @@ export function MetaSugestaoSection({ mesRef, lojaId, somaMetasIndividuais }: Pr
   // Recalcular localmente (usa mesma fórmula que hook, com margem "ao vivo")
   const denom = 1 - sug.custoVariavelPercentual / 100 - margem / 100;
   const impossivel = denom <= 0.02;
-  const metaSugerida = impossivel
-    ? 0
-    : (sug.custoFixoMensal + sug.custoMercadoria) / denom;
+  const metaSugerida = impossivel ? 0 : (sug.custoFixoMensal + sug.custoMercadoria) / denom;
   const diasNoMes = new Date(mesRef.getFullYear(), mesRef.getMonth() + 1, 0).getDate();
   const metaDia = impossivel ? 0 : metaSugerida / diasNoMes;
   const lucroEstimado = impossivel ? 0 : metaSugerida * (margem / 100);
@@ -104,7 +102,10 @@ export function MetaSugestaoSection({ mesRef, lojaId, somaMetasIndividuais }: Pr
       };
       if ((existentes ?? []).length > 0) {
         const id = (existentes as any[])[0].id;
-        const { error } = await supabase.from("metas" as any).update(payload).eq("id", id);
+        const { error } = await supabase
+          .from("metas" as any)
+          .update(payload)
+          .eq("id", id);
         if (error) throw error;
       } else {
         const { error } = await supabase.from("metas" as any).insert(payload);
@@ -120,8 +121,7 @@ export function MetaSugestaoSection({ mesRef, lojaId, somaMetasIndividuais }: Pr
     onError: (e: any) => toast.error(e?.message ?? "Erro ao salvar meta"),
   });
 
-  const alertaIndividuais =
-    somaMetasIndividuais > 0 && somaMetasIndividuais < sug.pontoEquilibrio;
+  const alertaIndividuais = somaMetasIndividuais > 0 && somaMetasIndividuais < sug.pontoEquilibrio;
 
   return (
     <Card className="border border-[#E5E7EB] rounded-[12px] shadow-none">
@@ -162,13 +162,7 @@ export function MetaSugestaoSection({ mesRef, lojaId, somaMetasIndividuais }: Pr
               {margem}%
             </span>
           </div>
-          <Slider
-            value={[margem]}
-            min={0}
-            max={70}
-            step={1}
-            onValueChange={handleSlider}
-          />
+          <Slider value={[margem]} min={0} max={70} step={1} onValueChange={handleSlider} />
           <div className="text-xs text-[#6B7280]">
             Arraste para definir quanto quer que sobre de lucro sobre o faturamento
           </div>
@@ -193,9 +187,7 @@ export function MetaSugestaoSection({ mesRef, lojaId, somaMetasIndividuais }: Pr
             style={{ border: "0.5px solid #4F3EF5", background: "#EEEDFE" }}
           >
             <div className="text-xs text-[#3C3489]">Meta do mês para lucrar essa margem</div>
-            <div className="text-2xl font-semibold text-[#0D1117] mt-1">
-              {fmtBRL(metaSugerida)}
-            </div>
+            <div className="text-2xl font-semibold text-[#0D1117] mt-1">{fmtBRL(metaSugerida)}</div>
             <div className="text-xs text-[#6B7280] mt-1">
               {fmtBRL(metaDia)}/dia · lucro de {fmtBRL(lucroEstimado)}/mês
             </div>

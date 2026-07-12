@@ -20,7 +20,7 @@ export function PaymentTestModeBanner() {
       </div>
     );
   }
-  if (clientToken.startsWith('pk_test_')) {
+  if (clientToken.startsWith("pk_test_")) {
     return (
       <div className="w-full bg-orange-100 border-b border-orange-300 px-4 py-2 text-center text-xs font-semibold text-orange-800">
         🧪 Ambiente de teste — use o cartão 4242 4242 4242 4242 para simular um pagamento.

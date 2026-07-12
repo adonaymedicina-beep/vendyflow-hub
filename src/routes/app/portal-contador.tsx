@@ -14,7 +14,14 @@ import { useTenant } from "@/hooks/use-tenant";
 import { toast } from "sonner";
 import { exportarXmlNotasFiscais, exportarRelatorioAnual } from "@/lib/contador-exports";
 import { inviteContador } from "@/lib/portal-contador-invite.functions";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
@@ -58,8 +65,18 @@ const COLOR_DANGER = "#A32D2D";
 
 const MESES = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
 const MESES_LONGO = [
-  "janeiro", "fevereiro", "março", "abril", "maio", "junho",
-  "julho", "agosto", "setembro", "outubro", "novembro", "dezembro",
+  "janeiro",
+  "fevereiro",
+  "março",
+  "abril",
+  "maio",
+  "junho",
+  "julho",
+  "agosto",
+  "setembro",
+  "outubro",
+  "novembro",
+  "dezembro",
 ];
 
 function brl(v: number) {
@@ -84,7 +101,6 @@ function PortalContador() {
   const [inviteEmail, setInviteEmail] = useState("");
   const [inviteCpf, setInviteCpf] = useState("");
   const [inviteSaving, setInviteSaving] = useState(false);
-
 
   const hoje = new Date();
   const mesAtual = hoje.getMonth() + 1;
@@ -166,13 +182,13 @@ function PortalContador() {
 
   const faturamentoBruto = useMemo(
     () => (vendasMes ?? []).reduce((s, v) => s + Number(v.total ?? 0), 0) / 100,
-    [vendasMes]
+    [vendasMes],
   );
 
   const chartData = useMemo(() => {
     return Array.from({ length: 6 }, (_, i) => {
       const m = mesAtual - 5 + i;
-      const mesIdx = ((m - 1) % 12 + 12) % 12;
+      const mesIdx = (((m - 1) % 12) + 12) % 12;
       const anoRef = m <= 0 ? anoAtual - 1 : anoAtual;
       const total =
         (vendasAno ?? [])
@@ -202,7 +218,7 @@ function PortalContador() {
       ? ((faturamentoBruto - cargaTributaria - faturamentoBruto * 0.4) / faturamentoBruto) * 100
       : 0;
   const vencidos = (vencimentos ?? []).filter(
-    (v) => v.status !== "pago" && v.data_vencimento < hojeStr
+    (v) => v.status !== "pago" && v.data_vencimento < hojeStr,
   );
   const impostosVencidos = vencidos.length;
   const valorVencido = vencidos.reduce((s, v) => s + Number(v.valor ?? 0), 0);
@@ -215,16 +231,32 @@ function PortalContador() {
   function statusBadge(v: { status: string | null; data_vencimento: string }) {
     const status = v.status ?? "pendente";
     if (status === "pago") {
-      return <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">Pago</span>;
+      return (
+        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">
+          Pago
+        </span>
+      );
     }
     const dias = diasAteHoje(v.data_vencimento);
     if (status === "atrasado" || dias < 0) {
-      return <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-red-50 text-red-700">Atrasado</span>;
+      return (
+        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-red-50 text-red-700">
+          Atrasado
+        </span>
+      );
     }
     if (dias <= 7) {
-      return <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700">Urgente</span>;
+      return (
+        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700">
+          Urgente
+        </span>
+      );
     }
-    return <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">Pendente</span>;
+    return (
+      <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">
+        Pendente
+      </span>
+    );
   }
 
   async function revogarAcesso() {
@@ -254,10 +286,34 @@ function PortalContador() {
   }
 
   const documentos = [
-    { t: "Notas Fiscais (XML)", d: "Exportar todas as NFes emitidas", icon: FileText, bg: "#EEF2FF", color: COLOR_PRIMARY },
-    { t: "Extratos Bancários", d: "Movimentações do período", icon: DollarSign, bg: "#ECFDF5", color: COLOR_SUCCESS },
-    { t: "GIA / SPED Parcial", d: "Apuração fiscal consolidada", icon: Database, bg: "#FFFBEB", color: COLOR_AMBER },
-    { t: "Comprovantes Despesa", d: "Recibos e notas digitalizadas", icon: Receipt, bg: "#EFF6FF", color: "#1E40AF" },
+    {
+      t: "Notas Fiscais (XML)",
+      d: "Exportar todas as NFes emitidas",
+      icon: FileText,
+      bg: "#EEF2FF",
+      color: COLOR_PRIMARY,
+    },
+    {
+      t: "Extratos Bancários",
+      d: "Movimentações do período",
+      icon: DollarSign,
+      bg: "#ECFDF5",
+      color: COLOR_SUCCESS,
+    },
+    {
+      t: "GIA / SPED Parcial",
+      d: "Apuração fiscal consolidada",
+      icon: Database,
+      bg: "#FFFBEB",
+      color: COLOR_AMBER,
+    },
+    {
+      t: "Comprovantes Despesa",
+      d: "Recibos e notas digitalizadas",
+      icon: Receipt,
+      bg: "#EFF6FF",
+      color: "#1E40AF",
+    },
   ];
 
   return (
@@ -269,8 +325,12 @@ function PortalContador() {
             <Building2 className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="text-xl font-semibold tracking-tight text-slate-900">Portal do Contador</h1>
-            <p className="text-xs text-slate-500">Acesso restrito para auditoria, impostos e fiscal</p>
+            <h1 className="text-xl font-semibold tracking-tight text-slate-900">
+              Portal do Contador
+            </h1>
+            <p className="text-xs text-slate-500">
+              Acesso restrito para auditoria, impostos e fiscal
+            </p>
           </div>
         </div>
         <div className="flex items-center gap-2">
@@ -280,8 +340,13 @@ function PortalContador() {
             onClick={async () => {
               if (!tenantId) return;
               try {
-                const { total, baixados, pendentes } = await exportarXmlNotasFiscais({ tenantId, ano: anoAtual });
-                toast.success(`ZIP gerado: ${baixados}/${total} XML(s)${pendentes > 0 ? ` — ${pendentes} pendente(s)` : ""}`);
+                const { total, baixados, pendentes } = await exportarXmlNotasFiscais({
+                  tenantId,
+                  ano: anoAtual,
+                });
+                toast.success(
+                  `ZIP gerado: ${baixados}/${total} XML(s)${pendentes > 0 ? ` — ${pendentes} pendente(s)` : ""}`,
+                );
               } catch (e: any) {
                 toast.error(e?.message || "Erro ao exportar NFes");
               }
@@ -311,49 +376,80 @@ function PortalContador() {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
         <div className="rounded-xl border border-slate-100 bg-white p-4">
           <div className="flex items-center gap-2 mb-3">
-            <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: "#EEF2FF" }}>
+            <div
+              className="w-7 h-7 rounded-lg flex items-center justify-center"
+              style={{ background: "#EEF2FF" }}
+            >
               <TrendingUp className="w-3.5 h-3.5" style={{ color: COLOR_PRIMARY }} />
             </div>
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Faturamento bruto</span>
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+              Faturamento bruto
+            </span>
           </div>
           <div className="text-2xl font-semibold text-slate-900">{brl(faturamentoBruto)}</div>
-          <div className="text-[11px] text-slate-500 mt-1">{MESES_LONGO[mesAtual - 1]} / {anoAtual}</div>
+          <div className="text-[11px] text-slate-500 mt-1">
+            {MESES_LONGO[mesAtual - 1]} / {anoAtual}
+          </div>
         </div>
 
         <div className="rounded-xl border border-slate-100 bg-white p-4">
           <div className="flex items-center gap-2 mb-3">
-            <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: "#FFFBEB" }}>
+            <div
+              className="w-7 h-7 rounded-lg flex items-center justify-center"
+              style={{ background: "#FFFBEB" }}
+            >
               <BarChart3 className="w-3.5 h-3.5" style={{ color: COLOR_AMBER }} />
             </div>
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Carga tributária</span>
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+              Carga tributária
+            </span>
           </div>
-          <div className="text-2xl font-semibold" style={{ color: COLOR_AMBER }}>{brl(cargaTributaria)}</div>
+          <div className="text-2xl font-semibold" style={{ color: COLOR_AMBER }}>
+            {brl(cargaTributaria)}
+          </div>
           <div className="text-[11px] text-slate-500 mt-1">≈ 6,2% do faturamento</div>
         </div>
 
         <div className="rounded-xl border border-slate-100 bg-white p-4">
           <div className="flex items-center gap-2 mb-3">
-            <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: "#ECFDF5" }}>
+            <div
+              className="w-7 h-7 rounded-lg flex items-center justify-center"
+              style={{ background: "#ECFDF5" }}
+            >
               <TrendingDown className="w-3.5 h-3.5" style={{ color: COLOR_SUCCESS }} />
             </div>
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Margem líquida</span>
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+              Margem líquida
+            </span>
           </div>
-          <div className="text-2xl font-semibold" style={{ color: COLOR_SUCCESS }}>{margemLiquida.toFixed(1)}%</div>
+          <div className="text-2xl font-semibold" style={{ color: COLOR_SUCCESS }}>
+            {margemLiquida.toFixed(1)}%
+          </div>
           <div className="text-[11px] text-slate-500 mt-1">Após impostos e custos est.</div>
         </div>
 
         <div className="rounded-xl border border-slate-100 bg-white p-4">
           <div className="flex items-center gap-2 mb-3">
-            <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: "#FEF2F2" }}>
+            <div
+              className="w-7 h-7 rounded-lg flex items-center justify-center"
+              style={{ background: "#FEF2F2" }}
+            >
               <AlertCircle className="w-3.5 h-3.5" style={{ color: COLOR_DANGER }} />
             </div>
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Impostos vencidos</span>
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+              Impostos vencidos
+            </span>
           </div>
-          <div className="text-2xl font-semibold" style={{ color: impostosVencidos > 0 ? COLOR_DANGER : "#0F172A" }}>
+          <div
+            className="text-2xl font-semibold"
+            style={{ color: impostosVencidos > 0 ? COLOR_DANGER : "#0F172A" }}
+          >
             {impostosVencidos}
           </div>
           {impostosVencidos > 0 ? (
-            <div className="text-[11px] mt-1" style={{ color: COLOR_DANGER }}>{brl(valorVencido)} em atraso</div>
+            <div className="text-[11px] mt-1" style={{ color: COLOR_DANGER }}>
+              {brl(valorVencido)} em atraso
+            </div>
           ) : (
             <div className="text-[11px] text-slate-500 mt-1">Tudo em dia</div>
           )}
@@ -366,18 +462,39 @@ function PortalContador() {
           {/* Gráfico */}
           <div className="rounded-xl border border-slate-100 bg-white p-5">
             <div className="mb-4">
-              <h3 className="text-sm font-semibold text-slate-900">Desempenho fiscal — {anoAtual}</h3>
+              <h3 className="text-sm font-semibold text-slate-900">
+                Desempenho fiscal — {anoAtual}
+              </h3>
               <p className="text-[11px] text-slate-500">Faturamento bruto vs impostos estimados</p>
             </div>
             <div className="h-[200px]">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={chartData} margin={{ top: 4, right: 8, left: 0, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" />
-                  <XAxis dataKey="mes" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: "#64748B" }} />
-                  <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: "#64748B" }} tickFormatter={(v) => `R$${(v / 1000).toFixed(0)}k`} />
-                  <Tooltip cursor={{ fill: "#F8FAFC" }} contentStyle={{ borderRadius: 12, border: "1px solid #E2E8F0", fontSize: 12 }} formatter={(value: number) => brl(value)} />
+                  <XAxis
+                    dataKey="mes"
+                    axisLine={false}
+                    tickLine={false}
+                    tick={{ fontSize: 11, fill: "#64748B" }}
+                  />
+                  <YAxis
+                    axisLine={false}
+                    tickLine={false}
+                    tick={{ fontSize: 11, fill: "#64748B" }}
+                    tickFormatter={(v) => `R$${(v / 1000).toFixed(0)}k`}
+                  />
+                  <Tooltip
+                    cursor={{ fill: "#F8FAFC" }}
+                    contentStyle={{ borderRadius: 12, border: "1px solid #E2E8F0", fontSize: 12 }}
+                    formatter={(value: number) => brl(value)}
+                  />
                   <Legend wrapperStyle={{ fontSize: 11 }} iconType="circle" />
-                  <Bar dataKey="faturamento" name="Faturamento" fill={COLOR_PRIMARY} radius={[4, 4, 0, 0]} />
+                  <Bar
+                    dataKey="faturamento"
+                    name="Faturamento"
+                    fill={COLOR_PRIMARY}
+                    radius={[4, 4, 0, 0]}
+                  />
                   <Bar dataKey="impostos" name="Impostos" fill={COLOR_TAX} radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
@@ -387,15 +504,23 @@ function PortalContador() {
           {/* Documentos */}
           <div className="rounded-xl border border-slate-100 bg-white p-5">
             <div className="mb-4">
-              <h3 className="text-sm font-semibold text-slate-900">Documentos do mês — {MESES_LONGO[mesAtual - 1]} {anoAtual}</h3>
+              <h3 className="text-sm font-semibold text-slate-900">
+                Documentos do mês — {MESES_LONGO[mesAtual - 1]} {anoAtual}
+              </h3>
               <p className="text-[11px] text-slate-500">Arquivos disponíveis para download</p>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {documentos.map((doc) => {
                 const Icon = doc.icon;
                 return (
-                  <div key={doc.t} className="flex items-center gap-3 p-3 rounded-xl border border-slate-100 hover:border-slate-200 transition-colors">
-                    <div className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0" style={{ background: doc.bg }}>
+                  <div
+                    key={doc.t}
+                    className="flex items-center gap-3 p-3 rounded-xl border border-slate-100 hover:border-slate-200 transition-colors"
+                  >
+                    <div
+                      className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0"
+                      style={{ background: doc.bg }}
+                    >
                       <Icon className="w-4 h-4" style={{ color: doc.color }} />
                     </div>
                     <div className="flex-1 min-w-0">
@@ -440,7 +565,9 @@ function PortalContador() {
               <div className="space-y-2">
                 {vencimentosOrdenados.map((v) => {
                   const dias = diasAteHoje(v.data_vencimento);
-                  const dataFmt = new Date(v.data_vencimento + "T00:00:00").toLocaleDateString("pt-BR");
+                  const dataFmt = new Date(v.data_vencimento + "T00:00:00").toLocaleDateString(
+                    "pt-BR",
+                  );
                   let infoDias = "";
                   if (v.status === "pago") infoDias = "Quitado";
                   else if (dias < 0) infoDias = `${Math.abs(dias)}d em atraso`;
@@ -449,11 +576,15 @@ function PortalContador() {
                   return (
                     <div key={v.id} className="p-3 rounded-lg border border-slate-100">
                       <div className="flex items-start justify-between gap-2 mb-1.5">
-                        <span className="text-xs font-semibold text-slate-900 truncate">{v.nome_imposto}</span>
+                        <span className="text-xs font-semibold text-slate-900 truncate">
+                          {v.nome_imposto}
+                        </span>
                         {statusBadge(v)}
                       </div>
                       <div className="flex items-center justify-between">
-                        <span className="text-[11px] text-slate-500">{dataFmt} · {infoDias}</span>
+                        <span className="text-[11px] text-slate-500">
+                          {dataFmt} · {infoDias}
+                        </span>
                         <span className="text-xs font-semibold text-slate-900">
                           {v.valor != null ? brl(Number(v.valor)) : "—"}
                         </span>
@@ -486,13 +617,20 @@ function PortalContador() {
             ) : (
               <>
                 <div className="flex items-center gap-3 mb-4">
-                  <div className="w-10 h-10 rounded-full flex items-center justify-center text-white text-xs font-semibold" style={{ background: COLOR_PRIMARY }}>
+                  <div
+                    className="w-10 h-10 rounded-full flex items-center justify-center text-white text-xs font-semibold"
+                    style={{ background: COLOR_PRIMARY }}
+                  >
                     {iniciais(contadorData.nome_contador)}
                   </div>
                   <div className="min-w-0">
-                    <div className="text-xs font-semibold text-slate-900 truncate">{contadorData.nome_contador}</div>
+                    <div className="text-xs font-semibold text-slate-900 truncate">
+                      {contadorData.nome_contador}
+                    </div>
                     <div className="text-[11px] text-slate-500 truncate">
-                      {contadorData.cpf_contador ? `CRC/CPF: ${contadorData.cpf_contador}` : contadorData.email_contador}
+                      {contadorData.cpf_contador
+                        ? `CRC/CPF: ${contadorData.cpf_contador}`
+                        : contadorData.email_contador}
                     </div>
                   </div>
                 </div>
@@ -503,7 +641,10 @@ function PortalContador() {
                     <span className="text-slate-900 font-semibold">
                       {contadorData.ultimo_acesso
                         ? new Date(contadorData.ultimo_acesso).toLocaleString("pt-BR", {
-                            day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit",
+                            day: "2-digit",
+                            month: "2-digit",
+                            hour: "2-digit",
+                            minute: "2-digit",
                           })
                         : "—"}
                     </span>
@@ -533,13 +674,21 @@ function PortalContador() {
 
                 {(logAcessos ?? []).length > 0 && (
                   <div className="mb-4 pt-3 border-t border-slate-100">
-                    <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-2">Log de acessos</div>
+                    <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-2">
+                      Log de acessos
+                    </div>
                     <div className="space-y-1.5">
                       {(logAcessos ?? []).map((log, i) => (
                         <div key={i} className="flex items-center gap-2">
-                          <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: COLOR_SUCCESS }} />
+                          <span
+                            className="w-1.5 h-1.5 rounded-full shrink-0"
+                            style={{ background: COLOR_SUCCESS }}
+                          />
                           <span className="text-[11px] text-slate-600 truncate">
-                            Acessou o portal · {log.ultimo_acesso ? new Date(log.ultimo_acesso).toLocaleDateString("pt-BR") : "—"}
+                            Acessou o portal ·{" "}
+                            {log.ultimo_acesso
+                              ? new Date(log.ultimo_acesso).toLocaleDateString("pt-BR")
+                              : "—"}
                           </span>
                         </div>
                       ))}
@@ -560,12 +709,18 @@ function PortalContador() {
         </div>
       </div>
 
-      <Dialog open={inviteOpen} onOpenChange={(o) => { if (!inviteSaving) setInviteOpen(o); }}>
+      <Dialog
+        open={inviteOpen}
+        onOpenChange={(o) => {
+          if (!inviteSaving) setInviteOpen(o);
+        }}
+      >
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Configurar acesso do contador</DialogTitle>
             <DialogDescription>
-              Enviamos um convite por e-mail. O contador acessará apenas os dados fiscais desta loja.
+              Enviamos um convite por e-mail. O contador acessará apenas os dados fiscais desta
+              loja.
             </DialogDescription>
           </DialogHeader>
           <form
@@ -602,18 +757,41 @@ function PortalContador() {
           >
             <div className="space-y-1.5">
               <Label htmlFor="ct-nome">Nome do contador</Label>
-              <Input id="ct-nome" value={inviteNome} onChange={(e) => setInviteNome(e.target.value)} required maxLength={120} />
+              <Input
+                id="ct-nome"
+                value={inviteNome}
+                onChange={(e) => setInviteNome(e.target.value)}
+                required
+                maxLength={120}
+              />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="ct-email">E-mail</Label>
-              <Input id="ct-email" type="email" value={inviteEmail} onChange={(e) => setInviteEmail(e.target.value)} required maxLength={255} />
+              <Input
+                id="ct-email"
+                type="email"
+                value={inviteEmail}
+                onChange={(e) => setInviteEmail(e.target.value)}
+                required
+                maxLength={255}
+              />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="ct-cpf">CPF / CRC (opcional)</Label>
-              <Input id="ct-cpf" value={inviteCpf} onChange={(e) => setInviteCpf(e.target.value)} maxLength={32} />
+              <Input
+                id="ct-cpf"
+                value={inviteCpf}
+                onChange={(e) => setInviteCpf(e.target.value)}
+                maxLength={32}
+              />
             </div>
             <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setInviteOpen(false)} disabled={inviteSaving}>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setInviteOpen(false)}
+                disabled={inviteSaving}
+              >
                 Cancelar
               </Button>
               <Button type="submit" disabled={inviteSaving}>

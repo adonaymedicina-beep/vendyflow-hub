@@ -23,9 +23,30 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Smartphone, Search, Settings as SettingsIcon, Trash2, Activity, Plus, CheckCircle2, XCircle } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Smartphone,
+  Search,
+  Settings as SettingsIcon,
+  Trash2,
+  Activity,
+  Plus,
+  CheckCircle2,
+  XCircle,
+} from "lucide-react";
 import { toast } from "sonner";
 
 type Row = {
@@ -53,9 +74,10 @@ export function WhatsAppView() {
     queryFn: () => fnList(),
   });
 
-  const filtered = (rows as Row[]).filter((r) =>
-    r.store_name?.toLowerCase().includes(search.toLowerCase()) ||
-    r.slug?.toLowerCase().includes(search.toLowerCase()),
+  const filtered = (rows as Row[]).filter(
+    (r) =>
+      r.store_name?.toLowerCase().includes(search.toLowerCase()) ||
+      r.slug?.toLowerCase().includes(search.toLowerCase()),
   );
 
   const del = useMutation({
@@ -107,8 +129,13 @@ export function WhatsAppView() {
               <div className="flex-1 min-w-[200px]">
                 <div className="flex items-center gap-2">
                   <p className="font-black text-slate-900">{r.store_name}</p>
-                  <Badge variant="outline" className="text-[10px]">{r.plan || "—"}</Badge>
-                  <Badge variant={r.status === "active" ? "default" : "secondary"} className="text-[10px]">
+                  <Badge variant="outline" className="text-[10px]">
+                    {r.plan || "—"}
+                  </Badge>
+                  <Badge
+                    variant={r.status === "active" ? "default" : "secondary"}
+                    className="text-[10px]"
+                  >
                     {r.status || "—"}
                   </Badge>
                 </div>
@@ -120,7 +147,9 @@ export function WhatsAppView() {
                   <div className="flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-emerald-500" />
                     <div>
-                      <p className="text-xs font-black text-slate-700">{r.zapi.numero_whatsapp || "Sem número"}</p>
+                      <p className="text-xs font-black text-slate-700">
+                        {r.zapi.numero_whatsapp || "Sem número"}
+                      </p>
                       <p className="text-[10px] text-slate-400 font-mono">{r.zapi.instance_id}</p>
                     </div>
                   </div>
@@ -143,7 +172,8 @@ export function WhatsAppView() {
                       variant="outline"
                       className="text-red-600 hover:text-red-700"
                       onClick={() => {
-                        if (confirm("Remover configuração Z-API deste tenant?")) del.mutate(r.zapi.id);
+                        if (confirm("Remover configuração Z-API deste tenant?"))
+                          del.mutate(r.zapi.id);
                       }}
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -151,14 +181,28 @@ export function WhatsAppView() {
                   </>
                 )}
                 <Button size="sm" onClick={() => setEditing(r)}>
-                  {r.zapi ? <><SettingsIcon className="w-3.5 h-3.5 mr-1" />Editar</> : <><Plus className="w-3.5 h-3.5 mr-1" />Configurar</>}
+                  {r.zapi ? (
+                    <>
+                      <SettingsIcon className="w-3.5 h-3.5 mr-1" />
+                      Editar
+                    </>
+                  ) : (
+                    <>
+                      <Plus className="w-3.5 h-3.5 mr-1" />
+                      Configurar
+                    </>
+                  )}
                 </Button>
               </div>
             </CardContent>
           </Card>
         ))}
         {!isLoading && filtered.length === 0 && (
-          <Card><CardContent className="py-10 text-center text-sm text-slate-500">Nenhum tenant encontrado.</CardContent></Card>
+          <Card>
+            <CardContent className="py-10 text-center text-sm text-slate-500">
+              Nenhum tenant encontrado.
+            </CardContent>
+          </Card>
         )}
       </div>
 
@@ -179,7 +223,11 @@ export function WhatsAppView() {
 }
 
 function EditDialog({
-  row, onClose, onSaved, fnLojas, fnSave,
+  row,
+  onClose,
+  onSaved,
+  fnLojas,
+  fnSave,
 }: {
   row: Row;
   onClose: () => void;
@@ -233,10 +281,14 @@ function EditDialog({
           <div>
             <Label>Loja vinculada *</Label>
             <Select value={form.loja_id} onValueChange={(v) => setForm({ ...form, loja_id: v })}>
-              <SelectTrigger><SelectValue placeholder="Selecionar loja" /></SelectTrigger>
+              <SelectTrigger>
+                <SelectValue placeholder="Selecionar loja" />
+              </SelectTrigger>
               <SelectContent>
                 {(lojas as any[]).map((l) => (
-                  <SelectItem key={l.id} value={l.id}>{l.nome}</SelectItem>
+                  <SelectItem key={l.id} value={l.id}>
+                    {l.nome}
+                  </SelectItem>
                 ))}
               </SelectContent>
             </Select>
@@ -244,25 +296,43 @@ function EditDialog({
 
           <div>
             <Label>Instance ID *</Label>
-            <Input value={form.instance_id} onChange={(e) => setForm({ ...form, instance_id: e.target.value })} placeholder="3D...." />
+            <Input
+              value={form.instance_id}
+              onChange={(e) => setForm({ ...form, instance_id: e.target.value })}
+              placeholder="3D...."
+            />
           </div>
           <div>
             <Label>Token *</Label>
-            <Input value={form.token} onChange={(e) => setForm({ ...form, token: e.target.value })} placeholder="Token da instância" />
+            <Input
+              value={form.token}
+              onChange={(e) => setForm({ ...form, token: e.target.value })}
+              placeholder="Token da instância"
+            />
           </div>
           <div>
             <Label>Client-Token (segurança) *</Label>
-            <Input value={form.client_token} onChange={(e) => setForm({ ...form, client_token: e.target.value })} placeholder="F....." />
+            <Input
+              value={form.client_token}
+              onChange={(e) => setForm({ ...form, client_token: e.target.value })}
+              placeholder="F....."
+            />
           </div>
           <div>
             <Label>Número WhatsApp (opcional)</Label>
-            <Input value={form.numero_whatsapp} onChange={(e) => setForm({ ...form, numero_whatsapp: e.target.value })} placeholder="5511999999999" />
+            <Input
+              value={form.numero_whatsapp}
+              onChange={(e) => setForm({ ...form, numero_whatsapp: e.target.value })}
+              placeholder="5511999999999"
+            />
           </div>
 
           <div>
             <Label>Modo de operação</Label>
             <Select value={form.modo} onValueChange={(v: any) => setForm({ ...form, modo: v })}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
               <SelectContent>
                 <SelectItem value="ambos">Vendas + Atendimento</SelectItem>
                 <SelectItem value="vendas">Apenas Vendas</SelectItem>
@@ -276,27 +346,38 @@ function EditDialog({
               <p className="text-sm font-bold">IA Lu-Bot ativa</p>
               <p className="text-xs text-slate-500">Responde automaticamente neste número</p>
             </div>
-            <Switch checked={form.ia_ativa} onCheckedChange={(v) => setForm({ ...form, ia_ativa: v })} />
+            <Switch
+              checked={form.ia_ativa}
+              onCheckedChange={(v) => setForm({ ...form, ia_ativa: v })}
+            />
           </div>
           <div className="flex items-center justify-between border rounded-lg p-3">
             <div>
               <p className="text-sm font-bold">Instância ativa</p>
               <p className="text-xs text-slate-500">Desative para suspender o atendimento</p>
             </div>
-            <Switch checked={form.is_active} onCheckedChange={(v) => setForm({ ...form, is_active: v })} />
+            <Switch
+              checked={form.is_active}
+              onCheckedChange={(v) => setForm({ ...form, is_active: v })}
+            />
           </div>
 
           <div className="rounded-lg bg-blue-50 border border-blue-200 p-3 text-xs text-blue-900">
             <strong>Webhook para colar na Z-API:</strong>
             <code className="block mt-1 break-all font-mono text-[10px]">
-              {typeof window !== "undefined" ? window.location.origin : ""}/api/public/whatsapp/webhook
+              {typeof window !== "undefined" ? window.location.origin : ""}
+              /api/public/whatsapp/webhook
             </code>
           </div>
         </div>
 
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>Cancelar</Button>
-          <Button onClick={save} disabled={saving}>{saving ? "Salvando..." : "Salvar"}</Button>
+          <Button variant="outline" onClick={onClose}>
+            Cancelar
+          </Button>
+          <Button onClick={save} disabled={saving}>
+            {saving ? "Salvando..." : "Salvar"}
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

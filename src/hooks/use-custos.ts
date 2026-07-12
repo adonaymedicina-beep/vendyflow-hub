@@ -104,7 +104,8 @@ export function useCustos() {
     mutationFn: async (input: { nome: string; tipo: CustoTipo }) => {
       if (!tenantId) throw new Error("Sem tenant");
       const proxOrdem =
-        (custos.filter((c) => c.tipo === input.tipo).reduce((m, c) => Math.max(m, c.ordem), 0) || 0) + 1;
+        (custos.filter((c) => c.tipo === input.tipo).reduce((m, c) => Math.max(m, c.ordem), 0) ||
+          0) + 1;
       const { data, error } = await supabase
         .from("custos")
         .insert({
@@ -143,9 +144,7 @@ export function useCustos() {
   });
 
   const salvarLote = useMutation({
-    mutationFn: async (
-      itens: Array<{ id: string; nome?: string; valor?: number }>,
-    ) => {
+    mutationFn: async (itens: Array<{ id: string; nome?: string; valor?: number }>) => {
       await Promise.all(
         itens.map(async (it) => {
           const patch: { nome?: string; valor?: number } = {};

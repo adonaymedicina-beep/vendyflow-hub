@@ -11,12 +11,11 @@
  */
 
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { 
-  User, 
-  FileText, 
-  Calendar, 
-  AlertTriangle, 
-   
+import {
+  User,
+  FileText,
+  Calendar,
+  AlertTriangle,
   ArrowLeft,
   Upload,
   Download,
@@ -30,7 +29,7 @@ import {
   Phone,
   Mail,
   Loader2,
-  Camera
+  Camera,
 } from "lucide-react";
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -41,17 +40,34 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
-  Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
 } from "@/components/ui/dialog";
 import {
-  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
-  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/hooks/use-tenant";
 import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { toast } from "sonner";
@@ -70,58 +86,54 @@ function FuncionarioPerfil() {
   const [activeTab, setActiveTab] = useState("perfil");
 
   const { data: funcionario, isLoading } = useQuery({
-    queryKey: ['funcionario', id],
+    queryKey: ["funcionario", id],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('funcionarios')
-        .select('*')
-        .eq('id', id)
-        .single();
+      const { data, error } = await supabase.from("funcionarios").select("*").eq("id", id).single();
       if (error) throw error;
       return data;
-    }
+    },
   });
 
   const { data: documentos } = useQuery({
-    queryKey: ['funcionario-docs', id],
+    queryKey: ["funcionario-docs", id],
     queryFn: async () => {
       const { data, error } = await supabase
-        .from('funcionario_documentos')
-        .select('*')
-        .eq('funcionario_id', id)
-        .order('created_at', { ascending: false });
+        .from("funcionario_documentos")
+        .select("*")
+        .eq("funcionario_id", id)
+        .order("created_at", { ascending: false });
       if (error) throw error;
       return data;
     },
-    enabled: !!funcionario
+    enabled: !!funcionario,
   });
 
   const { data: ferias } = useQuery({
-    queryKey: ['funcionario-ferias', id],
+    queryKey: ["funcionario-ferias", id],
     queryFn: async () => {
       const { data, error } = await supabase
-        .from('funcionario_ferias')
-        .select('*')
-        .eq('funcionario_id', id)
-        .order('periodo_aquisitivo_inicio', { ascending: false });
+        .from("funcionario_ferias")
+        .select("*")
+        .eq("funcionario_id", id)
+        .order("periodo_aquisitivo_inicio", { ascending: false });
       if (error) throw error;
       return data;
     },
-    enabled: !!funcionario
+    enabled: !!funcionario,
   });
 
   const { data: advertencias } = useQuery({
-    queryKey: ['funcionario-advertencias', id],
+    queryKey: ["funcionario-advertencias", id],
     queryFn: async () => {
       const { data, error } = await supabase
-        .from('funcionario_advertencias')
-        .select('*')
-        .eq('funcionario_id', id)
-        .order('data_advertencia', { ascending: false });
+        .from("funcionario_advertencias")
+        .select("*")
+        .eq("funcionario_id", id)
+        .order("data_advertencia", { ascending: false });
       if (error) throw error;
       return data;
     },
-    enabled: !!funcionario
+    enabled: !!funcionario,
   });
 
   const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -129,27 +141,27 @@ function FuncionarioPerfil() {
     if (!file) return;
 
     try {
-      const fileExt = file.name.split('.').pop();
+      const fileExt = file.name.split(".").pop();
       const filePath = `${id}/foto.${fileExt}`;
 
       const { error: uploadError } = await supabase.storage
-        .from('funcionario_fotos')
+        .from("funcionario_fotos")
         .upload(filePath, file, { upsert: true });
 
       if (uploadError) throw uploadError;
 
-      const { data: { publicUrl } } = supabase.storage
-        .from('funcionario_fotos')
-        .getPublicUrl(filePath);
+      const {
+        data: { publicUrl },
+      } = supabase.storage.from("funcionario_fotos").getPublicUrl(filePath);
 
       const { error: updateError } = await supabase
-        .from('funcionarios')
+        .from("funcionarios")
         .update({ foto_url: publicUrl })
-        .eq('id', id);
+        .eq("id", id);
 
       if (updateError) throw updateError;
 
-      queryClient.invalidateQueries({ queryKey: ['funcionario', id] });
+      queryClient.invalidateQueries({ queryKey: ["funcionario", id] });
       toast.success("Foto atualizada com sucesso!");
     } catch (error: any) {
       toast.error("Erro ao subir foto: " + error.message);
@@ -160,7 +172,12 @@ function FuncionarioPerfil() {
   const [desligarOpen, setDesligarOpen] = useState(false);
   const [bancoOpen, setBancoOpen] = useState(false);
   const [editForm, setEditForm] = useState({
-    nome: "", cargo: "", departamento: "", email: "", telefone: "", salario: "",
+    nome: "",
+    cargo: "",
+    departamento: "",
+    email: "",
+    telefone: "",
+    salario: "",
   });
   const [bancoForm, setBancoForm] = useState({ banco: "", agencia: "", conta: "", pix: "" });
 
@@ -179,7 +196,12 @@ function FuncionarioPerfil() {
 
   const abrirBanco = () => {
     const b = (funcionario?.dados_bancarios as any) ?? {};
-    setBancoForm({ banco: b.banco ?? "", agencia: b.agencia ?? "", conta: b.conta ?? "", pix: b.pix ?? "" });
+    setBancoForm({
+      banco: b.banco ?? "",
+      agencia: b.agencia ?? "",
+      conta: b.conta ?? "",
+      pix: b.pix ?? "",
+    });
     setBancoOpen(true);
   };
 
@@ -251,8 +273,16 @@ function FuncionarioPerfil() {
 
   // ---------- Documentos ----------
   const [docOpen, setDocOpen] = useState(false);
-  const [docForm, setDocForm] = useState<{ tipo: string; descricao: string; vencimento: string; file: File | null }>({
-    tipo: "", descricao: "", vencimento: "", file: null,
+  const [docForm, setDocForm] = useState<{
+    tipo: string;
+    descricao: string;
+    vencimento: string;
+    file: File | null;
+  }>({
+    tipo: "",
+    descricao: "",
+    vencimento: "",
+    file: null,
   });
   const [delDocId, setDelDocId] = useState<string | null>(null);
 
@@ -301,10 +331,14 @@ function FuncionarioPerfil() {
         const u = new URL(doc?.url ?? "");
         const idx = u.pathname.indexOf("/funcionario-documentos/");
         if (idx >= 0) {
-          const path = decodeURIComponent(u.pathname.slice(idx + "/funcionario-documentos/".length));
+          const path = decodeURIComponent(
+            u.pathname.slice(idx + "/funcionario-documentos/".length),
+          );
           await supabase.storage.from("funcionario-documentos").remove([path]);
         }
-      } catch { /* ignore parse errors */ }
+      } catch {
+        /* ignore parse errors */
+      }
       const { error } = await supabase.from("funcionario_documentos").delete().eq("id", docId);
       if (error) throw error;
     },
@@ -352,7 +386,13 @@ function FuncionarioPerfil() {
     onSuccess: () => {
       toast.success("Férias agendadas.");
       setFeriasOpen(false);
-      setFeriasForm({ periodo_aquisitivo_inicio: "", periodo_aquisitivo_fim: "", data_inicio_gozo: "", dias_usufruidos: "10", observacoes: "" });
+      setFeriasForm({
+        periodo_aquisitivo_inicio: "",
+        periodo_aquisitivo_fim: "",
+        data_inicio_gozo: "",
+        dias_usufruidos: "10",
+        observacoes: "",
+      });
       queryClient.invalidateQueries({ queryKey: ["funcionario-ferias", id] });
     },
     onError: (e: unknown) => toast.error(e instanceof Error ? e.message : "Falha ao agendar"),
@@ -389,7 +429,13 @@ function FuncionarioPerfil() {
     onSuccess: () => {
       toast.success("Medida registrada.");
       setAdvOpen(false);
-      setAdvForm({ tipo: "advertencia", motivo: "", descricao: "", data_ocorrencia: new Date().toISOString().slice(0, 10), suspensao_dias: "" });
+      setAdvForm({
+        tipo: "advertencia",
+        motivo: "",
+        descricao: "",
+        data_ocorrencia: new Date().toISOString().slice(0, 10),
+        suspensao_dias: "",
+      });
       queryClient.invalidateQueries({ queryKey: ["funcionario-advertencias", id] });
     },
     onError: (e: unknown) => toast.error(e instanceof Error ? e.message : "Falha ao registrar"),
@@ -409,306 +455,473 @@ function FuncionarioPerfil() {
     <div className="space-y-8 animate-in fade-in duration-500 pb-20">
       {/* Header / Top Nav */}
       <div className="flex items-center justify-between">
-        <Button 
-          variant="ghost" 
-          onClick={() => navigate({ to: '/app/rh/funcionarios' })}
+        <Button
+          variant="ghost"
+          onClick={() => navigate({ to: "/app/rh/funcionarios" })}
           className="text-slate-500 font-bold hover:bg-slate-100 rounded-xl"
         >
           <ArrowLeft className="w-4 h-4 mr-2" /> Voltar para lista
         </Button>
         <div className="flex gap-2">
-           <Button variant="outline" className="rounded-xl font-black border-slate-200" onClick={abrirEdicao}>Editar Perfil</Button>
-           <Button
-             className="bg-red-50 text-red-600 hover:bg-red-100 rounded-xl font-black border-none"
-             disabled={funcionario.status === "demitido"}
-             onClick={() => setDesligarOpen(true)}
-           >
-             {funcionario.status === "demitido" ? "Desligado" : "Desligar"}
-           </Button>
+          <Button
+            variant="outline"
+            className="rounded-xl font-black border-slate-200"
+            onClick={abrirEdicao}
+          >
+            Editar Perfil
+          </Button>
+          <Button
+            className="bg-red-50 text-red-600 hover:bg-red-100 rounded-xl font-black border-none"
+            disabled={funcionario.status === "demitido"}
+            onClick={() => setDesligarOpen(true)}
+          >
+            {funcionario.status === "demitido" ? "Desligado" : "Desligar"}
+          </Button>
         </div>
       </div>
 
       {/* Profile Summary Card */}
       <Card className="border-none shadow-sm bg-white rounded-[32px] overflow-hidden">
         <CardContent className="p-8">
-           <div className="flex flex-col md:flex-row gap-8 items-start">
-              <div className="relative group">
-                 <div className="w-32 h-32 bg-slate-100 rounded-[32px] overflow-hidden border-4 border-white shadow-xl flex items-center justify-center text-slate-400 font-black text-4xl uppercase">
-                    {funcionario.foto_url ? (
-                      <img src={funcionario.foto_url} alt={funcionario.nome} className="w-full h-full object-cover" />
-                    ) : (
-                      funcionario.nome?.[0] ?? "?"
-                    )}
-                 </div>
-                 <label className="absolute bottom-0 right-0 w-10 h-10 bg-indigo-600 text-white rounded-2xl flex items-center justify-center cursor-pointer shadow-lg hover:scale-110 transition-transform">
-                    <Camera className="w-5 h-5" />
-                    <input type="file" className="hidden" accept="image/*" onChange={handlePhotoUpload} />
-                 </label>
+          <div className="flex flex-col md:flex-row gap-8 items-start">
+            <div className="relative group">
+              <div className="w-32 h-32 bg-slate-100 rounded-[32px] overflow-hidden border-4 border-white shadow-xl flex items-center justify-center text-slate-400 font-black text-4xl uppercase">
+                {funcionario.foto_url ? (
+                  <img
+                    src={funcionario.foto_url}
+                    alt={funcionario.nome}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  (funcionario.nome?.[0] ?? "?")
+                )}
+              </div>
+              <label className="absolute bottom-0 right-0 w-10 h-10 bg-indigo-600 text-white rounded-2xl flex items-center justify-center cursor-pointer shadow-lg hover:scale-110 transition-transform">
+                <Camera className="w-5 h-5" />
+                <input
+                  type="file"
+                  className="hidden"
+                  accept="image/*"
+                  onChange={handlePhotoUpload}
+                />
+              </label>
+            </div>
+
+            <div className="flex-1 space-y-4">
+              <div>
+                <div className="flex items-center gap-3 mb-1">
+                  <h1 className="text-3xl font-black text-slate-900 tracking-tight">
+                    {funcionario.nome}
+                  </h1>
+                  <Badge className="bg-emerald-100 text-emerald-600 font-black border-none px-3 py-1 uppercase text-[10px] tracking-widest">
+                    {funcionario.status}
+                  </Badge>
+                </div>
+                <p className="text-slate-400 font-bold flex items-center gap-2">
+                  <Briefcase className="w-4 h-4" /> {funcionario.cargo} · {funcionario.departamento}
+                </p>
               </div>
 
-              <div className="flex-1 space-y-4">
-                 <div>
-                    <div className="flex items-center gap-3 mb-1">
-                       <h1 className="text-3xl font-black text-slate-900 tracking-tight">{funcionario.nome}</h1>
-                       <Badge className="bg-emerald-100 text-emerald-600 font-black border-none px-3 py-1 uppercase text-[10px] tracking-widest">{funcionario.status}</Badge>
-                    </div>
-                    <p className="text-slate-400 font-bold flex items-center gap-2">
-                       <Briefcase className="w-4 h-4" /> {funcionario.cargo} · {funcionario.departamento}
-                    </p>
-                 </div>
-
-                 <div className="grid grid-cols-2 md:grid-cols-4 gap-6 pt-4 border-t border-slate-50">
-                    <div>
-                       <span className="text-[10px] font-black text-slate-300 uppercase tracking-widest block mb-1">CPF</span>
-                       <span className="text-sm font-black text-slate-700">{funcionario.cpf}</span>
-                    </div>
-                    <div>
-                       <span className="text-[10px] font-black text-slate-300 uppercase tracking-widest block mb-1">Admissão</span>
-                       <span className="text-sm font-black text-slate-700">{funcionario.data_admissao ? format(new Date(funcionario.data_admissao), 'dd/MM/yyyy') : '--'}</span>
-                    </div>
-                    <div>
-                       <span className="text-[10px] font-black text-slate-300 uppercase tracking-widest block mb-1">Salário</span>
-                       <span className="text-sm font-black text-indigo-600">R$ {((funcionario.salario_base ?? 0) / 100).toFixed(2)}</span>
-                    </div>
-                    <div>
-                       <span className="text-[10px] font-black text-slate-300 uppercase tracking-widest block mb-1">Carga Horária</span>
-                       <span className="text-sm font-black text-slate-700">{funcionario.carga_horaria_semanal ?? 0}h / semana</span>
-                    </div>
-                 </div>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-6 pt-4 border-t border-slate-50">
+                <div>
+                  <span className="text-[10px] font-black text-slate-300 uppercase tracking-widest block mb-1">
+                    CPF
+                  </span>
+                  <span className="text-sm font-black text-slate-700">{funcionario.cpf}</span>
+                </div>
+                <div>
+                  <span className="text-[10px] font-black text-slate-300 uppercase tracking-widest block mb-1">
+                    Admissão
+                  </span>
+                  <span className="text-sm font-black text-slate-700">
+                    {funcionario.data_admissao
+                      ? format(new Date(funcionario.data_admissao), "dd/MM/yyyy")
+                      : "--"}
+                  </span>
+                </div>
+                <div>
+                  <span className="text-[10px] font-black text-slate-300 uppercase tracking-widest block mb-1">
+                    Salário
+                  </span>
+                  <span className="text-sm font-black text-indigo-600">
+                    R$ {((funcionario.salario_base ?? 0) / 100).toFixed(2)}
+                  </span>
+                </div>
+                <div>
+                  <span className="text-[10px] font-black text-slate-300 uppercase tracking-widest block mb-1">
+                    Carga Horária
+                  </span>
+                  <span className="text-sm font-black text-slate-700">
+                    {funcionario.carga_horaria_semanal ?? 0}h / semana
+                  </span>
+                </div>
               </div>
-           </div>
+            </div>
+          </div>
         </CardContent>
       </Card>
 
       {/* Tabs Section */}
       <Tabs defaultValue="perfil" className="space-y-6">
         <TabsList className="bg-slate-100 p-1 rounded-2xl w-full max-w-2xl">
-          <TabsTrigger value="perfil" className="rounded-xl font-black text-xs uppercase data-[state=active]:bg-white data-[state=active]:text-indigo-600 px-6">Perfil</TabsTrigger>
-          <TabsTrigger value="documentos" className="rounded-xl font-black text-xs uppercase data-[state=active]:bg-white data-[state=active]:text-indigo-600 px-6">Documentos</TabsTrigger>
-          <TabsTrigger value="ferias" className="rounded-xl font-black text-xs uppercase data-[state=active]:bg-white data-[state=active]:text-indigo-600 px-6">Férias</TabsTrigger>
-          
-          <TabsTrigger value="historico" className="rounded-xl font-black text-xs uppercase data-[state=active]:bg-white data-[state=active]:text-indigo-600 px-6">Histórico/Adv</TabsTrigger>
+          <TabsTrigger
+            value="perfil"
+            className="rounded-xl font-black text-xs uppercase data-[state=active]:bg-white data-[state=active]:text-indigo-600 px-6"
+          >
+            Perfil
+          </TabsTrigger>
+          <TabsTrigger
+            value="documentos"
+            className="rounded-xl font-black text-xs uppercase data-[state=active]:bg-white data-[state=active]:text-indigo-600 px-6"
+          >
+            Documentos
+          </TabsTrigger>
+          <TabsTrigger
+            value="ferias"
+            className="rounded-xl font-black text-xs uppercase data-[state=active]:bg-white data-[state=active]:text-indigo-600 px-6"
+          >
+            Férias
+          </TabsTrigger>
+
+          <TabsTrigger
+            value="historico"
+            className="rounded-xl font-black text-xs uppercase data-[state=active]:bg-white data-[state=active]:text-indigo-600 px-6"
+          >
+            Histórico/Adv
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="perfil" className="space-y-6">
-           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <Card className="border-none shadow-sm bg-white rounded-[32px] p-8">
-                 <h3 className="text-lg font-black mb-6">Dados Pessoais</h3>
-                 <div className="grid gap-4">
-                    <div className="grid grid-cols-2 gap-4">
-                       <div className="space-y-2">
-                          <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Nascimento</Label>
-                          <Input readOnly value={funcionario.data_nascimento ? format(new Date(funcionario.data_nascimento), 'dd/MM/yyyy') : ''} className="rounded-xl font-bold bg-slate-50 border-none h-11" />
-                       </div>
-                       <div className="space-y-2">
-                          <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">RG</Label>
-                          <Input readOnly value={funcionario.rg || ''} className="rounded-xl font-bold bg-slate-50 border-none h-11" />
-                       </div>
-                    </div>
-                    <div className="space-y-2">
-                       <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Email</Label>
-                       <Input readOnly value={funcionario.email || ''} className="rounded-xl font-bold bg-slate-50 border-none h-11" />
-                    </div>
-                    <div className="space-y-2">
-                       <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Telefone</Label>
-                       <Input readOnly value={funcionario.telefone || ''} className="rounded-xl font-bold bg-slate-50 border-none h-11" />
-                    </div>
-                 </div>
-              </Card>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <Card className="border-none shadow-sm bg-white rounded-[32px] p-8">
+              <h3 className="text-lg font-black mb-6">Dados Pessoais</h3>
+              <div className="grid gap-4">
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+                      Nascimento
+                    </Label>
+                    <Input
+                      readOnly
+                      value={
+                        funcionario.data_nascimento
+                          ? format(new Date(funcionario.data_nascimento), "dd/MM/yyyy")
+                          : ""
+                      }
+                      className="rounded-xl font-bold bg-slate-50 border-none h-11"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+                      RG
+                    </Label>
+                    <Input
+                      readOnly
+                      value={funcionario.rg || ""}
+                      className="rounded-xl font-bold bg-slate-50 border-none h-11"
+                    />
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+                    Email
+                  </Label>
+                  <Input
+                    readOnly
+                    value={funcionario.email || ""}
+                    className="rounded-xl font-bold bg-slate-50 border-none h-11"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+                    Telefone
+                  </Label>
+                  <Input
+                    readOnly
+                    value={funcionario.telefone || ""}
+                    className="rounded-xl font-bold bg-slate-50 border-none h-11"
+                  />
+                </div>
+              </div>
+            </Card>
 
-              <Card className="border-none shadow-sm bg-white rounded-[32px] p-8">
-                 <h3 className="text-lg font-black mb-6">Dados Bancários</h3>
-                 {funcionario.dados_bancarios ? (
-                   <div className="space-y-4">
-                      <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100">
-                         <p className="text-[10px] font-black uppercase text-slate-400 mb-1">Banco</p>
-                         <p className="font-black text-slate-700">{(funcionario.dados_bancarios as any).banco}</p>
-                      </div>
-                      <div className="grid grid-cols-2 gap-4">
-                         <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100">
-                            <p className="text-[10px] font-black uppercase text-slate-400 mb-1">Agência</p>
-                            <p className="font-black text-slate-700">{(funcionario.dados_bancarios as any).agencia}</p>
-                         </div>
-                         <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100">
-                            <p className="text-[10px] font-black uppercase text-slate-400 mb-1">Conta</p>
-                            <p className="font-black text-slate-700">{(funcionario.dados_bancarios as any).conta}</p>
-                         </div>
-                      </div>
-                   </div>
-                 ) : (
-                   <div className="p-8 text-center border-2 border-dashed border-slate-100 rounded-[24px]">
-                      <p className="text-slate-400 font-bold text-sm">Nenhum dado bancário registrado.</p>
-                     <Button
-                       variant="ghost"
-                       className="mt-4 text-indigo-600 font-black text-xs uppercase tracking-widest"
-                       onClick={abrirBanco}
-                     >
-                       Adicionar Dados
-                     </Button>
-                   </div>
-                 )}
-              </Card>
-           </div>
+            <Card className="border-none shadow-sm bg-white rounded-[32px] p-8">
+              <h3 className="text-lg font-black mb-6">Dados Bancários</h3>
+              {funcionario.dados_bancarios ? (
+                <div className="space-y-4">
+                  <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100">
+                    <p className="text-[10px] font-black uppercase text-slate-400 mb-1">Banco</p>
+                    <p className="font-black text-slate-700">
+                      {(funcionario.dados_bancarios as any).banco}
+                    </p>
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100">
+                      <p className="text-[10px] font-black uppercase text-slate-400 mb-1">
+                        Agência
+                      </p>
+                      <p className="font-black text-slate-700">
+                        {(funcionario.dados_bancarios as any).agencia}
+                      </p>
+                    </div>
+                    <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100">
+                      <p className="text-[10px] font-black uppercase text-slate-400 mb-1">Conta</p>
+                      <p className="font-black text-slate-700">
+                        {(funcionario.dados_bancarios as any).conta}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div className="p-8 text-center border-2 border-dashed border-slate-100 rounded-[24px]">
+                  <p className="text-slate-400 font-bold text-sm">
+                    Nenhum dado bancário registrado.
+                  </p>
+                  <Button
+                    variant="ghost"
+                    className="mt-4 text-indigo-600 font-black text-xs uppercase tracking-widest"
+                    onClick={abrirBanco}
+                  >
+                    Adicionar Dados
+                  </Button>
+                </div>
+              )}
+            </Card>
+          </div>
         </TabsContent>
 
         <TabsContent value="documentos" className="space-y-6">
-           <Card className="border-none shadow-sm bg-white rounded-[32px] overflow-hidden">
-              <CardHeader className="p-8 border-b border-slate-50 flex flex-row items-center justify-between">
-                 <div>
-                    <CardTitle className="text-lg font-black">Documentos Digitais</CardTitle>
-                    <CardDescription className="text-xs font-bold uppercase tracking-widest">Contratos, RG, CPF e Atestados</CardDescription>
-                 </div>
-                  <Button
-                    onClick={() => setDocOpen(true)}
-                    className="bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-xl h-11 px-6 shadow-lg shadow-indigo-100 gap-2"
+          <Card className="border-none shadow-sm bg-white rounded-[32px] overflow-hidden">
+            <CardHeader className="p-8 border-b border-slate-50 flex flex-row items-center justify-between">
+              <div>
+                <CardTitle className="text-lg font-black">Documentos Digitais</CardTitle>
+                <CardDescription className="text-xs font-bold uppercase tracking-widest">
+                  Contratos, RG, CPF e Atestados
+                </CardDescription>
+              </div>
+              <Button
+                onClick={() => setDocOpen(true)}
+                className="bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-xl h-11 px-6 shadow-lg shadow-indigo-100 gap-2"
+              >
+                <Plus className="w-4 h-4" /> Adicionar Documento
+              </Button>
+            </CardHeader>
+            <CardContent className="p-0">
+              <div className="divide-y divide-slate-50">
+                {documentos?.map((doc) => (
+                  <div
+                    key={doc.id}
+                    className="p-6 flex items-center justify-between hover:bg-slate-50 transition-colors group"
                   >
-                    <Plus className="w-4 h-4" /> Adicionar Documento
-                  </Button>
-              </CardHeader>
-              <CardContent className="p-0">
-                 <div className="divide-y divide-slate-50">
-                    {documentos?.map((doc) => (
-                      <div key={doc.id} className="p-6 flex items-center justify-between hover:bg-slate-50 transition-colors group">
-                         <div className="flex items-center gap-4">
-                            <div className="w-12 h-12 bg-slate-100 rounded-2xl flex items-center justify-center text-slate-400 group-hover:bg-indigo-50 group-hover:text-indigo-600 transition-colors">
-                               <FileText className="w-6 h-6" />
-                            </div>
-                            <div>
-                               <p className="font-black text-slate-900">{doc.tipo}</p>
-                               <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                                 {doc.created_at ? format(new Date(doc.created_at), "dd 'de' MMM, yyyy", { locale: ptBR }) : '--'} · {(doc.tamanho_bytes ? doc.tamanho_bytes / 1024 : 0).toFixed(0)}KB
-                               </p>
-                            </div>
-                         </div>
-                         <div className="flex items-center gap-2">
-                            <Button variant="ghost" size="icon" className="h-10 w-10 text-slate-400 hover:text-indigo-600" onClick={() => window.open(doc.url, '_blank')}>
-                               <Download className="w-4 h-4" />
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              onClick={() => setDelDocId(doc.id)}
-                              className="h-10 w-10 text-slate-400 hover:text-red-500"
-                            >
-                               <Trash2 className="w-4 h-4" />
-                            </Button>
-                         </div>
+                    <div className="flex items-center gap-4">
+                      <div className="w-12 h-12 bg-slate-100 rounded-2xl flex items-center justify-center text-slate-400 group-hover:bg-indigo-50 group-hover:text-indigo-600 transition-colors">
+                        <FileText className="w-6 h-6" />
                       </div>
-                    ))}
-                    {documentos?.length === 0 && (
-                      <div className="p-12 text-center text-slate-400 font-bold">Nenhum documento anexado.</div>
-                    )}
-                 </div>
-              </CardContent>
-           </Card>
+                      <div>
+                        <p className="font-black text-slate-900">{doc.tipo}</p>
+                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                          {doc.created_at
+                            ? format(new Date(doc.created_at), "dd 'de' MMM, yyyy", {
+                                locale: ptBR,
+                              })
+                            : "--"}{" "}
+                          · {(doc.tamanho_bytes ? doc.tamanho_bytes / 1024 : 0).toFixed(0)}KB
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-10 w-10 text-slate-400 hover:text-indigo-600"
+                        onClick={() => window.open(doc.url, "_blank")}
+                      >
+                        <Download className="w-4 h-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => setDelDocId(doc.id)}
+                        className="h-10 w-10 text-slate-400 hover:text-red-500"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+                {documentos?.length === 0 && (
+                  <div className="p-12 text-center text-slate-400 font-bold">
+                    Nenhum documento anexado.
+                  </div>
+                )}
+              </div>
+            </CardContent>
+          </Card>
         </TabsContent>
 
         <TabsContent value="ferias" className="space-y-6">
-           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <Card className="border-none shadow-sm bg-indigo-600 text-white rounded-[32px] p-8 flex flex-col justify-between overflow-hidden relative">
-                 <div className="absolute top-0 right-0 p-6 opacity-10">
-                    <Calendar className="w-24 h-24" />
-                 </div>
-                 <div className="relative z-10">
-                    <p className="text-[10px] font-black uppercase tracking-widest text-indigo-200 mb-2">Saldo de Férias</p>
-                    <h2 className="text-5xl font-black">22 <span className="text-xl opacity-50">dias</span></h2>
-                 </div>
-                 <div className="relative z-10 pt-8 border-t border-white/10 mt-8">
-                    <p className="text-[10px] font-bold text-indigo-100 leading-relaxed italic">
-                       "Referente ao período aquisitivo: 10/01/2024 - 09/01/2025"
-                    </p>
-                 </div>
-              </Card>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <Card className="border-none shadow-sm bg-indigo-600 text-white rounded-[32px] p-8 flex flex-col justify-between overflow-hidden relative">
+              <div className="absolute top-0 right-0 p-6 opacity-10">
+                <Calendar className="w-24 h-24" />
+              </div>
+              <div className="relative z-10">
+                <p className="text-[10px] font-black uppercase tracking-widest text-indigo-200 mb-2">
+                  Saldo de Férias
+                </p>
+                <h2 className="text-5xl font-black">
+                  22 <span className="text-xl opacity-50">dias</span>
+                </h2>
+              </div>
+              <div className="relative z-10 pt-8 border-t border-white/10 mt-8">
+                <p className="text-[10px] font-bold text-indigo-100 leading-relaxed italic">
+                  "Referente ao período aquisitivo: 10/01/2024 - 09/01/2025"
+                </p>
+              </div>
+            </Card>
 
-              <Card className="md:col-span-2 border-none shadow-sm bg-white rounded-[32px] overflow-hidden">
-                 <CardHeader className="p-8 border-b border-slate-50 flex flex-row items-center justify-between">
-                    <div>
-                       <CardTitle className="text-lg font-black text-slate-900">Histórico de Gozo</CardTitle>
-                       <CardDescription className="text-xs font-bold uppercase tracking-widest">Períodos usufruídos e agendados</CardDescription>
-                    </div>
-                    <Button
-                      onClick={() => setFeriasOpen(true)}
-                      className="bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-xl h-11 px-6 shadow-lg shadow-indigo-100 gap-2"
+            <Card className="md:col-span-2 border-none shadow-sm bg-white rounded-[32px] overflow-hidden">
+              <CardHeader className="p-8 border-b border-slate-50 flex flex-row items-center justify-between">
+                <div>
+                  <CardTitle className="text-lg font-black text-slate-900">
+                    Histórico de Gozo
+                  </CardTitle>
+                  <CardDescription className="text-xs font-bold uppercase tracking-widest">
+                    Períodos usufruídos e agendados
+                  </CardDescription>
+                </div>
+                <Button
+                  onClick={() => setFeriasOpen(true)}
+                  className="bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-xl h-11 px-6 shadow-lg shadow-indigo-100 gap-2"
+                >
+                  Agendar Férias
+                </Button>
+              </CardHeader>
+              <CardContent className="p-0">
+                <div className="divide-y divide-slate-50">
+                  {ferias?.map((f) => (
+                    <div
+                      key={f.id}
+                      className="p-6 flex items-center justify-between hover:bg-slate-50 transition-colors"
                     >
-                       Agendar Férias
-                    </Button>
-                 </CardHeader>
-                 <CardContent className="p-0">
-                    <div className="divide-y divide-slate-50">
-                       {ferias?.map((f) => (
-                         <div key={f.id} className="p-6 flex items-center justify-between hover:bg-slate-50 transition-colors">
-                            <div className="flex items-center gap-4">
-                               <div className="w-10 h-10 bg-indigo-50 text-indigo-600 rounded-xl flex items-center justify-center">
-                                  <Calendar className="w-5 h-5" />
-                               </div>
-                               <div>
-                                  <p className="font-black text-slate-900">{f.data_inicio_gozo ? format(new Date(f.data_inicio_gozo), 'dd/MM/yyyy') : '--'} - {f.data_fim_gozo ? format(new Date(f.data_fim_gozo), 'dd/MM/yyyy') : '--'}</p>
-                                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{f.dias_usufruidos} dias usufruídos</p>
-                               </div>
-                            </div>
-                            <Badge className="bg-emerald-100 text-emerald-600 font-black border-none uppercase text-[9px] tracking-widest">{f.status}</Badge>
-                         </div>
-                       ))}
-                       {ferias?.length === 0 && (
-                          <div className="p-12 text-center text-slate-400 font-bold">Nenhum histórico de férias registrado.</div>
-                       )}
+                      <div className="flex items-center gap-4">
+                        <div className="w-10 h-10 bg-indigo-50 text-indigo-600 rounded-xl flex items-center justify-center">
+                          <Calendar className="w-5 h-5" />
+                        </div>
+                        <div>
+                          <p className="font-black text-slate-900">
+                            {f.data_inicio_gozo
+                              ? format(new Date(f.data_inicio_gozo), "dd/MM/yyyy")
+                              : "--"}{" "}
+                            -{" "}
+                            {f.data_fim_gozo
+                              ? format(new Date(f.data_fim_gozo), "dd/MM/yyyy")
+                              : "--"}
+                          </p>
+                          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                            {f.dias_usufruidos} dias usufruídos
+                          </p>
+                        </div>
+                      </div>
+                      <Badge className="bg-emerald-100 text-emerald-600 font-black border-none uppercase text-[9px] tracking-widest">
+                        {f.status}
+                      </Badge>
                     </div>
-                 </CardContent>
-              </Card>
-           </div>
+                  ))}
+                  {ferias?.length === 0 && (
+                    <div className="p-12 text-center text-slate-400 font-bold">
+                      Nenhum histórico de férias registrado.
+                    </div>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
         </TabsContent>
 
         <TabsContent value="historico" className="space-y-6">
-           <Card className="border-none shadow-sm bg-white rounded-[32px] overflow-hidden">
-              <CardHeader className="p-8 border-b border-slate-50 flex flex-row items-center justify-between">
-                 <div>
-                    <CardTitle className="text-lg font-black text-slate-900">Advertências & Suspensões</CardTitle>
-                    <CardDescription className="text-xs font-bold uppercase tracking-widest">Registro de conduta e ocorrências</CardDescription>
-                 </div>
-                 <Button
-                   onClick={() => setAdvOpen(true)}
-                   className="bg-red-600 hover:bg-red-700 text-white font-black rounded-xl h-11 px-6 shadow-lg shadow-red-100 gap-2"
-                 >
-                    <AlertTriangle className="w-4 h-4" /> Aplicar Medida
-                 </Button>
-              </CardHeader>
-              <CardContent className="p-0">
-                 <div className="divide-y divide-slate-50">
-                    {advertencias?.map((adv) => (
-                      <div key={adv.id} className="p-6 space-y-4 hover:bg-slate-50 transition-colors">
-                         <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-3">
-                               <Badge className={cn(
-                                 "font-black text-[10px] uppercase px-3 py-1",
-                                 adv.tipo === 'suspensao' ? "bg-red-100 text-red-600" : "bg-amber-100 text-amber-600"
-                               )}>{adv.tipo}</Badge>
-                               <span className="text-sm font-black text-slate-900">{adv.motivo}</span>
-                            </div>
-                            <span className="text-xs font-bold text-slate-400">{adv.data_advertencia ? format(new Date(adv.data_advertencia), 'dd/MM/yyyy') : '--'}</span>
-                         </div>
-                         <p className="text-sm text-slate-600 font-medium leading-relaxed bg-white/50 p-4 rounded-2xl border border-slate-100 italic">
-                            "{adv.descricao}"
-                         </p>
-                         <div className="flex items-center justify-between pt-2 border-t border-slate-50">
-                            <div className="flex items-center gap-4">
-                               {adv.ciencia_funcionario ? (
-                                 <Badge variant="outline" className="text-emerald-600 border-emerald-100 bg-emerald-50 text-[9px] font-black uppercase px-2"><CheckCircle2 className="w-3 h-3 mr-1" /> Funcionário Ciente</Badge>
-                               ) : (
-                                 <Badge variant="outline" className="text-slate-400 border-slate-100 text-[9px] font-black uppercase px-2">Aguardando Ciência</Badge>
-                               )}
-                               {adv.documento_url && (
-                                 <Button variant="link" className="h-auto p-0 text-[10px] font-black text-indigo-600 uppercase tracking-widest" onClick={() => window.open(adv.documento_url!, '_blank')}>Ver Comprovante</Button>
-                               )}
-                            </div>
-                         </div>
+          <Card className="border-none shadow-sm bg-white rounded-[32px] overflow-hidden">
+            <CardHeader className="p-8 border-b border-slate-50 flex flex-row items-center justify-between">
+              <div>
+                <CardTitle className="text-lg font-black text-slate-900">
+                  Advertências & Suspensões
+                </CardTitle>
+                <CardDescription className="text-xs font-bold uppercase tracking-widest">
+                  Registro de conduta e ocorrências
+                </CardDescription>
+              </div>
+              <Button
+                onClick={() => setAdvOpen(true)}
+                className="bg-red-600 hover:bg-red-700 text-white font-black rounded-xl h-11 px-6 shadow-lg shadow-red-100 gap-2"
+              >
+                <AlertTriangle className="w-4 h-4" /> Aplicar Medida
+              </Button>
+            </CardHeader>
+            <CardContent className="p-0">
+              <div className="divide-y divide-slate-50">
+                {advertencias?.map((adv) => (
+                  <div key={adv.id} className="p-6 space-y-4 hover:bg-slate-50 transition-colors">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <Badge
+                          className={cn(
+                            "font-black text-[10px] uppercase px-3 py-1",
+                            adv.tipo === "suspensao"
+                              ? "bg-red-100 text-red-600"
+                              : "bg-amber-100 text-amber-600",
+                          )}
+                        >
+                          {adv.tipo}
+                        </Badge>
+                        <span className="text-sm font-black text-slate-900">{adv.motivo}</span>
                       </div>
-                    ))}
-                    {advertencias?.length === 0 && (
-                      <div className="p-12 text-center text-slate-400 font-bold">Nenhuma ocorrência registrada.</div>
-                    )}
-                 </div>
-              </CardContent>
-           </Card>
+                      <span className="text-xs font-bold text-slate-400">
+                        {adv.data_advertencia
+                          ? format(new Date(adv.data_advertencia), "dd/MM/yyyy")
+                          : "--"}
+                      </span>
+                    </div>
+                    <p className="text-sm text-slate-600 font-medium leading-relaxed bg-white/50 p-4 rounded-2xl border border-slate-100 italic">
+                      "{adv.descricao}"
+                    </p>
+                    <div className="flex items-center justify-between pt-2 border-t border-slate-50">
+                      <div className="flex items-center gap-4">
+                        {adv.ciencia_funcionario ? (
+                          <Badge
+                            variant="outline"
+                            className="text-emerald-600 border-emerald-100 bg-emerald-50 text-[9px] font-black uppercase px-2"
+                          >
+                            <CheckCircle2 className="w-3 h-3 mr-1" /> Funcionário Ciente
+                          </Badge>
+                        ) : (
+                          <Badge
+                            variant="outline"
+                            className="text-slate-400 border-slate-100 text-[9px] font-black uppercase px-2"
+                          >
+                            Aguardando Ciência
+                          </Badge>
+                        )}
+                        {adv.documento_url && (
+                          <Button
+                            variant="link"
+                            className="h-auto p-0 text-[10px] font-black text-indigo-600 uppercase tracking-widest"
+                            onClick={() => window.open(adv.documento_url!, "_blank")}
+                          >
+                            Ver Comprovante
+                          </Button>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+                {advertencias?.length === 0 && (
+                  <div className="p-12 text-center text-slate-400 font-bold">
+                    Nenhuma ocorrência registrada.
+                  </div>
+                )}
+              </div>
+            </CardContent>
+          </Card>
         </TabsContent>
       </Tabs>
 
@@ -722,26 +935,42 @@ function FuncionarioPerfil() {
           <div className="grid gap-3">
             <div className="grid gap-1">
               <Label>Nome</Label>
-              <Input value={editForm.nome} onChange={(e) => setEditForm((f) => ({ ...f, nome: e.target.value }))} />
+              <Input
+                value={editForm.nome}
+                onChange={(e) => setEditForm((f) => ({ ...f, nome: e.target.value }))}
+              />
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="grid gap-1">
                 <Label>Cargo</Label>
-                <Input value={editForm.cargo} onChange={(e) => setEditForm((f) => ({ ...f, cargo: e.target.value }))} />
+                <Input
+                  value={editForm.cargo}
+                  onChange={(e) => setEditForm((f) => ({ ...f, cargo: e.target.value }))}
+                />
               </div>
               <div className="grid gap-1">
                 <Label>Departamento</Label>
-                <Input value={editForm.departamento} onChange={(e) => setEditForm((f) => ({ ...f, departamento: e.target.value }))} />
+                <Input
+                  value={editForm.departamento}
+                  onChange={(e) => setEditForm((f) => ({ ...f, departamento: e.target.value }))}
+                />
               </div>
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="grid gap-1">
                 <Label>Email</Label>
-                <Input type="email" value={editForm.email} onChange={(e) => setEditForm((f) => ({ ...f, email: e.target.value }))} />
+                <Input
+                  type="email"
+                  value={editForm.email}
+                  onChange={(e) => setEditForm((f) => ({ ...f, email: e.target.value }))}
+                />
               </div>
               <div className="grid gap-1">
                 <Label>Telefone</Label>
-                <Input value={editForm.telefone} onChange={(e) => setEditForm((f) => ({ ...f, telefone: e.target.value }))} />
+                <Input
+                  value={editForm.telefone}
+                  onChange={(e) => setEditForm((f) => ({ ...f, telefone: e.target.value }))}
+                />
               </div>
             </div>
             <div className="grid gap-1">
@@ -755,7 +984,9 @@ function FuncionarioPerfil() {
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setEditOpen(false)}>Cancelar</Button>
+            <Button variant="outline" onClick={() => setEditOpen(false)}>
+              Cancelar
+            </Button>
             <Button onClick={() => editarMutation.mutate()} disabled={editarMutation.isPending}>
               {editarMutation.isPending ? "Salvando..." : "Salvar"}
             </Button>
@@ -769,13 +1000,17 @@ function FuncionarioPerfil() {
           <AlertDialogHeader>
             <AlertDialogTitle>Desligar colaborador?</AlertDialogTitle>
             <AlertDialogDescription>
-              O status de {funcionario.nome} será alterado para "demitido" e a data de demissão será registrada como hoje. Esta ação pode ser revertida manualmente no banco de dados.
+              O status de {funcionario.nome} será alterado para "demitido" e a data de demissão será
+              registrada como hoje. Esta ação pode ser revertida manualmente no banco de dados.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancelar</AlertDialogCancel>
             <AlertDialogAction
-              onClick={(e) => { e.preventDefault(); desligarMutation.mutate(); }}
+              onClick={(e) => {
+                e.preventDefault();
+                desligarMutation.mutate();
+              }}
               disabled={desligarMutation.isPending}
               className="bg-red-600 hover:bg-red-700"
             >
@@ -795,25 +1030,40 @@ function FuncionarioPerfil() {
           <div className="grid gap-3">
             <div className="grid gap-1">
               <Label>Banco</Label>
-              <Input value={bancoForm.banco} onChange={(e) => setBancoForm((f) => ({ ...f, banco: e.target.value }))} placeholder="Ex: Nubank" />
+              <Input
+                value={bancoForm.banco}
+                onChange={(e) => setBancoForm((f) => ({ ...f, banco: e.target.value }))}
+                placeholder="Ex: Nubank"
+              />
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="grid gap-1">
                 <Label>Agência</Label>
-                <Input value={bancoForm.agencia} onChange={(e) => setBancoForm((f) => ({ ...f, agencia: e.target.value }))} />
+                <Input
+                  value={bancoForm.agencia}
+                  onChange={(e) => setBancoForm((f) => ({ ...f, agencia: e.target.value }))}
+                />
               </div>
               <div className="grid gap-1">
                 <Label>Conta</Label>
-                <Input value={bancoForm.conta} onChange={(e) => setBancoForm((f) => ({ ...f, conta: e.target.value }))} />
+                <Input
+                  value={bancoForm.conta}
+                  onChange={(e) => setBancoForm((f) => ({ ...f, conta: e.target.value }))}
+                />
               </div>
             </div>
             <div className="grid gap-1">
               <Label>Chave PIX (opcional)</Label>
-              <Input value={bancoForm.pix} onChange={(e) => setBancoForm((f) => ({ ...f, pix: e.target.value }))} />
+              <Input
+                value={bancoForm.pix}
+                onChange={(e) => setBancoForm((f) => ({ ...f, pix: e.target.value }))}
+              />
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setBancoOpen(false)}>Cancelar</Button>
+            <Button variant="outline" onClick={() => setBancoOpen(false)}>
+              Cancelar
+            </Button>
             <Button onClick={() => bancoMutation.mutate()} disabled={bancoMutation.isPending}>
               {bancoMutation.isPending ? "Salvando..." : "Salvar"}
             </Button>
@@ -861,8 +1111,13 @@ function FuncionarioPerfil() {
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setDocOpen(false)}>Cancelar</Button>
-            <Button onClick={() => uploadDocMutation.mutate()} disabled={uploadDocMutation.isPending}>
+            <Button variant="outline" onClick={() => setDocOpen(false)}>
+              Cancelar
+            </Button>
+            <Button
+              onClick={() => uploadDocMutation.mutate()}
+              disabled={uploadDocMutation.isPending}
+            >
               {uploadDocMutation.isPending ? "Enviando..." : "Enviar"}
             </Button>
           </DialogFooter>
@@ -875,13 +1130,17 @@ function FuncionarioPerfil() {
           <AlertDialogHeader>
             <AlertDialogTitle>Remover documento?</AlertDialogTitle>
             <AlertDialogDescription>
-              O arquivo será apagado do storage e o registro será removido. Ação não pode ser desfeita.
+              O arquivo será apagado do storage e o registro será removido. Ação não pode ser
+              desfeita.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancelar</AlertDialogCancel>
             <AlertDialogAction
-              onClick={(e) => { e.preventDefault(); if (delDocId) deleteDocMutation.mutate(delDocId); }}
+              onClick={(e) => {
+                e.preventDefault();
+                if (delDocId) deleteDocMutation.mutate(delDocId);
+              }}
               disabled={deleteDocMutation.isPending}
               className="bg-red-600 hover:bg-red-700"
             >
@@ -902,35 +1161,61 @@ function FuncionarioPerfil() {
             <div className="grid grid-cols-2 gap-3">
               <div className="grid gap-1">
                 <Label>Aquisitivo — início</Label>
-                <Input type="date" value={feriasForm.periodo_aquisitivo_inicio}
-                  onChange={(e) => setFeriasForm((f) => ({ ...f, periodo_aquisitivo_inicio: e.target.value }))} />
+                <Input
+                  type="date"
+                  value={feriasForm.periodo_aquisitivo_inicio}
+                  onChange={(e) =>
+                    setFeriasForm((f) => ({ ...f, periodo_aquisitivo_inicio: e.target.value }))
+                  }
+                />
               </div>
               <div className="grid gap-1">
                 <Label>Aquisitivo — fim</Label>
-                <Input type="date" value={feriasForm.periodo_aquisitivo_fim}
-                  onChange={(e) => setFeriasForm((f) => ({ ...f, periodo_aquisitivo_fim: e.target.value }))} />
+                <Input
+                  type="date"
+                  value={feriasForm.periodo_aquisitivo_fim}
+                  onChange={(e) =>
+                    setFeriasForm((f) => ({ ...f, periodo_aquisitivo_fim: e.target.value }))
+                  }
+                />
               </div>
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="grid gap-1">
                 <Label>Início do gozo</Label>
-                <Input type="date" value={feriasForm.data_inicio_gozo}
-                  onChange={(e) => setFeriasForm((f) => ({ ...f, data_inicio_gozo: e.target.value }))} />
+                <Input
+                  type="date"
+                  value={feriasForm.data_inicio_gozo}
+                  onChange={(e) =>
+                    setFeriasForm((f) => ({ ...f, data_inicio_gozo: e.target.value }))
+                  }
+                />
               </div>
               <div className="grid gap-1">
                 <Label>Dias</Label>
-                <Input type="number" min={1} max={30} value={feriasForm.dias_usufruidos}
-                  onChange={(e) => setFeriasForm((f) => ({ ...f, dias_usufruidos: e.target.value }))} />
+                <Input
+                  type="number"
+                  min={1}
+                  max={30}
+                  value={feriasForm.dias_usufruidos}
+                  onChange={(e) =>
+                    setFeriasForm((f) => ({ ...f, dias_usufruidos: e.target.value }))
+                  }
+                />
               </div>
             </div>
             <div className="grid gap-1">
               <Label>Observações (opcional)</Label>
-              <Textarea value={feriasForm.observacoes}
-                onChange={(e) => setFeriasForm((f) => ({ ...f, observacoes: e.target.value }))} />
+              <Textarea
+                value={feriasForm.observacoes}
+                onChange={(e) => setFeriasForm((f) => ({ ...f, observacoes: e.target.value }))}
+              />
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setFeriasOpen(false)}>Cancelar</Button>
+            <Button variant="outline" onClick={() => setFeriasOpen(false)}>
+              Cancelar
+            </Button>
             <Button onClick={() => feriasMutation.mutate()} disabled={feriasMutation.isPending}>
               {feriasMutation.isPending ? "Salvando..." : "Agendar"}
             </Button>
@@ -948,8 +1233,13 @@ function FuncionarioPerfil() {
           <div className="grid gap-3">
             <div className="grid gap-1">
               <Label>Tipo</Label>
-              <Select value={advForm.tipo} onValueChange={(v) => setAdvForm((f) => ({ ...f, tipo: v }))}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+              <Select
+                value={advForm.tipo}
+                onValueChange={(v) => setAdvForm((f) => ({ ...f, tipo: v }))}
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="advertencia">Advertência</SelectItem>
                   <SelectItem value="suspensao">Suspensão</SelectItem>
@@ -959,31 +1249,44 @@ function FuncionarioPerfil() {
             <div className="grid grid-cols-2 gap-3">
               <div className="grid gap-1">
                 <Label>Data da ocorrência</Label>
-                <Input type="date" value={advForm.data_ocorrencia}
-                  onChange={(e) => setAdvForm((f) => ({ ...f, data_ocorrencia: e.target.value }))} />
+                <Input
+                  type="date"
+                  value={advForm.data_ocorrencia}
+                  onChange={(e) => setAdvForm((f) => ({ ...f, data_ocorrencia: e.target.value }))}
+                />
               </div>
               {advForm.tipo === "suspensao" && (
                 <div className="grid gap-1">
                   <Label>Dias de suspensão</Label>
-                  <Input type="number" min={1} value={advForm.suspensao_dias}
-                    onChange={(e) => setAdvForm((f) => ({ ...f, suspensao_dias: e.target.value }))} />
+                  <Input
+                    type="number"
+                    min={1}
+                    value={advForm.suspensao_dias}
+                    onChange={(e) => setAdvForm((f) => ({ ...f, suspensao_dias: e.target.value }))}
+                  />
                 </div>
               )}
             </div>
             <div className="grid gap-1">
               <Label>Motivo</Label>
-              <Input value={advForm.motivo}
+              <Input
+                value={advForm.motivo}
                 onChange={(e) => setAdvForm((f) => ({ ...f, motivo: e.target.value }))}
-                placeholder="Ex: Atraso reincidente" />
+                placeholder="Ex: Atraso reincidente"
+              />
             </div>
             <div className="grid gap-1">
               <Label>Descrição (opcional)</Label>
-              <Textarea value={advForm.descricao}
-                onChange={(e) => setAdvForm((f) => ({ ...f, descricao: e.target.value }))} />
+              <Textarea
+                value={advForm.descricao}
+                onChange={(e) => setAdvForm((f) => ({ ...f, descricao: e.target.value }))}
+              />
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setAdvOpen(false)}>Cancelar</Button>
+            <Button variant="outline" onClick={() => setAdvOpen(false)}>
+              Cancelar
+            </Button>
             <Button
               onClick={() => advertenciaMutation.mutate()}
               disabled={advertenciaMutation.isPending}
@@ -997,4 +1300,3 @@ function FuncionarioPerfil() {
     </div>
   );
 }
-

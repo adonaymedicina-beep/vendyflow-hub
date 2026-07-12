@@ -52,7 +52,13 @@ import {
 } from "@tabler/icons-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar as CalendarPicker } from "@/components/ui/calendar";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -63,7 +69,11 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { useHistoricoCaixa, useOperadoresCaixa, type SessaoCaixaRow } from "@/hooks/useHistoricoCaixa";
+import {
+  useHistoricoCaixa,
+  useOperadoresCaixa,
+  type SessaoCaixaRow,
+} from "@/hooks/useHistoricoCaixa";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -89,7 +99,10 @@ export const Route = createFileRoute("/app/caixa")({
 });
 
 function formatBRL(cents: number) {
-  return (cents / 100).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return (cents / 100).toLocaleString("pt-BR", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
 }
 
 function extractVendaIdFromDescricao(descricao?: string | null) {
@@ -98,24 +111,39 @@ function extractVendaIdFromDescricao(descricao?: string | null) {
 
 function isCancelamentoMovimento(movimento: any) {
   const descricao = String(movimento?.descricao ?? "");
-  return movimento?.tipo === "estorno_cancelamento"
-    || ((movimento?.tipo === "saida" || movimento?.tipo === "estorno") && /estorno|cancelamento/i.test(descricao));
+  return (
+    movimento?.tipo === "estorno_cancelamento" ||
+    ((movimento?.tipo === "saida" || movimento?.tipo === "estorno") &&
+      /estorno|cancelamento/i.test(descricao))
+  );
 }
 
 function getMovimentoSignedValue(movimento: any) {
   const valor = Math.abs(Number(movimento?.valor) || 0);
-  if (["sangria", "saida", "estorno", "estorno_cancelamento"].includes(movimento?.tipo) || isCancelamentoMovimento(movimento)) {
+  if (
+    ["sangria", "saida", "estorno", "estorno_cancelamento"].includes(movimento?.tipo) ||
+    isCancelamentoMovimento(movimento)
+  ) {
     return -valor;
   }
   return valor;
 }
 
 function imprimirRelatorioZ(d: {
-  loja: any; sessao: any;
-  qtdVendas: number; totalVendas: number; ticketMedio: number;
-  totalDinheiro: number; totalPix: number; totalCartao: number;
-  totalSuprimentos: number; totalSangrias: number; totalEstornosCancelamento: number; totalOutrasSaidas: number;
-  saldoAtual: number; operador: string;
+  loja: any;
+  sessao: any;
+  qtdVendas: number;
+  totalVendas: number;
+  ticketMedio: number;
+  totalDinheiro: number;
+  totalPix: number;
+  totalCartao: number;
+  totalSuprimentos: number;
+  totalSangrias: number;
+  totalEstornosCancelamento: number;
+  totalOutrasSaidas: number;
+  saldoAtual: number;
+  operador: string;
 }) {
   const brl = (c: number) => `R$ ${formatBRL(c)}`;
   const agora = new Date().toLocaleString("pt-BR");
@@ -164,10 +192,13 @@ hr { border: 0; border-top: 1px dashed #000; margin: 6px 0; }
 <script>window.onload=()=>{setTimeout(()=>{window.print();},250);};</script>
 </body></html>`;
   const w = window.open("", "_blank", "width=420,height=720");
-  if (!w) { return; }
-  w.document.open(); w.document.write(html); w.document.close();
+  if (!w) {
+    return;
+  }
+  w.document.open();
+  w.document.write(html);
+  w.document.close();
 }
-
 
 function Caixa() {
   const { tenantId } = useTenant();
@@ -190,7 +221,11 @@ function Caixa() {
     queryFn: async () => {
       if (!tenantId) return null;
       const { data, error } = await supabase
-        .from("lojas").select("*").eq("tenant_id", tenantId).eq("is_principal", true).single();
+        .from("lojas")
+        .select("*")
+        .eq("tenant_id", tenantId)
+        .eq("is_principal", true)
+        .single();
       if (error) throw error;
       return data;
     },
@@ -202,8 +237,13 @@ function Caixa() {
     queryFn: async () => {
       if (!tenantId) return null;
       const { data, error } = await supabase
-        .from("caixa_sessoes").select("*").eq("tenant_id", tenantId).eq("status", "aberto")
-        .order("aberto_em", { ascending: false }).limit(1).maybeSingle();
+        .from("caixa_sessoes")
+        .select("*")
+        .eq("tenant_id", tenantId)
+        .eq("status", "aberto")
+        .order("aberto_em", { ascending: false })
+        .limit(1)
+        .maybeSingle();
       if (error) throw error;
       return data;
     },
@@ -215,7 +255,9 @@ function Caixa() {
     queryFn: async () => {
       if (!sessao?.id) return [];
       const { data, error } = await supabase
-        .from("caixa_movimentacoes").select("*").eq("sessao_id", sessao.id)
+        .from("caixa_movimentacoes")
+        .select("*")
+        .eq("sessao_id", sessao.id)
         .order("created_at", { ascending: false });
       if (error) throw error;
       return data;
@@ -229,7 +271,9 @@ function Caixa() {
       if (!sessao?.id) return [];
       const { data, error } = await supabase
         .from("vendas")
-        .select("id, total, subtotal, desconto, status, created_at, cliente_id, clientes(nome), pagamentos_venda(forma_pagamento, valor, status)")
+        .select(
+          "id, total, subtotal, desconto, status, created_at, cliente_id, clientes(nome), pagamentos_venda(forma_pagamento, valor, status)",
+        )
         .eq("sessao_id", sessao.id)
         .order("created_at", { ascending: false });
       if (error) throw error;
@@ -239,7 +283,6 @@ function Caixa() {
     refetchInterval: 3000,
     refetchOnWindowFocus: true,
   });
-
 
   async function handleCancelarVenda() {
     if (!cancelVendaId || !tenantId) return;
@@ -293,9 +336,17 @@ function Caixa() {
   const openMutation = useMutation({
     mutationFn: async (valor: number) => {
       if (!tenantId || !loja || !user) throw new Error("Dados incompletos");
-      const { data, error } = await supabase.from("caixa_sessoes").insert({
-        tenant_id: tenantId, loja_id: loja.id, usuario_id: user.id, saldo_inicial: valor, status: "aberto",
-      }).select().single();
+      const { data, error } = await supabase
+        .from("caixa_sessoes")
+        .insert({
+          tenant_id: tenantId,
+          loja_id: loja.id,
+          usuario_id: user.id,
+          saldo_inicial: valor,
+          status: "aberto",
+        })
+        .select()
+        .single();
       if (error) throw error;
       return data;
     },
@@ -308,8 +359,10 @@ function Caixa() {
   const closeMutation = useMutation({
     mutationFn: async () => {
       if (!sessao) return;
-      const { error } = await supabase.from("caixa_sessoes")
-        .update({ status: "fechado", fechado_em: new Date().toISOString() }).eq("id", sessao.id);
+      const { error } = await supabase
+        .from("caixa_sessoes")
+        .update({ status: "fechado", fechado_em: new Date().toISOString() })
+        .eq("id", sessao.id);
       if (error) throw error;
     },
     onSuccess: () => {
@@ -322,8 +375,12 @@ function Caixa() {
     mutationFn: async (vars: { type: string; valor: number; desc: string }) => {
       if (!tenantId || !loja || !sessao) throw new Error("Dados incompletos");
       const { error } = await supabase.from("caixa_movimentacoes").insert({
-        tenant_id: tenantId, loja_id: loja.id, sessao_id: sessao.id,
-        tipo: vars.type, valor: vars.valor, descricao: vars.desc,
+        tenant_id: tenantId,
+        loja_id: loja.id,
+        sessao_id: sessao.id,
+        tipo: vars.type,
+        valor: vars.valor,
+        descricao: vars.desc,
       });
       if (error) throw error;
     },
@@ -359,10 +416,7 @@ function Caixa() {
   if (!sessao) {
     if (!mostrarAbertura) {
       return (
-        <HistoricoCaixaView
-          onAbrir={() => setMostrarAbertura(true)}
-          queryClient={queryClient}
-        />
+        <HistoricoCaixaView onAbrir={() => setMostrarAbertura(true)} queryClient={queryClient} />
       );
     }
     return (
@@ -372,20 +426,36 @@ function Caixa() {
             <Lock className="w-12 h-12" />
           </div>
           <h2 className="text-3xl font-black text-slate-900 mb-3 tracking-tight">Caixa Fechado</h2>
-          <p className="text-slate-500 font-bold mb-10 text-lg">Inicie uma nova sessão para realizar vendas e movimentações.</p>
+          <p className="text-slate-500 font-bold mb-10 text-lg">
+            Inicie uma nova sessão para realizar vendas e movimentações.
+          </p>
           <div className="space-y-6 text-left mb-10">
             <div className="space-y-3">
-              <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 ml-1">Fundo de Caixa Inicial</label>
+              <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 ml-1">
+                Fundo de Caixa Inicial
+              </label>
               <div className="relative">
-                <div className="absolute left-5 top-1/2 -translate-y-1/2 font-black text-slate-300">R$</div>
-                <Input value={saldoInicial} onChange={(e) => setSaldoInicial(e.target.value)}
-                  className="h-16 pl-12 bg-slate-50 border-none font-black text-2xl rounded-2xl shadow-inner" />
+                <div className="absolute left-5 top-1/2 -translate-y-1/2 font-black text-slate-300">
+                  R$
+                </div>
+                <Input
+                  value={saldoInicial}
+                  onChange={(e) => setSaldoInicial(e.target.value)}
+                  className="h-16 pl-12 bg-slate-50 border-none font-black text-2xl rounded-2xl shadow-inner"
+                />
               </div>
             </div>
           </div>
-          <Button disabled={openMutation.isPending} onClick={handleOpenCaixa}
-            className="w-full h-16 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl font-black text-xl shadow-xl shadow-blue-100 transition-all hover:scale-[1.02] active:scale-[0.98]">
-            {openMutation.isPending ? <Loader2 className="w-6 h-6 animate-spin" /> : "Abrir Caixa Agora"}
+          <Button
+            disabled={openMutation.isPending}
+            onClick={handleOpenCaixa}
+            className="w-full h-16 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl font-black text-xl shadow-xl shadow-blue-100 transition-all hover:scale-[1.02] active:scale-[0.98]"
+          >
+            {openMutation.isPending ? (
+              <Loader2 className="w-6 h-6 animate-spin" />
+            ) : (
+              "Abrir Caixa Agora"
+            )}
           </Button>
           <button
             type="button"
@@ -399,44 +469,77 @@ function Caixa() {
     );
   }
 
-
   const movimentos = movimentacoes ?? [];
 
   // IDs de vendas canceladas — separa vendas ativas, estornos e sangrias reais do operador.
   const cancelledIds = new Set(
-    (vendasSessao ?? []).filter((v: any) => v.status === "cancelada").map((v: any) => v.id as string),
+    (vendasSessao ?? [])
+      .filter((v: any) => v.status === "cancelada")
+      .map((v: any) => v.id as string),
   );
-  const suprimentos = movimentos.filter((m: any) => m.tipo === "suprimento" || m.tipo === "entrada");
+  const suprimentos = movimentos.filter(
+    (m: any) => m.tipo === "suprimento" || m.tipo === "entrada",
+  );
   const sangriasManuais = movimentos.filter((m: any) => m.tipo === "sangria");
   const estornosCancelamento = movimentos.filter(isCancelamentoMovimento);
-  const outrasSaidas = movimentos.filter((m: any) => ["saida", "estorno"].includes(m.tipo) && !isCancelamentoMovimento(m));
+  const outrasSaidas = movimentos.filter(
+    (m: any) => ["saida", "estorno"].includes(m.tipo) && !isCancelamentoMovimento(m),
+  );
 
-  const totalSuprimentos = suprimentos.reduce((acc: number, m: any) => acc + Math.abs(Number(m.valor) || 0), 0);
-  const totalSangrias = sangriasManuais.reduce((acc: number, m: any) => acc + Math.abs(Number(m.valor) || 0), 0);
-  const totalEstornosCancelamento = estornosCancelamento.reduce((acc: number, m: any) => acc + Math.abs(Number(m.valor) || 0), 0);
-  const totalOutrasSaidas = outrasSaidas.reduce((acc: number, m: any) => acc + Math.abs(Number(m.valor) || 0), 0);
+  const totalSuprimentos = suprimentos.reduce(
+    (acc: number, m: any) => acc + Math.abs(Number(m.valor) || 0),
+    0,
+  );
+  const totalSangrias = sangriasManuais.reduce(
+    (acc: number, m: any) => acc + Math.abs(Number(m.valor) || 0),
+    0,
+  );
+  const totalEstornosCancelamento = estornosCancelamento.reduce(
+    (acc: number, m: any) => acc + Math.abs(Number(m.valor) || 0),
+    0,
+  );
+  const totalOutrasSaidas = outrasSaidas.reduce(
+    (acc: number, m: any) => acc + Math.abs(Number(m.valor) || 0),
+    0,
+  );
 
   const vendasAtivas = (vendasSessao ?? []).filter((v: any) => v.status !== "cancelada");
   const totalVendas = vendasAtivas.reduce((acc: number, v: any) => acc + (v.total || 0), 0);
   const qtdVendas = vendasAtivas.length;
   const ticketMedio = qtdVendas > 0 ? Math.round(totalVendas / qtdVendas) : 0;
   const sumForma = (formas: string[]) =>
-    vendasAtivas.reduce((acc: number, v: any) =>
-      acc + ((v.pagamentos_venda ?? [])
-        .filter((p: any) => p.status !== "cancelado" && formas.includes((p.forma_pagamento || "").toLowerCase()))
-        .reduce((s: number, p: any) => s + (p.valor || 0), 0)), 0);
+    vendasAtivas.reduce(
+      (acc: number, v: any) =>
+        acc +
+        (v.pagamentos_venda ?? [])
+          .filter(
+            (p: any) =>
+              p.status !== "cancelado" && formas.includes((p.forma_pagamento || "").toLowerCase()),
+          )
+          .reduce((s: number, p: any) => s + (p.valor || 0), 0),
+      0,
+    );
   const totalPix = sumForma(["pix"]);
-  const totalCartao = sumForma(["cartao", "cartão", "credito", "crédito", "debito", "débito", "cartao_credito", "cartao_debito"]);
+  const totalCartao = sumForma([
+    "cartao",
+    "cartão",
+    "credito",
+    "crédito",
+    "debito",
+    "débito",
+    "cartao_credito",
+    "cartao_debito",
+  ]);
   // pagamentos_venda.valor JÁ é o líquido (valor da venda coberto por dinheiro), sem
   // o troco. A RPC finalizar_venda grava valor_recebido + troco em pagamentos_venda
   // apenas para auditoria/recibo — no caixa entra o líquido, porque o troco sai
   // fisicamente da gaveta no ato da venda. Assim o saldo esperado bate sem ajuste.
   const totalDinheiro = sumForma(["dinheiro", "cash"]);
   const totalEntradas = totalDinheiro + totalSuprimentos;
-  const saldoAtual = (sessao.saldo_inicial || 0) + totalEntradas - totalSangrias - totalOutrasSaidas;
+  const saldoAtual =
+    (sessao.saldo_inicial || 0) + totalEntradas - totalSangrias - totalOutrasSaidas;
 
   const visibleMovs = showAll ? movimentacoes : movimentacoes?.slice(0, 4);
-
 
   return (
     <div className="space-y-5 animate-in fade-in duration-500 pb-8">
@@ -449,11 +552,17 @@ function Caixa() {
           <h1 className="text-3xl font-black tracking-tight text-slate-900">Caixa Aberto</h1>
         </div>
         <div className="flex items-center gap-3">
-          <Button variant="outline" className="font-bold gap-2 h-11 px-5 rounded-xl border-slate-200 bg-white" onClick={() => navigate({ to: "/app/conferencia" })}>
+          <Button
+            variant="outline"
+            className="font-bold gap-2 h-11 px-5 rounded-xl border-slate-200 bg-white"
+            onClick={() => navigate({ to: "/app/conferencia" })}
+          >
             <History className="w-4 h-4" /> Histórico
           </Button>
-          <Button onClick={() => closeMutation.mutate()}
-            className="font-bold gap-2 h-11 px-5 rounded-xl bg-red-500 hover:bg-red-600 text-white shadow-lg shadow-red-100">
+          <Button
+            onClick={() => closeMutation.mutate()}
+            className="font-bold gap-2 h-11 px-5 rounded-xl bg-red-500 hover:bg-red-600 text-white shadow-lg shadow-red-100"
+          >
             <Lock className="w-4 h-4" /> Fechar Caixa
           </Button>
         </div>
@@ -467,9 +576,13 @@ function Caixa() {
             <DollarSign className="w-48 h-48" strokeWidth={1.5} />
           </div>
           <div className="relative z-10">
-            <span className="text-[11px] font-bold uppercase tracking-[0.15em] text-white/60">Saldo Atual em Caixa</span>
+            <span className="text-[11px] font-bold uppercase tracking-[0.15em] text-white/60">
+              Saldo Atual em Caixa
+            </span>
             <div className="text-5xl font-black mt-2">R$ {formatBRL(saldoAtual)}</div>
-            <p className="text-sm text-white/50 font-medium mt-2">Este é o valor disponível no momento em dinheiro no caixa.</p>
+            <p className="text-sm text-white/50 font-medium mt-2">
+              Este é o valor disponível no momento em dinheiro no caixa.
+            </p>
 
             <div className="border-t border-white/10 mt-6 pt-5 grid grid-cols-1 sm:grid-cols-3 gap-6">
               <div className="flex items-center gap-3">
@@ -477,8 +590,12 @@ function Caixa() {
                   <ArrowDownRight className="w-5 h-5" />
                 </div>
                 <div>
-                  <div className="text-[10px] font-bold uppercase tracking-widest text-white/50">Entradas no caixa</div>
-                  <div className="text-xl font-black text-emerald-400 mt-0.5">R$ {formatBRL(totalEntradas)}</div>
+                  <div className="text-[10px] font-bold uppercase tracking-widest text-white/50">
+                    Entradas no caixa
+                  </div>
+                  <div className="text-xl font-black text-emerald-400 mt-0.5">
+                    R$ {formatBRL(totalEntradas)}
+                  </div>
                 </div>
               </div>
               <div className="flex items-center gap-3">
@@ -486,8 +603,12 @@ function Caixa() {
                   <Ban className="w-5 h-5" />
                 </div>
                 <div>
-                  <div className="text-[10px] font-bold uppercase tracking-widest text-white/50">Estornos/cancel.</div>
-                  <div className="text-xl font-black text-amber-300 mt-0.5">R$ {formatBRL(totalEstornosCancelamento)}</div>
+                  <div className="text-[10px] font-bold uppercase tracking-widest text-white/50">
+                    Estornos/cancel.
+                  </div>
+                  <div className="text-xl font-black text-amber-300 mt-0.5">
+                    R$ {formatBRL(totalEstornosCancelamento)}
+                  </div>
                 </div>
               </div>
               <div className="flex items-center gap-3">
@@ -495,8 +616,12 @@ function Caixa() {
                   <ArrowUpRight className="w-5 h-5" />
                 </div>
                 <div>
-                  <div className="text-[10px] font-bold uppercase tracking-widest text-white/50">Sangrias manuais</div>
-                  <div className="text-xl font-black text-red-300 mt-0.5">R$ {formatBRL(totalSangrias)}</div>
+                  <div className="text-[10px] font-bold uppercase tracking-widest text-white/50">
+                    Sangrias manuais
+                  </div>
+                  <div className="text-xl font-black text-red-300 mt-0.5">
+                    R$ {formatBRL(totalSangrias)}
+                  </div>
                 </div>
               </div>
             </div>
@@ -505,22 +630,54 @@ function Caixa() {
 
         {/* Ações Rápidas */}
         <Card className="border-none shadow-sm bg-white rounded-[28px] p-5">
-          <div className="text-[11px] font-bold uppercase tracking-[0.15em] text-slate-400 mb-3 px-1">Ações Rápidas</div>
+          <div className="text-[11px] font-bold uppercase tracking-[0.15em] text-slate-400 mb-3 px-1">
+            Ações Rápidas
+          </div>
           <div className="space-y-2.5">
-            <ActionRow color="emerald" icon={<Plus className="w-5 h-5" />}
-              title="Suprimento" desc="Adicionar valores ao caixa"
-              onClick={() => { setMovType("suprimento"); setIsMovimentacaoOpen(true); }} />
-            <ActionRow color="red" icon={<Minus className="w-5 h-5" />}
-              title="Sangria" desc="Retirar valores do caixa"
-              onClick={() => { setMovType("sangria"); setIsMovimentacaoOpen(true); }} />
-            <ActionRow color="blue" icon={<FileText className="w-5 h-5" />}
-              title="Relatório Z" desc="Imprimir fechamento parcial"
-              onClick={() => imprimirRelatorioZ({
-                loja, sessao, qtdVendas, totalVendas, ticketMedio,
-                totalDinheiro, totalPix, totalCartao,
-                totalSuprimentos, totalSangrias, totalEstornosCancelamento, totalOutrasSaidas,
-                saldoAtual, operador: user?.email ?? "—",
-              })} />
+            <ActionRow
+              color="emerald"
+              icon={<Plus className="w-5 h-5" />}
+              title="Suprimento"
+              desc="Adicionar valores ao caixa"
+              onClick={() => {
+                setMovType("suprimento");
+                setIsMovimentacaoOpen(true);
+              }}
+            />
+            <ActionRow
+              color="red"
+              icon={<Minus className="w-5 h-5" />}
+              title="Sangria"
+              desc="Retirar valores do caixa"
+              onClick={() => {
+                setMovType("sangria");
+                setIsMovimentacaoOpen(true);
+              }}
+            />
+            <ActionRow
+              color="blue"
+              icon={<FileText className="w-5 h-5" />}
+              title="Relatório Z"
+              desc="Imprimir fechamento parcial"
+              onClick={() =>
+                imprimirRelatorioZ({
+                  loja,
+                  sessao,
+                  qtdVendas,
+                  totalVendas,
+                  ticketMedio,
+                  totalDinheiro,
+                  totalPix,
+                  totalCartao,
+                  totalSuprimentos,
+                  totalSangrias,
+                  totalEstornosCancelamento,
+                  totalOutrasSaidas,
+                  saldoAtual,
+                  operador: user?.email ?? "—",
+                })
+              }
+            />
           </div>
         </Card>
       </div>
@@ -529,16 +686,47 @@ function Caixa() {
       <Card className="border-none shadow-sm bg-white rounded-[28px] p-5">
         <div className="flex items-center gap-2 mb-4 px-1">
           <TrendingUp className="w-4 h-4 text-slate-400" />
-          <span className="text-[11px] font-bold uppercase tracking-[0.15em] text-slate-400">Resumo do Turno</span>
+          <span className="text-[11px] font-bold uppercase tracking-[0.15em] text-slate-400">
+            Resumo do Turno
+          </span>
         </div>
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-          <ResumoItem color="emerald" icon={<Wallet className="w-5 h-5" />} label="Vendas" value={`R$ ${formatBRL(totalVendas)}`} />
-          <ResumoItem color="teal" icon={<Link2 className="w-5 h-5" />} label="Pix" value={`R$ ${formatBRL(totalPix)}`} />
-          <ResumoItem color="blue" icon={<CreditCard className="w-5 h-5" />} label="Cartão" value={`R$ ${formatBRL(totalCartao)}`} />
-          <ResumoItem color="amber" icon={<Banknote className="w-5 h-5" />} label="Dinheiro" value={`R$ ${formatBRL(totalDinheiro)}`} />
-          <ResumoItem color="violet" icon={<Receipt className="w-5 h-5" />} label="Ticket médio" value={`R$ ${formatBRL(ticketMedio)}`} />
-          <ResumoItem color="sky" icon={<ShoppingCart className="w-5 h-5" />} label="Qtd. vendas" value={String(qtdVendas)} />
-
+          <ResumoItem
+            color="emerald"
+            icon={<Wallet className="w-5 h-5" />}
+            label="Vendas"
+            value={`R$ ${formatBRL(totalVendas)}`}
+          />
+          <ResumoItem
+            color="teal"
+            icon={<Link2 className="w-5 h-5" />}
+            label="Pix"
+            value={`R$ ${formatBRL(totalPix)}`}
+          />
+          <ResumoItem
+            color="blue"
+            icon={<CreditCard className="w-5 h-5" />}
+            label="Cartão"
+            value={`R$ ${formatBRL(totalCartao)}`}
+          />
+          <ResumoItem
+            color="amber"
+            icon={<Banknote className="w-5 h-5" />}
+            label="Dinheiro"
+            value={`R$ ${formatBRL(totalDinheiro)}`}
+          />
+          <ResumoItem
+            color="violet"
+            icon={<Receipt className="w-5 h-5" />}
+            label="Ticket médio"
+            value={`R$ ${formatBRL(ticketMedio)}`}
+          />
+          <ResumoItem
+            color="sky"
+            icon={<ShoppingCart className="w-5 h-5" />}
+            label="Qtd. vendas"
+            value={String(qtdVendas)}
+          />
         </div>
       </Card>
 
@@ -547,9 +735,13 @@ function Caixa() {
         <div className="flex items-center justify-between mb-4 px-1">
           <div className="flex items-center gap-2">
             <Receipt className="w-4 h-4 text-slate-400" />
-            <span className="text-[11px] font-bold uppercase tracking-[0.15em] text-slate-400">Vendas da Sessão</span>
+            <span className="text-[11px] font-bold uppercase tracking-[0.15em] text-slate-400">
+              Vendas da Sessão
+            </span>
           </div>
-          <span className="text-xs font-bold text-slate-400">{vendasAtivas.length} ativa(s) · {cancelledIds.size} cancelada(s)</span>
+          <span className="text-xs font-bold text-slate-400">
+            {vendasAtivas.length} ativa(s) · {cancelledIds.size} cancelada(s)
+          </span>
         </div>
         {vendasSessao && vendasSessao.length > 0 ? (
           <div className="divide-y divide-slate-100">
@@ -558,23 +750,35 @@ function Caixa() {
               return (
                 <div key={v.id} className="flex items-center gap-4 py-3 px-1">
                   <div className="w-14 text-[11px] font-bold text-slate-400 tabular-nums">
-                    {new Date(v.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                    {new Date(v.created_at).toLocaleTimeString([], {
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}
                   </div>
-                  <div className={cn("w-9 h-9 rounded-full flex items-center justify-center shrink-0",
-                    cancelada ? "bg-red-50 text-red-500" : "bg-emerald-50 text-emerald-600")}>
+                  <div
+                    className={cn(
+                      "w-9 h-9 rounded-full flex items-center justify-center shrink-0",
+                      cancelada ? "bg-red-50 text-red-500" : "bg-emerald-50 text-emerald-600",
+                    )}
+                  >
                     {cancelada ? <Ban className="w-4 h-4" /> : <DollarSign className="w-4 h-4" />}
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-black text-slate-900 truncate">
-                      Venda #{v.id.substring(0, 8)} {cancelada && <span className="text-red-500 text-xs ml-2">CANCELADA</span>}
+                      Venda #{v.id.substring(0, 8)}{" "}
+                      {cancelada && <span className="text-red-500 text-xs ml-2">CANCELADA</span>}
                     </p>
                     <p className="text-xs text-slate-400 font-medium truncate">
                       {v.clientes?.nome || "Cliente avulso"}
                       {v.desconto > 0 && ` · desconto R$ ${formatBRL(v.desconto)}`}
                     </p>
                   </div>
-                  <p className={cn("text-sm font-black tabular-nums shrink-0",
-                    cancelada ? "text-slate-400 line-through" : "text-emerald-600")}>
+                  <p
+                    className={cn(
+                      "text-sm font-black tabular-nums shrink-0",
+                      cancelada ? "text-slate-400 line-through" : "text-emerald-600",
+                    )}
+                  >
                     R$ {formatBRL(v.total)}
                   </p>
                   <Button
@@ -603,7 +807,9 @@ function Caixa() {
           <div className="flex items-center justify-between mb-4 px-1">
             <div className="flex items-center gap-2">
               <ListChecks className="w-4 h-4 text-slate-400" />
-              <span className="text-[11px] font-bold uppercase tracking-[0.15em] text-slate-400">Movimentações do Turno</span>
+              <span className="text-[11px] font-bold uppercase tracking-[0.15em] text-slate-400">
+                Movimentações do Turno
+              </span>
             </div>
             <button
               type="button"
@@ -646,46 +852,91 @@ function Caixa() {
                   const isVendaCancelada = isVenda && vendaMovId && cancelledIds.has(vendaMovId);
                   const signedValue = getMovimentoSignedValue(move);
                   const cfg = isCancelamento
-                    ? { bg: "bg-amber-50", text: "text-amber-600", icon: <Ban className="w-4 h-4" /> }
+                    ? {
+                        bg: "bg-amber-50",
+                        text: "text-amber-600",
+                        icon: <Ban className="w-4 h-4" />,
+                      }
                     : isVendaCancelada
-                    ? { bg: "bg-slate-100", text: "text-slate-500", icon: <DollarSign className="w-4 h-4" /> }
-                    : isVenda
-                    ? { bg: "bg-emerald-50", text: "text-emerald-600", icon: <DollarSign className="w-4 h-4" /> }
-                    : isSangria || signedValue < 0
-                    ? { bg: "bg-red-50", text: "text-red-500", icon: <Minus className="w-4 h-4" /> }
-                    : { bg: "bg-emerald-50", text: "text-emerald-600", icon: <Plus className="w-4 h-4" /> };
+                      ? {
+                          bg: "bg-slate-100",
+                          text: "text-slate-500",
+                          icon: <DollarSign className="w-4 h-4" />,
+                        }
+                      : isVenda
+                        ? {
+                            bg: "bg-emerald-50",
+                            text: "text-emerald-600",
+                            icon: <DollarSign className="w-4 h-4" />,
+                          }
+                        : isSangria || signedValue < 0
+                          ? {
+                              bg: "bg-red-50",
+                              text: "text-red-500",
+                              icon: <Minus className="w-4 h-4" />,
+                            }
+                          : {
+                              bg: "bg-emerald-50",
+                              text: "text-emerald-600",
+                              icon: <Plus className="w-4 h-4" />,
+                            };
                   const title = isCancelamento
                     ? "Estorno de cancelamento"
                     : isVendaCancelada
-                    ? "Venda cancelada — entrada original"
-                    : isVenda
-                    ? `Venda #${move.id.substring(0, 8)}`
-                    : isSangria ? "Sangria" : isSupr ? "Suprimento" : move.descricao || move.tipo;
+                      ? "Venda cancelada — entrada original"
+                      : isVenda
+                        ? `Venda #${move.id.substring(0, 8)}`
+                        : isSangria
+                          ? "Sangria"
+                          : isSupr
+                            ? "Suprimento"
+                            : move.descricao || move.tipo;
                   return (
                     <div key={move.id} className="flex items-center gap-4 py-3 px-1 relative">
                       <div className="w-12 text-[11px] font-bold text-slate-400 tabular-nums">
-                        {new Date(move.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                        {new Date(move.created_at).toLocaleTimeString([], {
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
                       </div>
-                      <div className={cn("relative z-10 w-9 h-9 rounded-full flex items-center justify-center shrink-0", cfg.bg, cfg.text)}>
+                      <div
+                        className={cn(
+                          "relative z-10 w-9 h-9 rounded-full flex items-center justify-center shrink-0",
+                          cfg.bg,
+                          cfg.text,
+                        )}
+                      >
                         {cfg.icon}
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-black text-slate-900 truncate">{title}</p>
-                        <p className="text-xs text-slate-400 font-medium truncate">{move.descricao || (isVenda ? "Crédito" : "—")}</p>
+                        <p className="text-xs text-slate-400 font-medium truncate">
+                          {move.descricao || (isVenda ? "Crédito" : "—")}
+                        </p>
                       </div>
-                      <p className={cn("text-sm font-black tabular-nums shrink-0", signedValue < 0 ? "text-red-500" : "text-emerald-600")}>
+                      <p
+                        className={cn(
+                          "text-sm font-black tabular-nums shrink-0",
+                          signedValue < 0 ? "text-red-500" : "text-emerald-600",
+                        )}
+                      >
                         {signedValue < 0 ? "- " : "+ "}R$ {formatBRL(Math.abs(signedValue))}
                       </p>
                     </div>
                   );
                 })
               ) : (
-                <div className="py-12 text-center text-slate-400 font-bold text-sm">Nenhuma movimentação registrada.</div>
+                <div className="py-12 text-center text-slate-400 font-bold text-sm">
+                  Nenhuma movimentação registrada.
+                </div>
               )}
               {/* Abertura row sempre */}
               <div className="flex items-center gap-4 py-3 px-1 relative">
                 <div className="w-12 text-[11px] font-bold text-slate-400 tabular-nums">
-                  {new Date(sessao.aberto_em).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                  {new Date(sessao.aberto_em).toLocaleTimeString([], {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}
                 </div>
                 <div className="relative z-10 w-9 h-9 rounded-full bg-blue-50 text-blue-500 flex items-center justify-center shrink-0">
                   <Lock className="w-4 h-4" />
@@ -703,9 +954,14 @@ function Caixa() {
 
           {movimentacoes && movimentacoes.length > 4 && (
             <div className="flex justify-center mt-4">
-              <button onClick={() => setShowAll((v) => !v)}
-                className="inline-flex items-center gap-2 px-5 h-10 rounded-full border border-slate-200 bg-white text-sm font-bold text-slate-700 hover:bg-slate-50">
-                {showAll ? "Ver menos" : "Ver todas as movimentações"} <ChevronDown className={cn("w-4 h-4 transition-transform", showAll && "rotate-180")} />
+              <button
+                onClick={() => setShowAll((v) => !v)}
+                className="inline-flex items-center gap-2 px-5 h-10 rounded-full border border-slate-200 bg-white text-sm font-bold text-slate-700 hover:bg-slate-50"
+              >
+                {showAll ? "Ver menos" : "Ver todas as movimentações"}{" "}
+                <ChevronDown
+                  className={cn("w-4 h-4 transition-transform", showAll && "rotate-180")}
+                />
               </button>
             </div>
           )}
@@ -713,13 +969,19 @@ function Caixa() {
 
         {/* Atalhos */}
         <Card className="border-none shadow-sm bg-white rounded-[28px] p-5">
-          <div className="text-[11px] font-bold uppercase tracking-[0.15em] text-slate-400 mb-3 px-1">Atalhos</div>
+          <div className="text-[11px] font-bold uppercase tracking-[0.15em] text-slate-400 mb-3 px-1">
+            Atalhos
+          </div>
           <div className="space-y-2.5">
             <ShortcutRow
               icon={<Calendar className="w-5 h-5" />}
               title="Histórico de Caixas"
-              desc="Ver todos os caixas abertos e fechados"
-              onClick={() => navigate({ to: "/app/caixa/historico" })}
+              desc="Role até a seção 'Histórico' abaixo"
+              onClick={() => {
+                document
+                  .getElementById("historico-caixa")
+                  ?.scrollIntoView({ behavior: "smooth", block: "start" });
+              }}
             />
             <ShortcutRow
               icon={<UserCog className="w-5 h-5" />}
@@ -745,7 +1007,8 @@ function Caixa() {
               <Ban className="w-6 h-6 text-red-500" /> Cancelar venda?
             </DialogTitle>
             <DialogDescription className="font-bold text-slate-500">
-              Esta ação estornará o estoque, removerá os lançamentos financeiros, devolverá crédito/fidelidade ao cliente e registrará estorno no caixa. Não pode ser desfeita.
+              Esta ação estornará o estoque, removerá os lançamentos financeiros, devolverá
+              crédito/fidelidade ao cliente e registrará estorno no caixa. Não pode ser desfeita.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="mt-4 gap-2">
@@ -757,7 +1020,11 @@ function Caixa() {
               disabled={cancelando}
               className="font-black bg-red-500 hover:bg-red-600 text-white px-6 gap-2"
             >
-              {cancelando ? <Loader2 className="w-4 h-4 animate-spin" /> : <Ban className="w-4 h-4" />}
+              {cancelando ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <Ban className="w-4 h-4" />
+              )}
               Confirmar cancelamento
             </Button>
           </DialogFooter>
@@ -779,26 +1046,59 @@ function Caixa() {
             </DialogHeader>
             <div className="p-8 space-y-6">
               <div className="space-y-2">
-                <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Valor (R$)</label>
+                <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+                  Valor (R$)
+                </label>
                 <div className="relative">
-                  <div className="absolute left-4 top-1/2 -translate-y-1/2 font-black text-slate-300">R$</div>
-                  <Input required value={movValor} onChange={(e) => setMovValor(e.target.value)} placeholder="0,00"
-                    className="h-14 pl-12 bg-slate-50 border-none font-black text-xl rounded-2xl" />
+                  <div className="absolute left-4 top-1/2 -translate-y-1/2 font-black text-slate-300">
+                    R$
+                  </div>
+                  <Input
+                    required
+                    value={movValor}
+                    onChange={(e) => setMovValor(e.target.value)}
+                    placeholder="0,00"
+                    className="h-14 pl-12 bg-slate-50 border-none font-black text-xl rounded-2xl"
+                  />
                 </div>
               </div>
               <div className="space-y-2">
-                <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Motivo / Descrição</label>
-                <Input required value={movDesc} onChange={(e) => setMovDesc(e.target.value)}
+                <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+                  Motivo / Descrição
+                </label>
+                <Input
+                  required
+                  value={movDesc}
+                  onChange={(e) => setMovDesc(e.target.value)}
                   placeholder="Ex: Retirada para depósito"
-                  className="h-14 bg-slate-50 border-none font-bold rounded-2xl" />
+                  className="h-14 bg-slate-50 border-none font-bold rounded-2xl"
+                />
               </div>
             </div>
             <DialogFooter className="p-8 bg-slate-50/50 border-t border-slate-100">
-              <Button type="button" variant="ghost" onClick={() => setIsMovimentacaoOpen(false)} className="font-black text-slate-500">Cancelar</Button>
-              <Button type="submit" disabled={movMutation.isPending}
-                className={cn("font-black px-8 h-12 rounded-xl shadow-lg",
-                  movType === "sangria" ? "bg-red-500 hover:bg-red-600 shadow-red-100" : "bg-emerald-500 hover:bg-emerald-600 shadow-emerald-100")}>
-                {movMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : `Confirmar ${movType}`}
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => setIsMovimentacaoOpen(false)}
+                className="font-black text-slate-500"
+              >
+                Cancelar
+              </Button>
+              <Button
+                type="submit"
+                disabled={movMutation.isPending}
+                className={cn(
+                  "font-black px-8 h-12 rounded-xl shadow-lg",
+                  movType === "sangria"
+                    ? "bg-red-500 hover:bg-red-600 shadow-red-100"
+                    : "bg-emerald-500 hover:bg-emerald-600 shadow-emerald-100",
+                )}
+              >
+                {movMutation.isPending ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  `Confirmar ${movType}`
+                )}
               </Button>
             </DialogFooter>
           </form>
@@ -808,17 +1108,41 @@ function Caixa() {
   );
 }
 
-function ActionRow({ color, icon, title, desc, onClick }: {
-  color: "emerald" | "red" | "blue"; icon: React.ReactNode; title: string; desc: string; onClick: () => void;
+function ActionRow({
+  color,
+  icon,
+  title,
+  desc,
+  onClick,
+}: {
+  color: "emerald" | "red" | "blue";
+  icon: React.ReactNode;
+  title: string;
+  desc: string;
+  onClick: () => void;
 }) {
   const map = {
-    emerald: { bg: "bg-emerald-50/60", icon: "bg-emerald-500 text-white", title: "text-emerald-700" },
+    emerald: {
+      bg: "bg-emerald-50/60",
+      icon: "bg-emerald-500 text-white",
+      title: "text-emerald-700",
+    },
     red: { bg: "bg-red-50/60", icon: "bg-red-500 text-white", title: "text-red-600" },
     blue: { bg: "bg-blue-50/60", icon: "bg-blue-50 text-blue-600", title: "text-blue-600" },
   }[color];
   return (
-    <button onClick={onClick} className={cn("w-full flex items-center gap-3 p-3 rounded-2xl transition-all hover:scale-[1.01] text-left", map.bg)}>
-      <div className={cn("w-10 h-10 rounded-full flex items-center justify-center shrink-0", map.icon)}>{icon}</div>
+    <button
+      onClick={onClick}
+      className={cn(
+        "w-full flex items-center gap-3 p-3 rounded-2xl transition-all hover:scale-[1.01] text-left",
+        map.bg,
+      )}
+    >
+      <div
+        className={cn("w-10 h-10 rounded-full flex items-center justify-center shrink-0", map.icon)}
+      >
+        {icon}
+      </div>
       <div className="flex-1 min-w-0">
         <div className={cn("text-sm font-black", map.title)}>{title}</div>
         <div className="text-xs text-slate-500 font-medium truncate">{desc}</div>
@@ -828,7 +1152,19 @@ function ActionRow({ color, icon, title, desc, onClick }: {
   );
 }
 
-function ShortcutRow({ icon, title, desc, onClick, disabled }: { icon: React.ReactNode; title: string; desc: string; onClick?: () => void; disabled?: boolean }) {
+function ShortcutRow({
+  icon,
+  title,
+  desc,
+  onClick,
+  disabled,
+}: {
+  icon: React.ReactNode;
+  title: string;
+  desc: string;
+  onClick?: () => void;
+  disabled?: boolean;
+}) {
   return (
     <button
       type="button"
@@ -837,7 +1173,9 @@ function ShortcutRow({ icon, title, desc, onClick, disabled }: { icon: React.Rea
       title={disabled ? desc : undefined}
       className="w-full flex items-center gap-3 p-3 rounded-2xl hover:bg-slate-50 transition-all text-left disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent"
     >
-      <div className="w-10 h-10 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">{icon}</div>
+      <div className="w-10 h-10 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
+        {icon}
+      </div>
       <div className="flex-1 min-w-0">
         <div className="text-sm font-black text-slate-900">{title}</div>
         <div className="text-xs text-slate-400 font-medium truncate">{desc}</div>
@@ -847,8 +1185,16 @@ function ShortcutRow({ icon, title, desc, onClick, disabled }: { icon: React.Rea
   );
 }
 
-function ResumoItem({ color, icon, label, value }: {
-  color: "emerald" | "teal" | "blue" | "amber" | "violet" | "sky"; icon: React.ReactNode; label: string; value: string;
+function ResumoItem({
+  color,
+  icon,
+  label,
+  value,
+}: {
+  color: "emerald" | "teal" | "blue" | "amber" | "violet" | "sky";
+  icon: React.ReactNode;
+  label: string;
+  value: string;
 }) {
   const map = {
     emerald: "bg-emerald-50 text-emerald-600",
@@ -860,7 +1206,9 @@ function ResumoItem({ color, icon, label, value }: {
   }[color];
   return (
     <div className="flex items-center gap-3">
-      <div className={cn("w-11 h-11 rounded-2xl flex items-center justify-center shrink-0", map)}>{icon}</div>
+      <div className={cn("w-11 h-11 rounded-2xl flex items-center justify-center shrink-0", map)}>
+        {icon}
+      </div>
       <div className="min-w-0">
         <div className="text-xs text-slate-500 font-medium">{label}</div>
         <div className="text-base font-black text-slate-900 truncate">{value}</div>
@@ -917,7 +1265,11 @@ function HistoricoCaixaView({
     queryKey: ["lojas_tenant", tenantId],
     queryFn: async () => {
       if (!tenantId) return [];
-      const { data } = await supabase.from("lojas").select("id, nome").eq("tenant_id", tenantId).order("nome");
+      const { data } = await supabase
+        .from("lojas")
+        .select("id, nome")
+        .eq("tenant_id", tenantId)
+        .order("nome");
       return data ?? [];
     },
     enabled: !!tenantId,
@@ -925,12 +1277,15 @@ function HistoricoCaixaView({
 
   const { data: operadores } = useOperadoresCaixa();
 
-  const filtros = useMemo(() => ({
-    dataInicio: range?.from ? toISODateHC(range.from) : toISODateHC(inicioPadrao),
-    dataFim: range?.to ? toISODateHC(range.to) : toISODateHC(hoje),
-    lojaId: lojaId === "todas" ? null : lojaId,
-    operadorId: operadorId === "todos" ? null : operadorId,
-  }), [range, lojaId, operadorId]);
+  const filtros = useMemo(
+    () => ({
+      dataInicio: range?.from ? toISODateHC(range.from) : toISODateHC(inicioPadrao),
+      dataFim: range?.to ? toISODateHC(range.to) : toISODateHC(hoje),
+      lojaId: lojaId === "todas" ? null : lojaId,
+      operadorId: operadorId === "todos" ? null : operadorId,
+    }),
+    [range, lojaId, operadorId],
+  );
 
   const { data: sessoes, isLoading } = useHistoricoCaixa(filtros);
 
@@ -977,7 +1332,9 @@ function HistoricoCaixaView({
       {/* Header */}
       <div>
         <h1 className="text-2xl font-semibold text-slate-900">Caixa</h1>
-        <p className="text-[13px] text-slate-500 mt-1">Nenhum caixa aberto — histórico de fechamentos recentes</p>
+        <p className="text-[13px] text-slate-500 mt-1">
+          Nenhum caixa aberto — histórico de fechamentos recentes
+        </p>
       </div>
 
       {/* Filtros */}
@@ -987,11 +1344,15 @@ function HistoricoCaixaView({
             <div className="min-w-[180px]">
               <label className="text-xs text-slate-500 mb-1 block">Loja</label>
               <Select value={lojaId} onValueChange={setLojaId}>
-                <SelectTrigger className="h-9 rounded-lg"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="h-9 rounded-lg">
+                  <SelectValue />
+                </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="todas">Todas as lojas</SelectItem>
                   {(lojas ?? []).map((l: any) => (
-                    <SelectItem key={l.id} value={l.id}>{l.nome}</SelectItem>
+                    <SelectItem key={l.id} value={l.id}>
+                      {l.nome}
+                    </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
@@ -1000,11 +1361,15 @@ function HistoricoCaixaView({
           <div className="min-w-[180px]">
             <label className="text-xs text-slate-500 mb-1 block">Operador</label>
             <Select value={operadorId} onValueChange={setOperadorId}>
-              <SelectTrigger className="h-9 rounded-lg"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="h-9 rounded-lg">
+                <SelectValue />
+              </SelectTrigger>
               <SelectContent>
                 <SelectItem value="todos">Todos</SelectItem>
                 {(operadores ?? []).map((o) => (
-                  <SelectItem key={o.id!} value={o.id!}>{o.nome}</SelectItem>
+                  <SelectItem key={o.id!} value={o.id!}>
+                    {o.nome}
+                  </SelectItem>
                 ))}
               </SelectContent>
             </Select>
@@ -1013,7 +1378,10 @@ function HistoricoCaixaView({
             <label className="text-xs text-slate-500 mb-1 block">Período</label>
             <Popover>
               <PopoverTrigger asChild>
-                <Button variant="outline" className="h-9 rounded-lg justify-start font-normal gap-2 w-full">
+                <Button
+                  variant="outline"
+                  className="h-9 rounded-lg justify-start font-normal gap-2 w-full"
+                >
                   <TbCalendar className="w-4 h-4" />
                   {rangeLabel}
                   <TbChevronDown className="w-4 h-4 ml-auto" />
@@ -1036,7 +1404,10 @@ function HistoricoCaixaView({
 
       {/* Banner Caixa fechado */}
       <div className="border rounded-[14px] p-4 bg-white flex items-center gap-4">
-        <div className="w-11 h-11 rounded-xl flex items-center justify-center" style={{ background: HC_WARN_BG, color: HC_WARN }}>
+        <div
+          className="w-11 h-11 rounded-xl flex items-center justify-center"
+          style={{ background: HC_WARN_BG, color: HC_WARN }}
+        >
           <TbLock className="w-5 h-5" />
         </div>
         <div className="flex-1 min-w-0">
@@ -1083,22 +1454,30 @@ function HistoricoCaixaView({
                     </div>
                   </div>
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-[12px] px-2 py-1 rounded-md font-medium"
-                      style={{ background: HC_PRIMARY_BG, color: HC_PRIMARY }}>
+                    <span
+                      className="text-[12px] px-2 py-1 rounded-md font-medium"
+                      style={{ background: HC_PRIMARY_BG, color: HC_PRIMARY }}
+                    >
                       {itens.length} {itens.length === 1 ? "sessão" : "sessões"}
                     </span>
-                    <span className="text-[12px] px-2 py-1 rounded-md font-medium"
-                      style={{ background: HC_PRIMARY_BG, color: HC_PRIMARY }}>
+                    <span
+                      className="text-[12px] px-2 py-1 rounded-md font-medium"
+                      style={{ background: HC_PRIMARY_BG, color: HC_PRIMARY }}
+                    >
                       Vendas {brl(totalVendasDia)}
                     </span>
                     {totalDiferenca === 0 ? (
-                      <span className="text-[12px] px-2 py-1 rounded-md font-medium"
-                        style={{ background: HC_SUCCESS_BG, color: HC_SUCCESS }}>
+                      <span
+                        className="text-[12px] px-2 py-1 rounded-md font-medium"
+                        style={{ background: HC_SUCCESS_BG, color: HC_SUCCESS }}
+                      >
                         Sem diferença
                       </span>
                     ) : (
-                      <span className="text-[12px] px-2 py-1 rounded-md font-medium"
-                        style={{ background: HC_DANGER_BG, color: HC_DANGER }}>
+                      <span
+                        className="text-[12px] px-2 py-1 rounded-md font-medium"
+                        style={{ background: HC_DANGER_BG, color: HC_DANGER }}
+                      >
                         Diferença {brl(totalDiferenca)}
                       </span>
                     )}
@@ -1107,11 +1486,7 @@ function HistoricoCaixaView({
 
                 <div className="space-y-3">
                   {itens.map((s) => (
-                    <SessaoCard
-                      key={s.id}
-                      s={s}
-                      onReabrir={() => setConfirmarId(s.id)}
-                    />
+                    <SessaoCard key={s.id} s={s} onReabrir={() => setConfirmarId(s.id)} />
                   ))}
                 </div>
               </div>
@@ -1126,15 +1501,18 @@ function HistoricoCaixaView({
           <AlertDialogHeader>
             <AlertDialogTitle>Reabrir caixa?</AlertDialogTitle>
             <AlertDialogDescription>
-              A sessão voltará ao status "aberto" e a reabertura ficará registrada no histórico de auditoria.
-              Apenas administradores podem reabrir, e somente a última sessão do dia.
+              A sessão voltará ao status "aberto" e a reabertura ficará registrada no histórico de
+              auditoria. Apenas administradores podem reabrir, e somente a última sessão do dia.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={reabrindo}>Cancelar</AlertDialogCancel>
             <AlertDialogAction
               disabled={reabrindo}
-              onClick={(e) => { e.preventDefault(); if (confirmarId) handleReabrir(confirmarId); }}
+              onClick={(e) => {
+                e.preventDefault();
+                if (confirmarId) handleReabrir(confirmarId);
+              }}
               style={{ background: HC_PRIMARY }}
             >
               {reabrindo ? <Loader2 className="w-4 h-4 animate-spin" /> : "Reabrir"}
@@ -1158,8 +1536,10 @@ function SessaoCard({ s, onReabrir }: { s: SessaoCaixaRow; onReabrir: () => void
   return (
     <div className="border rounded-[14px] p-4 bg-white">
       <div className="flex items-start gap-3">
-        <div className="w-[34px] h-[34px] rounded-full flex items-center justify-center font-semibold text-white text-[13px] shrink-0"
-          style={{ background: HC_PRIMARY }}>
+        <div
+          className="w-[34px] h-[34px] rounded-full flex items-center justify-center font-semibold text-white text-[13px] shrink-0"
+          style={{ background: HC_PRIMARY }}
+        >
           {s.operador.iniciais}
         </div>
         <div className="flex-1 min-w-0">
@@ -1168,12 +1548,15 @@ function SessaoCard({ s, onReabrir }: { s: SessaoCaixaRow; onReabrir: () => void
             {format(new Date(s.aberto_em), "HH:mm", { locale: ptBR })}
             {" → "}
             {s.fechado_em ? format(new Date(s.fechado_em), "HH:mm", { locale: ptBR }) : "—"}
-            {" · "}{s.loja_nome}
+            {" · "}
+            {s.loja_nome}
           </div>
         </div>
         <div className="flex items-center gap-2 shrink-0">
-          <span className="text-[12px] px-2 py-1 rounded-md font-medium"
-            style={{ background: badgeStyle.background, color: badgeStyle.color }}>
+          <span
+            className="text-[12px] px-2 py-1 rounded-md font-medium"
+            style={{ background: badgeStyle.background, color: badgeStyle.color }}
+          >
             {badgeStyle.label}
           </span>
           {s.podeReabrir && (
@@ -1204,7 +1587,9 @@ function SessaoCard({ s, onReabrir }: { s: SessaoCaixaRow; onReabrir: () => void
 
       {s.reaberto_em && (
         <div className="mt-3 text-[12px]" style={{ color: HC_WARN }}>
-          Reaberto por {s.reaberto_por_nome ?? "—"} em {format(new Date(s.reaberto_em), "dd/MM/yyyy", { locale: ptBR })} às {format(new Date(s.reaberto_em), "HH:mm", { locale: ptBR })}
+          Reaberto por {s.reaberto_por_nome ?? "—"} em{" "}
+          {format(new Date(s.reaberto_em), "dd/MM/yyyy", { locale: ptBR })} às{" "}
+          {format(new Date(s.reaberto_em), "HH:mm", { locale: ptBR })}
         </div>
       )}
       {!s.ehUltimaDoDia && s.status === "fechado" && (
@@ -1220,8 +1605,9 @@ function ValorHC({ label, value, color }: { label: string; value: string; color?
   return (
     <div className="min-w-0">
       <div className="text-[12px] text-slate-500">{label}</div>
-      <div className="text-[13px] font-semibold truncate" style={{ color: color ?? "#0F172A" }}>{value}</div>
+      <div className="text-[13px] font-semibold truncate" style={{ color: color ?? "#0F172A" }}>
+        {value}
+      </div>
     </div>
   );
 }
-

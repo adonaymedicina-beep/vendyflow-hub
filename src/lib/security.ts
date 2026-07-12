@@ -41,7 +41,13 @@ export async function logSecurityEvent(tenantId: string, eventType: string, deta
   }
 }
 
-export async function logAuditAction(tenantId: string, action: string, resource: string, resourceId: string, details: any = {}) {
+export async function logAuditAction(
+  tenantId: string,
+  action: string,
+  resource: string,
+  resourceId: string,
+  details: any = {},
+) {
   const { error } = await supabase.rpc("log_audit_action", {
     p_tenant_id: tenantId,
     p_action: action,

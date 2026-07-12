@@ -29,7 +29,8 @@ type ReportErrorInput = {
 function toMessage(input: ReportErrorInput): string {
   if (input.message) return String(input.message).slice(0, 2000);
   const e = input.error as any;
-  const msg = e?.message ?? e?.hint ?? e?.details ?? (typeof e === "string" ? e : JSON.stringify(e ?? {}));
+  const msg =
+    e?.message ?? e?.hint ?? e?.details ?? (typeof e === "string" ? e : JSON.stringify(e ?? {}));
   return String(msg || "unknown error").slice(0, 2000);
 }
 

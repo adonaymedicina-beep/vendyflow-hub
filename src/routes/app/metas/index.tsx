@@ -70,8 +70,18 @@ import { toast } from "sonner";
 export const Route = createFileRoute("/app/metas/")({ component: MetasPage });
 
 const MESES = [
-  "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
-  "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro",
+  "Janeiro",
+  "Fevereiro",
+  "Março",
+  "Abril",
+  "Maio",
+  "Junho",
+  "Julho",
+  "Agosto",
+  "Setembro",
+  "Outubro",
+  "Novembro",
+  "Dezembro",
 ];
 
 const fmtBRL = (v: number) =>
@@ -104,10 +114,7 @@ function MetasPage() {
     queryKey: ["metas-lojas", tenantId],
     enabled: !!tenantId,
     queryFn: async () => {
-      const { data } = await supabase
-        .from("lojas")
-        .select("id, nome")
-        .eq("tenant_id", tenantId!);
+      const { data } = await supabase.from("lojas").select("id, nome").eq("tenant_id", tenantId!);
       return data ?? [];
     },
   });
@@ -135,7 +142,10 @@ function MetasPage() {
 
   const delMut = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase.from("metas" as any).delete().eq("id", id);
+      const { error } = await supabase
+        .from("metas" as any)
+        .delete()
+        .eq("id", id);
       if (error) throw error;
     },
     onSuccess: () => {
@@ -174,7 +184,9 @@ function MetasPage() {
               <SelectContent>
                 <SelectItem value="__all">Todas as lojas</SelectItem>
                 {(lojas ?? []).map((l: any) => (
-                  <SelectItem key={l.id} value={l.id}>{l.nome}</SelectItem>
+                  <SelectItem key={l.id} value={l.id}>
+                    {l.nome}
+                  </SelectItem>
                 ))}
               </SelectContent>
             </Select>
@@ -191,7 +203,10 @@ function MetasPage() {
             </Button>
           </div>
           <Button
-            onClick={() => { setEditing(null); setDlgOpen(true); }}
+            onClick={() => {
+              setEditing(null);
+              setDlgOpen(true);
+            }}
             className="h-9 text-xs font-semibold text-white"
             style={{ background: "#4F3EF5" }}
           >
@@ -205,22 +220,25 @@ function MetasPage() {
       <MetaSugestaoSection
         mesRef={mesRef}
         lojaId={lojaSel}
-        somaMetasIndividuais={
-          (d?.metas ?? [])
-            .filter((m: any) => m.vendedora_id && m.tipo_periodo === "mes")
-            .reduce((s: number, m: any) => s + Number(m.valor_meta || 0), 0)
-        }
+        somaMetasIndividuais={(d?.metas ?? [])
+          .filter((m: any) => m.vendedora_id && m.tipo_periodo === "mes")
+          .reduce((s: number, m: any) => s + Number(m.valor_meta || 0), 0)}
       />
 
       {/* Empty state se não há meta geral */}
       {desemp.isLoading ? (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-          {[1,2,3,4].map(i => <div key={i} className="h-24 rounded-[12px] bg-[#F3F4F6] animate-pulse" />)}
+          {[1, 2, 3, 4].map((i) => (
+            <div key={i} className="h-24 rounded-[12px] bg-[#F3F4F6] animate-pulse" />
+          ))}
         </div>
       ) : !d?.metaGeral ? (
         <Card className="border border-[#E5E7EB] rounded-[12px] shadow-none">
           <CardContent className="py-12 flex flex-col items-center text-center gap-3">
-            <div className="h-12 w-12 rounded-[10px] flex items-center justify-center" style={{ background: "#EEEDFE" }}>
+            <div
+              className="h-12 w-12 rounded-[10px] flex items-center justify-center"
+              style={{ background: "#EEEDFE" }}
+            >
               <IconTarget size={22} stroke={1.5} style={{ color: "#4F3EF5" }} />
             </div>
             <div>
@@ -232,7 +250,10 @@ function MetasPage() {
               </div>
             </div>
             <Button
-              onClick={() => { setEditing(null); setDlgOpen(true); }}
+              onClick={() => {
+                setEditing(null);
+                setDlgOpen(true);
+              }}
               className="h-9 text-xs font-semibold text-white"
               style={{ background: "#4F3EF5" }}
             >
@@ -244,11 +265,30 @@ function MetasPage() {
       ) : (
         <>
           {/* KPIs */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3" style={{ gridAutoColumns: "minmax(150px, 1fr)" }}>
-            <KpiCard icon={<IconTarget size={16} stroke={1.5} />} label="Meta do mês" value={fmtBRL(d.valorMetaMes)} />
-            <KpiCard icon={<IconCash size={16} stroke={1.5} />} label="Realizado" value={fmtBRL(d.realizadoTotal)} />
-            <KpiCard icon={<IconPercentage size={16} stroke={1.5} />} label="Atingido" value={`${d.percentual.toFixed(1)}%`} />
-            <KpiCard icon={<IconTrendingUp size={16} stroke={1.5} />} label="Ritmo necessário / dia" value={fmtBRL(d.ritmoNecessario)} />
+          <div
+            className="grid grid-cols-2 md:grid-cols-4 gap-3"
+            style={{ gridAutoColumns: "minmax(150px, 1fr)" }}
+          >
+            <KpiCard
+              icon={<IconTarget size={16} stroke={1.5} />}
+              label="Meta do mês"
+              value={fmtBRL(d.valorMetaMes)}
+            />
+            <KpiCard
+              icon={<IconCash size={16} stroke={1.5} />}
+              label="Realizado"
+              value={fmtBRL(d.realizadoTotal)}
+            />
+            <KpiCard
+              icon={<IconPercentage size={16} stroke={1.5} />}
+              label="Atingido"
+              value={`${d.percentual.toFixed(1)}%`}
+            />
+            <KpiCard
+              icon={<IconTrendingUp size={16} stroke={1.5} />}
+              label="Ritmo necessário / dia"
+              value={fmtBRL(d.ritmoNecessario)}
+            />
           </div>
 
           {/* Progresso geral */}
@@ -259,7 +299,8 @@ function MetasPage() {
                   Meta geral da loja — {MESES[mesRef.getMonth()]}
                 </div>
                 <div className="text-xs text-[#6B7280]">
-                  {fmtBRL(d.realizadoTotal)} de {fmtBRL(d.valorMetaMes)} · faltam {fmtBRL(d.faltante)}
+                  {fmtBRL(d.realizadoTotal)} de {fmtBRL(d.valorMetaMes)} · faltam{" "}
+                  {fmtBRL(d.faltante)}
                 </div>
               </div>
               <div className="h-2 w-full rounded-full" style={{ background: "#EEEDFE" }}>
@@ -269,7 +310,8 @@ function MetasPage() {
                 />
               </div>
               <div className="text-xs text-[#6B7280]">
-                Projeção de fechamento: {fmtBRL(d.projecao)} ({d.percentualProjecao.toFixed(1)}% da meta) · {d.diasRestantes} dias restantes
+                Projeção de fechamento: {fmtBRL(d.projecao)} ({d.percentualProjecao.toFixed(1)}% da
+                meta) · {d.diasRestantes} dias restantes
               </div>
             </CardContent>
           </Card>
@@ -277,7 +319,10 @@ function MetasPage() {
           {/* Semanas */}
           <div className="space-y-2">
             <div className="text-sm font-semibold text-[#0D1117]">Metas por semana</div>
-            <div className="grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(160px, 1fr))" }}>
+            <div
+              className="grid gap-3"
+              style={{ gridTemplateColumns: "repeat(auto-fill, minmax(160px, 1fr))" }}
+            >
               {d.semanas.map((s) => {
                 const isAtual = s.status === "atual";
                 const isFutura = s.status === "futura";
@@ -316,7 +361,10 @@ function MetasPage() {
                     <div className="text-sm font-semibold text-[#0D1117]">
                       {fmtBRL(s.realizado_semana)}
                     </div>
-                    <div className="h-1.5 w-full rounded-full mt-2" style={{ background: "#F3F4F6" }}>
+                    <div
+                      className="h-1.5 w-full rounded-full mt-2"
+                      style={{ background: "#F3F4F6" }}
+                    >
                       <div
                         className="h-full rounded-full"
                         style={{
@@ -335,12 +383,13 @@ function MetasPage() {
           <Card className="border border-[#E5E7EB] rounded-[12px] shadow-none">
             <CardContent className="p-5">
               <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
-                <div className="text-sm font-semibold text-[#0D1117]">
-                  Meta do dia vs realizado
-                </div>
+                <div className="text-sm font-semibold text-[#0D1117]">Meta do dia vs realizado</div>
                 <div className="flex items-center gap-3 text-xs text-[#6B7280]">
                   <span className="flex items-center gap-1.5">
-                    <span className="inline-block w-3 h-3 rounded-sm" style={{ background: "#4F3EF5" }} />
+                    <span
+                      className="inline-block w-3 h-3 rounded-sm"
+                      style={{ background: "#4F3EF5" }}
+                    />
                     Realizado
                   </span>
                   <span className="flex items-center gap-1.5">
@@ -353,7 +402,12 @@ function MetasPage() {
                 <ResponsiveContainer>
                   <ComposedChart data={d.serieDiaria}>
                     <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F3F4F6" />
-                    <XAxis dataKey="rotulo" tick={{ fontSize: 12, fill: "#6B7280" }} axisLine={false} tickLine={false} />
+                    <XAxis
+                      dataKey="rotulo"
+                      tick={{ fontSize: 12, fill: "#6B7280" }}
+                      axisLine={false}
+                      tickLine={false}
+                    />
                     <YAxis
                       tick={{ fontSize: 12, fill: "#6B7280" }}
                       axisLine={false}
@@ -367,7 +421,13 @@ function MetasPage() {
                       contentStyle={{ fontSize: 12, border: "1px solid #E5E7EB", borderRadius: 8 }}
                     />
                     <Bar dataKey="realizado" fill="#4F3EF5" radius={[4, 4, 0, 0]} />
-                    <Line type="monotone" dataKey="meta_dia" stroke="#EF9F27" strokeWidth={2} dot={false} />
+                    <Line
+                      type="monotone"
+                      dataKey="meta_dia"
+                      stroke="#EF9F27"
+                      strokeWidth={2}
+                      dot={false}
+                    />
                   </ComposedChart>
                 </ResponsiveContainer>
               </div>
@@ -389,11 +449,12 @@ function MetasPage() {
                 <div>
                   {d.ranking.map((r, i) => {
                     const pct = r.percentual;
-                    const badge = pct >= 90
-                      ? { color: "#085041", bg: "#E1F5EE" }
-                      : pct >= 70
-                        ? { color: "#3C3489", bg: "#EEEDFE" }
-                        : { color: "#854F0B", bg: "#FAEEDA" };
+                    const badge =
+                      pct >= 90
+                        ? { color: "#085041", bg: "#E1F5EE" }
+                        : pct >= 70
+                          ? { color: "#3C3489", bg: "#EEEDFE" }
+                          : { color: "#854F0B", bg: "#FAEEDA" };
                     return (
                       <div
                         key={r.vendedora_id}
@@ -416,11 +477,17 @@ function MetasPage() {
                           {r.iniciais}
                         </div>
                         <div className="flex-1 min-w-0">
-                          <div className="text-xs font-semibold text-[#0D1117] truncate">{r.nome}</div>
-                          <div className="text-xs text-[#6B7280]">
-                            {fmtBRL(r.realizado)} / {r.valor_meta > 0 ? fmtBRL(r.valor_meta) : "Sem meta"}
+                          <div className="text-xs font-semibold text-[#0D1117] truncate">
+                            {r.nome}
                           </div>
-                          <div className="h-1 w-full rounded-full mt-1.5" style={{ background: "#F3F4F6" }}>
+                          <div className="text-xs text-[#6B7280]">
+                            {fmtBRL(r.realizado)} /{" "}
+                            {r.valor_meta > 0 ? fmtBRL(r.valor_meta) : "Sem meta"}
+                          </div>
+                          <div
+                            className="h-1 w-full rounded-full mt-1.5"
+                            style={{ background: "#F3F4F6" }}
+                          >
                             <div
                               className="h-full rounded-full"
                               style={{ width: `${Math.min(100, pct)}%`, background: "#4F3EF5" }}
@@ -456,9 +523,16 @@ function MetasPage() {
                 <div>
                   {d.metas.map((m) => {
                     const isIndiv = !!m.vendedora_id;
-                    const nomeVend = vendedoras?.find((v: any) => v.user_id === m.vendedora_id)?.nome;
+                    const nomeVend = vendedoras?.find(
+                      (v: any) => v.user_id === m.vendedora_id,
+                    )?.nome;
                     const nomeLoja = lojas?.find((l: any) => l.id === m.loja_id)?.nome;
-                    const tipoLabel = m.tipo_periodo === "mes" ? "Mensal" : m.tipo_periodo === "semana" ? "Semanal" : "Diária";
+                    const tipoLabel =
+                      m.tipo_periodo === "mes"
+                        ? "Mensal"
+                        : m.tipo_periodo === "semana"
+                          ? "Semanal"
+                          : "Diária";
                     return (
                       <div
                         key={m.id}
@@ -472,15 +546,22 @@ function MetasPage() {
                           {isIndiv ? (
                             <IconUser size={16} stroke={1.5} style={{ color: "#4F3EF5" }} />
                           ) : (
-                            <IconBuildingStore size={16} stroke={1.5} style={{ color: "#4F3EF5" }} />
+                            <IconBuildingStore
+                              size={16}
+                              stroke={1.5}
+                              style={{ color: "#4F3EF5" }}
+                            />
                           )}
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="text-xs font-semibold text-[#0D1117] truncate">
-                            {isIndiv ? (nomeVend ?? "Vendedora") : (nomeLoja ?? "Meta geral da loja")}
+                            {isIndiv
+                              ? (nomeVend ?? "Vendedora")
+                              : (nomeLoja ?? "Meta geral da loja")}
                           </div>
                           <div className="text-xs text-[#6B7280]">
-                            {tipoLabel} · {fmtData(new Date(m.data_inicio + "T00:00:00"))} a {fmtData(new Date(m.data_fim + "T00:00:00"))}
+                            {tipoLabel} · {fmtData(new Date(m.data_inicio + "T00:00:00"))} a{" "}
+                            {fmtData(new Date(m.data_fim + "T00:00:00"))}
                             {isIndiv ? " · Meta individual" : " · Todas as vendedoras"}
                           </div>
                         </div>
@@ -492,7 +573,10 @@ function MetasPage() {
                             variant="ghost"
                             size="icon"
                             className="h-8 w-8"
-                            onClick={() => { setEditing(m); setDlgOpen(true); }}
+                            onClick={() => {
+                              setEditing(m);
+                              setDlgOpen(true);
+                            }}
                           >
                             <IconEdit size={16} stroke={1.5} />
                           </Button>
@@ -523,14 +607,19 @@ function MetasPage() {
         vendedoras={vendedoras ?? []}
         tenantId={tenantId!}
         showLojaSelector={showLojaSelector}
-        onSaved={() => { setDlgOpen(false); invalidate(); }}
+        onSaved={() => {
+          setDlgOpen(false);
+          invalidate();
+        }}
         mesRef={mesRef}
       />
 
       <AlertDialog open={!!delId} onOpenChange={(o) => !o && setDelId(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle className="text-sm font-semibold">Remover esta meta?</AlertDialogTitle>
+            <AlertDialogTitle className="text-sm font-semibold">
+              Remover esta meta?
+            </AlertDialogTitle>
             <AlertDialogDescription className="text-xs">
               A meta será removida definitivamente. Essa ação não pode ser desfeita.
             </AlertDialogDescription>
@@ -569,7 +658,15 @@ function KpiCard({ icon, label, value }: { icon: React.ReactNode; label: string;
 }
 
 function MetaFormDialog({
-  open, onOpenChange, editing, lojas, vendedoras, tenantId, showLojaSelector, onSaved, mesRef,
+  open,
+  onOpenChange,
+  editing,
+  lojas,
+  vendedoras,
+  tenantId,
+  showLojaSelector,
+  onSaved,
+  mesRef,
 }: any) {
   const qc = useQueryClient();
   const primeiroDia = new Date(mesRef.getFullYear(), mesRef.getMonth(), 1);
@@ -580,7 +677,9 @@ function MetaFormDialog({
   );
   const [vendedoraId, setVendedoraId] = useState<string>(editing?.vendedora_id ?? "");
   const [lojaId, setLojaId] = useState<string>(editing?.loja_id ?? "");
-  const [tipoPeriodo, setTipoPeriodo] = useState<"dia" | "semana" | "mes">(editing?.tipo_periodo ?? "mes");
+  const [tipoPeriodo, setTipoPeriodo] = useState<"dia" | "semana" | "mes">(
+    editing?.tipo_periodo ?? "mes",
+  );
   const [valorMeta, setValorMeta] = useState<string>(editing ? String(editing.valor_meta) : "");
   const [dataInicio, setDataInicio] = useState<string>(editing?.data_inicio ?? toYMD(primeiroDia));
   const [dataFim, setDataFim] = useState<string>(editing?.data_fim ?? toYMD(ultimoDia));
@@ -594,7 +693,7 @@ function MetaFormDialog({
 
       const payload: any = {
         tenant_id: tenantId,
-        loja_id: showLojaSelector ? (lojaId || null) : null,
+        loja_id: showLojaSelector ? lojaId || null : null,
         vendedora_id: tipoMeta === "individual" ? vendedoraId : null,
         tipo_periodo: tipoPeriodo,
         valor_meta: valor,
@@ -603,7 +702,10 @@ function MetaFormDialog({
         ativo: true,
       };
       if (editing) {
-        const { error } = await supabase.from("metas" as any).update(payload).eq("id", editing.id);
+        const { error } = await supabase
+          .from("metas" as any)
+          .update(payload)
+          .eq("id", editing.id);
         if (error) throw error;
       } else {
         const { error } = await supabase.from("metas" as any).insert(payload);
@@ -637,7 +739,9 @@ function MetaFormDialog({
           <div>
             <Label className="text-xs">Tipo de meta</Label>
             <Select value={tipoMeta} onValueChange={(v: any) => setTipoMeta(v)}>
-              <SelectTrigger className="h-9 text-xs mt-1"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="h-9 text-xs mt-1">
+                <SelectValue />
+              </SelectTrigger>
               <SelectContent>
                 <SelectItem value="geral">Geral da loja</SelectItem>
                 <SelectItem value="individual">Individual por vendedora</SelectItem>
@@ -649,10 +753,14 @@ function MetaFormDialog({
             <div>
               <Label className="text-xs">Vendedora</Label>
               <Select value={vendedoraId} onValueChange={setVendedoraId}>
-                <SelectTrigger className="h-9 text-xs mt-1"><SelectValue placeholder="Selecione" /></SelectTrigger>
+                <SelectTrigger className="h-9 text-xs mt-1">
+                  <SelectValue placeholder="Selecione" />
+                </SelectTrigger>
                 <SelectContent>
                   {vendedoras.map((v: any) => (
-                    <SelectItem key={v.user_id} value={v.user_id}>{v.nome || "Vendedora"}</SelectItem>
+                    <SelectItem key={v.user_id} value={v.user_id}>
+                      {v.nome || "Vendedora"}
+                    </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
@@ -662,12 +770,19 @@ function MetaFormDialog({
           {showLojaSelector && (
             <div>
               <Label className="text-xs">Loja</Label>
-              <Select value={lojaId || "__all"} onValueChange={(v) => setLojaId(v === "__all" ? "" : v)}>
-                <SelectTrigger className="h-9 text-xs mt-1"><SelectValue /></SelectTrigger>
+              <Select
+                value={lojaId || "__all"}
+                onValueChange={(v) => setLojaId(v === "__all" ? "" : v)}
+              >
+                <SelectTrigger className="h-9 text-xs mt-1">
+                  <SelectValue />
+                </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="__all">Todas as lojas (consolidado)</SelectItem>
                   {lojas.map((l: any) => (
-                    <SelectItem key={l.id} value={l.id}>{l.nome}</SelectItem>
+                    <SelectItem key={l.id} value={l.id}>
+                      {l.nome}
+                    </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
@@ -677,7 +792,9 @@ function MetaFormDialog({
           <div>
             <Label className="text-xs">Período</Label>
             <Select value={tipoPeriodo} onValueChange={(v: any) => setTipoPeriodo(v)}>
-              <SelectTrigger className="h-9 text-xs mt-1"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="h-9 text-xs mt-1">
+                <SelectValue />
+              </SelectTrigger>
               <SelectContent>
                 <SelectItem value="mes">Mensal</SelectItem>
                 <SelectItem value="semana">Semanal</SelectItem>
@@ -702,11 +819,21 @@ function MetaFormDialog({
           <div className="grid grid-cols-2 gap-3">
             <div>
               <Label className="text-xs">Data início</Label>
-              <Input type="date" className="h-9 text-xs mt-1" value={dataInicio} onChange={(e) => setDataInicio(e.target.value)} />
+              <Input
+                type="date"
+                className="h-9 text-xs mt-1"
+                value={dataInicio}
+                onChange={(e) => setDataInicio(e.target.value)}
+              />
             </div>
             <div>
               <Label className="text-xs">Data fim</Label>
-              <Input type="date" className="h-9 text-xs mt-1" value={dataFim} onChange={(e) => setDataFim(e.target.value)} />
+              <Input
+                type="date"
+                className="h-9 text-xs mt-1"
+                value={dataFim}
+                onChange={(e) => setDataFim(e.target.value)}
+              />
             </div>
           </div>
         </div>

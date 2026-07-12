@@ -5,7 +5,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { buildCors } from "../_shared/cors.ts";
 
-
 function basicAuth(token: string) {
   return `Basic ${btoa(`${token}:`)}`;
 }
@@ -74,12 +73,15 @@ Deno.serve(async (req) => {
   const emitidaEm = nota.data_emissao ? new Date(nota.data_emissao).getTime() : 0;
   const minutos = (Date.now() - emitidaEm) / 60000;
   if (minutos > limiteMinutos) {
-    return json({
-      error: "fora_janela_cancelamento",
-      modelo: isNfe ? "nfe_55" : "nfce_65",
-      limite_minutos: limiteMinutos,
-      minutos_decorridos: Math.round(minutos),
-    }, 422);
+    return json(
+      {
+        error: "fora_janela_cancelamento",
+        modelo: isNfe ? "nfe_55" : "nfce_65",
+        limite_minutos: limiteMinutos,
+        minutos_decorridos: Math.round(minutos),
+      },
+      422,
+    );
   }
 
   const { baseUrl: FOCUS_BASE, apiKey: FOCUS_KEY } = resolveFocus(nota.ambiente);
@@ -99,7 +101,11 @@ Deno.serve(async (req) => {
 
   const endpoint = isNfe ? "nfe" : "nfce";
   const url = `${FOCUS_BASE}/v2/${endpoint}/${encodeURIComponent(ref)}`;
-  const justificativa = (body.justificativa || "Cancelamento por devolucao/troca solicitada pelo cliente.").padEnd(15, " ").slice(0, 255);
+  const justificativa = (
+    body.justificativa || "Cancelamento por devolucao/troca solicitada pelo cliente."
+  )
+    .padEnd(15, " ")
+    .slice(0, 255);
 
   try {
     const resp = await fetch(url, {
@@ -112,7 +118,11 @@ Deno.serve(async (req) => {
     });
     const text = await resp.text();
     let data: any = {};
-    try { data = JSON.parse(text); } catch { data = { raw: text }; }
+    try {
+      data = JSON.parse(text);
+    } catch {
+      data = { raw: text };
+    }
 
     if (resp.status === 200 || resp.status === 202 || data.status === "cancelado") {
       await admin
@@ -122,13 +132,16 @@ Deno.serve(async (req) => {
       return json({ ok: true, status: "cancelada", nota_id: nota.id });
     }
 
-    return json({
-      ok: false,
-      status: "erro_cancelamento",
-      http_status: resp.status,
-      motivo: data.mensagem || data.erro || `http_${resp.status}`,
-      nota_id: nota.id,
-    }, 422);
+    return json(
+      {
+        ok: false,
+        status: "erro_cancelamento",
+        http_status: resp.status,
+        motivo: data.mensagem || data.erro || `http_${resp.status}`,
+        nota_id: nota.id,
+      },
+      422,
+    );
   } catch (err: any) {
     console.error("[cancelar-nfce] erro:", err?.message || err);
     return json({ ok: false, status: "erro_rede", message: err?.message ?? "unknown" }, 500);

@@ -16,7 +16,8 @@ import { requireInternalSecret } from "../_shared/authz.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-internal-secret",
+  "Access-Control-Allow-Headers":
+    "authorization, x-client-info, apikey, content-type, x-internal-secret",
 };
 
 serve(async (req) => {
@@ -28,19 +29,19 @@ serve(async (req) => {
   try {
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
 
     // 1. Verificar aniversariantes do dia
     const { data: aniversariantes } = await supabase
-      .from('clientes')
-      .select('id, nome, telefone, tenant_id')
-      .filter('data_nascimento', 'eq', new Date().toISOString().split('T')[0].substring(5)); // Simplified MM-DD check
+      .from("clientes")
+      .select("id, nome, telefone, tenant_id")
+      .filter("data_nascimento", "eq", new Date().toISOString().split("T")[0].substring(5)); // Simplified MM-DD check
 
     // 2. Verificar clientes inativos (60 dias)
     const sixtyDaysAgo = new Date();
     sixtyDaysAgo.setDate(sixtyDaysAgo.getDate() - 60);
-    
+
     // logic would go here to query last purchase...
 
     return new Response(JSON.stringify({ success: true }), {

@@ -3,20 +3,27 @@
  * Exibido na tela de Pagamento quando falta loja configurada ou caixa aberto.
  * Substitui os antigos "auto-fix silenciosos" que abriam caixa com saldo 0.
  */
-import { AlertCircle, RefreshCw } from 'lucide-react';
-import { Link } from '@tanstack/react-router';
-import { Button } from '@/components/ui/button';
+import { AlertCircle, RefreshCw } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { Button } from "@/components/ui/button";
 
 interface Props {
   titulo: string;
   descricao: string;
   acaoLabel: string;
-  acaoHref: '/app/caixa' | '/app/configuracoes';
+  acaoHref: "/app/caixa" | "/app/configuracoes";
   onBack: () => void;
   onRefresh?: () => void;
 }
 
-export function PreflightBlocker({ titulo, descricao, acaoLabel, acaoHref, onBack, onRefresh }: Props) {
+export function PreflightBlocker({
+  titulo,
+  descricao,
+  acaoLabel,
+  acaoHref,
+  onBack,
+  onRefresh,
+}: Props) {
   return (
     <div className="h-full flex items-center justify-center p-6">
       <div className="max-w-xl w-full bg-white dark:bg-[#0F172A] border-2 border-amber-300 dark:border-amber-700 rounded-3xl p-8 shadow-sm">

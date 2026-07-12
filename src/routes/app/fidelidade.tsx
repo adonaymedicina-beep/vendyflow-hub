@@ -15,15 +15,37 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/hooks/use-tenant";
-import { Star, TrendingUp, History, Settings, Award, Calendar, RefreshCcw, AlertCircle } from "lucide-react";
+import {
+  Star,
+  TrendingUp,
+  History,
+  Settings,
+  Award,
+  Calendar,
+  RefreshCcw,
+  AlertCircle,
+} from "lucide-react";
 import { format, subMonths, startOfMonth } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import {
-  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  Legend,
+  ResponsiveContainer,
 } from "recharts";
 import { PlanGate } from "@/components/PlanGate";
 
@@ -250,7 +272,10 @@ function FidelidadePage() {
             ) : (
               (niveisQuery.data ?? []).map((nivel: any) => (
                 <Card key={nivel.id} className="relative overflow-hidden">
-                  <div className="absolute top-0 left-0 w-full h-1" style={{ backgroundColor: nivel.cor }} />
+                  <div
+                    className="absolute top-0 left-0 w-full h-1"
+                    style={{ backgroundColor: nivel.cor }}
+                  />
                   <CardHeader className="pb-2">
                     <CardTitle className="text-lg flex items-center justify-between">
                       {nivel.nome}
@@ -276,7 +301,8 @@ function FidelidadePage() {
                   Engajamento — últimos 6 meses
                 </CardTitle>
                 <CardDescription>
-                  {modo === "pontos" ? "Pontos" : "Cashback (centavos)"} creditados/debitados por mês
+                  {modo === "pontos" ? "Pontos" : "Cashback (centavos)"} creditados/debitados por
+                  mês
                 </CardDescription>
               </CardHeader>
               <CardContent className="h-[300px]">
@@ -292,19 +318,35 @@ function FidelidadePage() {
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={chartData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
                       <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" />
-                      <XAxis dataKey="mes" tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
+                      <XAxis
+                        dataKey="mes"
+                        tick={{ fontSize: 11 }}
+                        axisLine={false}
+                        tickLine={false}
+                      />
                       <YAxis tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
                       <Tooltip
                         contentStyle={{ borderRadius: 12, fontSize: 12 }}
                         formatter={(v: number, name: string) =>
-                          name === "clientesAtivos" ? [`${v} cliente(s)`, "Clientes ativos"]
+                          name === "clientesAtivos"
+                            ? [`${v} cliente(s)`, "Clientes ativos"]
                             : [`${v.toLocaleString("pt-BR")} ${unidade}`, name]
                         }
                       />
                       <Legend wrapperStyle={{ fontSize: 11 }} iconType="circle" />
-                      <Bar dataKey="creditos" name="Créditos" fill="#16a34a" radius={[4, 4, 0, 0]} />
+                      <Bar
+                        dataKey="creditos"
+                        name="Créditos"
+                        fill="#16a34a"
+                        radius={[4, 4, 0, 0]}
+                      />
                       <Bar dataKey="debitos" name="Débitos" fill="#dc2626" radius={[4, 4, 0, 0]} />
-                      <Bar dataKey="clientesAtivos" name="Clientes ativos" fill="#4f3ef5" radius={[4, 4, 0, 0]} />
+                      <Bar
+                        dataKey="clientesAtivos"
+                        name="Clientes ativos"
+                        fill="#4f3ef5"
+                        radius={[4, 4, 0, 0]}
+                      />
                     </BarChart>
                   </ResponsiveContainer>
                 )}
@@ -326,14 +368,19 @@ function FidelidadePage() {
                 ) : (
                   <div className="space-y-4">
                     {(extratoQuery.data ?? []).slice(0, 5).map((item) => (
-                      <div key={item.id} className="flex justify-between items-center border-b pb-2 last:border-0">
+                      <div
+                        key={item.id}
+                        className="flex justify-between items-center border-b pb-2 last:border-0"
+                      >
                         <div>
                           <p className="font-medium">{item.clientes?.nome ?? "Cliente"}</p>
                           <p className="text-xs text-muted-foreground">
                             {format(new Date(item.created_at), "dd MMM HH:mm", { locale: ptBR })}
                           </p>
                         </div>
-                        <div className={`font-bold ${item.pontos >= 0 ? "text-green-600" : "text-red-600"}`}>
+                        <div
+                          className={`font-bold ${item.pontos >= 0 ? "text-green-600" : "text-red-600"}`}
+                        >
                           {item.pontos >= 0 ? "+" : ""}
                           {item.pontos}
                           <span className="text-[10px] ml-1 uppercase">{unidade}</span>
@@ -354,7 +401,9 @@ function FidelidadePage() {
                 <Settings className="h-5 w-5" />
                 Regras de Pontuação
               </CardTitle>
-              <CardDescription>Defina como seus clientes ganham e perdem benefícios.</CardDescription>
+              <CardDescription>
+                Defina como seus clientes ganham e perdem benefícios.
+              </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -363,9 +412,13 @@ function FidelidadePage() {
                     <Label>Modo de Fidelidade</Label>
                     <Select
                       value={view.modo_fidelidade}
-                      onValueChange={(val) => saveConfig({ modo_fidelidade: val as "pontos" | "cashback" })}
+                      onValueChange={(val) =>
+                        saveConfig({ modo_fidelidade: val as "pontos" | "cashback" })
+                      }
                     >
-                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="pontos">Pontos (Ex: R$ 1 = 1 Ponto)</SelectItem>
                         <SelectItem value="cashback">Cashback (Ex: 5% do valor)</SelectItem>
@@ -378,9 +431,13 @@ function FidelidadePage() {
                       <Label>Pontos por cada R$ 1,00 gasto</Label>
                       <div className="flex items-center gap-2">
                         <Input
-                          type="number" step="0.1" min="0"
+                          type="number"
+                          step="0.1"
+                          min="0"
                           value={view.pontos_por_real}
-                          onChange={(e) => setDraft({ ...draft, pontos_por_real: parseFloat(e.target.value) || 0 })}
+                          onChange={(e) =>
+                            setDraft({ ...draft, pontos_por_real: parseFloat(e.target.value) || 0 })
+                          }
                         />
                         <Button variant="outline" size="icon" onClick={() => saveConfig({})}>
                           <RefreshCcw className="h-4 w-4" />
@@ -392,9 +449,17 @@ function FidelidadePage() {
                       <Label>Percentual de Cashback (%)</Label>
                       <div className="flex items-center gap-2">
                         <Input
-                          type="number" step="0.1" min="0" max="100"
+                          type="number"
+                          step="0.1"
+                          min="0"
+                          max="100"
                           value={view.cashback_percentual}
-                          onChange={(e) => setDraft({ ...draft, cashback_percentual: parseFloat(e.target.value) || 0 })}
+                          onChange={(e) =>
+                            setDraft({
+                              ...draft,
+                              cashback_percentual: parseFloat(e.target.value) || 0,
+                            })
+                          }
                         />
                         <Button variant="outline" size="icon" onClick={() => saveConfig({})}>
                           <RefreshCcw className="h-4 w-4" />
@@ -412,9 +477,12 @@ function FidelidadePage() {
                     </Label>
                     <div className="flex items-center gap-2">
                       <Input
-                        type="number" min="1"
+                        type="number"
+                        min="1"
                         value={view.validade_dias}
-                        onChange={(e) => setDraft({ ...draft, validade_dias: parseInt(e.target.value) || 365 })}
+                        onChange={(e) =>
+                          setDraft({ ...draft, validade_dias: parseInt(e.target.value) || 365 })
+                        }
                       />
                       <Button variant="outline" size="icon" onClick={() => saveConfig({})}>
                         <RefreshCcw className="h-4 w-4" />
@@ -471,19 +539,28 @@ function FidelidadePage() {
                         const credito = item.pontos >= 0;
                         return (
                           <tr key={item.id} className="border-b">
-                            <td className="px-6 py-4">{format(new Date(item.created_at), "dd/MM/yyyy HH:mm")}</td>
+                            <td className="px-6 py-4">
+                              {format(new Date(item.created_at), "dd/MM/yyyy HH:mm")}
+                            </td>
                             <td className="px-6 py-4 font-medium">{item.clientes?.nome ?? "—"}</td>
                             <td className="px-6 py-4">
-                              <span className={`px-2 py-1 rounded text-[10px] font-bold uppercase ${
-                                credito ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"
-                              }`}>
+                              <span
+                                className={`px-2 py-1 rounded text-[10px] font-bold uppercase ${
+                                  credito
+                                    ? "bg-green-100 text-green-700"
+                                    : "bg-red-100 text-red-700"
+                                }`}
+                              >
                                 {credito ? "crédito" : "débito"}
                               </span>
                             </td>
                             <td className="px-6 py-4 font-bold">
-                              {credito ? "+" : ""}{item.pontos} {unidade}
+                              {credito ? "+" : ""}
+                              {item.pontos} {unidade}
                             </td>
-                            <td className="px-6 py-4 text-muted-foreground">{item.descricao ?? "—"}</td>
+                            <td className="px-6 py-4 text-muted-foreground">
+                              {item.descricao ?? "—"}
+                            </td>
                           </tr>
                         );
                       })}

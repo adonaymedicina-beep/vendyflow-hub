@@ -15,8 +15,18 @@ import { supabase } from "@/integrations/supabase/client";
 // jszip é carregado sob demanda dentro de baixarPacoteXml() (~90KB gzip).
 
 const MESES_LONGO = [
-  "janeiro", "fevereiro", "março", "abril", "maio", "junho",
-  "julho", "agosto", "setembro", "outubro", "novembro", "dezembro",
+  "janeiro",
+  "fevereiro",
+  "março",
+  "abril",
+  "maio",
+  "junho",
+  "julho",
+  "agosto",
+  "setembro",
+  "outubro",
+  "novembro",
+  "dezembro",
 ];
 
 function csvEscape(v: unknown): string {
@@ -44,7 +54,10 @@ function downloadBlob(content: BlobPart, filename: string, mime: string) {
 
 /** Sanitiza componente de nome de arquivo (remove barras/controle). */
 function safeName(s: string | null | undefined, fallback: string): string {
-  const v = (s ?? "").toString().replace(/[^A-Za-z0-9._-]+/g, "_").replace(/^_+|_+$/g, "");
+  const v = (s ?? "")
+    .toString()
+    .replace(/[^A-Za-z0-9._-]+/g, "_")
+    .replace(/^_+|_+$/g, "");
   return v.length > 0 ? v.slice(0, 80) : fallback;
 }
 
@@ -58,7 +71,9 @@ async function baixarXmlNota(xmlUrl: string | null | undefined): Promise<string 
   if (!xmlUrl) return null;
   try {
     // Detecta caminho Storage: /storage/v1/object/(public|sign|authenticated)/{bucket}/{path}
-    const storageMatch = xmlUrl.match(/\/storage\/v1\/object\/(?:public|sign|authenticated)\/([^/]+)\/(.+?)(?:\?.*)?$/);
+    const storageMatch = xmlUrl.match(
+      /\/storage\/v1\/object\/(?:public|sign|authenticated)\/([^/]+)\/(.+?)(?:\?.*)?$/,
+    );
     if (storageMatch) {
       const [, bucket, path] = storageMatch;
       const { data, error } = await supabase.storage.from(bucket).createSignedUrl(path, 300);
@@ -97,7 +112,9 @@ export async function exportarXmlNotasFiscais(opts: {
 
   let q = supabase
     .from("notas_fiscais")
-    .select("numero, serie, chave_acesso, tipo, status, valor_total, data_emissao, ambiente, xml_url")
+    .select(
+      "numero, serie, chave_acesso, tipo, status, valor_total, data_emissao, ambiente, xml_url",
+    )
     .eq("tenant_id", tenantId)
     .eq("status", "autorizada")
     .order("data_emissao", { ascending: true });
@@ -121,7 +138,17 @@ export async function exportarXmlNotasFiscais(opts: {
   const pasta = zip.folder("xmls")!;
 
   const manifesto: (string | number | null | undefined)[][] = [
-    ["numero", "serie", "chave_acesso", "tipo", "status", "valor_total", "data_emissao", "ambiente", "arquivo_xml"],
+    [
+      "numero",
+      "serie",
+      "chave_acesso",
+      "tipo",
+      "status",
+      "valor_total",
+      "data_emissao",
+      "ambiente",
+      "arquivo_xml",
+    ],
   ];
   const pendentes: (string | number | null | undefined)[][] = [
     ["numero", "serie", "chave_acesso", "tipo", "data_emissao", "motivo"],
@@ -132,26 +159,46 @@ export async function exportarXmlNotasFiscais(opts: {
   const LOTE = 6;
   for (let i = 0; i < rows.length; i += LOTE) {
     const slice = rows.slice(i, i + LOTE);
-    const resultados = await Promise.all(slice.map(async (r) => ({
-      row: r,
-      xml: await baixarXmlNota(r.xml_url),
-    })));
+    const resultados = await Promise.all(
+      slice.map(async (r) => ({
+        row: r,
+        xml: await baixarXmlNota(r.xml_url),
+      })),
+    );
     for (const { row, xml } of resultados) {
       const nome = `NFe-${safeName(row.numero, "sem-numero")}-${safeName(row.chave_acesso, "sem-chave")}.xml`;
       if (xml) {
         pasta.file(nome, xml);
         manifesto.push([
-          row.numero, row.serie, row.chave_acesso, row.tipo, row.status,
-          row.valor_total, row.data_emissao, row.ambiente, `xmls/${nome}`,
+          row.numero,
+          row.serie,
+          row.chave_acesso,
+          row.tipo,
+          row.status,
+          row.valor_total,
+          row.data_emissao,
+          row.ambiente,
+          `xmls/${nome}`,
         ]);
         baixados++;
       } else {
         manifesto.push([
-          row.numero, row.serie, row.chave_acesso, row.tipo, row.status,
-          row.valor_total, row.data_emissao, row.ambiente, "PENDENTE",
+          row.numero,
+          row.serie,
+          row.chave_acesso,
+          row.tipo,
+          row.status,
+          row.valor_total,
+          row.data_emissao,
+          row.ambiente,
+          "PENDENTE",
         ]);
         pendentes.push([
-          row.numero, row.serie, row.chave_acesso, row.tipo, row.data_emissao,
+          row.numero,
+          row.serie,
+          row.chave_acesso,
+          row.tipo,
+          row.data_emissao,
           row.xml_url ? "XML inacessível (verifique acesso ao provedor)" : "Sem xml_url registrada",
         ]);
       }
@@ -239,8 +286,8 @@ export async function exportarRelatorioAnual(opts: {
 
   if (vendasRes.error) throw vendasRes.error;
   const vendas = vendasRes.data ?? [];
-  const lancamentos = lancRes.error ? [] : lancRes.data ?? [];
-  const impostos = vencimentosRes.error ? [] : vencimentosRes.data ?? [];
+  const lancamentos = lancRes.error ? [] : (lancRes.data ?? []);
+  const impostos = vencimentosRes.error ? [] : (vencimentosRes.data ?? []);
 
   const meses = Array.from({ length: 12 }, () => ({
     faturamento: 0,
@@ -278,9 +325,8 @@ export async function exportarRelatorioAnual(opts: {
   const totalImpAPagar = meses.reduce((s, m) => s + m.impostosAPagar, 0);
   // Margem operacional gerencial: NÃO é margem líquida — não inclui
   // impostos ainda não lançados nem custos indiretos.
-  const margemOperacional = totalFat > 0
-    ? ((totalFat - totalDesp - totalImpPagos) / totalFat) * 100
-    : 0;
+  const margemOperacional =
+    totalFat > 0 ? ((totalFat - totalDesp - totalImpPagos) / totalFat) * 100 : 0;
 
   const rows: (string | number)[][] = [
     [`Relatório anual — ${ano}`],
@@ -332,12 +378,14 @@ export async function exportarRelatorioAnual(opts: {
   return { ano };
 }
 
-
 /**
  * Gera link assinado (5 min) para arquivo privado no Supabase Storage.
  * Retorna null quando não há caminho — o chamador não deve exibir o botão.
  */
-export async function gerarLinkArquivo(bucket: string, path: string | null | undefined): Promise<string | null> {
+export async function gerarLinkArquivo(
+  bucket: string,
+  path: string | null | undefined,
+): Promise<string | null> {
   if (!path) return null;
   const { data, error } = await supabase.storage.from(bucket).createSignedUrl(path, 300);
   if (error || !data?.signedUrl) return null;

@@ -23,8 +23,20 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 export const Route = createFileRoute("/app/trocas")({
   component: TrocasPage,
@@ -70,7 +82,9 @@ function TrocasPage() {
       if (!tenantId) return [];
       const { data, error } = await supabase
         .from("trocas")
-        .select("id, tipo, motivo, status, observacoes, created_at, cliente_id, venda_id, clientes(nome)")
+        .select(
+          "id, tipo, motivo, status, observacoes, created_at, cliente_id, venda_id, clientes(nome)",
+        )
         .eq("tenant_id", tenantId)
         .order("created_at", { ascending: false });
       if (error) throw error;
@@ -157,14 +171,22 @@ function TrocasPage() {
 
             if (horas <= 24) {
               // Dentro de 24h: cancelamento direto na SEFAZ
-              const { data: cancRes, error: cancErr } = await supabase.functions.invoke("cancelar-nfce", {
-                body: { nota_id: notaOriginal.id, justificativa: `Cancelamento por ${troca.tipo} solicitada pelo cliente` },
-              });
+              const { data: cancRes, error: cancErr } = await supabase.functions.invoke(
+                "cancelar-nfce",
+                {
+                  body: {
+                    nota_id: notaOriginal.id,
+                    justificativa: `Cancelamento por ${troca.tipo} solicitada pelo cliente`,
+                  },
+                },
+              );
               if (cancErr) throw new Error(`Falha ao cancelar NF: ${cancErr.message}`);
               fiscalInfo.status = (cancRes as any)?.status;
               fiscalInfo.motivo = (cancRes as any)?.motivo;
               if (fiscalInfo.status !== "cancelada") {
-                throw new Error(`Cancelamento fiscal não autorizado: ${fiscalInfo.motivo ?? fiscalInfo.status ?? "erro"}`);
+                throw new Error(
+                  `Cancelamento fiscal não autorizado: ${fiscalInfo.motivo ?? fiscalInfo.status ?? "erro"}`,
+                );
               }
             } else {
               // Após 24h: emite NF-e de devolução referenciando a original
@@ -179,7 +201,9 @@ function TrocasPage() {
               fiscalInfo.status = (emRes as any)?.status;
               fiscalInfo.motivo = (emRes as any)?.motivo;
               if (fiscalInfo.status !== "autorizada" && fiscalInfo.status !== "processando") {
-                throw new Error(`NF de devolução rejeitada: ${fiscalInfo.motivo ?? fiscalInfo.status ?? "erro"}`);
+                throw new Error(
+                  `NF de devolução rejeitada: ${fiscalInfo.motivo ?? fiscalInfo.status ?? "erro"}`,
+                );
               }
             }
           }
@@ -196,10 +220,12 @@ function TrocasPage() {
         if (itens && itens.length > 0) {
           for (const item of itens) {
             if (item.variante_id) {
-              await supabase.rpc("increment_estoque" as any, {
-                p_variante_id: item.variante_id,
-                p_quantidade: item.quantidade,
-              }).maybeSingle();
+              await supabase
+                .rpc("increment_estoque" as any, {
+                  p_variante_id: item.variante_id,
+                  p_quantidade: item.quantidade,
+                })
+                .maybeSingle();
               // Fallback direto caso o RPC não exista ainda:
               const { data: variante } = await supabase
                 .from("produto_variantes")
@@ -259,10 +285,7 @@ function TrocasPage() {
       }
 
       // 4. Atualiza status da troca
-      const { error } = await supabase
-        .from("trocas")
-        .update({ status: "concluida" })
-        .eq("id", id);
+      const { error } = await supabase.from("trocas").update({ status: "concluida" }).eq("id", id);
       if (error) throw error;
 
       return fiscalInfo;
@@ -286,7 +309,6 @@ function TrocasPage() {
     },
     onError: (e: any) => toast.error(e?.message ?? "Erro ao concluir troca"),
   });
-
 
   const filtradas = (trocas.data ?? []).filter((t) => t.status === filtro);
 
@@ -328,12 +350,17 @@ function TrocasPage() {
       ) : filtradas.length === 0 ? (
         <div className="bg-white p-12 rounded-2xl border border-dashed text-center">
           <RefreshCw className="w-12 h-12 mx-auto text-slate-300 mb-2" />
-          <p className="font-black text-slate-500">Nenhuma troca {STATUS_LABEL[filtro].toLowerCase()}</p>
+          <p className="font-black text-slate-500">
+            Nenhuma troca {STATUS_LABEL[filtro].toLowerCase()}
+          </p>
         </div>
       ) : (
         <div className="space-y-3">
           {filtradas.map((t) => (
-            <div key={t.id} className="bg-white p-4 rounded-2xl border flex items-center justify-between gap-4">
+            <div
+              key={t.id}
+              className="bg-white p-4 rounded-2xl border flex items-center justify-between gap-4"
+            >
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
                   <span className="font-black truncate">{t.clientes?.nome ?? "Cliente"}</span>
@@ -347,7 +374,9 @@ function TrocasPage() {
                 </div>
               </div>
               <div className="flex items-center gap-2 shrink-0">
-                <Badge className={`${STATUS_CLASS[t.status]} font-black`}>{STATUS_LABEL[t.status]}</Badge>
+                <Badge className={`${STATUS_CLASS[t.status]} font-black`}>
+                  {STATUS_LABEL[t.status]}
+                </Badge>
                 {t.status === "pendente" && (
                   <>
                     <Button size="sm" variant="outline" onClick={() => rejeitar.mutate(t.id)}>
@@ -462,7 +491,8 @@ function NovaTrocaDialog({
               <SelectContent>
                 {vendasCliente.data!.map((v: any) => (
                   <SelectItem key={v.id} value={v.id}>
-                    {new Date(v.created_at).toLocaleDateString("pt-BR")} · R$ {(v.total / 100).toFixed(2)}
+                    {new Date(v.created_at).toLocaleDateString("pt-BR")} · R${" "}
+                    {(v.total / 100).toFixed(2)}
                   </SelectItem>
                 ))}
               </SelectContent>

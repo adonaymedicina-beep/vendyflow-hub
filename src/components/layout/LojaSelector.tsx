@@ -11,13 +11,7 @@
  */
 
 import React from "react";
-import { 
-  Building2, 
-  ChevronDown, 
-  Globe, 
-  PlusCircle,
-  Check
-} from "lucide-react";
+import { Building2, ChevronDown, Globe, PlusCircle, Check } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -34,7 +28,6 @@ import { useTenant } from "@/hooks/use-tenant";
 import { useMultiLojaStore } from "@/hooks/use-multi-loja";
 import { Logo } from "@/components/Logo";
 
-
 export function LojaSelector() {
   const { tenantId, checkFeature } = useTenant();
   const rawSelectedLojaId = useMultiLojaStore((s) => s.selectedLojaId);
@@ -42,7 +35,6 @@ export function LojaSelector() {
   const selectedLojaId = typeof rawSelectedLojaId === "string" ? rawSelectedLojaId : null;
   const navigate = useNavigate();
   const isMultiLoja = !!checkFeature("multi_loja");
-
 
   const lojasQuery = useQuery({
     queryKey: ["lojas", tenantId],
@@ -61,7 +53,7 @@ export function LojaSelector() {
   });
   const lojas = Array.isArray(lojasQuery.data) ? lojasQuery.data : [];
 
-  const selectedLoja = lojas?.find(l => l.id === selectedLojaId);
+  const selectedLoja = lojas?.find((l) => l.id === selectedLojaId);
 
   if (!isMultiLoja) {
     return (
@@ -75,8 +67,8 @@ export function LojaSelector() {
     <div className="p-4">
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button 
-            variant="ghost" 
+          <Button
+            variant="ghost"
             className="w-full flex items-center justify-between p-2 h-auto hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800"
           >
             <div className="flex items-center gap-3 text-left">
@@ -98,7 +90,7 @@ export function LojaSelector() {
         <DropdownMenuContent className="w-56" align="start">
           <DropdownMenuLabel>Selecionar Loja</DropdownMenuLabel>
           <DropdownMenuSeparator />
-          <DropdownMenuItem 
+          <DropdownMenuItem
             onClick={() => setSelectedLojaId(null)}
             className="flex items-center justify-between"
           >
@@ -110,7 +102,7 @@ export function LojaSelector() {
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           {lojas?.map((loja) => (
-            <DropdownMenuItem 
+            <DropdownMenuItem
               key={loja.id}
               onClick={() => setSelectedLojaId(loja.id)}
               className="flex items-center justify-between"
@@ -130,7 +122,6 @@ export function LojaSelector() {
             <PlusCircle className="w-4 h-4 mr-2" />
             Nova Loja
           </DropdownMenuItem>
-
         </DropdownMenuContent>
       </DropdownMenu>
     </div>

@@ -32,7 +32,9 @@ export const sendCrediarioCobrancaWhatsapp = createServerFn({ method: "POST" })
     // 1) Parcela + cliente + tenant
     const { data: parcela, error: pErr } = await supabase
       .from("crediario_parcelas")
-      .select("id, tenant_id, cliente_id, numero_parcela, valor, data_vencimento, link_boleto, status")
+      .select(
+        "id, tenant_id, cliente_id, numero_parcela, valor, data_vencimento, link_boleto, status",
+      )
       .eq("id", data.parcela_id)
       .maybeSingle();
 

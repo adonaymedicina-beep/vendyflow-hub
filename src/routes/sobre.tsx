@@ -136,9 +136,13 @@ function Sobre() {
       {/* NAV */}
       <nav className="snav">
         <div className="snav-in">
-          <Link to="/" className="slogo" aria-label="Vendy360"><Logo height={108} /></Link>
+          <Link to="/" className="slogo" aria-label="Vendy360">
+            <Logo height={108} />
+          </Link>
           <Link to="/" className="sback">
-            <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+            <svg viewBox="0 0 24 24">
+              <polyline points="15 18 9 12 15 6" />
+            </svg>
             Voltar ao início
           </Link>
         </div>
@@ -148,39 +152,82 @@ function Sobre() {
       <header className="hero">
         <div className="hero-in">
           <div className="hero-badge">Conheça o Vendy360</div>
-          <h1>O futuro da gestão para <em>lojas</em> começa aqui.</h1>
-          <p className="hero-sub">Criamos o Vendy360 para simplificar a gestão, aumentar as vendas e ajudar lojistas a crescerem com tecnologia, automação e inteligência.</p>
+          <h1>
+            O futuro da gestão para <em>lojas</em> começa aqui.
+          </h1>
+          <p className="hero-sub">
+            Criamos o Vendy360 para simplificar a gestão, aumentar as vendas e ajudar lojistas a
+            crescerem com tecnologia, automação e inteligência.
+          </p>
           <div className="hero-cta">
-            <Link to="/cadastro" className="bp">Teste grátis por 7 dias →</Link>
-            <a href="#historia" className="bo">Conheça nossa história</a>
+            <Link to="/cadastro" className="bp">
+              Teste grátis por 7 dias →
+            </Link>
+            <a href="#historia" className="bo">
+              Conheça nossa história
+            </a>
           </div>
         </div>
       </header>
 
       {/* HISTÓRIA */}
-      <section className="sec" id="historia" style={{background:"#FAFAFA"}}>
+      <section className="sec" id="historia" style={{ background: "#FAFAFA" }}>
         <div className="wrap">
           <div className="split">
             <div>
               <span className="s-tag">Nossa história</span>
-              <h2 className="stitle" style={{marginTop:16}}>Nascemos para resolver um problema <em>real</em> do varejo.</h2>
-              <p>O Vendy360 nasceu ao observar uma realidade comum no varejo de moda: lojas usando diversos sistemas separados para controlar vendas, estoque, financeiro, clientes e metas.</p>
-              <p>Essa falta de integração consumia tempo, aumentava erros e dificultava o crescimento do negócio. Decidimos criar uma plataforma completa, moderna e inteligente, capaz de reunir tudo em um único lugar.</p>
-              <p>Hoje seguimos evoluindo diariamente para entregar tecnologia que realmente gera resultados.</p>
+              <h2 className="stitle" style={{ marginTop: 16 }}>
+                Nascemos para resolver um problema <em>real</em> do varejo.
+              </h2>
+              <p>
+                O Vendy360 nasceu ao observar uma realidade comum no varejo de moda: lojas usando
+                diversos sistemas separados para controlar vendas, estoque, financeiro, clientes e
+                metas.
+              </p>
+              <p>
+                Essa falta de integração consumia tempo, aumentava erros e dificultava o crescimento
+                do negócio. Decidimos criar uma plataforma completa, moderna e inteligente, capaz de
+                reunir tudo em um único lugar.
+              </p>
+              <p>
+                Hoje seguimos evoluindo diariamente para entregar tecnologia que realmente gera
+                resultados.
+              </p>
             </div>
-            <div style={{position:"relative"}}>
-              <div className="art" style={{display:"flex",alignItems:"center",justifyContent:"center",padding:32}}>
+            <div style={{ position: "relative" }}>
+              <div
+                className="art"
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  padding: 32,
+                }}
+              >
                 <div className="art-panel">
                   <div className="art-panel-h">
                     <div className="art-av">V</div>
-                    <div><div className="art-panel-t">Tudo em um só lugar</div><div className="art-panel-s">Operação unificada</div></div>
+                    <div>
+                      <div className="art-panel-t">Tudo em um só lugar</div>
+                      <div className="art-panel-s">Operação unificada</div>
+                    </div>
                   </div>
-                  <div className="art-row"><span className="art-ck">✓</span>PDV e Caixa</div>
-                  <div className="art-row"><span className="art-ck">✓</span>Estoque inteligente</div>
-                  <div className="art-row"><span className="art-ck">✓</span>CRM e clientes</div>
-                  <div className="art-row"><span className="art-ck">✓</span>Financeiro e metas</div>
+                  <div className="art-row">
+                    <span className="art-ck">✓</span>PDV e Caixa
+                  </div>
+                  <div className="art-row">
+                    <span className="art-ck">✓</span>Estoque inteligente
+                  </div>
+                  <div className="art-row">
+                    <span className="art-ck">✓</span>CRM e clientes
+                  </div>
+                  <div className="art-row">
+                    <span className="art-ck">✓</span>Financeiro e metas
+                  </div>
                 </div>
-                <div className="art-tag" style={{top:24,right:16}}>+30 módulos</div>
+                <div className="art-tag" style={{ top: 24, right: 16 }}>
+                  +30 módulos
+                </div>
               </div>
             </div>
           </div>
@@ -191,26 +238,56 @@ function Sobre() {
       <section className="sec" id="proposito">
         <div className="wrap">
           <div className="split">
-            <div style={{position:"relative"}}>
-              <div className="art" style={{background:"linear-gradient(135deg,#8B5CF6,#1A56DB)",display:"flex",alignItems:"center",justifyContent:"center",padding:32}}>
+            <div style={{ position: "relative" }}>
+              <div
+                className="art"
+                style={{
+                  background: "linear-gradient(135deg,#8B5CF6,#1A56DB)",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  padding: 32,
+                }}
+              >
                 <div className="art-panel">
                   <div className="art-panel-h">
-                    <div className="art-av" style={{background:"linear-gradient(135deg,#8B5CF6,#1A56DB)"}}>L</div>
+                    <div
+                      className="art-av"
+                      style={{ background: "linear-gradient(135deg,#8B5CF6,#1A56DB)" }}
+                    >
+                      L
+                    </div>
                     <div>
                       <div className="art-panel-t">Lu Bot</div>
-                      <div className="art-panel-s" style={{display:"flex",alignItems:"center",gap:5}}><span className="online-dot"></span>Automação ativa</div>
+                      <div
+                        className="art-panel-s"
+                        style={{ display: "flex", alignItems: "center", gap: 5 }}
+                      >
+                        <span className="online-dot"></span>Automação ativa
+                      </div>
                     </div>
                   </div>
-                  <div className="bubble">Oi Marina! Seu pedido está pronto para retirada na loja. Qualquer dúvida, estou por aqui.</div>
+                  <div className="bubble">
+                    Oi Marina! Seu pedido está pronto para retirada na loja. Qualquer dúvida, estou
+                    por aqui.
+                  </div>
                   <div className="bubble-meta">Enviado automaticamente · 14:32</div>
                 </div>
-                <div className="art-tag" style={{bottom:20,left:16,color:"#16a34a"}}>Automação ativa</div>
+                <div className="art-tag" style={{ bottom: 20, left: 16, color: "#16a34a" }}>
+                  Automação ativa
+                </div>
               </div>
             </div>
             <div>
               <span className="s-tag">Nosso propósito</span>
-              <h2 className="stitle" style={{marginTop:16}}>A tecnologia deve <em>simplificar</em> a rotina de quem empreende.</h2>
-              <p>Acreditamos que a tecnologia deve simplificar a rotina do empreendedor. Nosso objetivo é eliminar processos manuais, integrar toda a operação da loja e permitir que o lojista foque no que realmente importa.</p>
+              <h2 className="stitle" style={{ marginTop: 16 }}>
+                A tecnologia deve <em>simplificar</em> a rotina de quem empreende.
+              </h2>
+              <p>
+                Acreditamos que a tecnologia deve simplificar a rotina do empreendedor. Nosso
+                objetivo é eliminar processos manuais, integrar toda a operação da loja e permitir
+                que o lojista foque no que realmente importa.
+              </p>
               <p>Vender mais, crescer e oferecer uma melhor experiência aos seus clientes.</p>
             </div>
           </div>
@@ -218,18 +295,37 @@ function Sobre() {
       </section>
 
       {/* MISSÃO / VISÃO */}
-      <section className="sec" style={{background:"#FAFAFA"}}>
+      <section className="sec" style={{ background: "#FAFAFA" }}>
         <div className="wrap">
           <div className="mv">
             <div className="mv-card">
-              <div className="mv-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg></div>
+              <div className="mv-ic">
+                <svg viewBox="0 0 24 24">
+                  <circle cx="12" cy="12" r="9" />
+                  <circle cx="12" cy="12" r="4" />
+                </svg>
+              </div>
               <h3>Missão</h3>
-              <p>Transformar a gestão das lojas através da tecnologia. Desenvolvemos soluções que simplificam processos, automatizam tarefas e ajudam nossos clientes a vender mais, economizar tempo e tomar melhores decisões.</p>
+              <p>
+                Transformar a gestão das lojas através da tecnologia. Desenvolvemos soluções que
+                simplificam processos, automatizam tarefas e ajudam nossos clientes a vender mais,
+                economizar tempo e tomar melhores decisões.
+              </p>
             </div>
             <div className="mv-card">
-              <div className="mv-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></div>
+              <div className="mv-ic">
+                <svg viewBox="0 0 24 24">
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="2" y1="12" x2="22" y2="12" />
+                  <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+                </svg>
+              </div>
               <h3>Visão</h3>
-              <p>Ser a plataforma de gestão mais completa e inovadora para o varejo de moda da América Latina. Queremos que qualquer lojista consiga administrar seu negócio de forma simples, inteligente e escalável.</p>
+              <p>
+                Ser a plataforma de gestão mais completa e inovadora para o varejo de moda da
+                América Latina. Queremos que qualquer lojista consiga administrar seu negócio de
+                forma simples, inteligente e escalável.
+              </p>
             </div>
           </div>
         </div>
@@ -240,21 +336,98 @@ function Sobre() {
         <div className="wrap">
           <div className="shead">
             <span className="s-tag">Nossos valores</span>
-            <h2 className="stitle" style={{marginTop:12}}>O que nos guia <em>todos os dias.</em></h2>
+            <h2 className="stitle" style={{ marginTop: 12 }}>
+              O que nos guia <em>todos os dias.</em>
+            </h2>
           </div>
           <div className="vgrid">
             {[
-              {t:"Simplicidade",d:"Criamos soluções intuitivas que qualquer lojista consegue usar.",icon:<path d="M5 12l5 5L20 7"/>},
-              {t:"Inovação",d:"Estamos em constante evolução para estar sempre à frente.",icon:<><path d="M13 2L4.5 13H12l-1 9 8.5-11H12l1-9z"/></>},
-              {t:"Foco no cliente",d:"Cada funcionalidade nasceu de um problema real de lojistas.",icon:<><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></>},
-              {t:"Transparência",d:"Construímos relações de confiança com nossos clientes.",icon:<><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></>},
-              {t:"Excelência",d:"Qualidade e cuidado em cada detalhe do produto.",icon:<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.3l6.1-.7L12 3z"/>},
-              {t:"Resultado",d:"Tecnologia que precisa gerar crescimento mensurável.",icon:<><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/><line x1="22" y1="20" x2="2" y2="20"/></>},
-              {t:"Comprometimento",d:"O sucesso dos nossos clientes é o nosso sucesso.",icon:<><path d="M8 12l3 3 5-5"/><path d="M2 10l4-4 4 3 4-3 4 4"/></>},
-              {t:"Segurança",d:"Proteção de dados sempre em primeiro lugar.",icon:<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>},
+              {
+                t: "Simplicidade",
+                d: "Criamos soluções intuitivas que qualquer lojista consegue usar.",
+                icon: <path d="M5 12l5 5L20 7" />,
+              },
+              {
+                t: "Inovação",
+                d: "Estamos em constante evolução para estar sempre à frente.",
+                icon: (
+                  <>
+                    <path d="M13 2L4.5 13H12l-1 9 8.5-11H12l1-9z" />
+                  </>
+                ),
+              },
+              {
+                t: "Foco no cliente",
+                d: "Cada funcionalidade nasceu de um problema real de lojistas.",
+                icon: (
+                  <>
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                    <circle cx="9" cy="7" r="4" />
+                  </>
+                ),
+              },
+              {
+                t: "Transparência",
+                d: "Construímos relações de confiança com nossos clientes.",
+                icon: (
+                  <>
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </>
+                ),
+              },
+              {
+                t: "Excelência",
+                d: "Qualidade e cuidado em cada detalhe do produto.",
+                icon: (
+                  <path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.3l6.1-.7L12 3z" />
+                ),
+              },
+              {
+                t: "Resultado",
+                d: "Tecnologia que precisa gerar crescimento mensurável.",
+                icon: (
+                  <>
+                    <line x1="18" y1="20" x2="18" y2="10" />
+                    <line x1="12" y1="20" x2="12" y2="4" />
+                    <line x1="6" y1="20" x2="6" y2="14" />
+                    <line x1="22" y1="20" x2="2" y2="20" />
+                  </>
+                ),
+              },
+              {
+                t: "Comprometimento",
+                d: "O sucesso dos nossos clientes é o nosso sucesso.",
+                icon: (
+                  <>
+                    <path d="M8 12l3 3 5-5" />
+                    <path d="M2 10l4-4 4 3 4-3 4 4" />
+                  </>
+                ),
+              },
+              {
+                t: "Segurança",
+                d: "Proteção de dados sempre em primeiro lugar.",
+                icon: <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />,
+              },
             ].map((v) => (
               <div className="vcard" key={v.t}>
-                <div className="vic"><svg viewBox="0 0 24 24" style={{width:20,height:20,stroke:"currentColor",fill:"none",strokeWidth:1.8,strokeLinecap:"round",strokeLinejoin:"round"}}>{v.icon}</svg></div>
+                <div className="vic">
+                  <svg
+                    viewBox="0 0 24 24"
+                    style={{
+                      width: 20,
+                      height: 20,
+                      stroke: "currentColor",
+                      fill: "none",
+                      strokeWidth: 1.8,
+                      strokeLinecap: "round",
+                      strokeLinejoin: "round",
+                    }}
+                  >
+                    {v.icon}
+                  </svg>
+                </div>
                 <h4>{v.t}</h4>
                 <p>{v.d}</p>
               </div>
@@ -264,29 +437,53 @@ function Sobre() {
       </section>
 
       {/* COMPROMISSO */}
-      <section className="sec" id="compromisso" style={{background:"#FAFAFA"}}>
+      <section className="sec" id="compromisso" style={{ background: "#FAFAFA" }}>
         <div className="wrap">
           <div className="split">
             <div>
               <span className="s-tag">Nosso compromisso</span>
-              <h2 className="stitle" style={{marginTop:16}}>Comprometidos com o <em>sucesso</em> da sua loja.</h2>
-              <p>Mais do que desenvolver um software, queremos construir uma parceria duradoura com cada cliente.</p>
-              <p>Evoluímos constantemente nossa plataforma para entregar inovação, estabilidade, segurança e ferramentas que realmente ajudam nossos clientes a crescer.</p>
+              <h2 className="stitle" style={{ marginTop: 16 }}>
+                Comprometidos com o <em>sucesso</em> da sua loja.
+              </h2>
+              <p>
+                Mais do que desenvolver um software, queremos construir uma parceria duradoura com
+                cada cliente.
+              </p>
+              <p>
+                Evoluímos constantemente nossa plataforma para entregar inovação, estabilidade,
+                segurança e ferramentas que realmente ajudam nossos clientes a crescer.
+              </p>
             </div>
-            <div style={{position:"relative"}}>
-              <div className="art" style={{display:"flex",alignItems:"center",justifyContent:"center",padding:32}}>
+            <div style={{ position: "relative" }}>
+              <div
+                className="art"
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  padding: 32,
+                }}
+              >
                 <div className="art-panel">
-                  <div style={{fontSize:12,color:"#667085",fontWeight:500,marginBottom:4}}>Vendas do mês</div>
+                  <div style={{ fontSize: 12, color: "#667085", fontWeight: 500, marginBottom: 4 }}>
+                    Vendas do mês
+                  </div>
                   <div className="kpi-row">
                     <div className="kpi-val">R$ 48,2 mil</div>
                     <div className="kpi-up">+23%</div>
                   </div>
                   <div className="bars">
-                    <i style={{height:"40%"}}></i><i style={{height:"58%"}}></i><i style={{height:"50%"}}></i>
-                    <i style={{height:"72%"}}></i><i style={{height:"64%"}}></i><i style={{height:"95%"}}></i>
+                    <i style={{ height: "40%" }}></i>
+                    <i style={{ height: "58%" }}></i>
+                    <i style={{ height: "50%" }}></i>
+                    <i style={{ height: "72%" }}></i>
+                    <i style={{ height: "64%" }}></i>
+                    <i style={{ height: "95%" }}></i>
                   </div>
                 </div>
-                <div className="art-tag" style={{top:20,right:16,color:"#1A56DB"}}>Meta atingida</div>
+                <div className="art-tag" style={{ top: 20, right: 16, color: "#1A56DB" }}>
+                  Meta atingida
+                </div>
               </div>
             </div>
           </div>
@@ -297,21 +494,55 @@ function Sobre() {
       <footer className="sft">
         <div className="sftg">
           <div>
-            <div className="sflogo"><Logo height={160} className="brightness-0 invert" /></div>
-            <p className="sfdesc">Sistema de gestão completo para lojas de moda, calçados e cosméticos.</p>
-            <p style={{fontSize:11,color:"#667085",marginTop:8}}>CNPJ: 56.190.634/0001-09</p>
+            <div className="sflogo">
+              <Logo height={160} className="brightness-0 invert" />
+            </div>
+            <p className="sfdesc">
+              Sistema de gestão completo para lojas de moda, calçados e cosméticos.
+            </p>
+            <p style={{ fontSize: 11, color: "#667085", marginTop: 8 }}>CNPJ: 56.190.634/0001-09</p>
           </div>
-          <div><h4>Produto</h4><ul><li><a href="/#features">Funcionalidades</a></li><li><a href="/#planos">Planos</a></li></ul></div>
-          <div><h4>Empresa</h4><ul><li><a href="/sobre">Sobre nós</a></li></ul></div>
-          <div><h4>Legal</h4><ul>
-            <li><a href="/termos">Termos de uso</a></li>
-            <li><a href="/privacidade">Privacidade (LGPD)</a></li>
-            <li><a href="/etica">Código de Ética</a></li>
-          </ul></div>
+          <div>
+            <h4>Produto</h4>
+            <ul>
+              <li>
+                <a href="/#features">Funcionalidades</a>
+              </li>
+              <li>
+                <a href="/#planos">Planos</a>
+              </li>
+            </ul>
+          </div>
+          <div>
+            <h4>Empresa</h4>
+            <ul>
+              <li>
+                <a href="/sobre">Sobre nós</a>
+              </li>
+            </ul>
+          </div>
+          <div>
+            <h4>Legal</h4>
+            <ul>
+              <li>
+                <a href="/termos">Termos de uso</a>
+              </li>
+              <li>
+                <a href="/privacidade">Privacidade (LGPD)</a>
+              </li>
+              <li>
+                <a href="/etica">Código de Ética</a>
+              </li>
+            </ul>
+          </div>
         </div>
         <div className="sftb">
           <div>© 2026 Vendy360 Tecnologia Ltda. Todos os direitos reservados.</div>
-          <div className="sftbs"><span>SSL Seguro</span><span>LGPD</span><span>Lei Brasileira</span></div>
+          <div className="sftbs">
+            <span>SSL Seguro</span>
+            <span>LGPD</span>
+            <span>Lei Brasileira</span>
+          </div>
         </div>
       </footer>
     </div>

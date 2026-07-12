@@ -16,7 +16,7 @@ export type ImpostoConfig = {
   id: string;
   nome: string;
   descricao: string | null;
-  frequencia: 'mensal' | 'trimestral' | 'anual';
+  frequencia: "mensal" | "trimestral" | "anual";
   vencimento_fixo: number | null;
   alerta_dias: number[];
 };
@@ -28,32 +28,32 @@ export type ImpostoVencimento = {
   data_vencimento: string;
   valor: number | null;
   competencia: string | null;
-  status: 'pendente' | 'pago' | 'atrasado';
+  status: "pendente" | "pago" | "atrasado";
   pago_em: string | null;
   comprovante_url: string | null;
 };
 
 export const fetchImpostosConfig = async () => {
   const { data, error } = await supabase
-    .from('impostos_config' as any)
-    .select('*')
-    .order('nome');
-  
+    .from("impostos_config" as any)
+    .select("*")
+    .order("nome");
+
   if (error) throw error;
-  return (data as any) as ImpostoConfig[];
+  return data as any as ImpostoConfig[];
 };
 
 export const fetchVencimentos = async (status?: string) => {
   let query = supabase
-    .from('impostos_vencimentos' as any)
-    .select('*')
-    .order('data_vencimento');
-  
+    .from("impostos_vencimentos" as any)
+    .select("*")
+    .order("data_vencimento");
+
   if (status) {
-    query = (query as any).eq('status', status);
+    query = (query as any).eq("status", status);
   }
-  
+
   const { data, error } = await query;
   if (error) throw error;
-  return (data as any) as ImpostoVencimento[];
+  return data as any as ImpostoVencimento[];
 };

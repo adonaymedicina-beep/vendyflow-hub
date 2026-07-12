@@ -10,32 +10,32 @@
  *  - Botões/ícones sem ação implementada são marcados com "SEM FUNÇÃO".
  */
 
-import { createFileRoute } from '@tanstack/react-router';
-import { requireCronSecret } from '@/lib/cron-auth.server';
+import { createFileRoute } from "@tanstack/react-router";
+import { requireCronSecret } from "@/lib/cron-auth.server";
 
-export const Route = createFileRoute('/api/public/hooks/purge-canceled-data')({
+export const Route = createFileRoute("/api/public/hooks/purge-canceled-data")({
   server: {
     handlers: {
       POST: async ({ request }) => {
         const guard = requireCronSecret(request);
         if (guard) return guard;
 
-        const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
         const thirtyDaysAgo = new Date();
         thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
 
         const { data: toPurge } = await supabaseAdmin
-          .from('tenants')
-          .select('id, store_name')
-          .eq('status', 'canceled')
-          .lt('deleted_at', thirtyDaysAgo.toISOString())
-          .not('deleted_at', 'is', null);
+          .from("tenants")
+          .select("id, store_name")
+          .eq("status", "canceled")
+          .lt("deleted_at", thirtyDaysAgo.toISOString())
+          .not("deleted_at", "is", null);
 
         for (const tenant of toPurge ?? []) {
-          await supabaseAdmin.from('tenants').delete().eq('id', tenant.id);
-          await supabaseAdmin.from('audit_logs').insert({
+          await supabaseAdmin.from("tenants").delete().eq("id", tenant.id);
+          await supabaseAdmin.from("audit_logs").insert({
             tenant_id: null,
-            action: 'tenant_purged',
+            action: "tenant_purged",
             details: { tenant_id: tenant.id, store_name: tenant.store_name },
           });
         }

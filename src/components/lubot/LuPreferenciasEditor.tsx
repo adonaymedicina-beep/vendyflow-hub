@@ -14,10 +14,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
 import { Loader2, Sparkles, Info } from "lucide-react";
 import { toast } from "sonner";
-import {
-  getPreferenciaLu,
-  salvarPreferenciaLu,
-} from "@/lib/lubot/preferencias.functions";
+import { getPreferenciaLu, salvarPreferenciaLu } from "@/lib/lubot/preferencias.functions";
 
 interface Props {
   escopo?: "pessoal" | "tenant";
@@ -60,8 +57,14 @@ export function LuPreferenciasEditor({ escopo = "pessoal", onSaved }: Props) {
     },
   });
 
-  if (isLoading) return <div className="p-6 flex justify-center"><Loader2 className="animate-spin" /></div>;
-  if ((data as any)?.error) return <p className="text-sm text-red-600 p-4">{(data as any).error}</p>;
+  if (isLoading)
+    return (
+      <div className="p-6 flex justify-center">
+        <Loader2 className="animate-spin" />
+      </div>
+    );
+  if ((data as any)?.error)
+    return <p className="text-sm text-red-600 p-4">{(data as any).error}</p>;
 
   const catalogo = (data as any)?.catalogo || [];
   const isAdmin = (data as any)?.is_admin;
@@ -121,13 +124,21 @@ export function LuPreferenciasEditor({ escopo = "pessoal", onSaved }: Props) {
                     className="mt-0.5"
                   />
                 ) : (
-                  <div className={`mt-1 w-2 h-2 rounded-full ${isOculto ? "bg-slate-300" : "bg-emerald-500"}`} />
+                  <div
+                    className={`mt-1 w-2 h-2 rounded-full ${isOculto ? "bg-slate-300" : "bg-emerald-500"}`}
+                  />
                 )}
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
                     <p className="font-semibold text-sm text-slate-900">{w.label}</p>
-                    <Badge variant="secondary" className="text-[10px] py-0 px-1.5">{w.categoria}</Badge>
-                    {isOculto && <Badge variant="destructive" className="text-[10px] py-0 px-1.5">oculto</Badge>}
+                    <Badge variant="secondary" className="text-[10px] py-0 px-1.5">
+                      {w.categoria}
+                    </Badge>
+                    {isOculto && (
+                      <Badge variant="destructive" className="text-[10px] py-0 px-1.5">
+                        oculto
+                      </Badge>
+                    )}
                   </div>
                   <p className="text-xs text-slate-500 mt-0.5">{w.descricao}</p>
                 </div>
@@ -135,9 +146,14 @@ export function LuPreferenciasEditor({ escopo = "pessoal", onSaved }: Props) {
                   <Button
                     size="sm"
                     variant="ghost"
-                    onClick={(e) => { e.preventDefault(); setOcultos(ocultos.filter((s) => s !== w.slug)); }}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setOcultos(ocultos.filter((s) => s !== w.slug));
+                    }}
                     className="text-xs h-7"
-                  >Reexibir</Button>
+                  >
+                    Reexibir
+                  </Button>
                 )}
               </label>
             );

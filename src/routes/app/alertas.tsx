@@ -12,14 +12,26 @@
 
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { IconAlertTriangle, IconPackage, IconClock, IconCircleCheck, IconMessageCircle, IconFileText } from "@tabler/icons-react";
+import {
+  IconAlertTriangle,
+  IconPackage,
+  IconClock,
+  IconCircleCheck,
+  IconMessageCircle,
+  IconFileText,
+} from "@tabler/icons-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/hooks/use-tenant";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 
 export const Route = createFileRoute("/app/alertas")({
   component: AlertasPage,
@@ -61,7 +73,9 @@ function AlertasPage() {
       if (!tenantId) return [];
       const { data, error } = await supabase
         .from("alertas_cliente")
-        .select("id, titulo, mensagem, created_at, cliente_id, clientes(nome, telefone, ultima_compra)")
+        .select(
+          "id, titulo, mensagem, created_at, cliente_id, clientes(nome, telefone, ultima_compra)",
+        )
         .eq("tenant_id", tenantId)
         .eq("resolvido", false)
         .order("created_at", { ascending: false });
@@ -175,13 +189,15 @@ function AlertasPage() {
           <CardContent className="py-12 text-center">
             <IconCircleCheck stroke={1.5} className="w-16 h-16 text-green-500 mx-auto mb-4" />
             <h2 className="text-2xl font-black text-green-800">Tudo em dia! ✓</h2>
-            <p className="text-green-700 font-bold mt-2">
-              Nenhum alerta pendente. Continue assim!
-            </p>
+            <p className="text-green-700 font-bold mt-2">Nenhum alerta pendente. Continue assim!</p>
           </CardContent>
         </Card>
       ) : (
-        <Accordion type="multiple" defaultValue={["inativos", "ruptura", "vencidas"]} className="space-y-3">
+        <Accordion
+          type="multiple"
+          defaultValue={["inativos", "ruptura", "vencidas"]}
+          className="space-y-3"
+        >
           <AccordionItem value="inativos" className="border rounded-2xl bg-white px-4">
             <AccordionTrigger className="hover:no-underline">
               <div className="flex items-center gap-3">
@@ -196,16 +212,27 @@ function AlertasPage() {
               ) : (
                 <div className="space-y-2 pb-2">
                   {inativos.data!.map((a) => (
-                    <div key={a.id} className="flex items-center justify-between p-3 rounded-xl border border-slate-200">
+                    <div
+                      key={a.id}
+                      className="flex items-center justify-between p-3 rounded-xl border border-slate-200"
+                    >
                       <div className="min-w-0">
                         <div className="font-black truncate">{a.clientes?.nome ?? "Cliente"}</div>
                         <div className="text-xs font-bold text-slate-500">{a.titulo}</div>
                       </div>
                       <div className="flex gap-2 shrink-0">
-                        <Button size="sm" variant="outline" onClick={() => whatsapp(a.clientes?.telefone)}>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => whatsapp(a.clientes?.telefone)}
+                        >
                           <IconMessageCircle stroke={1.5} className="w-4 h-4" />
                         </Button>
-                        <Button size="sm" onClick={() => resolver.mutate(a.id)} disabled={resolver.isPending}>
+                        <Button
+                          size="sm"
+                          onClick={() => resolver.mutate(a.id)}
+                          disabled={resolver.isPending}
+                        >
                           Resolver
                         </Button>
                       </div>
@@ -230,14 +257,23 @@ function AlertasPage() {
               ) : (
                 <div className="space-y-2 pb-2">
                   {ruptura.data!.map((v) => (
-                    <div key={v.id} className="flex items-center justify-between p-3 rounded-xl border border-slate-200">
+                    <div
+                      key={v.id}
+                      className="flex items-center justify-between p-3 rounded-xl border border-slate-200"
+                    >
                       <div className="min-w-0">
                         <div className="font-black truncate">{v.produtos?.nome ?? "Produto"}</div>
-                        <div className="text-xs font-bold text-slate-500">{v.nome} · Estoque: 0</div>
+                        <div className="text-xs font-bold text-slate-500">
+                          {v.nome} · Estoque: 0
+                        </div>
                       </div>
                       <div className="flex gap-2 shrink-0 items-center">
                         <Badge className="bg-red-500 text-white font-black">RUPTURA</Badge>
-                        <Button size="sm" variant="outline" onClick={() => navigate({ to: "/app/produtos" })}>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => navigate({ to: "/app/produtos" })}
+                        >
                           Ver
                         </Button>
                       </div>
@@ -262,15 +298,22 @@ function AlertasPage() {
               ) : (
                 <div className="space-y-2 pb-2">
                   {vencidas.data!.map((p) => (
-                    <div key={p.id} className="flex items-center justify-between p-3 rounded-xl border border-slate-200">
+                    <div
+                      key={p.id}
+                      className="flex items-center justify-between p-3 rounded-xl border border-slate-200"
+                    >
                       <div className="min-w-0">
                         <div className="font-black truncate">{p.clientes?.nome ?? "Cliente"}</div>
                         <div className="text-xs font-bold text-slate-500">
-                          Venceu em {new Date(p.data_vencimento).toLocaleDateString("pt-BR")} ·{" "}
-                          R$ {(Number(p.valor) / 100).toFixed(2)}
+                          Venceu em {new Date(p.data_vencimento).toLocaleDateString("pt-BR")} · R${" "}
+                          {(Number(p.valor) / 100).toFixed(2)}
                         </div>
                       </div>
-                      <Button size="sm" variant="outline" onClick={() => whatsapp(p.clientes?.telefone)}>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => whatsapp(p.clientes?.telefone)}
+                      >
                         <IconMessageCircle stroke={1.5} className="w-4 h-4 mr-1" /> Cobrar
                       </Button>
                     </div>
@@ -284,9 +327,14 @@ function AlertasPage() {
             <AccordionItem value="fiscal" className="border rounded-2xl bg-white px-4">
               <AccordionTrigger className="hover:no-underline">
                 <div className="flex items-center gap-3">
-                  <IconFileText stroke={1.5} className={`w-5 h-5 ${fiscalLimite.data.critico ? "text-red-500" : "text-amber-500"}`} />
+                  <IconFileText
+                    stroke={1.5}
+                    className={`w-5 h-5 ${fiscalLimite.data.critico ? "text-red-500" : "text-amber-500"}`}
+                  />
                   <span className="font-semibold">Limite de Notas Fiscais</span>
-                  <Badge className={`font-semibold ${fiscalLimite.data.critico ? "bg-red-100 text-red-700" : "bg-amber-100 text-amber-700"}`}>
+                  <Badge
+                    className={`font-semibold ${fiscalLimite.data.critico ? "bg-red-100 text-red-700" : "bg-amber-100 text-amber-700"}`}
+                  >
                     {fiscalLimite.data.critico ? "CRÍTICO" : "ATENÇÃO"}
                   </Badge>
                 </div>
@@ -297,7 +345,9 @@ function AlertasPage() {
                     <div className="font-semibold">
                       {fiscalLimite.data.usadas} / {fiscalLimite.data.limite} notas emitidas no mês
                     </div>
-                    <Badge className={`font-semibold ${fiscalLimite.data.critico ? "bg-red-500 text-white" : "bg-amber-500 text-white"}`}>
+                    <Badge
+                      className={`font-semibold ${fiscalLimite.data.critico ? "bg-red-500 text-white" : "bg-amber-500 text-white"}`}
+                    >
                       {fiscalLimite.data.pct.toFixed(0)}%
                     </Badge>
                   </div>
@@ -313,10 +363,22 @@ function AlertasPage() {
                       : "Você atingiu 80% do limite do plano de notas fiscais do mês. Considere fazer upgrade para evitar cobrança de excedente."}
                   </p>
                   <div className="flex gap-2 pt-1">
-                    <Button size="sm" variant="outline" onClick={() => navigate({ to: "/app/configuracoes/fiscal" })}>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => navigate({ to: "/app/configuracoes/fiscal" })}
+                    >
                       Configurações fiscais
                     </Button>
-                    <Button size="sm" onClick={() => navigate({ to: "/checkout" })}>
+                    <Button
+                      size="sm"
+                      onClick={() =>
+                        navigate({
+                          to: "/checkout",
+                          search: { plano: undefined, ciclo: undefined },
+                        })
+                      }
+                    >
                       Fazer upgrade
                     </Button>
                   </div>

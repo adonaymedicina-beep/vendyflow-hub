@@ -89,7 +89,9 @@ export function buildLuBotTools(supabase: SupabaseClient, ctx: LuBotContext) {
         const limpo = telefone.replace(/\D/g, "");
         const { data } = await supabase
           .from("clientes")
-          .select("id, nome, total_compras, vendas_count, ultima_compra, saldo_fidelidade, segmento")
+          .select(
+            "id, nome, total_compras, vendas_count, ultima_compra, saldo_fidelidade, segmento",
+          )
           .eq("tenant_id", ctx.tenantId)
           .ilike("whatsapp", `%${limpo.slice(-9)}%`)
           .limit(1)
@@ -113,13 +115,16 @@ export function buildLuBotTools(supabase: SupabaseClient, ctx: LuBotContext) {
     // A IA NÃO fecha vendas: ao detectar intenção de compra, deve chamar
     // escalar_humano para que um atendente conduza o fechamento.
 
-
-
     registrar_followup: tool({
-      description: "Agenda uma mensagem futura para o cliente (ex: lembrete, retomada de carrinho).",
+      description:
+        "Agenda uma mensagem futura para o cliente (ex: lembrete, retomada de carrinho).",
       inputSchema: z.object({
         mensagem: z.string(),
-        minutos: z.number().int().positive().max(60 * 24 * 30),
+        minutos: z
+          .number()
+          .int()
+          .positive()
+          .max(60 * 24 * 30),
         telefone: z.string(),
       }),
       execute: async ({ mensagem, minutos, telefone }) => {
@@ -139,7 +144,11 @@ export function buildLuBotTools(supabase: SupabaseClient, ctx: LuBotContext) {
       description: "Pausa a IA e marca a conversa para um atendente humano assumir.",
       inputSchema: z.object({ motivo: z.string() }),
       execute: async ({ motivo }) => {
-        return { ok: true, motivo, instrucao: "Avise o cliente que um atendente humano vai responder em breve." };
+        return {
+          ok: true,
+          motivo,
+          instrucao: "Avise o cliente que um atendente humano vai responder em breve.",
+        };
       },
     }),
   };

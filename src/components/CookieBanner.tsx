@@ -43,7 +43,10 @@ export function CookieBanner() {
           <h3 className="font-black text-slate-900 text-sm">Usamos cookies</h3>
           <p className="text-xs text-slate-600 mt-1 leading-relaxed">
             Usamos cookies essenciais para o funcionamento do site. Saiba mais na nossa{" "}
-            <Link to="/privacidade" className="text-blue-600 font-bold underline">Política de Privacidade</Link>.
+            <Link to="/privacidade" className="text-blue-600 font-bold underline">
+              Política de Privacidade
+            </Link>
+            .
           </p>
         </div>
       </div>

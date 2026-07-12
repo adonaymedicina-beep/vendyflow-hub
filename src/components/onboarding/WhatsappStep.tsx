@@ -30,7 +30,10 @@ interface Props {
 
 function maskPhone(v: string) {
   const d = v.replace(/\D/g, "").slice(0, 11);
-  if (d.length <= 10) return d.replace(/^(\d{0,2})(\d{0,4})(\d{0,4}).*/, (_, a, b, c) => [a && `(${a}`, a && a.length === 2 ? ") " : "", b, c && `-${c}`].filter(Boolean).join(""));
+  if (d.length <= 10)
+    return d.replace(/^(\d{0,2})(\d{0,4})(\d{0,4}).*/, (_, a, b, c) =>
+      [a && `(${a}`, a && a.length === 2 ? ") " : "", b, c && `-${c}`].filter(Boolean).join(""),
+    );
   return d.replace(/^(\d{2})(\d{5})(\d{0,4}).*/, "($1) $2-$3");
 }
 
@@ -65,7 +68,11 @@ export function WhatsappStep({ tenantId, tenant, onComplete }: Props) {
   async function handleFinishConnected() {
     setSaving(true);
     try {
-      const { data: t } = await supabase.from("tenants").select("settings").eq("id", tenantId).maybeSingle();
+      const { data: t } = await supabase
+        .from("tenants")
+        .select("settings")
+        .eq("id", tenantId)
+        .maybeSingle();
       const settings = (t?.settings as any) || {};
       await supabase
         .from("tenants")
@@ -80,7 +87,11 @@ export function WhatsappStep({ tenantId, tenant, onComplete }: Props) {
   }
 
   if (isLoading) {
-    return <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-slate-400" /></div>;
+    return (
+      <div className="flex justify-center py-12">
+        <Loader2 className="w-6 h-6 animate-spin text-slate-400" />
+      </div>
+    );
   }
 
   if (!hasZapi) {
@@ -96,10 +107,18 @@ export function WhatsappStep({ tenantId, tenant, onComplete }: Props) {
           </p>
         </div>
         <div className="flex justify-center gap-3">
-          <Button onClick={async () => { await markDone(); navigate({ to: "/app/configuracoes" }); }} className="bg-blue-600 text-white">
+          <Button
+            onClick={async () => {
+              await markDone();
+              navigate({ to: "/app/configuracoes" });
+            }}
+            className="bg-blue-600 text-white"
+          >
             Ver planos
           </Button>
-          <Button variant="ghost" onClick={markDone}>Pular</Button>
+          <Button variant="ghost" onClick={markDone}>
+            Pular
+          </Button>
         </div>
       </div>
     );
@@ -111,14 +130,25 @@ export function WhatsappStep({ tenantId, tenant, onComplete }: Props) {
         <div>
           <Label>WhatsApp da loja</Label>
           <div className="flex gap-2 mt-1">
-            <div className="h-11 px-3 rounded-lg border bg-slate-50 flex items-center font-bold text-sm">+55</div>
-            <Input value={draft.phone} onChange={(e) => setDraft((d) => ({ ...d, phone: maskPhone(e.target.value) }))} placeholder="(99) 99999-9999" className="h-11 flex-1" />
+            <div className="h-11 px-3 rounded-lg border bg-slate-50 flex items-center font-bold text-sm">
+              +55
+            </div>
+            <Input
+              value={draft.phone}
+              onChange={(e) => setDraft((d) => ({ ...d, phone: maskPhone(e.target.value) }))}
+              placeholder="(99) 99999-9999"
+              className="h-11 flex-1"
+            />
           </div>
         </div>
         <div className="rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 text-sm text-amber-900">
           ⚠️ Use um número exclusivo da loja — não pode ser o WhatsApp pessoal.
         </div>
-        <Button onClick={() => setDraft((d) => ({ ...d, fase: "qrcode" }))} disabled={draft.phone.length < 14} className="w-full bg-blue-600 text-white h-11 font-bold">
+        <Button
+          onClick={() => setDraft((d) => ({ ...d, fase: "qrcode" }))}
+          disabled={draft.phone.length < 14}
+          className="w-full bg-blue-600 text-white h-11 font-bold"
+        >
           Conectar via QR Code →
         </Button>
       </div>
@@ -137,8 +167,15 @@ export function WhatsappStep({ tenantId, tenant, onComplete }: Props) {
           <li>3. Aponte para o QR Code acima</li>
         </ol>
         <div className="flex justify-center gap-3">
-          <Button variant="outline" onClick={() => setDraft((d) => ({ ...d, fase: "numero" }))}>← Voltar</Button>
-          <Button onClick={() => setDraft((d) => ({ ...d, fase: "conectado" }))} className="bg-blue-600 text-white">Simular conexão (teste)</Button>
+          <Button variant="outline" onClick={() => setDraft((d) => ({ ...d, fase: "numero" }))}>
+            ← Voltar
+          </Button>
+          <Button
+            onClick={() => setDraft((d) => ({ ...d, fase: "conectado" }))}
+            className="bg-blue-600 text-white"
+          >
+            Simular conexão (teste)
+          </Button>
         </div>
       </div>
     );
@@ -153,7 +190,9 @@ export function WhatsappStep({ tenantId, tenant, onComplete }: Props) {
         </div>
         <div>
           <div className="font-black text-green-900">WhatsApp conectado!</div>
-          <div className="text-xs text-green-700 flex items-center gap-1"><MessageCircle className="w-3 h-3" /> Pronto para automações</div>
+          <div className="text-xs text-green-700 flex items-center gap-1">
+            <MessageCircle className="w-3 h-3" /> Pronto para automações
+          </div>
         </div>
       </div>
 
@@ -175,7 +214,11 @@ export function WhatsappStep({ tenantId, tenant, onComplete }: Props) {
       </div>
 
       <div className="flex justify-end">
-        <Button onClick={handleFinishConnected} disabled={saving} className="bg-blue-600 text-white h-11 px-6 font-bold">
+        <Button
+          onClick={handleFinishConnected}
+          disabled={saving}
+          className="bg-blue-600 text-white h-11 px-6 font-bold"
+        >
           {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : "Concluir →"}
         </Button>
       </div>

@@ -4,12 +4,21 @@
  */
 import { describe, it, expect } from "vitest";
 import { randomUUID } from "node:crypto";
-import { createTenantFixture, createCliente, createVendedor, createCupom, getEstoque } from "./_fixture";
+import {
+  createTenantFixture,
+  createCliente,
+  createVendedor,
+  createCupom,
+  getEstoque,
+} from "./_fixture";
 import { admin } from "./_client";
 
 const dinheiro = (valor: number) => ({ forma_pagamento: "dinheiro", valor, parcelas: 1 });
 
-async function callFinalizarVenda(fx: Awaited<ReturnType<typeof createTenantFixture>>, overrides: Record<string, unknown> = {}) {
+async function callFinalizarVenda(
+  fx: Awaited<ReturnType<typeof createTenantFixture>>,
+  overrides: Record<string, unknown> = {},
+) {
   const payload = {
     tenant_id: fx.tenantId,
     loja_id: fx.lojaId,
@@ -18,7 +27,15 @@ async function callFinalizarVenda(fx: Awaited<ReturnType<typeof createTenantFixt
     vendedores: [{ id: fx.ownerId, percentual: 100 }],
     desconto_tipo: "reais" as const,
     desconto_valor: 0,
-    itens: [{ produto_id: fx.produtoId, variante_id: fx.varianteId, quantidade: 1, desconto_tipo: "percent", desconto_valor: 0 }],
+    itens: [
+      {
+        produto_id: fx.produtoId,
+        variante_id: fx.varianteId,
+        quantidade: 1,
+        desconto_tipo: "percent",
+        desconto_valor: 0,
+      },
+    ],
     pagamentos: [dinheiro(5000)],
     ...overrides,
   };
@@ -40,7 +57,15 @@ describe("finalizar_venda — casos válidos", () => {
   it("desconto no item — percentual (10%)", async () => {
     const fx = await createTenantFixture();
     const { data, error } = await callFinalizarVenda(fx, {
-      itens: [{ produto_id: fx.produtoId, variante_id: fx.varianteId, quantidade: 1, desconto_tipo: "percent", desconto_valor: 10 }],
+      itens: [
+        {
+          produto_id: fx.produtoId,
+          variante_id: fx.varianteId,
+          quantidade: 1,
+          desconto_tipo: "percent",
+          desconto_valor: 10,
+        },
+      ],
       pagamentos: [dinheiro(4500)],
     });
     expect(error).toBeNull();
@@ -50,7 +75,15 @@ describe("finalizar_venda — casos válidos", () => {
   it("desconto no item — reais (R$ 5,00)", async () => {
     const fx = await createTenantFixture();
     const { data, error } = await callFinalizarVenda(fx, {
-      itens: [{ produto_id: fx.produtoId, variante_id: fx.varianteId, quantidade: 1, desconto_tipo: "reais", desconto_valor: 5 }],
+      itens: [
+        {
+          produto_id: fx.produtoId,
+          variante_id: fx.varianteId,
+          quantidade: 1,
+          desconto_tipo: "reais",
+          desconto_valor: 5,
+        },
+      ],
       pagamentos: [dinheiro(4500)],
     });
     expect(error).toBeNull();
@@ -70,7 +103,10 @@ describe("finalizar_venda — casos válidos", () => {
 
   it("cupom válido (percentual 10%)", async () => {
     const fx = await createTenantFixture();
-    const cupomId = await createCupom(fx.tenantId, { discountType: "percentage", discountValue: 10 });
+    const cupomId = await createCupom(fx.tenantId, {
+      discountType: "percentage",
+      discountValue: 10,
+    });
     const { data, error } = await callFinalizarVenda(fx, {
       cupom_id: cupomId,
       pagamentos: [dinheiro(4500)],
@@ -95,37 +131,56 @@ describe("finalizar_venda — casos válidos", () => {
     expect(error).toBeNull();
     expect((data as any).vendedores_count).toBe(2);
     // Duas comissões devem ter sido criadas.
-    const { data: coms } = await admin.from("comissoes").select("id").eq("venda_id", (data as any).venda_id);
+    const { data: coms } = await admin
+      .from("comissoes")
+      .select("id")
+      .eq("venda_id", (data as any).venda_id);
     expect(coms!.length).toBe(2);
   });
 
   it("venda no crediário dentro do limite", async () => {
     const fx = await createTenantFixture();
     const cliente = await createCliente(fx.tenantId, { limiteCreditoCentavos: 10_000 });
-    const { data, error } = await fx.client.rpc("finalizar_venda" as never, {
-      _payload: {
-        tenant_id: fx.tenantId,
-        loja_id: fx.lojaId,
-        sessao_id: null, // crediário puro não exige caixa
-        cliente_id: cliente,
-        vendedor_id: fx.ownerId,
-        vendedores: [{ id: fx.ownerId, percentual: 100 }],
-        desconto_tipo: "reais",
-        desconto_valor: 0,
-        itens: [{ produto_id: fx.produtoId, variante_id: fx.varianteId, quantidade: 1, desconto_tipo: "percent", desconto_valor: 0 }],
-        pagamentos: [{ forma_pagamento: "crediario", valor: 5000, parcelas: 2 }],
-      },
-    } as never);
+    const { data, error } = await fx.client.rpc(
+      "finalizar_venda" as never,
+      {
+        _payload: {
+          tenant_id: fx.tenantId,
+          loja_id: fx.lojaId,
+          sessao_id: null, // crediário puro não exige caixa
+          cliente_id: cliente,
+          vendedor_id: fx.ownerId,
+          vendedores: [{ id: fx.ownerId, percentual: 100 }],
+          desconto_tipo: "reais",
+          desconto_valor: 0,
+          itens: [
+            {
+              produto_id: fx.produtoId,
+              variante_id: fx.varianteId,
+              quantidade: 1,
+              desconto_tipo: "percent",
+              desconto_valor: 0,
+            },
+          ],
+          pagamentos: [{ forma_pagamento: "crediario", valor: 5000, parcelas: 2 }],
+        },
+      } as never,
+    );
     expect(error).toBeNull();
     expect((data as any).total).toBe(5000);
-    const { data: parcelas } = await admin.from("crediario_parcelas").select("valor,numero_parcela").eq("venda_id", (data as any).venda_id);
+    const { data: parcelas } = await admin
+      .from("crediario_parcelas")
+      .select("valor,numero_parcela")
+      .eq("venda_id", (data as any).venda_id);
     expect(parcelas!.length).toBe(2);
   });
 
   it("troco — valor_recebido maior que valor do pagamento", async () => {
     const fx = await createTenantFixture();
     const { data, error } = await callFinalizarVenda(fx, {
-      pagamentos: [{ forma_pagamento: "dinheiro", valor: 5000, parcelas: 1, valor_recebido: 10000 }],
+      pagamentos: [
+        { forma_pagamento: "dinheiro", valor: 5000, parcelas: 1, valor_recebido: 10000 },
+      ],
     });
     expect(error).toBeNull();
     expect((data as any).troco).toBe(5000);
@@ -146,7 +201,10 @@ describe("finalizar_venda — casos válidos", () => {
     // Não duplicou nada:
     const { data: itens } = await admin.from("itens_venda").select("id").eq("venda_id", vendaId);
     expect(itens!.length).toBe(1);
-    const { data: pags } = await admin.from("pagamentos_venda").select("id").eq("venda_id", vendaId);
+    const { data: pags } = await admin
+      .from("pagamentos_venda")
+      .select("id")
+      .eq("venda_id", vendaId);
     expect(pags!.length).toBe(1);
     // Estoque só caiu 1 (não 2).
     expect(await getEstoque(fx.varianteId)).toBe(99);
@@ -171,26 +229,31 @@ describe("finalizar_venda — casos que devem falhar", () => {
   it("preco_unitario no payload é ignorado — total bate com preco_venda do banco", async () => {
     const fx = await createTenantFixture(); // preço 5000
     // Tenta forjar preço 1 centavo.
-    const { data, error } = await fx.client.rpc("finalizar_venda" as never, {
-      _payload: {
-        tenant_id: fx.tenantId,
-        loja_id: fx.lojaId,
-        sessao_id: fx.sessaoCaixaId,
-        vendedor_id: fx.ownerId,
-        vendedores: [{ id: fx.ownerId, percentual: 100 }],
-        desconto_tipo: "reais",
-        desconto_valor: 0,
-        itens: [{
-          produto_id: fx.produtoId,
-          variante_id: fx.varianteId,
-          quantidade: 1,
-          preco_unitario: 1, // ← tentativa de sobrescrever
-          desconto_tipo: "percent",
+    const { data, error } = await fx.client.rpc(
+      "finalizar_venda" as never,
+      {
+        _payload: {
+          tenant_id: fx.tenantId,
+          loja_id: fx.lojaId,
+          sessao_id: fx.sessaoCaixaId,
+          vendedor_id: fx.ownerId,
+          vendedores: [{ id: fx.ownerId, percentual: 100 }],
+          desconto_tipo: "reais",
           desconto_valor: 0,
-        }],
-        pagamentos: [dinheiro(5000)], // paga o preço REAL
-      },
-    } as never);
+          itens: [
+            {
+              produto_id: fx.produtoId,
+              variante_id: fx.varianteId,
+              quantidade: 1,
+              preco_unitario: 1, // ← tentativa de sobrescrever
+              desconto_tipo: "percent",
+              desconto_valor: 0,
+            },
+          ],
+          pagamentos: [dinheiro(5000)], // paga o preço REAL
+        },
+      } as never,
+    );
     expect(error).toBeNull();
     expect((data as any).total).toBe(5000); // não 1
   });
@@ -241,20 +304,31 @@ describe("finalizar_venda — casos que devem falhar", () => {
   it("crediário acima do limite de crédito", async () => {
     const fx = await createTenantFixture();
     const cliente = await createCliente(fx.tenantId, { limiteCreditoCentavos: 1000 }); // R$ 10
-    const { error } = await fx.client.rpc("finalizar_venda" as never, {
-      _payload: {
-        tenant_id: fx.tenantId,
-        loja_id: fx.lojaId,
-        sessao_id: null,
-        cliente_id: cliente,
-        vendedor_id: fx.ownerId,
-        vendedores: [{ id: fx.ownerId, percentual: 100 }],
-        desconto_tipo: "reais",
-        desconto_valor: 0,
-        itens: [{ produto_id: fx.produtoId, variante_id: fx.varianteId, quantidade: 1, desconto_tipo: "percent", desconto_valor: 0 }],
-        pagamentos: [{ forma_pagamento: "crediario", valor: 5000, parcelas: 1 }],
-      },
-    } as never);
+    const { error } = await fx.client.rpc(
+      "finalizar_venda" as never,
+      {
+        _payload: {
+          tenant_id: fx.tenantId,
+          loja_id: fx.lojaId,
+          sessao_id: null,
+          cliente_id: cliente,
+          vendedor_id: fx.ownerId,
+          vendedores: [{ id: fx.ownerId, percentual: 100 }],
+          desconto_tipo: "reais",
+          desconto_valor: 0,
+          itens: [
+            {
+              produto_id: fx.produtoId,
+              variante_id: fx.varianteId,
+              quantidade: 1,
+              desconto_tipo: "percent",
+              desconto_valor: 0,
+            },
+          ],
+          pagamentos: [{ forma_pagamento: "crediario", valor: 5000, parcelas: 1 }],
+        },
+      } as never,
+    );
     expect(error?.message ?? "").toMatch(/Limite de crédito excedido/i);
   });
 

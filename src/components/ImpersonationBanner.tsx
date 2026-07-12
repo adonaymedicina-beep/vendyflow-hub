@@ -31,8 +31,8 @@ export function ImpersonationBanner() {
           <AlertTriangle className="w-4 h-4 shrink-0" />
           <span>
             IMPERSONAÇÃO ATIVA — você está visualizando{" "}
-            <span className="underline">{tenantName ?? tenantId}</span> como admin da
-            plataforma. Modo somente-leitura.
+            <span className="underline">{tenantName ?? tenantId}</span> como admin da plataforma.
+            Modo somente-leitura.
           </span>
         </div>
         <button

@@ -58,7 +58,9 @@ export const Route = createFileRoute("/api/public/whatsapp/webhook")({
 
         const { data: cfg } = await supabaseAdmin
           .from("configuracoes_zapi")
-          .select("id, tenant_id, loja_id, instance_id, token, client_token, webhook_secret, ia_ativa, modo, is_active")
+          .select(
+            "id, tenant_id, loja_id, instance_id, token, client_token, webhook_secret, ia_ativa, modo, is_active",
+          )
           .eq("instance_id", instanceId)
           .maybeSingle();
 
@@ -128,7 +130,11 @@ export const Route = createFileRoute("/api/public/whatsapp/webhook")({
             });
             if (result.resposta && !("skipped" in result)) {
               await sendTenantText(
-                { instanceId: cfg.instance_id, token: cfg.token, clientToken: cfg.client_token || "" },
+                {
+                  instanceId: cfg.instance_id,
+                  token: cfg.token,
+                  clientToken: cfg.client_token || "",
+                },
                 phone,
                 result.resposta,
               );
@@ -138,7 +144,7 @@ export const Route = createFileRoute("/api/public/whatsapp/webhook")({
           }
         })();
 
-        // @ts-ignore - waitUntil disponível em Workers
+        // waitUntil disponível em Workers, não no tipo global padrão
         if (typeof (globalThis as any).waitUntil === "function") {
           (globalThis as any).waitUntil(run);
         } else {

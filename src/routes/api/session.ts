@@ -55,9 +55,8 @@ export const Route = createFileRoute("/api/session")({
         }
 
         const expiresAtSec = typeof payload?.expires_at === "number" ? payload.expires_at : 0;
-        const maxAge = expiresAtSec > 0
-          ? expiresAtSec - Math.floor(Date.now() / 1000)
-          : MAX_AGE_FALLBACK;
+        const maxAge =
+          expiresAtSec > 0 ? expiresAtSec - Math.floor(Date.now() / 1000) : MAX_AGE_FALLBACK;
 
         writeSessionCookie(token, maxAge);
         return new Response(null, { status: 204 });

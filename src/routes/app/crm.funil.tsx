@@ -6,13 +6,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import {
-  IconPlus,
-  IconUsers,
-  IconCash,
-  IconCrown,
-  IconAlertTriangle,
-} from "@tabler/icons-react";
+import { IconPlus, IconUsers, IconCash, IconCrown, IconAlertTriangle } from "@tabler/icons-react";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -40,11 +34,15 @@ type Seg = {
   clientes: Cliente[];
 };
 
-const fmtBRL = (v: number) =>
-  v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const fmtBRL = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
 const iniciais = (nome: string) =>
-  nome.split(" ").filter(Boolean).slice(0, 2).map((p) => p[0]?.toUpperCase()).join("");
+  nome
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase())
+    .join("");
 
 const SEG_CONFIG = [
   {
@@ -111,7 +109,12 @@ function CrmFunilPage() {
         .select("id, nome, segmento, total_compras")
         .eq("tenant_id", tenantId!)
         .order("nome");
-      return (data ?? []) as { id: string; nome: string | null; segmento: string | null; total_compras: number | null }[];
+      return (data ?? []) as {
+        id: string;
+        nome: string | null;
+        segmento: string | null;
+        total_compras: number | null;
+      }[];
     },
   });
 
@@ -132,16 +135,14 @@ function CrmFunilPage() {
   const receita = clientesData.reduce((s, c) => s + (c.total_compras ?? 0), 0);
   const vips = clientesData.filter((c) => c.segmento === "VIP").length;
   const emRisco = clientesData.filter(
-    (c) => c.segmento === "em_risco" || c.segmento === "inativo"
+    (c) => c.segmento === "em_risco" || c.segmento === "inativo",
   ).length;
 
   return (
     <div className="space-y-6 animate-in fade-in duration-500 p-4 md:p-6">
       <div className="flex items-end justify-between gap-4 flex-wrap">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-slate-900">
-            Funil de Clientes
-          </h1>
+          <h1 className="text-3xl font-bold tracking-tight text-slate-900">Funil de Clientes</h1>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
           <Select value={tipo} onValueChange={setTipo}>
@@ -158,10 +159,30 @@ function CrmFunilPage() {
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <KpiCard label="Total de clientes" value={String(total)} icon={<IconUsers size={18} />} color="text-slate-900" />
-        <KpiCard label="Receita total" value={fmtBRL(receita)} icon={<IconCash size={18} />} color="text-emerald-600" />
-        <KpiCard label="VIPs ativos" value={String(vips)} icon={<IconCrown size={18} />} color="text-amber-600" />
-        <KpiCard label="Em risco (inativas)" value={String(emRisco)} icon={<IconAlertTriangle size={18} />} color="text-orange-600" />
+        <KpiCard
+          label="Total de clientes"
+          value={String(total)}
+          icon={<IconUsers size={18} />}
+          color="text-slate-900"
+        />
+        <KpiCard
+          label="Receita total"
+          value={fmtBRL(receita)}
+          icon={<IconCash size={18} />}
+          color="text-emerald-600"
+        />
+        <KpiCard
+          label="VIPs ativos"
+          value={String(vips)}
+          icon={<IconCrown size={18} />}
+          color="text-amber-600"
+        />
+        <KpiCard
+          label="Em risco (inativas)"
+          value={String(emRisco)}
+          icon={<IconAlertTriangle size={18} />}
+          color="text-orange-600"
+        />
       </div>
 
       <div className="bg-white border border-slate-200 rounded-xl p-4 overflow-x-auto">
@@ -179,7 +200,17 @@ function CrmFunilPage() {
   );
 }
 
-function KpiCard({ label, value, icon, color }: { label: string; value: string; icon: React.ReactNode; color: string }) {
+function KpiCard({
+  label,
+  value,
+  icon,
+  color,
+}: {
+  label: string;
+  value: string;
+  icon: React.ReactNode;
+  color: string;
+}) {
   return (
     <div className="bg-white border border-slate-200 rounded-xl p-4">
       <div className="flex items-center justify-between mb-2">

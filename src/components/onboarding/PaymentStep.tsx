@@ -18,7 +18,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { clearOnboardingDraft, hasOnboardingDraft, useOnboardingDraft } from "@/lib/onboarding-progress";
+import {
+  clearOnboardingDraft,
+  hasOnboardingDraft,
+  useOnboardingDraft,
+} from "@/lib/onboarding-progress";
 import {
   Select,
   SelectContent,
@@ -62,7 +66,11 @@ export function PaymentStep({ tenantId, onComplete }: Props) {
 
   useEffect(() => {
     (async () => {
-      const { data: tenant } = await supabase.from("tenants").select("settings").eq("id", tenantId).maybeSingle();
+      const { data: tenant } = await supabase
+        .from("tenants")
+        .select("settings")
+        .eq("id", tenantId)
+        .maybeSingle();
       const p = (tenant?.settings as any)?.pagamentos;
       if (p && !hasOnboardingDraft(tenantId, "payment")) setT({ ...DEFAULTS, ...p });
       const { data: maqs } = await supabase
@@ -95,7 +103,11 @@ export function PaymentStep({ tenantId, onComplete }: Props) {
   async function handleSave() {
     setSaving(true);
     try {
-      const { data: tenant } = await supabase.from("tenants").select("settings").eq("id", tenantId).maybeSingle();
+      const { data: tenant } = await supabase
+        .from("tenants")
+        .select("settings")
+        .eq("id", tenantId)
+        .maybeSingle();
       const settings = (tenant?.settings as any) || {};
       const { error } = await supabase
         .from("tenants")
@@ -133,27 +145,77 @@ export function PaymentStep({ tenantId, onComplete }: Props) {
 
   return (
     <div className="space-y-4">
-      <Card icon={Banknote} title="Dinheiro" desc="Troco calculado automaticamente" value={t.dinheiro} onChange={(v: boolean) => set("dinheiro", v)} />
-      <Card icon={QrCode} title="PIX" desc="Chave Pix configurada automaticamente" value={t.pix} onChange={(v: boolean) => set("pix", v)}>
+      <Card
+        icon={Banknote}
+        title="Dinheiro"
+        desc="Troco calculado automaticamente"
+        value={t.dinheiro}
+        onChange={(v: boolean) => set("dinheiro", v)}
+      />
+      <Card
+        icon={QrCode}
+        title="PIX"
+        desc="Chave Pix configurada automaticamente"
+        value={t.pix}
+        onChange={(v: boolean) => set("pix", v)}
+      >
         <div>
           <Label>Chave Pix</Label>
-          <Input value={t.chave_pix} onChange={(e) => set("chave_pix", e.target.value)} placeholder="CPF, CNPJ, e-mail ou telefone" className="h-11 mt-1" />
+          <Input
+            value={t.chave_pix}
+            onChange={(e) => set("chave_pix", e.target.value)}
+            placeholder="CPF, CNPJ, e-mail ou telefone"
+            className="h-11 mt-1"
+          />
         </div>
       </Card>
-      <Card icon={CreditCard} title="Cartão de Débito" desc="Integrado com suas maquininhas" value={t.debito} onChange={(v: boolean) => set("debito", v)} />
-      <Card icon={CreditCard} title="Cartão de Crédito" desc="Parcelamento em até 12x" value={t.credito} onChange={(v: boolean) => set("credito", v)}>
+      <Card
+        icon={CreditCard}
+        title="Cartão de Débito"
+        desc="Integrado com suas maquininhas"
+        value={t.debito}
+        onChange={(v: boolean) => set("debito", v)}
+      />
+      <Card
+        icon={CreditCard}
+        title="Cartão de Crédito"
+        desc="Parcelamento em até 12x"
+        value={t.credito}
+        onChange={(v: boolean) => set("credito", v)}
+      >
         <div>
           <Label>Máximo de parcelas</Label>
-          <Select value={String(t.max_parcelas)} onValueChange={(v) => set("max_parcelas", Number(v))}>
-            <SelectTrigger className="h-11 mt-1"><SelectValue /></SelectTrigger>
+          <Select
+            value={String(t.max_parcelas)}
+            onValueChange={(v) => set("max_parcelas", Number(v))}
+          >
+            <SelectTrigger className="h-11 mt-1">
+              <SelectValue />
+            </SelectTrigger>
             <SelectContent>
-              {[2, 3, 6, 10, 12].map((n) => <SelectItem key={n} value={String(n)}>{n}x</SelectItem>)}
+              {[2, 3, 6, 10, 12].map((n) => (
+                <SelectItem key={n} value={String(n)}>
+                  {n}x
+                </SelectItem>
+              ))}
             </SelectContent>
           </Select>
         </div>
       </Card>
-      <Card icon={FileText} title="Crediário" desc="Boletos automáticos via Asaas" value={t.crediario} onChange={(v: boolean) => set("crediario", v)} />
-      <Card icon={Gift} title="Vale-presente" desc="Gerado pelo sistema" value={t.vale_presente} onChange={(v: boolean) => set("vale_presente", v)} />
+      <Card
+        icon={FileText}
+        title="Crediário"
+        desc="Boletos automáticos via Asaas"
+        value={t.crediario}
+        onChange={(v: boolean) => set("crediario", v)}
+      />
+      <Card
+        icon={Gift}
+        title="Vale-presente"
+        desc="Gerado pelo sistema"
+        value={t.vale_presente}
+        onChange={(v: boolean) => set("vale_presente", v)}
+      />
 
       {(t.debito || t.credito) && (
         <div className="border rounded-2xl p-4 space-y-3">
@@ -161,26 +223,49 @@ export function PaymentStep({ tenantId, onComplete }: Props) {
             <Wallet className="w-4 h-4" /> Suas maquininhas
           </div>
           {maquininhas.map((m) => (
-            <div key={m.id} className="flex justify-between bg-slate-50 rounded-xl px-3 py-2 text-sm">
+            <div
+              key={m.id}
+              className="flex justify-between bg-slate-50 rounded-xl px-3 py-2 text-sm"
+            >
               <span>{m.nome_maquininha}</span>
               <span className="text-slate-500">{m.metodo}</span>
             </div>
           ))}
           <div className="grid grid-cols-2 gap-2">
-            <Input placeholder="Nome" value={novaMaq.nome} onChange={(e) => setNovaMaq((n) => ({ ...n, nome: e.target.value }))} className="h-10" />
-            <Select value={novaMaq.bandeira} onValueChange={(v) => setNovaMaq((n) => ({ ...n, bandeira: v }))}>
-              <SelectTrigger className="h-10"><SelectValue placeholder="Bandeira" /></SelectTrigger>
+            <Input
+              placeholder="Nome"
+              value={novaMaq.nome}
+              onChange={(e) => setNovaMaq((n) => ({ ...n, nome: e.target.value }))}
+              className="h-10"
+            />
+            <Select
+              value={novaMaq.bandeira}
+              onValueChange={(v) => setNovaMaq((n) => ({ ...n, bandeira: v }))}
+            >
+              <SelectTrigger className="h-10">
+                <SelectValue placeholder="Bandeira" />
+              </SelectTrigger>
               <SelectContent>
-                {["Stone", "Cielo", "PagSeguro", "Rede", "Getnet", "Outros"].map((b) => <SelectItem key={b} value={b}>{b}</SelectItem>)}
+                {["Stone", "Cielo", "PagSeguro", "Rede", "Getnet", "Outros"].map((b) => (
+                  <SelectItem key={b} value={b}>
+                    {b}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>
-          <Button variant="outline" onClick={handleAddMaq} className="w-full">+ Adicionar maquininha</Button>
+          <Button variant="outline" onClick={handleAddMaq} className="w-full">
+            + Adicionar maquininha
+          </Button>
         </div>
       )}
 
       <div className="flex justify-end pt-2">
-        <Button onClick={handleSave} disabled={saving} className="bg-blue-600 text-white h-11 px-6 font-bold">
+        <Button
+          onClick={handleSave}
+          disabled={saving}
+          className="bg-blue-600 text-white h-11 px-6 font-bold"
+        >
           {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : "Salvar e continuar →"}
         </Button>
       </div>

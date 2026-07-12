@@ -18,7 +18,7 @@ import { useAuth } from "@/contexts/AuthContext";
 
 export interface HistoricoCaixaFiltros {
   dataInicio: string; // yyyy-mm-dd
-  dataFim: string;    // yyyy-mm-dd
+  dataFim: string; // yyyy-mm-dd
   lojaId: string | null;
   operadorId: string | null;
 }
@@ -56,8 +56,12 @@ function iniciaisDe(nome: string | null | undefined): string {
   return partes.map((p) => p[0]?.toUpperCase() ?? "").join("") || "—";
 }
 
-function inicioDoDia(iso: string) { return `${iso}T00:00:00.000`; }
-function fimDoDia(iso: string) { return `${iso}T23:59:59.999`; }
+function inicioDoDia(iso: string) {
+  return `${iso}T00:00:00.000`;
+}
+function fimDoDia(iso: string) {
+  return `${iso}T23:59:59.999`;
+}
 
 function diaCivilKey(iso: string): string {
   // agrupar pelo dia civil (yyyy-mm-dd) na timezone local
@@ -104,7 +108,9 @@ export function useHistoricoCaixa(filtros: HistoricoCaixaFiltros) {
       // Sessões no período
       let q = supabase
         .from("caixa_sessoes")
-        .select("id, aberto_em, fechado_em, status, saldo_inicial, saldo_final, saldo_declarado, diferenca, reaberto_em, reaberto_por, usuario_id, loja_id")
+        .select(
+          "id, aberto_em, fechado_em, status, saldo_inicial, saldo_final, saldo_declarado, diferenca, reaberto_em, reaberto_por, usuario_id, loja_id",
+        )
         .eq("tenant_id", tenantId!)
         .gte("aberto_em", de)
         .lte("aberto_em", ate)
@@ -119,34 +125,43 @@ export function useHistoricoCaixa(filtros: HistoricoCaixaFiltros) {
       if (rows.length === 0) return [];
 
       const sessaoIds = rows.map((s: any) => s.id);
-      const userIds = Array.from(new Set(
-        rows.flatMap((s: any) => [s.usuario_id, s.reaberto_por]).filter(Boolean)
-      ));
+      const userIds = Array.from(
+        new Set(rows.flatMap((s: any) => [s.usuario_id, s.reaberto_por]).filter(Boolean)),
+      );
       const lojaIds = Array.from(new Set(rows.map((s: any) => s.loja_id).filter(Boolean)));
 
-      const [{ data: membros }, { data: lojas }, { data: vendas }, { data: movs }] = await Promise.all([
-        userIds.length > 0
-          ? supabase.from("tenant_members").select("user_id, nome").eq("tenant_id", tenantId!).in("user_id", userIds)
-          : Promise.resolve({ data: [] as any[] }),
-        lojaIds.length > 0
-          ? supabase.from("lojas").select("id, nome").in("id", lojaIds)
-          : Promise.resolve({ data: [] as any[] }),
-        supabase
-          .from("vendas")
-          .select("sessao_id, total, status")
-          .eq("tenant_id", tenantId!)
-          .in("sessao_id", sessaoIds),
-        supabase
-          .from("caixa_movimentacoes")
-          .select("sessao_id, tipo, valor")
-          .eq("tenant_id", tenantId!)
-          .in("sessao_id", sessaoIds),
-      ]);
+      const [{ data: membros }, { data: lojas }, { data: vendas }, { data: movs }] =
+        await Promise.all([
+          userIds.length > 0
+            ? supabase
+                .from("tenant_members")
+                .select("user_id, nome")
+                .eq("tenant_id", tenantId!)
+                .in("user_id", userIds)
+            : Promise.resolve({ data: [] as any[] }),
+          lojaIds.length > 0
+            ? supabase.from("lojas").select("id, nome").in("id", lojaIds)
+            : Promise.resolve({ data: [] as any[] }),
+          supabase
+            .from("vendas")
+            .select("sessao_id, total, status")
+            .eq("tenant_id", tenantId!)
+            .in("sessao_id", sessaoIds),
+          supabase
+            .from("caixa_movimentacoes")
+            .select("sessao_id, tipo, valor")
+            .eq("tenant_id", tenantId!)
+            .in("sessao_id", sessaoIds),
+        ]);
 
       const nomeUser = new Map<string, string>();
-      (membros ?? []).forEach((m: any) => { if (m.user_id) nomeUser.set(m.user_id, m.nome || ""); });
+      (membros ?? []).forEach((m: any) => {
+        if (m.user_id) nomeUser.set(m.user_id, m.nome || "");
+      });
       const nomeLoja = new Map<string, string>();
-      (lojas ?? []).forEach((l: any) => { nomeLoja.set(l.id, l.nome || ""); });
+      (lojas ?? []).forEach((l: any) => {
+        nomeLoja.set(l.id, l.nome || "");
+      });
 
       const vendasBySess = new Map<string, number>();
       (vendas ?? []).forEach((v: any) => {
@@ -168,11 +183,13 @@ export function useHistoricoCaixa(filtros: HistoricoCaixaFiltros) {
       // Para "última do dia" por loja: agrupar por (loja_id + dia) e marcar a mais recente
       // Precisamos considerar TODAS as sessões do dia/loja (não só do filtro).
       // Buscar apenas os dias/lojas presentes.
-      const paresDiaLoja = new Set(rows.map((s: any) => `${s.loja_id}|${diaCivilKey(s.aberto_em)}`));
+      const paresDiaLoja = new Set(
+        rows.map((s: any) => `${s.loja_id}|${diaCivilKey(s.aberto_em)}`),
+      );
       // Se filtros de loja/operador restringiram, ainda precisamos saber a última DE FATO do dia por loja.
       const diasUnicos = Array.from(new Set(rows.map((s: any) => diaCivilKey(s.aberto_em))));
       const lojaSet = Array.from(new Set(rows.map((s: any) => s.loja_id).filter(Boolean)));
-      let ultimaPorDiaLoja = new Map<string, string>(); // key `${loja}|${dia}` -> sessaoId
+      const ultimaPorDiaLoja = new Map<string, string>(); // key `${loja}|${dia}` -> sessaoId
       if (diasUnicos.length > 0 && lojaSet.length > 0) {
         const minDia = diasUnicos.reduce((a, b) => (a < b ? a : b));
         const maxDia = diasUnicos.reduce((a, b) => (a > b ? a : b));
@@ -193,7 +210,7 @@ export function useHistoricoCaixa(filtros: HistoricoCaixaFiltros) {
 
       return rows.map((s: any): SessaoCaixaRow => {
         const opNome = nomeUser.get(s.usuario_id) || "Usuário";
-        const reabNome = s.reaberto_por ? (nomeUser.get(s.reaberto_por) || "Usuário") : null;
+        const reabNome = s.reaberto_por ? nomeUser.get(s.reaberto_por) || "Usuário" : null;
         const key = `${s.loja_id}|${diaCivilKey(s.aberto_em)}`;
         const ehUltima = ultimaPorDiaLoja.get(key) === s.id;
         return {
@@ -248,7 +265,9 @@ export function useOperadoresCaixa() {
         .eq("tenant_id", tenantId!)
         .in("user_id", ids);
       const nome = new Map<string, string>();
-      (membros ?? []).forEach((m: any) => { if (m.user_id) nome.set(m.user_id, m.nome || ""); });
+      (membros ?? []).forEach((m: any) => {
+        if (m.user_id) nome.set(m.user_id, m.nome || "");
+      });
       return ids.map((id) => {
         const n = nome.get(id) || "Usuário";
         return { id, nome: n, iniciais: iniciaisDe(n) };

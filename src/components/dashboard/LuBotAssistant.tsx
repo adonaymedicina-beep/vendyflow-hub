@@ -18,7 +18,11 @@ type Msg = { role: "user" | "assistant"; content: string };
 
 export const LuBotAssistant = () => {
   const [messages, setMessages] = useState<Msg[]>([
-    { role: "assistant", content: "Oi! Sou a Lu. Posso lançar despesas, consultar vendas do dia, caixa, contas a pagar e o resumo do mês. O que você precisa?" },
+    {
+      role: "assistant",
+      content:
+        "Oi! Sou a Lu. Posso lançar despesas, consultar vendas do dia, caixa, contas a pagar e o resumo do mês. O que você precisa?",
+    },
   ]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -38,7 +42,7 @@ export const LuBotAssistant = () => {
     try {
       const payload = next.filter((m, i) => !(i === 0 && m.role === "assistant"));
       const res: any = await assistenteChat({ data: { messages: payload } });
-      const texto = res?.error ? `Não consegui: ${res.error}` : (res?.text || "Pronto.");
+      const texto = res?.error ? `Não consegui: ${res.error}` : res?.text || "Pronto.";
       setMessages((prev) => [...prev, { role: "assistant", content: texto }]);
     } catch {
       setMessages((prev) => [
@@ -70,7 +74,10 @@ export const LuBotAssistant = () => {
         <ScrollArea className="flex-1 p-5" ref={scrollRef}>
           <div className="space-y-4">
             {messages.map((m, i) => (
-              <div key={i} className={`flex gap-2 ${m.role === "user" ? "justify-end" : "justify-start"}`}>
+              <div
+                key={i}
+                className={`flex gap-2 ${m.role === "user" ? "justify-end" : "justify-start"}`}
+              >
                 {m.role === "assistant" && (
                   <span className="flex items-center justify-center w-7 h-7 rounded-full bg-[#EEEDFE] shrink-0">
                     <IconRobotFace className="w-4 h-4 text-[#4F3EF5]" stroke={1.75} />
@@ -78,9 +85,7 @@ export const LuBotAssistant = () => {
                 )}
                 <div
                   className={`max-w-[80%] rounded-[14px] px-4 py-2.5 text-[13px] leading-relaxed ${
-                    m.role === "user"
-                      ? "bg-[#4F3EF5] text-white"
-                      : "bg-[#EEEDFE] text-[#3C3489]"
+                    m.role === "user" ? "bg-[#4F3EF5] text-white" : "bg-[#EEEDFE] text-[#3C3489]"
                   }`}
                 >
                   {m.content}

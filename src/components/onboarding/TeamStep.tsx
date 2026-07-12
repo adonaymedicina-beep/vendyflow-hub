@@ -41,9 +41,30 @@ interface Props {
 type Cargo = "vendedor" | "gerente" | "caixa";
 
 const PRESETS: Record<Cargo, Record<string, boolean>> = {
-  vendedor: { vendas: true, estoque: true, relatorios: false, clientes: false, financeiro: false, cancelar: false },
-  gerente:  { vendas: true, estoque: true, relatorios: true,  clientes: true,  financeiro: true,  cancelar: false },
-  caixa:    { vendas: true, estoque: false, relatorios: false, clientes: false, financeiro: false, cancelar: false },
+  vendedor: {
+    vendas: true,
+    estoque: true,
+    relatorios: false,
+    clientes: false,
+    financeiro: false,
+    cancelar: false,
+  },
+  gerente: {
+    vendas: true,
+    estoque: true,
+    relatorios: true,
+    clientes: true,
+    financeiro: true,
+    cancelar: false,
+  },
+  caixa: {
+    vendas: true,
+    estoque: false,
+    relatorios: false,
+    clientes: false,
+    financeiro: false,
+    cancelar: false,
+  },
 };
 
 const PERMS: { k: string; l: string }[] = [
@@ -115,18 +136,13 @@ export function TeamStep({ tenantId, onComplete }: Props) {
     }
   }
 
-
   async function handleRemove(id: string, role: string) {
     if (role === "admin") return;
     // Soft delete — preserva histórico e permite reativar. Igual ao fluxo em /app/equipe.
-    const { error } = await supabase
-      .from("tenant_members")
-      .update({ ativo: false })
-      .eq("id", id);
+    const { error } = await supabase.from("tenant_members").update({ ativo: false }).eq("id", id);
     if (error) return toast.error(error.message);
     qc.invalidateQueries({ queryKey: ["onboarding-membros", tenantId] });
   }
-
 
   async function handleFinish() {
     setFinishing(true);
@@ -149,14 +165,20 @@ export function TeamStep({ tenantId, onComplete }: Props) {
     <div className="space-y-6">
       <div>
         <div className="flex justify-between text-xs font-bold text-slate-500 mb-1">
-          <span>Membros do plano</span><span>{used} de {total}</span>
+          <span>Membros do plano</span>
+          <span>
+            {used} de {total}
+          </span>
         </div>
         <Progress value={pct} className="h-1" />
       </div>
 
       <div className="space-y-2">
         {membros.map((m: any) => (
-          <div key={m.id} className="flex items-center justify-between bg-slate-50 rounded-xl px-4 py-3">
+          <div
+            key={m.id}
+            className="flex items-center justify-between bg-slate-50 rounded-xl px-4 py-3"
+          >
             <div className="flex items-center gap-3">
               <div className="w-8 h-8 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center font-black text-xs">
                 <Users className="w-4 h-4" />
@@ -167,7 +189,11 @@ export function TeamStep({ tenantId, onComplete }: Props) {
               </div>
             </div>
             <div className="flex items-center gap-2">
-              <Badge className={m.role === "admin" ? "bg-amber-100 text-amber-800" : "bg-slate-100 text-slate-700"}>
+              <Badge
+                className={
+                  m.role === "admin" ? "bg-amber-100 text-amber-800" : "bg-slate-100 text-slate-700"
+                }
+              >
                 {m.role === "admin" ? "Proprietário" : m.role}
               </Badge>
               {m.role !== "admin" && (
@@ -184,16 +210,27 @@ export function TeamStep({ tenantId, onComplete }: Props) {
         <div className="grid grid-cols-2 gap-3">
           <div className="col-span-2">
             <Label>Nome completo *</Label>
-            <Input value={form.nome} onChange={(e) => setForm((f) => ({ ...f, nome: e.target.value }))} className="h-11 mt-1" />
+            <Input
+              value={form.nome}
+              onChange={(e) => setForm((f) => ({ ...f, nome: e.target.value }))}
+              className="h-11 mt-1"
+            />
           </div>
           <div className="col-span-2">
             <Label>E-mail *</Label>
-            <Input type="email" value={form.email} onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))} className="h-11 mt-1" />
+            <Input
+              type="email"
+              value={form.email}
+              onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
+              className="h-11 mt-1"
+            />
           </div>
           <div>
             <Label>Cargo</Label>
             <Select value={form.cargo} onValueChange={(v) => setCargo(v as Cargo)}>
-              <SelectTrigger className="h-11 mt-1"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="h-11 mt-1">
+                <SelectValue />
+              </SelectTrigger>
               <SelectContent>
                 <SelectItem value="vendedor">Vendedor</SelectItem>
                 <SelectItem value="gerente">Gerente</SelectItem>
@@ -203,7 +240,12 @@ export function TeamStep({ tenantId, onComplete }: Props) {
           </div>
           <div>
             <Label>Comissão (%)</Label>
-            <Input type="number" value={form.comissao} onChange={(e) => setForm((f) => ({ ...f, comissao: e.target.value }))} className="h-11 mt-1" />
+            <Input
+              type="number"
+              value={form.comissao}
+              onChange={(e) => setForm((f) => ({ ...f, comissao: e.target.value }))}
+              className="h-11 mt-1"
+            />
           </div>
         </div>
 
@@ -219,13 +261,21 @@ export function TeamStep({ tenantId, onComplete }: Props) {
           </div>
         </div>
 
-        <Button onClick={handleInvite} disabled={inviting} className="w-full bg-blue-600 text-white">
+        <Button
+          onClick={handleInvite}
+          disabled={inviting}
+          className="w-full bg-blue-600 text-white"
+        >
           {inviting ? <Loader2 className="w-4 h-4 animate-spin" /> : "+ Convidar membro"}
         </Button>
       </div>
 
       <div className="flex justify-end">
-        <Button onClick={handleFinish} disabled={finishing} className="bg-blue-600 text-white h-11 px-6 font-bold">
+        <Button
+          onClick={handleFinish}
+          disabled={finishing}
+          className="bg-blue-600 text-white h-11 px-6 font-bold"
+        >
           {finishing ? <Loader2 className="w-4 h-4 animate-spin" /> : "Concluir etapa →"}
         </Button>
       </div>

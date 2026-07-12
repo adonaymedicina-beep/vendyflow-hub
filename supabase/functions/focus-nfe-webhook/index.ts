@@ -9,7 +9,8 @@ const WEBHOOK_SECRET = Deno.env.get("FOCUS_NFE_WEBHOOK_SECRET");
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-webhook-secret",
+  "Access-Control-Allow-Headers":
+    "authorization, x-client-info, apikey, content-type, x-webhook-secret",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
@@ -73,9 +74,14 @@ Deno.serve(async (req) => {
   let motivoRejeicao: string | null = null;
   if (focusStatus === "autorizado") novoStatus = "autorizada";
   else if (focusStatus === "cancelado") novoStatus = "cancelada";
-  else if (focusStatus === "erro_autorizacao" || focusStatus === "rejeitado" || focusStatus === "denegado") {
+  else if (
+    focusStatus === "erro_autorizacao" ||
+    focusStatus === "rejeitado" ||
+    focusStatus === "denegado"
+  ) {
     novoStatus = "rejeitada";
-    motivoRejeicao = payload.mensagem_sefaz || payload.mensagem || payload.erro || `focus_status:${focusStatus}`;
+    motivoRejeicao =
+      payload.mensagem_sefaz || payload.mensagem || payload.erro || `focus_status:${focusStatus}`;
   } else if (focusStatus === "processando_autorizacao") {
     novoStatus = "processando";
   }

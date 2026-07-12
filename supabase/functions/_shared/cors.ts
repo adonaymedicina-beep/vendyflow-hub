@@ -36,7 +36,7 @@ export function buildCors(req: Request): Record<string, string> {
   const isAllowed = origin && (allowed.has(origin) || LOVABLE_HOST.test(origin));
   return {
     "Access-Control-Allow-Origin": isAllowed ? origin : "null",
-    "Vary": "Origin",
+    Vary: "Origin",
     "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
     "Access-Control-Allow-Methods": "POST, GET, OPTIONS",
   };

@@ -42,7 +42,9 @@ export const listarTenantsZapi = createServerFn({ method: "GET" })
 
     const { data: configs } = await supabaseAdmin
       .from("configuracoes_zapi")
-      .select("id, tenant_id, loja_id, instance_id, numero_whatsapp, is_active, ia_ativa, modo, updated_at")
+      .select(
+        "id, tenant_id, loja_id, instance_id, numero_whatsapp, is_active, ia_ativa, modo, updated_at",
+      )
       .in("tenant_id", ids);
 
     const byTenant = new Map<string, any>();
@@ -150,10 +152,7 @@ export const removerZapiTenant = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     await assertAdmin(context.supabase, context.userId);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { error } = await supabaseAdmin
-      .from("configuracoes_zapi")
-      .delete()
-      .eq("id", data.id);
+    const { error } = await supabaseAdmin.from("configuracoes_zapi").delete().eq("id", data.id);
     if (error) throw error;
     return { ok: true };
   });

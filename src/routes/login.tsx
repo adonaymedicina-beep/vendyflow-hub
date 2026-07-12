@@ -28,7 +28,7 @@ import {
   DollarSign,
   Bot,
   ArrowRight,
-  Check
+  Check,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -39,12 +39,17 @@ export const Route = createFileRoute("/login")({
   validateSearch: zodValidator(
     z.object({
       redirect: fallback(z.string(), "").default(""),
-    })
+      mfa_required: fallback(z.string().optional(), undefined),
+    }),
   ),
   head: () => ({
     meta: [
       { title: "Entrar — Vendy360" },
-      { name: "description", content: "Acesse sua conta Vendy360 para gerenciar PDV, estoque, CRM e financeiro da sua loja de moda." },
+      {
+        name: "description",
+        content:
+          "Acesse sua conta Vendy360 para gerenciar PDV, estoque, CRM e financeiro da sua loja de moda.",
+      },
       { name: "robots", content: "noindex, nofollow" },
       { property: "og:title", content: "Entrar — Vendy360" },
       { property: "og:description", content: "Acesse sua conta Vendy360." },
@@ -71,7 +76,7 @@ function Login() {
 
   const handleLogin = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
-    
+
     if (!email || !password) {
       toast.error("Por favor, preencha todos os campos.");
       return;
@@ -120,7 +125,6 @@ function Login() {
     }
   };
 
-
   return (
     <div className="min-h-screen flex items-center justify-center p-6 bg-[#F0F4FF] relative overflow-hidden font-['Plus_Jakarta_Sans',sans-serif]">
       {/* Background Gradients */}
@@ -130,7 +134,6 @@ function Login() {
       </div>
 
       <div className="max-w-[1020px] w-full bg-white rounded-[28px] overflow-hidden shadow-[0_0_0_1px_rgba(26,86,219,0.08),0_24px_64px_rgba(0,0,0,0.10),0_4px_16px_rgba(0,0,0,0.05)] grid grid-cols-1 md:grid-cols-2 relative z-10">
-        
         {/* LEFT PANEL */}
         <div className="hidden md:flex bg-[linear-gradient(160deg,#0D2563_0%,#1A3FA8_55%,#1746C0_100%)] px-10 py-11 flex-col justify-between relative overflow-hidden">
           {/* Grid Overlay */}
@@ -148,23 +151,51 @@ function Login() {
 
           <div className="mb-4.5 relative z-10">
             <h1 className="text-[36px] font-black text-white leading-[1.15] tracking-[-0.8px] mb-3.5">
-              Gestão completa<br />
-              para o seu <span className="bg-clip-text text-transparent bg-gradient-to-r from-[#93C5FD] to-[#60A5FA]">negócio</span>
+              Gestão completa
+              <br />
+              para o seu{" "}
+              <span className="bg-clip-text text-transparent bg-gradient-to-r from-[#93C5FD] to-[#60A5FA]">
+                negócio
+              </span>
             </h1>
             <p className="text-[14px] text-white/55 leading-[1.65] max-w-[280px]">
-              O sistema inteligente que conecta vendas, clientes, estoque e financeiro em um só lugar.
+              O sistema inteligente que conecta vendas, clientes, estoque e financeiro em um só
+              lugar.
             </p>
           </div>
 
           <div className="grid grid-cols-2 gap-2.5 mt-auto relative z-10">
-            <FeatureItem icon={<Monitor className="w-4 h-4 text-white/85" />} title="PDV Inteligente" desc="Vendas rápidas" />
-            <FeatureItem icon={<Package className="w-4 h-4 text-white/85" />} title="Estoque" desc="Sempre atualizado" />
-            <FeatureItem icon={<Users className="w-4 h-4 text-white/85" />} title="CRM de Clientes" desc="Relacionamento" />
-            <FeatureItem icon={<Target className="w-4 h-4 text-white/85" />} title="Metas" desc="Acompanhe metas" />
-            <FeatureItem icon={<DollarSign className="w-4 h-4 text-white/85" />} title="Financeiro" desc="Gestão completa" />
-            <FeatureItem icon={<Bot className="w-4 h-4 text-white/85" />} title="Lu-Bot IA" desc="Assistente" />
+            <FeatureItem
+              icon={<Monitor className="w-4 h-4 text-white/85" />}
+              title="PDV Inteligente"
+              desc="Vendas rápidas"
+            />
+            <FeatureItem
+              icon={<Package className="w-4 h-4 text-white/85" />}
+              title="Estoque"
+              desc="Sempre atualizado"
+            />
+            <FeatureItem
+              icon={<Users className="w-4 h-4 text-white/85" />}
+              title="CRM de Clientes"
+              desc="Relacionamento"
+            />
+            <FeatureItem
+              icon={<Target className="w-4 h-4 text-white/85" />}
+              title="Metas"
+              desc="Acompanhe metas"
+            />
+            <FeatureItem
+              icon={<DollarSign className="w-4 h-4 text-white/85" />}
+              title="Financeiro"
+              desc="Gestão completa"
+            />
+            <FeatureItem
+              icon={<Bot className="w-4 h-4 text-white/85" />}
+              title="Lu-Bot IA"
+              desc="Assistente"
+            />
           </div>
-
         </div>
 
         {/* RIGHT PANEL */}
@@ -178,22 +209,25 @@ function Login() {
             <div className="w-11 h-11 bg-[#EBF5FF] rounded-xl flex items-center justify-center mb-4">
               <LayoutDashboard className="w-5.5 h-5.5 text-[#1A56DB]" />
             </div>
-            <h2 className="text-[24px] font-extrabold text-[#0D1117] tracking-[-0.4px] mb-1.5">Bem-vindo de volta!</h2>
+            <h2 className="text-[24px] font-extrabold text-[#0D1117] tracking-[-0.4px] mb-1.5">
+              Bem-vindo de volta!
+            </h2>
             <p className="text-[14px] text-[#94A3B8]">Faça login para acessar sua conta</p>
           </div>
 
           <form onSubmit={handleLogin} className="flex flex-col gap-4">
-
             <div className="flex flex-col gap-1.5">
-              <label className="text-[13px] font-semibold text-[#0D1117]" htmlFor="email">E-mail</label>
+              <label className="text-[13px] font-semibold text-[#0D1117]" htmlFor="email">
+                E-mail
+              </label>
               <div className="relative flex items-center group">
                 <Mail className="absolute left-3.5 w-4 h-4 text-[#94A3B8] group-focus-within:text-[#1A56DB] transition-colors" />
-                <input 
-                  type="email" 
-                  id="email" 
+                <input
+                  type="email"
+                  id="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="seu@email.com" 
+                  placeholder="seu@email.com"
                   className="w-full h-12 pl-10.5 pr-4 border-[1.5px] border-[#E2E8F0] rounded-xl text-[14px] bg-[#FAFBFC] focus:bg-white focus:border-[#1A56DB] focus:shadow-[0_0_0_4px_rgba(26,86,219,0.08)] outline-none transition-all"
                 />
               </div>
@@ -201,20 +235,24 @@ function Login() {
 
             <div className="flex flex-col gap-1.5">
               <div className="flex items-center justify-between">
-                <label className="text-[13px] font-semibold text-[#0D1117]" htmlFor="password">Senha</label>
-                <Link to="/" className="text-[12px] font-semibold text-[#1A56DB] hover:underline">Esqueceu sua senha?</Link>
+                <label className="text-[13px] font-semibold text-[#0D1117]" htmlFor="password">
+                  Senha
+                </label>
+                <Link to="/" className="text-[12px] font-semibold text-[#1A56DB] hover:underline">
+                  Esqueceu sua senha?
+                </Link>
               </div>
               <div className="relative flex items-center group">
                 <Lock className="absolute left-3.5 w-4 h-4 text-[#94A3B8] group-focus-within:text-[#1A56DB] transition-colors" />
-                <input 
-                  type={showPassword ? "text" : "password"} 
-                  id="password" 
+                <input
+                  type={showPassword ? "text" : "password"}
+                  id="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••" 
+                  placeholder="••••••••"
                   className="w-full h-12 pl-10.5 pr-11 border-[1.5px] border-[#E2E8F0] rounded-xl text-[14px] bg-[#FAFBFC] focus:bg-white focus:border-[#1A56DB] focus:shadow-[0_0_0_4px_rgba(26,86,219,0.08)] outline-none transition-all"
                 />
-                <button 
+                <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
                   className="absolute right-3.5 text-[#94A3B8] hover:text-[#475569] p-1 rounded-md transition-colors"
@@ -226,16 +264,16 @@ function Login() {
             </div>
 
             <label className="flex items-center gap-2.5 cursor-pointer group w-fit">
-              <div 
+              <div
                 onClick={() => setRememberMe(!rememberMe)}
-                className={`w-4.5 h-4.5 border-[1.5px] rounded-[5px] flex items-center justify-center transition-all ${rememberMe ? 'bg-[#1A56DB] border-[#1A56DB]' : 'bg-[#FAFBFC] border-[#E2E8F0] group-hover:border-[#CBD5E1]'}`}
+                className={`w-4.5 h-4.5 border-[1.5px] rounded-[5px] flex items-center justify-center transition-all ${rememberMe ? "bg-[#1A56DB] border-[#1A56DB]" : "bg-[#FAFBFC] border-[#E2E8F0] group-hover:border-[#CBD5E1]"}`}
               >
                 {rememberMe && <Check className="w-3 h-3 text-white" />}
               </div>
               <span className="text-[13px] text-[#475569] font-medium">Lembrar de mim</span>
             </label>
 
-            <button 
+            <button
               type="submit"
               disabled={loading}
               className="h-12.5 bg-[linear-gradient(135deg,#1A56DB_0%,#1240B8_100%)] hover:translate-y-[-1px] active:translate-y-0 text-white rounded-xl text-[15px] font-bold shadow-[0_4px_20px_rgba(26,86,219,0.35)] hover:shadow-[0_8px_28px_rgba(26,86,219,0.4)] transition-all flex items-center justify-center relative overflow-hidden disabled:opacity-70"
@@ -253,15 +291,21 @@ function Login() {
               <Shield className="w-3.75 h-3.75 text-[#1A56DB]" />
             </div>
             <div>
-              <div className="text-[12px] font-bold text-[#0D1117] mb-0.5">Segurança e Privacidade</div>
+              <div className="text-[12px] font-bold text-[#0D1117] mb-0.5">
+                Segurança e Privacidade
+              </div>
               <p className="text-[11px] text-[#94A3B8] leading-[1.5]">
-                Seus dados estão protegidos conforme a Lei Geral de Proteção de Dados (LGPD). Conexão criptografada com SSL.
+                Seus dados estão protegidos conforme a Lei Geral de Proteção de Dados (LGPD).
+                Conexão criptografada com SSL.
               </p>
             </div>
           </div>
 
           <div className="text-center text-[13px] text-[#94A3B8] mt-4">
-            Não tem uma conta? <Link to="/cadastro" className="text-[#1A56DB] font-bold hover:underline">Criar conta grátis</Link>
+            Não tem uma conta?{" "}
+            <Link to="/cadastro" className="text-[#1A56DB] font-bold hover:underline">
+              Criar conta grátis
+            </Link>
           </div>
         </div>
       </div>
@@ -269,7 +313,15 @@ function Login() {
   );
 }
 
-function FeatureItem({ icon, title, desc }: { icon: React.ReactNode; title: string; desc: string }) {
+function FeatureItem({
+  icon,
+  title,
+  desc,
+}: {
+  icon: React.ReactNode;
+  title: string;
+  desc: string;
+}) {
   return (
     <div className="flex items-center gap-2.5 bg-white/[0.06] border-[0.5px] border-white/10 rounded-xl px-3.5 py-[13px] hover:bg-white/10 transition-colors cursor-default">
       <div className="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center shrink-0">

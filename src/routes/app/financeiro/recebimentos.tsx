@@ -45,13 +45,22 @@ function RecebimentosPage() {
 
       <Tabs value={current} onValueChange={setTab} className="w-full">
         <TabsList className="bg-slate-100 p-1 rounded-2xl h-12">
-          <TabsTrigger value="visao" className="rounded-xl font-black text-xs uppercase tracking-widest data-[state=active]:bg-white data-[state=active]:shadow-sm gap-2">
+          <TabsTrigger
+            value="visao"
+            className="rounded-xl font-black text-xs uppercase tracking-widest data-[state=active]:bg-white data-[state=active]:shadow-sm gap-2"
+          >
             <DollarSign className="w-4 h-4" /> Visão Geral
           </TabsTrigger>
-          <TabsTrigger value="crediario" className="rounded-xl font-black text-xs uppercase tracking-widest data-[state=active]:bg-white data-[state=active]:shadow-sm gap-2">
+          <TabsTrigger
+            value="crediario"
+            className="rounded-xl font-black text-xs uppercase tracking-widest data-[state=active]:bg-white data-[state=active]:shadow-sm gap-2"
+          >
             <CreditCard className="w-4 h-4" /> Crediário
           </TabsTrigger>
-          <TabsTrigger value="todos" className="rounded-xl font-black text-xs uppercase tracking-widest data-[state=active]:bg-white data-[state=active]:shadow-sm gap-2">
+          <TabsTrigger
+            value="todos"
+            className="rounded-xl font-black text-xs uppercase tracking-widest data-[state=active]:bg-white data-[state=active]:shadow-sm gap-2"
+          >
             <Wallet className="w-4 h-4" /> Todos os Recebíveis
           </TabsTrigger>
         </TabsList>

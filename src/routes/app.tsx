@@ -54,9 +54,7 @@ export const Route = createFileRoute("/app")({
     };
 
     const isPlatformAdmin = !!ctx.is_platform_admin;
-    const member = ctx.tenant_id
-      ? { tenant_id: ctx.tenant_id, role: ctx.role ?? null }
-      : null;
+    const member = ctx.tenant_id ? { tenant_id: ctx.tenant_id, role: ctx.role ?? null } : null;
 
     if (!member && !isPlatformAdmin) {
       throw redirect({ to: "/completar-cadastro" });
@@ -65,7 +63,7 @@ export const Route = createFileRoute("/app")({
     if (member?.role === "admin") {
       const { data: mfa } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
       if (mfa && mfa.nextLevel === "aal2" && mfa.currentLevel !== "aal2") {
-        throw redirect({ to: "/login", search: { mfa_required: "true" } });
+        throw redirect({ to: "/login", search: { redirect: "", mfa_required: "true" } });
       }
     }
 
@@ -87,11 +85,12 @@ export const Route = createFileRoute("/app")({
             new Date(ctx.current_period_end).getTime() > now))
       );
       const trialAtivo = !!(
-        !subAtiva && ctx.trial_ends_at &&
+        !subAtiva &&
+        ctx.trial_ends_at &&
         new Date(ctx.trial_ends_at).getTime() > now
       );
       if (!subAtiva && !trialAtivo) {
-        throw redirect({ to: "/checkout" });
+        throw redirect({ to: "/checkout", search: { plano: undefined, ciclo: undefined } });
       }
     }
   },

@@ -10,8 +10,8 @@
  *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
  */
 
-import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { create } from "zustand";
+import { persist } from "zustand/middleware";
 
 interface MultiLojaState {
   selectedLojaId: string | null; // null means 'Consolidado'
@@ -25,17 +25,19 @@ export const useMultiLojaStore = create<MultiLojaState>()(
     (set) => ({
       selectedLojaId: null,
       isConsolidated: true,
-      setSelectedLojaId: (id: string | null) => set({ 
-        selectedLojaId: id,
-        isConsolidated: id === null 
-      }),
-      setIsConsolidated: (isConsolidated: boolean) => set({ 
-        isConsolidated,
-        selectedLojaId: isConsolidated ? null : undefined 
-      }),
+      setSelectedLojaId: (id: string | null) =>
+        set({
+          selectedLojaId: id,
+          isConsolidated: id === null,
+        }),
+      setIsConsolidated: (isConsolidated: boolean) =>
+        set({
+          isConsolidated,
+          selectedLojaId: isConsolidated ? null : undefined,
+        }),
     }),
     {
-      name: 'multi-loja-storage',
-    }
-  )
+      name: "multi-loja-storage",
+    },
+  ),
 );

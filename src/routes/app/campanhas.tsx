@@ -89,9 +89,6 @@ export const Route = createFileRoute("/app/campanhas")({
   ),
 });
 
-
-
-
 function MarketingPage() {
   const { tenantId } = useTenant();
   const queryClient = useQueryClient();
@@ -117,16 +114,14 @@ function MarketingPage() {
   });
 
   const toggleAutomacao = async (id: string, ativa: boolean) => {
-    const { error } = await supabase
-      .from("automacoes")
-      .update({ ativa: !ativa })
-      .eq("id", id);
-    if (error) { toast.error("Erro ao atualizar automação"); return; }
+    const { error } = await supabase.from("automacoes").update({ ativa: !ativa }).eq("id", id);
+    if (error) {
+      toast.error("Erro ao atualizar automação");
+      return;
+    }
     queryClient.invalidateQueries({ queryKey: ["automacoes"] });
     toast.success(ativa ? "Automação pausada" : "Automação ativada");
   };
-
-
 
   const { data: campanhas, isLoading } = useQuery({
     queryKey: ["campanhas", tenantId],
@@ -218,8 +213,9 @@ function MarketingPage() {
             <Megaphone className="w-6 h-6" />
           </div>
           <div>
-            <h1 className="text-3xl font-black tracking-tight text-slate-900">Marketing & Automações</h1>
-            
+            <h1 className="text-3xl font-black tracking-tight text-slate-900">
+              Marketing & Automações
+            </h1>
           </div>
         </div>
         <Button
@@ -232,13 +228,22 @@ function MarketingPage() {
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
         <TabsList className="bg-slate-100 p-1 rounded-2xl w-fit">
-          <TabsTrigger value="campanhas" className="rounded-xl font-bold px-6 py-2.5 data-[state=active]:bg-white data-[state=active]:text-blue-600 data-[state=active]:shadow-sm">
+          <TabsTrigger
+            value="campanhas"
+            className="rounded-xl font-bold px-6 py-2.5 data-[state=active]:bg-white data-[state=active]:text-blue-600 data-[state=active]:shadow-sm"
+          >
             <Megaphone className="w-4 h-4 mr-2" /> Campanhas
           </TabsTrigger>
-          <TabsTrigger value="automacoes" className="rounded-xl font-bold px-6 py-2.5 data-[state=active]:bg-white data-[state=active]:text-blue-600 data-[state=active]:shadow-sm">
+          <TabsTrigger
+            value="automacoes"
+            className="rounded-xl font-bold px-6 py-2.5 data-[state=active]:bg-white data-[state=active]:text-blue-600 data-[state=active]:shadow-sm"
+          >
             <Zap className="w-4 h-4 mr-2" /> Automações
           </TabsTrigger>
-          <TabsTrigger value="configuracoes" className="rounded-xl font-bold px-6 py-2.5 data-[state=active]:bg-white data-[state=active]:text-blue-600 data-[state=active]:shadow-sm">
+          <TabsTrigger
+            value="configuracoes"
+            className="rounded-xl font-bold px-6 py-2.5 data-[state=active]:bg-white data-[state=active]:text-blue-600 data-[state=active]:shadow-sm"
+          >
             <Settings className="w-4 h-4 mr-2" /> Z-API
           </TabsTrigger>
         </TabsList>
@@ -261,34 +266,57 @@ function MarketingPage() {
                 ) : (
                   <div className="divide-y divide-slate-50">
                     {(campanhas ?? []).map((c: any) => (
-                      <div key={c.id} className="p-6 flex items-center justify-between hover:bg-slate-50 transition-all">
+                      <div
+                        key={c.id}
+                        className="p-6 flex items-center justify-between hover:bg-slate-50 transition-all"
+                      >
                         <div className="flex items-center gap-4">
-                          <div className={cn(
-                            "w-10 h-10 rounded-xl flex items-center justify-center",
-                            c.status === "agendada" ? "bg-blue-50 text-blue-600" : c.status === "enviada" ? "bg-emerald-50 text-emerald-600" : "bg-slate-50 text-slate-400"
-                          )}>
-                            {c.status === "agendada" ? <Calendar className="w-5 h-5" /> : <Zap className="w-5 h-5" />}
+                          <div
+                            className={cn(
+                              "w-10 h-10 rounded-xl flex items-center justify-center",
+                              c.status === "agendada"
+                                ? "bg-blue-50 text-blue-600"
+                                : c.status === "enviada"
+                                  ? "bg-emerald-50 text-emerald-600"
+                                  : "bg-slate-50 text-slate-400",
+                            )}
+                          >
+                            {c.status === "agendada" ? (
+                              <Calendar className="w-5 h-5" />
+                            ) : (
+                              <Zap className="w-5 h-5" />
+                            )}
                           </div>
                           <div>
                             <h4 className="font-black text-slate-900">{c.nome}</h4>
                             <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                              {c.segmentacao} · {c.agendado_para ? format(new Date(c.agendado_para), "dd MMM yyyy", { locale: ptBR }) : "sem data"}
+                              {c.segmentacao} ·{" "}
+                              {c.agendado_para
+                                ? format(new Date(c.agendado_para), "dd MMM yyyy", { locale: ptBR })
+                                : "sem data"}
                             </p>
                           </div>
                         </div>
                         <div className="flex items-center gap-4">
-                          <Badge className={cn(
-                            "font-black text-[10px] uppercase tracking-widest px-3 py-1 border-none",
-                            c.status === "agendada" ? "bg-blue-100 text-blue-600" :
-                            c.status === "enviada" ? "bg-emerald-100 text-emerald-600" :
-                            c.status === "cancelada" ? "bg-red-100 text-red-600" :
-                            "bg-slate-100 text-slate-500"
-                          )}>
+                          <Badge
+                            className={cn(
+                              "font-black text-[10px] uppercase tracking-widest px-3 py-1 border-none",
+                              c.status === "agendada"
+                                ? "bg-blue-100 text-blue-600"
+                                : c.status === "enviada"
+                                  ? "bg-emerald-100 text-emerald-600"
+                                  : c.status === "cancelada"
+                                    ? "bg-red-100 text-red-600"
+                                    : "bg-slate-100 text-slate-500",
+                            )}
+                          >
                             {c.status ?? "rascunho"}
                           </Badge>
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>
-                              <Button variant="ghost" size="sm" className="font-bold">Ações</Button>
+                              <Button variant="ghost" size="sm" className="font-bold">
+                                Ações
+                              </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
                               <DropdownMenuItem
@@ -298,18 +326,33 @@ function MarketingPage() {
                               >
                                 <Zap className="w-3.5 h-3.5 mr-2" /> Disparar agora
                               </DropdownMenuItem>
-                              <DropdownMenuItem onClick={() => statusMutation.mutate({ id: c.id, status: "agendada" })}>
+                              <DropdownMenuItem
+                                onClick={() =>
+                                  statusMutation.mutate({ id: c.id, status: "agendada" })
+                                }
+                              >
                                 Marcar agendada
                               </DropdownMenuItem>
-                              <DropdownMenuItem onClick={() => statusMutation.mutate({ id: c.id, status: "cancelada" })}>
+                              <DropdownMenuItem
+                                onClick={() =>
+                                  statusMutation.mutate({ id: c.id, status: "cancelada" })
+                                }
+                              >
                                 Cancelar
                               </DropdownMenuItem>
-                              <DropdownMenuItem onClick={() => statusMutation.mutate({ id: c.id, status: "rascunho" })}>
+                              <DropdownMenuItem
+                                onClick={() =>
+                                  statusMutation.mutate({ id: c.id, status: "rascunho" })
+                                }
+                              >
                                 Voltar para rascunho
                               </DropdownMenuItem>
                               <DropdownMenuItem
                                 className="text-red-600"
-                                onSelect={(e) => { e.preventDefault(); setPendingDelete({ id: c.id, nome: c.nome ?? "campanha" }); }}
+                                onSelect={(e) => {
+                                  e.preventDefault();
+                                  setPendingDelete({ id: c.id, nome: c.nome ?? "campanha" });
+                                }}
                               >
                                 <Trash2 className="w-3.5 h-3.5 mr-2" /> Excluir
                               </DropdownMenuItem>
@@ -332,20 +375,32 @@ function MarketingPage() {
             <div className="bg-white rounded-[32px] p-12 text-center space-y-3">
               <Zap className="w-10 h-10 mx-auto text-slate-300" />
               <p className="font-black text-slate-500">Nenhuma automação configurada</p>
-              <p className="text-sm text-slate-400">Acesse Automações no menu para criar gatilhos automáticos.</p>
+              <p className="text-sm text-slate-400">
+                Acesse Automações no menu para criar gatilhos automáticos.
+              </p>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {(automacoesData ?? []).map((auto: any) => (
-                <Card key={auto.id} className="border-none shadow-sm bg-white rounded-[32px] p-6 hover:shadow-md transition-all">
+                <Card
+                  key={auto.id}
+                  className="border-none shadow-sm bg-white rounded-[32px] p-6 hover:shadow-md transition-all"
+                >
                   <div className="flex justify-between items-start mb-4">
-                    <div className={cn(
-                      "w-12 h-12 rounded-2xl flex items-center justify-center",
-                      auto.ativa ? "bg-emerald-50 text-emerald-600" : "bg-slate-50 text-slate-400"
-                    )}>
+                    <div
+                      className={cn(
+                        "w-12 h-12 rounded-2xl flex items-center justify-center",
+                        auto.ativa
+                          ? "bg-emerald-50 text-emerald-600"
+                          : "bg-slate-50 text-slate-400",
+                      )}
+                    >
                       <Zap className="w-6 h-6" />
                     </div>
-                    <Badge variant={auto.ativa ? "default" : "secondary"} className="font-black text-[10px] uppercase">
+                    <Badge
+                      variant={auto.ativa ? "default" : "secondary"}
+                      className="font-black text-[10px] uppercase"
+                    >
                       {auto.ativa ? "Ativo" : "Pausado"}
                     </Badge>
                   </div>
@@ -372,7 +427,9 @@ function MarketingPage() {
               </div>
               <div>
                 <h2 className="text-xl font-black text-slate-900">Conexão WhatsApp (Z-API)</h2>
-                <p className="text-sm font-bold text-slate-400">Integração para envios automáticos</p>
+                <p className="text-sm font-bold text-slate-400">
+                  Integração para envios automáticos
+                </p>
               </div>
             </div>
 
@@ -380,7 +437,8 @@ function MarketingPage() {
               <div className="p-4 bg-amber-50 rounded-2xl border border-amber-100 flex items-start gap-3">
                 <ShieldCheck className="w-5 h-5 text-amber-600 mt-0.5" />
                 <p className="text-xs font-bold text-amber-900 leading-relaxed">
-                  Configure a integração Z-API em <strong>Configurações → WhatsApp</strong>. Planos Pro+ permitem usar sua própria API.
+                  Configure a integração Z-API em <strong>Configurações → WhatsApp</strong>. Planos
+                  Pro+ permitem usar sua própria API.
                 </p>
               </div>
             </div>
@@ -397,7 +455,11 @@ function MarketingPage() {
           <div className="space-y-4">
             <div>
               <Label className="text-xs font-bold text-slate-500 mb-1 block">Nome</Label>
-              <Input value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Ex: Promoção de Inverno" />
+              <Input
+                value={nome}
+                onChange={(e) => setNome(e.target.value)}
+                placeholder="Ex: Promoção de Inverno"
+              />
             </div>
             <div>
               <Label className="text-xs font-bold text-slate-500 mb-1 block">Mensagem</Label>
@@ -411,7 +473,9 @@ function MarketingPage() {
             <div>
               <Label className="text-xs font-bold text-slate-500 mb-1 block">Segmentação</Label>
               <Select value={segmentacao} onValueChange={setSegmentacao}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="todos">Todos os clientes</SelectItem>
                   <SelectItem value="vip">VIPs</SelectItem>
@@ -421,7 +485,9 @@ function MarketingPage() {
               </Select>
             </div>
             <div>
-              <Label className="text-xs font-bold text-slate-500 mb-1 block">Agendar para (opcional)</Label>
+              <Label className="text-xs font-bold text-slate-500 mb-1 block">
+                Agendar para (opcional)
+              </Label>
               <Input
                 type="datetime-local"
                 value={agendado}
@@ -430,7 +496,9 @@ function MarketingPage() {
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setOpen(false)}>Cancelar</Button>
+            <Button variant="outline" onClick={() => setOpen(false)}>
+              Cancelar
+            </Button>
             <Button
               onClick={() => createMutation.mutate()}
               disabled={createMutation.isPending || !nome || !mensagem}
@@ -442,7 +510,10 @@ function MarketingPage() {
         </DialogContent>
       </Dialog>
 
-      <AlertDialog open={!!pendingDelete} onOpenChange={(o: boolean) => !o && setPendingDelete(null)}>
+      <AlertDialog
+        open={!!pendingDelete}
+        onOpenChange={(o: boolean) => !o && setPendingDelete(null)}
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Excluir campanha?</AlertDialogTitle>
@@ -453,7 +524,10 @@ function MarketingPage() {
           <AlertDialogFooter>
             <AlertDialogCancel>Cancelar</AlertDialogCancel>
             <AlertDialogAction
-              onClick={() => { if (pendingDelete) deleteMutation.mutate(pendingDelete.id); setPendingDelete(null); }}
+              onClick={() => {
+                if (pendingDelete) deleteMutation.mutate(pendingDelete.id);
+                setPendingDelete(null);
+              }}
               className="bg-red-600 hover:bg-red-700 text-white"
             >
               Excluir

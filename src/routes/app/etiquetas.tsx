@@ -185,8 +185,8 @@ function Etiquetas() {
   const pageSize = folha.startsWith("A4")
     ? "A4"
     : folha.startsWith("Carta")
-    ? "letter"
-    : `${wMm}mm ${hMm}mm`;
+      ? "letter"
+      : `${wMm}mm ${hMm}mm`;
 
   const handlePrint = () => {
     if (printItems.length === 0) {
@@ -214,7 +214,9 @@ function Etiquetas() {
 
         <div className="flex flex-wrap items-end gap-3.5">
           <div className="flex-1 min-w-[220px]">
-            <label className="block text-xs font-medium text-[#7B7B8A] mb-1.5">Buscar produto</label>
+            <label className="block text-xs font-medium text-[#7B7B8A] mb-1.5">
+              Buscar produto
+            </label>
             <div className="relative">
               <IconSearch
                 className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#7B7B8A]"
@@ -329,7 +331,10 @@ function Etiquetas() {
             </thead>
             <tbody>
               {fila.map((p) => (
-                <tr key={p.id} className="border-b border-[#E7E7EC] last:border-0 hover:bg-[#FAFAFD]">
+                <tr
+                  key={p.id}
+                  className="border-b border-[#E7E7EC] last:border-0 hover:bg-[#FAFAFD]"
+                >
                   <td className="px-5 py-3.5 text-sm font-medium text-[#1A1A2E]">{p.nome}</td>
                   <td className="px-5 py-3.5 text-xs text-[#7B7B8A]">{p.ean}</td>
                   <td className="px-5 py-3.5 text-sm text-right font-semibold text-[#1A1A2E]">
@@ -401,10 +406,15 @@ function Etiquetas() {
                 const noEan = !p.ean;
                 const val = copias[p.id] || 0;
                 return (
-                  <tr key={p.id} className="border-b border-[#E7E7EC] last:border-0 hover:bg-[#FAFAFD]">
+                  <tr
+                    key={p.id}
+                    className="border-b border-[#E7E7EC] last:border-0 hover:bg-[#FAFAFD]"
+                  >
                     <td className="px-5 py-3.5 text-sm font-medium text-[#3C3489]">
                       {p.nome}
-                      {noEan && <span className="text-xs text-[#7B7B8A] font-normal"> (sem EAN)</span>}
+                      {noEan && (
+                        <span className="text-xs text-[#7B7B8A] font-normal"> (sem EAN)</span>
+                      )}
                     </td>
                     <td className="px-5 py-3.5 text-xs text-[#7B7B8A]">{p.ean || "—"}</td>
                     <td
@@ -501,7 +511,11 @@ function EtiquetaCard({
           src={logoUrl}
           alt={storeName || "Logo"}
           crossOrigin="anonymous"
-          style={{ maxHeight: `${Math.max(4, hMm * 0.16)}mm`, maxWidth: "80%", objectFit: "contain" }}
+          style={{
+            maxHeight: `${Math.max(4, hMm * 0.16)}mm`,
+            maxWidth: "80%",
+            objectFit: "contain",
+          }}
         />
       ) : null}
 

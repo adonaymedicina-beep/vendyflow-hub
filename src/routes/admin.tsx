@@ -11,15 +11,15 @@
  */
 
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { 
-  BarChart3, 
-  Users, 
-  Building2, 
-  DollarSign, 
-  Settings, 
-  ShieldCheck, 
-  Search, 
-  Filter, 
+import {
+  BarChart3,
+  Users,
+  Building2,
+  DollarSign,
+  Settings,
+  ShieldCheck,
+  Search,
+  Filter,
   ArrowUpRight,
   TrendingUp,
   AlertCircle,
@@ -33,8 +33,7 @@ import {
   Mail,
   Flag,
   MessageSquare,
-  LifeBuoy
-
+  LifeBuoy,
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -62,7 +61,11 @@ export const Route = createFileRoute("/admin")({
   head: () => ({
     meta: [
       { title: "Admin — Vendy360" },
-      { name: "description", content: "Painel administrativo interno do Vendy360 para gestão de tenants, assinaturas e suporte." },
+      {
+        name: "description",
+        content:
+          "Painel administrativo interno do Vendy360 para gestão de tenants, assinaturas e suporte.",
+      },
       { name: "robots", content: "noindex, nofollow" },
       { property: "og:title", content: "Admin — Vendy360" },
       { property: "og:description", content: "Painel administrativo interno do Vendy360." },
@@ -114,7 +117,9 @@ function AdminPlatform() {
     refresh();
     const ch = supabase
       .channel("admin-support-badge")
-      .on("postgres_changes", { event: "*", schema: "public", table: "support_tickets" }, () => refresh())
+      .on("postgres_changes", { event: "*", schema: "public", table: "support_tickets" }, () =>
+        refresh(),
+      )
       .subscribe();
     return () => {
       supabase.removeChannel(ch);
@@ -134,9 +139,9 @@ function AdminPlatform() {
               Esta área é restrita ao login administrador autorizado.
             </p>
           </div>
-          <Button 
+          <Button
             className="w-full h-12 bg-slate-900 font-black rounded-xl"
-            onClick={() => window.location.href = "/"}
+            onClick={() => (window.location.href = "/")}
           >
             Voltar para o Sistema
           </Button>
@@ -150,7 +155,9 @@ function AdminPlatform() {
       <div className="min-h-screen flex items-center justify-center bg-slate-50">
         <div className="flex flex-col items-center gap-4">
           <div className="w-12 h-12 border-4 border-slate-900 border-t-transparent rounded-full animate-spin"></div>
-          <p className="text-slate-500 font-black animate-pulse uppercase tracking-widest text-xs">Validando Credenciais Admin...</p>
+          <p className="text-slate-500 font-black animate-pulse uppercase tracking-widest text-xs">
+            Validando Credenciais Admin...
+          </p>
         </div>
       </div>
     );
@@ -164,7 +171,9 @@ function AdminPlatform() {
           <div className="flex flex-col gap-2">
             <Logo height={96} />
             <div>
-              <p className="text-[10px] font-black text-blue-600 uppercase tracking-widest">Platform Admin</p>
+              <p className="text-[10px] font-black text-blue-600 uppercase tracking-widest">
+                Platform Admin
+              </p>
             </div>
           </div>
         </div>
@@ -188,7 +197,7 @@ function AdminPlatform() {
                 "w-full flex items-center gap-3 px-4 py-3 rounded-xl font-black text-sm transition-all",
                 activeTab === item.id
                   ? "bg-slate-900 text-white shadow-lg shadow-slate-200"
-                  : "text-slate-400 hover:bg-slate-50 hover:text-slate-600"
+                  : "text-slate-400 hover:bg-slate-50 hover:text-slate-600",
               )}
             >
               <item.icon className="w-4 h-4" />
@@ -265,4 +274,3 @@ function AdminPlatform() {
     </div>
   );
 }
-

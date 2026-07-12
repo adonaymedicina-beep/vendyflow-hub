@@ -116,8 +116,7 @@ function pagamentoLabel(p?: string) {
 function PagIcon({ forma }: { forma: string }) {
   const f = forma.toLowerCase();
   if (f === "pix") return <IconQrcode size={12} />;
-  if (f.startsWith("cred") || f.startsWith("deb"))
-    return <IconCreditCard size={12} />;
+  if (f.startsWith("cred") || f.startsWith("deb")) return <IconCreditCard size={12} />;
   if (f.startsWith("dinhe")) return <IconCash size={12} />;
   return <IconCash size={12} />;
 }
@@ -269,9 +268,7 @@ function HistoricoVendas() {
 
       let rows = (data ?? []) as unknown as VendaRow[];
 
-      const vendedorIds = Array.from(
-        new Set(rows.map((r) => r.vendedor_id).filter(Boolean)),
-      );
+      const vendedorIds = Array.from(new Set(rows.map((r) => r.vendedor_id).filter(Boolean)));
 
       if (vendedorIds.length > 0) {
         const { data: membros, error: membrosError } = await supabase
@@ -311,10 +308,12 @@ function HistoricoVendas() {
         .eq("ativo", true)
         .order("nome");
       if (error) throw error;
-      return (data ?? []).map((v: any): VendedorOption => ({
-        id: v.user_id,
-        nome: v.nome ?? "Usuário",
-      }));
+      return (data ?? []).map(
+        (v: any): VendedorOption => ({
+          id: v.user_id,
+          nome: v.nome ?? "Usuário",
+        }),
+      );
     },
   });
 
@@ -418,15 +417,12 @@ function HistoricoVendas() {
     }
   }
 
-
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
       {/* HEADER */}
       <div className="flex items-end justify-between gap-4 flex-wrap">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-slate-900">
-            Histórico de Vendas
-          </h1>
+          <h1 className="text-3xl font-bold tracking-tight text-slate-900">Histórico de Vendas</h1>
           <p className="text-slate-500 font-bold text-sm">
             {hoje} · {total} vendas
           </p>
@@ -443,7 +439,13 @@ function HistoricoVendas() {
       {/* FILTROS */}
       <div className="flex gap-3 flex-wrap items-end">
         <FilterField label="Status">
-          <Select value={statusFilter} onValueChange={(v) => { setStatusFilter(v); setPage(0); }}>
+          <Select
+            value={statusFilter}
+            onValueChange={(v) => {
+              setStatusFilter(v);
+              setPage(0);
+            }}
+          >
             <SelectTrigger className="min-w-[160px] rounded-xl h-11 bg-white">
               <SelectValue />
             </SelectTrigger>
@@ -457,7 +459,13 @@ function HistoricoVendas() {
         </FilterField>
 
         <FilterField label="Forma de pagamento">
-          <Select value={pagFilter} onValueChange={(v) => { setPagFilter(v); setPage(0); }}>
+          <Select
+            value={pagFilter}
+            onValueChange={(v) => {
+              setPagFilter(v);
+              setPage(0);
+            }}
+          >
             <SelectTrigger className="min-w-[160px] rounded-xl h-11 bg-white">
               <SelectValue />
             </SelectTrigger>
@@ -472,7 +480,13 @@ function HistoricoVendas() {
         </FilterField>
 
         <FilterField label="Vendedora">
-          <Select value={vendFilter} onValueChange={(v) => { setVendFilter(v); setPage(0); }}>
+          <Select
+            value={vendFilter}
+            onValueChange={(v) => {
+              setVendFilter(v);
+              setPage(0);
+            }}
+          >
             <SelectTrigger className="min-w-[160px] rounded-xl h-11 bg-white">
               <SelectValue />
             </SelectTrigger>
@@ -502,18 +516,18 @@ function HistoricoVendas() {
           </div>
         </FilterField>
 
-        <Button
-          variant="outline"
-          onClick={limpar}
-          className="rounded-xl gap-2 h-11 font-semibold"
-        >
+        <Button variant="outline" onClick={limpar} className="rounded-xl gap-2 h-11 font-semibold">
           <IconX size={14} /> Limpar
         </Button>
       </div>
 
       {/* RESUMO */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-        <ResumoCard label="Total filtrado" value={fmtBRL(resumo.totalCents)} color="text-emerald-600" />
+        <ResumoCard
+          label="Total filtrado"
+          value={fmtBRL(resumo.totalCents)}
+          color="text-emerald-600"
+        />
         <ResumoCard label="Vendas" value={String(resumo.count)} color="text-slate-900" />
         <ResumoCard label="Ticket médio" value={fmtBRL(resumo.ticket)} color="text-blue-600" />
         <ResumoCard label="Cancelamentos" value={String(resumo.cancel)} color="text-red-500" />
@@ -535,8 +549,21 @@ function HistoricoVendas() {
             </colgroup>
             <thead className="bg-muted text-[11px] uppercase tracking-wide text-muted-foreground">
               <tr>
-                {["Cliente", "Peças", "Valor", "Pagamento", "Vendedora", "Horário", "Status", "Ações"].map((h) => (
-                  <th key={h} className="text-left px-3 py-2 font-medium" style={{ borderBottomWidth: "0.5px" }}>
+                {[
+                  "Cliente",
+                  "Peças",
+                  "Valor",
+                  "Pagamento",
+                  "Vendedora",
+                  "Horário",
+                  "Status",
+                  "Ações",
+                ].map((h) => (
+                  <th
+                    key={h}
+                    className="text-left px-3 py-2 font-medium"
+                    style={{ borderBottomWidth: "0.5px" }}
+                  >
                     {h}
                   </th>
                 ))}
@@ -599,7 +626,11 @@ function HistoricoVendas() {
                           <div key={idx} className="flex items-center gap-1.5 min-w-0">
                             <span
                               className="bg-background rounded text-[10px] px-1 shrink-0"
-                              style={{ borderWidth: "0.5px", borderStyle: "solid", borderColor: "hsl(var(--border))" }}
+                              style={{
+                                borderWidth: "0.5px",
+                                borderStyle: "solid",
+                                borderColor: "hsl(var(--border))",
+                              }}
                             >
                               {i.quantidade}x
                             </span>
@@ -609,21 +640,25 @@ function HistoricoVendas() {
                           </div>
                         ))}
                         {itens.length > 2 && (
-                          <div className="text-[11px] text-muted-foreground">+{itens.length - 2}</div>
+                          <div className="text-[11px] text-muted-foreground">
+                            +{itens.length - 2}
+                          </div>
                         )}
                       </div>
                     </td>
                     <td className="px-3 py-2.5">
                       <div className="font-medium">{fmtBRL(r.total)}</div>
-                      {r.desconto > 0 && (
-                        <div className="text-[11px] text-red-500">-{desc}%</div>
-                      )}
+                      {r.desconto > 0 && <div className="text-[11px] text-red-500">-{desc}%</div>}
                     </td>
                     <td className="px-3 py-2.5">
                       {pag ? (
                         <span
                           className="inline-flex items-center gap-1 bg-background rounded-full text-[11px] px-2 py-0.5"
-                          style={{ borderWidth: "0.5px", borderStyle: "solid", borderColor: "hsl(var(--border))" }}
+                          style={{
+                            borderWidth: "0.5px",
+                            borderStyle: "solid",
+                            borderColor: "hsl(var(--border))",
+                          }}
                         >
                           <PagIcon forma={pag.forma_pagamento} />
                           {pagamentoLabel(pag.forma_pagamento)}
@@ -632,9 +667,7 @@ function HistoricoVendas() {
                         <span className="text-muted-foreground text-xs">—</span>
                       )}
                     </td>
-                    <td className="px-3 py-2.5 text-xs truncate">
-                      {r.funcionarios?.nome ?? "—"}
-                    </td>
+                    <td className="px-3 py-2.5 text-xs truncate">{r.funcionarios?.nome ?? "—"}</td>
                     <td className="px-3 py-2.5 text-xs text-muted-foreground">
                       {new Date(r.created_at).toLocaleTimeString("pt-BR", {
                         hour: "2-digit",
@@ -643,7 +676,12 @@ function HistoricoVendas() {
                     </td>
                     <td className="px-3 py-2.5">
                       <div className="flex flex-col items-start gap-1">
-                        <span className={cn("inline-flex items-center rounded-full text-[11px] font-medium px-2 py-1", statusBadgeClass(r.status))}>
+                        <span
+                          className={cn(
+                            "inline-flex items-center rounded-full text-[11px] font-medium px-2 py-1",
+                            statusBadgeClass(r.status),
+                          )}
+                        >
                           {statusLabel(r.status)}
                         </span>
                         <NfceBadge vendaId={r.id} />
@@ -653,7 +691,11 @@ function HistoricoVendas() {
                       <div className="flex gap-1" onClick={(e) => e.stopPropagation()}>
                         <button
                           className="w-7 h-7 rounded flex items-center justify-center hover:bg-muted"
-                          style={{ borderWidth: "0.5px", borderStyle: "solid", borderColor: "hsl(var(--border))" }}
+                          style={{
+                            borderWidth: "0.5px",
+                            borderStyle: "solid",
+                            borderColor: "hsl(var(--border))",
+                          }}
                           onClick={() => setSelected(r)}
                           aria-label="Ver detalhes"
                         >
@@ -661,7 +703,11 @@ function HistoricoVendas() {
                         </button>
                         <button
                           className="w-7 h-7 rounded flex items-center justify-center text-red-500 hover:bg-red-50 disabled:opacity-30"
-                          style={{ borderWidth: "0.5px", borderStyle: "solid", borderColor: "rgb(254 202 202)" }}
+                          style={{
+                            borderWidth: "0.5px",
+                            borderStyle: "solid",
+                            borderColor: "rgb(254 202 202)",
+                          }}
                           onClick={() => setCancelTarget(r)}
                           disabled={r.status === "cancelada"}
                           aria-label="Cancelar venda"
@@ -693,10 +739,7 @@ function HistoricoVendas() {
       <Sheet open={!!selected} onOpenChange={(o) => !o && setSelected(null)}>
         <SheetContent side="right" className="w-[380px] sm:max-w-[380px] p-0 overflow-y-auto">
           {selected && (
-            <DetailDrawer
-              venda={selected}
-              onCancelClick={() => setCancelTarget(selected)}
-            />
+            <DetailDrawer venda={selected} onCancelClick={() => setCancelTarget(selected)} />
           )}
         </SheetContent>
       </Sheet>
@@ -740,23 +783,13 @@ function FilterField({
 }) {
   return (
     <div className={cn("flex flex-col gap-1", className)}>
-      <span className="text-[11px] uppercase tracking-wide text-muted-foreground">
-        {label}
-      </span>
+      <span className="text-[11px] uppercase tracking-wide text-muted-foreground">{label}</span>
       {children}
     </div>
   );
 }
 
-function ResumoCard({
-  label,
-  value,
-  color,
-}: {
-  label: string;
-  value: string;
-  color: string;
-}) {
+function ResumoCard({ label, value, color }: { label: string; value: string; color: string }) {
   return (
     <div className="bg-white rounded-2xl p-6 border-none shadow-sm">
       <div className="text-[11px] font-semibold uppercase tracking-widest text-slate-400">
@@ -767,13 +800,7 @@ function ResumoCard({
   );
 }
 
-function DetailDrawer({
-  venda,
-  onCancelClick,
-}: {
-  venda: VendaRow;
-  onCancelClick: () => void;
-}) {
+function DetailDrawer({ venda, onCancelClick }: { venda: VendaRow; onCancelClick: () => void }) {
   const pag = venda.pagamentos_venda?.[0];
   const dt = new Date(venda.created_at);
   const cancelada = venda.status === "cancelada";
@@ -798,7 +825,6 @@ function DetailDrawer({
     [venda],
   );
 
-
   return (
     <div className="flex flex-col h-full">
       <div className="p-5 border-b" style={{ borderBottomWidth: "0.5px" }}>
@@ -818,10 +844,22 @@ function DetailDrawer({
             value={`${dt.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })} · ${dt.toLocaleDateString("pt-BR")}`}
           />
           <KV label="Forma de pagamento" value={pagamentoLabel(pag?.forma_pagamento)} />
-          <div className="flex items-center justify-between py-2 text-sm" style={{ borderBottomWidth: "0.5px", borderBottomStyle: "solid", borderColor: "hsl(var(--border))" }}>
+          <div
+            className="flex items-center justify-between py-2 text-sm"
+            style={{
+              borderBottomWidth: "0.5px",
+              borderBottomStyle: "solid",
+              borderColor: "hsl(var(--border))",
+            }}
+          >
             <span className="text-muted-foreground">Status</span>
             <div className="flex items-center gap-2">
-              <span className={cn("inline-flex items-center rounded-full text-[11px] font-medium px-2 py-1", statusBadgeClass(venda.status))}>
+              <span
+                className={cn(
+                  "inline-flex items-center rounded-full text-[11px] font-medium px-2 py-1",
+                  statusBadgeClass(venda.status),
+                )}
+              >
                 {statusLabel(venda.status)}
               </span>
               <NfceBadge vendaId={venda.id} />
@@ -836,7 +874,11 @@ function DetailDrawer({
               <div
                 key={idx}
                 className="bg-muted rounded-md p-3 flex gap-3 items-center"
-                style={{ borderWidth: "0.5px", borderStyle: "solid", borderColor: "hsl(var(--border))" }}
+                style={{
+                  borderWidth: "0.5px",
+                  borderStyle: "solid",
+                  borderColor: "hsl(var(--border))",
+                }}
               >
                 <div
                   className="w-9 h-9 rounded-md flex items-center justify-center shrink-0"
@@ -845,9 +887,7 @@ function DetailDrawer({
                   <IconHanger size={18} />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <div className="text-sm font-medium truncate">
-                    {i.produtos?.nome ?? "Item"}
-                  </div>
+                  <div className="text-sm font-medium truncate">{i.produtos?.nome ?? "Item"}</div>
                   <div className="text-[11px] text-muted-foreground truncate">
                     {[i.produto_variantes?.cor, i.produto_variantes?.tamanho, `Qtd ${i.quantidade}`]
                       .filter(Boolean)
@@ -872,7 +912,14 @@ function DetailDrawer({
               <span>-{fmtBRL(venda.desconto)}</span>
             </div>
           )}
-          <div className="flex justify-between py-2 text-base font-medium" style={{ borderTopWidth: "0.5px", borderTopStyle: "solid", borderColor: "hsl(var(--border))" }}>
+          <div
+            className="flex justify-between py-2 text-base font-medium"
+            style={{
+              borderTopWidth: "0.5px",
+              borderTopStyle: "solid",
+              borderColor: "hsl(var(--border))",
+            }}
+          >
             <span>Total pago</span>
             <span>{fmtBRL(venda.total)}</span>
           </div>
@@ -880,20 +927,31 @@ function DetailDrawer({
       </div>
 
       <div className="p-5 space-y-2 border-t" style={{ borderTopWidth: "0.5px" }}>
-        <Button className="w-full gap-2" style={{ background: BRAND, color: "#fff" }} onClick={() => setReceiptOpen(true)}>
+        <Button
+          className="w-full gap-2"
+          style={{ background: BRAND, color: "#fff" }}
+          onClick={() => setReceiptOpen(true)}
+        >
           <IconReceipt size={16} /> Ver comprovante
         </Button>
-        <Button variant="outline" className="w-full gap-2 bg-green-500 hover:bg-green-600 text-white border-none" onClick={() => setReceiptOpen(true)}>
+        <Button
+          variant="outline"
+          className="w-full gap-2 bg-green-500 hover:bg-green-600 text-white border-none"
+          onClick={() => setReceiptOpen(true)}
+        >
           <IconBrandWhatsapp size={16} /> Enviar por WhatsApp
         </Button>
-        <Button variant="outline" className="w-full gap-2" style={{ borderWidth: "0.5px" }} onClick={() => setReceiptOpen(true)}>
+        <Button
+          variant="outline"
+          className="w-full gap-2"
+          style={{ borderWidth: "0.5px" }}
+          onClick={() => setReceiptOpen(true)}
+        >
           <IconPrinter size={16} /> Imprimir comprovante
         </Button>
         <ReceiptDialog open={receiptOpen} onOpenChange={setReceiptOpen} venda={receiptVenda} />
         {cancelada ? (
-          <p className="text-xs text-muted-foreground text-center">
-            Esta venda foi cancelada
-          </p>
+          <p className="text-xs text-muted-foreground text-center">Esta venda foi cancelada</p>
         ) : (
           <Button
             onClick={onCancelClick}
@@ -910,9 +968,7 @@ function DetailDrawer({
 
 function SectionTitle({ children }: { children: React.ReactNode }) {
   return (
-    <h3 className="text-[11px] uppercase tracking-wide text-muted-foreground mb-2">
-      {children}
-    </h3>
+    <h3 className="text-[11px] uppercase tracking-wide text-muted-foreground mb-2">{children}</h3>
   );
 }
 
@@ -920,7 +976,11 @@ function KV({ label, value }: { label: string; value: string }) {
   return (
     <div
       className="flex items-center justify-between py-2 text-sm"
-      style={{ borderBottomWidth: "0.5px", borderBottomStyle: "solid", borderColor: "hsl(var(--border))" }}
+      style={{
+        borderBottomWidth: "0.5px",
+        borderBottomStyle: "solid",
+        borderColor: "hsl(var(--border))",
+      }}
     >
       <span className="text-muted-foreground">{label}</span>
       <span className="text-right truncate ml-3">{value}</span>

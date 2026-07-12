@@ -15,13 +15,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { 
-  Mail, 
-  MessageSquare, 
-  CheckCircle2, 
-  Clock,
-  Send
-} from "lucide-react";
+import { Mail, MessageSquare, CheckCircle2, Clock, Send } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -37,10 +31,10 @@ export function WaitlistView() {
   const fetchWaitlist = async () => {
     setLoading(true);
     const { data, error } = await supabase
-      .from('waitlist')
-      .select('*')
-      .order('created_at', { ascending: false });
-    
+      .from("waitlist")
+      .select("*")
+      .order("created_at", { ascending: false });
+
     if (error) console.error(error);
     else setEntries(data || []);
     setLoading(false);
@@ -49,10 +43,10 @@ export function WaitlistView() {
   const handleNotify = async (id: string) => {
     // Aqui chamaríamos a Edge Function para notificar
     toast.success("Notificação enviada", {
-      description: "O lojista recebeu um convite por WhatsApp e Email."
+      description: "O lojista recebeu um convite por WhatsApp e Email.",
     });
     // Simular atualização
-    setEntries(entries.map(e => e.id === id ? { ...e, notificado: true } : e));
+    setEntries(entries.map((e) => (e.id === id ? { ...e, notificado: true } : e)));
   };
 
   return (
@@ -60,7 +54,9 @@ export function WaitlistView() {
       <CardHeader className="p-8 border-b border-slate-50 flex flex-row items-center justify-between">
         <div>
           <CardTitle className="text-lg font-black text-slate-900">Lista de Espera</CardTitle>
-          <CardDescription className="font-bold">Potenciais lojistas aguardando vagas ({entries.filter(e => !e.notificado).length})</CardDescription>
+          <CardDescription className="font-bold">
+            Potenciais lojistas aguardando vagas ({entries.filter((e) => !e.notificado).length})
+          </CardDescription>
         </div>
         <Button
           onClick={() => {
@@ -86,12 +82,19 @@ export function WaitlistView() {
           ) : (
             <div className="divide-y divide-slate-50">
               {entries.map((entry) => (
-                <div key={entry.id} className="p-6 flex items-center justify-between hover:bg-slate-50 transition-all">
+                <div
+                  key={entry.id}
+                  className="p-6 flex items-center justify-between hover:bg-slate-50 transition-all"
+                >
                   <div className="flex items-center gap-4">
-                    <div className={cn(
-                      "w-12 h-12 rounded-2xl flex items-center justify-center font-black text-lg",
-                      entry.notificado ? "bg-emerald-100 text-emerald-600" : "bg-slate-100 text-slate-400"
-                    )}>
+                    <div
+                      className={cn(
+                        "w-12 h-12 rounded-2xl flex items-center justify-center font-black text-lg",
+                        entry.notificado
+                          ? "bg-emerald-100 text-emerald-600"
+                          : "bg-slate-100 text-slate-400",
+                      )}
+                    >
                       {entry.nome[0].toUpperCase()}
                     </div>
                     <div>
@@ -105,8 +108,11 @@ export function WaitlistView() {
                             <MessageSquare className="w-3 h-3" /> {entry.whatsapp}
                           </span>
                         )}
-                        <Badge variant="outline" className="text-[8px] font-black uppercase border-slate-200">
-                          {entry.segmento || 'Geral'}
+                        <Badge
+                          variant="outline"
+                          className="text-[8px] font-black uppercase border-slate-200"
+                        >
+                          {entry.segmento || "Geral"}
                         </Badge>
                       </div>
                     </div>
@@ -114,8 +120,12 @@ export function WaitlistView() {
 
                   <div className="flex items-center gap-6">
                     <div className="text-right">
-                      <p className="text-[10px] font-black uppercase tracking-widest text-slate-300 mb-1">Entrou em</p>
-                      <p className="text-[11px] font-bold text-slate-600">{new Date(entry.created_at).toLocaleDateString()}</p>
+                      <p className="text-[10px] font-black uppercase tracking-widest text-slate-300 mb-1">
+                        Entrou em
+                      </p>
+                      <p className="text-[11px] font-bold text-slate-600">
+                        {new Date(entry.created_at).toLocaleDateString()}
+                      </p>
                     </div>
 
                     {entry.notificado ? (
@@ -123,9 +133,9 @@ export function WaitlistView() {
                         <CheckCircle2 className="w-4 h-4" /> Notificado
                       </div>
                     ) : (
-                      <Button 
-                        variant="outline" 
-                        size="sm" 
+                      <Button
+                        variant="outline"
+                        size="sm"
                         className="font-black text-[10px] uppercase tracking-widest border-slate-200 h-9 px-4 rounded-xl hover:bg-slate-900 hover:text-white transition-all"
                         onClick={() => handleNotify(entry.id)}
                       >
@@ -138,7 +148,9 @@ export function WaitlistView() {
               {entries.length === 0 && (
                 <div className="p-12 text-center">
                   <Clock className="w-12 h-12 text-slate-100 mx-auto mb-4" />
-                  <p className="text-slate-400 font-black uppercase text-xs tracking-widest">Nenhum registro na lista de espera</p>
+                  <p className="text-slate-400 font-black uppercase text-xs tracking-widest">
+                    Nenhum registro na lista de espera
+                  </p>
                 </div>
               )}
             </div>

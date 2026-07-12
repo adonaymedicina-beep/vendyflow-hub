@@ -22,7 +22,10 @@ function timingSafeEqualStr(a: string, b: string): boolean {
  * Gate para funções internas/cron. Retorna Response com erro se falhar,
  * ou null quando autorizado.
  */
-export function requireInternalSecret(req: Request, extraHeaders: Record<string, string> = {}): Response | null {
+export function requireInternalSecret(
+  req: Request,
+  extraHeaders: Record<string, string> = {},
+): Response | null {
   const expected = Deno.env.get("INTERNAL_CRON_SECRET");
   if (!expected) {
     return new Response(
@@ -32,10 +35,10 @@ export function requireInternalSecret(req: Request, extraHeaders: Record<string,
   }
   const provided = req.headers.get("x-internal-secret") ?? "";
   if (!provided || !timingSafeEqualStr(provided, expected)) {
-    return new Response(
-      JSON.stringify({ error: "Unauthorized" }),
-      { status: 401, headers: { ...extraHeaders, ...JSON_HEADERS } },
-    );
+    return new Response(JSON.stringify({ error: "Unauthorized" }), {
+      status: 401,
+      headers: { ...extraHeaders, ...JSON_HEADERS },
+    });
   }
   return null;
 }
@@ -53,7 +56,9 @@ export async function getAuthUser(req: Request) {
   const client = createClient(url, anon, {
     global: { headers: { Authorization: authHeader } },
   });
-  const { data: { user } } = await client.auth.getUser();
+  const {
+    data: { user },
+  } = await client.auth.getUser();
   return user ?? null;
 }
 
@@ -61,7 +66,11 @@ export async function getAuthUser(req: Request) {
  * Retorna true se o usuário é owner/admin do tenant, OU platform_admin.
  * O `admin` deve ser um cliente service_role.
  */
-export async function isTenantAdminOrPlatform(admin: any, userId: string, tenantId: string): Promise<boolean> {
+export async function isTenantAdminOrPlatform(
+  admin: any,
+  userId: string,
+  tenantId: string,
+): Promise<boolean> {
   if (!tenantId) return false;
   const { data: member } = await admin
     .from("tenant_members")

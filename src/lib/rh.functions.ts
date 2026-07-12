@@ -24,9 +24,7 @@ export const notificarFeriasVencendo = createServerFn({ method: "POST" })
     if (!tenantId) throw new Error("Tenant não encontrado");
 
     const hoje = new Date();
-    const limite = new Date(hoje.getTime() + 60 * 86400000)
-      .toISOString()
-      .slice(0, 10);
+    const limite = new Date(hoje.getTime() + 60 * 86400000).toISOString().slice(0, 10);
 
     const { data: ferias, error: fErr } = await supabase
       .from("funcionario_ferias")

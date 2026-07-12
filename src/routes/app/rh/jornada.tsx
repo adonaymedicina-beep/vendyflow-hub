@@ -16,12 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
-import {
-  IconCalendarTime,
-  IconClock,
-  IconDeviceFloppy,
-  IconInfoCircle,
-} from "@tabler/icons-react";
+import { IconCalendarTime, IconClock, IconDeviceFloppy, IconInfoCircle } from "@tabler/icons-react";
 
 export const Route = createFileRoute("/app/rh/jornada")({
   component: JornadaConfigPage,
@@ -74,7 +69,9 @@ function JornadaConfigPage() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("rh_jornada_config" as any)
-        .select("horario_entrada, horario_saida, minutos_almoco, tolerancia_minutos, percentual_hora_extra")
+        .select(
+          "horario_entrada, horario_saida, minutos_almoco, tolerancia_minutos, percentual_hora_extra",
+        )
         .eq("tenant_id", tenantId!)
         .maybeSingle();
       if (error) throw error;
@@ -153,8 +150,8 @@ function JornadaConfigPage() {
             Horários e regras
           </CardTitle>
           <CardDescription className="text-xs">
-            Cada funcionário pode ter uma jornada diária própria na ficha dele, que
-            sobrepõe esta configuração.
+            Cada funcionário pode ter uma jornada diária própria na ficha dele, que sobrepõe esta
+            configuração.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-5">
@@ -240,10 +237,7 @@ function JornadaConfigPage() {
             </div>
           </div>
 
-          <div
-            className="rounded-xl p-4 flex items-center gap-3"
-            style={{ background: SURFACE }}
-          >
+          <div className="rounded-xl p-4 flex items-center gap-3" style={{ background: SURFACE }}>
             <IconClock size={22} stroke={1.75} style={{ color: PRIMARY }} />
             <div className="flex-1">
               <p className="text-xs font-semibold" style={{ color: TEXT }}>
@@ -261,9 +255,8 @@ function JornadaConfigPage() {
           <div className="flex items-start gap-2 text-xs" style={{ color: TEXT, opacity: 0.75 }}>
             <IconInfoCircle size={16} stroke={1.75} className="mt-[2px]" />
             <p>
-              Esta jornada é a base do cálculo de horas extras e descontos de atraso
-              na folha. Cada funcionário pode ter uma jornada diária própria na ficha
-              dele, que sobrepõe esta.
+              Esta jornada é a base do cálculo de horas extras e descontos de atraso na folha. Cada
+              funcionário pode ter uma jornada diária própria na ficha dele, que sobrepõe esta.
             </p>
           </div>
 

@@ -13,7 +13,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { TrendingUp, TrendingDown, DollarSign, Calendar, ChevronDown } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 import { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -25,7 +32,6 @@ import { Button } from "@/components/ui/button";
 import { Calendar as CalendarComponent } from "@/components/ui/calendar";
 import { useMultiLojaStore } from "@/hooks/use-multi-loja";
 import { useTenant } from "@/hooks/use-tenant";
-
 
 export const Route = createFileRoute("/app/financeiro/dre")({
   component: DREView,
@@ -52,7 +58,7 @@ function DREView() {
         .neq("status", "cancelada")
         .gte("created_at", dateRange.from.toISOString())
         .lte("created_at", dateRange.to.toISOString());
-      
+
       if (selectedLojaId) {
         query = query.eq("loja_id", selectedLojaId);
       }
@@ -76,7 +82,7 @@ function DREView() {
         .neq("venda.status", "cancelada")
         .gte("created_at", dateRange.from.toISOString())
         .lte("created_at", dateRange.to.toISOString());
-      
+
       if (selectedLojaId) {
         query = query.filter("venda.loja_id", "eq", selectedLojaId);
       }
@@ -86,7 +92,6 @@ function DREView() {
       return data;
     },
   });
-
 
   const { data: lancamentos, isLoading: loadingLancamentos } = useQuery({
     queryKey: ["lancamentos-dre", dateRange.from, dateRange.to, selectedLojaId],
@@ -99,7 +104,7 @@ function DREView() {
         .neq("status", "cancelado")
         .gte("data_pagamento", dateRange.from.toISOString())
         .lte("data_pagamento", dateRange.to.toISOString());
-      
+
       if (selectedLojaId) {
         query = query.eq("loja_id", selectedLojaId);
       }
@@ -110,18 +115,17 @@ function DREView() {
     },
   });
 
-
   const stats = useMemo(() => {
     if (!vendas || !itensVenda || !lancamentos) return null;
 
     // Receita Bruta: somente vendas ativas/finalizadas, nunca canceladas.
     const receitaBruta = vendas
-      .filter(v => v.status !== "cancelada")
+      .filter((v) => v.status !== "cancelada")
       .reduce((acc, v) => acc + (v.total || 0), 0);
 
     // Deduções: cancelamentos não entram na DRE como receita nem como dedução duplicada.
     const deducoes = vendas
-      .filter(v => v.status === "devolvida")
+      .filter((v) => v.status === "devolvida")
       .reduce((acc, v) => acc + (v.total || 0), 0);
 
     // Receita Líquida
@@ -131,7 +135,7 @@ function DREView() {
     const cmv = itensVenda.reduce((acc, item) => {
       if ((item.venda as any)?.status === "cancelada") return acc;
       const precoCusto = (item.produto as any)?.preco_custo || 0;
-      return acc + (precoCusto * (item.quantidade || 0));
+      return acc + precoCusto * (item.quantidade || 0);
     }, 0);
 
     // Lucro Bruto
@@ -139,7 +143,7 @@ function DREView() {
 
     // Despesas Operacionais: Manually inserted expenses (tipo 'saida')
     const despesasOperacionais = lancamentos
-      .filter(l => ["despesa", "saida"].includes(l.tipo) && l.status === "pago")
+      .filter((l) => ["despesa", "saida"].includes(l.tipo) && l.status === "pago")
       .reduce((acc, l) => acc + (l.valor || 0), 0);
 
     // Lucro Operacional
@@ -166,12 +170,30 @@ function DREView() {
 
   const dreLines = [
     { label: "Receita Bruta", valor: stats?.receitaBruta || 0, tipo: "positivo", negrito: true },
-    { label: "(−) Deduções (Cancelamentos/Devoluções)", valor: -(stats?.deducoes || 0), tipo: "negativo" },
-    { label: "(=) Receita Líquida", valor: stats?.receitaLiquida || 0, tipo: "subtotal", negrito: true },
+    {
+      label: "(−) Deduções (Cancelamentos/Devoluções)",
+      valor: -(stats?.deducoes || 0),
+      tipo: "negativo",
+    },
+    {
+      label: "(=) Receita Líquida",
+      valor: stats?.receitaLiquida || 0,
+      tipo: "subtotal",
+      negrito: true,
+    },
     { label: "(−) CMV (Custo das Mercadorias)", valor: -(stats?.cmv || 0), tipo: "negativo" },
     { label: "(=) Lucro Bruto", valor: stats?.lucroBruto || 0, tipo: "subtotal", negrito: true },
-    { label: "(−) Despesas Operacionais", valor: -(stats?.despesasOperacionais || 0), tipo: "negativo" },
-    { label: "(=) Lucro Operacional", valor: stats?.lucroOperacional || 0, tipo: "total", negrito: true },
+    {
+      label: "(−) Despesas Operacionais",
+      valor: -(stats?.despesasOperacionais || 0),
+      tipo: "negativo",
+    },
+    {
+      label: "(=) Lucro Operacional",
+      valor: stats?.lucroOperacional || 0,
+      tipo: "total",
+      negrito: true,
+    },
   ];
 
   const isLoading = loadingVendas || loadingItens || loadingLancamentos;
@@ -181,33 +203,43 @@ function DREView() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-black tracking-tight text-slate-900">DRE</h1>
-          
         </div>
 
         <div className="flex items-center gap-2">
           <Popover>
             <PopoverTrigger asChild>
-              <Button variant="outline" className="bg-white border-slate-200 font-bold text-slate-700">
+              <Button
+                variant="outline"
+                className="bg-white border-slate-200 font-bold text-slate-700"
+              >
                 <Calendar className="w-4 h-4 mr-2 text-slate-400" />
-                {format(dateRange.from, "dd/MM/yyyy", { locale: ptBR })} - {format(dateRange.to, "dd/MM/yyyy", { locale: ptBR })}
+                {format(dateRange.from, "dd/MM/yyyy", { locale: ptBR })} -{" "}
+                {format(dateRange.to, "dd/MM/yyyy", { locale: ptBR })}
                 <ChevronDown className="w-4 h-4 ml-2 text-slate-400" />
               </Button>
             </PopoverTrigger>
             <PopoverContent className="w-auto p-0" align="end">
               <div className="p-4 border-b border-slate-100 flex gap-2">
-                <Button 
-                  variant="ghost" 
-                  size="sm" 
+                <Button
+                  variant="ghost"
+                  size="sm"
                   className="text-[10px] font-black uppercase"
-                  onClick={() => setDateRange({ from: startOfMonth(new Date()), to: endOfMonth(new Date()) })}
+                  onClick={() =>
+                    setDateRange({ from: startOfMonth(new Date()), to: endOfMonth(new Date()) })
+                  }
                 >
                   Este Mês
                 </Button>
-                <Button 
-                  variant="ghost" 
-                  size="sm" 
+                <Button
+                  variant="ghost"
+                  size="sm"
                   className="text-[10px] font-black uppercase"
-                  onClick={() => setDateRange({ from: startOfMonth(subMonths(new Date(), 1)), to: endOfMonth(subMonths(new Date(), 1)) })}
+                  onClick={() =>
+                    setDateRange({
+                      from: startOfMonth(subMonths(new Date(), 1)),
+                      to: endOfMonth(subMonths(new Date(), 1)),
+                    })
+                  }
                 >
                   Mês Passado
                 </Button>
@@ -233,7 +265,9 @@ function DREView() {
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <Card className="border-none shadow-sm bg-emerald-50 border border-emerald-100">
           <CardContent className="pt-6">
-            <span className="text-[10px] font-black uppercase tracking-widest text-emerald-600">Receita Bruta</span>
+            <span className="text-[10px] font-black uppercase tracking-widest text-emerald-600">
+              Receita Bruta
+            </span>
             <div className="text-2xl font-black text-emerald-700 mt-1">
               {isLoading ? "..." : formatCurrency(stats?.receitaBruta || 0)}
             </div>
@@ -241,15 +275,23 @@ function DREView() {
         </Card>
         <Card className="border-none shadow-sm bg-red-50 border border-red-100">
           <CardContent className="pt-6">
-            <span className="text-[10px] font-black uppercase tracking-widest text-red-600">Despesas</span>
+            <span className="text-[10px] font-black uppercase tracking-widest text-red-600">
+              Despesas
+            </span>
             <div className="text-2xl font-black text-red-700 mt-1">
-              {isLoading ? "..." : formatCurrency((stats?.deducoes || 0) + (stats?.cmv || 0) + (stats?.despesasOperacionais || 0))}
+              {isLoading
+                ? "..."
+                : formatCurrency(
+                    (stats?.deducoes || 0) + (stats?.cmv || 0) + (stats?.despesasOperacionais || 0),
+                  )}
             </div>
           </CardContent>
         </Card>
         <Card className="border-none shadow-sm bg-blue-50 border border-blue-100">
           <CardContent className="pt-6">
-            <span className="text-[10px] font-black uppercase tracking-widest text-blue-600">Lucro Operacional</span>
+            <span className="text-[10px] font-black uppercase tracking-widest text-blue-600">
+              Lucro Operacional
+            </span>
             <div className="text-2xl font-black text-blue-700 mt-1">
               {isLoading ? "..." : formatCurrency(stats?.lucroOperacional || 0)}
             </div>
@@ -257,7 +299,9 @@ function DREView() {
         </Card>
         <Card className="border-none shadow-sm bg-slate-900 text-white">
           <CardContent className="pt-6">
-            <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Margem %</span>
+            <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+              Margem %
+            </span>
             <div className="text-2xl font-black text-white mt-1">
               {isLoading ? "..." : `${stats?.margem.toFixed(2)}%`}
             </div>
@@ -267,53 +311,70 @@ function DREView() {
 
       <Card className="border-none shadow-sm bg-white rounded-[32px] overflow-hidden">
         <CardHeader className="p-8 pb-4">
-          <CardTitle className="text-sm font-black uppercase tracking-widest text-slate-400">Estrutura de Resultados</CardTitle>
+          <CardTitle className="text-sm font-black uppercase tracking-widest text-slate-400">
+            Estrutura de Resultados
+          </CardTitle>
         </CardHeader>
         <CardContent className="p-0">
           <Table>
             <TableHeader className="bg-slate-50/50">
               <TableRow className="hover:bg-transparent border-slate-50">
-                <TableHead className="px-8 h-12 font-black text-[10px] uppercase text-slate-400">Descrição da Linha</TableHead>
-                <TableHead className="px-8 h-12 font-black text-[10px] uppercase text-slate-400 text-right">Valor</TableHead>
+                <TableHead className="px-8 h-12 font-black text-[10px] uppercase text-slate-400">
+                  Descrição da Linha
+                </TableHead>
+                <TableHead className="px-8 h-12 font-black text-[10px] uppercase text-slate-400 text-right">
+                  Valor
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {dreLines.map((row, i) => (
-                <TableRow key={i} className={cn(
-                  "hover:bg-slate-50 transition-colors border-slate-50",
-                  row.tipo === "subtotal" && "bg-slate-50/30",
-                  row.tipo === "total" && "bg-slate-100/50"
-                )}>
-                  <TableCell className={cn(
-                    "px-8 py-4 text-slate-900",
-                    row.negrito ? "font-black" : "font-medium text-slate-600",
-                    row.tipo === "subtotal" && "pl-12",
-                    row.tipo === "total" && "text-lg"
-                  )}>
+                <TableRow
+                  key={i}
+                  className={cn(
+                    "hover:bg-slate-50 transition-colors border-slate-50",
+                    row.tipo === "subtotal" && "bg-slate-50/30",
+                    row.tipo === "total" && "bg-slate-100/50",
+                  )}
+                >
+                  <TableCell
+                    className={cn(
+                      "px-8 py-4 text-slate-900",
+                      row.negrito ? "font-black" : "font-medium text-slate-600",
+                      row.tipo === "subtotal" && "pl-12",
+                      row.tipo === "total" && "text-lg",
+                    )}
+                  >
                     {row.label}
                   </TableCell>
-                  <TableCell className={cn(
-                    "px-8 py-4 text-right font-black",
-                    row.valor < 0 ? "text-red-500" : "text-emerald-500",
-                    row.tipo === "total" && "text-blue-600 text-xl",
-                    row.valor === 0 && "text-slate-300"
-                  )}>
+                  <TableCell
+                    className={cn(
+                      "px-8 py-4 text-right font-black",
+                      row.valor < 0 ? "text-red-500" : "text-emerald-500",
+                      row.tipo === "total" && "text-blue-600 text-xl",
+                      row.valor === 0 && "text-slate-300",
+                    )}
+                  >
                     {formatCurrency(row.valor)}
                   </TableCell>
                 </TableRow>
               ))}
               <TableRow className="hover:bg-transparent border-none">
-                 <TableCell className="px-8 py-8 font-black text-sm uppercase text-slate-400">
-                    Margem Operacional Final
-                 </TableCell>
-                 <TableCell className="px-8 py-8 text-right">
-                    <span className={cn(
+                <TableCell className="px-8 py-8 font-black text-sm uppercase text-slate-400">
+                  Margem Operacional Final
+                </TableCell>
+                <TableCell className="px-8 py-8 text-right">
+                  <span
+                    className={cn(
                       "px-4 py-2 rounded-full text-lg font-black",
-                      (stats?.margem || 0) > 0 ? "bg-emerald-100 text-emerald-700" : "bg-red-100 text-red-700"
-                    )}>
-                      {stats?.margem.toFixed(2)}%
-                    </span>
-                 </TableCell>
+                      (stats?.margem || 0) > 0
+                        ? "bg-emerald-100 text-emerald-700"
+                        : "bg-red-100 text-red-700",
+                    )}
+                  >
+                    {stats?.margem.toFixed(2)}%
+                  </span>
+                </TableCell>
               </TableRow>
             </TableBody>
           </Table>

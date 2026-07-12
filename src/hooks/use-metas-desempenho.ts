@@ -63,11 +63,10 @@ export function useMetasDesempenho(mesRef: Date, lojaId?: string | null) {
         // Padrão: segunda a sábado abertos, domingo fechado
         [1, 2, 3, 4, 5, 6].forEach((d) => diasAbertosSet.add(d));
       }
-      const isDiaAberto = (dia: number) =>
-        diasAbertosSet.has(new Date(ano, mes, dia).getDay());
+      const isDiaAberto = (dia: number) => diasAbertosSet.has(new Date(ano, mes, dia).getDay());
 
       // 1) Metas ativas cujos intervalos intersectam o mês
-      let mq = supabase
+      const mq = supabase
         .from("metas" as any)
         .select("*")
         .eq("tenant_id", tenantId)
@@ -76,7 +75,7 @@ export function useMetasDesempenho(mesRef: Date, lojaId?: string | null) {
         .gte("data_fim", ymd(primeiroDia));
       const { data: metasData, error: metasErr } = await mq;
       if (metasErr) throw metasErr;
-      const metas = ((metasData ?? []) as unknown) as MetaRow[];
+      const metas = (metasData ?? []) as unknown as MetaRow[];
       const escopoLoja = (m: MetaRow) =>
         lojaId ? m.loja_id === lojaId || m.loja_id === null : true;
       const metasEscopo = metas.filter(escopoLoja);
@@ -94,10 +93,7 @@ export function useMetasDesempenho(mesRef: Date, lojaId?: string | null) {
       const { data: vendas, error: vendasErr } = await vq;
       if (vendasErr) throw vendasErr;
 
-      const realizadoTotal = (vendas ?? []).reduce(
-        (s, v: any) => s + toReais(v.total),
-        0,
-      );
+      const realizadoTotal = (vendas ?? []).reduce((s, v: any) => s + toReais(v.total), 0);
 
       // Meta geral (sem vendedora) mensal do mês
       const metaGeral = metasEscopo.find(
@@ -142,26 +138,17 @@ export function useMetasDesempenho(mesRef: Date, lojaId?: string | null) {
         diasAbertosRestantes = diasAbertosNoMes;
       }
 
-      const percentual =
-        valorMetaMes > 0 ? (realizadoTotal / valorMetaMes) * 100 : 0;
+      const percentual = valorMetaMes > 0 ? (realizadoTotal / valorMetaMes) * 100 : 0;
       const faltante = Math.max(0, valorMetaMes - realizadoTotal);
       const denomRestantes =
-        faltante > 0 && mesAtual
-          ? Math.max(1, diasAbertosRestantes)
-          : diasAbertosRestantes;
-      const ritmoNecessario =
-        denomRestantes > 0 ? faltante / denomRestantes : 0;
+        faltante > 0 && mesAtual ? Math.max(1, diasAbertosRestantes) : diasAbertosRestantes;
+      const ritmoNecessario = denomRestantes > 0 ? faltante / denomRestantes : 0;
       const projecao =
-        diasAbertosDecorridos > 0
-          ? (realizadoTotal / diasAbertosDecorridos) * diasAbertosNoMes
-          : 0;
-      const percentualProjecao =
-        valorMetaMes > 0 ? (projecao / valorMetaMes) * 100 : 0;
+        diasAbertosDecorridos > 0 ? (realizadoTotal / diasAbertosDecorridos) * diasAbertosNoMes : 0;
+      const percentualProjecao = valorMetaMes > 0 ? (projecao / valorMetaMes) * 100 : 0;
 
       const metaDiaFixa =
-        valorMetaMes > 0 && diasAbertosNoMes > 0
-          ? valorMetaMes / diasAbertosNoMes
-          : 0;
+        valorMetaMes > 0 && diasAbertosNoMes > 0 ? valorMetaMes / diasAbertosNoMes : 0;
 
       // 3) Série diária
       const realizadoPorDia = new Map<number, number>();
@@ -169,10 +156,7 @@ export function useMetasDesempenho(mesRef: Date, lojaId?: string | null) {
         const d = new Date((v as any).created_at);
         if (d.getFullYear() === ano && d.getMonth() === mes) {
           const dia = d.getDate();
-          realizadoPorDia.set(
-            dia,
-            (realizadoPorDia.get(dia) ?? 0) + toReais((v as any).total),
-          );
+          realizadoPorDia.set(dia, (realizadoPorDia.get(dia) ?? 0) + toReais((v as any).total));
         }
       }
       const serieDiaria = Array.from({ length: diasNoMes }, (_, i) => {
@@ -258,16 +242,13 @@ export function useMetasDesempenho(mesRef: Date, lojaId?: string | null) {
           (realizadoPorVendedora.get(vid) ?? 0) + toReais((v as any).total),
         );
       }
-      const metasVend = metasEscopo.filter(
-        (m) => m.vendedora_id && m.tipo_periodo === "mes",
-      );
+      const metasVend = metasEscopo.filter((m) => m.vendedora_id && m.tipo_periodo === "mes");
       const ranking = Array.from(realizadoPorVendedora.entries())
         .map(([vid, realizado]) => {
           const metaV = metasVend.find((m) => m.vendedora_id === vid);
           const nome = nomeById.get(vid) ?? "Vendedora";
           const partes = nome.trim().split(/\s+/);
-          const iniciais =
-            (partes[0]?.[0] ?? "V") + (partes[1]?.[0] ?? "");
+          const iniciais = (partes[0]?.[0] ?? "V") + (partes[1]?.[0] ?? "");
           const valor_meta = Number(metaV?.valor_meta ?? 0);
           return {
             vendedora_id: vid,

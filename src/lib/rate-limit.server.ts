@@ -31,7 +31,12 @@ type CheckArgs = {
  * Incrementa contador (ip, action) e retorna true se ainda dentro do limite.
  * Fail-closed: em qualquer erro retorna false.
  */
-export async function bumpAndCheck({ ip, action, maxAttempts, windowMinutes }: CheckArgs): Promise<boolean> {
+export async function bumpAndCheck({
+  ip,
+  action,
+  maxAttempts,
+  windowMinutes,
+}: CheckArgs): Promise<boolean> {
   try {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const cutoff = new Date(Date.now() - windowMinutes * 60_000).toISOString();
@@ -86,7 +91,11 @@ export async function bumpAndCheck({ ip, action, maxAttempts, windowMinutes }: C
 /**
  * Conta falhas de login recentes para (ip, email). Fail-closed em erro.
  */
-export async function countLoginFailures(ip: string, email: string, windowMinutes: number): Promise<number | null> {
+export async function countLoginFailures(
+  ip: string,
+  email: string,
+  windowMinutes: number,
+): Promise<number | null> {
   try {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const cutoff = new Date(Date.now() - windowMinutes * 60_000).toISOString();
@@ -107,7 +116,12 @@ export async function countLoginFailures(ip: string, email: string, windowMinute
   }
 }
 
-export async function logLoginFailure(ip: string, email: string, userAgent: string | null, reason: string): Promise<void> {
+export async function logLoginFailure(
+  ip: string,
+  email: string,
+  userAgent: string | null,
+  reason: string,
+): Promise<void> {
   try {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     await supabaseAdmin.from("login_failures").insert({

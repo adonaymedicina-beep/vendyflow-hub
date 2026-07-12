@@ -18,7 +18,7 @@ export const Route = createFileRoute("/portal-contador/$tenantSlug")({
   beforeLoad: async ({ params }) => {
     const sessionResult = await supabase.auth.getSession();
     const session = sessionResult?.data?.session ?? null;
-    
+
     if (!session) {
       throw redirect({
         to: "/",
@@ -32,7 +32,7 @@ export const Route = createFileRoute("/portal-contador/$tenantSlug")({
       .single();
 
     if (error || !member || member.role !== "admin") {
-       throw redirect({ to: "/app" });
+      throw redirect({ to: "/app" });
     }
 
     // Optional: Log access here using contador_access_logs if needed

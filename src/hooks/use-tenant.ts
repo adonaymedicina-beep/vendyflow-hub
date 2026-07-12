@@ -25,7 +25,8 @@ export function useTenant() {
       // Get tenant from tenant_members
       const { data: members, error: memberError } = await supabase
         .from("tenant_members")
-        .select(`
+        .select(
+          `
           tenant_id,
           tenants (
             id,
@@ -34,12 +35,12 @@ export function useTenant() {
             plan,
             features
           )
-        `)
+        `,
+        )
         .eq("user_id", user.id)
         .eq("ativo", true)
         .order("created_at", { ascending: true })
         .limit(1);
-
 
       if (memberError) throw memberError;
 
@@ -61,11 +62,10 @@ export function useTenant() {
     return !!features[feature];
   };
 
-  return { 
-    tenantId: tenant?.id, 
+  return {
+    tenantId: tenant?.id,
     tenant,
     checkFeature,
-    isLoading 
+    isLoading,
   };
 }
-

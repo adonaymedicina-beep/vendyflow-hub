@@ -103,13 +103,10 @@ function CompletarCadastro() {
       .finally(() => setLoadingCities(false));
   }, [form.estado]);
 
-  const upd = (k: keyof typeof form, v: string) =>
-    setForm((p) => ({ ...p, [k]: v }));
+  const upd = (k: keyof typeof form, v: string) => setForm((p) => ({ ...p, [k]: v }));
 
   const toggleSeg = (id: string) =>
-    setSelectedSegs((prev) =>
-      prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id],
-    );
+    setSelectedSegs((prev) => (prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]));
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -184,20 +181,13 @@ function CompletarCadastro() {
           <Logo height={48} />
         </div>
 
-        <div
-          className="rounded-2xl bg-white border"
-          style={{ borderColor: "#E4E1FA" }}
-        >
+        <div className="rounded-2xl bg-white border" style={{ borderColor: "#E4E1FA" }}>
           <div className="p-6 sm:p-8 border-b" style={{ borderColor: "#F0EEFB" }}>
-            <h1
-              className="text-xl sm:text-2xl font-semibold"
-              style={{ color: "#3C3489" }}
-            >
+            <h1 className="text-xl sm:text-2xl font-semibold" style={{ color: "#3C3489" }}>
               Finalize o cadastro da sua loja
             </h1>
             <p className="text-sm mt-2" style={{ color: "#6B6699" }}>
-              Falta apenas esta etapa para liberar seus 7 dias de teste gratuito
-              no Vendy360.
+              Falta apenas esta etapa para liberar seus 7 dias de teste gratuito no Vendy360.
             </p>
           </div>
 
@@ -216,10 +206,7 @@ function CompletarCadastro() {
             </Field>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <Field
-                icon={<IconId size={16} stroke={1.75} color="#4F3EF5" />}
-                label="CNPJ ou CPF"
-              >
+              <Field icon={<IconId size={16} stroke={1.75} color="#4F3EF5" />} label="CNPJ ou CPF">
                 <input
                   className="input"
                   placeholder="Opcional"
@@ -273,9 +260,7 @@ function CompletarCadastro() {
                   onChange={(e) => upd("cidade", e.target.value)}
                   disabled={!form.estado || loadingCities}
                 >
-                  <option value="">
-                    {loadingCities ? "Carregando..." : "Selecione"}
-                  </option>
+                  <option value="">{loadingCities ? "Carregando..." : "Selecione"}</option>
                   {cities.map((c) => (
                     <option key={c} value={c}>
                       {c}
@@ -331,10 +316,7 @@ function CompletarCadastro() {
                         background: active ? "#EEEDFE" : "#FFFFFF",
                       }}
                     >
-                      <div
-                        className="text-sm font-semibold"
-                        style={{ color: "#3C3489" }}
-                      >
+                      <div className="text-sm font-semibold" style={{ color: "#3C3489" }}>
                         {p.label}
                       </div>
                       <div className="text-xs" style={{ color: "#6B6699" }}>
@@ -345,8 +327,7 @@ function CompletarCadastro() {
                 })}
               </div>
               <p className="text-xs mt-2" style={{ color: "#6B6699" }}>
-                Todos começam com 7 dias grátis. A escolha do plano é apenas
-                registro de intenção.
+                Todos começam com 7 dias grátis. A escolha do plano é apenas registro de intenção.
               </p>
             </Field>
 
@@ -366,10 +347,7 @@ function CompletarCadastro() {
               )}
             </button>
 
-            <p
-              className="text-xs text-center"
-              style={{ color: "#0F6E56" }}
-            >
+            <p className="text-xs text-center" style={{ color: "#0F6E56" }}>
               Sem cartão de crédito. Cancele quando quiser.
             </p>
           </form>

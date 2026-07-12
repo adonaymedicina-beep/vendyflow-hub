@@ -15,10 +15,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
 export function requireCronSecret(request: Request): Response | null {
   const expected = process.env.CRON_SECRET;
   if (!expected) {
-    return Response.json(
-      { error: "CRON_SECRET não configurado" },
-      { status: 500 },
-    );
+    return Response.json({ error: "CRON_SECRET não configurado" }, { status: 500 });
   }
   const header = request.headers.get("Authorization") ?? "";
   const provided = header.startsWith("Bearer ") ? header.slice(7) : "";

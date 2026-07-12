@@ -23,8 +23,8 @@ const bodySchema = z.object({
     .optional(),
 });
 
-const MAX_PER_EMAIL_IP = 5;   // por hora
-const MAX_PER_IP = 20;        // por hora
+const MAX_PER_EMAIL_IP = 5; // por hora
+const MAX_PER_IP = 20; // por hora
 const WINDOW_MIN = 60;
 
 export const Route = createFileRoute("/api/public/auth/signup")({

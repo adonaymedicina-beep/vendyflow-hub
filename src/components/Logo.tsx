@@ -23,7 +23,7 @@ export function Logo({ className, height = 32, variant = "default" }: LogoProps)
       className={cn(
         "w-auto object-contain select-none",
         variant === "white" && "brightness-0 invert",
-        className
+        className,
       )}
       draggable={false}
     />

@@ -22,6 +22,5 @@ function PDVPage() {
     <div className="h-[calc(100vh-40px)] px-6 pt-4 pb-2 overflow-hidden">
       <PosWizard />
     </div>
-
   );
 }
