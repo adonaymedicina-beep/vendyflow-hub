@@ -35,10 +35,7 @@ function concretize(fullPath: string): string {
 }
 
 describe("resourceForPath — cobertura de rotas /app/*", () => {
-  const allPaths = Array.from(collectFullPaths(routeTree as unknown as AnyRoute));
-  const appPaths = allPaths
-    .filter((p) => p === "/app" || p.startsWith("/app/"))
-    .map(concretize);
+  const appPaths = collectAppFullPaths().map(concretize);
 
   it("encontrou rotas /app/* no routeTree", () => {
     expect(appPaths.length).toBeGreaterThan(0);
