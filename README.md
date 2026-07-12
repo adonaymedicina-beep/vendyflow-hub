@@ -35,7 +35,7 @@ cp .env.example .env
 
 ### Segredos sensíveis (NUNCA no .env)
 
-`service_role`, chaves de terceiros (Focus NF-e, Z-API, AbacatePay, etc.) e webhook secrets são
+`service_role`, chaves de terceiros (Focus NF-e, Z-API, Stripe, etc.) e webhook secrets são
 configurados em **Project Settings → Secrets** no Lovable Cloud. Eles são injetados como
 variáveis de ambiente nas server functions / edge functions em runtime.
 
