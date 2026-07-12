@@ -55,7 +55,7 @@ export function CrediarioPanel() {
       p.cliente?.nome ?? "—",
       p.numero_parcela,
       p.data_vencimento ? new Date(p.data_vencimento).toLocaleDateString("pt-BR") : "—",
-      Number(p.valor).toFixed(2),
+      ((Number(p.valor) || 0) / 100).toFixed(2),
       p.status,
     ].join(";"));
     const csv = [header.join(";"), ...rows].join("\n");
