@@ -177,8 +177,9 @@ function RHDashboard() {
         {[
           { label: "Colaboradores", value: stats?.total || 0, sub: `${stats?.ativos || 0} ativos agora`, icon: <Users className="w-4 h-4" />, color: "text-blue-500", route: "/app/rh/funcionarios" },
           { label: "Ponto Hoje", value: "8/12", sub: "2 em intervalo", icon: <Clock className="w-4 h-4" />, color: "text-emerald-500", route: "/app/rh/ponto" },
-          { label: "Folha (Jun)", value: `R$ ${(stats?.folhaMes || 0) / 100}`, sub: "Previsto s/ impostos", icon: <FileText className="w-4 h-4" />, color: "text-amber-500", route: "/app/rh/folha" },
-          { label: "Alertas", value: stats?.docsVencendo || 0, sub: "Documentos/Férias", icon: <AlertCircle className="w-4 h-4" />, color: "text-red-500", route: "/app/rh/funcionarios" },
+          { label: `Folha (${new Date().toLocaleDateString("pt-BR", { month: "short" }).replace(".", "")})`, value: stats?.folhaMes == null ? "—" : formatBRL(stats.folhaMes), sub: "Previsto s/ impostos", icon: <FileText className="w-4 h-4" />, color: "text-amber-500", route: "/app/rh/folha" },
+          { label: "Alertas", value: stats?.docsVencendo ?? "—", sub: "Documentos/Férias (30 dias)", icon: <AlertCircle className="w-4 h-4" />, color: "text-red-500", route: "/app/rh/funcionarios" },
+
         ].map((s, i) => (
           <Card 
             key={i} 
