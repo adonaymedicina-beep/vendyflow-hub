@@ -507,8 +507,13 @@ BEGIN
       VALUES (_tenant_id,_cliente_id,_vendedor_id,'venda','Venda finalizada no PDV. Cupom #'||_venda_id);
   END IF;
 
-  INSERT INTO public.lancamentos_financeiros(tenant_id,tipo,valor,descricao,categoria,data_pagamento,venda_id)
-    VALUES (_tenant_id,'receita',_total,'Venda #'||_venda_id,'Vendas PDV',now(),_venda_id);
+  -- Receita reconhecida apenas sobre o que entrou (à vista). O crediário vira
+  -- receita conforme cada parcela é baixada em baixar_parcela_crediario — senão
+  -- conta duas vezes no DRE.
+  IF (_total - _crediario_solicitado) > 0 THEN
+    INSERT INTO public.lancamentos_financeiros(tenant_id,tipo,valor,descricao,categoria,data_pagamento,venda_id)
+      VALUES (_tenant_id,'receita',_total - _crediario_solicitado,'Venda #'||_venda_id,'Vendas PDV',now(),_venda_id);
+  END IF;
 
   IF _cupom_id IS NOT NULL THEN
     INSERT INTO public.cupom_usos(tenant_id,cupom_id,cliente_id,venda_id,discount_amount)
