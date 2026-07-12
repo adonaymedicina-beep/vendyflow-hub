@@ -10,7 +10,9 @@
     "preview": "vite preview",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "test": "vitest run"
+    "test": "vitest run --exclude 'src/lib/__tests__/integration/**'",
+    "test:integration": "bash scripts/test-integration.sh",
+    "test:integration:keep": "bash scripts/test-integration.sh --keep"
   },
   "dependencies": {
     "@ai-sdk/openai-compatible": "^2.0.49",
