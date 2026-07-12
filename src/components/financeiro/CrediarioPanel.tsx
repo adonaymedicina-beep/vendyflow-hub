@@ -25,15 +25,37 @@ import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
-  Dialog, DialogContent, DialogHeader, DialogTitle,
+  Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription,
 } from "@/components/ui/dialog";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Label } from "@/components/ui/label";
+import { traduzirErro } from "@/lib/erros-pt";
 
 export function CrediarioPanel() {
   const queryClient = useQueryClient();
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<string | null>(null);
   const [novoRecOpen, setNovoRecOpen] = useState(false);
+  const [baixaParcela, setBaixaParcela] = useState<any>(null);
+  const [formaBaixa, setFormaBaixa] = useState<string>("dinheiro");
   const { tenantId } = useTenant();
+
+  // Busca a sessão de caixa aberta do tenant (para lançar entrada em dinheiro)
+  const { data: sessaoAberta } = useQuery({
+    queryKey: ["caixa_sessao_aberta", tenantId],
+    enabled: !!tenantId,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("caixa_sessoes")
+        .select("id, loja_id")
+        .eq("tenant_id", tenantId!)
+        .eq("status", "aberto")
+        .order("aberto_em", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      return data;
+    },
+  });
 
   const { data: parcelas, isLoading } = useQuery({
     queryKey: ["crediario_parcelas", tenantId],
@@ -68,18 +90,24 @@ export function CrediarioPanel() {
     URL.revokeObjectURL(url);
   }
 
-  const updateStatusMutation = useMutation({
-    mutationFn: async ({ id, status }: { id: string; status: any }) => {
-      const { error } = await supabase
-        .from("crediario_parcelas")
-        .update({ status, data_pagamento: status === 'pago' ? new Date().toISOString() : null })
-        .eq("id", id);
+  const baixarParcelaMutation = useMutation({
+    mutationFn: async ({ id, forma }: { id: string; forma: string }) => {
+      const { data, error } = await supabase.rpc("baixar_parcela_crediario", {
+        _parcela_id: id,
+        _forma: forma,
+        _sessao_id: forma === "dinheiro" ? (sessaoAberta?.id ?? undefined) : undefined,
+      });
       if (error) throw error;
+      return data;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["crediario_parcelas"] });
-      toast.success("Status atualizado com sucesso!");
+      queryClient.invalidateQueries({ queryKey: ["lancamentos_financeiros"] });
+      queryClient.invalidateQueries({ queryKey: ["caixa_movimentacoes"] });
+      toast.success("Parcela baixada e receita registrada no financeiro.");
+      setBaixaParcela(null);
     },
+    onError: (err) => toast.error(traduzirErro(err)),
   });
 
   const sendWhatsAppMutation = useMutation({
@@ -149,6 +177,55 @@ export function CrediarioPanel() {
           <div className="pt-4 flex justify-end">
             <Button variant="outline" onClick={() => setNovoRecOpen(false)}>Entendido</Button>
           </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={!!baixaParcela} onOpenChange={(o) => !o && setBaixaParcela(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Baixar parcela</DialogTitle>
+            <DialogDescription>
+              {baixaParcela ? (
+                <>Parcela {baixaParcela.numero_parcela} — {baixaParcela.cliente?.nome ?? "cliente"} · {brl(Number(baixaParcela.valor) || 0)}</>
+              ) : null}
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-3 py-2">
+            <p className="text-xs font-black uppercase tracking-widest text-slate-500">Forma de recebimento</p>
+            <RadioGroup value={formaBaixa} onValueChange={setFormaBaixa} className="space-y-2">
+              {[
+                { v: "dinheiro", l: "Dinheiro" },
+                { v: "pix", l: "Pix" },
+                { v: "debito", l: "Cartão de débito" },
+                { v: "credito_vista", l: "Cartão de crédito" },
+                { v: "transferencia", l: "Transferência" },
+              ].map((o) => (
+                <div key={o.v} className="flex items-center gap-2">
+                  <RadioGroupItem value={o.v} id={`forma-${o.v}`} />
+                  <Label htmlFor={`forma-${o.v}`} className="font-bold text-sm cursor-pointer">{o.l}</Label>
+                </div>
+              ))}
+            </RadioGroup>
+            {formaBaixa === "dinheiro" && !sessaoAberta && (
+              <p className="text-xs font-bold text-amber-600">
+                Nenhum caixa aberto. A baixa vai registrar apenas a receita no financeiro (sem entrada no caixa).
+              </p>
+            )}
+          </div>
+
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setBaixaParcela(null)} disabled={baixarParcelaMutation.isPending}>
+              Cancelar
+            </Button>
+            <Button
+              className="bg-emerald-600 hover:bg-emerald-700 text-white font-black"
+              disabled={baixarParcelaMutation.isPending || !baixaParcela}
+              onClick={() => baixaParcela && baixarParcelaMutation.mutate({ id: baixaParcela.id, forma: formaBaixa })}
+            >
+              {baixarParcelaMutation.isPending ? "Baixando..." : "Confirmar baixa"}
+            </Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
 
@@ -237,7 +314,7 @@ export function CrediarioPanel() {
                               <DropdownMenuItem className="gap-2" onClick={() => p.link_boleto && window.open(p.link_boleto, '_blank')}>
                                 <ExternalLink className="w-4 h-4 text-blue-500" /> Gerar 2ª Via
                               </DropdownMenuItem>
-                              <DropdownMenuItem className="gap-2 text-emerald-600" disabled={p.status === 'cancelado' || p.status === 'pago'} onClick={() => updateStatusMutation.mutate({ id: p.id, status: 'pago' })}>
+                              <DropdownMenuItem className="gap-2 text-emerald-600" disabled={p.status === 'cancelado' || p.status === 'pago'} onClick={() => { setFormaBaixa('dinheiro'); setBaixaParcela(p); }}>
                                 <Check className="w-4 h-4" /> Marcar como Pago
                               </DropdownMenuItem>
                             </DropdownMenuContent>
