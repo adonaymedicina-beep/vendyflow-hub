@@ -148,7 +148,14 @@ async function handleSubscriptionUpsert(subscription: any, env: StripeEnv) {
   const periodStart = item?.current_period_start ?? subscription.current_period_start;
   const periodEnd = item?.current_period_end ?? subscription.current_period_end;
   const planMeta = priceId ? PLAN_BY_PRICE[priceId] : undefined;
-  const tenantId = await resolveTenantId(supabaseAdmin, userId);
+  if (!planMeta) {
+    console.error("Price desconhecido em subscription — assinatura não sincronizada", {
+      priceId,
+      subscriptionId: subscription.id,
+    });
+    return;
+  }
+  const tenantId = await resolveTenantId(supabaseAdmin, userId, subscription.metadata?.tenantId);
 
   await supabaseAdmin.from("subscriptions").upsert(
     {
