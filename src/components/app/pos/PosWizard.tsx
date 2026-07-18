@@ -17,21 +17,11 @@ import { WizardProgress } from "./WizardProgress";
 import { ClienteStage } from "./stages/ClienteStage";
 import { ProdutosStage } from "./stages/ProdutosStage";
 import { CarrinhoStage } from "./stages/CarrinhoStage";
-import { CompreJuntoStage } from "./stages/CompreJuntoStage";
-import { VendedoresStage } from "./stages/VendedoresStage";
 import { PagamentoStage } from "./stages/PagamentoStage";
 import { PreflightBlocker } from "./PreflightBlocker";
 import { FinalizacaoStage } from "./stages/FinalizacaoStage";
 
-const steps = [
-  "Cliente",
-  "Produtos",
-  "Carrinho",
-  "Compre Junto",
-  "Vendedores",
-  "Pagamento",
-  "Finalização",
-];
+const steps = ["Cliente", "Produtos", "Carrinho", "Pagamento", "Finalização"];
 
 export interface CupomAplicado {
   id: string;
