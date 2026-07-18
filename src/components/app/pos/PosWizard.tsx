@@ -676,27 +676,7 @@ export const PosWizard = () => {
           />
         )}
 
-        {currentStep === 4 && (
-          <CompreJuntoStage
-            onContinue={handleNext}
-            onBack={handleBack}
-            onAddItem={adicionarSugestao}
-            suggestions={sugestoesCompreJunto}
-          />
-        )}
-
-        {currentStep === 5 && (
-          <VendedoresStage
-            onContinue={handleNext}
-            onBack={handleBack}
-            vendedoresSelecionados={vendedoresSelecionados}
-            setVendedoresSelecionados={setVendedoresSelecionados}
-            vendedoresDisponiveis={vendedores}
-            totalVenda={totalVenda}
-          />
-        )}
-
-        {currentStep === 6 &&
+        {currentStep === 4 &&
           (!lojaAtiva ? (
             <PreflightBlocker
               titulo="Nenhuma loja configurada"
@@ -734,7 +714,7 @@ export const PosWizard = () => {
             />
           ))}
 
-        {currentStep === 7 && (
+        {currentStep === 5 && (
           <FinalizacaoStage
             venda={{
               id: vendaId,
