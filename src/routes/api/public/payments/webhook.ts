@@ -316,17 +316,15 @@ export const Route = createFileRoute("/api/public/payments/webhook")({
         } catch (e: any) {
           if (e instanceof WebhookSignatureError) {
             // 400 apenas para assinatura inválida — Stripe não reenvia.
-            console.error("Webhook signature invalid:", { env, message: e.message });
+            void reportError("payments.webhook.signature", e, { env });
             return new Response("Invalid signature", { status: 400 });
           }
           // Erros transitórios (DB, rede, handler) → 500 para o Stripe reenviar
           // com backoff exponencial próprio.
-          console.error("Webhook transient error, requesting Stripe retry:", {
+          void reportError("payments.webhook.transient", e, {
             env,
             name: e?.name,
-            message: e?.message,
             code: e?.code,
-            stack: e?.stack,
           });
           return new Response("Transient error", { status: 500 });
         }
