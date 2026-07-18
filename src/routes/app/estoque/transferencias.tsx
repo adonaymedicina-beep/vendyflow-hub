@@ -305,8 +305,10 @@ function TransferenciasEstoque() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </div>
+      </div>
+    </PlanGate>
   );
+
 }
 
 function TransferModal({
