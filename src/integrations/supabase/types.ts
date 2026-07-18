@@ -7903,8 +7903,6 @@ export type Database = {
         Args: { new_tenant_id: string }
         Returns: undefined
       }
-      show_limit: { Args: never; Returns: number }
-      show_trgm: { Args: { "": string }; Returns: string[] }
       start_impersonation: {
         Args: { _duration_minutes?: number; _target_tenant: string }
         Returns: string
@@ -7929,7 +7927,6 @@ export type Database = {
         }
         Returns: Json
       }
-      unaccent: { Args: { "": string }; Returns: string }
     }
     Enums: {
       imposto_frequencia: "mensal" | "trimestral" | "anual"
