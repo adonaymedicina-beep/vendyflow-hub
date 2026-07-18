@@ -204,6 +204,7 @@ function CheckoutPage() {
           priceId,
           customerEmail: user.email,
           userId: user.id,
+          ...(user.tenantId && { tenantId: user.tenantId }),
           returnUrl: `${window.location.origin}/onboarding?paid=1&session_id={CHECKOUT_SESSION_ID}`,
           environment: getStripeEnvironment(),
         },
@@ -214,7 +215,7 @@ function CheckoutPage() {
     },
     // showCheckout incluído para garantir nova session quando reabrir
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [priceId, user?.id, user?.email, showCheckout],
+    [priceId, user?.id, user?.email, user?.tenantId, showCheckout],
   );
 
   const iniciarPagamento = async () => {
