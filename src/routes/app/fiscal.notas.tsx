@@ -994,6 +994,7 @@ function PendentesTab({ tenantId }: { tenantId: string | undefined }) {
       queryClient.invalidateQueries({ queryKey: ["vendas_pendentes_nfce"] });
       queryClient.invalidateQueries({ queryKey: ["notas_pendentes_count"] });
     } catch (err: any) {
+      void reportError("fiscal.nfce.emitir_venda", err, { venda_id: vendaId });
       toast.error(err?.message || "Falha ao emitir a nota");
     } finally {
       setEmitindoId(null);
