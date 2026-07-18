@@ -251,7 +251,7 @@ export const PosWizard = () => {
     // O snapshot definitivo é gravado no banco pela RPC finalizar_venda.
     try {
       const { data: taxasData, error: taxasErr } = await (supabase as any)
-        .from("maquininhas_taxas")
+        .from("financeiro_taxas_maquininhas")
         .select(
           "id, nome_maquininha, metodo, parcelas, taxa_porcentagem, taxa_fixa_centavos, prazo_recebimento_dias",
         )
