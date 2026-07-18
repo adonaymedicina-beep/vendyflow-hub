@@ -110,7 +110,7 @@ function CheckoutPage() {
   const [showCheckout, setShowCheckout] = useState(false);
   const [loading, setLoading] = useState(false);
   const [preparingAccount, setPreparingAccount] = useState(true);
-  const [user, setUser] = useState<{ id: string; email?: string } | null>(null);
+  const [user, setUser] = useState<{ id: string; email?: string; tenantId?: string } | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -173,7 +173,11 @@ function CheckoutPage() {
       }
 
       if (!cancelled) {
-        setUser({ id: authUser.id, email: authUser.email ?? undefined });
+        setUser({
+          id: authUser.id,
+          email: authUser.email ?? undefined,
+          tenantId: membership?.tenant_id ?? undefined,
+        });
         setPreparingAccount(false);
       }
     })();
@@ -200,6 +204,7 @@ function CheckoutPage() {
           priceId,
           customerEmail: user.email,
           userId: user.id,
+          ...(user.tenantId && { tenantId: user.tenantId }),
           returnUrl: `${window.location.origin}/onboarding?paid=1&session_id={CHECKOUT_SESSION_ID}`,
           environment: getStripeEnvironment(),
         },
@@ -210,7 +215,7 @@ function CheckoutPage() {
     },
     // showCheckout incluído para garantir nova session quando reabrir
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [priceId, user?.id, user?.email, showCheckout],
+    [priceId, user?.id, user?.email, user?.tenantId, showCheckout],
   );
 
   const iniciarPagamento = async () => {
