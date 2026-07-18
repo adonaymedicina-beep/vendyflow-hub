@@ -340,11 +340,10 @@ export const PosWizard = () => {
     }
   };
 
-  // Auto-inicializa vendedores com o usuário logado a 100% quando entra no step
-  // de Vendedores sem seleção prévia. Sem isso o operador é forçado a clicar
-  // para "vender para si mesmo", que é o caso mais comum.
+  // Auto-inicializa vendedores com o usuário logado a 100% quando entra no
+  // step do Carrinho sem seleção prévia (fluxo mais comum: operador vende para si).
   useEffect(() => {
-    if (currentStep !== 5) return;
+    if (currentStep !== 3) return;
     if (vendedoresSelecionados.length > 0) return;
     if (!currentUserId) return;
     const self = vendedores.find((v: any) => v.id === currentUserId);
