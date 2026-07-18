@@ -33,6 +33,7 @@ import {
 } from "@tabler/icons-react";
 
 import { supabase } from "@/integrations/supabase/client";
+import { reportError } from "@/lib/report-error";
 import { useTenant } from "@/hooks/use-tenant";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
