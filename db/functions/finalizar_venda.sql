@@ -41,7 +41,7 @@ DECLARE
   _vendedores jsonb;
   _pontos_ganhos integer; _motivo text; _fid_tipo text; _fid_valor numeric; _cashback_cents integer;
   _formas_validas text[] := ARRAY['dinheiro','pix','debito','credito','credito_vista','credito_parcelado','credito_loja','credito_carteira','saldo_troca','crediario','transferencia','boleto'];
-  _sem_taxa text[] := ARRAY['dinheiro','credito_loja','credito_carteira','saldo_troca','crediario','transferencia'];
+  _sem_taxa text[] := ARRAY['dinheiro','credito_loja','credito_carteira','saldo_troca','crediario','transferencia','boleto'];
   -- V-39: boleto sai da lista de formas que geram movimento de caixa físico.
   -- Continua sendo receita (lancamentos_financeiros) e vira dinheiro real só na compensação.
   _formas_caixa text[] := ARRAY['dinheiro','pix','debito','credito','credito_vista','credito_parcelado'];
@@ -508,7 +508,7 @@ BEGIN
     UPDATE public.clientes SET
       total_compras=COALESCE(total_compras,0)+_total,
       vendas_count=COALESCE(vendas_count,0)+1,
-      ticket_medio=(COALESCE(total_compras,0)+_total)/(COALESCE(vendas_count,0)+1),
+      ticket_medio=round(((COALESCE(total_compras,0)+_total)::numeric)/(COALESCE(vendas_count,0)+1))::integer,
       ultima_compra=now(), updated_at=now()
     WHERE id=_cliente_id AND tenant_id=_tenant_id;
     INSERT INTO public.interacoes_cliente(tenant_id,cliente_id,vendedor_id,tipo,detalhes)

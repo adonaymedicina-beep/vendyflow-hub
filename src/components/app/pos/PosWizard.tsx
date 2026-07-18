@@ -12,6 +12,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/hooks/use-tenant";
 import { invalidateDashboardQueries } from "@/hooks/use-dashboard-realtime";
 import { reportError } from "@/lib/report-error.functions";
+import { reportError as reportErrorClient } from "@/lib/report-error";
 import { WizardProgress } from "./WizardProgress";
 import { ClienteStage } from "./stages/ClienteStage";
 import { ProdutosStage } from "./stages/ProdutosStage";
@@ -610,7 +611,7 @@ export const PosWizard = () => {
 
       handleNext();
     } catch (err: any) {
-      console.error("Erro ao finalizar venda:", err);
+      void reportErrorClient("pdv.finalizar_venda", err, { tenant_id: tenantId });
       const msg =
         err?.message || err?.hint || err?.details || "Erro desconhecido ao finalizar a venda.";
       if (msg.includes("Feature PDV")) {

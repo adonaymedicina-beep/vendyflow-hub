@@ -13,6 +13,37 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type { StripeEnv } from "@/lib/stripe.server";
 
+// Reporter server-side: mantém console.error (aparece nos logs do worker)
+// e grava a falha em app_errors via supabaseAdmin. Nunca derruba o webhook.
+async function reportError(
+  contexto: string,
+  err: unknown,
+  extra?: Record<string, unknown>,
+): Promise<void> {
+  // eslint-disable-next-line no-console
+  console.error(`[${contexto}]`, err, extra ?? "");
+  try {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const base =
+      err instanceof Error ? err.message : typeof err === "string" ? err : "";
+    let message = base || "unknown error";
+    if (extra && Object.keys(extra).length > 0) {
+      try {
+        message = `${message} | extra=${JSON.stringify(extra)}`;
+      } catch {
+        /* noop */
+      }
+    }
+    await supabaseAdmin.from("app_errors").insert({
+      context: contexto.slice(0, 200),
+      message: message.slice(0, 2000),
+      stack: err instanceof Error ? err.stack?.slice(0, 8000) ?? null : null,
+    });
+  } catch {
+    /* nunca deixe o report derrubar o webhook */
+  }
+}
+
 // Mapa de preços avulsos (one-time) → plano + ciclo + duração de acesso
 const ONCE_PRICES: Record<string, { plan: string; cycle: "monthly" | "annual"; days: number }> = {
   starter_monthly_once: { plan: "starter", cycle: "monthly", days: 30 },
@@ -62,9 +93,11 @@ async function resolveTenantId(
 
   if (!rows?.length) return null;
   if (rows.length > 1) {
-    console.error("Usuário em múltiplos tenants sem metadata.tenantId — pagamento não aplicado", {
-      userId,
-    });
+    void reportError(
+      "payments.webhook.tenant_ambiguo",
+      new Error("Usuário em múltiplos tenants sem metadata.tenantId — pagamento não aplicado"),
+      { userId },
+    );
     return null;
   }
   return rows[0].tenant_id;
@@ -133,7 +166,7 @@ async function handleCheckoutSessionCompleted(session: any, env: StripeEnv) {
     try {
       await supabaseAdmin.rpc("fn_sync_tenant_plan", { _tenant_id: tenantId, _plan: meta.plan });
     } catch (err) {
-      console.error("fn_sync_tenant_plan (checkout) falhou:", err);
+      void reportError("payments.webhook.sync_plan_checkout", err, { tenantId, plan: meta.plan });
     }
   }
 }
@@ -149,10 +182,11 @@ async function handleSubscriptionUpsert(subscription: any, env: StripeEnv) {
   const periodEnd = item?.current_period_end ?? subscription.current_period_end;
   const planMeta = priceId ? PLAN_BY_PRICE[priceId] : undefined;
   if (!planMeta) {
-    console.error("Price desconhecido em subscription — assinatura não sincronizada", {
-      priceId,
-      subscriptionId: subscription.id,
-    });
+    void reportError(
+      "payments.webhook.price_desconhecido",
+      new Error("Price desconhecido em subscription — assinatura não sincronizada"),
+      { priceId, subscriptionId: subscription.id },
+    );
     return;
   }
   const tenantId = await resolveTenantId(supabaseAdmin, userId, subscription.metadata?.tenantId);
@@ -190,7 +224,10 @@ async function handleSubscriptionUpsert(subscription: any, env: StripeEnv) {
         _plan: planMeta.plan,
       });
     } catch (err) {
-      console.error("fn_sync_tenant_plan (subscription) falhou:", err);
+      void reportError("payments.webhook.sync_plan_subscription", err, {
+        tenantId,
+        plan: planMeta.plan,
+      });
     }
   }
 }
@@ -279,17 +316,15 @@ export const Route = createFileRoute("/api/public/payments/webhook")({
         } catch (e: any) {
           if (e instanceof WebhookSignatureError) {
             // 400 apenas para assinatura inválida — Stripe não reenvia.
-            console.error("Webhook signature invalid:", { env, message: e.message });
+            void reportError("payments.webhook.signature", e, { env });
             return new Response("Invalid signature", { status: 400 });
           }
           // Erros transitórios (DB, rede, handler) → 500 para o Stripe reenviar
           // com backoff exponencial próprio.
-          console.error("Webhook transient error, requesting Stripe retry:", {
+          void reportError("payments.webhook.transient", e, {
             env,
             name: e?.name,
-            message: e?.message,
             code: e?.code,
-            stack: e?.stack,
           });
           return new Response("Transient error", { status: 500 });
         }

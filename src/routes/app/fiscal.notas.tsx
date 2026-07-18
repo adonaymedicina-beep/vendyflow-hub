@@ -8,6 +8,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { reportError } from "@/lib/report-error";
 import { useTenant } from "@/hooks/use-tenant";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -644,6 +645,7 @@ function NotaDrawer({
       queryClient.invalidateQueries({ queryKey: ["notas_fiscais"] });
       queryClient.invalidateQueries({ queryKey: ["notas_pendentes_count"] });
     } catch (err: any) {
+      void reportError("fiscal.nfce.enviar", err, { nota_id: nota.id });
       toast.error(err?.message || "Falha ao enviar a nota");
     } finally {
       setEnviando(false);
@@ -669,6 +671,7 @@ function NotaDrawer({
       setJustificativa("");
       onOpenChange(false);
     } catch (err: any) {
+      void reportError("fiscal.nfce.cancelar", err, { nota_id: nota.id });
       toast.error(err?.message || "Falha ao cancelar a nota");
     } finally {
       setCancelando(false);
@@ -991,6 +994,7 @@ function PendentesTab({ tenantId }: { tenantId: string | undefined }) {
       queryClient.invalidateQueries({ queryKey: ["vendas_pendentes_nfce"] });
       queryClient.invalidateQueries({ queryKey: ["notas_pendentes_count"] });
     } catch (err: any) {
+      void reportError("fiscal.nfce.emitir_venda", err, { venda_id });
       toast.error(err?.message || "Falha ao emitir a nota");
     } finally {
       setEmitindoId(null);
