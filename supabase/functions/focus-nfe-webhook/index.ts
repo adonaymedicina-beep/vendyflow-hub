@@ -8,11 +8,21 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 const WEBHOOK_SECRET = Deno.env.get("FOCUS_NFE_WEBHOOK_SECRET");
 
 const cors = {
-  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Origin": "null",
   "Access-Control-Allow-Headers":
     "authorization, x-client-info, apikey, content-type, x-webhook-secret",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
+
+function timingSafeEqualStr(a: string, b: string): boolean {
+  const enc = new TextEncoder();
+  const A = enc.encode(a);
+  const B = enc.encode(b);
+  if (A.byteLength !== B.byteLength) return false;
+  let diff = 0;
+  for (let i = 0; i < A.byteLength; i++) diff |= A[i] ^ B[i];
+  return diff === 0;
+}
 
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
