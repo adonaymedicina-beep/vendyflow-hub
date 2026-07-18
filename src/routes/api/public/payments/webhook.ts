@@ -166,7 +166,7 @@ async function handleCheckoutSessionCompleted(session: any, env: StripeEnv) {
     try {
       await supabaseAdmin.rpc("fn_sync_tenant_plan", { _tenant_id: tenantId, _plan: meta.plan });
     } catch (err) {
-      console.error("fn_sync_tenant_plan (checkout) falhou:", err);
+      void reportError("payments.webhook.sync_plan_checkout", err, { tenantId, plan: meta.plan });
     }
   }
 }
