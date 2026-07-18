@@ -105,7 +105,7 @@ async function handleCheckoutSessionCompleted(session: any, env: StripeEnv) {
 
   const now = new Date();
   const periodEnd = new Date(now.getTime() + meta.days * 24 * 60 * 60 * 1000);
-  const tenantId = await resolveTenantId(supabaseAdmin, userId);
+  const tenantId = await resolveTenantId(supabaseAdmin, userId, session.metadata?.tenantId);
 
   await supabaseAdmin.from("subscriptions").upsert(
     {
