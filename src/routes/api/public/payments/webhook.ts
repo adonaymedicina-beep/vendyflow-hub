@@ -36,16 +36,38 @@ const PLAN_BY_PRICE: Record<string, { plan: string; cycle: "monthly" | "annual" 
 async function resolveTenantId(
   supabaseAdmin: any,
   userId: string | undefined,
+  metadataTenantId?: string,
 ): Promise<string | null> {
+  if (metadataTenantId && userId) {
+    const { data } = await supabaseAdmin
+      .from("tenant_members")
+      .select("tenant_id")
+      .eq("user_id", userId)
+      .eq("tenant_id", metadataTenantId)
+      .eq("ativo", true)
+      .maybeSingle();
+    if (data?.tenant_id) return data.tenant_id;
+    console.warn("metadata.tenantId não confere com tenant_members", { userId, metadataTenantId });
+  }
+
   if (!userId) return null;
-  const { data } = await supabaseAdmin
+
+  const { data: rows } = await supabaseAdmin
     .from("tenant_members")
-    .select("tenant_id")
+    .select("tenant_id, created_at")
     .eq("user_id", userId)
     .eq("ativo", true)
-    .limit(1)
-    .maybeSingle();
-  return data?.tenant_id ?? null;
+    .order("created_at", { ascending: true })
+    .limit(2);
+
+  if (!rows?.length) return null;
+  if (rows.length > 1) {
+    console.error("Usuário em múltiplos tenants sem metadata.tenantId — pagamento não aplicado", {
+      userId,
+    });
+    return null;
+  }
+  return rows[0].tenant_id;
 }
 
 // Pagamento avulso confirmado → libera acesso por N dias.
