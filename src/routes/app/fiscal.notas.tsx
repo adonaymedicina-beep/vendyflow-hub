@@ -8,6 +8,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { reportError } from "@/lib/report-error";
 import { useTenant } from "@/hooks/use-tenant";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
