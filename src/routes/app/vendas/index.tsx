@@ -412,6 +412,10 @@ function HistoricoVendas() {
         "itens-venda-dre",
       ].forEach((key) => qc.invalidateQueries({ queryKey: [key] }));
     } catch (e: any) {
+      void reportError("vendas.cancelar_venda_completo", e, {
+        tenant_id: tenantId,
+        venda_id: cancelTarget?.id,
+      });
       toast.error(e?.message || "Erro ao cancelar venda");
     } finally {
       setCancelando(false);
