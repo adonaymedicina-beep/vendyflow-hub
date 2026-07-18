@@ -610,7 +610,7 @@ export const PosWizard = () => {
 
       handleNext();
     } catch (err: any) {
-      console.error("Erro ao finalizar venda:", err);
+      void reportErrorClient("pdv.finalizar_venda", err, { tenant_id: tenantId });
       const msg =
         err?.message || err?.hint || err?.details || "Erro desconhecido ao finalizar a venda.";
       if (msg.includes("Feature PDV")) {
