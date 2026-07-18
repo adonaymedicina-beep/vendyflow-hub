@@ -24,7 +24,7 @@ const TABLES_TO_BACKUP = [
   "vendas",
   "itens_venda",
   "pagamentos_venda",
-  "estoque_movimentacoes",
+  "movimentacoes_estoque",
   "lancamentos_financeiros",
   "funcionarios",
   "registros_ponto",

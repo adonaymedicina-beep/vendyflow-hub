@@ -1,0 +1,1 @@
+ALTER TABLE public.estoque_movimentacoes RENAME TO _deprecated_estoque_movimentacoes;

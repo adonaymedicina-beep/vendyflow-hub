@@ -14,6 +14,57 @@ export type Database = {
   }
   public: {
     Tables: {
+      _deprecated_estoque_movimentacoes: {
+        Row: {
+          created_at: string
+          id: string
+          loja_destino_id: string | null
+          loja_origem_id: string | null
+          motivo: string | null
+          quantidade: number
+          tipo: string
+          usuario_id: string | null
+          variante_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          loja_destino_id?: string | null
+          loja_origem_id?: string | null
+          motivo?: string | null
+          quantidade: number
+          tipo: string
+          usuario_id?: string | null
+          variante_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          loja_destino_id?: string | null
+          loja_origem_id?: string | null
+          motivo?: string | null
+          quantidade?: number
+          tipo?: string
+          usuario_id?: string | null
+          variante_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "estoque_movimentacoes_loja_destino_id_fkey"
+            columns: ["loja_destino_id"]
+            isOneToOne: false
+            referencedRelation: "lojas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "estoque_movimentacoes_loja_origem_id_fkey"
+            columns: ["loja_origem_id"]
+            isOneToOne: false
+            referencedRelation: "lojas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       _deprecated_fidelidade_config: {
         Row: {
           ativa: boolean | null
@@ -2690,57 +2741,6 @@ export type Database = {
           vendas_30d?: number | null
         }
         Relationships: []
-      }
-      estoque_movimentacoes: {
-        Row: {
-          created_at: string
-          id: string
-          loja_destino_id: string | null
-          loja_origem_id: string | null
-          motivo: string | null
-          quantidade: number
-          tipo: string
-          usuario_id: string | null
-          variante_id: string | null
-        }
-        Insert: {
-          created_at?: string
-          id?: string
-          loja_destino_id?: string | null
-          loja_origem_id?: string | null
-          motivo?: string | null
-          quantidade: number
-          tipo: string
-          usuario_id?: string | null
-          variante_id?: string | null
-        }
-        Update: {
-          created_at?: string
-          id?: string
-          loja_destino_id?: string | null
-          loja_origem_id?: string | null
-          motivo?: string | null
-          quantidade?: number
-          tipo?: string
-          usuario_id?: string | null
-          variante_id?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "estoque_movimentacoes_loja_destino_id_fkey"
-            columns: ["loja_destino_id"]
-            isOneToOne: false
-            referencedRelation: "lojas"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "estoque_movimentacoes_loja_origem_id_fkey"
-            columns: ["loja_origem_id"]
-            isOneToOne: false
-            referencedRelation: "lojas"
-            referencedColumns: ["id"]
-          },
-        ]
       }
       extrato_fidelidade: {
         Row: {
