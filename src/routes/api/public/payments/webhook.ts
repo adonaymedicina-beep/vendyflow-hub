@@ -93,9 +93,11 @@ async function resolveTenantId(
 
   if (!rows?.length) return null;
   if (rows.length > 1) {
-    console.error("Usuário em múltiplos tenants sem metadata.tenantId — pagamento não aplicado", {
-      userId,
-    });
+    void reportError(
+      "payments.webhook.tenant_ambiguo",
+      new Error("Usuário em múltiplos tenants sem metadata.tenantId — pagamento não aplicado"),
+      { userId },
+    );
     return null;
   }
   return rows[0].tenant_id;
