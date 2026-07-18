@@ -12,6 +12,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/hooks/use-tenant";
 import { invalidateDashboardQueries } from "@/hooks/use-dashboard-realtime";
 import { reportError } from "@/lib/report-error.functions";
+import { reportError as reportErrorClient } from "@/lib/report-error";
 import { WizardProgress } from "./WizardProgress";
 import { ClienteStage } from "./stages/ClienteStage";
 import { ProdutosStage } from "./stages/ProdutosStage";
