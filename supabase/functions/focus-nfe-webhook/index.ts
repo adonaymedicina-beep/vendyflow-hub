@@ -77,7 +77,10 @@ Deno.serve(async (req) => {
     .eq("focus_nfe_ref", ref)
     .maybeSingle();
   if (findErr) return json({ error: "lookup_failed", message: findErr.message }, 500);
-  if (!nota) return json({ error: "nota_nao_encontrada", ref }, 404);
+  if (!nota) {
+    console.warn("[focus-nfe-webhook] nota_nao_encontrada", { ref });
+    return json({ ok: true });
+  }
 
   const base = baseUrlFor(nota.ambiente);
 
