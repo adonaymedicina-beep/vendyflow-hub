@@ -14,6 +14,42 @@ export type Database = {
   }
   public: {
     Tables: {
+      _deprecated_maquininhas_taxas: {
+        Row: {
+          ativa: boolean | null
+          created_at: string | null
+          credito_avista_taxa: number | null
+          credito_parcelado_taxa: Json | null
+          debito_taxa: number | null
+          id: string
+          nome: string
+          pix_taxa: number | null
+          tenant_id: string
+        }
+        Insert: {
+          ativa?: boolean | null
+          created_at?: string | null
+          credito_avista_taxa?: number | null
+          credito_parcelado_taxa?: Json | null
+          debito_taxa?: number | null
+          id?: string
+          nome: string
+          pix_taxa?: number | null
+          tenant_id: string
+        }
+        Update: {
+          ativa?: boolean | null
+          created_at?: string | null
+          credito_avista_taxa?: number | null
+          credito_parcelado_taxa?: Json | null
+          debito_taxa?: number | null
+          id?: string
+          nome?: string
+          pix_taxa?: number | null
+          tenant_id?: string
+        }
+        Relationships: []
+      }
       admin_audit_log: {
         Row: {
           admin_user_id: string
@@ -4875,42 +4911,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
-      }
-      maquininhas_taxas: {
-        Row: {
-          ativa: boolean | null
-          created_at: string | null
-          credito_avista_taxa: number | null
-          credito_parcelado_taxa: Json | null
-          debito_taxa: number | null
-          id: string
-          nome: string
-          pix_taxa: number | null
-          tenant_id: string
-        }
-        Insert: {
-          ativa?: boolean | null
-          created_at?: string | null
-          credito_avista_taxa?: number | null
-          credito_parcelado_taxa?: Json | null
-          debito_taxa?: number | null
-          id?: string
-          nome: string
-          pix_taxa?: number | null
-          tenant_id: string
-        }
-        Update: {
-          ativa?: boolean | null
-          created_at?: string | null
-          credito_avista_taxa?: number | null
-          credito_parcelado_taxa?: Json | null
-          debito_taxa?: number | null
-          id?: string
-          nome?: string
-          pix_taxa?: number | null
-          tenant_id?: string
-        }
-        Relationships: []
       }
       metas: {
         Row: {
