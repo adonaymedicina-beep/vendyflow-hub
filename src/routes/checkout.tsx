@@ -110,7 +110,7 @@ function CheckoutPage() {
   const [showCheckout, setShowCheckout] = useState(false);
   const [loading, setLoading] = useState(false);
   const [preparingAccount, setPreparingAccount] = useState(true);
-  const [user, setUser] = useState<{ id: string; email?: string } | null>(null);
+  const [user, setUser] = useState<{ id: string; email?: string; tenantId?: string } | null>(null);
 
   useEffect(() => {
     let cancelled = false;
