@@ -14,6 +14,44 @@ export type Database = {
   }
   public: {
     Tables: {
+      _deprecated_fidelidade_config: {
+        Row: {
+          ativa: boolean | null
+          created_at: string
+          id: string
+          tenant_id: string
+          tipo: string
+          validade_dias: number | null
+          valor_por_real: number | null
+        }
+        Insert: {
+          ativa?: boolean | null
+          created_at?: string
+          id?: string
+          tenant_id: string
+          tipo: string
+          validade_dias?: number | null
+          valor_por_real?: number | null
+        }
+        Update: {
+          ativa?: boolean | null
+          created_at?: string
+          id?: string
+          tenant_id?: string
+          tipo?: string
+          validade_dias?: number | null
+          valor_por_real?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fidelidade_config_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       _deprecated_maquininhas_taxas: {
         Row: {
           ativa: boolean | null
@@ -2781,44 +2819,6 @@ export type Database = {
           plan?: string
         }
         Relationships: []
-      }
-      fidelidade_config: {
-        Row: {
-          ativa: boolean | null
-          created_at: string
-          id: string
-          tenant_id: string
-          tipo: string
-          validade_dias: number | null
-          valor_por_real: number | null
-        }
-        Insert: {
-          ativa?: boolean | null
-          created_at?: string
-          id?: string
-          tenant_id: string
-          tipo: string
-          validade_dias?: number | null
-          valor_por_real?: number | null
-        }
-        Update: {
-          ativa?: boolean | null
-          created_at?: string
-          id?: string
-          tenant_id?: string
-          tipo?: string
-          validade_dias?: number | null
-          valor_por_real?: number | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "fidelidade_config_tenant_id_fkey"
-            columns: ["tenant_id"]
-            isOneToOne: false
-            referencedRelation: "tenants"
-            referencedColumns: ["id"]
-          },
-        ]
       }
       fidelidade_movimentos: {
         Row: {
