@@ -53,7 +53,9 @@ Deno.serve(async (req) => {
     return json({ error: "webhook_secret_nao_configurado" }, 500);
   }
   const provided = req.headers.get("x-webhook-secret") ?? "";
-  if (provided !== WEBHOOK_SECRET) return json({ error: "invalid_secret" }, 401);
+  if (!provided || !timingSafeEqualStr(provided, WEBHOOK_SECRET)) {
+    return json({ error: "unauthorized" }, 401);
+  }
 
   let payload: any;
   try {
