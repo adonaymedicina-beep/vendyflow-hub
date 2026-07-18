@@ -645,6 +645,7 @@ function NotaDrawer({
       queryClient.invalidateQueries({ queryKey: ["notas_fiscais"] });
       queryClient.invalidateQueries({ queryKey: ["notas_pendentes_count"] });
     } catch (err: any) {
+      void reportError("fiscal.nfce.enviar", err, { nota_id: nota.id });
       toast.error(err?.message || "Falha ao enviar a nota");
     } finally {
       setEnviando(false);
