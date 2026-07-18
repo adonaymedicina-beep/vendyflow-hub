@@ -1,10 +1,25 @@
 name: Integration tests
 
-# Roda contra Supabase de staging. Requer os secrets:
-#   VITE_SUPABASE_URL / VITE_SUPABASE_PUBLISHABLE_KEY / SUPABASE_SERVICE_ROLE_KEY
-# nunca aponte para o projeto de produção.
+# Sobe um Supabase local (Docker) no runner, aplica todas as migrations do
+# repositório e roda a suíte de integração da RPC finalizar_venda.
+# Não depende de projeto de staging/produção — 100% efêmero.
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "supabase/migrations/**"
+      - "db/functions/**"
+      - "src/lib/__tests__/integration/**"
+      - "vitest.integration.config.ts"
+      - ".github/workflows/integration.yml"
+  pull_request:
+    paths:
+      - "supabase/migrations/**"
+      - "db/functions/**"
+      - "src/lib/__tests__/integration/**"
+      - "vitest.integration.config.ts"
+      - ".github/workflows/integration.yml"
   schedule:
     - cron: "0 6 * * *" # 06:00 UTC diariamente
   workflow_dispatch:
@@ -12,15 +27,45 @@ on:
 jobs:
   integration:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: latest
-      - run: bun install --frozen-lockfile
-      - name: Integration tests
-        env:
-          VITE_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
-          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.STAGING_SUPABASE_PUBLISHABLE_KEY }}
-          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
-        run: bun run test:integration
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Start Supabase local stack
+        run: supabase start -x edge-runtime,studio,imgproxy,inbucket,logflare,vector
+
+      - name: Export Supabase local credentials
+        id: sb
+        run: |
+          STATUS=$(supabase status -o env)
+          API_URL=$(echo "$STATUS" | grep '^API_URL=' | cut -d= -f2- | tr -d '"')
+          ANON=$(echo "$STATUS" | grep '^ANON_KEY=' | cut -d= -f2- | tr -d '"')
+          SERVICE=$(echo "$STATUS" | grep '^SERVICE_ROLE_KEY=' | cut -d= -f2- | tr -d '"')
+          echo "TEST_SUPABASE_URL=$API_URL" >> "$GITHUB_ENV"
+          echo "TEST_SUPABASE_ANON_KEY=$ANON" >> "$GITHUB_ENV"
+          echo "TEST_SUPABASE_SERVICE_ROLE_KEY=$SERVICE" >> "$GITHUB_ENV"
+          echo "Supabase local pronto em $API_URL"
+
+      - name: Run integration tests
+        run: bunx vitest run --config vitest.integration.config.ts
+
+      - name: Dump Supabase logs on failure
+        if: failure()
+        run: |
+          echo "=== supabase status ===" && supabase status || true
+          echo "=== db logs ===" && supabase logs db --tail 200 || true
+
+      - name: Stop Supabase local stack
+        if: always()
+        run: supabase stop --no-backup || true
