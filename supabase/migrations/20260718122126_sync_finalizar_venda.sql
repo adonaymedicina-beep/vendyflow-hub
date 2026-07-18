@@ -379,7 +379,7 @@ BEGIN
 
         SELECT taxa_porcentagem, taxa_fixa_centavos
           INTO _taxa_row
-          FROM public.maquininhas_taxas
+          FROM public.financeiro_taxas_maquininhas
          WHERE tenant_id = _tenant_id
            AND nome_maquininha = _maq_nome
            AND metodo = _metodo
