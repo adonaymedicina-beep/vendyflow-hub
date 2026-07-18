@@ -18,7 +18,8 @@ function cnpjValido(cnpj: string): boolean {
   const d = soDigitos(cnpj);
   if (d.length !== 14 || /^(\d)\1{13}$/.test(d)) return false;
   const calc = (tam: number) => {
-    const pesos = tam === 12 ? [5,4,3,2,9,8,7,6,5,4,3,2] : [6,5,4,3,2,9,8,7,6,5,4,3,2];
+    const pesos =
+      tam === 12 ? [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2] : [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
     const soma = pesos.reduce((acc, p, i) => acc + Number(d[i]) * p, 0);
     const resto = soma % 11;
     return resto < 2 ? 0 : 11 - resto;
@@ -28,13 +29,23 @@ function cnpjValido(cnpj: string): boolean {
 
 export const clienteSchema = z.object({
   nome: z.string().trim().min(2, "Nome muito curto").max(100),
-  documento: z.string().optional()
+  documento: z
+    .string()
+    .optional()
     .refine((v) => !v || cpfValido(v) || cnpjValido(v), "CPF ou CNPJ inválido"),
   email: z.string().email("E-mail inválido").optional().or(z.literal("")),
-  whatsapp: z.string().optional()
-    .refine((v) => !v || /^\d{10,11}$/.test(soDigitos(v)), "Telefone deve ter DDD + 8 ou 9 dígitos"),
-  limite_credito: z.number().int("Use centavos inteiros")
-    .nonnegative("Limite não pode ser negativo").optional(),
+  whatsapp: z
+    .string()
+    .optional()
+    .refine(
+      (v) => !v || /^\d{10,11}$/.test(soDigitos(v)),
+      "Telefone deve ter DDD + 8 ou 9 dígitos",
+    ),
+  limite_credito: z
+    .number()
+    .int("Use centavos inteiros")
+    .nonnegative("Limite não pode ser negativo")
+    .optional(),
 });
 
 export type ClienteInput = z.infer<typeof clienteSchema>;
@@ -59,13 +70,9 @@ export function formatarDocumento(v: string): string {
 export function formatarTelefone(v: string): string {
   const d = soDigitos(v).slice(0, 11);
   if (d.length <= 10) {
-    return d
-      .replace(/^(\d{2})(\d)/, "($1) $2")
-      .replace(/(\d{4})(\d)/, "$1-$2");
+    return d.replace(/^(\d{2})(\d)/, "($1) $2").replace(/(\d{4})(\d)/, "$1-$2");
   }
-  return d
-    .replace(/^(\d{2})(\d)/, "($1) $2")
-    .replace(/(\d{5})(\d)/, "$1-$2");
+  return d.replace(/^(\d{2})(\d)/, "($1) $2").replace(/(\d{5})(\d)/, "$1-$2");
 }
 
 export const soDigitosExport = soDigitos;

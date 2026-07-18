@@ -24,8 +24,7 @@ async function reportError(
   console.error(`[${contexto}]`, err, extra ?? "");
   try {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const base =
-      err instanceof Error ? err.message : typeof err === "string" ? err : "";
+    const base = err instanceof Error ? err.message : typeof err === "string" ? err : "";
     let message = base || "unknown error";
     if (extra && Object.keys(extra).length > 0) {
       try {
@@ -37,7 +36,7 @@ async function reportError(
     await supabaseAdmin.from("app_errors").insert({
       context: contexto.slice(0, 200),
       message: message.slice(0, 2000),
-      stack: err instanceof Error ? err.stack?.slice(0, 8000) ?? null : null,
+      stack: err instanceof Error ? (err.stack?.slice(0, 8000) ?? null) : null,
     });
   } catch {
     /* nunca deixe o report derrubar o webhook */

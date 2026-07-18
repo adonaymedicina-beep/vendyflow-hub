@@ -120,7 +120,10 @@ export function ClienteForm({ open, onOpenChange, onSuccess }: ClienteFormProps)
           <ScrollArea className="max-h-[70vh] p-8 pt-6">
             <div className="space-y-6">
               <div className="space-y-2">
-                <Label htmlFor="cli-nome" className="text-xs font-black uppercase tracking-widest text-slate-400">
+                <Label
+                  htmlFor="cli-nome"
+                  className="text-xs font-black uppercase tracking-widest text-slate-400"
+                >
                   Nome Completo
                 </Label>
                 <Input
@@ -134,13 +137,18 @@ export function ClienteForm({ open, onOpenChange, onSuccess }: ClienteFormProps)
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="cli-whatsapp" className="text-xs font-black uppercase tracking-widest text-slate-400">
+                  <Label
+                    htmlFor="cli-whatsapp"
+                    className="text-xs font-black uppercase tracking-widest text-slate-400"
+                  >
                     WhatsApp
                   </Label>
                   <Input
                     id="cli-whatsapp"
                     value={formatarTelefone(whatsappValue)}
-                    onChange={(e) => setValue("whatsapp", e.target.value, { shouldValidate: false })}
+                    onChange={(e) =>
+                      setValue("whatsapp", e.target.value, { shouldValidate: false })
+                    }
                     onBlur={(e) => setValue("whatsapp", e.target.value, { shouldValidate: true })}
                     placeholder="(00) 00000-0000"
                     inputMode="tel"
@@ -149,13 +157,18 @@ export function ClienteForm({ open, onOpenChange, onSuccess }: ClienteFormProps)
                   {errors.whatsapp && <p className={errClass}>{errors.whatsapp.message}</p>}
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="cli-doc" className="text-xs font-black uppercase tracking-widest text-slate-400">
+                  <Label
+                    htmlFor="cli-doc"
+                    className="text-xs font-black uppercase tracking-widest text-slate-400"
+                  >
                     CPF / CNPJ
                   </Label>
                   <Input
                     id="cli-doc"
                     value={formatarDocumento(documentoValue)}
-                    onChange={(e) => setValue("documento", e.target.value, { shouldValidate: false })}
+                    onChange={(e) =>
+                      setValue("documento", e.target.value, { shouldValidate: false })
+                    }
                     onBlur={(e) => setValue("documento", e.target.value, { shouldValidate: true })}
                     placeholder="000.000.000-00"
                     inputMode="numeric"
@@ -166,7 +179,10 @@ export function ClienteForm({ open, onOpenChange, onSuccess }: ClienteFormProps)
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="cli-email" className="text-xs font-black uppercase tracking-widest text-slate-400">
+                <Label
+                  htmlFor="cli-email"
+                  className="text-xs font-black uppercase tracking-widest text-slate-400"
+                >
                   E-mail
                 </Label>
                 <Input
@@ -180,7 +196,10 @@ export function ClienteForm({ open, onOpenChange, onSuccess }: ClienteFormProps)
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="cli-nasc" className="text-xs font-black uppercase tracking-widest text-slate-400">
+                <Label
+                  htmlFor="cli-nasc"
+                  className="text-xs font-black uppercase tracking-widest text-slate-400"
+                >
                   Data de Nascimento
                 </Label>
                 <Input

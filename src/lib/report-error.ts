@@ -28,10 +28,8 @@ export async function reportError(
 
   // 2) Envia pra app_errors sem bloquear o fluxo principal.
   try {
-    const tenant_id =
-      typeof extra?.tenant_id === "string" ? (extra.tenant_id as string) : null;
-    const url =
-      typeof window !== "undefined" ? window.location?.href ?? null : null;
+    const tenant_id = typeof extra?.tenant_id === "string" ? (extra.tenant_id as string) : null;
+    const url = typeof window !== "undefined" ? (window.location?.href ?? null) : null;
 
     // Serializamos "extra" (fora tenant_id) dentro da mensagem, já que
     // app_errors não tem coluna dedicada pra payload arbitrário.
@@ -39,8 +37,7 @@ export async function reportError(
     if (extra) {
       const { tenant_id: _drop, ...rest } = extra;
       if (Object.keys(rest).length > 0) {
-        const base =
-          err instanceof Error ? err.message : typeof err === "string" ? err : "";
+        const base = err instanceof Error ? err.message : typeof err === "string" ? err : "";
         try {
           message = `${base} | extra=${JSON.stringify(rest)}`;
         } catch {
