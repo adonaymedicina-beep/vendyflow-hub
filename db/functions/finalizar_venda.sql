@@ -476,27 +476,35 @@ BEGIN
 
   IF _cliente_id IS NOT NULL THEN
     IF public.check_feature(_tenant_id,'fidelidade') THEN
-      SELECT tipo, COALESCE(valor_por_real,0)
+      -- Fonte: configuracoes_fidelidade, a tabela usada pela tela /app/fidelidade.
+      SELECT
+        modo_fidelidade,
+        CASE
+          WHEN modo_fidelidade = 'cashback' THEN COALESCE(cashback_percentual, 0)
+          ELSE COALESCE(pontos_por_real, 0)
+        END
         INTO _fid_tipo, _fid_valor
-        FROM public.fidelidade_config
-        WHERE tenant_id=_tenant_id AND ativa=true
+        FROM public.configuracoes_fidelidade
+        WHERE tenant_id = _tenant_id
+        ORDER BY updated_at DESC NULLS LAST
         LIMIT 1;
-      IF FOUND THEN
-        IF _fid_tipo='pontos' THEN
+      IF FOUND AND _fid_valor > 0 THEN
+        IF _fid_tipo = 'pontos' THEN
           _pontos_ganhos := floor((_total/100.0) * _fid_valor)::integer;
-          IF _pontos_ganhos>0 THEN
+          IF _pontos_ganhos > 0 THEN
             INSERT INTO public.fidelidade_movimentos(tenant_id,cliente_id,venda_id,pontos,descricao)
               VALUES (_tenant_id,_cliente_id,_venda_id,_pontos_ganhos,'Pontos ganhos na Venda #'||_venda_id);
           END IF;
-        ELSIF _fid_tipo='cashback' THEN
+        ELSIF _fid_tipo = 'cashback' THEN
           _cashback_cents := floor(_total * (_fid_valor/100.0))::integer;
-          IF _cashback_cents>0 THEN
+          IF _cashback_cents > 0 THEN
             INSERT INTO public.credito_movimentos(tenant_id,cliente_id,venda_id,tipo,valor,motivo)
               VALUES (_tenant_id,_cliente_id,_venda_id,'entrada',_cashback_cents,'Cashback da Venda #'||_venda_id);
           END IF;
         END IF;
       END IF;
     END IF;
+
     UPDATE public.clientes SET
       total_compras=COALESCE(total_compras,0)+_total,
       vendas_count=COALESCE(vendas_count,0)+1,
