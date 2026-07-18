@@ -17,21 +17,11 @@ import { WizardProgress } from "./WizardProgress";
 import { ClienteStage } from "./stages/ClienteStage";
 import { ProdutosStage } from "./stages/ProdutosStage";
 import { CarrinhoStage } from "./stages/CarrinhoStage";
-import { CompreJuntoStage } from "./stages/CompreJuntoStage";
-import { VendedoresStage } from "./stages/VendedoresStage";
 import { PagamentoStage } from "./stages/PagamentoStage";
 import { PreflightBlocker } from "./PreflightBlocker";
 import { FinalizacaoStage } from "./stages/FinalizacaoStage";
 
-const steps = [
-  "Cliente",
-  "Produtos",
-  "Carrinho",
-  "Compre Junto",
-  "Vendedores",
-  "Pagamento",
-  "Finalização",
-];
+const steps = ["Cliente", "Produtos", "Carrinho", "Pagamento", "Finalização"];
 
 export interface CupomAplicado {
   id: string;
@@ -350,11 +340,10 @@ export const PosWizard = () => {
     }
   };
 
-  // Auto-inicializa vendedores com o usuário logado a 100% quando entra no step
-  // de Vendedores sem seleção prévia. Sem isso o operador é forçado a clicar
-  // para "vender para si mesmo", que é o caso mais comum.
+  // Auto-inicializa vendedores com o usuário logado a 100% quando entra no
+  // step do Carrinho sem seleção prévia (fluxo mais comum: operador vende para si).
   useEffect(() => {
-    if (currentStep !== 5) return;
+    if (currentStep !== 3) return;
     if (vendedoresSelecionados.length > 0) return;
     if (!currentUserId) return;
     const self = vendedores.find((v: any) => v.id === currentUserId);
@@ -687,27 +676,7 @@ export const PosWizard = () => {
           />
         )}
 
-        {currentStep === 4 && (
-          <CompreJuntoStage
-            onContinue={handleNext}
-            onBack={handleBack}
-            onAddItem={adicionarSugestao}
-            suggestions={sugestoesCompreJunto}
-          />
-        )}
-
-        {currentStep === 5 && (
-          <VendedoresStage
-            onContinue={handleNext}
-            onBack={handleBack}
-            vendedoresSelecionados={vendedoresSelecionados}
-            setVendedoresSelecionados={setVendedoresSelecionados}
-            vendedoresDisponiveis={vendedores}
-            totalVenda={totalVenda}
-          />
-        )}
-
-        {currentStep === 6 &&
+        {currentStep === 4 &&
           (!lojaAtiva ? (
             <PreflightBlocker
               titulo="Nenhuma loja configurada"
@@ -745,7 +714,7 @@ export const PosWizard = () => {
             />
           ))}
 
-        {currentStep === 7 && (
+        {currentStep === 5 && (
           <FinalizacaoStage
             venda={{
               id: vendaId,
