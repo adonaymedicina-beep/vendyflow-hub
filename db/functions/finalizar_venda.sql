@@ -508,7 +508,7 @@ BEGIN
     UPDATE public.clientes SET
       total_compras=COALESCE(total_compras,0)+_total,
       vendas_count=COALESCE(vendas_count,0)+1,
-      ticket_medio=(COALESCE(total_compras,0)+_total)/(COALESCE(vendas_count,0)+1),
+      ticket_medio=round(((COALESCE(total_compras,0)+_total)::numeric)/(COALESCE(vendas_count,0)+1))::integer,
       ultima_compra=now(), updated_at=now()
     WHERE id=_cliente_id AND tenant_id=_tenant_id;
     INSERT INTO public.interacoes_cliente(tenant_id,cliente_id,vendedor_id,tipo,detalhes)
