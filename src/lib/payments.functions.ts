@@ -105,8 +105,19 @@ export const createCheckoutSession = createServerFn({ method: "POST" })
         ...(!isRecurring && { payment_intent_data: { description: productDescription } }),
         ...(customerId && { customer: customerId }),
         ...(data.userId && {
-          metadata: { userId: data.userId, priceId: data.priceId },
-          ...(isRecurring && { subscription_data: { metadata: { userId: data.userId } } }),
+          metadata: {
+            userId: data.userId,
+            priceId: data.priceId,
+            ...(data.tenantId && { tenantId: data.tenantId }),
+          },
+          ...(isRecurring && {
+            subscription_data: {
+              metadata: {
+                userId: data.userId,
+                ...(data.tenantId && { tenantId: data.tenantId }),
+              },
+            },
+          }),
         }),
       });
 
