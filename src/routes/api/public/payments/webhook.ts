@@ -13,6 +13,37 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type { StripeEnv } from "@/lib/stripe.server";
 
+// Reporter server-side: mantém console.error (aparece nos logs do worker)
+// e grava a falha em app_errors via supabaseAdmin. Nunca derruba o webhook.
+async function reportError(
+  contexto: string,
+  err: unknown,
+  extra?: Record<string, unknown>,
+): Promise<void> {
+  // eslint-disable-next-line no-console
+  console.error(`[${contexto}]`, err, extra ?? "");
+  try {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const base =
+      err instanceof Error ? err.message : typeof err === "string" ? err : "";
+    let message = base || "unknown error";
+    if (extra && Object.keys(extra).length > 0) {
+      try {
+        message = `${message} | extra=${JSON.stringify(extra)}`;
+      } catch {
+        /* noop */
+      }
+    }
+    await supabaseAdmin.from("app_errors").insert({
+      context: contexto.slice(0, 200),
+      message: message.slice(0, 2000),
+      stack: err instanceof Error ? err.stack?.slice(0, 8000) ?? null : null,
+    });
+  } catch {
+    /* nunca deixe o report derrubar o webhook */
+  }
+}
+
 // Mapa de preços avulsos (one-time) → plano + ciclo + duração de acesso
 const ONCE_PRICES: Record<string, { plan: string; cycle: "monthly" | "annual"; days: number }> = {
   starter_monthly_once: { plan: "starter", cycle: "monthly", days: 30 },
