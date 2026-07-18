@@ -671,6 +671,7 @@ function NotaDrawer({
       setJustificativa("");
       onOpenChange(false);
     } catch (err: any) {
+      void reportError("fiscal.nfce.cancelar", err, { nota_id: nota.id });
       toast.error(err?.message || "Falha ao cancelar a nota");
     } finally {
       setCancelando(false);
