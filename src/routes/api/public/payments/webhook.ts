@@ -224,7 +224,10 @@ async function handleSubscriptionUpsert(subscription: any, env: StripeEnv) {
         _plan: planMeta.plan,
       });
     } catch (err) {
-      console.error("fn_sync_tenant_plan (subscription) falhou:", err);
+      void reportError("payments.webhook.sync_plan_subscription", err, {
+        tenantId,
+        plan: planMeta.plan,
+      });
     }
   }
 }
