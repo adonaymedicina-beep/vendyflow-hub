@@ -173,7 +173,11 @@ function CheckoutPage() {
       }
 
       if (!cancelled) {
-        setUser({ id: authUser.id, email: authUser.email ?? undefined });
+        setUser({
+          id: authUser.id,
+          email: authUser.email ?? undefined,
+          tenantId: membership?.tenant_id ?? undefined,
+        });
         setPreparingAccount(false);
       }
     })();
