@@ -8,11 +8,21 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 const WEBHOOK_SECRET = Deno.env.get("FOCUS_NFE_WEBHOOK_SECRET");
 
 const cors = {
-  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Origin": "null",
   "Access-Control-Allow-Headers":
     "authorization, x-client-info, apikey, content-type, x-webhook-secret",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
+
+function timingSafeEqualStr(a: string, b: string): boolean {
+  const enc = new TextEncoder();
+  const A = enc.encode(a);
+  const B = enc.encode(b);
+  if (A.byteLength !== B.byteLength) return false;
+  let diff = 0;
+  for (let i = 0; i < A.byteLength; i++) diff |= A[i] ^ B[i];
+  return diff === 0;
+}
 
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -43,7 +53,9 @@ Deno.serve(async (req) => {
     return json({ error: "webhook_secret_nao_configurado" }, 500);
   }
   const provided = req.headers.get("x-webhook-secret") ?? "";
-  if (provided !== WEBHOOK_SECRET) return json({ error: "invalid_secret" }, 401);
+  if (!provided || !timingSafeEqualStr(provided, WEBHOOK_SECRET)) {
+    return json({ error: "unauthorized" }, 401);
+  }
 
   let payload: any;
   try {
@@ -65,7 +77,10 @@ Deno.serve(async (req) => {
     .eq("focus_nfe_ref", ref)
     .maybeSingle();
   if (findErr) return json({ error: "lookup_failed", message: findErr.message }, 500);
-  if (!nota) return json({ error: "nota_nao_encontrada", ref }, 404);
+  if (!nota) {
+    console.warn("[focus-nfe-webhook] nota_nao_encontrada", { ref });
+    return json({ ok: true });
+  }
 
   const base = baseUrlFor(nota.ambiente);
 
