@@ -15,25 +15,24 @@ import {
   ArrowRightLeft,
   Plus,
   Search,
-  History,
-  CheckCircle2,
-  Clock,
   ArrowRight,
-  Package,
-  Building2,
   AlertCircle,
 } from "lucide-react";
+
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { PlanGate } from "@/components/PlanGate";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/hooks/use-tenant";
 import { useMultiLojaStore } from "@/hooks/use-multi-loja";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+
 import {
   Dialog,
   DialogContent,
@@ -84,60 +83,47 @@ function TransferenciasEstoque() {
   });
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-500">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-black tracking-tight text-slate-900">Transferências</h1>
+    <PlanGate feature="multi_loja" featureName="Multi-loja">
+      <div className="space-y-8 animate-in fade-in duration-500">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h1 className="text-3xl font-black tracking-tight text-slate-900">Transferências</h1>
+          </div>
+          <Button
+            onClick={() => setIsTransferModalOpen(true)}
+            className="bg-blue-600 hover:bg-blue-700 text-white font-black gap-2 h-12 rounded-xl shadow-lg shadow-blue-100"
+          >
+            <Plus className="w-5 h-5" /> Nova Transferência
+          </Button>
         </div>
-        <Button
-          onClick={() => setIsTransferModalOpen(true)}
-          className="bg-blue-600 hover:bg-blue-700 text-white font-black gap-2 h-12 rounded-xl shadow-lg shadow-blue-100"
-        >
-          <Plus className="w-5 h-5" /> Nova Transferência
-        </Button>
-      </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <Card className="border-none shadow-sm bg-white">
-          <CardContent className="pt-6">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-                Em Trânsito
-              </span>
-              <Clock className="w-4 h-4 text-blue-500" />
-            </div>
-            <div className="text-2xl font-black text-slate-900">
-              {transferencias?.filter((t) => t.status === "enviado").length || 0}
-            </div>
-          </CardContent>
-        </Card>
-        <Card className="border-none shadow-sm bg-white">
-          <CardContent className="pt-6">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-                Concluídas (Mês)
-              </span>
-              <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-            </div>
-            <div className="text-2xl font-black text-slate-900">
-              {transferencias?.filter((t) => t.status === "concluido").length || 0}
-            </div>
-          </CardContent>
-        </Card>
-        <Card className="border-none shadow-sm bg-white">
-          <CardContent className="pt-6">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-                Total Transferido
-              </span>
-              <ArrowRightLeft className="w-4 h-4 text-slate-400" />
-            </div>
-            <div className="text-2xl font-black text-slate-900">
-              {transferencias?.reduce((acc, t) => acc + (t.quantidade || 0), 0) || 0} un
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+        <Alert className="border-amber-200 bg-amber-50 text-amber-900">
+          <AlertCircle className="h-4 w-4 !text-amber-600" />
+          <AlertTitle className="font-black">Registro de solicitação</AlertTitle>
+          <AlertDescription className="text-amber-800">
+            As transferências registram o pedido de movimentação entre lojas para controle e
+            histórico. A baixa automática de estoque por loja está em desenvolvimento — por
+            enquanto, ajuste o estoque manualmente na loja de origem e destino após a
+            transferência física.
+          </AlertDescription>
+        </Alert>
+
+        <div className="grid grid-cols-1 gap-6">
+          <Card className="border-none shadow-sm bg-white">
+            <CardContent className="pt-6">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+                  Total Transferido
+                </span>
+                <ArrowRightLeft className="w-4 h-4 text-slate-400" />
+              </div>
+              <div className="text-2xl font-black text-slate-900">
+                {transferencias?.reduce((acc, t) => acc + (t.quantidade || 0), 0) || 0} un
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
 
       <Card className="border-none shadow-sm bg-white rounded-[32px] overflow-hidden">
         <CardHeader className="p-8 pb-4">
@@ -319,8 +305,10 @@ function TransferenciasEstoque() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </div>
+      </div>
+    </PlanGate>
   );
+
 }
 
 function TransferModal({
