@@ -155,9 +155,10 @@ async function handleCreateBackup(supabase, tenantId, type, cors: Record<string,
 
   try {
     const backupData = {};
+    const tables = await resolveBackupTables(supabase);
 
     // 2. Fetch data from each table
-    for (const table of TABLES_TO_BACKUP) {
+    for (const table of tables) {
       const { data, error } = await supabase.from(table).select("*").eq("tenant_id", tenantId);
 
       if (error && table !== "tenants") {
@@ -167,7 +168,7 @@ async function handleCreateBackup(supabase, tenantId, type, cors: Record<string,
 
       // Tenants table might not have tenant_id column if it's the primary key
       if (table === "tenants") {
-        const { data: tenantData, error: tenantError } = await supabase
+        const { data: tenantData } = await supabase
           .from("tenants")
           .select("*")
           .eq("id", tenantId);
