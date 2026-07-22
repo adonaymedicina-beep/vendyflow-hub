@@ -14,29 +14,22 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.38.4";
 import { buildCors } from "../_shared/cors.ts";
 
-const TABLES_TO_BACKUP = [
-  "tenants",
-  "lojas",
-  "tenant_members",
-  "clientes",
-  "produtos",
-  "categorias",
-  "vendas",
-  "itens_venda",
-  "pagamentos_venda",
-  "movimentacoes_estoque",
-  "lancamentos_financeiros",
-  "funcionarios",
-  "registros_ponto",
-  "folhas_pagamento",
-  "itens_folha_pagamento",
-  "configuracoes_fidelidade",
-  "configuracoes_nps",
-  "metas_loja",
-  "metas_vendedores",
-  "automacoes_marketing",
-  "campanhas",
-];
+// Lista de tabelas do backup é resolvida em tempo de execução via
+// public.get_backup_tables_ordered(), que devolve todas as tabelas do schema
+// public com coluna tenant_id (mais 'tenants'), ordenadas por dependências de
+// FK — pais antes das filhas. Excluímos apenas infra/log/deprecated no lado SQL.
+// Cache por instância da worker para não bater no catálogo a cada request.
+let TABLES_TO_BACKUP_CACHE: string[] | null = null;
+
+async function resolveBackupTables(supabase): Promise<string[]> {
+  if (TABLES_TO_BACKUP_CACHE) return TABLES_TO_BACKUP_CACHE;
+  const { data, error } = await supabase.rpc("get_backup_tables_ordered");
+  if (error) throw new Error(`Falha ao resolver tabelas de backup: ${error.message}`);
+  const list = (data ?? []) as string[];
+  if (!list.length) throw new Error("get_backup_tables_ordered retornou lista vazia");
+  TABLES_TO_BACKUP_CACHE = list;
+  return list;
+}
 
 // Verifica JWT do requisitante e retorna user autenticado, ou null.
 async function getAuthUser(req: Request) {
