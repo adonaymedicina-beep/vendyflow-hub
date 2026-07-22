@@ -236,15 +236,16 @@ async function handleRestoreBackup(supabase, tenantId, backupId, cors: Record<st
 
   // 3. Restore data (This is complex because of FKs)
   // Simplified: Delete existing and insert new
-  // Order matters for FKs
-  const REVERSE_TABLES = [...TABLES_TO_BACKUP].reverse();
+  // Order matters for FKs — filhas primeiro no delete, pais primeiro no insert.
+  const tables = await resolveBackupTables(supabase);
+  const REVERSE_TABLES = [...tables].reverse();
 
   for (const table of REVERSE_TABLES) {
     if (table === "tenants" || table === "tenant_members") continue; // Don't delete these to avoid losing access
     await supabase.from(table).delete().eq("tenant_id", tenantId);
   }
 
-  for (const table of TABLES_TO_BACKUP) {
+  for (const table of tables) {
     if (table === "tenants" || table === "tenant_members") continue;
     const data = backupContent[table];
     if (data && data.length > 0) {
