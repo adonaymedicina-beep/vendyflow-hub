@@ -56,6 +56,11 @@ DECLARE
   _saldo_devedor integer := 0;
   _limite_credito integer;
   _tenant_limite_default integer;
+  -- V-XX: teto de desconto manual por cargo (role_discount_limits).
+  _caller_role text;
+  _desc_teto_pct numeric;
+  _desc_manual_pct numeric;
+
 BEGIN
   IF auth.uid() IS NULL THEN RAISE EXCEPTION 'Usuário não autenticado'; END IF;
 
