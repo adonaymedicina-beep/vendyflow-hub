@@ -1122,6 +1122,72 @@ function Caixa() {
           </form>
         </DialogContent>
       </Dialog>
+
+      <Dialog open={isFecharCaixaOpen} onOpenChange={setIsFecharCaixaOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Fechar Caixa</DialogTitle>
+            <DialogDescription>
+              Conte o dinheiro em caixa e informe o valor contado para registrar a
+              conciliação (saldo esperado × valor contado).
+            </DialogDescription>
+          </DialogHeader>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              const parsed = parseFloat(
+                valorDeclarado.replace(/\./g, "").replace(",", "."),
+              );
+              if (Number.isNaN(parsed) || parsed < 0) {
+                toast.error("Informe um valor válido");
+                return;
+              }
+              closeMutation.mutate(Math.round(parsed * 100));
+            }}
+            className="space-y-4"
+          >
+            <div className="rounded-xl bg-slate-50 p-4 text-sm">
+              <div className="flex justify-between">
+                <span className="text-slate-500">Saldo esperado</span>
+                <b className="text-slate-900">R$ {formatBRL(saldoAtual)}</b>
+              </div>
+            </div>
+            <div className="space-y-1.5">
+              <label className="text-sm font-semibold text-slate-700">
+                Valor contado (R$)
+              </label>
+              <Input
+                autoFocus
+                inputMode="decimal"
+                value={valorDeclarado}
+                onChange={(e) => setValorDeclarado(e.target.value)}
+                placeholder="0,00"
+              />
+            </div>
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setIsFecharCaixaOpen(false)}
+                disabled={closeMutation.isPending}
+              >
+                Cancelar
+              </Button>
+              <Button
+                type="submit"
+                disabled={closeMutation.isPending}
+                className="bg-red-500 hover:bg-red-600 text-white"
+              >
+                {closeMutation.isPending ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  "Confirmar fechamento"
+                )}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
