@@ -215,6 +215,8 @@ function Caixa() {
   const [cancelVendaId, setCancelVendaId] = useState<string | null>(null);
   const [cancelando, setCancelando] = useState(false);
   const [mostrarAbertura, setMostrarAbertura] = useState(false);
+  const [isFecharCaixaOpen, setIsFecharCaixaOpen] = useState(false);
+  const [valorDeclarado, setValorDeclarado] = useState("");
 
   const { data: loja } = useQuery({
     queryKey: ["loja_principal", tenantId],
@@ -357,18 +359,31 @@ function Caixa() {
   });
 
   const closeMutation = useMutation({
-    mutationFn: async () => {
-      if (!sessao) return;
-      const { error } = await supabase
-        .from("caixa_sessoes")
-        .update({ status: "fechado", fechado_em: new Date().toISOString() })
-        .eq("id", sessao.id);
+    mutationFn: async (valorDeclaradoCentavos: number) => {
+      if (!sessao) throw new Error("Sessão inexistente");
+      const { data, error } = await supabase.rpc("fechar_caixa", {
+        _sessao_id: sessao.id,
+        _valor_declarado: valorDeclaradoCentavos,
+      });
       if (error) throw error;
+      return data as {
+        saldo_esperado: number;
+        saldo_declarado: number;
+        diferenca: number;
+      } | null;
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["caixa_sessao"] });
-      toast.success("Caixa fechado com sucesso!");
+      queryClient.invalidateQueries({ queryKey: ["caixa_movimentacoes"] });
+      setIsFecharCaixaOpen(false);
+      setValorDeclarado("");
+      const diff = data?.diferenca ?? 0;
+      if (diff === 0) toast.success("Caixa fechado — sem diferença");
+      else if (diff > 0)
+        toast.success(`Caixa fechado — sobra de R$ ${formatBRL(diff)}`);
+      else toast.warning(`Caixa fechado — falta de R$ ${formatBRL(Math.abs(diff))}`);
     },
+    onError: (err: Error) => toast.error(err.message || "Falha ao fechar caixa"),
   });
 
   const movMutation = useMutation({
@@ -560,7 +575,10 @@ function Caixa() {
             <History className="w-4 h-4" /> Histórico
           </Button>
           <Button
-            onClick={() => closeMutation.mutate()}
+            onClick={() => {
+              setValorDeclarado(formatBRL(saldoAtual).replace(/\./g, "").replace(",", ","));
+              setIsFecharCaixaOpen(true);
+            }}
             className="font-bold gap-2 h-11 px-5 rounded-xl bg-red-500 hover:bg-red-600 text-white shadow-lg shadow-red-100"
           >
             <Lock className="w-4 h-4" /> Fechar Caixa
@@ -1098,6 +1116,72 @@ function Caixa() {
                   <Loader2 className="w-4 h-4 animate-spin" />
                 ) : (
                   `Confirmar ${movType}`
+                )}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={isFecharCaixaOpen} onOpenChange={setIsFecharCaixaOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Fechar Caixa</DialogTitle>
+            <DialogDescription>
+              Conte o dinheiro em caixa e informe o valor contado para registrar a
+              conciliação (saldo esperado × valor contado).
+            </DialogDescription>
+          </DialogHeader>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              const parsed = parseFloat(
+                valorDeclarado.replace(/\./g, "").replace(",", "."),
+              );
+              if (Number.isNaN(parsed) || parsed < 0) {
+                toast.error("Informe um valor válido");
+                return;
+              }
+              closeMutation.mutate(Math.round(parsed * 100));
+            }}
+            className="space-y-4"
+          >
+            <div className="rounded-xl bg-slate-50 p-4 text-sm">
+              <div className="flex justify-between">
+                <span className="text-slate-500">Saldo esperado</span>
+                <b className="text-slate-900">R$ {formatBRL(saldoAtual)}</b>
+              </div>
+            </div>
+            <div className="space-y-1.5">
+              <label className="text-sm font-semibold text-slate-700">
+                Valor contado (R$)
+              </label>
+              <Input
+                autoFocus
+                inputMode="decimal"
+                value={valorDeclarado}
+                onChange={(e) => setValorDeclarado(e.target.value)}
+                placeholder="0,00"
+              />
+            </div>
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setIsFecharCaixaOpen(false)}
+                disabled={closeMutation.isPending}
+              >
+                Cancelar
+              </Button>
+              <Button
+                type="submit"
+                disabled={closeMutation.isPending}
+                className="bg-red-500 hover:bg-red-600 text-white"
+              >
+                {closeMutation.isPending ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  "Confirmar fechamento"
                 )}
               </Button>
             </DialogFooter>
