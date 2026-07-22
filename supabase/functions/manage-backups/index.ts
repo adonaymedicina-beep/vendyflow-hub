@@ -14,29 +14,22 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.38.4";
 import { buildCors } from "../_shared/cors.ts";
 
-const TABLES_TO_BACKUP = [
-  "tenants",
-  "lojas",
-  "tenant_members",
-  "clientes",
-  "produtos",
-  "categorias",
-  "vendas",
-  "itens_venda",
-  "pagamentos_venda",
-  "movimentacoes_estoque",
-  "lancamentos_financeiros",
-  "funcionarios",
-  "registros_ponto",
-  "folhas_pagamento",
-  "itens_folha_pagamento",
-  "configuracoes_fidelidade",
-  "configuracoes_nps",
-  "metas_loja",
-  "metas_vendedores",
-  "automacoes_marketing",
-  "campanhas",
-];
+// Lista de tabelas do backup é resolvida em tempo de execução via
+// public.get_backup_tables_ordered(), que devolve todas as tabelas do schema
+// public com coluna tenant_id (mais 'tenants'), ordenadas por dependências de
+// FK — pais antes das filhas. Excluímos apenas infra/log/deprecated no lado SQL.
+// Cache por instância da worker para não bater no catálogo a cada request.
+let TABLES_TO_BACKUP_CACHE: string[] | null = null;
+
+async function resolveBackupTables(supabase): Promise<string[]> {
+  if (TABLES_TO_BACKUP_CACHE) return TABLES_TO_BACKUP_CACHE;
+  const { data, error } = await supabase.rpc("get_backup_tables_ordered");
+  if (error) throw new Error(`Falha ao resolver tabelas de backup: ${error.message}`);
+  const list = (data ?? []) as string[];
+  if (!list.length) throw new Error("get_backup_tables_ordered retornou lista vazia");
+  TABLES_TO_BACKUP_CACHE = list;
+  return list;
+}
 
 // Verifica JWT do requisitante e retorna user autenticado, ou null.
 async function getAuthUser(req: Request) {
@@ -162,9 +155,10 @@ async function handleCreateBackup(supabase, tenantId, type, cors: Record<string,
 
   try {
     const backupData = {};
+    const tables = await resolveBackupTables(supabase);
 
     // 2. Fetch data from each table
-    for (const table of TABLES_TO_BACKUP) {
+    for (const table of tables) {
       const { data, error } = await supabase.from(table).select("*").eq("tenant_id", tenantId);
 
       if (error && table !== "tenants") {
@@ -174,7 +168,7 @@ async function handleCreateBackup(supabase, tenantId, type, cors: Record<string,
 
       // Tenants table might not have tenant_id column if it's the primary key
       if (table === "tenants") {
-        const { data: tenantData, error: tenantError } = await supabase
+        const { data: tenantData } = await supabase
           .from("tenants")
           .select("*")
           .eq("id", tenantId);
@@ -242,15 +236,16 @@ async function handleRestoreBackup(supabase, tenantId, backupId, cors: Record<st
 
   // 3. Restore data (This is complex because of FKs)
   // Simplified: Delete existing and insert new
-  // Order matters for FKs
-  const REVERSE_TABLES = [...TABLES_TO_BACKUP].reverse();
+  // Order matters for FKs — filhas primeiro no delete, pais primeiro no insert.
+  const tables = await resolveBackupTables(supabase);
+  const REVERSE_TABLES = [...tables].reverse();
 
   for (const table of REVERSE_TABLES) {
     if (table === "tenants" || table === "tenant_members") continue; // Don't delete these to avoid losing access
     await supabase.from(table).delete().eq("tenant_id", tenantId);
   }
 
-  for (const table of TABLES_TO_BACKUP) {
+  for (const table of tables) {
     if (table === "tenants" || table === "tenant_members") continue;
     const data = backupContent[table];
     if (data && data.length > 0) {
