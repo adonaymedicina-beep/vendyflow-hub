@@ -210,83 +210,38 @@ function TrocasPage() {
         }
       }
 
-      // 2. Se há venda vinculada e é devolução, restaura estoque dos itens
-      if (troca.venda_id && troca.tipo === "devolucao") {
-        const { data: itens } = await supabase
+      // 2. Devolução transacional e idempotente via RPC.
+      //    A RPC restaura estoque (delta) e credita o cliente APENAS via
+      //    credito_movimentos — o trigger tr_credito_movimentos_after_insert
+      //    é a única fonte do saldo. Não fazer UPDATE manual em credito_cliente.
+      if (troca.tipo === "devolucao" && troca.venda_id) {
+        const { data: itensVenda, error: errItens } = await supabase
           .from("itens_venda")
-          .select("variante_id, quantidade")
+          .select("variante_id, quantidade, preco_unitario")
           .eq("venda_id", troca.venda_id);
+        if (errItens) throw errItens;
 
-        if (itens && itens.length > 0) {
-          for (const item of itens) {
-            if (item.variante_id) {
-              await supabase
-                .rpc("increment_estoque" as any, {
-                  p_variante_id: item.variante_id,
-                  p_quantidade: item.quantidade,
-                })
-                .maybeSingle();
-              // Fallback direto caso o RPC não exista ainda:
-              const { data: variante } = await supabase
-                .from("produto_variantes")
-                .select("estoque")
-                .eq("id", item.variante_id)
-                .single();
-              if (variante) {
-                await supabase
-                  .from("produto_variantes")
-                  .update({ estoque: (variante.estoque ?? 0) + item.quantidade })
-                  .eq("id", item.variante_id);
-              }
-            }
-          }
+        const _itens = (itensVenda ?? []).map((i) => ({
+          variante_id: i.variante_id,
+          quantidade: i.quantidade,
+          preco_unitario: i.preco_unitario,
+        }));
+
+        if (_itens.length > 0) {
+          const { error: rpcErr } = await supabase.rpc(
+            "processar_devolucao" as never,
+            { _troca_id: id, _itens } as never,
+          );
+          if (rpcErr) throw new Error(rpcErr.message);
+          return fiscalInfo;
         }
       }
 
-      // 3. Se há cliente vinculado e há venda, gera crédito de carteira
-      if (troca.cliente_id && troca.venda_id) {
-        const { data: venda } = await supabase
-          .from("vendas")
-          .select("total")
-          .eq("id", troca.venda_id)
-          .eq("tenant_id", tenantId!)
-          .neq("status", "cancelada")
-          .single();
-
-        if (venda && venda.total > 0) {
-          // Upsert no saldo de crédito do cliente
-          const { data: credito } = await supabase
-            .from("credito_cliente")
-            .select("saldo")
-            .eq("cliente_id", troca.cliente_id)
-            .eq("tenant_id", tenantId!)
-            .maybeSingle();
-
-          if (credito) {
-            await supabase
-              .from("credito_cliente")
-              .update({ saldo: (credito.saldo ?? 0) + venda.total })
-              .eq("cliente_id", troca.cliente_id)
-              .eq("tenant_id", tenantId!);
-          } else {
-            await supabase
-              .from("credito_cliente")
-              .insert({ tenant_id: tenantId!, cliente_id: troca.cliente_id, saldo: venda.total });
-          }
-
-          await supabase.from("credito_movimentos").insert({
-            tenant_id: tenantId!,
-            cliente_id: troca.cliente_id,
-            tipo: "entrada",
-            valor: venda.total,
-            motivo: `Crédito por ${troca.tipo} - Venda #${troca.venda_id.slice(0, 8)}`,
-          });
-        }
-      }
-
-      // 4. Atualiza status da troca
+      // Sem itens de venda vinculados: apenas marca a troca como concluída.
       const { error } = await supabase.from("trocas").update({ status: "concluida" }).eq("id", id);
       if (error) throw error;
+
+      return fiscalInfo;
 
       return fiscalInfo;
     },
