@@ -575,7 +575,10 @@ function Caixa() {
             <History className="w-4 h-4" /> Histórico
           </Button>
           <Button
-            onClick={() => closeMutation.mutate()}
+            onClick={() => {
+              setValorDeclarado(formatBRL(saldoAtual).replace(/\./g, "").replace(",", ","));
+              setIsFecharCaixaOpen(true);
+            }}
             className="font-bold gap-2 h-11 px-5 rounded-xl bg-red-500 hover:bg-red-600 text-white shadow-lg shadow-red-100"
           >
             <Lock className="w-4 h-4" /> Fechar Caixa
