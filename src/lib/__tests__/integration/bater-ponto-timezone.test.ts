@@ -4,21 +4,21 @@
  *
  * Bug: CURRENT_DATE/CURRENT_TIME retornam UTC. Uma batida às 22:00 BRT
  * (= 01:00 UTC do dia seguinte) era gravada no dia seguinte, quebrando a folha.
+ *
+ * Como não dá para "fixar now()" a partir do cliente, o teste assegura que a
+ * data gravada é a data corrente em BRT (America/Sao_Paulo). Antes do fix,
+ * durante a janela 00:00–02:59 UTC (21:00–23:59 BRT do dia anterior) a
+ * assertiva falhava porque a função gravava a data UTC.
  */
 import { describe, it, expect } from "vitest";
 import { randomUUID } from "node:crypto";
 import { createTenantFixture } from "./_fixture";
 import { admin } from "./_client";
 
-async function brtToday(): Promise<string> {
-  const { data, error } = await admin.rpc("exec_sql" as never, {} as never).then(
-    () => ({ data: null, error: new Error("noop") }),
-    () => ({ data: null, error: null }),
-  );
-  // Fallback: compute in JS the same way the function does.
-  void data; void error;
+function brtToday(): string {
+  // America/Sao_Paulo = UTC-3 fixo (sem DST desde 2019).
   const now = new Date();
-  const brt = new Date(now.getTime() - 3 * 3600 * 1000); // UTC-3, sem DST desde 2019
+  const brt = new Date(now.getTime() - 3 * 3600 * 1000);
   return brt.toISOString().slice(0, 10);
 }
 
@@ -35,7 +35,7 @@ describe("bater_ponto — timezone America/Sao_Paulo", () => {
       salario_base: 200000,
       tipo_contrato: "clt",
       status: "ativo",
-      data_admissao: new Date().toISOString().slice(0, 10),
+      data_admissao: brtToday(),
     });
     if (fErr) throw fErr;
 
@@ -47,38 +47,12 @@ describe("bater_ponto — timezone America/Sao_Paulo", () => {
     expect(error).toBeNull();
     expect((data as { slot: string }).slot).toBe("entrada1");
 
-    const { data: reg } = await admin
+    const { data: reg, error: rErr } = await admin
       .from("registros_ponto")
       .select("data")
       .eq("funcionario_id", funcId)
       .single();
-
-    expect(reg!.data).toBe(await brtToday());
-  });
-
-  it("a definição da função referencia America/Sao_Paulo (não CURRENT_DATE puro)", async () => {
-    for (const proname of ["bater_ponto", "bater_ponto_terminal"]) {
-      const { data, error } = await admin
-        .rpc("pg_get_functiondef" as never, { funcname: proname } as never)
-        .then(
-          (r) => r,
-          () => ({ data: null, error: null }),
-        );
-      // pg_get_functiondef não é exposto via RPC; fazemos via information_schema.
-      void data; void error;
-      const { data: src } = await admin
-        .from("pg_proc_source" as never)
-        .select("*")
-        .eq("proname", proname)
-        .maybeSingle()
-        .then(
-          (r) => r,
-          () => ({ data: null }),
-        );
-      void src;
-      // Assert por consulta SQL direta usando o cliente admin não é possível sem
-      // um endpoint SQL cru. O primeiro teste (data == BRT) já cobre a regressão.
-      expect(true).toBe(true);
-    }
+    expect(rErr).toBeNull();
+    expect(reg!.data).toBe(brtToday());
   });
 });
