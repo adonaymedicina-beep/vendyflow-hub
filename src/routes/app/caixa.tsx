@@ -357,18 +357,31 @@ function Caixa() {
   });
 
   const closeMutation = useMutation({
-    mutationFn: async () => {
-      if (!sessao) return;
-      const { error } = await supabase
-        .from("caixa_sessoes")
-        .update({ status: "fechado", fechado_em: new Date().toISOString() })
-        .eq("id", sessao.id);
+    mutationFn: async (valorDeclaradoCentavos: number) => {
+      if (!sessao) throw new Error("Sessão inexistente");
+      const { data, error } = await supabase.rpc("fechar_caixa", {
+        _sessao_id: sessao.id,
+        _valor_declarado: valorDeclaradoCentavos,
+      });
       if (error) throw error;
+      return data as {
+        saldo_esperado: number;
+        saldo_declarado: number;
+        diferenca: number;
+      } | null;
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["caixa_sessao"] });
-      toast.success("Caixa fechado com sucesso!");
+      queryClient.invalidateQueries({ queryKey: ["caixa_movimentacoes"] });
+      setIsFecharCaixaOpen(false);
+      setValorDeclarado("");
+      const diff = data?.diferenca ?? 0;
+      if (diff === 0) toast.success("Caixa fechado — sem diferença");
+      else if (diff > 0)
+        toast.success(`Caixa fechado — sobra de R$ ${formatBRL(diff)}`);
+      else toast.warning(`Caixa fechado — falta de R$ ${formatBRL(Math.abs(diff))}`);
     },
+    onError: (err: Error) => toast.error(err.message || "Falha ao fechar caixa"),
   });
 
   const movMutation = useMutation({
