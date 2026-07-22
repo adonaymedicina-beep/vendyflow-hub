@@ -1,0 +1,89 @@
+
+ALTER TABLE public.trocas
+  ADD COLUMN IF NOT EXISTS valor_credito integer NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS processada_em timestamptz;
+
+CREATE OR REPLACE FUNCTION public.processar_devolucao(
+  _troca_id uuid,
+  _itens jsonb
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_troca         public.trocas%ROWTYPE;
+  v_valor_credito integer := 0;
+  v_item          jsonb;
+  v_variante_id   uuid;
+  v_qtd           integer;
+  v_preco         integer;
+BEGIN
+  SELECT * INTO v_troca
+  FROM public.trocas
+  WHERE id = _troca_id
+  FOR UPDATE;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'troca_nao_encontrada' USING ERRCODE = 'P0002';
+  END IF;
+
+  PERFORM public.assert_tenant_member(v_troca.tenant_id);
+
+  IF v_troca.status = 'concluida' THEN
+    RAISE EXCEPTION 'devolucao_ja_processada' USING ERRCODE = 'P0001';
+  END IF;
+
+  IF _itens IS NULL OR jsonb_typeof(_itens) <> 'array' OR jsonb_array_length(_itens) = 0 THEN
+    RAISE EXCEPTION 'itens_invalidos' USING ERRCODE = 'P0001';
+  END IF;
+
+  FOR v_item IN SELECT * FROM jsonb_array_elements(_itens)
+  LOOP
+    v_variante_id := NULLIF(v_item->>'variante_id','')::uuid;
+    v_qtd         := COALESCE((v_item->>'quantidade')::integer, 0);
+    v_preco       := COALESCE((v_item->>'preco_unitario')::integer, 0);
+
+    IF v_qtd <= 0 OR v_preco < 0 THEN
+      RAISE EXCEPTION 'item_invalido' USING ERRCODE = 'P0001';
+    END IF;
+
+    v_valor_credito := v_valor_credito + (v_preco * v_qtd);
+
+    IF v_variante_id IS NOT NULL THEN
+      UPDATE public.produto_variantes
+         SET estoque = COALESCE(estoque, 0) + v_qtd
+       WHERE id = v_variante_id
+         AND tenant_id = v_troca.tenant_id;
+    END IF;
+  END LOOP;
+
+  IF v_troca.cliente_id IS NOT NULL AND v_valor_credito > 0 THEN
+    INSERT INTO public.credito_movimentos (tenant_id, cliente_id, venda_id, tipo, valor, motivo)
+    VALUES (
+      v_troca.tenant_id,
+      v_troca.cliente_id,
+      v_troca.venda_id,
+      'entrada',
+      v_valor_credito,
+      'Crédito por ' || v_troca.tipo || ' - Troca #' || substr(v_troca.id::text, 1, 8)
+    );
+  END IF;
+
+  UPDATE public.trocas
+     SET status         = 'concluida',
+         valor_credito  = v_valor_credito,
+         processada_em  = now(),
+         updated_at     = now()
+   WHERE id = _troca_id;
+
+  RETURN jsonb_build_object(
+    'troca_id', _troca_id,
+    'valor_credito', v_valor_credito
+  );
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.processar_devolucao(uuid, jsonb) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.processar_devolucao(uuid, jsonb) TO authenticated;

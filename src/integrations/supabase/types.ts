@@ -7004,10 +7004,12 @@ export type Database = {
           id: string
           motivo: string
           observacoes: string | null
+          processada_em: string | null
           status: string
           tenant_id: string
           tipo: string
           updated_at: string
+          valor_credito: number
           venda_id: string | null
         }
         Insert: {
@@ -7017,10 +7019,12 @@ export type Database = {
           id?: string
           motivo: string
           observacoes?: string | null
+          processada_em?: string | null
           status?: string
           tenant_id: string
           tipo?: string
           updated_at?: string
+          valor_credito?: number
           venda_id?: string | null
         }
         Update: {
@@ -7030,10 +7034,12 @@ export type Database = {
           id?: string
           motivo?: string
           observacoes?: string | null
+          processada_em?: string | null
           status?: string
           tenant_id?: string
           tipo?: string
           updated_at?: string
+          valor_credito?: number
           venda_id?: string | null
         }
         Relationships: [
@@ -7807,6 +7813,10 @@ export type Database = {
       }
       process_estoque_inteligente: { Args: never; Returns: undefined }
       process_tenant_lifecycle: { Args: never; Returns: undefined }
+      processar_devolucao: {
+        Args: { _itens: Json; _troca_id: string }
+        Returns: Json
+      }
       purge_canceled_data: { Args: never; Returns: undefined }
       reabrir_caixa: {
         Args: { p_sessao_id: string }
