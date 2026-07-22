@@ -215,6 +215,8 @@ function Caixa() {
   const [cancelVendaId, setCancelVendaId] = useState<string | null>(null);
   const [cancelando, setCancelando] = useState(false);
   const [mostrarAbertura, setMostrarAbertura] = useState(false);
+  const [isFecharCaixaOpen, setIsFecharCaixaOpen] = useState(false);
+  const [valorDeclarado, setValorDeclarado] = useState("");
 
   const { data: loja } = useQuery({
     queryKey: ["loja_principal", tenantId],
