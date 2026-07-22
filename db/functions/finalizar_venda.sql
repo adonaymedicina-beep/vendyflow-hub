@@ -246,6 +246,30 @@ BEGIN
     IF _desconto_manual > _subtotal_liquido THEN RAISE EXCEPTION 'Desconto da venda não pode ser maior que o subtotal'; END IF;
   END IF;
 
+  -- V-XX: teto de desconto manual por cargo. Busca role do chamador em tenant_members
+  -- e compara o % de desconto manual efetivo contra role_discount_limits do tenant.
+  IF _desconto_manual > 0 AND _subtotal_liquido > 0 THEN
+    SELECT role INTO _caller_role
+      FROM public.tenant_members
+     WHERE user_id = auth.uid() AND tenant_id = _tenant_id AND ativo = true
+     ORDER BY created_at ASC LIMIT 1;
+    IF _caller_role IS NOT NULL THEN
+      SELECT desconto_max_percentual INTO _desc_teto_pct
+        FROM public.role_discount_limits
+       WHERE tenant_id = _tenant_id AND role = _caller_role
+       LIMIT 1;
+      IF _desc_teto_pct IS NOT NULL THEN
+        _desc_manual_pct := (_desconto_manual::numeric / _subtotal_liquido::numeric) * 100.0;
+        IF _desc_manual_pct > _desc_teto_pct + 0.0001 THEN
+          RAISE EXCEPTION 'Desconto manual (%\%) excede o limite do cargo % (%\%)',
+            round(_desc_manual_pct,2), _caller_role, round(_desc_teto_pct,2);
+        END IF;
+      END IF;
+    END IF;
+  END IF;
+
+
+
   IF _cupom_id IS NOT NULL THEN
     IF _cupom.min_purchase IS NOT NULL
        AND _subtotal_liquido < ((_cupom.min_purchase)*100)::integer THEN
