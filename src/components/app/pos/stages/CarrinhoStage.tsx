@@ -81,9 +81,43 @@ export const CarrinhoStage: React.FC<CarrinhoStageProps> = ({
   loading,
 }) => {
   const { tenantId } = useTenant();
+  const { role } = useMyRole();
   const [cupom, setCupom] = useState("");
   const [aplicandoCupom, setAplicandoCupom] = useState(false);
   const [showVendedorPicker, setShowVendedorPicker] = useState(false);
+  const [descontoTetoPct, setDescontoTetoPct] = useState<number | null>(null);
+
+  // V-XX: carrega teto de desconto manual do cargo do operador (role_discount_limits).
+  useEffect(() => {
+    let cancel = false;
+    (async () => {
+      if (!tenantId || !role) {
+        setDescontoTetoPct(null);
+        return;
+      }
+      const { data } = await supabase
+        .from("role_discount_limits")
+        .select("desconto_max_percentual")
+        .eq("tenant_id", tenantId)
+        .eq("role", role)
+        .maybeSingle();
+      if (!cancel)
+        setDescontoTetoPct(
+          data ? Number((data as any).desconto_max_percentual) : null,
+        );
+    })();
+    return () => {
+      cancel = true;
+    };
+  }, [tenantId, role]);
+
+  // % efetivo do desconto manual sobre o subtotal.
+  const descontoManualPctEfetivo =
+    subtotal > 0 ? (descontoVendaCents / subtotal) * 100 : 0;
+  const descontoAcimaDoTeto =
+    descontoTetoPct !== null &&
+    descontoManualPctEfetivo > descontoTetoPct + 0.0001;
+
 
   const aplicarCupom = async () => {
     const code = cupom.trim().toUpperCase();
