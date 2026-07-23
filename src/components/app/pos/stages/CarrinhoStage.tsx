@@ -565,8 +565,17 @@ export const CarrinhoStage: React.FC<CarrinhoStageProps> = ({
           </div>
         </div>
         <Button
-          disabled={cart.length === 0 || loading}
-          onClick={onContinue}
+          disabled={cart.length === 0 || loading || descontoAcimaDoTeto}
+          onClick={() => {
+            if (descontoAcimaDoTeto) {
+              toast.error(
+                `Desconto acima do limite do seu cargo (${descontoTetoPct?.toFixed(2)}%)`,
+              );
+              return;
+            }
+            onContinue();
+          }}
+
           className="h-9 px-6 rounded-xl bg-blue-600 hover:bg-blue-700 font-black text-[11px] uppercase tracking-widest gap-2 shadow-lg shadow-blue-600/20"
         >
           {loading ? (
