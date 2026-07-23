@@ -10,7 +10,7 @@
  *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
  */
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Plus,
   Minus,
