@@ -10,7 +10,7 @@
  *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
  */
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Plus,
   Minus,
@@ -31,8 +31,10 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/hooks/use-tenant";
+import { useMyRole } from "@/hooks/use-role";
 import { toast } from "sonner";
 import type { CupomAplicado } from "../PosWizard";
+
 
 interface CarrinhoStageProps {
   cart: any[];
@@ -79,9 +81,43 @@ export const CarrinhoStage: React.FC<CarrinhoStageProps> = ({
   loading,
 }) => {
   const { tenantId } = useTenant();
+  const { role } = useMyRole();
   const [cupom, setCupom] = useState("");
   const [aplicandoCupom, setAplicandoCupom] = useState(false);
   const [showVendedorPicker, setShowVendedorPicker] = useState(false);
+  const [descontoTetoPct, setDescontoTetoPct] = useState<number | null>(null);
+
+  // V-XX: carrega teto de desconto manual do cargo do operador (role_discount_limits).
+  useEffect(() => {
+    let cancel = false;
+    (async () => {
+      if (!tenantId || !role) {
+        setDescontoTetoPct(null);
+        return;
+      }
+      const { data } = await supabase
+        .from("role_discount_limits")
+        .select("desconto_max_percentual")
+        .eq("tenant_id", tenantId)
+        .eq("role", role)
+        .maybeSingle();
+      if (!cancel)
+        setDescontoTetoPct(
+          data ? Number((data as any).desconto_max_percentual) : null,
+        );
+    })();
+    return () => {
+      cancel = true;
+    };
+  }, [tenantId, role]);
+
+  // % efetivo do desconto manual sobre o subtotal.
+  const descontoManualPctEfetivo =
+    subtotal > 0 ? (descontoVendaCents / subtotal) * 100 : 0;
+  const descontoAcimaDoTeto =
+    descontoTetoPct !== null &&
+    descontoManualPctEfetivo > descontoTetoPct + 0.0001;
+
 
   const aplicarCupom = async () => {
     const code = cupom.trim().toUpperCase();
@@ -452,7 +488,14 @@ export const CarrinhoStage: React.FC<CarrinhoStageProps> = ({
                   />
                 </div>
               </div>
+              {descontoAcimaDoTeto && (
+                <p className="mt-2 text-[10px] font-black text-red-600">
+                  Acima do limite do seu cargo ({descontoTetoPct?.toFixed(2)}%).
+                  Aplicado: {descontoManualPctEfetivo.toFixed(2)}%.
+                </p>
+              )}
             </div>
+
 
             <div className="rounded-2xl border border-slate-100 p-3 mb-3">
               <div className="flex items-center gap-2 mb-1.5">
@@ -522,8 +565,17 @@ export const CarrinhoStage: React.FC<CarrinhoStageProps> = ({
           </div>
         </div>
         <Button
-          disabled={cart.length === 0 || loading}
-          onClick={onContinue}
+          disabled={cart.length === 0 || loading || descontoAcimaDoTeto}
+          onClick={() => {
+            if (descontoAcimaDoTeto) {
+              toast.error(
+                `Desconto acima do limite do seu cargo (${descontoTetoPct?.toFixed(2)}%)`,
+              );
+              return;
+            }
+            onContinue();
+          }}
+
           className="h-9 px-6 rounded-xl bg-blue-600 hover:bg-blue-700 font-black text-[11px] uppercase tracking-widest gap-2 shadow-lg shadow-blue-600/20"
         >
           {loading ? (

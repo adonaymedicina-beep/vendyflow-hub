@@ -56,6 +56,11 @@ DECLARE
   _saldo_devedor integer := 0;
   _limite_credito integer;
   _tenant_limite_default integer;
+  -- V-XX: teto de desconto manual por cargo (role_discount_limits).
+  _caller_role text;
+  _desc_teto_pct numeric;
+  _desc_manual_pct numeric;
+
 BEGIN
   IF auth.uid() IS NULL THEN RAISE EXCEPTION 'Usuário não autenticado'; END IF;
 
@@ -240,6 +245,31 @@ BEGIN
     _desconto_manual := (_desc_manual_val*100)::integer;
     IF _desconto_manual > _subtotal_liquido THEN RAISE EXCEPTION 'Desconto da venda não pode ser maior que o subtotal'; END IF;
   END IF;
+
+  -- V-XX: teto de desconto manual por cargo. Busca role do chamador em tenant_members
+  -- e compara o % de desconto manual efetivo contra role_discount_limits do tenant.
+  IF _desconto_manual > 0 AND _subtotal_liquido > 0 THEN
+    SELECT role INTO _caller_role
+      FROM public.tenant_members
+     WHERE user_id = auth.uid() AND tenant_id = _tenant_id AND ativo = true
+     ORDER BY created_at ASC LIMIT 1;
+    IF _caller_role IS NOT NULL THEN
+      SELECT desconto_max_percentual INTO _desc_teto_pct
+        FROM public.role_discount_limits
+       WHERE tenant_id = _tenant_id AND role = _caller_role
+       LIMIT 1;
+      IF _desc_teto_pct IS NOT NULL THEN
+        _desc_manual_pct := (_desconto_manual::numeric / _subtotal_liquido::numeric) * 100.0;
+        IF _desc_manual_pct > _desc_teto_pct + 0.0001 THEN
+          RAISE EXCEPTION 'Desconto manual (%%%) excede o limite do cargo % (%%%)',
+            round(_desc_manual_pct,2), _caller_role, round(_desc_teto_pct,2);
+
+        END IF;
+      END IF;
+    END IF;
+  END IF;
+
+
 
   IF _cupom_id IS NOT NULL THEN
     IF _cupom.min_purchase IS NOT NULL
