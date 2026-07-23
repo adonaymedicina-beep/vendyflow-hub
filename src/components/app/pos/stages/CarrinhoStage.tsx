@@ -488,7 +488,14 @@ export const CarrinhoStage: React.FC<CarrinhoStageProps> = ({
                   />
                 </div>
               </div>
+              {descontoAcimaDoTeto && (
+                <p className="mt-2 text-[10px] font-black text-red-600">
+                  Acima do limite do seu cargo ({descontoTetoPct?.toFixed(2)}%).
+                  Aplicado: {descontoManualPctEfetivo.toFixed(2)}%.
+                </p>
+              )}
             </div>
+
 
             <div className="rounded-2xl border border-slate-100 p-3 mb-3">
               <div className="flex items-center gap-2 mb-1.5">
