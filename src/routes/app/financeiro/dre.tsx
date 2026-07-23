@@ -131,10 +131,15 @@ function DREView() {
     // Receita Líquida
     const receitaLiquida = receitaBruta - deducoes;
 
-    // CMV: preco_custo * qtd
+    // CMV: usa custo_unitario snapshotado no momento da venda (preserva DRE histórica).
+    // Fallback para preco_custo atual apenas em vendas antigas sem snapshot.
     const cmv = itensVenda.reduce((acc, item) => {
       if ((item.venda as any)?.status === "cancelada") return acc;
-      const precoCusto = (item.produto as any)?.preco_custo || 0;
+      const custoSnapshot = (item as any).custo_unitario;
+      const precoCusto =
+        custoSnapshot !== null && custoSnapshot !== undefined
+          ? custoSnapshot
+          : (item.produto as any)?.preco_custo || 0;
       return acc + precoCusto * (item.quantidade || 0);
     }, 0);
 
