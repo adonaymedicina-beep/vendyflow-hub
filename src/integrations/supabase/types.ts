@@ -3967,6 +3967,7 @@ export type Database = {
       itens_venda: {
         Row: {
           created_at: string
+          custo_unitario: number | null
           desconto: number | null
           id: string
           preco_unitario: number
@@ -3980,6 +3981,7 @@ export type Database = {
         }
         Insert: {
           created_at?: string
+          custo_unitario?: number | null
           desconto?: number | null
           id?: string
           preco_unitario: number
@@ -3993,6 +3995,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          custo_unitario?: number | null
           desconto?: number | null
           id?: string
           preco_unitario?: number
