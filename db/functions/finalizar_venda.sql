@@ -261,8 +261,9 @@ BEGIN
       IF _desc_teto_pct IS NOT NULL THEN
         _desc_manual_pct := (_desconto_manual::numeric / _subtotal_liquido::numeric) * 100.0;
         IF _desc_manual_pct > _desc_teto_pct + 0.0001 THEN
-          RAISE EXCEPTION 'Desconto manual (%\%) excede o limite do cargo % (%\%)',
+          RAISE EXCEPTION 'Desconto manual (%%%) excede o limite do cargo % (%%%)',
             round(_desc_manual_pct,2), _caller_role, round(_desc_teto_pct,2);
+
         END IF;
       END IF;
     END IF;
