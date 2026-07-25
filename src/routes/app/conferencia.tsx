@@ -30,9 +30,10 @@ export const Route = createFileRoute("/app/conferencia")({
 
 type ItemConf = {
   produto_id: string;
+  variante_id: string;
   nome: string;
   ean: string;
-  esperado: number;
+  saldo_atual: number;
   conferido: number;
 };
 
