@@ -49,6 +49,15 @@ interface FieldMapping {
   [key: string]: string;
 }
 
+type MigrationJobStatus = "draft" | "pending" | "processing" | "completed" | "error" | "pendente" | "processando" | "concluido" | "erro";
+
+type MigrationJobProgress = {
+  status?: MigrationJobStatus | string | null;
+  total_linhas?: number | null;
+  importadas?: number | null;
+  erros?: number | null;
+};
+
 const FIELD_OPTIONS: Record<string, { label: string; required?: boolean }[]> = {
   clientes: [
     { label: "nome", required: true },
@@ -101,6 +110,41 @@ function Importacao() {
   const [erros, setErros] = useState(0);
   const [loading, setLoading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const applyJobProgress = (job: MigrationJobProgress) => {
+    const importadasAtual = job.importadas || 0;
+    const errosAtual = job.erros || 0;
+    const total = job.total_linhas || totalRows || 1;
+    const current = importadasAtual + errosAtual;
+
+    setImportadas(importadasAtual);
+    setErros(errosAtual);
+    setProgress(Math.min(100, Math.round((current / total) * 100)));
+
+    if (job.status === "completed" || job.status === "concluido") {
+      setProgress(100);
+      setLoading(false);
+      setStep("result");
+    }
+
+    if (job.status === "error" || job.status === "erro") {
+      setLoading(false);
+      toast.error("A importação falhou. Baixe o log de erros para revisar os registros.");
+      setStep("result");
+    }
+  };
+
+  const refreshJobProgress = async (currentJobId: string) => {
+    const { data, error } = await supabase
+      .from("migration_jobs")
+      .select("status,total_linhas,importadas,erros")
+      .eq("id", currentJobId)
+      .single();
+
+    if (error) throw error;
+    applyJobProgress(data as MigrationJobProgress);
+    return data as MigrationJobProgress;
+  };
 
   const downloadTemplateProdutos = () => {
     const headers = [
@@ -196,6 +240,8 @@ function Importacao() {
 
   useEffect(() => {
     if (jobId && step === "processing") {
+      let stopped = false;
+
       const channel = supabase
         .channel(`migration-job-${jobId}`)
         .on(
@@ -208,24 +254,34 @@ function Importacao() {
           },
           (payload) => {
             const newJob = payload.new as any;
-            setImportadas(newJob.importadas || 0);
-            setErros(newJob.erros || 0);
-            const total = newJob.total_linhas || 1;
-            const current = (newJob.importadas || 0) + (newJob.erros || 0);
-            setProgress(Math.round((current / total) * 100));
-
-            if (newJob.status === "completed") {
-              setStep("result");
-            }
+            applyJobProgress(newJob);
           },
         )
         .subscribe();
 
+      const poll = async () => {
+        try {
+          const job = await refreshJobProgress(jobId);
+          if (stopped || job.status === "completed" || job.status === "concluido" || job.status === "error" || job.status === "erro") {
+            return;
+          }
+        } catch (error) {
+          console.error(error);
+        }
+      };
+
+      void poll();
+      const intervalId = window.setInterval(() => {
+        void poll();
+      }, 2_000);
+
       return () => {
+        stopped = true;
+        window.clearInterval(intervalId);
         supabase.removeChannel(channel);
       };
     }
-  }, [jobId, step]);
+  }, [jobId, step, totalRows]);
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = e.target.files?.[0];
@@ -370,11 +426,27 @@ function Importacao() {
 
       setStep("processing");
       setProgress(0);
+      setImportadas(0);
+      setErros(0);
+      setLoading(false);
 
       // Call edge function to start import
-      supabase.functions.invoke("process-migration", {
-        body: { jobId: jobId!, action: "import" },
-      });
+      void supabase.functions
+        .invoke("process-migration", {
+          body: { jobId: jobId!, action: "import" },
+        })
+        .then(({ error }) => {
+          if (error) throw error;
+          return refreshJobProgress(jobId!);
+        })
+        .catch((error: any) => {
+          console.error(error);
+          toast.error("Não foi possível acompanhar a importação. Atualizando o status...");
+          void refreshJobProgress(jobId!).catch((refreshError) => {
+            console.error(refreshError);
+            toast.error("Erro ao consultar o status da importação.");
+          });
+        });
     } catch (error: any) {
       toast.error("Erro ao iniciar importação: " + error.message);
       setLoading(false);
@@ -742,9 +814,9 @@ function Importacao() {
                   }
                   const { data: rows } = await supabase
                     .from("migration_rows")
-                    .select("linha_numero, dados, erro")
+                    .select("linha, dados_originais, erro_msg")
                     .eq("job_id", jobId)
-                    .eq("status", "erro");
+                    .in("status", ["error", "erro"]);
                   if (!rows || rows.length === 0) {
                     toast.info("Nenhum erro detalhado encontrado");
                     return;
@@ -757,9 +829,9 @@ function Importacao() {
                   };
                   const csvRows = rows.map((e: any) =>
                     [
-                      e.linha_numero ?? "—",
-                      (e.erro ?? "Erro desconhecido").toString().replace(/;/g, ","),
-                      JSON.stringify(e.dados ?? {}).replace(/;/g, ","),
+                      e.linha ?? "—",
+                      (e.erro_msg ?? "Erro desconhecido").toString().replace(/;/g, ","),
+                      JSON.stringify(e.dados_originais ?? {}).replace(/;/g, ","),
                     ]
                       .map(sanitizeCsvField)
                       .join(";"),
