@@ -220,12 +220,12 @@ Deno.serve(async (req) => {
     let importadas = 0;
     let erros = 0;
 
-    // ================= PRODUTOS (fluxo novo com variações) =================
+    // ================= PRODUTOS (fluxo em lote, alta performance) =================
     if (job.tipo === "produtos") {
-      // 1) Validar e agrupar por nome
       type LinhaValida = {
         idx: number;
         nome: string;
+        nomeKey: string;
         cor: string;
         tamanho: string;
         preco_venda: number;
@@ -238,21 +238,28 @@ Deno.serve(async (req) => {
         fornecedor: string | null;
         ncm: string | null;
       };
+
+      const norm = (s: string) =>
+        String(s ?? "")
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .toLowerCase()
+          .trim();
+
       const validas: LinhaValida[] = [];
+      const rowErrors: any[] = [];
 
       for (let i = 0; i < rows.length; i++) {
         const row = rows[i];
         const nome = pega(row, ALIASES.nome);
         let cor = pega(row, ALIASES.cor);
         let tamanho = pega(row, ALIASES.tamanho);
-        // Se a planilha usa uma coluna única "Variante", extrai cor/tamanho dela.
         if (!cor || !tamanho) {
           const variante = pega(row, ALIASES.variante);
           const parts = splitVariante(variante ? String(variante) : null);
           if (!cor && parts.cor) cor = parts.cor;
           if (!tamanho && parts.tamanho) tamanho = parts.tamanho;
         }
-        // Fallback final: produto sem variação real usa "único".
         if (!cor) cor = "único";
         if (!tamanho) tamanho = "único";
 
@@ -263,15 +270,13 @@ Deno.serve(async (req) => {
         const faltando: string[] = [];
         if (!nome) faltando.push("Nome do Produto");
         if (pv === null) faltando.push("Valor de Venda");
-        if (pc === null) faltando.push("Valor de Custo");
-        if (est === null) faltando.push("Quantidade em Estoque");
 
         if (faltando.length > 0) {
           erros++;
-          await supabase.from("migration_rows").insert({
+          rowErrors.push({
             job_id: jobId,
             tenant_id: job.tenant_id,
-            linha: i + 2, // +1 header +1 base 1
+            linha: i + 2,
             dados_originais: row,
             status: "erro",
             erro_msg: "Campos obrigatórios ausentes: " + faltando.join(", "),
@@ -279,14 +284,19 @@ Deno.serve(async (req) => {
           continue;
         }
 
+        const nomeTrim = String(nome).trim();
+        const corTrim = String(cor).trim();
+        const tamTrim = String(tamanho).trim();
+
         validas.push({
           idx: i + 2,
-          nome: String(nome).trim(),
-          cor: String(cor).trim(),
-          tamanho: String(tamanho).trim(),
+          nome: nomeTrim,
+          nomeKey: norm(nomeTrim),
+          cor: corTrim,
+          tamanho: tamTrim,
           preco_venda: pv!,
-          preco_custo: pc!,
-          estoque: est!,
+          preco_custo: pc ?? 0,
+          estoque: est ?? 0,
           codigo_barras: pega(row, ALIASES.codigo_barras)
             ? String(pega(row, ALIASES.codigo_barras)).trim()
             : null,
@@ -302,159 +312,141 @@ Deno.serve(async (req) => {
         });
       }
 
-      // 2) Cache de lookups
-      const catCache = new Map<string, string | null>();
-      const fornCache = new Map<string, string | null>();
+      // 1) Lookup em bloco: categorias e fornecedores existentes do tenant
+      const catMap = new Map<string, string>();
+      const fornMap = new Map<string, string>();
+      const [{ data: cats }, { data: forns }] = await Promise.all([
+        supabase.from("categorias").select("id,nome").eq("tenant_id", job.tenant_id),
+        supabase.from("fornecedores").select("id,nome").eq("tenant_id", job.tenant_id),
+      ]);
+      (cats ?? []).forEach((c: any) => catMap.set(norm(c.nome), c.id));
+      (forns ?? []).forEach((f: any) => fornMap.set(norm(f.nome), f.id));
 
-      async function buscarCategoriaId(nome: string): Promise<string | null> {
-        const key = nome.toLowerCase();
-        if (catCache.has(key)) return catCache.get(key)!;
-        const { data } = await supabase
-          .from("categorias")
-          .select("id")
-          .eq("tenant_id", job.tenant_id)
-          .ilike("nome", nome)
-          .maybeSingle();
-        const id = data?.id ?? null;
-        catCache.set(key, id);
-        return id;
-      }
-      async function buscarFornecedorId(nome: string): Promise<string | null> {
-        const key = nome.toLowerCase();
-        if (fornCache.has(key)) return fornCache.get(key)!;
-        const { data } = await supabase
-          .from("fornecedores")
-          .select("id")
-          .eq("tenant_id", job.tenant_id)
-          .ilike("nome", nome)
-          .maybeSingle();
-        const id = data?.id ?? null;
-        fornCache.set(key, id);
-        return id;
-      }
+      // 2) Produtos existentes do tenant (um único fetch)
+      const { data: prodsExistentes } = await supabase
+        .from("produtos")
+        .select("id,nome")
+        .eq("tenant_id", job.tenant_id)
+        .eq("ativo", true);
+      const prodByNome = new Map<string, string>();
+      (prodsExistentes ?? []).forEach((p: any) => prodByNome.set(norm(p.nome), p.id));
 
-      // 3) Agrupar por nome (case-insensitive)
+      // 3) Agrupar por produto
       const grupos = new Map<string, LinhaValida[]>();
       for (const l of validas) {
-        const key = l.nome.toLowerCase();
-        if (!grupos.has(key)) grupos.set(key, []);
-        grupos.get(key)!.push(l);
+        if (!grupos.has(l.nomeKey)) grupos.set(l.nomeKey, []);
+        grupos.get(l.nomeKey)!.push(l);
       }
 
-      // 4) Processar cada grupo
-      for (const [, linhas] of grupos) {
+      // 4) Inserir produtos novos em lote
+      const novosProdutos: any[] = [];
+      for (const [nomeKey, linhas] of grupos) {
+        if (prodByNome.has(nomeKey)) continue;
         const primeira = linhas[0];
-        try {
-          const categoria_id = primeira.categoria
-            ? await buscarCategoriaId(primeira.categoria)
-            : null;
-          const fornecedor_id = primeira.fornecedor
-            ? await buscarFornecedorId(primeira.fornecedor)
-            : null;
+        const codigoBarras = primeira.codigo_barras || gerarEAN13();
+        const skuProd = primeira.sku || gerarSKU(primeira.nome, primeira.cor, primeira.tamanho);
+        novosProdutos.push({
+          tenant_id: job.tenant_id,
+          nome: primeira.nome,
+          sku: skuProd,
+          ean: codigoBarras,
+          codigo_barras: codigoBarras,
+          preco_venda: primeira.preco_venda,
+          preco_custo: primeira.preco_custo,
+          categoria_id: primeira.categoria ? catMap.get(norm(primeira.categoria)) ?? null : null,
+          marca: primeira.marca,
+          fornecedor_id: primeira.fornecedor ? fornMap.get(norm(primeira.fornecedor)) ?? null : null,
+          ncm: primeira.ncm,
+          ativo: true,
+        });
+      }
 
-          // Verifica produto existente
-          const { data: existente } = await supabase
-            .from("produtos")
-            .select("id")
-            .eq("tenant_id", job.tenant_id)
-            .ilike("nome", primeira.nome)
-            .eq("ativo", true)
-            .maybeSingle();
+      const CHUNK = 200;
+      for (let i = 0; i < novosProdutos.length; i += CHUNK) {
+        const chunk = novosProdutos.slice(i, i + CHUNK);
+        const { data: inseridos, error: eProd } = await supabase
+          .from("produtos")
+          .insert(chunk)
+          .select("id,nome");
+        if (eProd) throw new Error("Erro ao inserir produtos: " + eProd.message);
+        (inseridos ?? []).forEach((p: any) => prodByNome.set(norm(p.nome), p.id));
+      }
 
-          let produtoId: string;
-          if (existente) {
-            produtoId = existente.id;
-          } else {
-            const codigoBarrasProduto = primeira.codigo_barras || gerarEAN13();
-            const skuProduto =
-              primeira.sku || gerarSKU(primeira.nome, primeira.cor, primeira.tamanho);
+      await supabase.from("migration_jobs").update({ importadas: 0, erros }).eq("id", jobId);
 
-            const { data: novoProduto, error: eProd } = await supabase
-              .from("produtos")
-              .insert({
-                tenant_id: job.tenant_id,
-                nome: primeira.nome,
-                sku: skuProduto,
-                ean: codigoBarrasProduto,
-                codigo_barras: codigoBarrasProduto,
-                preco_venda: primeira.preco_venda,
-                preco_custo: primeira.preco_custo,
-                categoria_id,
-                marca: primeira.marca,
-                fornecedor_id,
-                ncm: primeira.ncm,
-                ativo: true,
-              })
-              .select("id")
-              .single();
-            if (eProd) throw eProd;
-            produtoId = novoProduto!.id;
-          }
+      // 5) Variantes existentes (evitar duplicatas)
+      const produtoIds = Array.from(new Set(Array.from(prodByNome.values())));
+      const varExistente = new Set<string>();
+      for (let i = 0; i < produtoIds.length; i += 200) {
+        const slice = produtoIds.slice(i, i + 200);
+        const { data: vars } = await supabase
+          .from("produto_variantes")
+          .select("produto_id,cor,tamanho")
+          .in("produto_id", slice);
+        (vars ?? []).forEach((v: any) => {
+          varExistente.add(`${v.produto_id}||${norm(v.cor ?? "")}||${norm(v.tamanho ?? "")}`);
+        });
+      }
 
-          // Variações
-          for (const l of linhas) {
-            try {
-              // Evitar variação duplicada (mesma cor+tamanho)
-              const { data: varExiste } = await supabase
-                .from("produto_variantes")
-                .select("id")
-                .eq("produto_id", produtoId)
-                .ilike("cor", l.cor)
-                .ilike("tamanho", l.tamanho)
-                .maybeSingle();
+      // 6) Montar variantes a inserir
+      const novasVariantes: any[] = [];
+      for (const l of validas) {
+        const produtoId = prodByNome.get(l.nomeKey);
+        if (!produtoId) {
+          erros++;
+          rowErrors.push({
+            job_id: jobId,
+            tenant_id: job.tenant_id,
+            linha: l.idx,
+            dados_originais: l,
+            status: "erro",
+            erro_msg: "Produto não pôde ser criado",
+          });
+          continue;
+        }
+        const chave = `${produtoId}||${norm(l.cor)}||${norm(l.tamanho)}`;
+        if (varExistente.has(chave)) continue; // idempotente
+        varExistente.add(chave);
+        novasVariantes.push({
+          tenant_id: job.tenant_id,
+          produto_id: produtoId,
+          nome: l.nome,
+          cor: l.cor,
+          tamanho: l.tamanho,
+          estoque: l.estoque,
+        });
+      }
 
-              if (varExiste) {
-                erros++;
-                await supabase.from("migration_rows").insert({
-                  job_id: jobId,
-                  tenant_id: job.tenant_id,
-                  linha: l.idx,
-                  dados_originais: l,
-                  status: "erro",
-                  erro_msg: `Variação já existe: ${l.cor} / ${l.tamanho}`,
-                });
-                continue;
-              }
-
-              const { error: eVar } = await supabase.from("produto_variantes").insert({
-                tenant_id: job.tenant_id,
-                produto_id: produtoId,
-                nome: l.nome,
-                cor: l.cor,
-                tamanho: l.tamanho,
-                estoque: l.estoque,
-              });
-              if (eVar) throw eVar;
-              importadas++;
-            } catch (ev: any) {
+      for (let i = 0; i < novasVariantes.length; i += CHUNK) {
+        const chunk = novasVariantes.slice(i, i + CHUNK);
+        const { error: eVar } = await supabase.from("produto_variantes").insert(chunk);
+        if (eVar) {
+          // Fallback linha a linha, não perde o lote inteiro
+          for (const v of chunk) {
+            const { error: eOne } = await supabase.from("produto_variantes").insert(v);
+            if (eOne) {
               erros++;
-              await supabase.from("migration_rows").insert({
+              rowErrors.push({
                 job_id: jobId,
                 tenant_id: job.tenant_id,
-                linha: l.idx,
-                dados_originais: l,
+                linha: null,
+                dados_originais: v,
                 status: "erro",
-                erro_msg: ev.message ?? String(ev),
+                erro_msg: eOne.message,
               });
+            } else {
+              importadas++;
             }
           }
-        } catch (eg: any) {
-          // Falha ao criar/obter o produto: marca todas as linhas do grupo como erro
-          for (const l of linhas) {
-            erros++;
-            await supabase.from("migration_rows").insert({
-              job_id: jobId,
-              tenant_id: job.tenant_id,
-              linha: l.idx,
-              dados_originais: l,
-              status: "erro",
-              erro_msg: "Erro no produto: " + (eg.message ?? String(eg)),
-            });
-          }
+        } else {
+          importadas += chunk.length;
         }
-
-        // progresso
         await supabase.from("migration_jobs").update({ importadas, erros }).eq("id", jobId);
+      }
+
+      // 7) Persistir erros em lote
+      for (let i = 0; i < rowErrors.length; i += 500) {
+        await supabase.from("migration_rows").insert(rowErrors.slice(i, i + 500));
       }
 
       await supabase
