@@ -141,7 +141,13 @@ function CustosPage() {
         : tipo === "variavel"
           ? "Novo custo variável"
           : "Novo CMV";
-    await criar.mutateAsync({ nome, tipo });
+    try {
+      await criar.mutateAsync({ nome, tipo });
+      toast.success("Custo adicionado");
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : "Erro ao adicionar custo";
+      toast.error(msg);
+    }
   };
 
   const onRemover = async (id: string) => {
