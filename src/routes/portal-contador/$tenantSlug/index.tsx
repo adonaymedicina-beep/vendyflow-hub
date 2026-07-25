@@ -70,6 +70,9 @@ function brl(v: number) {
   return v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 }
 
+// Timeouts pendentes de revokeObjectURL — limpos no unmount do dashboard.
+const pendingRevokeTimeouts = new Set<ReturnType<typeof setTimeout>>();
+
 function downloadBase64(base64: string, filename: string, mime: string) {
   const bin = atob(base64);
   const bytes = new Uint8Array(bin.length);
@@ -82,7 +85,11 @@ function downloadBase64(base64: string, filename: string, mime: string) {
   document.body.appendChild(a);
   a.click();
   a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 2000);
+  const id = setTimeout(() => {
+    pendingRevokeTimeouts.delete(id);
+    URL.revokeObjectURL(url);
+  }, 2000);
+  pendingRevokeTimeouts.add(id);
 }
 
 function iniciais(nome: string) {
