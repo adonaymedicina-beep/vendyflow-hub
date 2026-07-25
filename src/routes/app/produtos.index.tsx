@@ -28,6 +28,10 @@ import {
   Trash2,
   History as HistoryIcon,
   AlertCircle,
+  Boxes,
+  Clock,
+  DollarSign,
+  Barcode,
 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
