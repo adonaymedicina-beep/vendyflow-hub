@@ -7,7 +7,12 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.42.0";
 import * as XLSX from "https://esm.sh/xlsx@0.18.5";
 import { getAuthUser, isTenantAdminOrPlatform } from "../_shared/authz.ts";
 import { buildCors } from "../_shared/cors.ts";
-import { clienteKey, normalizarClienteImportado, soDigitos } from "./clientes.ts";
+import {
+  clienteKey,
+  normalizarClienteImportado,
+  soDigitos,
+  type ClienteImportData,
+} from "./clientes.ts";
 
 // ----- Helpers -----
 
@@ -434,9 +439,7 @@ Deno.serve(async (req) => {
         linha: number;
         original: any;
         mapped: any;
-        data: ReturnType<typeof normalizarClienteImportado> extends { ok: true; data: infer T }
-          ? T
-          : never;
+        data: ClienteImportData;
       }> = [];
       const rowErrors: any[] = [];
 
@@ -514,6 +517,7 @@ Deno.serve(async (req) => {
 
       const payloads = Array.from(payloadById.values());
       const chunkSize = 500;
+      let falhasPersistencia = 0;
       for (let i = 0; i < payloads.length; i += chunkSize) {
         const chunk = payloads.slice(i, i + chunkSize);
         const { error: upsertError } = await supabase
@@ -527,6 +531,7 @@ Deno.serve(async (req) => {
               .upsert(record, { onConflict: "id" });
             if (rowError) {
               erros++;
+              falhasPersistencia++;
               rowErrors.push({
                 job_id: jobId,
                 tenant_id: job.tenant_id,
@@ -540,7 +545,7 @@ Deno.serve(async (req) => {
           }
         }
 
-        importadas = normalizados.length;
+        importadas = Math.max(0, normalizados.length - falhasPersistencia);
         await supabase.from("migration_jobs").update({ importadas, erros }).eq("id", jobId);
       }
 
