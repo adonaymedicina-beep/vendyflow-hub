@@ -301,7 +301,7 @@ function Onboarding() {
         .update({ onboarding_completed_at: new Date().toISOString() })
         .eq("id", tenant.id);
     }
-    setTimeout(() => {
+    advanceStepTimeoutRef.current = setTimeout(() => {
       const next = STEPS.find(
         (s) => !nextCompleted.includes(s.key) && !nextSkipped.includes(s.key),
       );
