@@ -87,11 +87,15 @@ function CustosPage() {
   const { custos, grouped, totais, isLoading, criar, remover, salvarLote } = useCustos();
   const [drafts, setDrafts] = useState<Record<string, Draft>>({});
 
-  // Sincroniza drafts com dados carregados
+  // Sincroniza drafts com dados carregados — preserva edições locais não salvas
   useEffect(() => {
-    const next: Record<string, Draft> = {};
-    for (const c of custos) next[c.id] = { nome: c.nome, valor: Number(c.valor || 0) };
-    setDrafts(next);
+    setDrafts((prev) => {
+      const next: Record<string, Draft> = {};
+      for (const c of custos) {
+        next[c.id] = prev[c.id] ?? { nome: c.nome, valor: Number(c.valor || 0) };
+      }
+      return next;
+    });
   }, [custos]);
 
   const totaisAoVivo = useMemo(() => {
