@@ -93,6 +93,13 @@ function AssistentePage() {
     setMessages(novas);
     setInput("");
     setLoading(true);
+    // Aprendizado passivo: registra "pergunta" com categoria inferida. Best-effort.
+    try {
+      const categoria = inferirCategoriaPergunta(userText);
+      void registrarEventoLu({ data: { tipo: "pergunta", categoria } }).catch(() => {});
+    } catch {
+      /* não bloquear envio */
+    }
     try {
       const res = await chat({
         data: {
