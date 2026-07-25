@@ -1544,6 +1544,41 @@ export type Database = {
           },
         ]
       }
+      configuracoes_crediario: {
+        Row: {
+          created_at: string
+          id: string
+          juros_mensal_pct: number
+          multa_pct: number
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          juros_mensal_pct?: number
+          multa_pct?: number
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          juros_mensal_pct?: number
+          multa_pct?: number
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "configuracoes_crediario_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: true
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       configuracoes_fidelidade: {
         Row: {
           cashback_percentual: number | null
@@ -1817,17 +1852,23 @@ export type Database = {
           created_at: string | null
           data_pagamento: string | null
           data_vencimento: string
+          dias_atraso: number
           id: string
+          juros_mensal_pct_aplicado: number | null
           lembrete_1d_enviado: boolean | null
           lembrete_3d_enviado: boolean | null
           link_boleto: string | null
           link_pix: string | null
+          multa_pct_aplicada: number | null
           numero_parcela: number
           status: Database["public"]["Enums"]["status_parcela"]
           tenant_id: string | null
           token_whatsapp: string | null
           updated_at: string | null
           valor: number
+          valor_juros: number
+          valor_multa: number
+          valor_pago: number | null
           venda_id: string | null
         }
         Insert: {
@@ -1835,17 +1876,23 @@ export type Database = {
           created_at?: string | null
           data_pagamento?: string | null
           data_vencimento: string
+          dias_atraso?: number
           id?: string
+          juros_mensal_pct_aplicado?: number | null
           lembrete_1d_enviado?: boolean | null
           lembrete_3d_enviado?: boolean | null
           link_boleto?: string | null
           link_pix?: string | null
+          multa_pct_aplicada?: number | null
           numero_parcela: number
           status?: Database["public"]["Enums"]["status_parcela"]
           tenant_id?: string | null
           token_whatsapp?: string | null
           updated_at?: string | null
           valor: number
+          valor_juros?: number
+          valor_multa?: number
+          valor_pago?: number | null
           venda_id?: string | null
         }
         Update: {
@@ -1853,17 +1900,23 @@ export type Database = {
           created_at?: string | null
           data_pagamento?: string | null
           data_vencimento?: string
+          dias_atraso?: number
           id?: string
+          juros_mensal_pct_aplicado?: number | null
           lembrete_1d_enviado?: boolean | null
           lembrete_3d_enviado?: boolean | null
           link_boleto?: string | null
           link_pix?: string | null
+          multa_pct_aplicada?: number | null
           numero_parcela?: number
           status?: Database["public"]["Enums"]["status_parcela"]
           tenant_id?: string | null
           token_whatsapp?: string | null
           updated_at?: string | null
           valor?: number
+          valor_juros?: number
+          valor_multa?: number
+          valor_pago?: number | null
           venda_id?: string | null
         }
         Relationships: [
@@ -7574,6 +7627,10 @@ export type Database = {
           _senha: string
           _tenant_id: string
         }
+        Returns: Json
+      }
+      calcular_acrescimo_parcela: {
+        Args: { _parcela_id: string }
         Returns: Json
       }
       calcular_rfv_cliente: {
