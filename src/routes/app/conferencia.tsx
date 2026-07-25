@@ -293,7 +293,7 @@ function Conferencia() {
                 ) : (
                   <div className="divide-y divide-slate-50">
                     {lista.map((it) => {
-                      const ok = it.conferido === it.esperado || it.esperado === 0;
+                      const ok = it.conferido === it.saldo_atual;
                       return (
                         <div
                           key={it.produto_id}
