@@ -464,16 +464,14 @@ function Importacao() {
           body: { jobId: jobId!, action: "import" },
         })
         .then(({ error }) => {
-          if (error) throw error;
+          if (error) console.error("process-migration error:", error);
           return refreshJobProgress(jobId!);
         })
         .catch((error: any) => {
-          console.error(error);
-          toast.error("Não foi possível acompanhar a importação. Atualizando o status...");
-          void refreshJobProgress(jobId!).catch((refreshError) => {
-            console.error(refreshError);
-            toast.error("Erro ao consultar o status da importação.");
-          });
+          // A função pode continuar rodando no servidor mesmo se a conexão do
+          // browser cair. Não mostramos erro aqui; o polling do useEffect
+          // atualiza o progresso e detecta a conclusão.
+          console.error("invoke process-migration falhou (polling assume):", error);
         });
     } catch (error: any) {
       toast.error("Erro ao iniciar importação: " + error.message);
