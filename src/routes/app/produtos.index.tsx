@@ -28,6 +28,10 @@ import {
   Trash2,
   History as HistoryIcon,
   AlertCircle,
+  Boxes,
+  Clock,
+  DollarSign,
+  Barcode,
 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
@@ -122,6 +126,52 @@ function Produtos() {
   const produtos = data?.rows ?? [];
   const total = data?.total ?? 0;
 
+  // Resumo geral do estoque (todas as variantes ativas do tenant, sem paginação)
+  const { data: resumo } = useQuery({
+    queryKey: ["produtos", "resumo-estoque", selectedLojaId],
+    staleTime: 60_000,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("produto_variantes")
+        .select("estoque, estoque_minimo, produtos!inner(preco_venda, created_at, ativo)")
+        .eq("ativo", true)
+        .eq("produtos.ativo", true)
+        .range(0, 9999);
+      if (error) throw error;
+      const rows = (data ?? []) as Array<{
+        estoque: number | null;
+        estoque_minimo: number | null;
+        produtos: { preco_venda: number | null; created_at: string } | null;
+      }>;
+      const now = Date.now();
+      let totalUnidades = 0;
+      let valorCentavos = 0;
+      let estoqueBaixo = 0;
+      let idadePonderadaDias = 0;
+      for (const r of rows) {
+        const q = r.estoque ?? 0;
+        totalUnidades += q;
+        valorCentavos += q * (r.produtos?.preco_venda ?? 0);
+        if (q <= (r.estoque_minimo ?? 0)) estoqueBaixo += 1;
+        if (r.produtos?.created_at) {
+          const dias = Math.max(
+            0,
+            (now - new Date(r.produtos.created_at).getTime()) / 86_400_000,
+          );
+          idadePonderadaDias += dias * q;
+        }
+      }
+      const tempoMedioDias = totalUnidades > 0 ? idadePonderadaDias / totalUnidades : null;
+      return {
+        totalUnidades,
+        valorCentavos,
+        estoqueBaixo,
+        skus: rows.length,
+        tempoMedioDias,
+      };
+    },
+  });
+
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
       const { error } = await supabase.from("produtos").update({ ativo: false }).eq("id", id);
@@ -170,43 +220,70 @@ function Produtos() {
         </div>
       </div>
 
-      {/* Summary Row — apenas contagem total (não faz full-scan) */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <Card className="border-none shadow-sm bg-white">
-          <CardContent className="pt-6">
-            <div className="flex items-center justify-between mb-1">
-              <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-                Itens Cadastrados
-              </span>
-              <div className="text-slate-300">
-                <Layers className="w-4 h-4" />
+      {/* Summary Row — visão geral do estoque atual */}
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+        {[
+          {
+            label: "Total do estoque",
+            valor: (resumo?.totalUnidades ?? 0).toLocaleString("pt-BR"),
+            sufixo: "unidades",
+            Icon: Boxes,
+            tone: "text-indigo-600",
+          },
+          {
+            label: "Tempo médio de estoque",
+            valor:
+              resumo?.tempoMedioDias == null
+                ? "—"
+                : Math.round(resumo.tempoMedioDias).toLocaleString("pt-BR"),
+            sufixo: resumo?.tempoMedioDias == null ? "sem dados" : "dias em média",
+            Icon: Clock,
+            tone: "text-amber-600",
+          },
+          {
+            label: "Valor total do estoque",
+            valor: `R$ ${((resumo?.valorCentavos ?? 0) / 100).toLocaleString("pt-BR", {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            })}`,
+            sufixo: "a preço de venda",
+            Icon: DollarSign,
+            tone: "text-emerald-600",
+          },
+          {
+            label: "SKUs cadastrados",
+            valor: (resumo?.skus ?? 0).toLocaleString("pt-BR"),
+            sufixo: `${total.toLocaleString("pt-BR")} produtos`,
+            Icon: Barcode,
+            tone: "text-sky-600",
+          },
+          {
+            label: "Estoque baixo",
+            valor: (resumo?.estoqueBaixo ?? 0).toLocaleString("pt-BR"),
+            sufixo: "SKUs em ruptura",
+            Icon: AlertTriangle,
+            tone: "text-red-600",
+          },
+        ].map(({ label, valor, sufixo, Icon, tone }) => (
+          <Card key={label} className="border-none shadow-sm bg-white">
+            <CardContent className="pt-6">
+              <div className="flex items-center justify-between mb-1">
+                <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+                  {label}
+                </span>
+                <div className={tone}>
+                  <Icon className="w-4 h-4" />
+                </div>
               </div>
-            </div>
-            <div className="text-2xl font-black text-slate-900">
-              {total.toLocaleString("pt-BR")}
-            </div>
-            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">
-              {debouncedSearch || categoriaFiltro !== "todas" ? "Filtrando" : "No catálogo"}
-            </p>
-          </CardContent>
-        </Card>
-        <Card className="border-none shadow-sm bg-white">
-          <CardContent className="pt-6">
-            <div className="flex items-center justify-between mb-1">
-              <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-                Página atual
-              </span>
-              <div className="text-slate-300">
-                <Package className="w-4 h-4" />
-              </div>
-            </div>
-            <div className="text-2xl font-black text-slate-900">{produtos.length}</div>
-            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">
-              Exibindo agora
-            </p>
-          </CardContent>
-        </Card>
+              <div className="text-2xl font-black text-slate-900">{valor}</div>
+              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">
+                {sufixo}
+              </p>
+            </CardContent>
+          </Card>
+        ))}
       </div>
+
 
       {/* Toolbar */}
       <div className="flex items-center justify-between bg-white p-3 rounded-2xl shadow-sm border border-slate-50">
