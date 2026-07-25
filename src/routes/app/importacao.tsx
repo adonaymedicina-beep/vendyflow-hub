@@ -175,14 +175,15 @@ function Importacao() {
         "6203.42.00",
       ],
     ];
+    const sanitizeCsvField = (c: unknown) => {
+      let s = String(c ?? "");
+      if (/^[=+\-@]/.test(s)) s = "'" + s;
+      return /[;"\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    };
     const linhas = [headers, ...exemplos].map((r) =>
-      r
-        .map((c) => {
-          const s = String(c ?? "");
-          return /[;"\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-        })
-        .join(";"),
+      r.map(sanitizeCsvField).join(";"),
     );
+
     const csv = "\uFEFF" + linhas.join("\n");
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);
@@ -749,14 +750,22 @@ function Importacao() {
                     return;
                   }
                   const header = ["Linha", "Erro", "Dados"];
+                  const sanitizeCsvField = (c: unknown) => {
+                    let s = String(c ?? "");
+                    if (/^[=+\-@]/.test(s)) s = "'" + s;
+                    return /[;"\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+                  };
                   const csvRows = rows.map((e: any) =>
                     [
                       e.linha_numero ?? "—",
                       (e.erro ?? "Erro desconhecido").toString().replace(/;/g, ","),
                       JSON.stringify(e.dados ?? {}).replace(/;/g, ","),
-                    ].join(";"),
+                    ]
+                      .map(sanitizeCsvField)
+                      .join(";"),
                   );
-                  const csv = [header.join(";"), ...csvRows].join("\n");
+                  const csv = [header.map(sanitizeCsvField).join(";"), ...csvRows].join("\n");
+
                   const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
                   const url = URL.createObjectURL(blob);
                   const a = document.createElement("a");
