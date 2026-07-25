@@ -7,6 +7,12 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.42.0";
 import * as XLSX from "https://esm.sh/xlsx@0.18.5";
 import { getAuthUser, isTenantAdminOrPlatform } from "../_shared/authz.ts";
 import { buildCors } from "../_shared/cors.ts";
+import {
+  clienteKey,
+  normalizarClienteImportado,
+  soDigitos,
+  type ClienteImportData,
+} from "./clientes.ts";
 
 // ----- Helpers -----
 
@@ -231,7 +237,7 @@ Deno.serve(async (req) => {
             tenant_id: job.tenant_id,
             linha: i + 2, // +1 header +1 base 1
             dados_originais: row,
-            status: "error",
+            status: "erro",
             erro_msg: "Campos obrigatórios ausentes: " + faltando.join(", "),
           });
           continue;
@@ -368,7 +374,7 @@ Deno.serve(async (req) => {
                   tenant_id: job.tenant_id,
                   linha: l.idx,
                   dados_originais: l,
-                  status: "error",
+                  status: "erro",
                   erro_msg: `Variação já existe: ${l.cor} / ${l.tamanho}`,
                 });
                 continue;
@@ -391,7 +397,7 @@ Deno.serve(async (req) => {
                 tenant_id: job.tenant_id,
                 linha: l.idx,
                 dados_originais: l,
-                status: "error",
+                status: "erro",
                 erro_msg: ev.message ?? String(ev),
               });
             }
@@ -405,7 +411,7 @@ Deno.serve(async (req) => {
               tenant_id: job.tenant_id,
               linha: l.idx,
               dados_originais: l,
-              status: "error",
+              status: "erro",
               erro_msg: "Erro no produto: " + (eg.message ?? String(eg)),
             });
           }
@@ -425,8 +431,140 @@ Deno.serve(async (req) => {
       });
     }
 
-    // ================= OUTROS TIPOS (fluxo antigo, inalterado) =================
     const mapping = job.mapeamento;
+
+    // ================= CLIENTES (normalização + importação idempotente) =================
+    if (job.tipo === "clientes") {
+      const normalizados: Array<{
+        linha: number;
+        original: any;
+        mapped: any;
+        data: ClienteImportData;
+      }> = [];
+      const rowErrors: any[] = [];
+
+      for (let i = 0; i < rows.length; i++) {
+        const row = rows[i] as any;
+        const mappedData: any = {};
+        Object.entries(mapping || {}).forEach(([targetField, sourceField]: [string, any]) => {
+          if (sourceField && row[sourceField] !== undefined)
+            mappedData[targetField] = row[sourceField];
+        });
+
+        const parsed = normalizarClienteImportado(mappedData);
+        if (!parsed.ok) {
+          erros++;
+          rowErrors.push({
+            job_id: jobId,
+            tenant_id: job.tenant_id,
+            linha: i + 2,
+            dados_originais: row,
+            dados_mapeados: mappedData,
+            status: "erro",
+            erro_msg: parsed.erro,
+          });
+          continue;
+        }
+
+        normalizados.push({ linha: i + 2, original: row, mapped: mappedData, data: parsed.data });
+      }
+
+      const { data: existentes, error: existentesError } = await supabase
+        .from("clientes")
+        .select("id,nome,whatsapp,documento,data_nascimento")
+        .eq("tenant_id", job.tenant_id);
+      if (existentesError) throw existentesError;
+
+      const byWhatsapp = new Map<string, string>();
+      const byDocumento = new Map<string, string>();
+      const byNomeData = new Map<string, string>();
+
+      for (const c of existentes ?? []) {
+        const id = c.id as string;
+        const w = soDigitos(c.whatsapp);
+        const d = soDigitos(c.documento);
+        if (w && !byWhatsapp.has(w)) byWhatsapp.set(w, id);
+        if (d && !byDocumento.has(d)) byDocumento.set(d, id);
+        if (c.nome) byNomeData.set(clienteKey(c.nome, c.data_nascimento ?? null), id);
+      }
+
+      const payloadById = new Map<string, any>();
+
+      for (const item of normalizados) {
+        const d = item.data.documento;
+        const w = item.data.whatsapp;
+        const nd = clienteKey(item.data.nome, item.data.data_nascimento);
+        const id =
+          (d ? byDocumento.get(d) : undefined) ??
+          (w ? byWhatsapp.get(w) : undefined) ??
+          byNomeData.get(nd) ??
+          crypto.randomUUID();
+
+        const payload = {
+          id,
+          tenant_id: job.tenant_id,
+          nome: item.data.nome,
+          documento: item.data.documento,
+          email: item.data.email,
+          whatsapp: item.data.whatsapp,
+          data_nascimento: item.data.data_nascimento,
+        };
+
+        payloadById.set(id, payload);
+        if (d) byDocumento.set(d, id);
+        if (w) byWhatsapp.set(w, id);
+        byNomeData.set(nd, id);
+      }
+
+      const payloads = Array.from(payloadById.values());
+      const chunkSize = 500;
+      let falhasPersistencia = 0;
+      for (let i = 0; i < payloads.length; i += chunkSize) {
+        const chunk = payloads.slice(i, i + chunkSize);
+        const { error: upsertError } = await supabase
+          .from("clientes")
+          .upsert(chunk, { onConflict: "id" });
+
+        if (upsertError) {
+          for (const record of chunk) {
+            const { error: rowError } = await supabase
+              .from("clientes")
+              .upsert(record, { onConflict: "id" });
+            if (rowError) {
+              erros++;
+              falhasPersistencia++;
+              rowErrors.push({
+                job_id: jobId,
+                tenant_id: job.tenant_id,
+                linha: null,
+                dados_originais: record,
+                dados_mapeados: record,
+                status: "erro",
+                erro_msg: rowError.message,
+              });
+            }
+          }
+        }
+
+        importadas = Math.max(0, payloads.length - falhasPersistencia);
+        await supabase.from("migration_jobs").update({ importadas, erros }).eq("id", jobId);
+      }
+
+      for (let i = 0; i < rowErrors.length; i += chunkSize) {
+        await supabase.from("migration_rows").insert(rowErrors.slice(i, i + chunkSize));
+      }
+
+      await supabase
+        .from("migration_jobs")
+        .update({ importadas, erros, status: "completed" })
+        .eq("id", jobId);
+
+      return new Response(JSON.stringify({ success: true, importadas, erros }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // ================= OUTROS TIPOS (fluxo antigo, inalterado) =================
 
     for (let i = 0; i < rows.length; i++) {
       const row = rows[i] as any;
@@ -466,7 +604,7 @@ Deno.serve(async (req) => {
             linha: i + 1,
             dados_originais: row,
             dados_mapeados: mappedData,
-            status: "error",
+            status: "erro",
             erro_msg: insertError.message,
           });
         } else {
@@ -479,7 +617,7 @@ Deno.serve(async (req) => {
           tenant_id: job.tenant_id,
           linha: i + 1,
           dados_originais: row,
-          status: "error",
+          status: "erro",
           erro_msg: e.message,
         });
       }

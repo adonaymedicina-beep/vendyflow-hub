@@ -49,7 +49,16 @@ interface FieldMapping {
   [key: string]: string;
 }
 
-type MigrationJobStatus = "draft" | "pending" | "processing" | "completed" | "error" | "pendente" | "processando" | "concluido" | "erro";
+type MigrationJobStatus =
+  | "draft"
+  | "pending"
+  | "processing"
+  | "completed"
+  | "error"
+  | "pendente"
+  | "processando"
+  | "concluido"
+  | "erro";
 
 type MigrationJobProgress = {
   status?: MigrationJobStatus | string | null;
@@ -224,9 +233,7 @@ function Importacao() {
       if (/^[=+\-@]/.test(s)) s = "'" + s;
       return /[;"\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
     };
-    const linhas = [headers, ...exemplos].map((r) =>
-      r.map(sanitizeCsvField).join(";"),
-    );
+    const linhas = [headers, ...exemplos].map((r) => r.map(sanitizeCsvField).join(";"));
 
     const csv = "\uFEFF" + linhas.join("\n");
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
@@ -262,7 +269,13 @@ function Importacao() {
       const poll = async () => {
         try {
           const job = await refreshJobProgress(jobId);
-          if (stopped || job.status === "completed" || job.status === "concluido" || job.status === "error" || job.status === "erro") {
+          if (
+            stopped ||
+            job.status === "completed" ||
+            job.status === "concluido" ||
+            job.status === "error" ||
+            job.status === "erro"
+          ) {
             return;
           }
         } catch (error) {
@@ -366,6 +379,13 @@ function Importacao() {
         Fornecedor: ["fornecedor"],
         NCM: ["ncm"],
       };
+      const ALIASES_CLIENTES: Record<string, string[]> = {
+        nome: ["nome", "cliente", "nome cliente", "nome completo"],
+        documento: ["documento", "cpf", "cnpj", "cpf cnpj"],
+        email: ["email", "e mail", "e-mail"],
+        whatsapp: ["whatsapp", "telefone", "celular", "fone", "contato"],
+        data_nascimento: ["data nascimento", "nascimento", "aniversario", "aniversário"],
+      };
       const norm = (s: string) =>
         s
           .normalize("NFD")
@@ -378,6 +398,12 @@ function Importacao() {
       FIELD_OPTIONS[importType!].forEach((field) => {
         if (importType === "produtos") {
           const aliases = ALIASES_PRODUTOS[field.label] ?? [field.label];
+          const match = previewData.columns.find((col: string) =>
+            aliases.some((a) => norm(col) === norm(a)),
+          );
+          if (match) initialMapping[field.label] = match;
+        } else if (importType === "clientes") {
+          const aliases = ALIASES_CLIENTES[field.label] ?? [field.label];
           const match = previewData.columns.find((col: string) =>
             aliases.some((a) => norm(col) === norm(a)),
           );
