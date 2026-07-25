@@ -243,16 +243,25 @@ Deno.serve(async (req) => {
       for (let i = 0; i < rows.length; i++) {
         const row = rows[i];
         const nome = pega(row, ALIASES.nome);
-        const cor = pega(row, ALIASES.cor);
-        const tamanho = pega(row, ALIASES.tamanho);
+        let cor = pega(row, ALIASES.cor);
+        let tamanho = pega(row, ALIASES.tamanho);
+        // Se a planilha usa uma coluna única "Variante", extrai cor/tamanho dela.
+        if (!cor || !tamanho) {
+          const variante = pega(row, ALIASES.variante);
+          const parts = splitVariante(variante ? String(variante) : null);
+          if (!cor && parts.cor) cor = parts.cor;
+          if (!tamanho && parts.tamanho) tamanho = parts.tamanho;
+        }
+        // Fallback final: produto sem variação real usa "único".
+        if (!cor) cor = "único";
+        if (!tamanho) tamanho = "único";
+
         const pv = parseMoedaCentavos(pega(row, ALIASES.preco_venda));
         const pc = parseMoedaCentavos(pega(row, ALIASES.preco_custo));
         const est = parseInteiro(pega(row, ALIASES.estoque));
 
         const faltando: string[] = [];
         if (!nome) faltando.push("Nome do Produto");
-        if (!cor) faltando.push("Cor");
-        if (!tamanho) faltando.push("Tamanho");
         if (pv === null) faltando.push("Valor de Venda");
         if (pc === null) faltando.push("Valor de Custo");
         if (est === null) faltando.push("Quantidade em Estoque");
