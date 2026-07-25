@@ -77,11 +77,12 @@ const FIELD_OPTIONS: Record<string, { label: string; required?: boolean }[]> = {
   ],
   produtos: [
     { label: "Nome do Produto", required: true },
-    { label: "Cor", required: true },
-    { label: "Tamanho", required: true },
     { label: "Valor de Venda", required: true },
     { label: "Valor de Custo", required: true },
     { label: "Quantidade em Estoque", required: true },
+    { label: "Cor" },
+    { label: "Tamanho" },
+    { label: "Variante" },
     { label: "Código de Barras" },
     { label: "SKU" },
     { label: "Categoria" },
@@ -356,6 +357,7 @@ function Importacao() {
         "Nome do Produto": ["nome do produto", "nome", "produto", "descricao", "descrição"],
         Cor: ["cor", "color"],
         Tamanho: ["tamanho", "size", "numeracao", "numeração"],
+        Variante: ["variante", "variacao", "variação", "variant"],
         "Valor de Venda": [
           "valor de venda",
           "preco de venda",

@@ -96,6 +96,7 @@ const ALIASES: Record<string, string[]> = {
   nome: ["Nome do Produto", "Nome", "Produto", "Descricao", "Descrição"],
   cor: ["Cor", "Color"],
   tamanho: ["Tamanho", "Size", "Numeração", "Numeracao"],
+  variante: ["Variante", "Variação", "Variacao", "Variant"],
   preco_venda: [
     "Valor de Venda",
     "Preco de Venda",
@@ -113,6 +114,19 @@ const ALIASES: Record<string, string[]> = {
   fornecedor: ["Fornecedor"],
   ncm: ["NCM"],
 };
+
+/** Divide o campo "Variante" (ex: "unico / preto", "cor 550", "PRETO M", "—")
+ *  em (cor, tamanho) da melhor forma. Fallback: usa o valor inteiro como tamanho. */
+function splitVariante(v: string | null): { cor: string | null; tamanho: string | null } {
+  if (!v) return { cor: null, tamanho: null };
+  const s = String(v).trim();
+  if (!s || s === "—" || s === "-") return { cor: null, tamanho: null };
+  if (s.includes("/")) {
+    const [a, b] = s.split("/").map((x) => x.trim());
+    return { cor: b || null, tamanho: a || null };
+  }
+  return { cor: null, tamanho: s };
+}
 
 Deno.serve(async (req) => {
   const corsHeaders = buildCors(req);
@@ -159,9 +173,22 @@ Deno.serve(async (req) => {
     if (fileError) throw new Error("Erro ao baixar arquivo: " + fileError.message);
 
     const buf = new Uint8Array(await fileData.arrayBuffer());
-    const wb = XLSX.read(buf, { type: "array" });
+    // Detecta CSV/texto vs XLSX (zip começa com "PK"). Para CSV, lemos como texto
+    // e forçamos células a virarem string (raw:false + cellText:true), evitando
+    // que "109,9" seja interpretado como 1099 pelo parser numérico do XLSX.
+    const isZip = buf[0] === 0x50 && buf[1] === 0x4b;
+    let wb: XLSX.WorkBook;
+    if (isZip) {
+      wb = XLSX.read(buf, { type: "array" });
+    } else {
+      const text = new TextDecoder("utf-8").decode(buf).replace(/^\uFEFF/, "");
+      // Detecta delimitador (; tem precedência quando presente, senão ,)
+      const firstLine = text.split(/\r?\n/, 1)[0] ?? "";
+      const FS = firstLine.includes(";") ? ";" : ",";
+      wb = XLSX.read(text, { type: "string", raw: true, cellText: true, FS });
+    }
     const ws = wb.Sheets[wb.SheetNames[0]];
-    const rows = XLSX.utils.sheet_to_json(ws, { defval: "" }) as any[];
+    const rows = XLSX.utils.sheet_to_json(ws, { defval: "", raw: false }) as any[];
 
     if (action === "preview") {
       await supabase
@@ -216,16 +243,25 @@ Deno.serve(async (req) => {
       for (let i = 0; i < rows.length; i++) {
         const row = rows[i];
         const nome = pega(row, ALIASES.nome);
-        const cor = pega(row, ALIASES.cor);
-        const tamanho = pega(row, ALIASES.tamanho);
+        let cor = pega(row, ALIASES.cor);
+        let tamanho = pega(row, ALIASES.tamanho);
+        // Se a planilha usa uma coluna única "Variante", extrai cor/tamanho dela.
+        if (!cor || !tamanho) {
+          const variante = pega(row, ALIASES.variante);
+          const parts = splitVariante(variante ? String(variante) : null);
+          if (!cor && parts.cor) cor = parts.cor;
+          if (!tamanho && parts.tamanho) tamanho = parts.tamanho;
+        }
+        // Fallback final: produto sem variação real usa "único".
+        if (!cor) cor = "único";
+        if (!tamanho) tamanho = "único";
+
         const pv = parseMoedaCentavos(pega(row, ALIASES.preco_venda));
         const pc = parseMoedaCentavos(pega(row, ALIASES.preco_custo));
         const est = parseInteiro(pega(row, ALIASES.estoque));
 
         const faltando: string[] = [];
         if (!nome) faltando.push("Nome do Produto");
-        if (!cor) faltando.push("Cor");
-        if (!tamanho) faltando.push("Tamanho");
         if (pv === null) faltando.push("Valor de Venda");
         if (pc === null) faltando.push("Valor de Custo");
         if (est === null) faltando.push("Quantidade em Estoque");
