@@ -145,20 +145,33 @@ function Conferencia() {
       setStep("init");
       return;
     }
-    // Ajusta o estoque via movimentações
-    try {
-      for (const it of lista) {
-        await supabase.from("movimentacoes_estoque").insert({
-          tenant_id: tenantId,
-          variante_id: null,
-          tipo: "ajuste",
-          quantidade: it.conferido,
-          motivo: `Conferência: ${it.nome} (EAN ${it.ean})`,
-        } as any);
+    // Ajusta o estoque via RPC (delta por variante, com FOR UPDATE)
+    let ajustadas = 0;
+    let deltaTotal = 0;
+    const falhas: string[] = [];
+    for (const it of lista) {
+      const { error } = await supabase.rpc("ajustar_estoque_conferencia", {
+        _variante_id: it.variante_id,
+        _conferido: it.conferido,
+        _motivo: `Conferência: ${it.nome} (EAN ${it.ean})`,
+      });
+      if (error) {
+        falhas.push(`${it.nome}: ${error.message}`);
+      } else {
+        ajustadas += 1;
+        deltaTotal += it.conferido - it.saldo_atual;
       }
-      toast.success("Conferência finalizada e registrada");
-    } catch (e: any) {
-      toast.error("Falha ao registrar ajuste: " + e.message);
+    }
+    if (falhas.length === 0) {
+      toast.success(
+        `Estoque ajustado em ${ajustadas} variante(s) (delta líquido ${deltaTotal >= 0 ? "+" : ""}${deltaTotal})`,
+      );
+    } else if (ajustadas > 0) {
+      toast.warning(
+        `Ajustadas ${ajustadas}, falhas ${falhas.length}: ${falhas.slice(0, 2).join("; ")}`,
+      );
+    } else {
+      toast.error(`Falha ao ajustar estoque: ${falhas.slice(0, 2).join("; ")}`);
     }
     setStep("init");
   };
