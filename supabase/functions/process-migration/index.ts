@@ -159,9 +159,22 @@ Deno.serve(async (req) => {
     if (fileError) throw new Error("Erro ao baixar arquivo: " + fileError.message);
 
     const buf = new Uint8Array(await fileData.arrayBuffer());
-    const wb = XLSX.read(buf, { type: "array" });
+    // Detecta CSV/texto vs XLSX (zip começa com "PK"). Para CSV, lemos como texto
+    // e forçamos células a virarem string (raw:false + cellText:true), evitando
+    // que "109,9" seja interpretado como 1099 pelo parser numérico do XLSX.
+    const isZip = buf[0] === 0x50 && buf[1] === 0x4b;
+    let wb: XLSX.WorkBook;
+    if (isZip) {
+      wb = XLSX.read(buf, { type: "array" });
+    } else {
+      const text = new TextDecoder("utf-8").decode(buf).replace(/^\uFEFF/, "");
+      // Detecta delimitador (; tem precedência quando presente, senão ,)
+      const firstLine = text.split(/\r?\n/, 1)[0] ?? "";
+      const FS = firstLine.includes(";") ? ";" : ",";
+      wb = XLSX.read(text, { type: "string", raw: true, cellText: true, FS });
+    }
     const ws = wb.Sheets[wb.SheetNames[0]];
-    const rows = XLSX.utils.sheet_to_json(ws, { defval: "" }) as any[];
+    const rows = XLSX.utils.sheet_to_json(ws, { defval: "", raw: false }) as any[];
 
     if (action === "preview") {
       await supabase
