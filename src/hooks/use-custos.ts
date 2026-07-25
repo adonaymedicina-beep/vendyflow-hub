@@ -106,11 +106,52 @@ export function useCustos() {
       const proxOrdem =
         (custos.filter((c) => c.tipo === input.tipo).reduce((m, c) => Math.max(m, c.ordem), 0) ||
           0) + 1;
+
+      // Reativa registro soft-deletado com mesmo nome/tipo, se existir
+      const { data: existente } = await supabase
+        .from("custos")
+        .select("id, ativo")
+        .eq("tenant_id", tenantId)
+        .eq("tipo", input.tipo)
+        .eq("nome", input.nome)
+        .maybeSingle();
+
+      let nomeFinal = input.nome;
+      if (existente) {
+        if (!existente.ativo) {
+          const { data, error } = await supabase
+            .from("custos")
+            .update({ ativo: true, ordem: proxOrdem, valor: 0 })
+            .eq("id", existente.id)
+            .select()
+            .single();
+          if (error) throw error;
+          return data as Custo;
+        }
+        // Já existe ativo — gera nome único
+        let n = 2;
+        while (true) {
+          const candidato = `${input.nome} ${n}`;
+          const { data: dup } = await supabase
+            .from("custos")
+            .select("id")
+            .eq("tenant_id", tenantId)
+            .eq("tipo", input.tipo)
+            .eq("nome", candidato)
+            .maybeSingle();
+          if (!dup) {
+            nomeFinal = candidato;
+            break;
+          }
+          n += 1;
+        }
+      }
+
       const { data, error } = await supabase
         .from("custos")
         .insert({
           tenant_id: tenantId,
-          nome: input.nome,
+          nome: nomeFinal,
           tipo: input.tipo,
           ordem: proxOrdem,
           valor: 0,
