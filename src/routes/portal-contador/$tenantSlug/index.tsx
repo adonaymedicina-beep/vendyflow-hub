@@ -115,6 +115,14 @@ function DashboardContador() {
       .then(({ data }) => setTenantId(data?.id ?? null));
   }, [tenantSlug]);
 
+  // Cleanup defensivo: limpa timeouts de revokeObjectURL pendentes ao desmontar.
+  useEffect(() => {
+    return () => {
+      for (const id of pendingRevokeTimeouts) clearTimeout(id);
+      pendingRevokeTimeouts.clear();
+    };
+  }, []);
+
   const hoje = new Date();
   const mesAtual = hoje.getMonth() + 1;
   const anoAtual = hoje.getFullYear();
