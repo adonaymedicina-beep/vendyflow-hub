@@ -11,7 +11,7 @@
  */
 
 import { createFileRoute, useNavigate, useSearch } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { EmbeddedCheckoutProvider, EmbeddedCheckout } from "@stripe/react-stripe-js";
 import { Logo } from "@/components/Logo";
 import { PaymentTestModeBanner } from "@/components/PaymentTestModeBanner";
@@ -111,6 +111,14 @@ function CheckoutPage() {
   const [loading, setLoading] = useState(false);
   const [preparingAccount, setPreparingAccount] = useState(true);
   const [user, setUser] = useState<{ id: string; email?: string; tenantId?: string } | null>(null);
+  const loginRedirectTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Cleanup defensivo: cancela timeout de redirect ao desmontar.
+  useEffect(() => {
+    return () => {
+      if (loginRedirectTimeoutRef.current) clearTimeout(loginRedirectTimeoutRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -225,7 +233,7 @@ function CheckoutPage() {
     }
     if (!user) {
       toast.error("Você precisa estar logado. Redirecionando...");
-      setTimeout(() => navigate({ to: "/login" }), 800);
+      loginRedirectTimeoutRef.current = setTimeout(() => navigate({ to: "/login" }), 800);
       return;
     }
     setLoading(true);

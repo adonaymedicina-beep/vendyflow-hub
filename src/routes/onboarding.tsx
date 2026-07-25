@@ -160,6 +160,14 @@ function Onboarding() {
   const [tenant, setTenant] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const celebratedRef = useRef(false);
+  const advanceStepTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Cleanup defensivo: cancela timeout de avanço de etapa ao desmontar.
+  useEffect(() => {
+    return () => {
+      if (advanceStepTimeoutRef.current) clearTimeout(advanceStepTimeoutRef.current);
+    };
+  }, []);
   const trackEvent = useServerFn(logOnboardingEvent);
   const navigate = useNavigate();
 
@@ -293,7 +301,7 @@ function Onboarding() {
         .update({ onboarding_completed_at: new Date().toISOString() })
         .eq("id", tenant.id);
     }
-    setTimeout(() => {
+    advanceStepTimeoutRef.current = setTimeout(() => {
       const next = STEPS.find(
         (s) => !nextCompleted.includes(s.key) && !nextSkipped.includes(s.key),
       );

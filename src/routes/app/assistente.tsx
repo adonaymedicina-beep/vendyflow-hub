@@ -77,6 +77,7 @@ function AssistentePage() {
   const [loading, setLoading] = useState(false);
   const scrollerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const focusTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     scrollerRef.current?.scrollTo({ top: scrollerRef.current.scrollHeight, behavior: "smooth" });
@@ -84,6 +85,13 @@ function AssistentePage() {
 
   useEffect(() => {
     inputRef.current?.focus();
+  }, []);
+
+  // Cleanup defensivo: cancela timeout de foco pendente ao desmontar.
+  useEffect(() => {
+    return () => {
+      if (focusTimeoutRef.current) clearTimeout(focusTimeoutRef.current);
+    };
   }, []);
 
   async function enviar(texto?: string) {
@@ -120,7 +128,7 @@ function AssistentePage() {
       toast.error(e?.message || "Erro ao falar com a Lu");
     } finally {
       setLoading(false);
-      setTimeout(() => inputRef.current?.focus(), 50);
+      focusTimeoutRef.current = setTimeout(() => inputRef.current?.focus(), 50);
     }
   }
 
