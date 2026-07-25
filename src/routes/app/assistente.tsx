@@ -128,7 +128,7 @@ function AssistentePage() {
       toast.error(e?.message || "Erro ao falar com a Lu");
     } finally {
       setLoading(false);
-      setTimeout(() => inputRef.current?.focus(), 50);
+      focusTimeoutRef.current = setTimeout(() => inputRef.current?.focus(), 50);
     }
   }
 
