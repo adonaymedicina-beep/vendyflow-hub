@@ -357,6 +357,7 @@ function Importacao() {
         "Nome do Produto": ["nome do produto", "nome", "produto", "descricao", "descrição"],
         Cor: ["cor", "color"],
         Tamanho: ["tamanho", "size", "numeracao", "numeração"],
+        Variante: ["variante", "variacao", "variação", "variant"],
         "Valor de Venda": [
           "valor de venda",
           "preco de venda",
