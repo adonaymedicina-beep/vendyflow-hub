@@ -345,7 +345,7 @@ function TrocasPage() {
                   </>
                 )}
                 {t.status === "aprovada" && (
-                  <Button size="sm" onClick={() => concluir.mutate(t.id)}>
+                  <Button size="sm" onClick={() => handleConcluir(t)}>
                     Concluir
                   </Button>
                 )}
