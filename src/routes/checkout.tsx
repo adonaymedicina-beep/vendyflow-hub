@@ -233,7 +233,7 @@ function CheckoutPage() {
     }
     if (!user) {
       toast.error("Você precisa estar logado. Redirecionando...");
-      setTimeout(() => navigate({ to: "/login" }), 800);
+      loginRedirectTimeoutRef.current = setTimeout(() => navigate({ to: "/login" }), 800);
       return;
     }
     setLoading(true);
