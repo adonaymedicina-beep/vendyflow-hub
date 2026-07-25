@@ -128,7 +128,7 @@ function Produtos() {
 
   // Resumo geral do estoque (todas as variantes ativas do tenant, sem paginação)
   const { data: resumo } = useQuery({
-    queryKey: ["produtos-resumo-estoque", selectedLojaId],
+    queryKey: ["produtos", "resumo-estoque", selectedLojaId],
     staleTime: 60_000,
     queryFn: async () => {
       const { data, error } = await supabase
