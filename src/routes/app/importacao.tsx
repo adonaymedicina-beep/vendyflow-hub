@@ -366,6 +366,13 @@ function Importacao() {
         Fornecedor: ["fornecedor"],
         NCM: ["ncm"],
       };
+      const ALIASES_CLIENTES: Record<string, string[]> = {
+        nome: ["nome", "cliente", "nome cliente", "nome completo"],
+        documento: ["documento", "cpf", "cnpj", "cpf cnpj"],
+        email: ["email", "e mail", "e-mail"],
+        whatsapp: ["whatsapp", "telefone", "celular", "fone", "contato"],
+        data_nascimento: ["data nascimento", "nascimento", "aniversario", "aniversário"],
+      };
       const norm = (s: string) =>
         s
           .normalize("NFD")
@@ -378,6 +385,12 @@ function Importacao() {
       FIELD_OPTIONS[importType!].forEach((field) => {
         if (importType === "produtos") {
           const aliases = ALIASES_PRODUTOS[field.label] ?? [field.label];
+          const match = previewData.columns.find((col: string) =>
+            aliases.some((a) => norm(col) === norm(a)),
+          );
+          if (match) initialMapping[field.label] = match;
+        } else if (importType === "clientes") {
+          const aliases = ALIASES_CLIENTES[field.label] ?? [field.label];
           const match = previewData.columns.find((col: string) =>
             aliases.some((a) => norm(col) === norm(a)),
           );
