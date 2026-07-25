@@ -138,7 +138,11 @@ function TrocasPage() {
   });
 
   const concluir = useMutation({
-    mutationFn: async (id: string) => {
+    mutationFn: async (payload: {
+      id: string;
+      itens?: { variante_id: string; quantidade: number; preco_unitario: number }[];
+    }) => {
+      const { id, itens: itensSelecionados } = payload;
       // 1. Busca a troca com dados da venda original
       const { data: troca, error: errTroca } = await supabase
         .from("trocas")
@@ -214,37 +218,23 @@ function TrocasPage() {
       }
 
       // 2. Devolução transacional e idempotente via RPC.
-      //    A RPC restaura estoque (delta) e credita o cliente APENAS via
-      //    credito_movimentos — o trigger tr_credito_movimentos_after_insert
-      //    é a única fonte do saldo. Não fazer UPDATE manual em credito_cliente.
+      //    Passa APENAS os itens/quantidades que o operador selecionou.
       if (troca.tipo === "devolucao" && troca.venda_id) {
-        const { data: itensVenda, error: errItens } = await supabase
-          .from("itens_venda")
-          .select("variante_id, quantidade, preco_unitario")
-          .eq("venda_id", troca.venda_id);
-        if (errItens) throw errItens;
-
-        const _itens = (itensVenda ?? []).map((i) => ({
-          variante_id: i.variante_id,
-          quantidade: i.quantidade,
-          preco_unitario: i.preco_unitario,
-        }));
-
-        if (_itens.length > 0) {
-          const { error: rpcErr } = await supabase.rpc(
-            "processar_devolucao" as never,
-            { _troca_id: id, _itens } as never,
-          );
-          if (rpcErr) throw new Error(rpcErr.message);
-          return fiscalInfo;
+        const _itens = itensSelecionados ?? [];
+        if (_itens.length === 0) {
+          throw new Error("Selecione ao menos um item para devolução");
         }
+        const { error: rpcErr } = await supabase.rpc(
+          "processar_devolucao" as never,
+          { _troca_id: id, _itens } as never,
+        );
+        if (rpcErr) throw new Error(rpcErr.message);
+        return fiscalInfo;
       }
 
       // Sem itens de venda vinculados: apenas marca a troca como concluída.
       const { error } = await supabase.from("trocas").update({ status: "concluida" }).eq("id", id);
       if (error) throw error;
-
-      return fiscalInfo;
 
       return fiscalInfo;
     },
@@ -260,6 +250,7 @@ function TrocasPage() {
       } else {
         toast.success("Troca concluída");
       }
+      setDevolucaoAlvo(null);
       qc.invalidateQueries({ queryKey: ["trocas", tenantId] });
       qc.invalidateQueries({ queryKey: ["kpi-card"] });
       qc.invalidateQueries({ queryKey: ["estoque-classificacao"] });
@@ -267,6 +258,14 @@ function TrocasPage() {
     },
     onError: (e: any) => toast.error(e?.message ?? "Erro ao concluir troca"),
   });
+
+  function handleConcluir(t: Troca) {
+    if (t.tipo === "devolucao" && t.venda_id) {
+      setDevolucaoAlvo(t);
+      return;
+    }
+    concluir.mutate({ id: t.id });
+  }
 
   const filtradas = (trocas.data ?? []).filter((t) => t.status === filtro);
 
