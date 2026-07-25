@@ -15,7 +15,9 @@ export function soDigitos(v: unknown): string {
 }
 
 function cleanText(v: unknown): string {
-  return String(v ?? "").trim().replace(/\s+/g, " ");
+  return String(v ?? "")
+    .trim()
+    .replace(/\s+/g, " ");
 }
 
 function normalizeYear(rawYear: string): number | null {
@@ -77,7 +79,9 @@ export function parseDataNascimento(v: unknown): string | null {
   return null;
 }
 
-export function normalizarClienteImportado(mappedData: Record<string, unknown>): ClienteImportResult {
+export function normalizarClienteImportado(
+  mappedData: Record<string, unknown>,
+): ClienteImportResult {
   const nome = cleanText(mappedData.nome);
   const whatsapp = soDigitos(mappedData.whatsapp) || null;
   const documento = soDigitos(mappedData.documento) || null;
@@ -100,5 +104,8 @@ export function normalizarClienteImportado(mappedData: Record<string, unknown>):
 }
 
 export function clienteKey(nome: string, dataNascimento: string | null): string {
-  return `${nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()}|${dataNascimento ?? ""}`;
+  return `${nome
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()}|${dataNascimento ?? ""}`;
 }

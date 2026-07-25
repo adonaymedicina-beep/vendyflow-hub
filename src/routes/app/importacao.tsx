@@ -49,7 +49,16 @@ interface FieldMapping {
   [key: string]: string;
 }
 
-type MigrationJobStatus = "draft" | "pending" | "processing" | "completed" | "error" | "pendente" | "processando" | "concluido" | "erro";
+type MigrationJobStatus =
+  | "draft"
+  | "pending"
+  | "processing"
+  | "completed"
+  | "error"
+  | "pendente"
+  | "processando"
+  | "concluido"
+  | "erro";
 
 type MigrationJobProgress = {
   status?: MigrationJobStatus | string | null;
@@ -224,9 +233,7 @@ function Importacao() {
       if (/^[=+\-@]/.test(s)) s = "'" + s;
       return /[;"\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
     };
-    const linhas = [headers, ...exemplos].map((r) =>
-      r.map(sanitizeCsvField).join(";"),
-    );
+    const linhas = [headers, ...exemplos].map((r) => r.map(sanitizeCsvField).join(";"));
 
     const csv = "\uFEFF" + linhas.join("\n");
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
@@ -262,7 +269,13 @@ function Importacao() {
       const poll = async () => {
         try {
           const job = await refreshJobProgress(jobId);
-          if (stopped || job.status === "completed" || job.status === "concluido" || job.status === "error" || job.status === "erro") {
+          if (
+            stopped ||
+            job.status === "completed" ||
+            job.status === "concluido" ||
+            job.status === "error" ||
+            job.status === "erro"
+          ) {
             return;
           }
         } catch (error) {

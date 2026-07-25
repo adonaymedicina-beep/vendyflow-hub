@@ -447,7 +447,8 @@ Deno.serve(async (req) => {
         const row = rows[i] as any;
         const mappedData: any = {};
         Object.entries(mapping || {}).forEach(([targetField, sourceField]: [string, any]) => {
-          if (sourceField && row[sourceField] !== undefined) mappedData[targetField] = row[sourceField];
+          if (sourceField && row[sourceField] !== undefined)
+            mappedData[targetField] = row[sourceField];
         });
 
         const parsed = normalizarClienteImportado(mappedData);
