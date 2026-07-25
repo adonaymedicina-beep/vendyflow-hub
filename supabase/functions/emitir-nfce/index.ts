@@ -174,7 +174,7 @@ Deno.serve(async (req) => {
     .from("itens_venda")
     .select(
       `
-      id, quantidade, preco_unitario, total,
+      id, quantidade, preco_unitario, subtotal, desconto, total,
       produto:produto_id (
         id, nome, sku, ncm, csosn, cfop, origem_mercadoria, unidade_medida
       )
