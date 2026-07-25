@@ -98,6 +98,7 @@ const SEG_CONFIG = [
 
 function CrmFunilPage() {
   const { tenantId } = useTenant();
+  useDashboardRealtime(tenantId);
   const [tipo, setTipo] = useState("automatico");
 
   const { data: clientesData = [], isLoading } = useQuery({
