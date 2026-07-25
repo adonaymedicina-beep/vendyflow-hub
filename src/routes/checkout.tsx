@@ -111,6 +111,14 @@ function CheckoutPage() {
   const [loading, setLoading] = useState(false);
   const [preparingAccount, setPreparingAccount] = useState(true);
   const [user, setUser] = useState<{ id: string; email?: string; tenantId?: string } | null>(null);
+  const loginRedirectTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Cleanup defensivo: cancela timeout de redirect ao desmontar.
+  useEffect(() => {
+    return () => {
+      if (loginRedirectTimeoutRef.current) clearTimeout(loginRedirectTimeoutRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
