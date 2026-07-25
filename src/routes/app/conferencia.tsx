@@ -89,7 +89,7 @@ function Conferencia() {
 
     const { data: produto, error } = await supabase
       .from("produtos")
-      .select("id, nome, ean")
+      .select("id, nome, ean, produto_variantes(id, estoque, ativo)")
       .eq("tenant_id", tenantId)
       .eq("ean", code)
       .maybeSingle();
@@ -99,18 +99,30 @@ function Conferencia() {
       return;
     }
 
+    const variantes = (produto.produto_variantes ?? []) as Array<{
+      id: string;
+      estoque: number | null;
+      ativo: boolean;
+    }>;
+    const variante = variantes.find((v) => v.ativo) ?? variantes[0];
+    if (!variante) {
+      toast.error(`Sem variante ativa para: ${produto.nome}`);
+      return;
+    }
+
     setItems((prev) => {
-      const cur = prev[produto.id];
+      const cur = prev[variante.id];
       if (cur) {
-        return { ...prev, [produto.id]: { ...cur, conferido: cur.conferido + 1 } };
+        return { ...prev, [variante.id]: { ...cur, conferido: cur.conferido + 1 } };
       }
       return {
         ...prev,
-        [produto.id]: {
+        [variante.id]: {
           produto_id: produto.id,
+          variante_id: variante.id,
           nome: produto.nome,
           ean: produto.ean || code,
-          esperado: 0,
+          saldo_atual: variante.estoque ?? 0,
           conferido: 1,
         },
       };
