@@ -407,6 +407,7 @@ function Caixa() {
       setMovDesc("");
       toast.success("Movimentação registrada!");
     },
+    onError: (err: Error) => toast.error(err.message || "Falha ao registrar movimentação"),
   });
 
   const handleOpenCaixa = () => {
