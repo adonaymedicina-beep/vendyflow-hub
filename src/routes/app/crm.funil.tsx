@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/hooks/use-tenant";
+import { useDashboardRealtime } from "@/hooks/use-dashboard-realtime";
 
 export const Route = createFileRoute("/app/crm/funil")({ component: CrmFunilPage });
 
