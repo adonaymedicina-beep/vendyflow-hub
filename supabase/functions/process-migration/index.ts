@@ -96,6 +96,7 @@ const ALIASES: Record<string, string[]> = {
   nome: ["Nome do Produto", "Nome", "Produto", "Descricao", "Descrição"],
   cor: ["Cor", "Color"],
   tamanho: ["Tamanho", "Size", "Numeração", "Numeracao"],
+  variante: ["Variante", "Variação", "Variacao", "Variant"],
   preco_venda: [
     "Valor de Venda",
     "Preco de Venda",
@@ -113,6 +114,19 @@ const ALIASES: Record<string, string[]> = {
   fornecedor: ["Fornecedor"],
   ncm: ["NCM"],
 };
+
+/** Divide o campo "Variante" (ex: "unico / preto", "cor 550", "PRETO M", "—")
+ *  em (cor, tamanho) da melhor forma. Fallback: usa o valor inteiro como tamanho. */
+function splitVariante(v: string | null): { cor: string | null; tamanho: string | null } {
+  if (!v) return { cor: null, tamanho: null };
+  const s = String(v).trim();
+  if (!s || s === "—" || s === "-") return { cor: null, tamanho: null };
+  if (s.includes("/")) {
+    const [a, b] = s.split("/").map((x) => x.trim());
+    return { cor: b || null, tamanho: a || null };
+  }
+  return { cor: null, tamanho: s };
+}
 
 Deno.serve(async (req) => {
   const corsHeaders = buildCors(req);
