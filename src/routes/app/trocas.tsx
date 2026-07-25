@@ -12,13 +12,14 @@
 
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { RefreshCw, Plus, Check, X } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/hooks/use-tenant";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
@@ -26,6 +27,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Dialog,
   DialogContent,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -75,6 +77,7 @@ function TrocasPage() {
   const qc = useQueryClient();
   const [filtro, setFiltro] = useState<Status>("pendente");
   const [open, setOpen] = useState(false);
+  const [devolucaoAlvo, setDevolucaoAlvo] = useState<Troca | null>(null);
 
   const trocas = useQuery({
     queryKey: ["trocas", tenantId],
@@ -135,7 +138,11 @@ function TrocasPage() {
   });
 
   const concluir = useMutation({
-    mutationFn: async (id: string) => {
+    mutationFn: async (payload: {
+      id: string;
+      itens?: { variante_id: string; quantidade: number; preco_unitario: number }[];
+    }) => {
+      const { id, itens: itensSelecionados } = payload;
       // 1. Busca a troca com dados da venda original
       const { data: troca, error: errTroca } = await supabase
         .from("trocas")
@@ -211,37 +218,23 @@ function TrocasPage() {
       }
 
       // 2. Devolução transacional e idempotente via RPC.
-      //    A RPC restaura estoque (delta) e credita o cliente APENAS via
-      //    credito_movimentos — o trigger tr_credito_movimentos_after_insert
-      //    é a única fonte do saldo. Não fazer UPDATE manual em credito_cliente.
+      //    Passa APENAS os itens/quantidades que o operador selecionou.
       if (troca.tipo === "devolucao" && troca.venda_id) {
-        const { data: itensVenda, error: errItens } = await supabase
-          .from("itens_venda")
-          .select("variante_id, quantidade, preco_unitario")
-          .eq("venda_id", troca.venda_id);
-        if (errItens) throw errItens;
-
-        const _itens = (itensVenda ?? []).map((i) => ({
-          variante_id: i.variante_id,
-          quantidade: i.quantidade,
-          preco_unitario: i.preco_unitario,
-        }));
-
-        if (_itens.length > 0) {
-          const { error: rpcErr } = await supabase.rpc(
-            "processar_devolucao" as never,
-            { _troca_id: id, _itens } as never,
-          );
-          if (rpcErr) throw new Error(rpcErr.message);
-          return fiscalInfo;
+        const _itens = itensSelecionados ?? [];
+        if (_itens.length === 0) {
+          throw new Error("Selecione ao menos um item para devolução");
         }
+        const { error: rpcErr } = await supabase.rpc(
+          "processar_devolucao" as never,
+          { _troca_id: id, _itens } as never,
+        );
+        if (rpcErr) throw new Error(rpcErr.message);
+        return fiscalInfo;
       }
 
       // Sem itens de venda vinculados: apenas marca a troca como concluída.
       const { error } = await supabase.from("trocas").update({ status: "concluida" }).eq("id", id);
       if (error) throw error;
-
-      return fiscalInfo;
 
       return fiscalInfo;
     },
@@ -257,6 +250,7 @@ function TrocasPage() {
       } else {
         toast.success("Troca concluída");
       }
+      setDevolucaoAlvo(null);
       qc.invalidateQueries({ queryKey: ["trocas", tenantId] });
       qc.invalidateQueries({ queryKey: ["kpi-card"] });
       qc.invalidateQueries({ queryKey: ["estoque-classificacao"] });
@@ -264,6 +258,14 @@ function TrocasPage() {
     },
     onError: (e: any) => toast.error(e?.message ?? "Erro ao concluir troca"),
   });
+
+  function handleConcluir(t: Troca) {
+    if (t.tipo === "devolucao" && t.venda_id) {
+      setDevolucaoAlvo(t);
+      return;
+    }
+    concluir.mutate({ id: t.id });
+  }
 
   const filtradas = (trocas.data ?? []).filter((t) => t.status === filtro);
 
@@ -343,7 +345,7 @@ function TrocasPage() {
                   </>
                 )}
                 {t.status === "aprovada" && (
-                  <Button size="sm" onClick={() => concluir.mutate(t.id)}>
+                  <Button size="sm" onClick={() => handleConcluir(t)}>
                     Concluir
                   </Button>
                 )}
@@ -352,7 +354,147 @@ function TrocasPage() {
           ))}
         </div>
       )}
+
+      {devolucaoAlvo && (
+        <SelecionarItensDevolucaoDialog
+          troca={devolucaoAlvo}
+          onCancel={() => setDevolucaoAlvo(null)}
+          onConfirm={(itens) => concluir.mutate({ id: devolucaoAlvo.id, itens })}
+          pending={concluir.isPending}
+        />
+      )}
     </div>
+  );
+}
+
+type ItemVendaRow = {
+  variante_id: string;
+  quantidade: number;
+  preco_unitario: number;
+  produto_id: string | null;
+  produtos: { nome: string | null } | null;
+  produto_variantes: { nome: string | null } | null;
+};
+
+function SelecionarItensDevolucaoDialog({
+  troca,
+  onCancel,
+  onConfirm,
+  pending,
+}: {
+  troca: Troca;
+  onCancel: () => void;
+  onConfirm: (
+    itens: { variante_id: string; quantidade: number; preco_unitario: number }[],
+  ) => void;
+  pending: boolean;
+}) {
+  const [quantidades, setQuantidades] = useState<Record<string, number>>({});
+
+  const itens = useQuery({
+    queryKey: ["itens-venda-devolucao", troca.venda_id],
+    queryFn: async () => {
+      if (!troca.venda_id) return [];
+      const { data, error } = await supabase
+        .from("itens_venda")
+        .select(
+          "variante_id, quantidade, preco_unitario, produto_id, produtos(nome), produto_variantes(nome)",
+        )
+        .eq("venda_id", troca.venda_id);
+      if (error) throw error;
+      return (data ?? []) as unknown as ItemVendaRow[];
+    },
+    enabled: !!troca.venda_id,
+  });
+
+  useEffect(() => {
+    if (itens.data && Object.keys(quantidades).length === 0) {
+      const init: Record<string, number> = {};
+      for (const i of itens.data) if (i.variante_id) init[i.variante_id] = i.quantidade;
+      setQuantidades(init);
+    }
+  }, [itens.data, quantidades]);
+
+  function confirmar() {
+    const selecionados = (itens.data ?? [])
+      .filter((i) => i.variante_id)
+      .map((i) => ({
+        variante_id: i.variante_id,
+        quantidade: Math.max(0, Math.min(i.quantidade, quantidades[i.variante_id] ?? 0)),
+        preco_unitario: i.preco_unitario,
+      }))
+      .filter((i) => i.quantidade > 0);
+    if (selecionados.length === 0) {
+      toast.error("Informe a quantidade a devolver em ao menos um item");
+      return;
+    }
+    onConfirm(selecionados);
+  }
+
+  return (
+    <Dialog open onOpenChange={(o) => !o && onCancel()}>
+      <DialogContent className="max-w-2xl">
+        <DialogHeader>
+          <DialogTitle className="font-black text-2xl">Itens da devolução</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-2 pt-2 max-h-[60vh] overflow-y-auto">
+          {itens.isLoading ? (
+            <p className="text-slate-400 font-bold">Carregando itens...</p>
+          ) : (itens.data ?? []).length === 0 ? (
+            <p className="text-slate-500 font-bold">Nenhum item na venda original.</p>
+          ) : (
+            (itens.data ?? []).map((i) => {
+              const nome =
+                i.produtos?.nome ??
+                i.produto_variantes?.nome ??
+                "Produto";
+              const varianteNome = i.produto_variantes?.nome;
+              const label = varianteNome && varianteNome !== nome ? `${nome} · ${varianteNome}` : nome;
+              const disabled = !i.variante_id;
+              return (
+                <div
+                  key={i.variante_id ?? Math.random().toString(36)}
+                  className="flex items-center gap-3 border rounded-xl p-3"
+                >
+                  <div className="min-w-0 flex-1">
+                    <div className="font-black truncate">{label}</div>
+                    <div className="text-xs font-bold text-slate-500">
+                      Vendido: {i.quantidade} · R$ {(i.preco_unitario / 100).toFixed(2)}
+                    </div>
+                  </div>
+                  <div className="shrink-0 flex items-center gap-2">
+                    <Label className="text-xs font-bold text-slate-500">Devolver</Label>
+                    <Input
+                      type="number"
+                      min={0}
+                      max={i.quantidade}
+                      disabled={disabled}
+                      value={disabled ? 0 : quantidades[i.variante_id] ?? 0}
+                      onChange={(e) => {
+                        const v = Math.max(
+                          0,
+                          Math.min(i.quantidade, Number(e.target.value) || 0),
+                        );
+                        setQuantidades((q) => ({ ...q, [i.variante_id]: v }));
+                      }}
+                      className="w-20 text-center font-black"
+                    />
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+        <DialogFooter>
+          <Button variant="outline" onClick={onCancel} disabled={pending}>
+            Cancelar
+          </Button>
+          <Button onClick={confirmar} disabled={pending} className="font-black">
+            {pending ? "Processando..." : "Confirmar devolução"}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
 
