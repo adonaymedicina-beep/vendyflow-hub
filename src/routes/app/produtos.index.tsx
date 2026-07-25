@@ -126,6 +126,52 @@ function Produtos() {
   const produtos = data?.rows ?? [];
   const total = data?.total ?? 0;
 
+  // Resumo geral do estoque (todas as variantes ativas do tenant, sem paginação)
+  const { data: resumo } = useQuery({
+    queryKey: ["produtos-resumo-estoque", selectedLojaId],
+    staleTime: 60_000,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("produto_variantes")
+        .select("estoque, estoque_minimo, produtos!inner(preco_venda, created_at, ativo)")
+        .eq("ativo", true)
+        .eq("produtos.ativo", true)
+        .range(0, 9999);
+      if (error) throw error;
+      const rows = (data ?? []) as Array<{
+        estoque: number | null;
+        estoque_minimo: number | null;
+        produtos: { preco_venda: number | null; created_at: string } | null;
+      }>;
+      const now = Date.now();
+      let totalUnidades = 0;
+      let valorCentavos = 0;
+      let estoqueBaixo = 0;
+      let idadePonderadaDias = 0;
+      for (const r of rows) {
+        const q = r.estoque ?? 0;
+        totalUnidades += q;
+        valorCentavos += q * (r.produtos?.preco_venda ?? 0);
+        if (q <= (r.estoque_minimo ?? 0)) estoqueBaixo += 1;
+        if (r.produtos?.created_at) {
+          const dias = Math.max(
+            0,
+            (now - new Date(r.produtos.created_at).getTime()) / 86_400_000,
+          );
+          idadePonderadaDias += dias * q;
+        }
+      }
+      const tempoMedioDias = totalUnidades > 0 ? idadePonderadaDias / totalUnidades : null;
+      return {
+        totalUnidades,
+        valorCentavos,
+        estoqueBaixo,
+        skus: rows.length,
+        tempoMedioDias,
+      };
+    },
+  });
+
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
       const { error } = await supabase.from("produtos").update({ ativo: false }).eq("id", id);
