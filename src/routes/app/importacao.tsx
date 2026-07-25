@@ -175,14 +175,15 @@ function Importacao() {
         "6203.42.00",
       ],
     ];
+    const sanitizeCsvField = (c: unknown) => {
+      let s = String(c ?? "");
+      if (/^[=+\-@]/.test(s)) s = "'" + s;
+      return /[;"\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    };
     const linhas = [headers, ...exemplos].map((r) =>
-      r
-        .map((c) => {
-          const s = String(c ?? "");
-          return /[;"\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-        })
-        .join(";"),
+      r.map(sanitizeCsvField).join(";"),
     );
+
     const csv = "\uFEFF" + linhas.join("\n");
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);
