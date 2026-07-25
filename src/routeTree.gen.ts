@@ -112,6 +112,7 @@ import { Route as ApiPublicHooksResetCotasIaRouteImport } from './routes/api/pub
 import { Route as ApiPublicHooksRecalculateStockRouteImport } from './routes/api/public/hooks/recalculate-stock'
 import { Route as ApiPublicHooksRecalculateRfvRouteImport } from './routes/api/public/hooks/recalculate-rfv'
 import { Route as ApiPublicHooksRecalculateCrmRouteImport } from './routes/api/public/hooks/recalculate-crm'
+import { Route as ApiPublicHooksPurgeLuEventosUsoRouteImport } from './routes/api/public/hooks/purge-lu-eventos-uso'
 import { Route as ApiPublicHooksPurgeCanceledDataRouteImport } from './routes/api/public/hooks/purge-canceled-data'
 import { Route as ApiPublicHooksDataRetentionWarningRouteImport } from './routes/api/public/hooks/data-retention-warning'
 import { Route as ApiPublicHooksCheckTrialExpiryRouteImport } from './routes/api/public/hooks/check-trial-expiry'
@@ -654,6 +655,12 @@ const ApiPublicHooksRecalculateCrmRoute =
     path: '/api/public/hooks/recalculate-crm',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicHooksPurgeLuEventosUsoRoute =
+  ApiPublicHooksPurgeLuEventosUsoRouteImport.update({
+    id: '/api/public/hooks/purge-lu-eventos-uso',
+    path: '/api/public/hooks/purge-lu-eventos-uso',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHooksPurgeCanceledDataRoute =
   ApiPublicHooksPurgeCanceledDataRouteImport.update({
     id: '/api/public/hooks/purge-canceled-data',
@@ -805,6 +812,7 @@ export interface FileRoutesByFullPath {
   '/api/public/hooks/check-trial-expiry': typeof ApiPublicHooksCheckTrialExpiryRoute
   '/api/public/hooks/data-retention-warning': typeof ApiPublicHooksDataRetentionWarningRoute
   '/api/public/hooks/purge-canceled-data': typeof ApiPublicHooksPurgeCanceledDataRoute
+  '/api/public/hooks/purge-lu-eventos-uso': typeof ApiPublicHooksPurgeLuEventosUsoRoute
   '/api/public/hooks/recalculate-crm': typeof ApiPublicHooksRecalculateCrmRoute
   '/api/public/hooks/recalculate-rfv': typeof ApiPublicHooksRecalculateRfvRoute
   '/api/public/hooks/recalculate-stock': typeof ApiPublicHooksRecalculateStockRoute
@@ -914,6 +922,7 @@ export interface FileRoutesByTo {
   '/api/public/hooks/check-trial-expiry': typeof ApiPublicHooksCheckTrialExpiryRoute
   '/api/public/hooks/data-retention-warning': typeof ApiPublicHooksDataRetentionWarningRoute
   '/api/public/hooks/purge-canceled-data': typeof ApiPublicHooksPurgeCanceledDataRoute
+  '/api/public/hooks/purge-lu-eventos-uso': typeof ApiPublicHooksPurgeLuEventosUsoRoute
   '/api/public/hooks/recalculate-crm': typeof ApiPublicHooksRecalculateCrmRoute
   '/api/public/hooks/recalculate-rfv': typeof ApiPublicHooksRecalculateRfvRoute
   '/api/public/hooks/recalculate-stock': typeof ApiPublicHooksRecalculateStockRoute
@@ -1029,6 +1038,7 @@ export interface FileRoutesById {
   '/api/public/hooks/check-trial-expiry': typeof ApiPublicHooksCheckTrialExpiryRoute
   '/api/public/hooks/data-retention-warning': typeof ApiPublicHooksDataRetentionWarningRoute
   '/api/public/hooks/purge-canceled-data': typeof ApiPublicHooksPurgeCanceledDataRoute
+  '/api/public/hooks/purge-lu-eventos-uso': typeof ApiPublicHooksPurgeLuEventosUsoRoute
   '/api/public/hooks/recalculate-crm': typeof ApiPublicHooksRecalculateCrmRoute
   '/api/public/hooks/recalculate-rfv': typeof ApiPublicHooksRecalculateRfvRoute
   '/api/public/hooks/recalculate-stock': typeof ApiPublicHooksRecalculateStockRoute
@@ -1145,6 +1155,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/check-trial-expiry'
     | '/api/public/hooks/data-retention-warning'
     | '/api/public/hooks/purge-canceled-data'
+    | '/api/public/hooks/purge-lu-eventos-uso'
     | '/api/public/hooks/recalculate-crm'
     | '/api/public/hooks/recalculate-rfv'
     | '/api/public/hooks/recalculate-stock'
@@ -1254,6 +1265,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/check-trial-expiry'
     | '/api/public/hooks/data-retention-warning'
     | '/api/public/hooks/purge-canceled-data'
+    | '/api/public/hooks/purge-lu-eventos-uso'
     | '/api/public/hooks/recalculate-crm'
     | '/api/public/hooks/recalculate-rfv'
     | '/api/public/hooks/recalculate-stock'
@@ -1368,6 +1380,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/check-trial-expiry'
     | '/api/public/hooks/data-retention-warning'
     | '/api/public/hooks/purge-canceled-data'
+    | '/api/public/hooks/purge-lu-eventos-uso'
     | '/api/public/hooks/recalculate-crm'
     | '/api/public/hooks/recalculate-rfv'
     | '/api/public/hooks/recalculate-stock'
@@ -1415,6 +1428,7 @@ export interface RootRouteChildren {
   ApiPublicHooksCheckTrialExpiryRoute: typeof ApiPublicHooksCheckTrialExpiryRoute
   ApiPublicHooksDataRetentionWarningRoute: typeof ApiPublicHooksDataRetentionWarningRoute
   ApiPublicHooksPurgeCanceledDataRoute: typeof ApiPublicHooksPurgeCanceledDataRoute
+  ApiPublicHooksPurgeLuEventosUsoRoute: typeof ApiPublicHooksPurgeLuEventosUsoRoute
   ApiPublicHooksRecalculateCrmRoute: typeof ApiPublicHooksRecalculateCrmRoute
   ApiPublicHooksRecalculateRfvRoute: typeof ApiPublicHooksRecalculateRfvRoute
   ApiPublicHooksRecalculateStockRoute: typeof ApiPublicHooksRecalculateStockRoute
@@ -2151,6 +2165,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksRecalculateCrmRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/purge-lu-eventos-uso': {
+      id: '/api/public/hooks/purge-lu-eventos-uso'
+      path: '/api/public/hooks/purge-lu-eventos-uso'
+      fullPath: '/api/public/hooks/purge-lu-eventos-uso'
+      preLoaderRoute: typeof ApiPublicHooksPurgeLuEventosUsoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/purge-canceled-data': {
       id: '/api/public/hooks/purge-canceled-data'
       path: '/api/public/hooks/purge-canceled-data'
@@ -2460,6 +2481,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicHooksDataRetentionWarningRoute:
     ApiPublicHooksDataRetentionWarningRoute,
   ApiPublicHooksPurgeCanceledDataRoute: ApiPublicHooksPurgeCanceledDataRoute,
+  ApiPublicHooksPurgeLuEventosUsoRoute: ApiPublicHooksPurgeLuEventosUsoRoute,
   ApiPublicHooksRecalculateCrmRoute: ApiPublicHooksRecalculateCrmRoute,
   ApiPublicHooksRecalculateRfvRoute: ApiPublicHooksRecalculateRfvRoute,
   ApiPublicHooksRecalculateStockRoute: ApiPublicHooksRecalculateStockRoute,
