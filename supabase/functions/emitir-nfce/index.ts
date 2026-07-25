@@ -43,6 +43,8 @@ interface VendaItemRow {
   id: string;
   quantidade: number;
   preco_unitario: number;
+  subtotal: number | null;
+  desconto: number | null;
   total: number;
   produto: {
     id: string;
