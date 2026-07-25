@@ -546,7 +546,7 @@ Deno.serve(async (req) => {
           }
         }
 
-        importadas = Math.max(0, normalizados.length - falhasPersistencia);
+        importadas = Math.max(0, payloads.length - falhasPersistencia);
         await supabase.from("migration_jobs").update({ importadas, erros }).eq("id", jobId);
       }
 
