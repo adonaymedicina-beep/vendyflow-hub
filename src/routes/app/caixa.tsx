@@ -356,6 +356,7 @@ function Caixa() {
       queryClient.invalidateQueries({ queryKey: ["caixa_sessao"] });
       toast.success("Caixa aberto com sucesso!");
     },
+    onError: (err: Error) => toast.error(err.message || "Falha ao abrir caixa"),
   });
 
   const closeMutation = useMutation({
