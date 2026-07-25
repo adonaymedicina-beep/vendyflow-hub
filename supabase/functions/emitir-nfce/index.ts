@@ -43,6 +43,8 @@ interface VendaItemRow {
   id: string;
   quantidade: number;
   preco_unitario: number;
+  subtotal: number | null;
+  desconto: number | null;
   total: number;
   produto: {
     id: string;
@@ -172,7 +174,7 @@ Deno.serve(async (req) => {
     .from("itens_venda")
     .select(
       `
-      id, quantidade, preco_unitario, total,
+      id, quantidade, preco_unitario, subtotal, desconto, total,
       produto:produto_id (
         id, nome, sku, ncm, csosn, cfop, origem_mercadoria, unidade_medida
       )
@@ -263,9 +265,55 @@ Deno.serve(async (req) => {
   }
 
   const itensTyped = itens as unknown as VendaItemRow[];
+
+  // Rateio de desconto: garante Σ(valor_bruto - valor_desconto) == venda.total (== valor_pagamento).
+  // - valor_bruto por item = subtotal (qtd*preco), sem desconto de item nem de venda
+  // - desconto próprio do item = bruto_item - total_item (já registrado em itens_venda)
+  // - desconto de venda a distribuir = Σ(total_item) - venda.total (ou venda.desconto se coerente)
+  // - rateio proporcional ao total_item; sobra de arredondamento vai no último item
+  const brutoCentsArr = itensTyped.map((it) => {
+    const sub = Number(it.subtotal);
+    if (Number.isFinite(sub) && sub > 0) return Math.round(sub);
+    return Math.round(Number(it.quantidade) * Number(it.preco_unitario));
+  });
+  const totalCentsArr = itensTyped.map((it) => Math.round(Number(it.total)));
+  const proprioDescCentsArr = brutoCentsArr.map((b, i) => Math.max(0, b - totalCentsArr[i]));
+  const somaTotalItens = totalCentsArr.reduce((a, b) => a + b, 0);
+  const vendaTotalCents = Math.round(Number(venda.total));
+  const vendaLevelDescCents = Math.max(0, somaTotalItens - vendaTotalCents);
+
+  const vendaShareCentsArr: number[] = new Array(itensTyped.length).fill(0);
+  if (vendaLevelDescCents > 0 && somaTotalItens > 0) {
+    let acumulado = 0;
+    for (let i = 0; i < itensTyped.length - 1; i++) {
+      const share = Math.floor((totalCentsArr[i] * vendaLevelDescCents) / somaTotalItens);
+      vendaShareCentsArr[i] = share;
+      acumulado += share;
+    }
+    // sobra de arredondamento no último item
+    vendaShareCentsArr[itensTyped.length - 1] = vendaLevelDescCents - acumulado;
+  }
+
+  const descontoCentsArr = proprioDescCentsArr.map((d, i) => d + vendaShareCentsArr[i]);
+
+  // Reconciliação final: força Σ(bruto - desconto) == vendaTotalCents ajustando o último item
+  const somaLiquida = brutoCentsArr.reduce((a, b, i) => a + (b - descontoCentsArr[i]), 0);
+  const diff = somaLiquida - vendaTotalCents;
+  if (diff !== 0 && itensTyped.length > 0) {
+    // se sobra positiva (líquido > total), aumenta desconto do último item; e vice-versa
+    const lastIdx = itensTyped.length - 1;
+    const novo = descontoCentsArr[lastIdx] + diff;
+    // evita desconto negativo ou maior que o bruto
+    descontoCentsArr[lastIdx] = Math.max(0, Math.min(novo, brutoCentsArr[lastIdx]));
+  }
+
+  const toReais = (cents: number) => (cents / 100).toFixed(2);
+
   const itensPayload = itensTyped.map((it, idx) => {
     const p = it.produto;
-    return {
+    const brutoCents = brutoCentsArr[idx];
+    const descCents = descontoCentsArr[idx];
+    const item: Record<string, unknown> = {
       numero_item: idx + 1,
       codigo_produto: p?.sku || p?.id || `ITEM-${idx + 1}`,
       descricao: p?.nome || "Produto",
@@ -276,13 +324,17 @@ Deno.serve(async (req) => {
       valor_unitario_tributavel: (Number(it.preco_unitario) / 100).toFixed(2),
       unidade_tributavel: p?.unidade_medida || "UN",
       quantidade_tributavel: it.quantidade,
-      valor_bruto: (Number(it.total) / 100).toFixed(2),
+      valor_bruto: toReais(brutoCents),
       ncm: p?.ncm || "00000000",
       icms_origem: p?.origem_mercadoria ?? 0,
       icms_situacao_tributaria: p?.csosn || "102",
       pis_situacao_tributaria: "07",
       cofins_situacao_tributaria: "07",
     };
+    if (descCents > 0) {
+      item.valor_desconto = toReais(descCents);
+    }
+    return item;
   });
 
   const payload: any = {
