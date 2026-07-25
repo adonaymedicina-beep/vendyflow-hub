@@ -30,9 +30,10 @@ export const Route = createFileRoute("/app/conferencia")({
 
 type ItemConf = {
   produto_id: string;
+  variante_id: string;
   nome: string;
   ean: string;
-  esperado: number;
+  saldo_atual: number;
   conferido: number;
 };
 
@@ -88,7 +89,7 @@ function Conferencia() {
 
     const { data: produto, error } = await supabase
       .from("produtos")
-      .select("id, nome, ean")
+      .select("id, nome, ean, produto_variantes(id, estoque, ativo)")
       .eq("tenant_id", tenantId)
       .eq("ean", code)
       .maybeSingle();
@@ -98,18 +99,30 @@ function Conferencia() {
       return;
     }
 
+    const variantes = (produto.produto_variantes ?? []) as Array<{
+      id: string;
+      estoque: number | null;
+      ativo: boolean;
+    }>;
+    const variante = variantes.find((v) => v.ativo) ?? variantes[0];
+    if (!variante) {
+      toast.error(`Sem variante ativa para: ${produto.nome}`);
+      return;
+    }
+
     setItems((prev) => {
-      const cur = prev[produto.id];
+      const cur = prev[variante.id];
       if (cur) {
-        return { ...prev, [produto.id]: { ...cur, conferido: cur.conferido + 1 } };
+        return { ...prev, [variante.id]: { ...cur, conferido: cur.conferido + 1 } };
       }
       return {
         ...prev,
-        [produto.id]: {
+        [variante.id]: {
           produto_id: produto.id,
+          variante_id: variante.id,
           nome: produto.nome,
           ean: produto.ean || code,
-          esperado: 0,
+          saldo_atual: variante.estoque ?? 0,
           conferido: 1,
         },
       };
@@ -132,20 +145,33 @@ function Conferencia() {
       setStep("init");
       return;
     }
-    // Ajusta o estoque via movimentações
-    try {
-      for (const it of lista) {
-        await supabase.from("movimentacoes_estoque").insert({
-          tenant_id: tenantId,
-          variante_id: null,
-          tipo: "ajuste",
-          quantidade: it.conferido,
-          motivo: `Conferência: ${it.nome} (EAN ${it.ean})`,
-        } as any);
+    // Ajusta o estoque via RPC (delta por variante, com FOR UPDATE)
+    let ajustadas = 0;
+    let deltaTotal = 0;
+    const falhas: string[] = [];
+    for (const it of lista) {
+      const { error } = await supabase.rpc("ajustar_estoque_conferencia", {
+        _variante_id: it.variante_id,
+        _conferido: it.conferido,
+        _motivo: `Conferência: ${it.nome} (EAN ${it.ean})`,
+      });
+      if (error) {
+        falhas.push(`${it.nome}: ${error.message}`);
+      } else {
+        ajustadas += 1;
+        deltaTotal += it.conferido - it.saldo_atual;
       }
-      toast.success("Conferência finalizada e registrada");
-    } catch (e: any) {
-      toast.error("Falha ao registrar ajuste: " + e.message);
+    }
+    if (falhas.length === 0) {
+      toast.success(
+        `Estoque ajustado em ${ajustadas} variante(s) (delta líquido ${deltaTotal >= 0 ? "+" : ""}${deltaTotal})`,
+      );
+    } else if (ajustadas > 0) {
+      toast.warning(
+        `Ajustadas ${ajustadas}, falhas ${falhas.length}: ${falhas.slice(0, 2).join("; ")}`,
+      );
+    } else {
+      toast.error(`Falha ao ajustar estoque: ${falhas.slice(0, 2).join("; ")}`);
     }
     setStep("init");
   };
@@ -267,7 +293,7 @@ function Conferencia() {
                 ) : (
                   <div className="divide-y divide-slate-50">
                     {lista.map((it) => {
-                      const ok = it.conferido === it.esperado || it.esperado === 0;
+                      const ok = it.conferido === it.saldo_atual;
                       return (
                         <div
                           key={it.produto_id}

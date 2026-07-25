@@ -7606,6 +7606,10 @@ export type Database = {
           tenant_id: string
         }[]
       }
+      ajustar_estoque_conferencia: {
+        Args: { _conferido: number; _motivo?: string; _variante_id: string }
+        Returns: Json
+      }
       assert_tenant_member: { Args: { _tenant_id: string }; Returns: undefined }
       atualizar_segmento_cliente: {
         Args: { p_cliente_id: string }
