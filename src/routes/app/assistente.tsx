@@ -21,6 +21,28 @@ import { Badge } from "@/components/ui/badge";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Bot, Send, Sparkles, Wrench, User, Settings2, ExternalLink } from "lucide-react";
 import { assistenteChat } from "@/lib/lubot/assistente.functions";
+import { registrarEventoLu } from "@/lib/lubot/preferencias.functions";
+
+/**
+ * Heurística de palavra-chave → categoria (alinhada a TOOL_TO_CATEGORIA).
+ * Usada para registrar eventos "pergunta" no aprendizado passivo da Lu.
+ */
+function inferirCategoriaPergunta(texto: string): string {
+  const t = texto.toLowerCase();
+  const match = (kws: string[]) => kws.some((k) => t.includes(k));
+  if (
+    match([
+      "despesa", "receita", "conta", "pagar", "pago", "boleto", "pix",
+      "financeiro", "lucro", "margem", "faturamento", "custo", "gasto",
+      "gastei", "paguei", "dinheiro", "saldo bancário", "banco",
+    ])
+  ) return "financeiro";
+  if (match(["venda", "vendi", "vendas", "pedido", "ticket", "faturei"])) return "vendas";
+  if (match(["caixa", "sangria", "suprimento", "abrir caixa", "fechar caixa"])) return "operacional";
+  if (match(["cliente", "clientes", "aniversariante", "inativo", "melhor comprador"])) return "clientes";
+  if (match(["estoque", "produto", "produtos", "sku", "inventário", "reposição", "critico", "crítico"])) return "estoque";
+  return "operacional";
+}
 import { useMultiLojaStore } from "@/hooks/use-multi-loja";
 import { toast } from "sonner";
 import { LuInsightCards } from "@/components/lubot/LuInsightCards";
@@ -71,6 +93,13 @@ function AssistentePage() {
     setMessages(novas);
     setInput("");
     setLoading(true);
+    // Aprendizado passivo: registra "pergunta" com categoria inferida. Best-effort.
+    try {
+      const categoria = inferirCategoriaPergunta(userText);
+      void registrarEventoLu({ data: { tipo: "pergunta", categoria } }).catch(() => {});
+    } catch {
+      /* não bloquear envio */
+    }
     try {
       const res = await chat({
         data: {
