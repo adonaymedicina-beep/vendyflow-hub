@@ -464,9 +464,16 @@ BEGIN
     END IF;
 
     -- V-39: boleto não entra em caixa_movimentacoes (não é dinheiro físico).
+    -- Discrimina natureza física: 'venda_dinheiro' vs 'venda_eletronica' (pix/débito/crédito)
+    -- para que fechar_caixa só conte dinheiro físico no esperado da gaveta.
     IF _forma = ANY(_formas_caixa) AND _sessao_id IS NOT NULL THEN
       INSERT INTO public.caixa_movimentacoes(tenant_id,loja_id,sessao_id,tipo,valor,descricao)
-        VALUES (_tenant_id,_loja_id,_sessao_id,'venda',_valor,'Venda #'||_venda_id||' ('||_forma||')');
+        VALUES (
+          _tenant_id,_loja_id,_sessao_id,
+          CASE WHEN _forma = 'dinheiro' THEN 'venda_dinheiro' ELSE 'venda_eletronica' END,
+          _valor,
+          'Venda #'||_venda_id||' ('||_forma||')'
+        );
     END IF;
 
     _soma_pag := _soma_pag + _valor;
