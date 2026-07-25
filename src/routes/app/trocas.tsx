@@ -77,6 +77,7 @@ function TrocasPage() {
   const qc = useQueryClient();
   const [filtro, setFiltro] = useState<Status>("pendente");
   const [open, setOpen] = useState(false);
+  const [devolucaoAlvo, setDevolucaoAlvo] = useState<Troca | null>(null);
 
   const trocas = useQuery({
     queryKey: ["trocas", tenantId],
