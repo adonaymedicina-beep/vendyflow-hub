@@ -1036,6 +1036,35 @@ function Landing() {
             <div className="plans-grid">
               <div className="plan reveal">
                 <div className="plan-icon"></div>
+                <h3>Básico</h3>
+                <div className="plan-users">1 usuário</div>
+                <div className="plan-price">
+                  {isAnnual ? "R$ 39,92" : "R$ 49,90"}
+                  <small>/mês</small>
+                </div>
+                <div className="plan-period">
+                  {isAnnual
+                    ? "cobrança anual · 20% de desconto"
+                    : "cobrança mensal · sem fidelidade"}
+                </div>
+                <ul className="plan-list">
+                  <li>PDV completo</li>
+                  <li>Caixa + histórico de vendas</li>
+                  <li>Estoque básico (até 200 produtos)</li>
+                  <li>CRM básico de clientes</li>
+                  <li>Financeiro básico</li>
+                  <li>Suporte por e-mail</li>
+                </ul>
+                <Link
+                  to="/checkout"
+                  search={{ plano: "basico", ciclo: isAnnual ? "anual" : "mensal" }}
+                  className="btn-outline"
+                >
+                  Assinar agora
+                </Link>
+              </div>
+              <div className="plan reveal reveal-delay-1">
+                <div className="plan-icon"></div>
                 <h3>Starter</h3>
                 <div className="plan-users">até 2 usuários</div>
                 <div className="plan-price">
@@ -1048,18 +1077,18 @@ function Landing() {
                     : "cobrança mensal · sem fidelidade"}
                 </div>
                 <ul className="plan-list">
-                  <li>PDV completo</li>
-                  <li>Estoque básico</li>
-                  <li>Relatórios essenciais</li>
-                  <li>Suporte por chat</li>
-                  <li>1 loja</li>
-                  <li>Até 500 produtos</li>
+                  <li>Tudo do Básico</li>
+                  <li>NFC-e + Portal do contador</li>
+                  <li>Estoque avançado + variantes</li>
+                  <li>RH + Ponto + Folha</li>
+                  <li>DRE + Crediário</li>
+                  <li>1 loja · até 500 produtos</li>
                 </ul>
                 <Link to="/cadastro" className="btn-outline">
                   Testar grátis
                 </Link>
               </div>
-              <div className="plan featured reveal reveal-delay-1">
+              <div className="plan featured reveal reveal-delay-2">
                 <div className="plan-pop">Mais escolhido</div>
                 <div className="plan-icon"></div>
                 <h3>Profissional</h3>
@@ -1075,18 +1104,17 @@ function Landing() {
                 </div>
                 <ul className="plan-list">
                   <li>Tudo do Starter</li>
-                  <li>CRM completo</li>
-                  <li>WhatsApp integrado</li>
+                  <li>CRM completo + Fidelidade</li>
+                  <li>WhatsApp + Lu-Bot IA</li>
                   <li>Metas e comissões</li>
-                  <li>Financeiro completo</li>
-                  <li>Multi-caixa</li>
+                  <li>Automações de marketing</li>
                   <li>Produtos ilimitados</li>
                 </ul>
                 <Link to="/cadastro" className="btn-pink">
                   Começar agora →
                 </Link>
               </div>
-              <div className="plan reveal reveal-delay-2">
+              <div className="plan reveal reveal-delay-3">
                 <div className="plan-icon"></div>
                 <h3>Empresarial</h3>
                 <div className="plan-users">usuários ilimitados</div>
@@ -1102,11 +1130,10 @@ function Landing() {
                 <ul className="plan-list">
                   <li>Tudo do Profissional</li>
                   <li>Multi-loja</li>
-                  <li>IA e insights</li>
-                  <li>API e integrações</li>
+                  <li>Central IA e insights</li>
+                  <li>API e webhooks</li>
                   <li>Gerente de conta</li>
                   <li>SLA prioritário</li>
-                  <li>Personalização</li>
                 </ul>
                 <a href="#cta-final" className="btn-outline">
                   Falar com um consultor
