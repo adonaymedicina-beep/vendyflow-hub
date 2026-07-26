@@ -1,113 +1,91 @@
-# Personalização da Lu — Aprendizado + Ajuste Manual
 
-## Objetivo
-A Lu aprende sozinha o que cada usuário mais consulta e prioriza esses insights ao abrir o chat. O dono da loja define um **padrão do tenant** e cada usuário pode **sobrescrever** (ou deixar automático).
+# Plano Básico — R$49,90/mês
 
----
+## 1. Backend — Fonte única de entitlements
 
-## 1. Modelo de dados
+Nova migração `20260726_add_plano_basico.sql`:
 
-### Nova tabela `lu_preferencias`
-Armazena override manual + padrão do tenant.
+**a) Enum/CHECK do plano.** Alterar o CHECK constraint de `feature_flags.plan` e de qualquer outra tabela (ex.: `subscriptions.plan`, `tenants.plan`, `plan_prices.plan`) para aceitar `'basico'`.
 
-| coluna | tipo | descrição |
-|---|---|---|
-| `id` | uuid PK | |
-| `tenant_id` | uuid FK | obrigatório |
-| `user_id` | uuid FK nullable | `NULL` = padrão do tenant; preenchido = override do usuário |
-| `modo` | text | `'auto'` (IA aprende) \| `'manual'` (usa `widgets_ativos`) |
-| `widgets_ativos` | jsonb | array de slugs quando `modo='manual'` |
-| `widgets_ocultos` | jsonb | array de slugs que o usuário clicou "não mostrar" |
-| `created_at`, `updated_at` | timestamptz | |
+**b) Popular `feature_flags` para plan='basico'.**
 
-Unique: `(tenant_id, user_id)` (NULL user_id = 1 linha por tenant).
-RLS: leitura/escrita escopada por tenant do usuário; padrão do tenant só o admin/dono edita.
+Liberado (`enabled=true`): `pdv`, `estoque`, `crm_basico`, `financeiro`, `produtos_limit=200`, `usuarios_limit=1`.
 
-### Nova tabela `lu_eventos_uso`
-Log leve pra IA aprender. Uma linha por interação relevante.
+Explicitamente desligado (`enabled=false`) — para a UI e o `check_feature` retornarem consistente: `fiscal`, `nfce`, `lubot_vendas_wpp`, `central_ia`, `ia_chat`, `rh`, `crm_completo`, `campanhas`, `automacoes_crm`, `fidelidade`, `malinha`, `dre`, `crediario`, `inventario`, `transferencia_lojas`, `multi_loja`, `api_access`, `webhooks`, `zapi_propria`, `suporte`.
 
-| coluna | tipo |
-|---|---|
-| `id`, `tenant_id`, `user_id`, `created_at` | |
-| `tipo` | `'pergunta'` \| `'tool_call'` \| `'card_clicado'` \| `'card_dispensado'` |
-| `categoria` | slug do widget/tema (`estoque`, `financeiro`, `clientes`, `vendas`, `metas`...) |
-| `payload` | jsonb (opcional, ex: nome da tool) |
+**c) Feature flag `fiscal` no plano `basico` = false**, `starter+` = true. Popular também para trial/starter/profissional/empresarial onde o valor faltar. (`emissao_fiscal` no código já usa `check_feature('fiscal')` via `useFiscalAtivo` que lê `configuracoes_fiscais.ativo` — manter comportamento mas adicionar gate por feature flag na emissão).
 
-Retenção: sugerir cron que apaga eventos > 90 dias.
+**d) `resolve_tenant_plan`.** Adicionar `'basico'` no CASE com prioridade 0 (abaixo de starter=1). Manter fallback ao `tenants.plan`.
 
----
+**e) RPC helper `public.require_plan_feature(_tenant_id, _feature)`** que faz RAISE EXCEPTION com SQLSTATE `PGRST` e mensagem `plan_required:<feature>` quando `check_feature` retorna false. Guard nas RPCs bloqueadas: `bater_ponto`, `fechar_folha_pagamento`, `preview_segmento`, `listar_clientes_segmento`, `enviar_campanha`, `baixar_parcela_crediario` (só bloqueia se `credit_sale` — mantém baixa de venda à vista), `finalizar_inventario`, `ajustar_estoque_conferencia`, `transferir_estoque`, `resgatar_fidelidade`.
 
-## 2. Catálogo de widgets (código, não banco)
+**f) Edge functions bloqueadas.** No início de `emitir-nfce`, `cancelar-nfce`, `focus-nfe-upload-certificate`, `marketing-automations`, `check-tax-alerts` chamar `check_feature` via RPC ao Supabase; se false retornar 403 `{ error: 'plan_required', feature }`.
 
-Arquivo `src/lib/lubot/widgets-catalog.ts` com definição estática:
+**g) Server functions.** Em `src/lib/lubot/*.functions.ts` e `crediario-whatsapp.functions.ts`: `assistente`, `preferencias`, `instances`, disparo WhatsApp — no handler, chamar `context.supabase.rpc('check_feature', {...})` e throw `Response('plan_required', {status: 403})` quando bloqueado.
 
-```ts
-{ slug: 'contas_vencendo', categoria: 'financeiro', label: 'Contas vencendo', 
-  fetch: async (ctx) => {...}, render: 'AlertCard' }
-```
+**h) RLS reforço.** Policies existentes de escrita em `notas_fiscais`, `folhas_pagamento`, `registros_ponto`, `funcionarios`, `crediario_parcelas` (INSERT), `inventario_contagens`, `transferencias_estoque`, `fidelidade_movimentos`, `malinhas`, `campanhas`, `automacoes_marketing`, `lubot_conversas`, `lubot_mensagens` — acrescentar `AND check_feature(tenant_id, '<feat>')` no WITH CHECK. (Onde policy é ampla — ex. `USING (my_tenant_id() = tenant_id)` — adicionar policy irmã `<name>_plan_gate` com `WITH CHECK` explícito).
 
-Widgets iniciais: `contas_vencendo`, `estoque_critico`, `clientes_inativos`, `vendas_abaixo_media`, `fluxo_projetado`, `top_produto_dia`, `metas_em_risco`, `aniversariantes`.
+## 2. Frontend (app)
 
----
+**a) `src/lib/plan-features.ts`.** Adicionar `PlanFeature` tipos: `'fiscal' | 'rh' | 'dre' | 'crediario' | 'inventario' | 'transferencia_lojas' | 'automacoes_crm' | 'suporte'`. Manter `useFeature` como está.
 
-## 3. Lógica de "IA aprende sozinha"
+**b) Novo helper `getResolvedPlan(tenant)`** para saber se é `'basico'`.
 
-Server function `getLuInsights({ user_id, tenant_id })`:
+**c) Route guards.** Envolver componentes de rota em `<PlanGate feature="…">` (já existe): rotas `/app/fiscal/*`, `/app/rh/*`, `/app/lubot/*`, `/app/financeiro/dre`, `/app/financeiro/crediario`, `/app/estoque/inventario`, `/app/estoque/transferencias`, `/app/crm/segmentos`, `/app/crm/automacoes`, `/app/fidelidade`, `/app/malinha`.
 
-1. Busca preferência do usuário → se não existir, herda padrão do tenant → se não existir, usa fallback.
-2. Se `modo = 'manual'`: executa só widgets em `widgets_ativos`.
-3. Se `modo = 'auto'`:
-   - Agrega `lu_eventos_uso` dos últimos 30 dias do usuário por `categoria`.
-   - Pontua cada widget: `score = 2*perguntas + 3*cliques - 5*dispensas + peso_base`.
-   - Filtra `widgets_ocultos`.
-   - Executa top 3–4 em paralelo, retorna cards.
-4. Registra evento `card_clicado`/`card_dispensado` quando o usuário interage.
+**d) Botão de emitir NFC-e no fim da venda.** No `FinalizacaoStage.tsx` / `Receipt.tsx`, envolver com `useFeature('fiscal')`: se falso, renderizar CTA "Disponível a partir do Starter" (com Link para checkout).
 
-Cold start: sem histórico → mostra os 3 widgets mais populares do tenant (fallback: `contas_vencendo`, `estoque_critico`, `vendas_abaixo_media`).
+**e) Menu.** Em `AppSidebar.tsx`, itens bloqueados no básico ficam com ícone de cadeado.
 
-Aprendizado passivo: toda `tool_call` do assistente já grava evento na `categoria` correspondente (mapeamento tool → categoria).
+**f) Suporte oculto.** Em `SupportChat.tsx` / `LuFloatingButton.tsx`: se `plan==='basico'`, `return null`.
 
----
+## 3. Stripe + Checkout + Webhook
 
-## 4. UI
+**a) Criar product+prices** via tool `payments--create_product`:
+- product_id `plano_basico`, price_id `basico_mensal` R$49,90.
+- price adicional `basico_anual` R$49,90*12*0.83 (mesmo desconto proporcional que os demais anuais).
 
-### No chat (`src/routes/app/assistente.tsx`)
-- Cards de insight renderizados **acima** da caixa de sugestões, ao abrir o chat.
-- Cada card: ícone + título + valor + botões `Ver detalhes` / `✕ Não mostrar` (grava `card_dispensado` e adiciona a `widgets_ocultos`).
-- Ícone **⚙️** no cabeçalho da Lu → abre `Sheet` lateral com:
-  - Toggle "Deixar a Lu decidir" (modo auto/manual)
-  - Lista de widgets com checkboxes (quando manual)
-  - Link "Configurar padrão da loja" (só admin)
+**b) `src/routes/checkout.tsx`.** Adicionar card "Básico" como primeiro item na lista de planos, apontando para `basico_mensal`.
 
-### Página em Configurações
-Nova rota `src/routes/app/configuracoes.assistente.tsx`:
-- Mesma UI do Sheet, versão full-page.
-- Aba "Meu perfil" (override do usuário).
-- Aba "Padrão da loja" (só quem tem role admin do tenant) — define o que novos usuários herdam.
-- Estatística: "Categorias mais consultadas nos últimos 30 dias" (visual do aprendizado).
+**c) `src/routes/api/public/payments/webhook.ts`.** Adicionar mapping `basico_mensal | basico_anual → plan='basico'`. `plan_prices` também recebe INSERT via migração para os price_ids humanos.
 
-### Entrada no menu
-Adicionar item "Assistente Lu" em Configurações no `AppSidebar`/página de configurações.
+## 4. Landing (`src/routes/index.tsx`)
 
----
+**a) Seção de preços:** adicionar card "Básico" como primeiro (esquerda de Starter). Preço R$49,90/mês, botão "Começar" → `/checkout?plan=basico`. Sem badge "mais popular".
 
-## 5. Fluxo de eventos
+**b) Card lista features liberadas** (PDV com grade, caixa, histórico de vendas, CRM básico, estoque básico, financeiro básico) + destaque "Sem emissão de NFC-e", "Sem IA", "Sem RH", "Sem suporte".
 
-- Ao enviar mensagem → registra `pergunta` com categoria inferida (heurística por palavra-chave OU classificação leve pela própria IA no `assistenteChat`).
-- Ao executar tool → `tools-operacional.server.ts` grava `tool_call` com categoria.
-- Ao clicar card → cliente chama `registrarEventoLu({ tipo: 'card_clicado', categoria })`.
-- Ao dispensar card → mesmo endpoint + update em `widgets_ocultos`.
+**c) Tabela comparativa** — adicionar coluna Básico com ✔/— coerente com entitlements.
 
----
+**d) Hero.** Se aparecer "a partir de R$ 129,90" (ou similar), trocar para "a partir de R$ 49,90".
 
-## Detalhes técnicos
+**e) FAQ.** Ajustar/adicionar pergunta: "Todos os planos emitem NFC-e?" resposta clara: Básico NÃO; disponível a partir do Starter.
 
-- Server functions em `src/lib/lubot/preferencias.functions.ts` (get/update preferência, registrar evento, listar insights).
-- Migration com `GRANT` completo + policies escopadas ao tenant via `tenant_members`.
-- Padrão do tenant: verificar `has_role(user_id, 'admin')` antes de permitir editar linha com `user_id IS NULL`.
-- Reaproveitar `useTenant()` e `useAuth()` no cliente.
-- Executar `getLuInsights` em paralelo com `Promise.all` (timeout de 4s por widget; falha silenciosa individual).
-- Componentes de card em `src/components/lubot/insight-cards/` (um por widget slug).
+## 5. Testes
 
-## Escopo
-Este plano só entra em `src/lib/lubot/*`, `src/routes/app/assistente.tsx`, nova rota de config, novos componentes de card e a migration. Não muda dashboard, financeiro, RH nem outras páginas existentes.
+Novo arquivo `src/lib/__tests__/integration/plano-basico.test.ts`:
+- Cria tenant no plano `basico`.
+- Chama `check_feature` para features liberadas → true; bloqueadas → false.
+- Chama `bater_ponto` como tenant básico → espera erro `plan_required`.
+- Chama `finalizar_venda` (PDV, à vista) → sucesso.
+- Simula webhook Stripe com `basico_mensal` → `subscriptions.plan='basico'`.
+- Upgrade para `starter` → `check_feature('fiscal')` retorna true.
+
+## 6. Guardrails
+
+- Não alterar entitlements dos planos existentes.
+- Downgrade apenas bloqueia leitura/escrita nas features removidas — não apaga dados.
+- Manter comportamento atual do PREVIEW_UNLOCK em plan-features.ts (dev/preview desbloqueia tudo).
+
+## Estrutura de execução
+
+Executarei em ordem:
+1. Migração SQL (adiciona `basico` em CHECKs, popula flags, atualiza `resolve_tenant_plan`, cria `require_plan_feature`, gates RLS).
+2. Sync dos scripts SQL das RPCs modificadas (`bater_ponto`, `finalizar_inventario`, etc.).
+3. Frontend: `plan-features.ts`, `PlanGate` já cobre; envolver rotas; ocultar botão NFC-e no `basico`.
+4. Edge functions: guard `check_feature` no início de `emitir-nfce`, `cancelar-nfce`, `focus-nfe-upload-certificate`, `marketing-automations`.
+5. Server functions Lubot / crediário — mesmo guard.
+6. Stripe products + `checkout.tsx` + `webhook.ts` + landing `index.tsx`.
+7. Test suite.
+
+Tudo em uma única leva de tool calls por fase.

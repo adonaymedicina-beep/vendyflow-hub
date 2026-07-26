@@ -7954,6 +7954,10 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      require_plan_feature: {
+        Args: { _feature: string; _tenant_id: string }
+        Returns: undefined
+      }
       resgatar_beneficio: {
         Args: {
           _cliente_id: string
