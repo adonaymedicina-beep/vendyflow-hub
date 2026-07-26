@@ -307,7 +307,7 @@ const CSS = `
 .vendy-landing .cp{color:#F79009;font-weight:700;font-size:12px}
 
 .vendy-landing .plans{background:#FAFAFA}
-.vendy-landing .plans-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:48px auto 0;max-width:1100px}
+.vendy-landing .plans-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:48px auto 0;max-width:1280px}
 .vendy-landing .plan{background:#fff;border:1px solid var(--border);padding:36px 28px;text-align:center;transition:all .25s;position:relative}
 .vendy-landing .plan:first-child{border-radius:var(--r-lg) 0 0 var(--r-lg)}
 .vendy-landing .plan:last-child{border-radius:0 var(--r-lg) var(--r-lg) 0}
@@ -352,7 +352,7 @@ const CSS = `
 .vendy-landing .urg-cd .cd-box{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:var(--r-md);padding:16px 22px;min-width:90px}
 .vendy-landing .urg-cd .cd-num{font-size:36px;font-weight:900;color:var(--pink);font-variant-numeric:tabular-nums;line-height:1}
 .vendy-landing .urg-cd .cd-lbl{font-size:11px;color:#cfd4dc;text-transform:uppercase;letter-spacing:1px;margin-top:6px;font-weight:700}
-.vendy-landing .urg-plans{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:880px;margin:0 auto 32px}
+.vendy-landing .urg-plans{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;max-width:1080px;margin:0 auto 32px}
 .vendy-landing .urg-pl{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:var(--r-md);padding:24px;text-align:left}
 .vendy-landing .urg-pl.feat{border-color:var(--pink);background:rgba(26,86,219,.1)}
 .vendy-landing .urg-pl h4{font-size:16px;font-weight:800;margin-bottom:6px}
@@ -865,7 +865,7 @@ function Landing() {
               <div>
                 <h3>Com o Vendy360, tudo isso passa a ficar no mesmo lugar — e no seu controle.</h3>
                 <div className="price">
-                  A partir de <strong>R$129,90/mês</strong> · sem fidelidade · configuração em até
+                  A partir de <strong>R$49,90/mês</strong> · sem fidelidade · configuração em até
                   24h
                 </div>
               </div>
@@ -1036,6 +1036,35 @@ function Landing() {
             <div className="plans-grid">
               <div className="plan reveal">
                 <div className="plan-icon"></div>
+                <h3>Básico</h3>
+                <div className="plan-users">1 usuário</div>
+                <div className="plan-price">
+                  {isAnnual ? "R$ 39,92" : "R$ 49,90"}
+                  <small>/mês</small>
+                </div>
+                <div className="plan-period">
+                  {isAnnual
+                    ? "cobrança anual · 20% de desconto"
+                    : "cobrança mensal · sem fidelidade"}
+                </div>
+                <ul className="plan-list">
+                  <li>PDV completo</li>
+                  <li>Caixa + histórico de vendas</li>
+                  <li>Estoque básico (até 200 produtos)</li>
+                  <li>CRM básico de clientes</li>
+                  <li>Financeiro básico</li>
+                  <li>Suporte por e-mail</li>
+                </ul>
+                <Link
+                  to="/checkout"
+                  search={{ plano: "basico", ciclo: isAnnual ? "anual" : "mensal" }}
+                  className="btn-outline"
+                >
+                  Assinar agora
+                </Link>
+              </div>
+              <div className="plan reveal reveal-delay-1">
+                <div className="plan-icon"></div>
                 <h3>Starter</h3>
                 <div className="plan-users">até 2 usuários</div>
                 <div className="plan-price">
@@ -1048,18 +1077,18 @@ function Landing() {
                     : "cobrança mensal · sem fidelidade"}
                 </div>
                 <ul className="plan-list">
-                  <li>PDV completo</li>
-                  <li>Estoque básico</li>
-                  <li>Relatórios essenciais</li>
-                  <li>Suporte por chat</li>
-                  <li>1 loja</li>
-                  <li>Até 500 produtos</li>
+                  <li>Tudo do Básico</li>
+                  <li>NFC-e + Portal do contador</li>
+                  <li>Estoque avançado + variantes</li>
+                  <li>RH + Ponto + Folha</li>
+                  <li>DRE + Crediário</li>
+                  <li>1 loja · até 500 produtos</li>
                 </ul>
                 <Link to="/cadastro" className="btn-outline">
                   Testar grátis
                 </Link>
               </div>
-              <div className="plan featured reveal reveal-delay-1">
+              <div className="plan featured reveal reveal-delay-2">
                 <div className="plan-pop">Mais escolhido</div>
                 <div className="plan-icon"></div>
                 <h3>Profissional</h3>
@@ -1075,18 +1104,17 @@ function Landing() {
                 </div>
                 <ul className="plan-list">
                   <li>Tudo do Starter</li>
-                  <li>CRM completo</li>
-                  <li>WhatsApp integrado</li>
+                  <li>CRM completo + Fidelidade</li>
+                  <li>WhatsApp + Lu-Bot IA</li>
                   <li>Metas e comissões</li>
-                  <li>Financeiro completo</li>
-                  <li>Multi-caixa</li>
+                  <li>Automações de marketing</li>
                   <li>Produtos ilimitados</li>
                 </ul>
                 <Link to="/cadastro" className="btn-pink">
                   Começar agora →
                 </Link>
               </div>
-              <div className="plan reveal reveal-delay-2">
+              <div className="plan reveal reveal-delay-3">
                 <div className="plan-icon"></div>
                 <h3>Empresarial</h3>
                 <div className="plan-users">usuários ilimitados</div>
@@ -1102,11 +1130,10 @@ function Landing() {
                 <ul className="plan-list">
                   <li>Tudo do Profissional</li>
                   <li>Multi-loja</li>
-                  <li>IA e insights</li>
-                  <li>API e integrações</li>
+                  <li>Central IA e insights</li>
+                  <li>API e webhooks</li>
                   <li>Gerente de conta</li>
                   <li>SLA prioritário</li>
-                  <li>Personalização</li>
                 </ul>
                 <a href="#cta-final" className="btn-outline">
                   Falar com um consultor
@@ -1202,6 +1229,13 @@ function Landing() {
                 </div>
               </div>
               <div className="urg-plans">
+                <div className="urg-pl">
+                  <h4>Básico</h4>
+                  <div className="pr">
+                    {isAnnual ? "R$ 39,92" : "R$ 49,90"}
+                    <small style={{ fontSize: 13, color: "#cfd4dc", fontWeight: 600 }}>/mês</small>
+                  </div>
+                </div>
                 <div className="urg-pl">
                   <h4>Starter</h4>
                   <div className="pr">

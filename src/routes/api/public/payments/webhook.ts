@@ -45,6 +45,8 @@ async function reportError(
 
 // Mapa de preços avulsos (one-time) → plano + ciclo + duração de acesso
 const ONCE_PRICES: Record<string, { plan: string; cycle: "monthly" | "annual"; days: number }> = {
+  basico_mensal: { plan: "basico", cycle: "monthly", days: 30 },
+  basico_anual: { plan: "basico", cycle: "annual", days: 365 },
   starter_monthly_once: { plan: "starter", cycle: "monthly", days: 30 },
   starter_annual_once: { plan: "starter", cycle: "annual", days: 365 },
   pro_monthly_once: { plan: "profissional", cycle: "monthly", days: 30 },
@@ -55,6 +57,8 @@ const ONCE_PRICES: Record<string, { plan: string; cycle: "monthly" | "annual"; d
 
 // Compat: preços recorrentes antigos (caso ainda haja assinaturas Stripe ativas)
 const PLAN_BY_PRICE: Record<string, { plan: string; cycle: "monthly" | "annual" }> = {
+  basico_mensal: { plan: "basico", cycle: "monthly" },
+  basico_anual: { plan: "basico", cycle: "annual" },
   starter_monthly: { plan: "starter", cycle: "monthly" },
   starter_annual: { plan: "starter", cycle: "annual" },
   pro_monthly: { plan: "profissional", cycle: "monthly" },

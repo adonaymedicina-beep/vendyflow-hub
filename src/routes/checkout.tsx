@@ -20,13 +20,28 @@ import { createCheckoutSession } from "@/lib/payments.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
-type PlanKey = "starter" | "pro" | "emp";
+type PlanKey = "basico" | "starter" | "pro" | "emp";
 type Cycle = "mensal" | "anual";
 
 const planos: Record<
   PlanKey,
   { nome: string; sub: string; mensal: number; anual: number; anualTotal: number; feats: string[] }
 > = {
+  basico: {
+    nome: "Básico",
+    sub: "1 usuário · essencial pra começar",
+    mensal: 49.9,
+    anual: 39.92,
+    anualTotal: 479.04,
+    feats: [
+      "<strong>PDV completo</strong> com múltiplas formas",
+      "Caixa e histórico de vendas",
+      "Estoque básico (até 200 produtos)",
+      "CRM básico de clientes",
+      "Financeiro básico (contas a pagar/receber)",
+      "Suporte por e-mail",
+    ],
+  },
   starter: {
     nome: "Starter",
     sub: "até 3 usuários · sem Z-API",
@@ -76,6 +91,7 @@ const planos: Record<
 };
 
 const PRICE_IDS: Record<PlanKey, Record<Cycle, string>> = {
+  basico: { mensal: "basico_mensal", anual: "basico_anual" },
   starter: { mensal: "starter_monthly_once", anual: "starter_annual_once" },
   pro: { mensal: "pro_monthly_once", anual: "pro_annual_once" },
   emp: { mensal: "emp_monthly_once", anual: "emp_annual_once" },
@@ -86,13 +102,21 @@ const fmt = (v: number) =>
 
 const aliasToKey = (s?: string): PlanKey => {
   const v = (s || "").toLowerCase();
+  if (v === "basico" || v === "básico" || v === "basic") return "basico";
   if (v === "starter") return "starter";
   if (v === "empresarial" || v === "emp" || v === "enterprise") return "emp";
+  if (v === "profissional" || v === "pro") return "pro";
   return "pro";
 };
 
 const keyToCadastroPlan = (p: PlanKey) =>
-  p === "pro" ? "profissional" : p === "emp" ? "empresarial" : "starter";
+  p === "basico"
+    ? "basico"
+    : p === "pro"
+      ? "profissional"
+      : p === "emp"
+        ? "empresarial"
+        : "starter";
 
 export const Route = createFileRoute("/checkout")({
   validateSearch: (s: Record<string, unknown>) => ({
@@ -363,7 +387,7 @@ function CheckoutPage() {
             <>
               <div className="vc-sec-label">Plano</div>
               <div className="vc-plan-switcher">
-                {(["starter", "pro", "emp"] as PlanKey[]).map((k) => (
+                {(["basico", "starter", "pro", "emp"] as PlanKey[]).map((k) => (
                   <div
                     key={k}
                     className={`vc-plan-opt ${plan === k ? "active" : ""}`}
