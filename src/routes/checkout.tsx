@@ -387,7 +387,7 @@ function CheckoutPage() {
             <>
               <div className="vc-sec-label">Plano</div>
               <div className="vc-plan-switcher">
-                {(["starter", "pro", "emp"] as PlanKey[]).map((k) => (
+                {(["basico", "starter", "pro", "emp"] as PlanKey[]).map((k) => (
                   <div
                     key={k}
                     className={`vc-plan-opt ${plan === k ? "active" : ""}`}
