@@ -352,7 +352,7 @@ const CSS = `
 .vendy-landing .urg-cd .cd-box{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:var(--r-md);padding:16px 22px;min-width:90px}
 .vendy-landing .urg-cd .cd-num{font-size:36px;font-weight:900;color:var(--pink);font-variant-numeric:tabular-nums;line-height:1}
 .vendy-landing .urg-cd .cd-lbl{font-size:11px;color:#cfd4dc;text-transform:uppercase;letter-spacing:1px;margin-top:6px;font-weight:700}
-.vendy-landing .urg-plans{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:880px;margin:0 auto 32px}
+.vendy-landing .urg-plans{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;max-width:1080px;margin:0 auto 32px}
 .vendy-landing .urg-pl{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:var(--r-md);padding:24px;text-align:left}
 .vendy-landing .urg-pl.feat{border-color:var(--pink);background:rgba(26,86,219,.1)}
 .vendy-landing .urg-pl h4{font-size:16px;font-weight:800;margin-bottom:6px}
