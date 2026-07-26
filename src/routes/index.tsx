@@ -865,7 +865,7 @@ function Landing() {
               <div>
                 <h3>Com o Vendy360, tudo isso passa a ficar no mesmo lugar — e no seu controle.</h3>
                 <div className="price">
-                  A partir de <strong>R$129,90/mês</strong> · sem fidelidade · configuração em até
+                  A partir de <strong>R$49,90/mês</strong> · sem fidelidade · configuração em até
                   24h
                 </div>
               </div>
