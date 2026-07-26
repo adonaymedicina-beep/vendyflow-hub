@@ -1230,6 +1230,13 @@ function Landing() {
               </div>
               <div className="urg-plans">
                 <div className="urg-pl">
+                  <h4>Básico</h4>
+                  <div className="pr">
+                    {isAnnual ? "R$ 39,92" : "R$ 49,90"}
+                    <small style={{ fontSize: 13, color: "#cfd4dc", fontWeight: 600 }}>/mês</small>
+                  </div>
+                </div>
+                <div className="urg-pl">
                   <h4>Starter</h4>
                   <div className="pr">
                     {isAnnual ? "R$ 103,90" : "R$ 129,90"}
