@@ -307,7 +307,7 @@ const CSS = `
 .vendy-landing .cp{color:#F79009;font-weight:700;font-size:12px}
 
 .vendy-landing .plans{background:#FAFAFA}
-.vendy-landing .plans-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:48px auto 0;max-width:1100px}
+.vendy-landing .plans-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:48px auto 0;max-width:1280px}
 .vendy-landing .plan{background:#fff;border:1px solid var(--border);padding:36px 28px;text-align:center;transition:all .25s;position:relative}
 .vendy-landing .plan:first-child{border-radius:var(--r-lg) 0 0 var(--r-lg)}
 .vendy-landing .plan:last-child{border-radius:0 var(--r-lg) var(--r-lg) 0}
