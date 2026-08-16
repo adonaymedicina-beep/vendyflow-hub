@@ -1,20 +1,12 @@
 /**
- * VENDY360-DOC — Platform Admin · Tenants
+ * VENDY360-DOC — Platform Admin · Tenants (layout)
  * Arquivo: src/routes/admin/tenants.tsx
+ *
+ * Layout do grupo Tenants: apenas renderiza as sub-rotas (lista e detalhe).
  */
 
-import { createFileRoute } from "@tanstack/react-router";
-import { AdminPageHeader } from "@/components/admin/AdminStates";
-import { TenantsView } from "@/components/admin/TenantsView";
+import { createFileRoute, Outlet } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/admin/tenants")({
-  component: () => (
-    <div>
-      <AdminPageHeader
-        title="Tenants"
-        description="Lojistas da plataforma: plano, status, trial e impersonação."
-      />
-      <TenantsView />
-    </div>
-  ),
+  component: () => <Outlet />,
 });
