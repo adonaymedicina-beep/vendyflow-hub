@@ -111,6 +111,7 @@ import { Route as AppConfiguracoesCancelamentoRouteImport } from './routes/app/c
 import { Route as AppConfiguracoesAssistenteRouteImport } from './routes/app/configuracoes.assistente'
 import { Route as AppChamadosNovoRouteImport } from './routes/app/chamados.novo'
 import { Route as AppAdminConsumoIaRouteImport } from './routes/app/admin.consumo-ia'
+import { Route as AdminTenantsTenantIdRouteImport } from './routes/admin/tenants.$tenantId'
 import { Route as LovableEmailTransactionalSendRouteImport } from './routes/lovable/email/transactional/send'
 import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
 import { Route as LovableEmailQueueProcessRouteImport } from './routes/lovable/email/queue/process'
@@ -655,6 +656,11 @@ const AppAdminConsumoIaRoute = AppAdminConsumoIaRouteImport.update({
   path: '/admin/consumo-ia',
   getParentRoute: () => AppRoute,
 } as any)
+const AdminTenantsTenantIdRoute = AdminTenantsTenantIdRouteImport.update({
+  id: '/$tenantId',
+  path: '/$tenantId',
+  getParentRoute: () => AdminTenantsRoute,
+} as any)
 const LovableEmailTransactionalSendRoute =
   LovableEmailTransactionalSendRouteImport.update({
     id: '/lovable/email/transactional/send',
@@ -822,7 +828,7 @@ export interface FileRoutesByFullPath {
   '/admin/integracoes': typeof AdminIntegracoesRoute
   '/admin/seguranca': typeof AdminSegurancaRoute
   '/admin/suporte': typeof AdminSuporteRoute
-  '/admin/tenants': typeof AdminTenantsRoute
+  '/admin/tenants': typeof AdminTenantsRouteWithChildren
   '/admin/usuarios': typeof AdminUsuariosRoute
   '/admin/waitlist': typeof AdminWaitlistRoute
   '/admin/whatsapp': typeof AdminWhatsappRoute
@@ -861,6 +867,7 @@ export interface FileRoutesByFullPath {
   '/portal-contador/$tenantSlug': typeof PortalContadorTenantSlugRouteWithChildren
   '/admin/': typeof AdminIndexRoute
   '/app/': typeof AppIndexRoute
+  '/admin/tenants/$tenantId': typeof AdminTenantsTenantIdRoute
   '/app/admin/consumo-ia': typeof AppAdminConsumoIaRoute
   '/app/chamados/novo': typeof AppChamadosNovoRoute
   '/app/configuracoes/assistente': typeof AppConfiguracoesAssistenteRoute
@@ -949,7 +956,7 @@ export interface FileRoutesByTo {
   '/admin/integracoes': typeof AdminIntegracoesRoute
   '/admin/seguranca': typeof AdminSegurancaRoute
   '/admin/suporte': typeof AdminSuporteRoute
-  '/admin/tenants': typeof AdminTenantsRoute
+  '/admin/tenants': typeof AdminTenantsRouteWithChildren
   '/admin/usuarios': typeof AdminUsuariosRoute
   '/admin/waitlist': typeof AdminWaitlistRoute
   '/admin/whatsapp': typeof AdminWhatsappRoute
@@ -984,6 +991,7 @@ export interface FileRoutesByTo {
   '/nps/$token': typeof NpsTokenRoute
   '/admin': typeof AdminIndexRoute
   '/app': typeof AppIndexRoute
+  '/admin/tenants/$tenantId': typeof AdminTenantsTenantIdRoute
   '/app/admin/consumo-ia': typeof AppAdminConsumoIaRoute
   '/app/chamados/novo': typeof AppChamadosNovoRoute
   '/app/configuracoes/assistente': typeof AppConfiguracoesAssistenteRoute
@@ -1075,7 +1083,7 @@ export interface FileRoutesById {
   '/admin/integracoes': typeof AdminIntegracoesRoute
   '/admin/seguranca': typeof AdminSegurancaRoute
   '/admin/suporte': typeof AdminSuporteRoute
-  '/admin/tenants': typeof AdminTenantsRoute
+  '/admin/tenants': typeof AdminTenantsRouteWithChildren
   '/admin/usuarios': typeof AdminUsuariosRoute
   '/admin/waitlist': typeof AdminWaitlistRoute
   '/admin/whatsapp': typeof AdminWhatsappRoute
@@ -1114,6 +1122,7 @@ export interface FileRoutesById {
   '/portal-contador/$tenantSlug': typeof PortalContadorTenantSlugRouteWithChildren
   '/admin/': typeof AdminIndexRoute
   '/app/': typeof AppIndexRoute
+  '/admin/tenants/$tenantId': typeof AdminTenantsTenantIdRoute
   '/app/admin/consumo-ia': typeof AppAdminConsumoIaRoute
   '/app/chamados/novo': typeof AppChamadosNovoRoute
   '/app/configuracoes/assistente': typeof AppConfiguracoesAssistenteRoute
@@ -1245,6 +1254,7 @@ export interface FileRouteTypes {
     | '/portal-contador/$tenantSlug'
     | '/admin/'
     | '/app/'
+    | '/admin/tenants/$tenantId'
     | '/app/admin/consumo-ia'
     | '/app/chamados/novo'
     | '/app/configuracoes/assistente'
@@ -1368,6 +1378,7 @@ export interface FileRouteTypes {
     | '/nps/$token'
     | '/admin'
     | '/app'
+    | '/admin/tenants/$tenantId'
     | '/app/admin/consumo-ia'
     | '/app/chamados/novo'
     | '/app/configuracoes/assistente'
@@ -1497,6 +1508,7 @@ export interface FileRouteTypes {
     | '/portal-contador/$tenantSlug'
     | '/admin/'
     | '/app/'
+    | '/admin/tenants/$tenantId'
     | '/app/admin/consumo-ia'
     | '/app/chamados/novo'
     | '/app/configuracoes/assistente'
@@ -2324,6 +2336,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAdminConsumoIaRouteImport
       parentRoute: typeof AppRoute
     }
+    '/admin/tenants/$tenantId': {
+      id: '/admin/tenants/$tenantId'
+      path: '/$tenantId'
+      fullPath: '/admin/tenants/$tenantId'
+      preLoaderRoute: typeof AdminTenantsTenantIdRouteImport
+      parentRoute: typeof AdminTenantsRoute
+    }
     '/lovable/email/transactional/send': {
       id: '/lovable/email/transactional/send'
       path: '/lovable/email/transactional/send'
@@ -2502,6 +2521,18 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AdminTenantsRouteChildren {
+  AdminTenantsTenantIdRoute: typeof AdminTenantsTenantIdRoute
+}
+
+const AdminTenantsRouteChildren: AdminTenantsRouteChildren = {
+  AdminTenantsTenantIdRoute: AdminTenantsTenantIdRoute,
+}
+
+const AdminTenantsRouteWithChildren = AdminTenantsRoute._addFileChildren(
+  AdminTenantsRouteChildren,
+)
+
 interface AdminRouteChildren {
   AdminAnalyticsRoute: typeof AdminAnalyticsRoute
   AdminAssinaturasRoute: typeof AdminAssinaturasRoute
@@ -2512,7 +2543,7 @@ interface AdminRouteChildren {
   AdminIntegracoesRoute: typeof AdminIntegracoesRoute
   AdminSegurancaRoute: typeof AdminSegurancaRoute
   AdminSuporteRoute: typeof AdminSuporteRoute
-  AdminTenantsRoute: typeof AdminTenantsRoute
+  AdminTenantsRoute: typeof AdminTenantsRouteWithChildren
   AdminUsuariosRoute: typeof AdminUsuariosRoute
   AdminWaitlistRoute: typeof AdminWaitlistRoute
   AdminWhatsappRoute: typeof AdminWhatsappRoute
@@ -2529,7 +2560,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminIntegracoesRoute: AdminIntegracoesRoute,
   AdminSegurancaRoute: AdminSegurancaRoute,
   AdminSuporteRoute: AdminSuporteRoute,
-  AdminTenantsRoute: AdminTenantsRoute,
+  AdminTenantsRoute: AdminTenantsRouteWithChildren,
   AdminUsuariosRoute: AdminUsuariosRoute,
   AdminWaitlistRoute: AdminWaitlistRoute,
   AdminWhatsappRoute: AdminWhatsappRoute,
