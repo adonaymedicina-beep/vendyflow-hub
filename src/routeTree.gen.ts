@@ -64,6 +64,7 @@ import { Route as AdminUsuariosRouteImport } from './routes/admin/usuarios'
 import { Route as AdminTenantsRouteImport } from './routes/admin/tenants'
 import { Route as AdminSuporteRouteImport } from './routes/admin/suporte'
 import { Route as AdminSegurancaRouteImport } from './routes/admin/seguranca'
+import { Route as AdminIntegracoesRouteImport } from './routes/admin/integracoes'
 import { Route as AdminFeatureFlagsRouteImport } from './routes/admin/feature-flags'
 import { Route as AdminConfiguracoesRouteImport } from './routes/admin/configuracoes'
 import { Route as AdminComunicacoesRouteImport } from './routes/admin/comunicacoes'
@@ -410,6 +411,11 @@ const AdminSuporteRoute = AdminSuporteRouteImport.update({
 const AdminSegurancaRoute = AdminSegurancaRouteImport.update({
   id: '/seguranca',
   path: '/seguranca',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminIntegracoesRoute = AdminIntegracoesRouteImport.update({
+  id: '/integracoes',
+  path: '/integracoes',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminFeatureFlagsRoute = AdminFeatureFlagsRouteImport.update({
@@ -813,6 +819,7 @@ export interface FileRoutesByFullPath {
   '/admin/comunicacoes': typeof AdminComunicacoesRoute
   '/admin/configuracoes': typeof AdminConfiguracoesRoute
   '/admin/feature-flags': typeof AdminFeatureFlagsRoute
+  '/admin/integracoes': typeof AdminIntegracoesRoute
   '/admin/seguranca': typeof AdminSegurancaRoute
   '/admin/suporte': typeof AdminSuporteRoute
   '/admin/tenants': typeof AdminTenantsRoute
@@ -939,6 +946,7 @@ export interface FileRoutesByTo {
   '/admin/comunicacoes': typeof AdminComunicacoesRoute
   '/admin/configuracoes': typeof AdminConfiguracoesRoute
   '/admin/feature-flags': typeof AdminFeatureFlagsRoute
+  '/admin/integracoes': typeof AdminIntegracoesRoute
   '/admin/seguranca': typeof AdminSegurancaRoute
   '/admin/suporte': typeof AdminSuporteRoute
   '/admin/tenants': typeof AdminTenantsRoute
@@ -1064,6 +1072,7 @@ export interface FileRoutesById {
   '/admin/comunicacoes': typeof AdminComunicacoesRoute
   '/admin/configuracoes': typeof AdminConfiguracoesRoute
   '/admin/feature-flags': typeof AdminFeatureFlagsRoute
+  '/admin/integracoes': typeof AdminIntegracoesRoute
   '/admin/seguranca': typeof AdminSegurancaRoute
   '/admin/suporte': typeof AdminSuporteRoute
   '/admin/tenants': typeof AdminTenantsRoute
@@ -1194,6 +1203,7 @@ export interface FileRouteTypes {
     | '/admin/comunicacoes'
     | '/admin/configuracoes'
     | '/admin/feature-flags'
+    | '/admin/integracoes'
     | '/admin/seguranca'
     | '/admin/suporte'
     | '/admin/tenants'
@@ -1320,6 +1330,7 @@ export interface FileRouteTypes {
     | '/admin/comunicacoes'
     | '/admin/configuracoes'
     | '/admin/feature-flags'
+    | '/admin/integracoes'
     | '/admin/seguranca'
     | '/admin/suporte'
     | '/admin/tenants'
@@ -1444,6 +1455,7 @@ export interface FileRouteTypes {
     | '/admin/comunicacoes'
     | '/admin/configuracoes'
     | '/admin/feature-flags'
+    | '/admin/integracoes'
     | '/admin/seguranca'
     | '/admin/suporte'
     | '/admin/tenants'
@@ -1983,6 +1995,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminSegurancaRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/integracoes': {
+      id: '/admin/integracoes'
+      path: '/integracoes'
+      fullPath: '/admin/integracoes'
+      preLoaderRoute: typeof AdminIntegracoesRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/feature-flags': {
       id: '/admin/feature-flags'
       path: '/feature-flags'
@@ -2490,6 +2509,7 @@ interface AdminRouteChildren {
   AdminComunicacoesRoute: typeof AdminComunicacoesRoute
   AdminConfiguracoesRoute: typeof AdminConfiguracoesRoute
   AdminFeatureFlagsRoute: typeof AdminFeatureFlagsRoute
+  AdminIntegracoesRoute: typeof AdminIntegracoesRoute
   AdminSegurancaRoute: typeof AdminSegurancaRoute
   AdminSuporteRoute: typeof AdminSuporteRoute
   AdminTenantsRoute: typeof AdminTenantsRoute
@@ -2506,6 +2526,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminComunicacoesRoute: AdminComunicacoesRoute,
   AdminConfiguracoesRoute: AdminConfiguracoesRoute,
   AdminFeatureFlagsRoute: AdminFeatureFlagsRoute,
+  AdminIntegracoesRoute: AdminIntegracoesRoute,
   AdminSegurancaRoute: AdminSegurancaRoute,
   AdminSuporteRoute: AdminSuporteRoute,
   AdminTenantsRoute: AdminTenantsRoute,
