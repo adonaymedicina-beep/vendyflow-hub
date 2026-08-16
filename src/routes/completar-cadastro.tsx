@@ -162,7 +162,7 @@ function CompletarCadastro() {
         .catch((err) => console.error("welcome-email:", err));
 
       toast.success("Loja criada com sucesso.");
-      navigate({ to: "/onboarding" });
+      navigate({ to: "/onboarding", search: { phase: undefined } });
     } catch (err) {
       console.error(err);
       toast.error(traduzirErro(err));
