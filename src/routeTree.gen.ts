@@ -79,6 +79,7 @@ import { Route as AppMetasIndexRouteImport } from './routes/app/metas/index'
 import { Route as AppLubotIndexRouteImport } from './routes/app/lubot.index'
 import { Route as AppFinanceiroIndexRouteImport } from './routes/app/financeiro/index'
 import { Route as AppConfiguracoesIndexRouteImport } from './routes/app/configuracoes.index'
+import { Route as AdminTenantsIndexRouteImport } from './routes/admin/tenants.index'
 import { Route as LovableEmailSuppressionRouteImport } from './routes/lovable/email/suppression'
 import { Route as AppRhPontoRouteImport } from './routes/app/rh/ponto'
 import { Route as AppRhJornadaRouteImport } from './routes/app/rh/jornada'
@@ -490,6 +491,11 @@ const AppConfiguracoesIndexRoute = AppConfiguracoesIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AppConfiguracoesRoute,
 } as any)
+const AdminTenantsIndexRoute = AdminTenantsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminTenantsRoute,
+} as any)
 const LovableEmailSuppressionRoute = LovableEmailSuppressionRouteImport.update({
   id: '/lovable/email/suppression',
   path: '/lovable/email/suppression',
@@ -900,6 +906,7 @@ export interface FileRoutesByFullPath {
   '/app/rh/jornada': typeof AppRhJornadaRoute
   '/app/rh/ponto': typeof AppRhPontoRouteWithChildren
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
+  '/admin/tenants/': typeof AdminTenantsIndexRoute
   '/app/configuracoes/': typeof AppConfiguracoesIndexRoute
   '/app/financeiro/': typeof AppFinanceiroIndexRoute
   '/app/lubot/': typeof AppLubotIndexRoute
@@ -956,7 +963,6 @@ export interface FileRoutesByTo {
   '/admin/integracoes': typeof AdminIntegracoesRoute
   '/admin/seguranca': typeof AdminSegurancaRoute
   '/admin/suporte': typeof AdminSuporteRoute
-  '/admin/tenants': typeof AdminTenantsRouteWithChildren
   '/admin/usuarios': typeof AdminUsuariosRoute
   '/admin/waitlist': typeof AdminWaitlistRoute
   '/admin/whatsapp': typeof AdminWhatsappRoute
@@ -1024,6 +1030,7 @@ export interface FileRoutesByTo {
   '/app/rh/jornada': typeof AppRhJornadaRoute
   '/app/rh/ponto': typeof AppRhPontoRouteWithChildren
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
+  '/admin/tenants': typeof AdminTenantsIndexRoute
   '/app/configuracoes': typeof AppConfiguracoesIndexRoute
   '/app/financeiro': typeof AppFinanceiroIndexRoute
   '/app/lubot': typeof AppLubotIndexRoute
@@ -1155,6 +1162,7 @@ export interface FileRoutesById {
   '/app/rh/jornada': typeof AppRhJornadaRoute
   '/app/rh/ponto': typeof AppRhPontoRouteWithChildren
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
+  '/admin/tenants/': typeof AdminTenantsIndexRoute
   '/app/configuracoes/': typeof AppConfiguracoesIndexRoute
   '/app/financeiro/': typeof AppFinanceiroIndexRoute
   '/app/lubot/': typeof AppLubotIndexRoute
@@ -1287,6 +1295,7 @@ export interface FileRouteTypes {
     | '/app/rh/jornada'
     | '/app/rh/ponto'
     | '/lovable/email/suppression'
+    | '/admin/tenants/'
     | '/app/configuracoes/'
     | '/app/financeiro/'
     | '/app/lubot/'
@@ -1343,7 +1352,6 @@ export interface FileRouteTypes {
     | '/admin/integracoes'
     | '/admin/seguranca'
     | '/admin/suporte'
-    | '/admin/tenants'
     | '/admin/usuarios'
     | '/admin/waitlist'
     | '/admin/whatsapp'
@@ -1411,6 +1419,7 @@ export interface FileRouteTypes {
     | '/app/rh/jornada'
     | '/app/rh/ponto'
     | '/lovable/email/suppression'
+    | '/admin/tenants'
     | '/app/configuracoes'
     | '/app/financeiro'
     | '/app/lubot'
@@ -1541,6 +1550,7 @@ export interface FileRouteTypes {
     | '/app/rh/jornada'
     | '/app/rh/ponto'
     | '/lovable/email/suppression'
+    | '/admin/tenants/'
     | '/app/configuracoes/'
     | '/app/financeiro/'
     | '/app/lubot/'
@@ -2112,6 +2122,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppConfiguracoesIndexRouteImport
       parentRoute: typeof AppConfiguracoesRoute
     }
+    '/admin/tenants/': {
+      id: '/admin/tenants/'
+      path: '/'
+      fullPath: '/admin/tenants/'
+      preLoaderRoute: typeof AdminTenantsIndexRouteImport
+      parentRoute: typeof AdminTenantsRoute
+    }
     '/lovable/email/suppression': {
       id: '/lovable/email/suppression'
       path: '/lovable/email/suppression'
@@ -2523,10 +2540,12 @@ declare module '@tanstack/react-router' {
 
 interface AdminTenantsRouteChildren {
   AdminTenantsTenantIdRoute: typeof AdminTenantsTenantIdRoute
+  AdminTenantsIndexRoute: typeof AdminTenantsIndexRoute
 }
 
 const AdminTenantsRouteChildren: AdminTenantsRouteChildren = {
   AdminTenantsTenantIdRoute: AdminTenantsTenantIdRoute,
+  AdminTenantsIndexRoute: AdminTenantsIndexRoute,
 }
 
 const AdminTenantsRouteWithChildren = AdminTenantsRoute._addFileChildren(

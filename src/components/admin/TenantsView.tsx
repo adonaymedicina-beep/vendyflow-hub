@@ -98,13 +98,19 @@ export function TenantsView() {
                   key={t.id}
                   className="p-6 flex items-center justify-between hover:bg-slate-50 transition-all group"
                 >
-                  <div className="flex items-center gap-4">
+                  <Link
+                    to="/admin/tenants/$tenantId"
+                    params={{ tenantId: t.id }}
+                    className="flex items-center gap-4 min-w-0 flex-1"
+                  >
                     <div className="w-12 h-12 bg-slate-900 rounded-2xl flex items-center justify-center text-white font-black text-lg">
                       {t.store_name[0].toUpperCase()}
                     </div>
                     <div>
                       <div className="flex items-center gap-2">
-                        <h4 className="font-black text-slate-900">{t.store_name}</h4>
+                        <h4 className="font-black text-slate-900 group-hover:text-blue-600 transition-colors">
+                          {t.store_name}
+                        </h4>
                         <Badge
                           variant="outline"
                           className="font-black text-[8px] uppercase border-slate-200"
@@ -116,7 +122,8 @@ export function TenantsView() {
                         slug: {t.slug} • Criado em: {new Date(t.created_at).toLocaleDateString()}
                       </p>
                     </div>
-                  </div>
+                  </Link>
+
 
                   <div className="flex items-center gap-8">
                     <div className="hidden lg:block text-right">
