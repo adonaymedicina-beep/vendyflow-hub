@@ -66,6 +66,7 @@ import { Route as AdminSuporteRouteImport } from './routes/admin/suporte'
 import { Route as AdminFeatureFlagsRouteImport } from './routes/admin/feature-flags'
 import { Route as AdminConfiguracoesRouteImport } from './routes/admin/configuracoes'
 import { Route as AdminComunicacoesRouteImport } from './routes/admin/comunicacoes'
+import { Route as AdminAuditLogRouteImport } from './routes/admin/audit-log'
 import { Route as AdminAssinaturasRouteImport } from './routes/admin/assinaturas'
 import { Route as AdminAnalyticsRouteImport } from './routes/admin/analytics'
 import { Route as PortalContadorTenantSlugIndexRouteImport } from './routes/portal-contador/$tenantSlug/index'
@@ -418,6 +419,11 @@ const AdminConfiguracoesRoute = AdminConfiguracoesRouteImport.update({
 const AdminComunicacoesRoute = AdminComunicacoesRouteImport.update({
   id: '/comunicacoes',
   path: '/comunicacoes',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminAuditLogRoute = AdminAuditLogRouteImport.update({
+  id: '/audit-log',
+  path: '/audit-log',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminAssinaturasRoute = AdminAssinaturasRouteImport.update({
@@ -797,6 +803,7 @@ export interface FileRoutesByFullPath {
   '/unsubscribe': typeof UnsubscribeRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/assinaturas': typeof AdminAssinaturasRoute
+  '/admin/audit-log': typeof AdminAuditLogRoute
   '/admin/comunicacoes': typeof AdminComunicacoesRoute
   '/admin/configuracoes': typeof AdminConfiguracoesRoute
   '/admin/feature-flags': typeof AdminFeatureFlagsRoute
@@ -921,6 +928,7 @@ export interface FileRoutesByTo {
   '/unsubscribe': typeof UnsubscribeRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/assinaturas': typeof AdminAssinaturasRoute
+  '/admin/audit-log': typeof AdminAuditLogRoute
   '/admin/comunicacoes': typeof AdminComunicacoesRoute
   '/admin/configuracoes': typeof AdminConfiguracoesRoute
   '/admin/feature-flags': typeof AdminFeatureFlagsRoute
@@ -1044,6 +1052,7 @@ export interface FileRoutesById {
   '/unsubscribe': typeof UnsubscribeRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/assinaturas': typeof AdminAssinaturasRoute
+  '/admin/audit-log': typeof AdminAuditLogRoute
   '/admin/comunicacoes': typeof AdminComunicacoesRoute
   '/admin/configuracoes': typeof AdminConfiguracoesRoute
   '/admin/feature-flags': typeof AdminFeatureFlagsRoute
@@ -1172,6 +1181,7 @@ export interface FileRouteTypes {
     | '/unsubscribe'
     | '/admin/analytics'
     | '/admin/assinaturas'
+    | '/admin/audit-log'
     | '/admin/comunicacoes'
     | '/admin/configuracoes'
     | '/admin/feature-flags'
@@ -1296,6 +1306,7 @@ export interface FileRouteTypes {
     | '/unsubscribe'
     | '/admin/analytics'
     | '/admin/assinaturas'
+    | '/admin/audit-log'
     | '/admin/comunicacoes'
     | '/admin/configuracoes'
     | '/admin/feature-flags'
@@ -1418,6 +1429,7 @@ export interface FileRouteTypes {
     | '/unsubscribe'
     | '/admin/analytics'
     | '/admin/assinaturas'
+    | '/admin/audit-log'
     | '/admin/comunicacoes'
     | '/admin/configuracoes'
     | '/admin/feature-flags'
@@ -1973,6 +1985,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminComunicacoesRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/audit-log': {
+      id: '/admin/audit-log'
+      path: '/audit-log'
+      fullPath: '/admin/audit-log'
+      preLoaderRoute: typeof AdminAuditLogRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/assinaturas': {
       id: '/admin/assinaturas'
       path: '/assinaturas'
@@ -2448,6 +2467,7 @@ declare module '@tanstack/react-router' {
 interface AdminRouteChildren {
   AdminAnalyticsRoute: typeof AdminAnalyticsRoute
   AdminAssinaturasRoute: typeof AdminAssinaturasRoute
+  AdminAuditLogRoute: typeof AdminAuditLogRoute
   AdminComunicacoesRoute: typeof AdminComunicacoesRoute
   AdminConfiguracoesRoute: typeof AdminConfiguracoesRoute
   AdminFeatureFlagsRoute: typeof AdminFeatureFlagsRoute
@@ -2462,6 +2482,7 @@ interface AdminRouteChildren {
 const AdminRouteChildren: AdminRouteChildren = {
   AdminAnalyticsRoute: AdminAnalyticsRoute,
   AdminAssinaturasRoute: AdminAssinaturasRoute,
+  AdminAuditLogRoute: AdminAuditLogRoute,
   AdminComunicacoesRoute: AdminComunicacoesRoute,
   AdminConfiguracoesRoute: AdminConfiguracoesRoute,
   AdminFeatureFlagsRoute: AdminFeatureFlagsRoute,
