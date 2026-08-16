@@ -1,85 +1,76 @@
 /**
- * VENDY360-DOC — Painel Super Admin
+ * VENDY360-DOC — Layout do Platform Admin
  * Arquivo: src/routes/admin.tsx
  *
- * Acesso restrito (tabela platform_admins) à dashboard administrativa: tenants, assinaturas, suporte, comunicação, feature flags, waitlist e settings da plataforma.
- *
- * Convenções deste arquivo:
- *  - Cada função handler/hook abaixo possui comentário explicando seu papel.
- *  - Chamadas a supabase.* representam acesso ao backend (Lovable Cloud).
- *  - Botões/ícones sem ação implementada são marcados com "SEM FUNÇÃO".
+ * Shell do painel da plataforma: guarda de acesso (platform_admins), sidebar
+ * agrupada (expandida/recolhida/drawer no mobile), header global com
+ * breadcrumb + busca (Ctrl+K) + notificações + status, e <Outlet/> para os
+ * módulos em /admin/*.
  */
 
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import {
-  BarChart3,
-  Users,
-  Building2,
-  DollarSign,
-  Settings,
-  ShieldCheck,
-  Search,
-  Filter,
-  ArrowUpRight,
-  TrendingUp,
-  AlertCircle,
-  CheckCircle2,
-  Lock,
-  PauseCircle,
-  PlayCircle,
-  Clock,
-  Database,
-  Smartphone,
-  Mail,
-  Flag,
-  MessageSquare,
-  LifeBuoy,
-} from "lucide-react";
-import { useState, useEffect } from "react";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { createFileRoute, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
+import { Lock } from "lucide-react";
+import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { cn } from "@/lib/utils";
+import { Sheet, SheetContent } from "@/components/ui/sheet";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import { useAuth } from "@/contexts/AuthContext";
-import { DashboardView } from "@/components/admin/DashboardView";
-import { Logo } from "@/components/Logo";
-import { TenantsView } from "@/components/admin/TenantsView";
-import { SubscriptionsView } from "@/components/admin/SubscriptionsView";
-import { WaitlistView } from "@/components/admin/WaitlistView";
-import { CommunicationView } from "@/components/admin/CommunicationView";
-import { FeatureFlagsView } from "@/components/admin/FeatureFlagsView";
-import { SettingsView } from "@/components/admin/SettingsView";
-import { SupportView } from "@/components/admin/SupportView";
-import { WhatsAppView } from "@/components/admin/WhatsAppView";
 import { supabase } from "@/integrations/supabase/client";
+import { AdminSidebar } from "@/components/admin/layout/AdminSidebar";
+import { AdminHeader, type AdminNotification } from "@/components/admin/layout/AdminHeader";
+import { AdminSearch } from "@/components/admin/layout/AdminSearch";
+import { adminPageTitle } from "@/components/admin/nav-config";
 
 export const Route = createFileRoute("/admin")({
   component: AdminPlatform,
   head: () => ({
     meta: [
-      { title: "Admin — Vendy360" },
+      { title: "Platform Admin — Vendy360" },
       {
         name: "description",
         content:
-          "Painel administrativo interno do Vendy360 para gestão de tenants, assinaturas e suporte.",
+          "Painel administrativo da plataforma Vendy360: tenants, assinaturas, suporte, segurança e integrações.",
       },
       { name: "robots", content: "noindex, nofollow" },
-      { property: "og:title", content: "Admin — Vendy360" },
+      { property: "og:title", content: "Platform Admin — Vendy360" },
       { property: "og:description", content: "Painel administrativo interno do Vendy360." },
     ],
   }),
 });
 
-function AdminPlatform() {
-  const [activeTab, setActiveTab] = useState("dashboard");
-  const navigate = useNavigate();
-  const { user, loading, signOut } = useAuth();
-  const [isAuthorized, setIsAuthorized] = useState<boolean | null>(null);
-  const [supportUnread, setSupportUnread] = useState(0);
+const COLLAPSE_KEY = "vendy360:admin:sidebar-collapsed";
 
+function AdminPlatform() {
+  const navigate = useNavigate();
+  const { user, loading } = useAuth();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+
+  const [isAuthorized, setIsAuthorized] = useState<boolean | null>(null);
+  const [collapsed, setCollapsed] = useState(false);
+  const [mobileNav, setMobileNav] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [supportUnread, setSupportUnread] = useState(0);
+  const [notifications, setNotifications] = useState<AdminNotification[]>([]);
+  const [readIds, setReadIds] = useState<string[]>([]);
+
+  // Restaura preferência de sidebar recolhida
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    setCollapsed(window.localStorage.getItem(COLLAPSE_KEY) === "1");
+  }, []);
+
+  const toggleCollapsed = useCallback(() => {
+    setCollapsed((prev) => {
+      const next = !prev;
+      if (typeof window !== "undefined") {
+        window.localStorage.setItem(COLLAPSE_KEY, next ? "1" : "0");
+      }
+      return next;
+    });
+  }, []);
+
+  // Guarda de acesso: apenas usuários em platform_admins
   useEffect(() => {
     const checkAdmin = async () => {
       try {
@@ -88,7 +79,6 @@ function AdminPlatform() {
           .select("user_id")
           .eq("user_id", user!.id)
           .maybeSingle();
-
         if (error) throw error;
         setIsAuthorized(Boolean(data));
       } catch (err) {
@@ -102,29 +92,98 @@ function AdminPlatform() {
       navigate({ to: "/login", search: { redirect: "/admin" } });
       return;
     }
-
     checkAdmin();
   }, [loading, navigate, user]);
 
-  // Badge de chamados não-lidos no menu admin
+  // Atalho global Ctrl/Cmd + K para a busca
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setSearchOpen((o) => !o);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  // Badge de chamados + feed de notificações (chamados, tenants novos, falhas de pagamento)
   useEffect(() => {
     if (!isAuthorized) return;
+
     const refresh = async () => {
-      const { data } = await supabase.from("support_tickets").select("unread_admin");
-      const total = (data ?? []).reduce((s, t: any) => s + (t.unread_admin || 0), 0);
-      setSupportUnread(total);
+      const [tickets, tenants, payments] = await Promise.all([
+        supabase
+          .from("support_tickets")
+          .select("id, subject, status, unread_admin, last_message_at")
+          .order("last_message_at", { ascending: false })
+          .limit(10),
+        supabase
+          .from("tenants")
+          .select("id, store_name, plan, created_at")
+          .order("created_at", { ascending: false })
+          .limit(5),
+        supabase
+          .from("payment_events")
+          .select("id, event_type, created_at")
+          .order("created_at", { ascending: false })
+          .limit(5),
+      ]);
+
+      const list = tickets.data ?? [];
+      setSupportUnread(list.reduce((sum, t) => sum + (t.unread_admin || 0), 0));
+
+      const fmt = (iso: string | null) =>
+        iso ? new Date(iso).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "";
+
+      const items: AdminNotification[] = [
+        ...list
+          .filter((t) => (t.unread_admin || 0) > 0)
+          .map((t) => ({
+            id: `ticket-${t.id}`,
+            title: "Chamado aguardando resposta",
+            description: t.subject ?? "Novo chamado de suporte",
+            at: fmt(t.last_message_at),
+            to: "/admin/suporte",
+            read: false,
+          })),
+        ...(tenants.data ?? []).map((t) => ({
+          id: `tenant-${t.id}`,
+          title: "Novo tenant criado",
+          description: `${t.store_name} • plano ${t.plan}`,
+          at: fmt(t.created_at),
+          to: "/admin/tenants",
+          read: false,
+        })),
+        ...(payments.data ?? [])
+          .filter((p: any) => String(p.event_type ?? "").includes("fail"))
+          .map((p: any) => ({
+            id: `payment-${p.id}`,
+            title: "Falha de pagamento",
+            description: p.event_type,
+            at: fmt(p.created_at),
+            to: "/admin/assinaturas",
+            read: false,
+          })),
+      ].slice(0, 12);
+
+      setNotifications(items);
     };
+
     refresh();
     const ch = supabase
-      .channel("admin-support-badge")
-      .on("postgres_changes", { event: "*", schema: "public", table: "support_tickets" }, () =>
-        refresh(),
-      )
+      .channel("admin-shell-feed")
+      .on("postgres_changes", { event: "*", schema: "public", table: "support_tickets" }, refresh)
       .subscribe();
     return () => {
       supabase.removeChannel(ch);
     };
   }, [isAuthorized]);
+
+  const feed = useMemo(
+    () => notifications.map((n) => ({ ...n, read: n.read || readIds.includes(n.id) })),
+    [notifications, readIds],
+  );
 
   if (isAuthorized === false) {
     return (
@@ -134,16 +193,16 @@ function AdminPlatform() {
             <Lock className="w-10 h-10 text-red-600" />
           </div>
           <div>
-            <h2 className="text-2xl font-black text-slate-900">Acesso Negado</h2>
+            <h2 className="text-2xl font-black text-slate-900">Acesso negado</h2>
             <p className="text-slate-500 font-bold mt-2">
-              Esta área é restrita ao login administrador autorizado.
+              Esta área é restrita a administradores autorizados da plataforma.
             </p>
           </div>
           <Button
             className="w-full h-12 bg-slate-900 font-black rounded-xl"
             onClick={() => (window.location.href = "/")}
           >
-            Voltar para o Sistema
+            Voltar para o sistema
           </Button>
         </Card>
       </div>
@@ -154,9 +213,9 @@ function AdminPlatform() {
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-50">
         <div className="flex flex-col items-center gap-4">
-          <div className="w-12 h-12 border-4 border-slate-900 border-t-transparent rounded-full animate-spin"></div>
+          <div className="w-12 h-12 border-4 border-slate-900 border-t-transparent rounded-full animate-spin" />
           <p className="text-slate-500 font-black animate-pulse uppercase tracking-widest text-xs">
-            Validando Credenciais Admin...
+            Validando credenciais admin...
           </p>
         </div>
       </div>
@@ -164,113 +223,51 @@ function AdminPlatform() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] flex flex-col md:flex-row overflow-hidden">
-      {/* Sidebar Administrativo */}
-      <aside className="w-full md:w-80 bg-white border-r border-slate-100 flex flex-col h-screen sticky top-0">
-        <div className="p-8 border-b border-slate-50">
-          <div className="flex flex-col gap-2">
-            <Logo height={96} />
-            <div>
-              <p className="text-[10px] font-black text-blue-600 uppercase tracking-widest">
-                Platform Admin
-              </p>
-            </div>
-          </div>
+    <TooltipProvider delayDuration={200}>
+      <div className="min-h-screen bg-[#F8FAFC] flex">
+        {/* Sidebar desktop */}
+        <aside
+          className={`hidden lg:flex shrink-0 h-screen sticky top-0 transition-all duration-200 ${
+            collapsed ? "w-[76px]" : "w-72"
+          }`}
+        >
+          <AdminSidebar
+            collapsed={collapsed}
+            onToggleCollapsed={toggleCollapsed}
+            pathname={pathname}
+            supportBadge={supportUnread}
+          />
+        </aside>
+
+        {/* Sidebar mobile (drawer) */}
+        <Sheet open={mobileNav} onOpenChange={setMobileNav}>
+          <SheetContent side="left" className="p-0 w-72">
+            <AdminSidebar
+              collapsed={false}
+              onToggleCollapsed={() => setMobileNav(false)}
+              pathname={pathname}
+              supportBadge={supportUnread}
+              onNavigate={() => setMobileNav(false)}
+            />
+          </SheetContent>
+        </Sheet>
+
+        <div className="flex-1 min-w-0 flex flex-col">
+          <AdminHeader
+            pageTitle={adminPageTitle(pathname)}
+            onOpenSearch={() => setSearchOpen(true)}
+            onOpenMobileNav={() => setMobileNav(true)}
+            notifications={feed}
+            onMarkAllRead={() => setReadIds(notifications.map((n) => n.id))}
+            onMarkRead={(id) => setReadIds((prev) => [...prev, id])}
+          />
+          <main className="flex-1 p-4 md:p-8 lg:p-10">
+            <Outlet />
+          </main>
         </div>
 
-        <nav className="flex-1 p-4 space-y-1">
-          {[
-            { id: "dashboard", label: "Dashboard", icon: BarChart3, badge: 0 },
-            { id: "tenants", label: "Gestão de Tenants", icon: Building2, badge: 0 },
-            { id: "subscriptions", label: "Assinaturas", icon: DollarSign, badge: 0 },
-            { id: "support", label: "Suporte / Chamados", icon: LifeBuoy, badge: supportUnread },
-            { id: "waitlist", label: "Waitlist", icon: Clock, badge: 0 },
-            { id: "communication", label: "Comunicações", icon: MessageSquare, badge: 0 },
-            { id: "features", label: "Feature Flags", icon: Flag, badge: 0 },
-            { id: "whatsapp", label: "WhatsApp / Z-API", icon: Smartphone, badge: 0 },
-            { id: "settings", label: "Configurações", icon: Settings, badge: 0 },
-          ].map((item) => (
-            <button
-              key={item.id}
-              onClick={() => setActiveTab(item.id)}
-              className={cn(
-                "w-full flex items-center gap-3 px-4 py-3 rounded-xl font-black text-sm transition-all",
-                activeTab === item.id
-                  ? "bg-slate-900 text-white shadow-lg shadow-slate-200"
-                  : "text-slate-400 hover:bg-slate-50 hover:text-slate-600",
-              )}
-            >
-              <item.icon className="w-4 h-4" />
-              <span className="flex-1 text-left">{item.label}</span>
-              {item.badge > 0 && (
-                <span className="bg-red-500 text-white text-[10px] font-black rounded-full px-2 py-0.5">
-                  {item.badge}
-                </span>
-              )}
-            </button>
-          ))}
-        </nav>
-
-        <div className="p-6 border-t border-slate-50">
-          <div className="bg-slate-50 rounded-2xl p-4 border border-slate-100">
-            <div className="flex items-center gap-3 mb-3">
-              <div className="w-8 h-8 bg-emerald-100 rounded-lg flex items-center justify-center">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-              </div>
-              <div>
-                <p className="text-[10px] font-black text-slate-900 uppercase">MFA Ativo</p>
-                <p className="text-[8px] font-bold text-slate-400 uppercase">AAL2 Protegido</p>
-              </div>
-            </div>
-            <Button
-              variant="ghost"
-              className="w-full h-8 text-[10px] font-black uppercase text-slate-400 hover:text-red-500"
-              onClick={async () => {
-                try {
-                  await signOut();
-                } finally {
-                  navigate({ to: "/" });
-                }
-              }}
-            >
-              Sair do Painel
-            </Button>
-          </div>
-        </div>
-      </aside>
-
-      {/* Área de Conteúdo */}
-      <main className="flex-1 overflow-y-auto p-8 lg:p-12">
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-8">
-          <TabsContent value="dashboard" className="m-0 focus-visible:outline-none">
-            <DashboardView />
-          </TabsContent>
-          <TabsContent value="tenants" className="m-0 focus-visible:outline-none">
-            <TenantsView />
-          </TabsContent>
-          <TabsContent value="subscriptions" className="m-0 focus-visible:outline-none">
-            <SubscriptionsView />
-          </TabsContent>
-          <TabsContent value="support" className="m-0 focus-visible:outline-none">
-            <SupportView />
-          </TabsContent>
-          <TabsContent value="waitlist" className="m-0 focus-visible:outline-none">
-            <WaitlistView />
-          </TabsContent>
-          <TabsContent value="communication" className="m-0 focus-visible:outline-none">
-            <CommunicationView />
-          </TabsContent>
-          <TabsContent value="features" className="m-0 focus-visible:outline-none">
-            <FeatureFlagsView />
-          </TabsContent>
-          <TabsContent value="whatsapp" className="m-0 focus-visible:outline-none">
-            <WhatsAppView />
-          </TabsContent>
-          <TabsContent value="settings" className="m-0 focus-visible:outline-none">
-            <SettingsView />
-          </TabsContent>
-        </Tabs>
-      </main>
-    </div>
+        <AdminSearch open={searchOpen} onOpenChange={setSearchOpen} />
+      </div>
+    </TooltipProvider>
   );
 }

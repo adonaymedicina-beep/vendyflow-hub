@@ -322,7 +322,7 @@ function Cadastro() {
       toast.success("Cadastro realizado!");
       // Trial gratuito vai direto para onboarding; "pagar agora" vai para checkout
       if (!isPagamentoImediato) {
-        navigate({ to: "/onboarding" });
+        navigate({ to: "/onboarding", search: { phase: undefined } });
       } else {
         navigate({ to: "/checkout", search: { plano: selectedPlan, ciclo: undefined } });
       }
@@ -869,7 +869,7 @@ function Cadastro() {
                   💳 Ir para o pagamento →
                 </Link>
               ) : (
-                <Link to="/onboarding" className="btn-next no-underline">
+                <Link to="/onboarding" search={{ phase: undefined }} className="btn-next no-underline">
                   Configurar minha loja agora →
                 </Link>
               )}
