@@ -107,11 +107,16 @@ export const PosWizard = () => {
     if (tenantId) loadInitialData(tenantId);
   }, [tenantId]);
 
-  // Carrega a loja ativa (principal) e a sessão de caixa ABERTA dessa loja.
-  // Filtrar por loja_id evita o crash de maybeSingle em tenants multi-loja
-  // e garante que a venda cai no caixa correto.
-  const loadLojaESessao = React.useCallback(async () => {
-    if (!tenantId) return;
+  // Devolve o que acabou de ler além de gravar no estado. Quem chama dentro de
+  // um handler (finalizarVenda) PRECISA usar o retorno: setState do React é
+  // assíncrono, e ler `lojaAtiva`/`sessaoCaixa` logo após o await devolveria o
+  // valor do render anterior — era isso que fazia a venda acusar "caixa
+  // fechado" logo depois de abrir o caixa e só funcionar no segundo clique.
+  const loadLojaESessao = React.useCallback(async (): Promise<{
+    loja: { id: string; nome: string } | null;
+    sessao: { id: string } | null;
+  }> => {
+    if (!tenantId) return { loja: null, sessao: null };
     setLojaError(null);
     setCaixaError(null);
     const { data: lojaRow, error: lojaErr } = await supabase
@@ -127,20 +132,21 @@ export const PosWizard = () => {
       setLojaError(lojaErr.message);
       setLojaAtiva(null);
       setSessaoCaixa(null);
-      return;
+      return { loja: null, sessao: null };
     }
     if (!lojaRow) {
       setLojaAtiva(null);
       setSessaoCaixa(null);
-      return;
+      return { loja: null, sessao: null };
     }
-    setLojaAtiva({ id: (lojaRow as any).id, nome: (lojaRow as any).nome });
+    const loja = { id: (lojaRow as any).id, nome: (lojaRow as any).nome };
+    setLojaAtiva(loja);
 
     const { data: sessao, error: sessErr } = await supabase
       .from("caixa_sessoes")
       .select("id")
       .eq("tenant_id", tenantId)
-      .eq("loja_id", (lojaRow as any).id)
+      .eq("loja_id", loja.id)
       .eq("status", "aberto")
       .order("aberto_em", { ascending: false })
       .limit(1)
@@ -148,9 +154,11 @@ export const PosWizard = () => {
     if (sessErr) {
       setCaixaError(sessErr.message);
       setSessaoCaixa(null);
-      return;
+      return { loja, sessao: null };
     }
-    setSessaoCaixa(sessao ? { id: (sessao as any).id } : null);
+    const sessaoAtual = sessao ? { id: (sessao as any).id } : null;
+    setSessaoCaixa(sessaoAtual);
+    return { loja, sessao: sessaoAtual };
   }, [tenantId]);
 
   useEffect(() => {
@@ -491,8 +499,7 @@ export const PosWizard = () => {
 
       // 3) Loja ativa — deve existir. Se não existe, é falha de onboarding,
       //    NÃO algo para o PDV consertar em silêncio.
-      await loadLojaESessao();
-      const loja = lojaAtiva;
+      const { loja, sessao } = await loadLojaESessao();
       if (!loja) {
         throw new Error(
           "Nenhuma loja ativa configurada. Configure sua loja em Configurações antes de vender.",
@@ -502,10 +509,9 @@ export const PosWizard = () => {
       // 4) Caixa aberto — obrigatório para pagamentos em dinheiro/pix/cartão/boleto.
       //    NÃO abre automaticamente com saldo 0 (destruiria o controle de caixa).
       const precisaCaixa = requiresCaixa;
-      if (precisaCaixa && !sessaoCaixa) {
+      if (precisaCaixa && !sessao) {
         throw new Error(`Abra o caixa da loja "${loja.nome}" antes de finalizar a venda.`);
       }
-      const sessao = sessaoCaixa;
 
       const pagamentosFinal =
         pagamentos.length > 0
