@@ -92,6 +92,18 @@ BEGIN
          SET estoque = COALESCE(estoque, 0) + v_qtd
        WHERE id = v_variante_id
          AND tenant_id = v_troca.tenant_id;
+
+      -- A devolução alterava produto_variantes.estoque sem registrar
+      -- movimentação: o saldo subia e /app/estoque/historico não mostrava a
+      -- origem. loja_id é NOT NULL, então só registramos quando dá para
+      -- derivá-lo da venda original.
+      IF v_loja_id IS NOT NULL THEN
+        INSERT INTO public.movimentacoes_estoque(tenant_id, loja_id, variante_id, tipo, quantidade, motivo)
+        VALUES (
+          v_troca.tenant_id, v_loja_id, v_variante_id, 'entrada', v_qtd,
+          'Devolução - Troca #' || substr(v_troca.id::text, 1, 8)
+        );
+      END IF;
     END IF;
   END LOOP;
 
