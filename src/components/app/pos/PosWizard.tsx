@@ -499,8 +499,7 @@ export const PosWizard = () => {
 
       // 3) Loja ativa — deve existir. Se não existe, é falha de onboarding,
       //    NÃO algo para o PDV consertar em silêncio.
-      await loadLojaESessao();
-      const loja = lojaAtiva;
+      const { loja, sessao } = await loadLojaESessao();
       if (!loja) {
         throw new Error(
           "Nenhuma loja ativa configurada. Configure sua loja em Configurações antes de vender.",
@@ -510,10 +509,9 @@ export const PosWizard = () => {
       // 4) Caixa aberto — obrigatório para pagamentos em dinheiro/pix/cartão/boleto.
       //    NÃO abre automaticamente com saldo 0 (destruiria o controle de caixa).
       const precisaCaixa = requiresCaixa;
-      if (precisaCaixa && !sessaoCaixa) {
+      if (precisaCaixa && !sessao) {
         throw new Error(`Abra o caixa da loja "${loja.nome}" antes de finalizar a venda.`);
       }
-      const sessao = sessaoCaixa;
 
       const pagamentosFinal =
         pagamentos.length > 0
