@@ -44,6 +44,12 @@ BEGIN
     RAISE EXCEPTION 'itens_invalidos' USING ERRCODE = 'P0001';
   END IF;
 
+  IF v_troca.venda_id IS NOT NULL THEN
+    SELECT loja_id INTO v_loja_id
+      FROM public.vendas
+     WHERE id = v_troca.venda_id AND tenant_id = v_troca.tenant_id;
+  END IF;
+
   FOR v_item IN SELECT * FROM jsonb_array_elements(_itens)
   LOOP
     v_variante_id := NULLIF(v_item->>'variante_id','')::uuid;
