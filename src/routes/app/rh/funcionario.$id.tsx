@@ -72,6 +72,7 @@ import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { toDateISO } from "@/lib/format";
 
 export const Route = createFileRoute("/app/rh/funcionario/$id")({
   component: FuncionarioPerfil,
@@ -231,7 +232,7 @@ function FuncionarioPerfil() {
 
   const desligarMutation = useMutation({
     mutationFn: async () => {
-      const hoje = new Date().toISOString().slice(0, 10);
+      const hoje = toDateISO();
       const { error } = await supabase
         .from("funcionarios")
         .update({ status: "demitido", data_demissao: hoje })
@@ -376,7 +377,7 @@ function FuncionarioPerfil() {
         periodo_aquisitivo_inicio: feriasForm.periodo_aquisitivo_inicio,
         periodo_aquisitivo_fim: feriasForm.periodo_aquisitivo_fim,
         data_inicio_gozo: feriasForm.data_inicio_gozo,
-        data_fim_gozo: fim.toISOString().slice(0, 10),
+        data_fim_gozo: toDateISO(fim),
         dias_usufruidos: dias,
         status: "aguardando",
         observacoes: feriasForm.observacoes.trim() || null,
@@ -404,7 +405,7 @@ function FuncionarioPerfil() {
     tipo: "advertencia",
     motivo: "",
     descricao: "",
-    data_ocorrencia: new Date().toISOString().slice(0, 10),
+    data_ocorrencia: toDateISO(),
     suspensao_dias: "",
   });
 
@@ -433,7 +434,7 @@ function FuncionarioPerfil() {
         tipo: "advertencia",
         motivo: "",
         descricao: "",
-        data_ocorrencia: new Date().toISOString().slice(0, 10),
+        data_ocorrencia: toDateISO(),
         suspensao_dias: "",
       });
       queryClient.invalidateQueries({ queryKey: ["funcionario-advertencias", id] });

@@ -13,6 +13,7 @@
 import { tool } from "ai";
 import { z } from "zod";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { toDateISO } from "@/lib/format";
 
 const reaisParaCents = (v: number) => Math.round(v * 100);
 const fmt = (c: number) => `R$ ${(c / 100).toFixed(2).replace(".", ",")}`;
@@ -50,7 +51,7 @@ export function buildLuBotOperacionalTools(supabase: SupabaseClient, ctx: Operac
       }),
       execute: async (i) => {
         const valor = reaisParaCents(i.valor_reais);
-        const hojeISO = new Date().toISOString().slice(0, 10);
+        const hojeISO = toDateISO();
         const vencimento = i.data_vencimento || hojeISO;
         const { data, error } = await supabase
           .from("lancamentos_financeiros")
@@ -208,10 +209,8 @@ export function buildLuBotOperacionalTools(supabase: SupabaseClient, ctx: Operac
       }),
       execute: async ({ data_inicio, data_fim }) => {
         const hoje = new Date();
-        const ini =
-          data_inicio ||
-          new Date(hoje.getFullYear(), hoje.getMonth(), 1).toISOString().slice(0, 10);
-        const fim = data_fim || hoje.toISOString().slice(0, 10);
+        const ini = data_inicio || toDateISO(new Date(hoje.getFullYear(), hoje.getMonth(), 1));
+        const fim = data_fim || toDateISO(hoje);
         let q = supabase
           .from("lancamentos_financeiros")
           .select("tipo, valor")

@@ -14,6 +14,7 @@ import type { ReactNode } from "react";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
 import { startOfMonth, endOfMonth, subMonths, addDays, format } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import { toDateISO } from "@/lib/format";
 import {
   IconCurrencyDollar,
   IconTrendingDown,
@@ -41,8 +42,8 @@ function FinanceiroDashboard() {
 
   const inicioMes = startOfMonth(now).toISOString();
   const fimMes = endOfMonth(now).toISOString();
-  const inicioMesDate = startOfMonth(now).toISOString().slice(0, 10);
-  const fimMesDate = endOfMonth(now).toISOString().slice(0, 10);
+  const inicioMesDate = toDateISO(startOfMonth(now));
+  const fimMesDate = toDateISO(endOfMonth(now));
 
   const { data: receita, isLoading: lReceita } = useQuery({
     queryKey: ["fin-receita", tenantId, mesAtual],
@@ -97,8 +98,8 @@ function FinanceiroDashboard() {
     queryKey: ["fin-a-receber", tenantId],
     queryFn: async () => {
       try {
-        const hoje = new Date().toISOString().slice(0, 10);
-        const em30 = addDays(new Date(), 30).toISOString().slice(0, 10);
+        const hoje = toDateISO();
+        const em30 = toDateISO(addDays(new Date(), 30));
         const { data } = await supabase
           .from("crediario_parcelas")
           .select("valor")
@@ -148,8 +149,8 @@ function FinanceiroDashboard() {
           mes: format(d, "MMM", { locale: ptBR }),
           inicio: startOfMonth(d).toISOString(),
           fim: endOfMonth(d).toISOString(),
-          inicioDate: startOfMonth(d).toISOString().slice(0, 10),
-          fimDate: endOfMonth(d).toISOString().slice(0, 10),
+          inicioDate: toDateISO(startOfMonth(d)),
+          fimDate: toDateISO(endOfMonth(d)),
         };
       });
 

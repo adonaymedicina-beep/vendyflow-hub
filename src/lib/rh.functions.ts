@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { toDateISO } from "@/lib/format";
 
 /**
  * Identifica funcionários com período aquisitivo de férias vencendo em <=60 dias
@@ -24,7 +25,7 @@ export const notificarFeriasVencendo = createServerFn({ method: "POST" })
     if (!tenantId) throw new Error("Tenant não encontrado");
 
     const hoje = new Date();
-    const limite = new Date(hoje.getTime() + 60 * 86400000).toISOString().slice(0, 10);
+    const limite = toDateISO(new Date(hoje.getTime() + 60 * 86400000));
 
     const { data: ferias, error: fErr } = await supabase
       .from("funcionario_ferias")

@@ -12,6 +12,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { toDateISO } from "@/lib/format";
 import { KpiCard } from "./KpiCard";
 import { CARDS_MAP, type CardKey } from "./cards-registry";
 
@@ -276,7 +277,7 @@ export function DynamicKpiCard({ cardKey, tenantId, lojaId, vendedorId, dateFrom
             .eq("tipo", "receita")
             .neq("status", "cancelado")
             .is("data_pagamento", null)
-            .lte("data_vencimento", in7.toISOString().slice(0, 10));
+            .lte("data_vencimento", toDateISO(in7));
           const total = (data ?? []).reduce((s, r: any) => s + (r.valor ?? 0), 0);
           return { value: fmtBRL(total), meta: "Próximos 7 dias" };
         }
@@ -289,7 +290,7 @@ export function DynamicKpiCard({ cardKey, tenantId, lojaId, vendedorId, dateFrom
             .eq("tenant_id", tenantId)
             .eq("tipo", "despesa")
             .is("data_pagamento", null)
-            .lte("data_vencimento", in7.toISOString().slice(0, 10));
+            .lte("data_vencimento", toDateISO(in7));
           const total = (data ?? []).reduce((s, r: any) => s + (r.valor ?? 0), 0);
           return { value: fmtBRL(total), meta: "Próximos 7 dias" };
         }
@@ -311,7 +312,7 @@ export function DynamicKpiCard({ cardKey, tenantId, lojaId, vendedorId, dateFrom
             .select("valor")
             .eq("tenant_id", tenantId)
             .eq("tipo", "despesa")
-            .gte("data_vencimento", monthStart.toISOString().slice(0, 10));
+            .gte("data_vencimento", toDateISO(monthStart));
           const total = (data ?? []).reduce((s, r: any) => s + (r.valor ?? 0), 0);
           return { value: fmtBRL(total), meta: "Mês atual" };
         }

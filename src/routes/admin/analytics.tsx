@@ -36,6 +36,7 @@ import {
   ErrorState,
   KpiSkeleton,
 } from "@/components/admin/AdminStates";
+import { toDateISO } from "@/lib/format";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/admin/analytics")({
@@ -108,10 +109,10 @@ function AnalyticsPage() {
     const buckets = new Map<string, number>();
     for (const t of visibleTenants) {
       const d = new Date(t.created_at);
-      const key =
-        period === "365"
-          ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`
-          : d.toISOString().slice(0, 10);
+      // Os dois formatos precisam sair do mesmo fuso: o bucket mensal usava hora
+      // local e o diário usava UTC, então cadastros noturnos caíam num dia e num
+      // mês diferentes do que a linha do gráfico indicava.
+      const key = period === "365" ? toDateISO(d).slice(0, 7) : toDateISO(d);
       buckets.set(key, (buckets.get(key) ?? 0) + 1);
     }
     let acc = 0;
@@ -129,7 +130,9 @@ function AnalyticsPage() {
       if (s.status !== "active" && s.status !== "trialing") continue;
       const plan = s.plan ?? "sem plano";
       const monthly =
-        (s.price_cents ?? 0) / 100 / (s.billing_cycle === "annual" || s.billing_cycle === "anual" ? 12 : 1);
+        (s.price_cents ?? 0) /
+        100 /
+        (s.billing_cycle === "annual" || s.billing_cycle === "anual" ? 12 : 1);
       map.set(plan, (map.get(plan) ?? 0) + monthly);
     }
     return [...map.entries()].map(([plan, valor]) => ({ plan, valor: Math.round(valor) }));

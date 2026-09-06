@@ -42,6 +42,7 @@ import {
   IconSettings,
 } from "@tabler/icons-react";
 import { toast } from "sonner";
+import { toDateISO } from "@/lib/format";
 
 export const Route = createFileRoute("/app/rh/folha")({ component: FolhaPage });
 
@@ -175,7 +176,7 @@ function FolhaPage() {
   async function pagar(folhaId: string) {
     const { error } = await supabase
       .from("folhas_pagamento")
-      .update({ status: "paga", pago_em: new Date().toISOString().slice(0, 10) })
+      .update({ status: "paga", pago_em: toDateISO() })
       .eq("id", folhaId);
     if (error) return toast.error(error.message);
     toast.success("Pagamento registrado");
