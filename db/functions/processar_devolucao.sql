@@ -21,6 +21,9 @@ DECLARE
   v_variante_id   uuid;
   v_qtd           integer;
   v_preco         integer;
+  v_venda_qtd     integer;
+  v_venda_preco   integer;
+  v_loja_id       uuid;
 BEGIN
   SELECT * INTO v_troca
   FROM public.trocas
