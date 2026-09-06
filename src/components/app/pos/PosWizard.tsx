@@ -584,18 +584,12 @@ export const PosWizard = () => {
 
       invalidarTudo();
 
-      if (clienteSelecionado?.id) {
-        try {
-          await supabase.rpc("atualizar_segmento_cliente" as any, {
-            p_cliente_id: clienteSelecionado.id,
-          });
-        } catch (e) {
-          console.warn("Segmento não atualizado:", e);
-          void reportError({
-            data: { context: "pos.cliente.segmento", error: e, tenant_id: tenantId },
-          });
-        }
-      }
+      // O segmento do cliente é recalculado dentro da própria RPC
+      // finalizar_venda, depois que subtotal/desconto/total já foram gravados.
+      // A chamada direta a atualizar_segmento_cliente que existia aqui não
+      // funcionava: o EXECUTE dessa função é revogado de `authenticated`
+      // (migration 20260707235648), então toda venda com cliente disparava um
+      // "permission denied" silencioso e um insert extra em app_errors.
 
       if (clienteSelecionado?.id && clienteSelecionado?.whatsapp) {
         try {
