@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { toDateISO } from "@/lib/format";
 
 /**
  * Identifica funcionários com período aquisitivo de férias vencendo em <=60 dias

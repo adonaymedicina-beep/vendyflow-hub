@@ -46,6 +46,29 @@ export function formatDateTime(input: string | Date | null | undefined): string 
   }).format(d);
 }
 
+/**
+ * Data em YYYY-MM-DD no fuso de operação (America/Sao_Paulo).
+ *
+ * NÃO troque por `.toISOString().slice(0, 10)`: toISOString converte para UTC.
+ * Em UTC-3 isso joga todo horário a partir das 21h para o dia seguinte, e o
+ * endOfMonth() (23:59:59 local) vira o dia 1º do mês seguinte — foi o que
+ * fazia os totais mensais do financeiro incluírem o primeiro dia do mês
+ * seguinte.
+ *
+ * O fuso é fixo porque é o mesmo que o banco usa para decidir "hoje"
+ * (now() AT TIME ZONE 'America/Sao_Paulo' em bater_ponto e afins).
+ */
+export function toDateISO(input?: Date | null): string {
+  const d = input ?? new Date();
+  // en-CA formata como YYYY-MM-DD, que é o literal aceito pelo Postgres.
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Sao_Paulo",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(d);
+}
+
 export function formatPhone(value: string | null | undefined): string {
   if (!value) return "";
   const digits = value.replace(/\D/g, "");

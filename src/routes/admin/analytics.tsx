@@ -36,6 +36,7 @@ import {
   ErrorState,
   KpiSkeleton,
 } from "@/components/admin/AdminStates";
+import { toDateISO } from "@/lib/format";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/admin/analytics")({

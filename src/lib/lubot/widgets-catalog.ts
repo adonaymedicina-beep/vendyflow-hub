@@ -12,6 +12,7 @@
  */
 
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { toDateISO } from "@/lib/format";
 
 export type WidgetTone = "info" | "success" | "warning" | "danger" | "neutral";
 export type WidgetCategoria =

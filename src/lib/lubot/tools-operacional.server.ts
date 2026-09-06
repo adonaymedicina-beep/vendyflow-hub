@@ -13,6 +13,7 @@
 import { tool } from "ai";
 import { z } from "zod";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { toDateISO } from "@/lib/format";
 
 const reaisParaCents = (v: number) => Math.round(v * 100);
 const fmt = (c: number) => `R$ ${(c / 100).toFixed(2).replace(".", ",")}`;

@@ -12,6 +12,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/hooks/use-tenant";
 import { toast } from "sonner";
+import { toDateISO } from "@/lib/format";
 import { exportarXmlNotasFiscais, exportarRelatorioAnual } from "@/lib/contador-exports";
 import { inviteContador } from "@/lib/portal-contador-invite.functions";
 import {

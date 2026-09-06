@@ -31,6 +31,7 @@ import { Label } from "@/components/ui/label";
 import { Clock, Fingerprint, Search, Calendar as CalIcon } from "lucide-react";
 import { IconDeviceDesktop } from "@tabler/icons-react";
 import { toast } from "sonner";
+import { toDateISO } from "@/lib/format";
 
 export const Route = createFileRoute("/app/rh/ponto")({ component: PontoPage });
 

@@ -72,6 +72,7 @@ import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { toDateISO } from "@/lib/format";
 
 export const Route = createFileRoute("/app/rh/funcionario/$id")({
   component: FuncionarioPerfil,

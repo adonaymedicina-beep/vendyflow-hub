@@ -14,6 +14,7 @@ import type { ReactNode } from "react";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
 import { startOfMonth, endOfMonth, subMonths, addDays, format } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import { toDateISO } from "@/lib/format";
 import {
   IconCurrencyDollar,
   IconTrendingDown,
