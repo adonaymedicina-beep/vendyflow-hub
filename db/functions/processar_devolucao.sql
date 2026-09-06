@@ -21,6 +21,9 @@ DECLARE
   v_variante_id   uuid;
   v_qtd           integer;
   v_preco         integer;
+  v_venda_qtd     integer;
+  v_venda_preco   integer;
+  v_loja_id       uuid;
 BEGIN
   SELECT * INTO v_troca
   FROM public.trocas
@@ -41,6 +44,12 @@ BEGIN
     RAISE EXCEPTION 'itens_invalidos' USING ERRCODE = 'P0001';
   END IF;
 
+  IF v_troca.venda_id IS NOT NULL THEN
+    SELECT loja_id INTO v_loja_id
+      FROM public.vendas
+     WHERE id = v_troca.venda_id AND tenant_id = v_troca.tenant_id;
+  END IF;
+
   FOR v_item IN SELECT * FROM jsonb_array_elements(_itens)
   LOOP
     v_variante_id := NULLIF(v_item->>'variante_id','')::uuid;
@@ -51,6 +60,31 @@ BEGIN
       RAISE EXCEPTION 'item_invalido' USING ERRCODE = 'P0001';
     END IF;
 
+    -- Quantidade e preço vinham do payload sem confronto com a venda original:
+    -- quem chamasse a RPC direto podia devolver mais itens do que comprou e/ou
+    -- informar um preço maior, gerando crédito de loja do nada. A venda é a
+    -- fonte da verdade — o payload só pode devolver MENOS, nunca mais.
+    IF v_troca.venda_id IS NOT NULL AND v_variante_id IS NOT NULL THEN
+      SELECT SUM(quantidade), MAX(preco_unitario)
+        INTO v_venda_qtd, v_venda_preco
+        FROM public.itens_venda
+       WHERE venda_id = v_troca.venda_id
+         AND tenant_id = v_troca.tenant_id
+         AND variante_id = v_variante_id;
+
+      IF v_venda_qtd IS NULL THEN
+        RAISE EXCEPTION 'item_nao_pertence_a_venda' USING ERRCODE = 'P0001';
+      END IF;
+
+      IF v_qtd > v_venda_qtd THEN
+        RAISE EXCEPTION 'quantidade_maior_que_a_vendida' USING ERRCODE = 'P0001';
+      END IF;
+
+      IF v_preco > COALESCE(v_venda_preco, 0) THEN
+        v_preco := COALESCE(v_venda_preco, 0);
+      END IF;
+    END IF;
+
     v_valor_credito := v_valor_credito + (v_preco * v_qtd);
 
     IF v_variante_id IS NOT NULL THEN
@@ -58,6 +92,18 @@ BEGIN
          SET estoque = COALESCE(estoque, 0) + v_qtd
        WHERE id = v_variante_id
          AND tenant_id = v_troca.tenant_id;
+
+      -- A devolução alterava produto_variantes.estoque sem registrar
+      -- movimentação: o saldo subia e /app/estoque/historico não mostrava a
+      -- origem. loja_id é NOT NULL, então só registramos quando dá para
+      -- derivá-lo da venda original.
+      IF v_loja_id IS NOT NULL THEN
+        INSERT INTO public.movimentacoes_estoque(tenant_id, loja_id, variante_id, tipo, quantidade, motivo)
+        VALUES (
+          v_troca.tenant_id, v_loja_id, v_variante_id, 'entrada', v_qtd,
+          'Devolução - Troca #' || substr(v_troca.id::text, 1, 8)
+        );
+      END IF;
     END IF;
   END LOOP;
 
