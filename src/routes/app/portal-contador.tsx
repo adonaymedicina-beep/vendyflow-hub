@@ -108,7 +108,7 @@ function PortalContador() {
   const anoAtual = hoje.getFullYear();
   const inicioMes = new Date(anoAtual, mesAtual - 1, 1).toISOString();
   const inicioAno = new Date(anoAtual, 0, 1).toISOString();
-  const hojeStr = hoje.toISOString().slice(0, 10);
+  const hojeStr = toDateISO(hoje);
 
   const { data: vendasMes } = useQuery({
     queryKey: ["pc-vendas-mes", tenantId, inicioMes],

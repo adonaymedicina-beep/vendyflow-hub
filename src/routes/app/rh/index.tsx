@@ -89,8 +89,8 @@ function RHDashboard() {
       if (!membership?.tenant_id) return null;
       const tId = membership.tenant_id;
       const hoje = new Date();
-      const em30 = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
-      const hojeISO = hoje.toISOString().slice(0, 10);
+      const em30 = toDateISO(new Date(Date.now() + 30 * 86400000));
+      const hojeISO = toDateISO(hoje);
       const mes = hoje.getMonth() + 1;
       const ano = hoje.getFullYear();
 
@@ -163,8 +163,8 @@ function RHDashboard() {
     queryKey: ["rh-ferias-proximas", tenantId],
     enabled: !!tenantId,
     queryFn: async () => {
-      const hoje = new Date().toISOString().slice(0, 10);
-      const em60 = new Date(Date.now() + 60 * 86400000).toISOString().slice(0, 10);
+      const hoje = toDateISO();
+      const em60 = toDateISO(new Date(Date.now() + 60 * 86400000));
       const { data } = await supabase
         .from("funcionario_ferias")
         .select("id, data_inicio_gozo, data_fim_gozo, status, funcionarios(nome)")

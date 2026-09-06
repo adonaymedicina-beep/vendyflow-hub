@@ -98,13 +98,13 @@ function CalendarioFiscal() {
   async function marcarPago(id: string) {
     await supabase
       .from("impostos_vencimentos")
-      .update({ status: "pago", pago_em: new Date().toISOString().slice(0, 10) })
+      .update({ status: "pago", pago_em: toDateISO() })
       .eq("id", id);
     toast.success("Marcado como pago");
     load();
   }
 
-  const hoje = new Date().toISOString().slice(0, 10);
+  const hoje = toDateISO();
   const agrupado = useMemo(() => {
     const pendentes = rows.filter((r) => r.status !== "pago");
     const vencidos = pendentes.filter((r) => r.data_vencimento < hoje);
@@ -116,7 +116,7 @@ function CalendarioFiscal() {
 
   const d7 = new Date();
   d7.setDate(d7.getDate() + 7);
-  const lim7 = d7.toISOString().slice(0, 10);
+  const lim7 = toDateISO(d7);
   const proximos7 = agrupado.proximos.filter((r) => r.data_vencimento <= lim7);
 
   const mesAtual = new Date().toISOString().slice(0, 7);

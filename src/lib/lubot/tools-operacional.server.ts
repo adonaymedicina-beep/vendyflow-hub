@@ -51,7 +51,7 @@ export function buildLuBotOperacionalTools(supabase: SupabaseClient, ctx: Operac
       }),
       execute: async (i) => {
         const valor = reaisParaCents(i.valor_reais);
-        const hojeISO = new Date().toISOString().slice(0, 10);
+        const hojeISO = toDateISO();
         const vencimento = i.data_vencimento || hojeISO;
         const { data, error } = await supabase
           .from("lancamentos_financeiros")
@@ -210,9 +210,8 @@ export function buildLuBotOperacionalTools(supabase: SupabaseClient, ctx: Operac
       execute: async ({ data_inicio, data_fim }) => {
         const hoje = new Date();
         const ini =
-          data_inicio ||
-          new Date(hoje.getFullYear(), hoje.getMonth(), 1).toISOString().slice(0, 10);
-        const fim = data_fim || hoje.toISOString().slice(0, 10);
+          data_inicio || toDateISO(new Date(hoje.getFullYear(), hoje.getMonth(), 1));
+        const fim = data_fim || toDateISO(hoje);
         let q = supabase
           .from("lancamentos_financeiros")
           .select("tipo, valor")

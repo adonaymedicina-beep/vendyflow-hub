@@ -62,8 +62,8 @@ export const WIDGETS: WidgetDef[] = [
     icone: "AlertCircle",
     peso_base: 10,
     fetch: async (supabase, ctx) => {
-      const hoje = new Date().toISOString().slice(0, 10);
-      const em7 = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
+      const hoje = toDateISO();
+      const em7 = toDateISO(new Date(Date.now() + 7 * 86400000));
       let q = supabase
         .from("lancamentos_financeiros")
         .select("valor, data_vencimento")

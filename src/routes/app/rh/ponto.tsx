@@ -83,7 +83,7 @@ function PontoPage() {
   const [funcs, setFuncs] = useState<any[]>([]);
   const [registros, setRegistros] = useState<any[]>([]);
   const [search, setSearch] = useState("");
-  const [data, setData] = useState(new Date().toISOString().slice(0, 10));
+  const [data, setData] = useState(toDateISO());
   const [loading, setLoading] = useState<string | null>(null);
   const [terminalOpen, setTerminalOpen] = useState(false);
   const [terminalCpf, setTerminalCpf] = useState("");
@@ -347,9 +347,7 @@ function PontoPage() {
                     <TableCell>
                       <Button
                         size="sm"
-                        disabled={
-                          loading === f.id || data !== new Date().toISOString().slice(0, 10)
-                        }
+                        disabled={loading === f.id || data !== toDateISO()}
                         onClick={() => bater(f.id)}
                       >
                         <Fingerprint className="w-3 h-3 mr-1" /> Bater ponto

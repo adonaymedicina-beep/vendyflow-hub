@@ -271,13 +271,13 @@ export function DynamicKpiCard({ cardKey, tenantId, lojaId, vendedorId, dateFrom
           const in7 = new Date();
           in7.setDate(in7.getDate() + 7);
           const { data } = await supabase
-            .from("lancamentos_financeiros")
-            .select("valor")
-            .eq("tenant_id", tenantId)
-            .eq("tipo", "receita")
-            .neq("status", "cancelado")
-            .is("data_pagamento", null)
-            .lte("data_vencimento", in7.toISOString().slice(0, 10));
+          .from("lancamentos_financeiros")
+          .select("valor")
+          .eq("tenant_id", tenantId)
+          .eq("tipo", "receita")
+          .neq("status", "cancelado")
+          .is("data_pagamento", null)
+          .lte("data_vencimento", toDateISO(in7));
           const total = (data ?? []).reduce((s, r: any) => s + (r.valor ?? 0), 0);
           return { value: fmtBRL(total), meta: "Próximos 7 dias" };
         }
@@ -285,12 +285,12 @@ export function DynamicKpiCard({ cardKey, tenantId, lojaId, vendedorId, dateFrom
           const in7 = new Date();
           in7.setDate(in7.getDate() + 7);
           const { data } = await supabase
-            .from("lancamentos_financeiros")
-            .select("valor")
-            .eq("tenant_id", tenantId)
-            .eq("tipo", "despesa")
-            .is("data_pagamento", null)
-            .lte("data_vencimento", in7.toISOString().slice(0, 10));
+          .from("lancamentos_financeiros")
+          .select("valor")
+          .eq("tenant_id", tenantId)
+          .eq("tipo", "despesa")
+          .is("data_pagamento", null)
+          .lte("data_vencimento", toDateISO(in7));
           const total = (data ?? []).reduce((s, r: any) => s + (r.valor ?? 0), 0);
           return { value: fmtBRL(total), meta: "Próximos 7 dias" };
         }
@@ -308,11 +308,11 @@ export function DynamicKpiCard({ cardKey, tenantId, lojaId, vendedorId, dateFrom
           const monthStart = new Date();
           monthStart.setDate(1);
           const { data } = await supabase
-            .from("lancamentos_financeiros")
-            .select("valor")
-            .eq("tenant_id", tenantId)
-            .eq("tipo", "despesa")
-            .gte("data_vencimento", monthStart.toISOString().slice(0, 10));
+          .from("lancamentos_financeiros")
+          .select("valor")
+          .eq("tenant_id", tenantId)
+          .eq("tipo", "despesa")
+          .gte("data_vencimento", toDateISO(monthStart));
           const total = (data ?? []).reduce((s, r: any) => s + (r.valor ?? 0), 0);
           return { value: fmtBRL(total), meta: "Mês atual" };
         }

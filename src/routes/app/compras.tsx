@@ -248,7 +248,7 @@ function NovaCompraDialog({
 
   const [fornecedorId, setFornecedorId] = React.useState<string | null>(null);
   const [lojaId, setLojaId] = React.useState<string>("");
-  const [dataCompra, setDataCompra] = React.useState<string>(new Date().toISOString().slice(0, 10));
+  const [dataCompra, setDataCompra] = React.useState<string>(toDateISO());
   const [possuiNF, setPossuiNF] = React.useState(false);
   const [numeroNF, setNumeroNF] = React.useState("");
   const [chaveAcesso, setChaveAcesso] = React.useState("");
