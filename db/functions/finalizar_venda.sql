@@ -550,6 +550,13 @@ BEGIN
     WHERE id=_cliente_id AND tenant_id=_tenant_id;
     INSERT INTO public.interacoes_cliente(tenant_id,cliente_id,vendedor_id,tipo,detalhes)
       VALUES (_tenant_id,_cliente_id,_vendedor_id,'venda','Venda finalizada no PDV. Cupom #'||_venda_id);
+
+    -- Segmento do cliente. O trigger trg_segmento_cliente_pos_venda roda no
+    -- AFTER INSERT de vendas, quando a linha ainda está com total = 0 — o valor
+    -- desta venda não entrava na conta e o segmento saía errado (ex.: cliente
+    -- não virava VIP). Aqui os totais já foram gravados, então recalculamos com
+    -- o número correto. Roda como definer, sem depender do GRANT a authenticated.
+    PERFORM public.atualizar_segmento_cliente(_cliente_id);
   END IF;
 
   -- Receita reconhecida apenas sobre o que entrou (à vista). O crediário vira
