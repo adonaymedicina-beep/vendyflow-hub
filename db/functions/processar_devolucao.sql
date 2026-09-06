@@ -60,6 +60,31 @@ BEGIN
       RAISE EXCEPTION 'item_invalido' USING ERRCODE = 'P0001';
     END IF;
 
+    -- Quantidade e preço vinham do payload sem confronto com a venda original:
+    -- quem chamasse a RPC direto podia devolver mais itens do que comprou e/ou
+    -- informar um preço maior, gerando crédito de loja do nada. A venda é a
+    -- fonte da verdade — o payload só pode devolver MENOS, nunca mais.
+    IF v_troca.venda_id IS NOT NULL AND v_variante_id IS NOT NULL THEN
+      SELECT SUM(quantidade), MAX(preco_unitario)
+        INTO v_venda_qtd, v_venda_preco
+        FROM public.itens_venda
+       WHERE venda_id = v_troca.venda_id
+         AND tenant_id = v_troca.tenant_id
+         AND variante_id = v_variante_id;
+
+      IF v_venda_qtd IS NULL THEN
+        RAISE EXCEPTION 'item_nao_pertence_a_venda' USING ERRCODE = 'P0001';
+      END IF;
+
+      IF v_qtd > v_venda_qtd THEN
+        RAISE EXCEPTION 'quantidade_maior_que_a_vendida' USING ERRCODE = 'P0001';
+      END IF;
+
+      IF v_preco > COALESCE(v_venda_preco, 0) THEN
+        v_preco := COALESCE(v_venda_preco, 0);
+      END IF;
+    END IF;
+
     v_valor_credito := v_valor_credito + (v_preco * v_qtd);
 
     IF v_variante_id IS NOT NULL THEN
