@@ -261,25 +261,37 @@ export const PosWizard = () => {
 
   const subtotalBruto = cart.reduce((acc, i) => acc + i.preco_unitario * i.quantidade, 0);
 
+  // ATENÇÃO: a aritmética abaixo espelha EXATAMENTE public.finalizar_venda.
+  // O banco trabalha só com centavos inteiros: desconto percentual usa floor(),
+  // desconto em reais usa arredondamento na conversão para centavos. Sem isso o
+  // total calculado aqui fica fracionário, o pagamento enviado é arredondado
+  // pelo Postgres e a RPC rejeita a venda com "Pagamentos não fecham com o
+  // total da venda".
   const subtotal = cart.reduce((acc, i) => {
     const bruto = i.preco_unitario * i.quantidade;
     const desc =
       i.desconto_tipo === "percent"
-        ? (bruto * (i.desconto_valor || 0)) / 100
-        : (i.desconto_valor || 0) * 100;
+        ? Math.floor((bruto * (i.desconto_valor || 0)) / 100)
+        : Math.round((i.desconto_valor || 0) * 100);
     return acc + Math.max(0, bruto - desc);
   }, 0);
 
   const descontoManualCents =
     descontoVenda.tipo === "percent"
-      ? (subtotal * descontoVenda.valor) / 100
-      : descontoVenda.valor * 100;
+      ? Math.floor((subtotal * descontoVenda.valor) / 100)
+      : Math.round(descontoVenda.valor * 100);
 
-  const descontoCupomCents = cupomAplicado
+  // O cupom é aplicado sobre o subtotal líquido e limitado ao que sobra depois
+  // do desconto manual — mesma regra do least(...)/greatest(...) da RPC.
+  const descontoCupomBrutoCents = cupomAplicado
     ? cupomAplicado.discount_type === "percentage"
-      ? (subtotal * (cupomAplicado.discount_value || 0)) / 100
-      : (cupomAplicado.discount_value || 0) * 100
+      ? Math.floor((subtotal * (cupomAplicado.discount_value || 0)) / 100)
+      : Math.round((cupomAplicado.discount_value || 0) * 100)
     : 0;
+  const descontoCupomCents = Math.min(
+    descontoCupomBrutoCents,
+    Math.max(subtotal - descontoManualCents, 0),
+  );
 
   const descontoVendaCents = descontoManualCents + descontoCupomCents;
   const totalVenda = Math.max(0, subtotal - descontoVendaCents);
