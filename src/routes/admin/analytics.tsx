@@ -130,7 +130,9 @@ function AnalyticsPage() {
       if (s.status !== "active" && s.status !== "trialing") continue;
       const plan = s.plan ?? "sem plano";
       const monthly =
-        (s.price_cents ?? 0) / 100 / (s.billing_cycle === "annual" || s.billing_cycle === "anual" ? 12 : 1);
+        (s.price_cents ?? 0) /
+        100 /
+        (s.billing_cycle === "annual" || s.billing_cycle === "anual" ? 12 : 1);
       map.set(plan, (map.get(plan) ?? 0) + monthly);
     }
     return [...map.entries()].map(([plan, valor]) => ({ plan, valor: Math.round(valor) }));

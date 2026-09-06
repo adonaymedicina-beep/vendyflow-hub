@@ -209,8 +209,7 @@ export function buildLuBotOperacionalTools(supabase: SupabaseClient, ctx: Operac
       }),
       execute: async ({ data_inicio, data_fim }) => {
         const hoje = new Date();
-        const ini =
-          data_inicio || toDateISO(new Date(hoje.getFullYear(), hoje.getMonth(), 1));
+        const ini = data_inicio || toDateISO(new Date(hoje.getFullYear(), hoje.getMonth(), 1));
         const fim = data_fim || toDateISO(hoje);
         let q = supabase
           .from("lancamentos_financeiros")
