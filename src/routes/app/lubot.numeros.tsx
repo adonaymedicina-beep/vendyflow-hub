@@ -91,14 +91,18 @@ function NumerosPage() {
 
   const invalidate = () => qc.invalidateQueries({ queryKey: ["lubot-instancias"] });
 
+  // Sem onError essas mutations falhavam em silêncio: o switch voltava sozinho
+  // ao estado anterior no refetch e o operador não recebia nenhuma explicação.
   const toggle = useMutation({
     mutationFn: (vars: { id: string; ia_ativa: boolean }) => fnToggle({ data: vars }),
     onSuccess: invalidate,
+    onError: (e: any) => toast.error(e?.message ?? "Não foi possível alterar a IA deste número"),
   });
   const modoM = useMutation({
     mutationFn: (vars: { id: string; modo: "vendas" | "atendimento" | "ambos" }) =>
       fnModo({ data: vars }),
     onSuccess: invalidate,
+    onError: (e: any) => toast.error(e?.message ?? "Não foi possível alterar o modo"),
   });
   const upsertM = useMutation({
     mutationFn: (vars: FormState) => fnUpsert({ data: vars }),
@@ -116,6 +120,7 @@ function NumerosPage() {
       invalidate();
       toast.success("Instância removida");
     },
+    onError: (e: any) => toast.error(e?.message ?? "Não foi possível remover a instância"),
   });
 
   const copy = (txt: string) => {
