@@ -102,7 +102,10 @@ const groups: NavGroup[] = [
     icon: <LayoutDashboard className="w-4 h-4" />,
     defaultOpen: true,
     items: [
+      { title: "Hoje", href: "/app/hoje", icon: <Calendar className="w-4 h-4" /> },
       { title: "Dashboard", href: "/app", icon: <LayoutDashboard className="w-4 h-4" /> },
+      { title: "Inteligência", href: "/app/inteligencia", icon: <BrainCircuit className="w-4 h-4" /> },
+      { title: "Ranking e bônus", href: "/app/ranking", icon: <Star className="w-4 h-4" /> },
       {
         title: "PDV",
         href: "/app/pdv",
@@ -170,6 +173,8 @@ const groups: NavGroup[] = [
       },
       { title: "Compre Junto", href: "/app/upsell", icon: <Sparkles className="w-4 h-4" /> },
       { title: "Encomendas", href: "/app/encomendas", icon: <Truck className="w-4 h-4" /> },
+      { title: "Reservas", href: "/app/reservas", icon: <Tag className="w-4 h-4" /> },
+      { title: "Lista de espera", href: "/app/lista-espera", icon: <Bell className="w-4 h-4" /> },
       {
         title: "Trocas e Devoluções",
         href: "/app/trocas",

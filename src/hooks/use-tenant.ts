@@ -33,7 +33,8 @@ export function useTenant() {
             store_name,
             slug,
             plan,
-            features
+            features,
+            settings
           )
         `,
         )

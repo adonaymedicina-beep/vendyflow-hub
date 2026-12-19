@@ -9,193 +9,143 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as UnsubscribeRouteImport } from './routes/unsubscribe'
-import { Route as TermosRouteImport } from './routes/termos'
-import { Route as SobreRouteImport } from './routes/sobre'
-import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
-import { Route as PrivacidadeRouteImport } from './routes/privacidade'
-import { Route as OnboardingRouteImport } from './routes/onboarding'
-import { Route as LoginRouteImport } from './routes/login'
-import { Route as EticaRouteImport } from './routes/etica'
-import { Route as CompletarCadastroRouteImport } from './routes/completar-cadastro'
-import { Route as CheckoutRouteImport } from './routes/checkout'
-import { Route as CadastroRouteImport } from './routes/cadastro'
-import { Route as AppRouteImport } from './routes/app'
-import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as AppIndexRouteImport } from './routes/app/index'
+import { Route as AdminRouteImport } from './routes/admin'
+import { Route as AppRouteImport } from './routes/app'
+import { Route as CadastroRouteImport } from './routes/cadastro'
+import { Route as CheckoutRouteImport } from './routes/checkout'
+import { Route as CompletarCadastroRouteImport } from './routes/completar-cadastro'
+import { Route as EticaRouteImport } from './routes/etica'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as OnboardingRouteImport } from './routes/onboarding'
+import { Route as PrivacidadeRouteImport } from './routes/privacidade'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as SobreRouteImport } from './routes/sobre'
+import { Route as TermosRouteImport } from './routes/termos'
+import { Route as UnsubscribeRouteImport } from './routes/unsubscribe'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
-import { Route as PortalContadorTenantSlugRouteImport } from './routes/portal-contador/$tenantSlug'
-import { Route as NpsTokenRouteImport } from './routes/nps.$token'
-import { Route as EmailUnsubscribeRouteImport } from './routes/email/unsubscribe'
-import { Route as CsatTokenRouteImport } from './routes/csat.$token'
-import { Route as AppUpsellRouteImport } from './routes/app/upsell'
-import { Route as AppTrocasRouteImport } from './routes/app/trocas'
-import { Route as AppProdutosRouteImport } from './routes/app/produtos'
-import { Route as AppPortalContadorRouteImport } from './routes/app/portal-contador'
-import { Route as AppPdvRouteImport } from './routes/app/pdv'
-import { Route as AppNpsRouteImport } from './routes/app/nps'
-import { Route as AppMalinhasRouteImport } from './routes/app/malinhas'
-import { Route as AppIndicacoesRouteImport } from './routes/app/indicacoes'
-import { Route as AppImportacaoRouteImport } from './routes/app/importacao'
-import { Route as AppFinanceiroRouteImport } from './routes/app/financeiro'
-import { Route as AppFidelidadeRouteImport } from './routes/app/fidelidade'
-import { Route as AppEtiquetasRouteImport } from './routes/app/etiquetas'
-import { Route as AppEstoqueInteligenteRouteImport } from './routes/app/estoque-inteligente'
-import { Route as AppEquipeRouteImport } from './routes/app/equipe'
-import { Route as AppEncomendasRouteImport } from './routes/app/encomendas'
-import { Route as AppCuponsRouteImport } from './routes/app/cupons'
-import { Route as AppCsatRouteImport } from './routes/app/csat'
-import { Route as AppCrmRouteImport } from './routes/app/crm'
-import { Route as AppConfiguracoesRouteImport } from './routes/app/configuracoes'
-import { Route as AppConferenciaRouteImport } from './routes/app/conferencia'
-import { Route as AppComprasRouteImport } from './routes/app/compras'
-import { Route as AppCentralAjudaRouteImport } from './routes/app/central-ajuda'
-import { Route as AppCampanhasRouteImport } from './routes/app/campanhas'
-import { Route as AppCaixaRouteImport } from './routes/app/caixa'
-import { Route as AppBackupsRouteImport } from './routes/app/backups'
-import { Route as AppAutomacoesRouteImport } from './routes/app/automacoes'
-import { Route as AppAssistenteRouteImport } from './routes/app/assistente'
-import { Route as AppAlertasRouteImport } from './routes/app/alertas'
-import { Route as ApiSessionRouteImport } from './routes/api/session'
-import { Route as AdminWhatsappRouteImport } from './routes/admin/whatsapp'
-import { Route as AdminWaitlistRouteImport } from './routes/admin/waitlist'
-import { Route as AdminUsuariosRouteImport } from './routes/admin/usuarios'
-import { Route as AdminTenantsRouteImport } from './routes/admin/tenants'
-import { Route as AdminSuporteRouteImport } from './routes/admin/suporte'
-import { Route as AdminSegurancaRouteImport } from './routes/admin/seguranca'
-import { Route as AdminIntegracoesRouteImport } from './routes/admin/integracoes'
-import { Route as AdminFeatureFlagsRouteImport } from './routes/admin/feature-flags'
-import { Route as AdminConfiguracoesRouteImport } from './routes/admin/configuracoes'
-import { Route as AdminComunicacoesRouteImport } from './routes/admin/comunicacoes'
-import { Route as AdminAuditLogRouteImport } from './routes/admin/audit-log'
-import { Route as AdminAssinaturasRouteImport } from './routes/admin/assinaturas'
 import { Route as AdminAnalyticsRouteImport } from './routes/admin/analytics'
-import { Route as PortalContadorTenantSlugIndexRouteImport } from './routes/portal-contador/$tenantSlug/index'
-import { Route as AppVendasIndexRouteImport } from './routes/app/vendas/index'
-import { Route as AppRhIndexRouteImport } from './routes/app/rh/index'
-import { Route as AppProdutosIndexRouteImport } from './routes/app/produtos.index'
-import { Route as AppMetasIndexRouteImport } from './routes/app/metas/index'
-import { Route as AppLubotIndexRouteImport } from './routes/app/lubot.index'
-import { Route as AppFinanceiroIndexRouteImport } from './routes/app/financeiro/index'
-import { Route as AppConfiguracoesIndexRouteImport } from './routes/app/configuracoes.index'
+import { Route as AdminAssinaturasRouteImport } from './routes/admin/assinaturas'
+import { Route as AdminAuditLogRouteImport } from './routes/admin/audit-log'
+import { Route as AdminComunicacoesRouteImport } from './routes/admin/comunicacoes'
+import { Route as AdminConfiguracoesRouteImport } from './routes/admin/configuracoes'
+import { Route as AdminFeatureFlagsRouteImport } from './routes/admin/feature-flags'
+import { Route as AdminIntegracoesRouteImport } from './routes/admin/integracoes'
+import { Route as AdminSegurancaRouteImport } from './routes/admin/seguranca'
+import { Route as AdminSuporteRouteImport } from './routes/admin/suporte'
+import { Route as AdminTenantsRouteImport } from './routes/admin/tenants'
+import { Route as AdminUsuariosRouteImport } from './routes/admin/usuarios'
+import { Route as AdminWaitlistRouteImport } from './routes/admin/waitlist'
+import { Route as AdminWhatsappRouteImport } from './routes/admin/whatsapp'
+import { Route as ApiSessionRouteImport } from './routes/api/session'
+import { Route as AppIndexRouteImport } from './routes/app/index'
+import { Route as AppAlertasRouteImport } from './routes/app/alertas'
+import { Route as AppAssistenteRouteImport } from './routes/app/assistente'
+import { Route as AppAutomacoesRouteImport } from './routes/app/automacoes'
+import { Route as AppBackupsRouteImport } from './routes/app/backups'
+import { Route as AppCaixaRouteImport } from './routes/app/caixa'
+import { Route as AppCampanhasRouteImport } from './routes/app/campanhas'
+import { Route as AppCentralAjudaRouteImport } from './routes/app/central-ajuda'
+import { Route as AppComprasRouteImport } from './routes/app/compras'
+import { Route as AppConferenciaRouteImport } from './routes/app/conferencia'
+import { Route as AppConfiguracoesRouteImport } from './routes/app/configuracoes'
+import { Route as AppCrmRouteImport } from './routes/app/crm'
+import { Route as AppCsatRouteImport } from './routes/app/csat'
+import { Route as AppCuponsRouteImport } from './routes/app/cupons'
+import { Route as AppEncomendasRouteImport } from './routes/app/encomendas'
+import { Route as AppEquipeRouteImport } from './routes/app/equipe'
+import { Route as AppEstoqueInteligenteRouteImport } from './routes/app/estoque-inteligente'
+import { Route as AppEtiquetasRouteImport } from './routes/app/etiquetas'
+import { Route as AppFidelidadeRouteImport } from './routes/app/fidelidade'
+import { Route as AppFinanceiroRouteImport } from './routes/app/financeiro'
+import { Route as AppHojeRouteImport } from './routes/app/hoje'
+import { Route as AppImportacaoRouteImport } from './routes/app/importacao'
+import { Route as AppIndicacoesRouteImport } from './routes/app/indicacoes'
+import { Route as AppInteligenciaRouteImport } from './routes/app/inteligencia'
+import { Route as AppListaEsperaRouteImport } from './routes/app/lista-espera'
+import { Route as AppMalinhasRouteImport } from './routes/app/malinhas'
+import { Route as AppNpsRouteImport } from './routes/app/nps'
+import { Route as AppPdvRouteImport } from './routes/app/pdv'
+import { Route as AppPortalContadorRouteImport } from './routes/app/portal-contador'
+import { Route as AppProdutosRouteImport } from './routes/app/produtos'
+import { Route as AppRankingRouteImport } from './routes/app/ranking'
+import { Route as AppReservasRouteImport } from './routes/app/reservas'
+import { Route as AppTrocasRouteImport } from './routes/app/trocas'
+import { Route as AppUpsellRouteImport } from './routes/app/upsell'
+import { Route as CsatTokenRouteImport } from './routes/csat.$token'
+import { Route as EmailUnsubscribeRouteImport } from './routes/email/unsubscribe'
+import { Route as NpsTokenRouteImport } from './routes/nps.$token'
+import { Route as PortalContadorTenantSlugRouteImport } from './routes/portal-contador/$tenantSlug'
 import { Route as AdminTenantsIndexRouteImport } from './routes/admin/tenants.index'
-import { Route as LovableEmailSuppressionRouteImport } from './routes/lovable/email/suppression'
-import { Route as AppRhPontoRouteImport } from './routes/app/rh/ponto'
-import { Route as AppRhJornadaRouteImport } from './routes/app/rh/jornada'
-import { Route as AppRhFuncionariosRouteImport } from './routes/app/rh/funcionarios'
-import { Route as AppRhFolhaRouteImport } from './routes/app/rh/folha'
-import { Route as AppRhFeriasRouteImport } from './routes/app/rh/ferias'
-import { Route as AppRhAdvertenciasRouteImport } from './routes/app/rh/advertencias'
-import { Route as AppLubotNumerosRouteImport } from './routes/app/lubot.numeros'
-import { Route as AppFiscalNotasRouteImport } from './routes/app/fiscal.notas'
-import { Route as AppFiscalCalendarioRouteImport } from './routes/app/fiscal.calendario'
-import { Route as AppFinanceiroTaxasRouteImport } from './routes/app/financeiro/taxas'
-import { Route as AppFinanceiroRecebimentosRouteImport } from './routes/app/financeiro/recebimentos'
-import { Route as AppFinanceiroDreRouteImport } from './routes/app/financeiro/dre'
-import { Route as AppFinanceiroCustosRouteImport } from './routes/app/financeiro/custos'
-import { Route as AppFinanceiroCrediarioRouteImport } from './routes/app/financeiro/crediario'
-import { Route as AppFinanceiroContasReceberRouteImport } from './routes/app/financeiro/contas-receber'
-import { Route as AppFinanceiroComissoesRouteImport } from './routes/app/financeiro/comissoes'
-import { Route as AppFinanceiroCarteiraRouteImport } from './routes/app/financeiro/carteira'
-import { Route as AppEstoqueTransferenciasRouteImport } from './routes/app/estoque/transferencias'
-import { Route as AppEstoqueLotesRouteImport } from './routes/app/estoque.lotes'
-import { Route as AppEstoqueHistoricoRouteImport } from './routes/app/estoque/historico'
-import { Route as AppEstoqueAuditoriaRouteImport } from './routes/app/estoque.auditoria'
-import { Route as AppCrmSegmentosRouteImport } from './routes/app/crm.segmentos'
-import { Route as AppCrmHistoricoRouteImport } from './routes/app/crm.historico'
-import { Route as AppCrmFunilRouteImport } from './routes/app/crm.funil'
-import { Route as AppConfiguracoesLojasRouteImport } from './routes/app/configuracoes.lojas'
-import { Route as AppConfiguracoesFiscalRouteImport } from './routes/app/configuracoes.fiscal'
-import { Route as AppConfiguracoesDescontosRouteImport } from './routes/app/configuracoes.descontos'
-import { Route as AppConfiguracoesCancelamentoRouteImport } from './routes/app/configuracoes.cancelamento'
-import { Route as AppConfiguracoesAssistenteRouteImport } from './routes/app/configuracoes.assistente'
-import { Route as AppChamadosNovoRouteImport } from './routes/app/chamados.novo'
-import { Route as AppAdminConsumoIaRouteImport } from './routes/app/admin.consumo-ia'
 import { Route as AdminTenantsTenantIdRouteImport } from './routes/admin/tenants.$tenantId'
-import { Route as LovableEmailTransactionalSendRouteImport } from './routes/lovable/email/transactional/send'
-import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
-import { Route as LovableEmailQueueProcessRouteImport } from './routes/lovable/email/queue/process'
-import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
-import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
-import { Route as AppRhPontoTerminalRouteImport } from './routes/app/rh/ponto.terminal'
-import { Route as AppRhFuncionarioIdRouteImport } from './routes/app/rh/funcionario.$id'
-import { Route as AppProdutosIdHistoricoRouteImport } from './routes/app/produtos.$id.historico'
-import { Route as AppCrmClienteIdRouteImport } from './routes/app/crm.cliente.$id'
-import { Route as ApiPublicWhatsappWebhookRouteImport } from './routes/api/public/whatsapp/webhook'
-import { Route as ApiPublicHooksResetCotasIaRouteImport } from './routes/api/public/hooks/reset-cotas-ia'
-import { Route as ApiPublicHooksRecalculateStockRouteImport } from './routes/api/public/hooks/recalculate-stock'
-import { Route as ApiPublicHooksRecalculateRfvRouteImport } from './routes/api/public/hooks/recalculate-rfv'
-import { Route as ApiPublicHooksRecalculateCrmRouteImport } from './routes/api/public/hooks/recalculate-crm'
-import { Route as ApiPublicHooksPurgeLuEventosUsoRouteImport } from './routes/api/public/hooks/purge-lu-eventos-uso'
-import { Route as ApiPublicHooksPurgeCanceledDataRouteImport } from './routes/api/public/hooks/purge-canceled-data'
-import { Route as ApiPublicHooksDataRetentionWarningRouteImport } from './routes/api/public/hooks/data-retention-warning'
-import { Route as ApiPublicHooksCheckTrialExpiryRouteImport } from './routes/api/public/hooks/check-trial-expiry'
-import { Route as ApiPublicHooksCheckPaymentDueRouteImport } from './routes/api/public/hooks/check-payment-due'
-import { Route as ApiPublicHooksCheckNpsSendRouteImport } from './routes/api/public/hooks/check-nps-send'
-import { Route as ApiPublicHooksBackupDiarioRouteImport } from './routes/api/public/hooks/backup-diario'
-import { Route as ApiPublicHooksAutoCancelRouteImport } from './routes/api/public/hooks/auto-cancel'
-import { Route as ApiPublicAuthSignupRouteImport } from './routes/api/public/auth/signup'
+import { Route as AppAdminConsumoIaRouteImport } from './routes/app/admin.consumo-ia'
+import { Route as AppChamadosNovoRouteImport } from './routes/app/chamados.novo'
+import { Route as AppConfiguracoesIndexRouteImport } from './routes/app/configuracoes.index'
+import { Route as AppConfiguracoesAssistenteRouteImport } from './routes/app/configuracoes.assistente'
+import { Route as AppConfiguracoesCancelamentoRouteImport } from './routes/app/configuracoes.cancelamento'
+import { Route as AppConfiguracoesDescontosRouteImport } from './routes/app/configuracoes.descontos'
+import { Route as AppConfiguracoesFiscalRouteImport } from './routes/app/configuracoes.fiscal'
+import { Route as AppConfiguracoesLojasRouteImport } from './routes/app/configuracoes.lojas'
+import { Route as AppCrmFunilRouteImport } from './routes/app/crm.funil'
+import { Route as AppCrmHistoricoRouteImport } from './routes/app/crm.historico'
+import { Route as AppCrmSegmentosRouteImport } from './routes/app/crm.segmentos'
+import { Route as AppEstoqueAuditoriaRouteImport } from './routes/app/estoque.auditoria'
+import { Route as AppEstoqueHistoricoRouteImport } from './routes/app/estoque/historico'
+import { Route as AppEstoqueLotesRouteImport } from './routes/app/estoque.lotes'
+import { Route as AppEstoqueTransferenciasRouteImport } from './routes/app/estoque/transferencias'
+import { Route as AppFinanceiroIndexRouteImport } from './routes/app/financeiro/index'
+import { Route as AppFinanceiroCarteiraRouteImport } from './routes/app/financeiro/carteira'
+import { Route as AppFinanceiroComissoesRouteImport } from './routes/app/financeiro/comissoes'
+import { Route as AppFinanceiroContasReceberRouteImport } from './routes/app/financeiro/contas-receber'
+import { Route as AppFinanceiroCrediarioRouteImport } from './routes/app/financeiro/crediario'
+import { Route as AppFinanceiroCustosRouteImport } from './routes/app/financeiro/custos'
+import { Route as AppFinanceiroDreRouteImport } from './routes/app/financeiro/dre'
+import { Route as AppFinanceiroRecebimentosRouteImport } from './routes/app/financeiro/recebimentos'
+import { Route as AppFinanceiroTaxasRouteImport } from './routes/app/financeiro/taxas'
+import { Route as AppFiscalCalendarioRouteImport } from './routes/app/fiscal.calendario'
+import { Route as AppFiscalNotasRouteImport } from './routes/app/fiscal.notas'
+import { Route as AppLubotIndexRouteImport } from './routes/app/lubot.index'
+import { Route as AppLubotNumerosRouteImport } from './routes/app/lubot.numeros'
+import { Route as AppMetasIndexRouteImport } from './routes/app/metas/index'
+import { Route as AppProdutosIndexRouteImport } from './routes/app/produtos.index'
+import { Route as AppRhIndexRouteImport } from './routes/app/rh/index'
+import { Route as AppRhAdvertenciasRouteImport } from './routes/app/rh/advertencias'
+import { Route as AppRhFeriasRouteImport } from './routes/app/rh/ferias'
+import { Route as AppRhFolhaRouteImport } from './routes/app/rh/folha'
+import { Route as AppRhFuncionariosRouteImport } from './routes/app/rh/funcionarios'
+import { Route as AppRhJornadaRouteImport } from './routes/app/rh/jornada'
+import { Route as AppRhPontoRouteImport } from './routes/app/rh/ponto'
+import { Route as AppVendasIndexRouteImport } from './routes/app/vendas/index'
+import { Route as LovableEmailSuppressionRouteImport } from './routes/lovable/email/suppression'
+import { Route as PortalContadorTenantSlugIndexRouteImport } from './routes/portal-contador/$tenantSlug/index'
 import { Route as ApiPublicAuthLoginRouteImport } from './routes/api/public/auth/login'
+import { Route as ApiPublicAuthSignupRouteImport } from './routes/api/public/auth/signup'
+import { Route as ApiPublicHooksAutoCancelRouteImport } from './routes/api/public/hooks/auto-cancel'
+import { Route as ApiPublicHooksBackupDiarioRouteImport } from './routes/api/public/hooks/backup-diario'
+import { Route as ApiPublicHooksCheckNpsSendRouteImport } from './routes/api/public/hooks/check-nps-send'
+import { Route as ApiPublicHooksCheckPaymentDueRouteImport } from './routes/api/public/hooks/check-payment-due'
+import { Route as ApiPublicHooksCheckTrialExpiryRouteImport } from './routes/api/public/hooks/check-trial-expiry'
+import { Route as ApiPublicHooksDataRetentionWarningRouteImport } from './routes/api/public/hooks/data-retention-warning'
+import { Route as ApiPublicHooksPurgeCanceledDataRouteImport } from './routes/api/public/hooks/purge-canceled-data'
+import { Route as ApiPublicHooksPurgeLuEventosUsoRouteImport } from './routes/api/public/hooks/purge-lu-eventos-uso'
+import { Route as ApiPublicHooksRecalculateCrmRouteImport } from './routes/api/public/hooks/recalculate-crm'
+import { Route as ApiPublicHooksRecalculateRfvRouteImport } from './routes/api/public/hooks/recalculate-rfv'
+import { Route as ApiPublicHooksRecalculateStockRouteImport } from './routes/api/public/hooks/recalculate-stock'
+import { Route as ApiPublicHooksResetCotasIaRouteImport } from './routes/api/public/hooks/reset-cotas-ia'
+import { Route as ApiPublicWhatsappWebhookRouteImport } from './routes/api/public/whatsapp/webhook'
+import { Route as AppCrmClienteIdRouteImport } from './routes/app/crm.cliente.$id'
+import { Route as AppProdutosIdHistoricoRouteImport } from './routes/app/produtos.$id.historico'
+import { Route as AppRhFuncionarioIdRouteImport } from './routes/app/rh/funcionario.$id'
+import { Route as AppRhPontoTerminalRouteImport } from './routes/app/rh/ponto.terminal'
+import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
+import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
+import { Route as LovableEmailQueueProcessRouteImport } from './routes/lovable/email/queue/process'
+import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
+import { Route as LovableEmailTransactionalSendRouteImport } from './routes/lovable/email/transactional/send'
 
-const UnsubscribeRoute = UnsubscribeRouteImport.update({
-  id: '/unsubscribe',
-  path: '/unsubscribe',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const TermosRoute = TermosRouteImport.update({
-  id: '/termos',
-  path: '/termos',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SobreRoute = SobreRouteImport.update({
-  id: '/sobre',
-  path: '/sobre',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
-  id: '/sitemap.xml',
-  path: '/sitemap.xml',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PrivacidadeRoute = PrivacidadeRouteImport.update({
-  id: '/privacidade',
-  path: '/privacidade',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const OnboardingRoute = OnboardingRouteImport.update({
-  id: '/onboarding',
-  path: '/onboarding',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LoginRoute = LoginRouteImport.update({
-  id: '/login',
-  path: '/login',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const EticaRoute = EticaRouteImport.update({
-  id: '/etica',
-  path: '/etica',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CompletarCadastroRoute = CompletarCadastroRouteImport.update({
-  id: '/completar-cadastro',
-  path: '/completar-cadastro',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CheckoutRoute = CheckoutRouteImport.update({
-  id: '/checkout',
-  path: '/checkout',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CadastroRoute = CadastroRouteImport.update({
-  id: '/cadastro',
-  path: '/cadastro',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AppRoute = AppRouteImport.update({
-  id: '/app',
-  path: '/app',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminRoute = AdminRouteImport.update({
@@ -203,245 +153,69 @@ const AdminRoute = AdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const AppRoute = AppRouteImport.update({
+  id: '/app',
+  path: '/app',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AppIndexRoute = AppIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => AppRoute,
+const CadastroRoute = CadastroRouteImport.update({
+  id: '/cadastro',
+  path: '/cadastro',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CheckoutRoute = CheckoutRouteImport.update({
+  id: '/checkout',
+  path: '/checkout',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CompletarCadastroRoute = CompletarCadastroRouteImport.update({
+  id: '/completar-cadastro',
+  path: '/completar-cadastro',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EticaRoute = EticaRouteImport.update({
+  id: '/etica',
+  path: '/etica',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OnboardingRoute = OnboardingRouteImport.update({
+  id: '/onboarding',
+  path: '/onboarding',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacidadeRoute = PrivacidadeRouteImport.update({
+  id: '/privacidade',
+  path: '/privacidade',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SobreRoute = SobreRouteImport.update({
+  id: '/sobre',
+  path: '/sobre',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermosRoute = TermosRouteImport.update({
+  id: '/termos',
+  path: '/termos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UnsubscribeRoute = UnsubscribeRouteImport.update({
+  id: '/unsubscribe',
+  path: '/unsubscribe',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => AdminRoute,
-} as any)
-const PortalContadorTenantSlugRoute =
-  PortalContadorTenantSlugRouteImport.update({
-    id: '/portal-contador/$tenantSlug',
-    path: '/portal-contador/$tenantSlug',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const NpsTokenRoute = NpsTokenRouteImport.update({
-  id: '/nps/$token',
-  path: '/nps/$token',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const EmailUnsubscribeRoute = EmailUnsubscribeRouteImport.update({
-  id: '/email/unsubscribe',
-  path: '/email/unsubscribe',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CsatTokenRoute = CsatTokenRouteImport.update({
-  id: '/csat/$token',
-  path: '/csat/$token',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AppUpsellRoute = AppUpsellRouteImport.update({
-  id: '/upsell',
-  path: '/upsell',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppTrocasRoute = AppTrocasRouteImport.update({
-  id: '/trocas',
-  path: '/trocas',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppProdutosRoute = AppProdutosRouteImport.update({
-  id: '/produtos',
-  path: '/produtos',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppPortalContadorRoute = AppPortalContadorRouteImport.update({
-  id: '/portal-contador',
-  path: '/portal-contador',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppPdvRoute = AppPdvRouteImport.update({
-  id: '/pdv',
-  path: '/pdv',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppNpsRoute = AppNpsRouteImport.update({
-  id: '/nps',
-  path: '/nps',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppMalinhasRoute = AppMalinhasRouteImport.update({
-  id: '/malinhas',
-  path: '/malinhas',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppIndicacoesRoute = AppIndicacoesRouteImport.update({
-  id: '/indicacoes',
-  path: '/indicacoes',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppImportacaoRoute = AppImportacaoRouteImport.update({
-  id: '/importacao',
-  path: '/importacao',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppFinanceiroRoute = AppFinanceiroRouteImport.update({
-  id: '/financeiro',
-  path: '/financeiro',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppFidelidadeRoute = AppFidelidadeRouteImport.update({
-  id: '/fidelidade',
-  path: '/fidelidade',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppEtiquetasRoute = AppEtiquetasRouteImport.update({
-  id: '/etiquetas',
-  path: '/etiquetas',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppEstoqueInteligenteRoute = AppEstoqueInteligenteRouteImport.update({
-  id: '/estoque-inteligente',
-  path: '/estoque-inteligente',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppEquipeRoute = AppEquipeRouteImport.update({
-  id: '/equipe',
-  path: '/equipe',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppEncomendasRoute = AppEncomendasRouteImport.update({
-  id: '/encomendas',
-  path: '/encomendas',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppCuponsRoute = AppCuponsRouteImport.update({
-  id: '/cupons',
-  path: '/cupons',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppCsatRoute = AppCsatRouteImport.update({
-  id: '/csat',
-  path: '/csat',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppCrmRoute = AppCrmRouteImport.update({
-  id: '/crm',
-  path: '/crm',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppConfiguracoesRoute = AppConfiguracoesRouteImport.update({
-  id: '/configuracoes',
-  path: '/configuracoes',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppConferenciaRoute = AppConferenciaRouteImport.update({
-  id: '/conferencia',
-  path: '/conferencia',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppComprasRoute = AppComprasRouteImport.update({
-  id: '/compras',
-  path: '/compras',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppCentralAjudaRoute = AppCentralAjudaRouteImport.update({
-  id: '/central-ajuda',
-  path: '/central-ajuda',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppCampanhasRoute = AppCampanhasRouteImport.update({
-  id: '/campanhas',
-  path: '/campanhas',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppCaixaRoute = AppCaixaRouteImport.update({
-  id: '/caixa',
-  path: '/caixa',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppBackupsRoute = AppBackupsRouteImport.update({
-  id: '/backups',
-  path: '/backups',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppAutomacoesRoute = AppAutomacoesRouteImport.update({
-  id: '/automacoes',
-  path: '/automacoes',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppAssistenteRoute = AppAssistenteRouteImport.update({
-  id: '/assistente',
-  path: '/assistente',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppAlertasRoute = AppAlertasRouteImport.update({
-  id: '/alertas',
-  path: '/alertas',
-  getParentRoute: () => AppRoute,
-} as any)
-const ApiSessionRoute = ApiSessionRouteImport.update({
-  id: '/api/session',
-  path: '/api/session',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminWhatsappRoute = AdminWhatsappRouteImport.update({
-  id: '/whatsapp',
-  path: '/whatsapp',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminWaitlistRoute = AdminWaitlistRouteImport.update({
-  id: '/waitlist',
-  path: '/waitlist',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminUsuariosRoute = AdminUsuariosRouteImport.update({
-  id: '/usuarios',
-  path: '/usuarios',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminTenantsRoute = AdminTenantsRouteImport.update({
-  id: '/tenants',
-  path: '/tenants',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminSuporteRoute = AdminSuporteRouteImport.update({
-  id: '/suporte',
-  path: '/suporte',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminSegurancaRoute = AdminSegurancaRouteImport.update({
-  id: '/seguranca',
-  path: '/seguranca',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminIntegracoesRoute = AdminIntegracoesRouteImport.update({
-  id: '/integracoes',
-  path: '/integracoes',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminFeatureFlagsRoute = AdminFeatureFlagsRouteImport.update({
-  id: '/feature-flags',
-  path: '/feature-flags',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminConfiguracoesRoute = AdminConfiguracoesRouteImport.update({
-  id: '/configuracoes',
-  path: '/configuracoes',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminComunicacoesRoute = AdminComunicacoesRouteImport.update({
-  id: '/comunicacoes',
-  path: '/comunicacoes',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminAuditLogRoute = AdminAuditLogRouteImport.update({
-  id: '/audit-log',
-  path: '/audit-log',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminAssinaturasRoute = AdminAssinaturasRouteImport.update({
-  id: '/assinaturas',
-  path: '/assinaturas',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminAnalyticsRoute = AdminAnalyticsRouteImport.update({
@@ -449,194 +223,291 @@ const AdminAnalyticsRoute = AdminAnalyticsRouteImport.update({
   path: '/analytics',
   getParentRoute: () => AdminRoute,
 } as any)
-const PortalContadorTenantSlugIndexRoute =
-  PortalContadorTenantSlugIndexRouteImport.update({
-    id: '/',
-    path: '/',
-    getParentRoute: () => PortalContadorTenantSlugRoute,
+const AdminAssinaturasRoute = AdminAssinaturasRouteImport.update({
+  id: '/assinaturas',
+  path: '/assinaturas',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminAuditLogRoute = AdminAuditLogRouteImport.update({
+  id: '/audit-log',
+  path: '/audit-log',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminComunicacoesRoute = AdminComunicacoesRouteImport.update({
+  id: '/comunicacoes',
+  path: '/comunicacoes',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminConfiguracoesRoute = AdminConfiguracoesRouteImport.update({
+  id: '/configuracoes',
+  path: '/configuracoes',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminFeatureFlagsRoute = AdminFeatureFlagsRouteImport.update({
+  id: '/feature-flags',
+  path: '/feature-flags',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminIntegracoesRoute = AdminIntegracoesRouteImport.update({
+  id: '/integracoes',
+  path: '/integracoes',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminSegurancaRoute = AdminSegurancaRouteImport.update({
+  id: '/seguranca',
+  path: '/seguranca',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminSuporteRoute = AdminSuporteRouteImport.update({
+  id: '/suporte',
+  path: '/suporte',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminTenantsRoute = AdminTenantsRouteImport.update({
+  id: '/tenants',
+  path: '/tenants',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminUsuariosRoute = AdminUsuariosRouteImport.update({
+  id: '/usuarios',
+  path: '/usuarios',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminWaitlistRoute = AdminWaitlistRouteImport.update({
+  id: '/waitlist',
+  path: '/waitlist',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminWhatsappRoute = AdminWhatsappRouteImport.update({
+  id: '/whatsapp',
+  path: '/whatsapp',
+  getParentRoute: () => AdminRoute,
+} as any)
+const ApiSessionRoute = ApiSessionRouteImport.update({
+  id: '/api/session',
+  path: '/api/session',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppIndexRoute = AppIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAlertasRoute = AppAlertasRouteImport.update({
+  id: '/alertas',
+  path: '/alertas',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAssistenteRoute = AppAssistenteRouteImport.update({
+  id: '/assistente',
+  path: '/assistente',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAutomacoesRoute = AppAutomacoesRouteImport.update({
+  id: '/automacoes',
+  path: '/automacoes',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppBackupsRoute = AppBackupsRouteImport.update({
+  id: '/backups',
+  path: '/backups',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppCaixaRoute = AppCaixaRouteImport.update({
+  id: '/caixa',
+  path: '/caixa',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppCampanhasRoute = AppCampanhasRouteImport.update({
+  id: '/campanhas',
+  path: '/campanhas',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppCentralAjudaRoute = AppCentralAjudaRouteImport.update({
+  id: '/central-ajuda',
+  path: '/central-ajuda',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppComprasRoute = AppComprasRouteImport.update({
+  id: '/compras',
+  path: '/compras',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppConferenciaRoute = AppConferenciaRouteImport.update({
+  id: '/conferencia',
+  path: '/conferencia',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppConfiguracoesRoute = AppConfiguracoesRouteImport.update({
+  id: '/configuracoes',
+  path: '/configuracoes',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppCrmRoute = AppCrmRouteImport.update({
+  id: '/crm',
+  path: '/crm',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppCsatRoute = AppCsatRouteImport.update({
+  id: '/csat',
+  path: '/csat',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppCuponsRoute = AppCuponsRouteImport.update({
+  id: '/cupons',
+  path: '/cupons',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppEncomendasRoute = AppEncomendasRouteImport.update({
+  id: '/encomendas',
+  path: '/encomendas',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppEquipeRoute = AppEquipeRouteImport.update({
+  id: '/equipe',
+  path: '/equipe',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppEstoqueInteligenteRoute = AppEstoqueInteligenteRouteImport.update({
+  id: '/estoque-inteligente',
+  path: '/estoque-inteligente',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppEtiquetasRoute = AppEtiquetasRouteImport.update({
+  id: '/etiquetas',
+  path: '/etiquetas',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppFidelidadeRoute = AppFidelidadeRouteImport.update({
+  id: '/fidelidade',
+  path: '/fidelidade',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppFinanceiroRoute = AppFinanceiroRouteImport.update({
+  id: '/financeiro',
+  path: '/financeiro',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppHojeRoute = AppHojeRouteImport.update({
+  id: '/hoje',
+  path: '/hoje',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppImportacaoRoute = AppImportacaoRouteImport.update({
+  id: '/importacao',
+  path: '/importacao',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppIndicacoesRoute = AppIndicacoesRouteImport.update({
+  id: '/indicacoes',
+  path: '/indicacoes',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppInteligenciaRoute = AppInteligenciaRouteImport.update({
+  id: '/inteligencia',
+  path: '/inteligencia',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppListaEsperaRoute = AppListaEsperaRouteImport.update({
+  id: '/lista-espera',
+  path: '/lista-espera',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMalinhasRoute = AppMalinhasRouteImport.update({
+  id: '/malinhas',
+  path: '/malinhas',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppNpsRoute = AppNpsRouteImport.update({
+  id: '/nps',
+  path: '/nps',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPdvRoute = AppPdvRouteImport.update({
+  id: '/pdv',
+  path: '/pdv',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPortalContadorRoute = AppPortalContadorRouteImport.update({
+  id: '/portal-contador',
+  path: '/portal-contador',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppProdutosRoute = AppProdutosRouteImport.update({
+  id: '/produtos',
+  path: '/produtos',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppRankingRoute = AppRankingRouteImport.update({
+  id: '/ranking',
+  path: '/ranking',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppReservasRoute = AppReservasRouteImport.update({
+  id: '/reservas',
+  path: '/reservas',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppTrocasRoute = AppTrocasRouteImport.update({
+  id: '/trocas',
+  path: '/trocas',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppUpsellRoute = AppUpsellRouteImport.update({
+  id: '/upsell',
+  path: '/upsell',
+  getParentRoute: () => AppRoute,
+} as any)
+const CsatTokenRoute = CsatTokenRouteImport.update({
+  id: '/csat/$token',
+  path: '/csat/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EmailUnsubscribeRoute = EmailUnsubscribeRouteImport.update({
+  id: '/email/unsubscribe',
+  path: '/email/unsubscribe',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NpsTokenRoute = NpsTokenRouteImport.update({
+  id: '/nps/$token',
+  path: '/nps/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PortalContadorTenantSlugRoute =
+  PortalContadorTenantSlugRouteImport.update({
+    id: '/portal-contador/$tenantSlug',
+    path: '/portal-contador/$tenantSlug',
+    getParentRoute: () => rootRouteImport,
   } as any)
-const AppVendasIndexRoute = AppVendasIndexRouteImport.update({
-  id: '/vendas/',
-  path: '/vendas/',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppRhIndexRoute = AppRhIndexRouteImport.update({
-  id: '/rh/',
-  path: '/rh/',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppProdutosIndexRoute = AppProdutosIndexRouteImport.update({
+const AdminTenantsIndexRoute = AdminTenantsIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => AppProdutosRoute,
+  getParentRoute: () => AdminTenantsRoute,
 } as any)
-const AppMetasIndexRoute = AppMetasIndexRouteImport.update({
-  id: '/metas/',
-  path: '/metas/',
+const AdminTenantsTenantIdRoute = AdminTenantsTenantIdRouteImport.update({
+  id: '/$tenantId',
+  path: '/$tenantId',
+  getParentRoute: () => AdminTenantsRoute,
+} as any)
+const AppAdminConsumoIaRoute = AppAdminConsumoIaRouteImport.update({
+  id: '/admin/consumo-ia',
+  path: '/admin/consumo-ia',
   getParentRoute: () => AppRoute,
 } as any)
-const AppLubotIndexRoute = AppLubotIndexRouteImport.update({
-  id: '/lubot/',
-  path: '/lubot/',
+const AppChamadosNovoRoute = AppChamadosNovoRouteImport.update({
+  id: '/chamados/novo',
+  path: '/chamados/novo',
   getParentRoute: () => AppRoute,
-} as any)
-const AppFinanceiroIndexRoute = AppFinanceiroIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => AppFinanceiroRoute,
 } as any)
 const AppConfiguracoesIndexRoute = AppConfiguracoesIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => AppConfiguracoesRoute,
 } as any)
-const AdminTenantsIndexRoute = AdminTenantsIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => AdminTenantsRoute,
-} as any)
-const LovableEmailSuppressionRoute = LovableEmailSuppressionRouteImport.update({
-  id: '/lovable/email/suppression',
-  path: '/lovable/email/suppression',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AppRhPontoRoute = AppRhPontoRouteImport.update({
-  id: '/rh/ponto',
-  path: '/rh/ponto',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppRhJornadaRoute = AppRhJornadaRouteImport.update({
-  id: '/rh/jornada',
-  path: '/rh/jornada',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppRhFuncionariosRoute = AppRhFuncionariosRouteImport.update({
-  id: '/rh/funcionarios',
-  path: '/rh/funcionarios',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppRhFolhaRoute = AppRhFolhaRouteImport.update({
-  id: '/rh/folha',
-  path: '/rh/folha',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppRhFeriasRoute = AppRhFeriasRouteImport.update({
-  id: '/rh/ferias',
-  path: '/rh/ferias',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppRhAdvertenciasRoute = AppRhAdvertenciasRouteImport.update({
-  id: '/rh/advertencias',
-  path: '/rh/advertencias',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppLubotNumerosRoute = AppLubotNumerosRouteImport.update({
-  id: '/lubot/numeros',
-  path: '/lubot/numeros',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppFiscalNotasRoute = AppFiscalNotasRouteImport.update({
-  id: '/fiscal/notas',
-  path: '/fiscal/notas',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppFiscalCalendarioRoute = AppFiscalCalendarioRouteImport.update({
-  id: '/fiscal/calendario',
-  path: '/fiscal/calendario',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppFinanceiroTaxasRoute = AppFinanceiroTaxasRouteImport.update({
-  id: '/taxas',
-  path: '/taxas',
-  getParentRoute: () => AppFinanceiroRoute,
-} as any)
-const AppFinanceiroRecebimentosRoute =
-  AppFinanceiroRecebimentosRouteImport.update({
-    id: '/recebimentos',
-    path: '/recebimentos',
-    getParentRoute: () => AppFinanceiroRoute,
-  } as any)
-const AppFinanceiroDreRoute = AppFinanceiroDreRouteImport.update({
-  id: '/dre',
-  path: '/dre',
-  getParentRoute: () => AppFinanceiroRoute,
-} as any)
-const AppFinanceiroCustosRoute = AppFinanceiroCustosRouteImport.update({
-  id: '/custos',
-  path: '/custos',
-  getParentRoute: () => AppFinanceiroRoute,
-} as any)
-const AppFinanceiroCrediarioRoute = AppFinanceiroCrediarioRouteImport.update({
-  id: '/crediario',
-  path: '/crediario',
-  getParentRoute: () => AppFinanceiroRoute,
-} as any)
-const AppFinanceiroContasReceberRoute =
-  AppFinanceiroContasReceberRouteImport.update({
-    id: '/contas-receber',
-    path: '/contas-receber',
-    getParentRoute: () => AppFinanceiroRoute,
-  } as any)
-const AppFinanceiroComissoesRoute = AppFinanceiroComissoesRouteImport.update({
-  id: '/comissoes',
-  path: '/comissoes',
-  getParentRoute: () => AppFinanceiroRoute,
-} as any)
-const AppFinanceiroCarteiraRoute = AppFinanceiroCarteiraRouteImport.update({
-  id: '/carteira',
-  path: '/carteira',
-  getParentRoute: () => AppFinanceiroRoute,
-} as any)
-const AppEstoqueTransferenciasRoute =
-  AppEstoqueTransferenciasRouteImport.update({
-    id: '/estoque/transferencias',
-    path: '/estoque/transferencias',
-    getParentRoute: () => AppRoute,
-  } as any)
-const AppEstoqueLotesRoute = AppEstoqueLotesRouteImport.update({
-  id: '/estoque/lotes',
-  path: '/estoque/lotes',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppEstoqueHistoricoRoute = AppEstoqueHistoricoRouteImport.update({
-  id: '/estoque/historico',
-  path: '/estoque/historico',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppEstoqueAuditoriaRoute = AppEstoqueAuditoriaRouteImport.update({
-  id: '/estoque/auditoria',
-  path: '/estoque/auditoria',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppCrmSegmentosRoute = AppCrmSegmentosRouteImport.update({
-  id: '/segmentos',
-  path: '/segmentos',
-  getParentRoute: () => AppCrmRoute,
-} as any)
-const AppCrmHistoricoRoute = AppCrmHistoricoRouteImport.update({
-  id: '/historico',
-  path: '/historico',
-  getParentRoute: () => AppCrmRoute,
-} as any)
-const AppCrmFunilRoute = AppCrmFunilRouteImport.update({
-  id: '/funil',
-  path: '/funil',
-  getParentRoute: () => AppCrmRoute,
-} as any)
-const AppConfiguracoesLojasRoute = AppConfiguracoesLojasRouteImport.update({
-  id: '/lojas',
-  path: '/lojas',
-  getParentRoute: () => AppConfiguracoesRoute,
-} as any)
-const AppConfiguracoesFiscalRoute = AppConfiguracoesFiscalRouteImport.update({
-  id: '/fiscal',
-  path: '/fiscal',
-  getParentRoute: () => AppConfiguracoesRoute,
-} as any)
-const AppConfiguracoesDescontosRoute =
-  AppConfiguracoesDescontosRouteImport.update({
-    id: '/descontos',
-    path: '/descontos',
+const AppConfiguracoesAssistenteRoute =
+  AppConfiguracoesAssistenteRouteImport.update({
+    id: '/assistente',
+    path: '/assistente',
     getParentRoute: () => AppConfiguracoesRoute,
   } as any)
 const AppConfiguracoesCancelamentoRoute =
@@ -645,139 +516,200 @@ const AppConfiguracoesCancelamentoRoute =
     path: '/cancelamento',
     getParentRoute: () => AppConfiguracoesRoute,
   } as any)
-const AppConfiguracoesAssistenteRoute =
-  AppConfiguracoesAssistenteRouteImport.update({
-    id: '/assistente',
-    path: '/assistente',
+const AppConfiguracoesDescontosRoute =
+  AppConfiguracoesDescontosRouteImport.update({
+    id: '/descontos',
+    path: '/descontos',
     getParentRoute: () => AppConfiguracoesRoute,
   } as any)
-const AppChamadosNovoRoute = AppChamadosNovoRouteImport.update({
-  id: '/chamados/novo',
-  path: '/chamados/novo',
-  getParentRoute: () => AppRoute,
+const AppConfiguracoesFiscalRoute = AppConfiguracoesFiscalRouteImport.update({
+  id: '/fiscal',
+  path: '/fiscal',
+  getParentRoute: () => AppConfiguracoesRoute,
 } as any)
-const AppAdminConsumoIaRoute = AppAdminConsumoIaRouteImport.update({
-  id: '/admin/consumo-ia',
-  path: '/admin/consumo-ia',
-  getParentRoute: () => AppRoute,
+const AppConfiguracoesLojasRoute = AppConfiguracoesLojasRouteImport.update({
+  id: '/lojas',
+  path: '/lojas',
+  getParentRoute: () => AppConfiguracoesRoute,
 } as any)
-const AdminTenantsTenantIdRoute = AdminTenantsTenantIdRouteImport.update({
-  id: '/$tenantId',
-  path: '/$tenantId',
-  getParentRoute: () => AdminTenantsRoute,
-} as any)
-const LovableEmailTransactionalSendRoute =
-  LovableEmailTransactionalSendRouteImport.update({
-    id: '/lovable/email/transactional/send',
-    path: '/lovable/email/transactional/send',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const LovableEmailTransactionalPreviewRoute =
-  LovableEmailTransactionalPreviewRouteImport.update({
-    id: '/lovable/email/transactional/preview',
-    path: '/lovable/email/transactional/preview',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const LovableEmailQueueProcessRoute =
-  LovableEmailQueueProcessRouteImport.update({
-    id: '/lovable/email/queue/process',
-    path: '/lovable/email/queue/process',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const LovableEmailAuthWebhookRoute = LovableEmailAuthWebhookRouteImport.update({
-  id: '/lovable/email/auth/webhook',
-  path: '/lovable/email/auth/webhook',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LovableEmailAuthPreviewRoute = LovableEmailAuthPreviewRouteImport.update({
-  id: '/lovable/email/auth/preview',
-  path: '/lovable/email/auth/preview',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AppRhPontoTerminalRoute = AppRhPontoTerminalRouteImport.update({
-  id: '/terminal',
-  path: '/terminal',
-  getParentRoute: () => AppRhPontoRoute,
-} as any)
-const AppRhFuncionarioIdRoute = AppRhFuncionarioIdRouteImport.update({
-  id: '/rh/funcionario/$id',
-  path: '/rh/funcionario/$id',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppProdutosIdHistoricoRoute = AppProdutosIdHistoricoRouteImport.update({
-  id: '/$id/historico',
-  path: '/$id/historico',
-  getParentRoute: () => AppProdutosRoute,
-} as any)
-const AppCrmClienteIdRoute = AppCrmClienteIdRouteImport.update({
-  id: '/cliente/$id',
-  path: '/cliente/$id',
+const AppCrmFunilRoute = AppCrmFunilRouteImport.update({
+  id: '/funil',
+  path: '/funil',
   getParentRoute: () => AppCrmRoute,
 } as any)
-const ApiPublicWhatsappWebhookRoute =
-  ApiPublicWhatsappWebhookRouteImport.update({
-    id: '/api/public/whatsapp/webhook',
-    path: '/api/public/whatsapp/webhook',
-    getParentRoute: () => rootRouteImport,
+const AppCrmHistoricoRoute = AppCrmHistoricoRouteImport.update({
+  id: '/historico',
+  path: '/historico',
+  getParentRoute: () => AppCrmRoute,
+} as any)
+const AppCrmSegmentosRoute = AppCrmSegmentosRouteImport.update({
+  id: '/segmentos',
+  path: '/segmentos',
+  getParentRoute: () => AppCrmRoute,
+} as any)
+const AppEstoqueAuditoriaRoute = AppEstoqueAuditoriaRouteImport.update({
+  id: '/estoque/auditoria',
+  path: '/estoque/auditoria',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppEstoqueHistoricoRoute = AppEstoqueHistoricoRouteImport.update({
+  id: '/estoque/historico',
+  path: '/estoque/historico',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppEstoqueLotesRoute = AppEstoqueLotesRouteImport.update({
+  id: '/estoque/lotes',
+  path: '/estoque/lotes',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppEstoqueTransferenciasRoute =
+  AppEstoqueTransferenciasRouteImport.update({
+    id: '/estoque/transferencias',
+    path: '/estoque/transferencias',
+    getParentRoute: () => AppRoute,
   } as any)
-const ApiPublicHooksResetCotasIaRoute =
-  ApiPublicHooksResetCotasIaRouteImport.update({
-    id: '/api/public/hooks/reset-cotas-ia',
-    path: '/api/public/hooks/reset-cotas-ia',
-    getParentRoute: () => rootRouteImport,
+const AppFinanceiroIndexRoute = AppFinanceiroIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppFinanceiroRoute,
+} as any)
+const AppFinanceiroCarteiraRoute = AppFinanceiroCarteiraRouteImport.update({
+  id: '/carteira',
+  path: '/carteira',
+  getParentRoute: () => AppFinanceiroRoute,
+} as any)
+const AppFinanceiroComissoesRoute = AppFinanceiroComissoesRouteImport.update({
+  id: '/comissoes',
+  path: '/comissoes',
+  getParentRoute: () => AppFinanceiroRoute,
+} as any)
+const AppFinanceiroContasReceberRoute =
+  AppFinanceiroContasReceberRouteImport.update({
+    id: '/contas-receber',
+    path: '/contas-receber',
+    getParentRoute: () => AppFinanceiroRoute,
   } as any)
-const ApiPublicHooksRecalculateStockRoute =
-  ApiPublicHooksRecalculateStockRouteImport.update({
-    id: '/api/public/hooks/recalculate-stock',
-    path: '/api/public/hooks/recalculate-stock',
-    getParentRoute: () => rootRouteImport,
+const AppFinanceiroCrediarioRoute = AppFinanceiroCrediarioRouteImport.update({
+  id: '/crediario',
+  path: '/crediario',
+  getParentRoute: () => AppFinanceiroRoute,
+} as any)
+const AppFinanceiroCustosRoute = AppFinanceiroCustosRouteImport.update({
+  id: '/custos',
+  path: '/custos',
+  getParentRoute: () => AppFinanceiroRoute,
+} as any)
+const AppFinanceiroDreRoute = AppFinanceiroDreRouteImport.update({
+  id: '/dre',
+  path: '/dre',
+  getParentRoute: () => AppFinanceiroRoute,
+} as any)
+const AppFinanceiroRecebimentosRoute =
+  AppFinanceiroRecebimentosRouteImport.update({
+    id: '/recebimentos',
+    path: '/recebimentos',
+    getParentRoute: () => AppFinanceiroRoute,
   } as any)
-const ApiPublicHooksRecalculateRfvRoute =
-  ApiPublicHooksRecalculateRfvRouteImport.update({
-    id: '/api/public/hooks/recalculate-rfv',
-    path: '/api/public/hooks/recalculate-rfv',
-    getParentRoute: () => rootRouteImport,
+const AppFinanceiroTaxasRoute = AppFinanceiroTaxasRouteImport.update({
+  id: '/taxas',
+  path: '/taxas',
+  getParentRoute: () => AppFinanceiroRoute,
+} as any)
+const AppFiscalCalendarioRoute = AppFiscalCalendarioRouteImport.update({
+  id: '/fiscal/calendario',
+  path: '/fiscal/calendario',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppFiscalNotasRoute = AppFiscalNotasRouteImport.update({
+  id: '/fiscal/notas',
+  path: '/fiscal/notas',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppLubotIndexRoute = AppLubotIndexRouteImport.update({
+  id: '/lubot/',
+  path: '/lubot/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppLubotNumerosRoute = AppLubotNumerosRouteImport.update({
+  id: '/lubot/numeros',
+  path: '/lubot/numeros',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMetasIndexRoute = AppMetasIndexRouteImport.update({
+  id: '/metas/',
+  path: '/metas/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppProdutosIndexRoute = AppProdutosIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppProdutosRoute,
+} as any)
+const AppRhIndexRoute = AppRhIndexRouteImport.update({
+  id: '/rh/',
+  path: '/rh/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppRhAdvertenciasRoute = AppRhAdvertenciasRouteImport.update({
+  id: '/rh/advertencias',
+  path: '/rh/advertencias',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppRhFeriasRoute = AppRhFeriasRouteImport.update({
+  id: '/rh/ferias',
+  path: '/rh/ferias',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppRhFolhaRoute = AppRhFolhaRouteImport.update({
+  id: '/rh/folha',
+  path: '/rh/folha',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppRhFuncionariosRoute = AppRhFuncionariosRouteImport.update({
+  id: '/rh/funcionarios',
+  path: '/rh/funcionarios',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppRhJornadaRoute = AppRhJornadaRouteImport.update({
+  id: '/rh/jornada',
+  path: '/rh/jornada',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppRhPontoRoute = AppRhPontoRouteImport.update({
+  id: '/rh/ponto',
+  path: '/rh/ponto',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppVendasIndexRoute = AppVendasIndexRouteImport.update({
+  id: '/vendas/',
+  path: '/vendas/',
+  getParentRoute: () => AppRoute,
+} as any)
+const LovableEmailSuppressionRoute = LovableEmailSuppressionRouteImport.update({
+  id: '/lovable/email/suppression',
+  path: '/lovable/email/suppression',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PortalContadorTenantSlugIndexRoute =
+  PortalContadorTenantSlugIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => PortalContadorTenantSlugRoute,
   } as any)
-const ApiPublicHooksRecalculateCrmRoute =
-  ApiPublicHooksRecalculateCrmRouteImport.update({
-    id: '/api/public/hooks/recalculate-crm',
-    path: '/api/public/hooks/recalculate-crm',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicHooksPurgeLuEventosUsoRoute =
-  ApiPublicHooksPurgeLuEventosUsoRouteImport.update({
-    id: '/api/public/hooks/purge-lu-eventos-uso',
-    path: '/api/public/hooks/purge-lu-eventos-uso',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicHooksPurgeCanceledDataRoute =
-  ApiPublicHooksPurgeCanceledDataRouteImport.update({
-    id: '/api/public/hooks/purge-canceled-data',
-    path: '/api/public/hooks/purge-canceled-data',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicHooksDataRetentionWarningRoute =
-  ApiPublicHooksDataRetentionWarningRouteImport.update({
-    id: '/api/public/hooks/data-retention-warning',
-    path: '/api/public/hooks/data-retention-warning',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicHooksCheckTrialExpiryRoute =
-  ApiPublicHooksCheckTrialExpiryRouteImport.update({
-    id: '/api/public/hooks/check-trial-expiry',
-    path: '/api/public/hooks/check-trial-expiry',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicHooksCheckPaymentDueRoute =
-  ApiPublicHooksCheckPaymentDueRouteImport.update({
-    id: '/api/public/hooks/check-payment-due',
-    path: '/api/public/hooks/check-payment-due',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicHooksCheckNpsSendRoute =
-  ApiPublicHooksCheckNpsSendRouteImport.update({
-    id: '/api/public/hooks/check-nps-send',
-    path: '/api/public/hooks/check-nps-send',
+const ApiPublicAuthLoginRoute = ApiPublicAuthLoginRouteImport.update({
+  id: '/api/public/auth/login',
+  path: '/api/public/auth/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicAuthSignupRoute = ApiPublicAuthSignupRouteImport.update({
+  id: '/api/public/auth/signup',
+  path: '/api/public/auth/signup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicHooksAutoCancelRoute =
+  ApiPublicHooksAutoCancelRouteImport.update({
+    id: '/api/public/hooks/auto-cancel',
+    path: '/api/public/hooks/auto-cancel',
     getParentRoute: () => rootRouteImport,
   } as any)
 const ApiPublicHooksBackupDiarioRoute =
@@ -786,22 +718,120 @@ const ApiPublicHooksBackupDiarioRoute =
     path: '/api/public/hooks/backup-diario',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiPublicHooksAutoCancelRoute =
-  ApiPublicHooksAutoCancelRouteImport.update({
-    id: '/api/public/hooks/auto-cancel',
-    path: '/api/public/hooks/auto-cancel',
+const ApiPublicHooksCheckNpsSendRoute =
+  ApiPublicHooksCheckNpsSendRouteImport.update({
+    id: '/api/public/hooks/check-nps-send',
+    path: '/api/public/hooks/check-nps-send',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiPublicAuthSignupRoute = ApiPublicAuthSignupRouteImport.update({
-  id: '/api/public/auth/signup',
-  path: '/api/public/auth/signup',
+const ApiPublicHooksCheckPaymentDueRoute =
+  ApiPublicHooksCheckPaymentDueRouteImport.update({
+    id: '/api/public/hooks/check-payment-due',
+    path: '/api/public/hooks/check-payment-due',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicHooksCheckTrialExpiryRoute =
+  ApiPublicHooksCheckTrialExpiryRouteImport.update({
+    id: '/api/public/hooks/check-trial-expiry',
+    path: '/api/public/hooks/check-trial-expiry',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicHooksDataRetentionWarningRoute =
+  ApiPublicHooksDataRetentionWarningRouteImport.update({
+    id: '/api/public/hooks/data-retention-warning',
+    path: '/api/public/hooks/data-retention-warning',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicHooksPurgeCanceledDataRoute =
+  ApiPublicHooksPurgeCanceledDataRouteImport.update({
+    id: '/api/public/hooks/purge-canceled-data',
+    path: '/api/public/hooks/purge-canceled-data',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicHooksPurgeLuEventosUsoRoute =
+  ApiPublicHooksPurgeLuEventosUsoRouteImport.update({
+    id: '/api/public/hooks/purge-lu-eventos-uso',
+    path: '/api/public/hooks/purge-lu-eventos-uso',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicHooksRecalculateCrmRoute =
+  ApiPublicHooksRecalculateCrmRouteImport.update({
+    id: '/api/public/hooks/recalculate-crm',
+    path: '/api/public/hooks/recalculate-crm',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicHooksRecalculateRfvRoute =
+  ApiPublicHooksRecalculateRfvRouteImport.update({
+    id: '/api/public/hooks/recalculate-rfv',
+    path: '/api/public/hooks/recalculate-rfv',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicHooksRecalculateStockRoute =
+  ApiPublicHooksRecalculateStockRouteImport.update({
+    id: '/api/public/hooks/recalculate-stock',
+    path: '/api/public/hooks/recalculate-stock',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicHooksResetCotasIaRoute =
+  ApiPublicHooksResetCotasIaRouteImport.update({
+    id: '/api/public/hooks/reset-cotas-ia',
+    path: '/api/public/hooks/reset-cotas-ia',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicWhatsappWebhookRoute =
+  ApiPublicWhatsappWebhookRouteImport.update({
+    id: '/api/public/whatsapp/webhook',
+    path: '/api/public/whatsapp/webhook',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const AppCrmClienteIdRoute = AppCrmClienteIdRouteImport.update({
+  id: '/cliente/$id',
+  path: '/cliente/$id',
+  getParentRoute: () => AppCrmRoute,
+} as any)
+const AppProdutosIdHistoricoRoute = AppProdutosIdHistoricoRouteImport.update({
+  id: '/$id/historico',
+  path: '/$id/historico',
+  getParentRoute: () => AppProdutosRoute,
+} as any)
+const AppRhFuncionarioIdRoute = AppRhFuncionarioIdRouteImport.update({
+  id: '/rh/funcionario/$id',
+  path: '/rh/funcionario/$id',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppRhPontoTerminalRoute = AppRhPontoTerminalRouteImport.update({
+  id: '/terminal',
+  path: '/terminal',
+  getParentRoute: () => AppRhPontoRoute,
+} as any)
+const LovableEmailAuthPreviewRoute = LovableEmailAuthPreviewRouteImport.update({
+  id: '/lovable/email/auth/preview',
+  path: '/lovable/email/auth/preview',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiPublicAuthLoginRoute = ApiPublicAuthLoginRouteImport.update({
-  id: '/api/public/auth/login',
-  path: '/api/public/auth/login',
+const LovableEmailAuthWebhookRoute = LovableEmailAuthWebhookRouteImport.update({
+  id: '/lovable/email/auth/webhook',
+  path: '/lovable/email/auth/webhook',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LovableEmailQueueProcessRoute =
+  LovableEmailQueueProcessRouteImport.update({
+    id: '/lovable/email/queue/process',
+    path: '/lovable/email/queue/process',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const LovableEmailTransactionalPreviewRoute =
+  LovableEmailTransactionalPreviewRouteImport.update({
+    id: '/lovable/email/transactional/preview',
+    path: '/lovable/email/transactional/preview',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const LovableEmailTransactionalSendRoute =
+  LovableEmailTransactionalSendRouteImport.update({
+    id: '/lovable/email/transactional/send',
+    path: '/lovable/email/transactional/send',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -851,13 +881,18 @@ export interface FileRoutesByFullPath {
   '/app/etiquetas': typeof AppEtiquetasRoute
   '/app/fidelidade': typeof AppFidelidadeRoute
   '/app/financeiro': typeof AppFinanceiroRouteWithChildren
+  '/app/hoje': typeof AppHojeRoute
   '/app/importacao': typeof AppImportacaoRoute
   '/app/indicacoes': typeof AppIndicacoesRoute
+  '/app/inteligencia': typeof AppInteligenciaRoute
+  '/app/lista-espera': typeof AppListaEsperaRoute
   '/app/malinhas': typeof AppMalinhasRoute
   '/app/nps': typeof AppNpsRoute
   '/app/pdv': typeof AppPdvRoute
   '/app/portal-contador': typeof AppPortalContadorRoute
   '/app/produtos': typeof AppProdutosRouteWithChildren
+  '/app/ranking': typeof AppRankingRoute
+  '/app/reservas': typeof AppReservasRoute
   '/app/trocas': typeof AppTrocasRoute
   '/app/upsell': typeof AppUpsellRoute
   '/csat/$token': typeof CsatTokenRoute
@@ -976,12 +1011,17 @@ export interface FileRoutesByTo {
   '/app/estoque-inteligente': typeof AppEstoqueInteligenteRoute
   '/app/etiquetas': typeof AppEtiquetasRoute
   '/app/fidelidade': typeof AppFidelidadeRoute
+  '/app/hoje': typeof AppHojeRoute
   '/app/importacao': typeof AppImportacaoRoute
   '/app/indicacoes': typeof AppIndicacoesRoute
+  '/app/inteligencia': typeof AppInteligenciaRoute
+  '/app/lista-espera': typeof AppListaEsperaRoute
   '/app/malinhas': typeof AppMalinhasRoute
   '/app/nps': typeof AppNpsRoute
   '/app/pdv': typeof AppPdvRoute
   '/app/portal-contador': typeof AppPortalContadorRoute
+  '/app/ranking': typeof AppRankingRoute
+  '/app/reservas': typeof AppReservasRoute
   '/app/trocas': typeof AppTrocasRoute
   '/app/upsell': typeof AppUpsellRoute
   '/csat/$token': typeof CsatTokenRoute
@@ -1105,13 +1145,18 @@ export interface FileRoutesById {
   '/app/etiquetas': typeof AppEtiquetasRoute
   '/app/fidelidade': typeof AppFidelidadeRoute
   '/app/financeiro': typeof AppFinanceiroRouteWithChildren
+  '/app/hoje': typeof AppHojeRoute
   '/app/importacao': typeof AppImportacaoRoute
   '/app/indicacoes': typeof AppIndicacoesRoute
+  '/app/inteligencia': typeof AppInteligenciaRoute
+  '/app/lista-espera': typeof AppListaEsperaRoute
   '/app/malinhas': typeof AppMalinhasRoute
   '/app/nps': typeof AppNpsRoute
   '/app/pdv': typeof AppPdvRoute
   '/app/portal-contador': typeof AppPortalContadorRoute
   '/app/produtos': typeof AppProdutosRouteWithChildren
+  '/app/ranking': typeof AppRankingRoute
+  '/app/reservas': typeof AppReservasRoute
   '/app/trocas': typeof AppTrocasRoute
   '/app/upsell': typeof AppUpsellRoute
   '/csat/$token': typeof CsatTokenRoute
@@ -1237,13 +1282,18 @@ export interface FileRouteTypes {
     | '/app/etiquetas'
     | '/app/fidelidade'
     | '/app/financeiro'
+    | '/app/hoje'
     | '/app/importacao'
     | '/app/indicacoes'
+    | '/app/inteligencia'
+    | '/app/lista-espera'
     | '/app/malinhas'
     | '/app/nps'
     | '/app/pdv'
     | '/app/portal-contador'
     | '/app/produtos'
+    | '/app/ranking'
+    | '/app/reservas'
     | '/app/trocas'
     | '/app/upsell'
     | '/csat/$token'
@@ -1362,12 +1412,17 @@ export interface FileRouteTypes {
     | '/app/estoque-inteligente'
     | '/app/etiquetas'
     | '/app/fidelidade'
+    | '/app/hoje'
     | '/app/importacao'
     | '/app/indicacoes'
+    | '/app/inteligencia'
+    | '/app/lista-espera'
     | '/app/malinhas'
     | '/app/nps'
     | '/app/pdv'
     | '/app/portal-contador'
+    | '/app/ranking'
+    | '/app/reservas'
     | '/app/trocas'
     | '/app/upsell'
     | '/csat/$token'
@@ -1490,13 +1545,18 @@ export interface FileRouteTypes {
     | '/app/etiquetas'
     | '/app/fidelidade'
     | '/app/financeiro'
+    | '/app/hoje'
     | '/app/importacao'
     | '/app/indicacoes'
+    | '/app/inteligencia'
+    | '/app/lista-espera'
     | '/app/malinhas'
     | '/app/nps'
     | '/app/pdv'
     | '/app/portal-contador'
     | '/app/produtos'
+    | '/app/ranking'
+    | '/app/reservas'
     | '/app/trocas'
     | '/app/upsell'
     | '/csat/$token'
@@ -1618,88 +1678,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/unsubscribe': {
-      id: '/unsubscribe'
-      path: '/unsubscribe'
-      fullPath: '/unsubscribe'
-      preLoaderRoute: typeof UnsubscribeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/termos': {
-      id: '/termos'
-      path: '/termos'
-      fullPath: '/termos'
-      preLoaderRoute: typeof TermosRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/sobre': {
-      id: '/sobre'
-      path: '/sobre'
-      fullPath: '/sobre'
-      preLoaderRoute: typeof SobreRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/sitemap.xml': {
-      id: '/sitemap.xml'
-      path: '/sitemap.xml'
-      fullPath: '/sitemap.xml'
-      preLoaderRoute: typeof SitemapDotxmlRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/privacidade': {
-      id: '/privacidade'
-      path: '/privacidade'
-      fullPath: '/privacidade'
-      preLoaderRoute: typeof PrivacidadeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/onboarding': {
-      id: '/onboarding'
-      path: '/onboarding'
-      fullPath: '/onboarding'
-      preLoaderRoute: typeof OnboardingRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/login': {
-      id: '/login'
-      path: '/login'
-      fullPath: '/login'
-      preLoaderRoute: typeof LoginRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/etica': {
-      id: '/etica'
-      path: '/etica'
-      fullPath: '/etica'
-      preLoaderRoute: typeof EticaRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/completar-cadastro': {
-      id: '/completar-cadastro'
-      path: '/completar-cadastro'
-      fullPath: '/completar-cadastro'
-      preLoaderRoute: typeof CompletarCadastroRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/checkout': {
-      id: '/checkout'
-      path: '/checkout'
-      fullPath: '/checkout'
-      preLoaderRoute: typeof CheckoutRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/cadastro': {
-      id: '/cadastro'
-      path: '/cadastro'
-      fullPath: '/cadastro'
-      preLoaderRoute: typeof CadastroRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/app': {
-      id: '/app'
-      path: '/app'
-      fullPath: '/app'
-      preLoaderRoute: typeof AppRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin': {
@@ -1709,340 +1692,95 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/app': {
+      id: '/app'
+      path: '/app'
+      fullPath: '/app'
+      preLoaderRoute: typeof AppRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/app/': {
-      id: '/app/'
-      path: '/'
-      fullPath: '/app/'
-      preLoaderRoute: typeof AppIndexRouteImport
-      parentRoute: typeof AppRoute
+    '/cadastro': {
+      id: '/cadastro'
+      path: '/cadastro'
+      fullPath: '/cadastro'
+      preLoaderRoute: typeof CadastroRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/checkout': {
+      id: '/checkout'
+      path: '/checkout'
+      fullPath: '/checkout'
+      preLoaderRoute: typeof CheckoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/completar-cadastro': {
+      id: '/completar-cadastro'
+      path: '/completar-cadastro'
+      fullPath: '/completar-cadastro'
+      preLoaderRoute: typeof CompletarCadastroRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/etica': {
+      id: '/etica'
+      path: '/etica'
+      fullPath: '/etica'
+      preLoaderRoute: typeof EticaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/onboarding': {
+      id: '/onboarding'
+      path: '/onboarding'
+      fullPath: '/onboarding'
+      preLoaderRoute: typeof OnboardingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacidade': {
+      id: '/privacidade'
+      path: '/privacidade'
+      fullPath: '/privacidade'
+      preLoaderRoute: typeof PrivacidadeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sobre': {
+      id: '/sobre'
+      path: '/sobre'
+      fullPath: '/sobre'
+      preLoaderRoute: typeof SobreRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/termos': {
+      id: '/termos'
+      path: '/termos'
+      fullPath: '/termos'
+      preLoaderRoute: typeof TermosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/unsubscribe': {
+      id: '/unsubscribe'
+      path: '/unsubscribe'
+      fullPath: '/unsubscribe'
+      preLoaderRoute: typeof UnsubscribeRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/admin/': {
       id: '/admin/'
       path: '/'
       fullPath: '/admin/'
       preLoaderRoute: typeof AdminIndexRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/portal-contador/$tenantSlug': {
-      id: '/portal-contador/$tenantSlug'
-      path: '/portal-contador/$tenantSlug'
-      fullPath: '/portal-contador/$tenantSlug'
-      preLoaderRoute: typeof PortalContadorTenantSlugRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/nps/$token': {
-      id: '/nps/$token'
-      path: '/nps/$token'
-      fullPath: '/nps/$token'
-      preLoaderRoute: typeof NpsTokenRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/email/unsubscribe': {
-      id: '/email/unsubscribe'
-      path: '/email/unsubscribe'
-      fullPath: '/email/unsubscribe'
-      preLoaderRoute: typeof EmailUnsubscribeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/csat/$token': {
-      id: '/csat/$token'
-      path: '/csat/$token'
-      fullPath: '/csat/$token'
-      preLoaderRoute: typeof CsatTokenRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/app/upsell': {
-      id: '/app/upsell'
-      path: '/upsell'
-      fullPath: '/app/upsell'
-      preLoaderRoute: typeof AppUpsellRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/trocas': {
-      id: '/app/trocas'
-      path: '/trocas'
-      fullPath: '/app/trocas'
-      preLoaderRoute: typeof AppTrocasRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/produtos': {
-      id: '/app/produtos'
-      path: '/produtos'
-      fullPath: '/app/produtos'
-      preLoaderRoute: typeof AppProdutosRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/portal-contador': {
-      id: '/app/portal-contador'
-      path: '/portal-contador'
-      fullPath: '/app/portal-contador'
-      preLoaderRoute: typeof AppPortalContadorRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/pdv': {
-      id: '/app/pdv'
-      path: '/pdv'
-      fullPath: '/app/pdv'
-      preLoaderRoute: typeof AppPdvRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/nps': {
-      id: '/app/nps'
-      path: '/nps'
-      fullPath: '/app/nps'
-      preLoaderRoute: typeof AppNpsRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/malinhas': {
-      id: '/app/malinhas'
-      path: '/malinhas'
-      fullPath: '/app/malinhas'
-      preLoaderRoute: typeof AppMalinhasRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/indicacoes': {
-      id: '/app/indicacoes'
-      path: '/indicacoes'
-      fullPath: '/app/indicacoes'
-      preLoaderRoute: typeof AppIndicacoesRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/importacao': {
-      id: '/app/importacao'
-      path: '/importacao'
-      fullPath: '/app/importacao'
-      preLoaderRoute: typeof AppImportacaoRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/financeiro': {
-      id: '/app/financeiro'
-      path: '/financeiro'
-      fullPath: '/app/financeiro'
-      preLoaderRoute: typeof AppFinanceiroRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/fidelidade': {
-      id: '/app/fidelidade'
-      path: '/fidelidade'
-      fullPath: '/app/fidelidade'
-      preLoaderRoute: typeof AppFidelidadeRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/etiquetas': {
-      id: '/app/etiquetas'
-      path: '/etiquetas'
-      fullPath: '/app/etiquetas'
-      preLoaderRoute: typeof AppEtiquetasRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/estoque-inteligente': {
-      id: '/app/estoque-inteligente'
-      path: '/estoque-inteligente'
-      fullPath: '/app/estoque-inteligente'
-      preLoaderRoute: typeof AppEstoqueInteligenteRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/equipe': {
-      id: '/app/equipe'
-      path: '/equipe'
-      fullPath: '/app/equipe'
-      preLoaderRoute: typeof AppEquipeRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/encomendas': {
-      id: '/app/encomendas'
-      path: '/encomendas'
-      fullPath: '/app/encomendas'
-      preLoaderRoute: typeof AppEncomendasRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/cupons': {
-      id: '/app/cupons'
-      path: '/cupons'
-      fullPath: '/app/cupons'
-      preLoaderRoute: typeof AppCuponsRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/csat': {
-      id: '/app/csat'
-      path: '/csat'
-      fullPath: '/app/csat'
-      preLoaderRoute: typeof AppCsatRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/crm': {
-      id: '/app/crm'
-      path: '/crm'
-      fullPath: '/app/crm'
-      preLoaderRoute: typeof AppCrmRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/configuracoes': {
-      id: '/app/configuracoes'
-      path: '/configuracoes'
-      fullPath: '/app/configuracoes'
-      preLoaderRoute: typeof AppConfiguracoesRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/conferencia': {
-      id: '/app/conferencia'
-      path: '/conferencia'
-      fullPath: '/app/conferencia'
-      preLoaderRoute: typeof AppConferenciaRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/compras': {
-      id: '/app/compras'
-      path: '/compras'
-      fullPath: '/app/compras'
-      preLoaderRoute: typeof AppComprasRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/central-ajuda': {
-      id: '/app/central-ajuda'
-      path: '/central-ajuda'
-      fullPath: '/app/central-ajuda'
-      preLoaderRoute: typeof AppCentralAjudaRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/campanhas': {
-      id: '/app/campanhas'
-      path: '/campanhas'
-      fullPath: '/app/campanhas'
-      preLoaderRoute: typeof AppCampanhasRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/caixa': {
-      id: '/app/caixa'
-      path: '/caixa'
-      fullPath: '/app/caixa'
-      preLoaderRoute: typeof AppCaixaRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/backups': {
-      id: '/app/backups'
-      path: '/backups'
-      fullPath: '/app/backups'
-      preLoaderRoute: typeof AppBackupsRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/automacoes': {
-      id: '/app/automacoes'
-      path: '/automacoes'
-      fullPath: '/app/automacoes'
-      preLoaderRoute: typeof AppAutomacoesRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/assistente': {
-      id: '/app/assistente'
-      path: '/assistente'
-      fullPath: '/app/assistente'
-      preLoaderRoute: typeof AppAssistenteRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/alertas': {
-      id: '/app/alertas'
-      path: '/alertas'
-      fullPath: '/app/alertas'
-      preLoaderRoute: typeof AppAlertasRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/api/session': {
-      id: '/api/session'
-      path: '/api/session'
-      fullPath: '/api/session'
-      preLoaderRoute: typeof ApiSessionRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin/whatsapp': {
-      id: '/admin/whatsapp'
-      path: '/whatsapp'
-      fullPath: '/admin/whatsapp'
-      preLoaderRoute: typeof AdminWhatsappRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/waitlist': {
-      id: '/admin/waitlist'
-      path: '/waitlist'
-      fullPath: '/admin/waitlist'
-      preLoaderRoute: typeof AdminWaitlistRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/usuarios': {
-      id: '/admin/usuarios'
-      path: '/usuarios'
-      fullPath: '/admin/usuarios'
-      preLoaderRoute: typeof AdminUsuariosRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/tenants': {
-      id: '/admin/tenants'
-      path: '/tenants'
-      fullPath: '/admin/tenants'
-      preLoaderRoute: typeof AdminTenantsRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/suporte': {
-      id: '/admin/suporte'
-      path: '/suporte'
-      fullPath: '/admin/suporte'
-      preLoaderRoute: typeof AdminSuporteRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/seguranca': {
-      id: '/admin/seguranca'
-      path: '/seguranca'
-      fullPath: '/admin/seguranca'
-      preLoaderRoute: typeof AdminSegurancaRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/integracoes': {
-      id: '/admin/integracoes'
-      path: '/integracoes'
-      fullPath: '/admin/integracoes'
-      preLoaderRoute: typeof AdminIntegracoesRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/feature-flags': {
-      id: '/admin/feature-flags'
-      path: '/feature-flags'
-      fullPath: '/admin/feature-flags'
-      preLoaderRoute: typeof AdminFeatureFlagsRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/configuracoes': {
-      id: '/admin/configuracoes'
-      path: '/configuracoes'
-      fullPath: '/admin/configuracoes'
-      preLoaderRoute: typeof AdminConfiguracoesRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/comunicacoes': {
-      id: '/admin/comunicacoes'
-      path: '/comunicacoes'
-      fullPath: '/admin/comunicacoes'
-      preLoaderRoute: typeof AdminComunicacoesRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/audit-log': {
-      id: '/admin/audit-log'
-      path: '/audit-log'
-      fullPath: '/admin/audit-log'
-      preLoaderRoute: typeof AdminAuditLogRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/assinaturas': {
-      id: '/admin/assinaturas'
-      path: '/assinaturas'
-      fullPath: '/admin/assinaturas'
-      preLoaderRoute: typeof AdminAssinaturasRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/analytics': {
@@ -2052,61 +1790,362 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAnalyticsRouteImport
       parentRoute: typeof AdminRoute
     }
-    '/portal-contador/$tenantSlug/': {
-      id: '/portal-contador/$tenantSlug/'
-      path: '/'
-      fullPath: '/portal-contador/$tenantSlug/'
-      preLoaderRoute: typeof PortalContadorTenantSlugIndexRouteImport
-      parentRoute: typeof PortalContadorTenantSlugRoute
+    '/admin/assinaturas': {
+      id: '/admin/assinaturas'
+      path: '/assinaturas'
+      fullPath: '/admin/assinaturas'
+      preLoaderRoute: typeof AdminAssinaturasRouteImport
+      parentRoute: typeof AdminRoute
     }
-    '/app/vendas/': {
-      id: '/app/vendas/'
-      path: '/vendas'
-      fullPath: '/app/vendas/'
-      preLoaderRoute: typeof AppVendasIndexRouteImport
+    '/admin/audit-log': {
+      id: '/admin/audit-log'
+      path: '/audit-log'
+      fullPath: '/admin/audit-log'
+      preLoaderRoute: typeof AdminAuditLogRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/comunicacoes': {
+      id: '/admin/comunicacoes'
+      path: '/comunicacoes'
+      fullPath: '/admin/comunicacoes'
+      preLoaderRoute: typeof AdminComunicacoesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/configuracoes': {
+      id: '/admin/configuracoes'
+      path: '/configuracoes'
+      fullPath: '/admin/configuracoes'
+      preLoaderRoute: typeof AdminConfiguracoesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/feature-flags': {
+      id: '/admin/feature-flags'
+      path: '/feature-flags'
+      fullPath: '/admin/feature-flags'
+      preLoaderRoute: typeof AdminFeatureFlagsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/integracoes': {
+      id: '/admin/integracoes'
+      path: '/integracoes'
+      fullPath: '/admin/integracoes'
+      preLoaderRoute: typeof AdminIntegracoesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/seguranca': {
+      id: '/admin/seguranca'
+      path: '/seguranca'
+      fullPath: '/admin/seguranca'
+      preLoaderRoute: typeof AdminSegurancaRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/suporte': {
+      id: '/admin/suporte'
+      path: '/suporte'
+      fullPath: '/admin/suporte'
+      preLoaderRoute: typeof AdminSuporteRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/tenants': {
+      id: '/admin/tenants'
+      path: '/tenants'
+      fullPath: '/admin/tenants'
+      preLoaderRoute: typeof AdminTenantsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/usuarios': {
+      id: '/admin/usuarios'
+      path: '/usuarios'
+      fullPath: '/admin/usuarios'
+      preLoaderRoute: typeof AdminUsuariosRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/waitlist': {
+      id: '/admin/waitlist'
+      path: '/waitlist'
+      fullPath: '/admin/waitlist'
+      preLoaderRoute: typeof AdminWaitlistRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/whatsapp': {
+      id: '/admin/whatsapp'
+      path: '/whatsapp'
+      fullPath: '/admin/whatsapp'
+      preLoaderRoute: typeof AdminWhatsappRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/api/session': {
+      id: '/api/session'
+      path: '/api/session'
+      fullPath: '/api/session'
+      preLoaderRoute: typeof ApiSessionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/app/': {
+      id: '/app/'
+      path: '/'
+      fullPath: '/app/'
+      preLoaderRoute: typeof AppIndexRouteImport
       parentRoute: typeof AppRoute
     }
-    '/app/rh/': {
-      id: '/app/rh/'
-      path: '/rh'
-      fullPath: '/app/rh/'
-      preLoaderRoute: typeof AppRhIndexRouteImport
+    '/app/alertas': {
+      id: '/app/alertas'
+      path: '/alertas'
+      fullPath: '/app/alertas'
+      preLoaderRoute: typeof AppAlertasRouteImport
       parentRoute: typeof AppRoute
     }
-    '/app/produtos/': {
-      id: '/app/produtos/'
-      path: '/'
-      fullPath: '/app/produtos/'
-      preLoaderRoute: typeof AppProdutosIndexRouteImport
-      parentRoute: typeof AppProdutosRoute
-    }
-    '/app/metas/': {
-      id: '/app/metas/'
-      path: '/metas'
-      fullPath: '/app/metas/'
-      preLoaderRoute: typeof AppMetasIndexRouteImport
+    '/app/assistente': {
+      id: '/app/assistente'
+      path: '/assistente'
+      fullPath: '/app/assistente'
+      preLoaderRoute: typeof AppAssistenteRouteImport
       parentRoute: typeof AppRoute
     }
-    '/app/lubot/': {
-      id: '/app/lubot/'
-      path: '/lubot'
-      fullPath: '/app/lubot/'
-      preLoaderRoute: typeof AppLubotIndexRouteImport
+    '/app/automacoes': {
+      id: '/app/automacoes'
+      path: '/automacoes'
+      fullPath: '/app/automacoes'
+      preLoaderRoute: typeof AppAutomacoesRouteImport
       parentRoute: typeof AppRoute
     }
-    '/app/financeiro/': {
-      id: '/app/financeiro/'
-      path: '/'
-      fullPath: '/app/financeiro/'
-      preLoaderRoute: typeof AppFinanceiroIndexRouteImport
-      parentRoute: typeof AppFinanceiroRoute
+    '/app/backups': {
+      id: '/app/backups'
+      path: '/backups'
+      fullPath: '/app/backups'
+      preLoaderRoute: typeof AppBackupsRouteImport
+      parentRoute: typeof AppRoute
     }
-    '/app/configuracoes/': {
-      id: '/app/configuracoes/'
-      path: '/'
-      fullPath: '/app/configuracoes/'
-      preLoaderRoute: typeof AppConfiguracoesIndexRouteImport
-      parentRoute: typeof AppConfiguracoesRoute
+    '/app/caixa': {
+      id: '/app/caixa'
+      path: '/caixa'
+      fullPath: '/app/caixa'
+      preLoaderRoute: typeof AppCaixaRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/campanhas': {
+      id: '/app/campanhas'
+      path: '/campanhas'
+      fullPath: '/app/campanhas'
+      preLoaderRoute: typeof AppCampanhasRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/central-ajuda': {
+      id: '/app/central-ajuda'
+      path: '/central-ajuda'
+      fullPath: '/app/central-ajuda'
+      preLoaderRoute: typeof AppCentralAjudaRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/compras': {
+      id: '/app/compras'
+      path: '/compras'
+      fullPath: '/app/compras'
+      preLoaderRoute: typeof AppComprasRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/conferencia': {
+      id: '/app/conferencia'
+      path: '/conferencia'
+      fullPath: '/app/conferencia'
+      preLoaderRoute: typeof AppConferenciaRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/configuracoes': {
+      id: '/app/configuracoes'
+      path: '/configuracoes'
+      fullPath: '/app/configuracoes'
+      preLoaderRoute: typeof AppConfiguracoesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/crm': {
+      id: '/app/crm'
+      path: '/crm'
+      fullPath: '/app/crm'
+      preLoaderRoute: typeof AppCrmRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/csat': {
+      id: '/app/csat'
+      path: '/csat'
+      fullPath: '/app/csat'
+      preLoaderRoute: typeof AppCsatRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/cupons': {
+      id: '/app/cupons'
+      path: '/cupons'
+      fullPath: '/app/cupons'
+      preLoaderRoute: typeof AppCuponsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/encomendas': {
+      id: '/app/encomendas'
+      path: '/encomendas'
+      fullPath: '/app/encomendas'
+      preLoaderRoute: typeof AppEncomendasRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/equipe': {
+      id: '/app/equipe'
+      path: '/equipe'
+      fullPath: '/app/equipe'
+      preLoaderRoute: typeof AppEquipeRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/estoque-inteligente': {
+      id: '/app/estoque-inteligente'
+      path: '/estoque-inteligente'
+      fullPath: '/app/estoque-inteligente'
+      preLoaderRoute: typeof AppEstoqueInteligenteRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/etiquetas': {
+      id: '/app/etiquetas'
+      path: '/etiquetas'
+      fullPath: '/app/etiquetas'
+      preLoaderRoute: typeof AppEtiquetasRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/fidelidade': {
+      id: '/app/fidelidade'
+      path: '/fidelidade'
+      fullPath: '/app/fidelidade'
+      preLoaderRoute: typeof AppFidelidadeRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/financeiro': {
+      id: '/app/financeiro'
+      path: '/financeiro'
+      fullPath: '/app/financeiro'
+      preLoaderRoute: typeof AppFinanceiroRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/hoje': {
+      id: '/app/hoje'
+      path: '/hoje'
+      fullPath: '/app/hoje'
+      preLoaderRoute: typeof AppHojeRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/importacao': {
+      id: '/app/importacao'
+      path: '/importacao'
+      fullPath: '/app/importacao'
+      preLoaderRoute: typeof AppImportacaoRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/indicacoes': {
+      id: '/app/indicacoes'
+      path: '/indicacoes'
+      fullPath: '/app/indicacoes'
+      preLoaderRoute: typeof AppIndicacoesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/inteligencia': {
+      id: '/app/inteligencia'
+      path: '/inteligencia'
+      fullPath: '/app/inteligencia'
+      preLoaderRoute: typeof AppInteligenciaRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/lista-espera': {
+      id: '/app/lista-espera'
+      path: '/lista-espera'
+      fullPath: '/app/lista-espera'
+      preLoaderRoute: typeof AppListaEsperaRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/malinhas': {
+      id: '/app/malinhas'
+      path: '/malinhas'
+      fullPath: '/app/malinhas'
+      preLoaderRoute: typeof AppMalinhasRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/nps': {
+      id: '/app/nps'
+      path: '/nps'
+      fullPath: '/app/nps'
+      preLoaderRoute: typeof AppNpsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/pdv': {
+      id: '/app/pdv'
+      path: '/pdv'
+      fullPath: '/app/pdv'
+      preLoaderRoute: typeof AppPdvRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/portal-contador': {
+      id: '/app/portal-contador'
+      path: '/portal-contador'
+      fullPath: '/app/portal-contador'
+      preLoaderRoute: typeof AppPortalContadorRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/produtos': {
+      id: '/app/produtos'
+      path: '/produtos'
+      fullPath: '/app/produtos'
+      preLoaderRoute: typeof AppProdutosRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/ranking': {
+      id: '/app/ranking'
+      path: '/ranking'
+      fullPath: '/app/ranking'
+      preLoaderRoute: typeof AppRankingRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/reservas': {
+      id: '/app/reservas'
+      path: '/reservas'
+      fullPath: '/app/reservas'
+      preLoaderRoute: typeof AppReservasRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/trocas': {
+      id: '/app/trocas'
+      path: '/trocas'
+      fullPath: '/app/trocas'
+      preLoaderRoute: typeof AppTrocasRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/upsell': {
+      id: '/app/upsell'
+      path: '/upsell'
+      fullPath: '/app/upsell'
+      preLoaderRoute: typeof AppUpsellRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/csat/$token': {
+      id: '/csat/$token'
+      path: '/csat/$token'
+      fullPath: '/csat/$token'
+      preLoaderRoute: typeof CsatTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/email/unsubscribe': {
+      id: '/email/unsubscribe'
+      path: '/email/unsubscribe'
+      fullPath: '/email/unsubscribe'
+      preLoaderRoute: typeof EmailUnsubscribeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/nps/$token': {
+      id: '/nps/$token'
+      path: '/nps/$token'
+      fullPath: '/nps/$token'
+      preLoaderRoute: typeof NpsTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/portal-contador/$tenantSlug': {
+      id: '/portal-contador/$tenantSlug'
+      path: '/portal-contador/$tenantSlug'
+      fullPath: '/portal-contador/$tenantSlug'
+      preLoaderRoute: typeof PortalContadorTenantSlugRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/admin/tenants/': {
       id: '/admin/tenants/'
@@ -2115,207 +2154,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminTenantsIndexRouteImport
       parentRoute: typeof AdminTenantsRoute
     }
-    '/lovable/email/suppression': {
-      id: '/lovable/email/suppression'
-      path: '/lovable/email/suppression'
-      fullPath: '/lovable/email/suppression'
-      preLoaderRoute: typeof LovableEmailSuppressionRouteImport
-      parentRoute: typeof rootRouteImport
+    '/admin/tenants/$tenantId': {
+      id: '/admin/tenants/$tenantId'
+      path: '/$tenantId'
+      fullPath: '/admin/tenants/$tenantId'
+      preLoaderRoute: typeof AdminTenantsTenantIdRouteImport
+      parentRoute: typeof AdminTenantsRoute
     }
-    '/app/rh/ponto': {
-      id: '/app/rh/ponto'
-      path: '/rh/ponto'
-      fullPath: '/app/rh/ponto'
-      preLoaderRoute: typeof AppRhPontoRouteImport
+    '/app/admin/consumo-ia': {
+      id: '/app/admin/consumo-ia'
+      path: '/admin/consumo-ia'
+      fullPath: '/app/admin/consumo-ia'
+      preLoaderRoute: typeof AppAdminConsumoIaRouteImport
       parentRoute: typeof AppRoute
     }
-    '/app/rh/jornada': {
-      id: '/app/rh/jornada'
-      path: '/rh/jornada'
-      fullPath: '/app/rh/jornada'
-      preLoaderRoute: typeof AppRhJornadaRouteImport
+    '/app/chamados/novo': {
+      id: '/app/chamados/novo'
+      path: '/chamados/novo'
+      fullPath: '/app/chamados/novo'
+      preLoaderRoute: typeof AppChamadosNovoRouteImport
       parentRoute: typeof AppRoute
     }
-    '/app/rh/funcionarios': {
-      id: '/app/rh/funcionarios'
-      path: '/rh/funcionarios'
-      fullPath: '/app/rh/funcionarios'
-      preLoaderRoute: typeof AppRhFuncionariosRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/rh/folha': {
-      id: '/app/rh/folha'
-      path: '/rh/folha'
-      fullPath: '/app/rh/folha'
-      preLoaderRoute: typeof AppRhFolhaRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/rh/ferias': {
-      id: '/app/rh/ferias'
-      path: '/rh/ferias'
-      fullPath: '/app/rh/ferias'
-      preLoaderRoute: typeof AppRhFeriasRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/rh/advertencias': {
-      id: '/app/rh/advertencias'
-      path: '/rh/advertencias'
-      fullPath: '/app/rh/advertencias'
-      preLoaderRoute: typeof AppRhAdvertenciasRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/lubot/numeros': {
-      id: '/app/lubot/numeros'
-      path: '/lubot/numeros'
-      fullPath: '/app/lubot/numeros'
-      preLoaderRoute: typeof AppLubotNumerosRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/fiscal/notas': {
-      id: '/app/fiscal/notas'
-      path: '/fiscal/notas'
-      fullPath: '/app/fiscal/notas'
-      preLoaderRoute: typeof AppFiscalNotasRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/fiscal/calendario': {
-      id: '/app/fiscal/calendario'
-      path: '/fiscal/calendario'
-      fullPath: '/app/fiscal/calendario'
-      preLoaderRoute: typeof AppFiscalCalendarioRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/financeiro/taxas': {
-      id: '/app/financeiro/taxas'
-      path: '/taxas'
-      fullPath: '/app/financeiro/taxas'
-      preLoaderRoute: typeof AppFinanceiroTaxasRouteImport
-      parentRoute: typeof AppFinanceiroRoute
-    }
-    '/app/financeiro/recebimentos': {
-      id: '/app/financeiro/recebimentos'
-      path: '/recebimentos'
-      fullPath: '/app/financeiro/recebimentos'
-      preLoaderRoute: typeof AppFinanceiroRecebimentosRouteImport
-      parentRoute: typeof AppFinanceiroRoute
-    }
-    '/app/financeiro/dre': {
-      id: '/app/financeiro/dre'
-      path: '/dre'
-      fullPath: '/app/financeiro/dre'
-      preLoaderRoute: typeof AppFinanceiroDreRouteImport
-      parentRoute: typeof AppFinanceiroRoute
-    }
-    '/app/financeiro/custos': {
-      id: '/app/financeiro/custos'
-      path: '/custos'
-      fullPath: '/app/financeiro/custos'
-      preLoaderRoute: typeof AppFinanceiroCustosRouteImport
-      parentRoute: typeof AppFinanceiroRoute
-    }
-    '/app/financeiro/crediario': {
-      id: '/app/financeiro/crediario'
-      path: '/crediario'
-      fullPath: '/app/financeiro/crediario'
-      preLoaderRoute: typeof AppFinanceiroCrediarioRouteImport
-      parentRoute: typeof AppFinanceiroRoute
-    }
-    '/app/financeiro/contas-receber': {
-      id: '/app/financeiro/contas-receber'
-      path: '/contas-receber'
-      fullPath: '/app/financeiro/contas-receber'
-      preLoaderRoute: typeof AppFinanceiroContasReceberRouteImport
-      parentRoute: typeof AppFinanceiroRoute
-    }
-    '/app/financeiro/comissoes': {
-      id: '/app/financeiro/comissoes'
-      path: '/comissoes'
-      fullPath: '/app/financeiro/comissoes'
-      preLoaderRoute: typeof AppFinanceiroComissoesRouteImport
-      parentRoute: typeof AppFinanceiroRoute
-    }
-    '/app/financeiro/carteira': {
-      id: '/app/financeiro/carteira'
-      path: '/carteira'
-      fullPath: '/app/financeiro/carteira'
-      preLoaderRoute: typeof AppFinanceiroCarteiraRouteImport
-      parentRoute: typeof AppFinanceiroRoute
-    }
-    '/app/estoque/transferencias': {
-      id: '/app/estoque/transferencias'
-      path: '/estoque/transferencias'
-      fullPath: '/app/estoque/transferencias'
-      preLoaderRoute: typeof AppEstoqueTransferenciasRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/estoque/lotes': {
-      id: '/app/estoque/lotes'
-      path: '/estoque/lotes'
-      fullPath: '/app/estoque/lotes'
-      preLoaderRoute: typeof AppEstoqueLotesRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/estoque/historico': {
-      id: '/app/estoque/historico'
-      path: '/estoque/historico'
-      fullPath: '/app/estoque/historico'
-      preLoaderRoute: typeof AppEstoqueHistoricoRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/estoque/auditoria': {
-      id: '/app/estoque/auditoria'
-      path: '/estoque/auditoria'
-      fullPath: '/app/estoque/auditoria'
-      preLoaderRoute: typeof AppEstoqueAuditoriaRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/crm/segmentos': {
-      id: '/app/crm/segmentos'
-      path: '/segmentos'
-      fullPath: '/app/crm/segmentos'
-      preLoaderRoute: typeof AppCrmSegmentosRouteImport
-      parentRoute: typeof AppCrmRoute
-    }
-    '/app/crm/historico': {
-      id: '/app/crm/historico'
-      path: '/historico'
-      fullPath: '/app/crm/historico'
-      preLoaderRoute: typeof AppCrmHistoricoRouteImport
-      parentRoute: typeof AppCrmRoute
-    }
-    '/app/crm/funil': {
-      id: '/app/crm/funil'
-      path: '/funil'
-      fullPath: '/app/crm/funil'
-      preLoaderRoute: typeof AppCrmFunilRouteImport
-      parentRoute: typeof AppCrmRoute
-    }
-    '/app/configuracoes/lojas': {
-      id: '/app/configuracoes/lojas'
-      path: '/lojas'
-      fullPath: '/app/configuracoes/lojas'
-      preLoaderRoute: typeof AppConfiguracoesLojasRouteImport
-      parentRoute: typeof AppConfiguracoesRoute
-    }
-    '/app/configuracoes/fiscal': {
-      id: '/app/configuracoes/fiscal'
-      path: '/fiscal'
-      fullPath: '/app/configuracoes/fiscal'
-      preLoaderRoute: typeof AppConfiguracoesFiscalRouteImport
-      parentRoute: typeof AppConfiguracoesRoute
-    }
-    '/app/configuracoes/descontos': {
-      id: '/app/configuracoes/descontos'
-      path: '/descontos'
-      fullPath: '/app/configuracoes/descontos'
-      preLoaderRoute: typeof AppConfiguracoesDescontosRouteImport
-      parentRoute: typeof AppConfiguracoesRoute
-    }
-    '/app/configuracoes/cancelamento': {
-      id: '/app/configuracoes/cancelamento'
-      path: '/cancelamento'
-      fullPath: '/app/configuracoes/cancelamento'
-      preLoaderRoute: typeof AppConfiguracoesCancelamentoRouteImport
+    '/app/configuracoes/': {
+      id: '/app/configuracoes/'
+      path: '/'
+      fullPath: '/app/configuracoes/'
+      preLoaderRoute: typeof AppConfiguracoesIndexRouteImport
       parentRoute: typeof AppConfiguracoesRoute
     }
     '/app/configuracoes/assistente': {
@@ -2325,179 +2189,263 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppConfiguracoesAssistenteRouteImport
       parentRoute: typeof AppConfiguracoesRoute
     }
-    '/app/chamados/novo': {
-      id: '/app/chamados/novo'
-      path: '/chamados/novo'
-      fullPath: '/app/chamados/novo'
-      preLoaderRoute: typeof AppChamadosNovoRouteImport
-      parentRoute: typeof AppRoute
+    '/app/configuracoes/cancelamento': {
+      id: '/app/configuracoes/cancelamento'
+      path: '/cancelamento'
+      fullPath: '/app/configuracoes/cancelamento'
+      preLoaderRoute: typeof AppConfiguracoesCancelamentoRouteImport
+      parentRoute: typeof AppConfiguracoesRoute
     }
-    '/app/admin/consumo-ia': {
-      id: '/app/admin/consumo-ia'
-      path: '/admin/consumo-ia'
-      fullPath: '/app/admin/consumo-ia'
-      preLoaderRoute: typeof AppAdminConsumoIaRouteImport
-      parentRoute: typeof AppRoute
+    '/app/configuracoes/descontos': {
+      id: '/app/configuracoes/descontos'
+      path: '/descontos'
+      fullPath: '/app/configuracoes/descontos'
+      preLoaderRoute: typeof AppConfiguracoesDescontosRouteImport
+      parentRoute: typeof AppConfiguracoesRoute
     }
-    '/admin/tenants/$tenantId': {
-      id: '/admin/tenants/$tenantId'
-      path: '/$tenantId'
-      fullPath: '/admin/tenants/$tenantId'
-      preLoaderRoute: typeof AdminTenantsTenantIdRouteImport
-      parentRoute: typeof AdminTenantsRoute
+    '/app/configuracoes/fiscal': {
+      id: '/app/configuracoes/fiscal'
+      path: '/fiscal'
+      fullPath: '/app/configuracoes/fiscal'
+      preLoaderRoute: typeof AppConfiguracoesFiscalRouteImport
+      parentRoute: typeof AppConfiguracoesRoute
     }
-    '/lovable/email/transactional/send': {
-      id: '/lovable/email/transactional/send'
-      path: '/lovable/email/transactional/send'
-      fullPath: '/lovable/email/transactional/send'
-      preLoaderRoute: typeof LovableEmailTransactionalSendRouteImport
-      parentRoute: typeof rootRouteImport
+    '/app/configuracoes/lojas': {
+      id: '/app/configuracoes/lojas'
+      path: '/lojas'
+      fullPath: '/app/configuracoes/lojas'
+      preLoaderRoute: typeof AppConfiguracoesLojasRouteImport
+      parentRoute: typeof AppConfiguracoesRoute
     }
-    '/lovable/email/transactional/preview': {
-      id: '/lovable/email/transactional/preview'
-      path: '/lovable/email/transactional/preview'
-      fullPath: '/lovable/email/transactional/preview'
-      preLoaderRoute: typeof LovableEmailTransactionalPreviewRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/lovable/email/queue/process': {
-      id: '/lovable/email/queue/process'
-      path: '/lovable/email/queue/process'
-      fullPath: '/lovable/email/queue/process'
-      preLoaderRoute: typeof LovableEmailQueueProcessRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/lovable/email/auth/webhook': {
-      id: '/lovable/email/auth/webhook'
-      path: '/lovable/email/auth/webhook'
-      fullPath: '/lovable/email/auth/webhook'
-      preLoaderRoute: typeof LovableEmailAuthWebhookRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/lovable/email/auth/preview': {
-      id: '/lovable/email/auth/preview'
-      path: '/lovable/email/auth/preview'
-      fullPath: '/lovable/email/auth/preview'
-      preLoaderRoute: typeof LovableEmailAuthPreviewRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/app/rh/ponto/terminal': {
-      id: '/app/rh/ponto/terminal'
-      path: '/terminal'
-      fullPath: '/app/rh/ponto/terminal'
-      preLoaderRoute: typeof AppRhPontoTerminalRouteImport
-      parentRoute: typeof AppRhPontoRoute
-    }
-    '/app/rh/funcionario/$id': {
-      id: '/app/rh/funcionario/$id'
-      path: '/rh/funcionario/$id'
-      fullPath: '/app/rh/funcionario/$id'
-      preLoaderRoute: typeof AppRhFuncionarioIdRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/produtos/$id/historico': {
-      id: '/app/produtos/$id/historico'
-      path: '/$id/historico'
-      fullPath: '/app/produtos/$id/historico'
-      preLoaderRoute: typeof AppProdutosIdHistoricoRouteImport
-      parentRoute: typeof AppProdutosRoute
-    }
-    '/app/crm/cliente/$id': {
-      id: '/app/crm/cliente/$id'
-      path: '/cliente/$id'
-      fullPath: '/app/crm/cliente/$id'
-      preLoaderRoute: typeof AppCrmClienteIdRouteImport
+    '/app/crm/funil': {
+      id: '/app/crm/funil'
+      path: '/funil'
+      fullPath: '/app/crm/funil'
+      preLoaderRoute: typeof AppCrmFunilRouteImport
       parentRoute: typeof AppCrmRoute
     }
-    '/api/public/whatsapp/webhook': {
-      id: '/api/public/whatsapp/webhook'
-      path: '/api/public/whatsapp/webhook'
-      fullPath: '/api/public/whatsapp/webhook'
-      preLoaderRoute: typeof ApiPublicWhatsappWebhookRouteImport
+    '/app/crm/historico': {
+      id: '/app/crm/historico'
+      path: '/historico'
+      fullPath: '/app/crm/historico'
+      preLoaderRoute: typeof AppCrmHistoricoRouteImport
+      parentRoute: typeof AppCrmRoute
+    }
+    '/app/crm/segmentos': {
+      id: '/app/crm/segmentos'
+      path: '/segmentos'
+      fullPath: '/app/crm/segmentos'
+      preLoaderRoute: typeof AppCrmSegmentosRouteImport
+      parentRoute: typeof AppCrmRoute
+    }
+    '/app/estoque/auditoria': {
+      id: '/app/estoque/auditoria'
+      path: '/estoque/auditoria'
+      fullPath: '/app/estoque/auditoria'
+      preLoaderRoute: typeof AppEstoqueAuditoriaRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/estoque/historico': {
+      id: '/app/estoque/historico'
+      path: '/estoque/historico'
+      fullPath: '/app/estoque/historico'
+      preLoaderRoute: typeof AppEstoqueHistoricoRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/estoque/lotes': {
+      id: '/app/estoque/lotes'
+      path: '/estoque/lotes'
+      fullPath: '/app/estoque/lotes'
+      preLoaderRoute: typeof AppEstoqueLotesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/estoque/transferencias': {
+      id: '/app/estoque/transferencias'
+      path: '/estoque/transferencias'
+      fullPath: '/app/estoque/transferencias'
+      preLoaderRoute: typeof AppEstoqueTransferenciasRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/financeiro/': {
+      id: '/app/financeiro/'
+      path: '/'
+      fullPath: '/app/financeiro/'
+      preLoaderRoute: typeof AppFinanceiroIndexRouteImport
+      parentRoute: typeof AppFinanceiroRoute
+    }
+    '/app/financeiro/carteira': {
+      id: '/app/financeiro/carteira'
+      path: '/carteira'
+      fullPath: '/app/financeiro/carteira'
+      preLoaderRoute: typeof AppFinanceiroCarteiraRouteImport
+      parentRoute: typeof AppFinanceiroRoute
+    }
+    '/app/financeiro/comissoes': {
+      id: '/app/financeiro/comissoes'
+      path: '/comissoes'
+      fullPath: '/app/financeiro/comissoes'
+      preLoaderRoute: typeof AppFinanceiroComissoesRouteImport
+      parentRoute: typeof AppFinanceiroRoute
+    }
+    '/app/financeiro/contas-receber': {
+      id: '/app/financeiro/contas-receber'
+      path: '/contas-receber'
+      fullPath: '/app/financeiro/contas-receber'
+      preLoaderRoute: typeof AppFinanceiroContasReceberRouteImport
+      parentRoute: typeof AppFinanceiroRoute
+    }
+    '/app/financeiro/crediario': {
+      id: '/app/financeiro/crediario'
+      path: '/crediario'
+      fullPath: '/app/financeiro/crediario'
+      preLoaderRoute: typeof AppFinanceiroCrediarioRouteImport
+      parentRoute: typeof AppFinanceiroRoute
+    }
+    '/app/financeiro/custos': {
+      id: '/app/financeiro/custos'
+      path: '/custos'
+      fullPath: '/app/financeiro/custos'
+      preLoaderRoute: typeof AppFinanceiroCustosRouteImport
+      parentRoute: typeof AppFinanceiroRoute
+    }
+    '/app/financeiro/dre': {
+      id: '/app/financeiro/dre'
+      path: '/dre'
+      fullPath: '/app/financeiro/dre'
+      preLoaderRoute: typeof AppFinanceiroDreRouteImport
+      parentRoute: typeof AppFinanceiroRoute
+    }
+    '/app/financeiro/recebimentos': {
+      id: '/app/financeiro/recebimentos'
+      path: '/recebimentos'
+      fullPath: '/app/financeiro/recebimentos'
+      preLoaderRoute: typeof AppFinanceiroRecebimentosRouteImport
+      parentRoute: typeof AppFinanceiroRoute
+    }
+    '/app/financeiro/taxas': {
+      id: '/app/financeiro/taxas'
+      path: '/taxas'
+      fullPath: '/app/financeiro/taxas'
+      preLoaderRoute: typeof AppFinanceiroTaxasRouteImport
+      parentRoute: typeof AppFinanceiroRoute
+    }
+    '/app/fiscal/calendario': {
+      id: '/app/fiscal/calendario'
+      path: '/fiscal/calendario'
+      fullPath: '/app/fiscal/calendario'
+      preLoaderRoute: typeof AppFiscalCalendarioRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/fiscal/notas': {
+      id: '/app/fiscal/notas'
+      path: '/fiscal/notas'
+      fullPath: '/app/fiscal/notas'
+      preLoaderRoute: typeof AppFiscalNotasRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/lubot/': {
+      id: '/app/lubot/'
+      path: '/lubot'
+      fullPath: '/app/lubot/'
+      preLoaderRoute: typeof AppLubotIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/lubot/numeros': {
+      id: '/app/lubot/numeros'
+      path: '/lubot/numeros'
+      fullPath: '/app/lubot/numeros'
+      preLoaderRoute: typeof AppLubotNumerosRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/metas/': {
+      id: '/app/metas/'
+      path: '/metas'
+      fullPath: '/app/metas/'
+      preLoaderRoute: typeof AppMetasIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/produtos/': {
+      id: '/app/produtos/'
+      path: '/'
+      fullPath: '/app/produtos/'
+      preLoaderRoute: typeof AppProdutosIndexRouteImport
+      parentRoute: typeof AppProdutosRoute
+    }
+    '/app/rh/': {
+      id: '/app/rh/'
+      path: '/rh'
+      fullPath: '/app/rh/'
+      preLoaderRoute: typeof AppRhIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/rh/advertencias': {
+      id: '/app/rh/advertencias'
+      path: '/rh/advertencias'
+      fullPath: '/app/rh/advertencias'
+      preLoaderRoute: typeof AppRhAdvertenciasRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/rh/ferias': {
+      id: '/app/rh/ferias'
+      path: '/rh/ferias'
+      fullPath: '/app/rh/ferias'
+      preLoaderRoute: typeof AppRhFeriasRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/rh/folha': {
+      id: '/app/rh/folha'
+      path: '/rh/folha'
+      fullPath: '/app/rh/folha'
+      preLoaderRoute: typeof AppRhFolhaRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/rh/funcionarios': {
+      id: '/app/rh/funcionarios'
+      path: '/rh/funcionarios'
+      fullPath: '/app/rh/funcionarios'
+      preLoaderRoute: typeof AppRhFuncionariosRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/rh/jornada': {
+      id: '/app/rh/jornada'
+      path: '/rh/jornada'
+      fullPath: '/app/rh/jornada'
+      preLoaderRoute: typeof AppRhJornadaRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/rh/ponto': {
+      id: '/app/rh/ponto'
+      path: '/rh/ponto'
+      fullPath: '/app/rh/ponto'
+      preLoaderRoute: typeof AppRhPontoRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/vendas/': {
+      id: '/app/vendas/'
+      path: '/vendas'
+      fullPath: '/app/vendas/'
+      preLoaderRoute: typeof AppVendasIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/lovable/email/suppression': {
+      id: '/lovable/email/suppression'
+      path: '/lovable/email/suppression'
+      fullPath: '/lovable/email/suppression'
+      preLoaderRoute: typeof LovableEmailSuppressionRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/hooks/reset-cotas-ia': {
-      id: '/api/public/hooks/reset-cotas-ia'
-      path: '/api/public/hooks/reset-cotas-ia'
-      fullPath: '/api/public/hooks/reset-cotas-ia'
-      preLoaderRoute: typeof ApiPublicHooksResetCotasIaRouteImport
-      parentRoute: typeof rootRouteImport
+    '/portal-contador/$tenantSlug/': {
+      id: '/portal-contador/$tenantSlug/'
+      path: '/'
+      fullPath: '/portal-contador/$tenantSlug/'
+      preLoaderRoute: typeof PortalContadorTenantSlugIndexRouteImport
+      parentRoute: typeof PortalContadorTenantSlugRoute
     }
-    '/api/public/hooks/recalculate-stock': {
-      id: '/api/public/hooks/recalculate-stock'
-      path: '/api/public/hooks/recalculate-stock'
-      fullPath: '/api/public/hooks/recalculate-stock'
-      preLoaderRoute: typeof ApiPublicHooksRecalculateStockRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/hooks/recalculate-rfv': {
-      id: '/api/public/hooks/recalculate-rfv'
-      path: '/api/public/hooks/recalculate-rfv'
-      fullPath: '/api/public/hooks/recalculate-rfv'
-      preLoaderRoute: typeof ApiPublicHooksRecalculateRfvRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/hooks/recalculate-crm': {
-      id: '/api/public/hooks/recalculate-crm'
-      path: '/api/public/hooks/recalculate-crm'
-      fullPath: '/api/public/hooks/recalculate-crm'
-      preLoaderRoute: typeof ApiPublicHooksRecalculateCrmRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/hooks/purge-lu-eventos-uso': {
-      id: '/api/public/hooks/purge-lu-eventos-uso'
-      path: '/api/public/hooks/purge-lu-eventos-uso'
-      fullPath: '/api/public/hooks/purge-lu-eventos-uso'
-      preLoaderRoute: typeof ApiPublicHooksPurgeLuEventosUsoRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/hooks/purge-canceled-data': {
-      id: '/api/public/hooks/purge-canceled-data'
-      path: '/api/public/hooks/purge-canceled-data'
-      fullPath: '/api/public/hooks/purge-canceled-data'
-      preLoaderRoute: typeof ApiPublicHooksPurgeCanceledDataRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/hooks/data-retention-warning': {
-      id: '/api/public/hooks/data-retention-warning'
-      path: '/api/public/hooks/data-retention-warning'
-      fullPath: '/api/public/hooks/data-retention-warning'
-      preLoaderRoute: typeof ApiPublicHooksDataRetentionWarningRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/hooks/check-trial-expiry': {
-      id: '/api/public/hooks/check-trial-expiry'
-      path: '/api/public/hooks/check-trial-expiry'
-      fullPath: '/api/public/hooks/check-trial-expiry'
-      preLoaderRoute: typeof ApiPublicHooksCheckTrialExpiryRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/hooks/check-payment-due': {
-      id: '/api/public/hooks/check-payment-due'
-      path: '/api/public/hooks/check-payment-due'
-      fullPath: '/api/public/hooks/check-payment-due'
-      preLoaderRoute: typeof ApiPublicHooksCheckPaymentDueRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/hooks/check-nps-send': {
-      id: '/api/public/hooks/check-nps-send'
-      path: '/api/public/hooks/check-nps-send'
-      fullPath: '/api/public/hooks/check-nps-send'
-      preLoaderRoute: typeof ApiPublicHooksCheckNpsSendRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/hooks/backup-diario': {
-      id: '/api/public/hooks/backup-diario'
-      path: '/api/public/hooks/backup-diario'
-      fullPath: '/api/public/hooks/backup-diario'
-      preLoaderRoute: typeof ApiPublicHooksBackupDiarioRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/hooks/auto-cancel': {
-      id: '/api/public/hooks/auto-cancel'
-      path: '/api/public/hooks/auto-cancel'
-      fullPath: '/api/public/hooks/auto-cancel'
-      preLoaderRoute: typeof ApiPublicHooksAutoCancelRouteImport
+    '/api/public/auth/login': {
+      id: '/api/public/auth/login'
+      path: '/api/public/auth/login'
+      fullPath: '/api/public/auth/login'
+      preLoaderRoute: typeof ApiPublicAuthLoginRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/auth/signup': {
@@ -2507,11 +2455,158 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicAuthSignupRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/auth/login': {
-      id: '/api/public/auth/login'
-      path: '/api/public/auth/login'
-      fullPath: '/api/public/auth/login'
-      preLoaderRoute: typeof ApiPublicAuthLoginRouteImport
+    '/api/public/hooks/auto-cancel': {
+      id: '/api/public/hooks/auto-cancel'
+      path: '/api/public/hooks/auto-cancel'
+      fullPath: '/api/public/hooks/auto-cancel'
+      preLoaderRoute: typeof ApiPublicHooksAutoCancelRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/backup-diario': {
+      id: '/api/public/hooks/backup-diario'
+      path: '/api/public/hooks/backup-diario'
+      fullPath: '/api/public/hooks/backup-diario'
+      preLoaderRoute: typeof ApiPublicHooksBackupDiarioRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/check-nps-send': {
+      id: '/api/public/hooks/check-nps-send'
+      path: '/api/public/hooks/check-nps-send'
+      fullPath: '/api/public/hooks/check-nps-send'
+      preLoaderRoute: typeof ApiPublicHooksCheckNpsSendRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/check-payment-due': {
+      id: '/api/public/hooks/check-payment-due'
+      path: '/api/public/hooks/check-payment-due'
+      fullPath: '/api/public/hooks/check-payment-due'
+      preLoaderRoute: typeof ApiPublicHooksCheckPaymentDueRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/check-trial-expiry': {
+      id: '/api/public/hooks/check-trial-expiry'
+      path: '/api/public/hooks/check-trial-expiry'
+      fullPath: '/api/public/hooks/check-trial-expiry'
+      preLoaderRoute: typeof ApiPublicHooksCheckTrialExpiryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/data-retention-warning': {
+      id: '/api/public/hooks/data-retention-warning'
+      path: '/api/public/hooks/data-retention-warning'
+      fullPath: '/api/public/hooks/data-retention-warning'
+      preLoaderRoute: typeof ApiPublicHooksDataRetentionWarningRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/purge-canceled-data': {
+      id: '/api/public/hooks/purge-canceled-data'
+      path: '/api/public/hooks/purge-canceled-data'
+      fullPath: '/api/public/hooks/purge-canceled-data'
+      preLoaderRoute: typeof ApiPublicHooksPurgeCanceledDataRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/purge-lu-eventos-uso': {
+      id: '/api/public/hooks/purge-lu-eventos-uso'
+      path: '/api/public/hooks/purge-lu-eventos-uso'
+      fullPath: '/api/public/hooks/purge-lu-eventos-uso'
+      preLoaderRoute: typeof ApiPublicHooksPurgeLuEventosUsoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/recalculate-crm': {
+      id: '/api/public/hooks/recalculate-crm'
+      path: '/api/public/hooks/recalculate-crm'
+      fullPath: '/api/public/hooks/recalculate-crm'
+      preLoaderRoute: typeof ApiPublicHooksRecalculateCrmRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/recalculate-rfv': {
+      id: '/api/public/hooks/recalculate-rfv'
+      path: '/api/public/hooks/recalculate-rfv'
+      fullPath: '/api/public/hooks/recalculate-rfv'
+      preLoaderRoute: typeof ApiPublicHooksRecalculateRfvRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/recalculate-stock': {
+      id: '/api/public/hooks/recalculate-stock'
+      path: '/api/public/hooks/recalculate-stock'
+      fullPath: '/api/public/hooks/recalculate-stock'
+      preLoaderRoute: typeof ApiPublicHooksRecalculateStockRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/reset-cotas-ia': {
+      id: '/api/public/hooks/reset-cotas-ia'
+      path: '/api/public/hooks/reset-cotas-ia'
+      fullPath: '/api/public/hooks/reset-cotas-ia'
+      preLoaderRoute: typeof ApiPublicHooksResetCotasIaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/whatsapp/webhook': {
+      id: '/api/public/whatsapp/webhook'
+      path: '/api/public/whatsapp/webhook'
+      fullPath: '/api/public/whatsapp/webhook'
+      preLoaderRoute: typeof ApiPublicWhatsappWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/app/crm/cliente/$id': {
+      id: '/app/crm/cliente/$id'
+      path: '/cliente/$id'
+      fullPath: '/app/crm/cliente/$id'
+      preLoaderRoute: typeof AppCrmClienteIdRouteImport
+      parentRoute: typeof AppCrmRoute
+    }
+    '/app/produtos/$id/historico': {
+      id: '/app/produtos/$id/historico'
+      path: '/$id/historico'
+      fullPath: '/app/produtos/$id/historico'
+      preLoaderRoute: typeof AppProdutosIdHistoricoRouteImport
+      parentRoute: typeof AppProdutosRoute
+    }
+    '/app/rh/funcionario/$id': {
+      id: '/app/rh/funcionario/$id'
+      path: '/rh/funcionario/$id'
+      fullPath: '/app/rh/funcionario/$id'
+      preLoaderRoute: typeof AppRhFuncionarioIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/rh/ponto/terminal': {
+      id: '/app/rh/ponto/terminal'
+      path: '/terminal'
+      fullPath: '/app/rh/ponto/terminal'
+      preLoaderRoute: typeof AppRhPontoTerminalRouteImport
+      parentRoute: typeof AppRhPontoRoute
+    }
+    '/lovable/email/auth/preview': {
+      id: '/lovable/email/auth/preview'
+      path: '/lovable/email/auth/preview'
+      fullPath: '/lovable/email/auth/preview'
+      preLoaderRoute: typeof LovableEmailAuthPreviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lovable/email/auth/webhook': {
+      id: '/lovable/email/auth/webhook'
+      path: '/lovable/email/auth/webhook'
+      fullPath: '/lovable/email/auth/webhook'
+      preLoaderRoute: typeof LovableEmailAuthWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lovable/email/queue/process': {
+      id: '/lovable/email/queue/process'
+      path: '/lovable/email/queue/process'
+      fullPath: '/lovable/email/queue/process'
+      preLoaderRoute: typeof LovableEmailQueueProcessRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lovable/email/transactional/preview': {
+      id: '/lovable/email/transactional/preview'
+      path: '/lovable/email/transactional/preview'
+      fullPath: '/lovable/email/transactional/preview'
+      preLoaderRoute: typeof LovableEmailTransactionalPreviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lovable/email/transactional/send': {
+      id: '/lovable/email/transactional/send'
+      path: '/lovable/email/transactional/send'
+      fullPath: '/lovable/email/transactional/send'
+      preLoaderRoute: typeof LovableEmailTransactionalSendRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -2679,13 +2774,18 @@ interface AppRouteChildren {
   AppEtiquetasRoute: typeof AppEtiquetasRoute
   AppFidelidadeRoute: typeof AppFidelidadeRoute
   AppFinanceiroRoute: typeof AppFinanceiroRouteWithChildren
+  AppHojeRoute: typeof AppHojeRoute
   AppImportacaoRoute: typeof AppImportacaoRoute
   AppIndicacoesRoute: typeof AppIndicacoesRoute
+  AppInteligenciaRoute: typeof AppInteligenciaRoute
+  AppListaEsperaRoute: typeof AppListaEsperaRoute
   AppMalinhasRoute: typeof AppMalinhasRoute
   AppNpsRoute: typeof AppNpsRoute
   AppPdvRoute: typeof AppPdvRoute
   AppPortalContadorRoute: typeof AppPortalContadorRoute
   AppProdutosRoute: typeof AppProdutosRouteWithChildren
+  AppRankingRoute: typeof AppRankingRoute
+  AppReservasRoute: typeof AppReservasRoute
   AppTrocasRoute: typeof AppTrocasRoute
   AppUpsellRoute: typeof AppUpsellRoute
   AppIndexRoute: typeof AppIndexRoute
@@ -2731,13 +2831,18 @@ const AppRouteChildren: AppRouteChildren = {
   AppEtiquetasRoute: AppEtiquetasRoute,
   AppFidelidadeRoute: AppFidelidadeRoute,
   AppFinanceiroRoute: AppFinanceiroRouteWithChildren,
+  AppHojeRoute: AppHojeRoute,
   AppImportacaoRoute: AppImportacaoRoute,
   AppIndicacoesRoute: AppIndicacoesRoute,
+  AppInteligenciaRoute: AppInteligenciaRoute,
+  AppListaEsperaRoute: AppListaEsperaRoute,
   AppMalinhasRoute: AppMalinhasRoute,
   AppNpsRoute: AppNpsRoute,
   AppPdvRoute: AppPdvRoute,
   AppPortalContadorRoute: AppPortalContadorRoute,
   AppProdutosRoute: AppProdutosRouteWithChildren,
+  AppRankingRoute: AppRankingRoute,
+  AppReservasRoute: AppReservasRoute,
   AppTrocasRoute: AppTrocasRoute,
   AppUpsellRoute: AppUpsellRoute,
   AppIndexRoute: AppIndexRoute,
