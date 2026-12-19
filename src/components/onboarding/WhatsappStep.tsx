@@ -159,7 +159,7 @@ export function WhatsappStep({ tenantId, tenant, onComplete }: Props) {
     return (
       <div className="space-y-5 text-center">
         <div className="w-[180px] h-[180px] mx-auto rounded-2xl border-2 border-dashed border-slate-300 flex items-center justify-center p-4 text-xs text-slate-400 font-bold">
-          QR Code será gerado após integração Z-API configurada
+          A leitura do QR Code é feita em Lu Bot → Números, depois de concluir o cadastro
         </div>
         <ol className="text-left text-sm text-slate-600 space-y-1 max-w-xs mx-auto">
           <li>1. Abra o WhatsApp no celular da loja</li>
@@ -170,12 +170,18 @@ export function WhatsappStep({ tenantId, tenant, onComplete }: Props) {
           <Button variant="outline" onClick={() => setDraft((d) => ({ ...d, fase: "numero" }))}>
             ← Voltar
           </Button>
-          <Button
-            onClick={() => setDraft((d) => ({ ...d, fase: "conectado" }))}
-            className="bg-blue-600 text-white"
-          >
-            Simular conexão (teste)
-          </Button>
+          {import.meta.env.DEV ? (
+            <Button
+              onClick={() => setDraft((d) => ({ ...d, fase: "conectado" }))}
+              className="bg-blue-600 text-white"
+            >
+              Simular conexão (teste)
+            </Button>
+          ) : (
+            <Button onClick={markDone} className="bg-blue-600 text-white">
+              Conectar depois
+            </Button>
+          )}
         </div>
       </div>
     );

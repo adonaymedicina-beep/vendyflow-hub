@@ -67,6 +67,10 @@ Deno.serve(async (req) => {
     .limit(1)
     .maybeSingle();
   if (!member?.tenant_id) return json({ error: "no_tenant" }, 403);
+  // Certificado digital é credencial fiscal da empresa: só administrador envia/troca.
+  if (!["owner", "admin", "dono"].includes(String(member.role ?? "").toLowerCase())) {
+    return json({ error: "forbidden_admin_only" }, 403);
+  }
 
   let payload: Payload;
   try {

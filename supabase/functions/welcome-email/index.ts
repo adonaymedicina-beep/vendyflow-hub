@@ -26,6 +26,29 @@ serve(async (req) => {
   try {
     const { email, name, planName, startDate, endDate, accessLink, supportInfo } = await req.json();
 
+    // Só aceita chamada de usuário autenticado, e apenas para o próprio e-mail
+    // (antes qualquer pessoa podia disparar e-mails em nome da plataforma).
+    const token = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
+    const authClient = createClient(
+      Deno.env.get("SUPABASE_URL") ?? "",
+      Deno.env.get("SUPABASE_ANON_KEY") ?? "",
+      {
+        global: { headers: { Authorization: `Bearer ${token}` } },
+        auth: { persistSession: false },
+      },
+    );
+    const { data: userRes, error: userErr } = await authClient.auth.getUser();
+    if (
+      userErr ||
+      !userRes?.user ||
+      userRes.user.email?.toLowerCase() !== String(email ?? "").toLowerCase()
+    ) {
+      return new Response(JSON.stringify({ error: "unauthorized" }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 401,
+      });
+    }
+
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
@@ -45,18 +68,15 @@ serve(async (req) => {
 
     if (logError) throw logError;
 
-    // Here you would integrate with Resend, Postmark, or Lovable Emails
-    // For now, we simulate the send and update the log
-
-    // const res = await fetch("https://api.resend.com/emails", { ... });
-
-    const success = true; // Simulation
+    // O envio real de e-mail ainda não está configurado (será feito com Resend).
+    // Enquanto isso o log fica como "skipped" — antes ele era marcado "sent" sem enviar nada.
+    const success = false;
 
     await supabase
       .from("email_logs")
       .update({
-        status: success ? "sent" : "failed",
-        error_message: success ? null : "Failed to send email",
+        status: success ? "sent" : "skipped",
+        error_message: success ? null : "Envio de e-mail não configurado",
       })
       .eq("id", logData.id);
 
