@@ -78,10 +78,13 @@ function TransferenciasEstoque() {
 
   return (
     <PlanGate feature="multi_loja" featureName="Multi-loja">
-      <div className="space-y-8 animate-in fade-in duration-500">
+      <div className="space-y-5">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-black tracking-tight text-slate-900">Transferências</h1>
+            <h1>Transferências</h1>
+            <p className="text-sm text-[#475467]">
+              Mande peças de uma loja para outra sem perder o rastro.
+            </p>
           </div>
           <Button
             onClick={() => setIsTransferModalOpen(true)}

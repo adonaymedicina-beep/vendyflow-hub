@@ -184,14 +184,12 @@ function HistoricoEstoquePage() {
   }, [data]);
 
   return (
-    <div className="p-4 md:p-6 space-y-4">
+    <div className="space-y-5">
       {/* Header */}
       <div>
-        <h1 className="text-[20px] font-semibold text-[#0D1117] leading-tight">
-          Histórico de Estoque
-        </h1>
-        <p className="text-[13px] text-[#6B7280] mt-0.5">
-          Filtre para ver produtos cadastrados e movimentações de estoque, por dia e por quem fez
+        <h1>Histórico de movimentação</h1>
+        <p className="text-sm text-[#475467]">
+          O extrato do estoque, peça por peça. Filtre por dia, produto e quem fez.
         </p>
       </div>
 

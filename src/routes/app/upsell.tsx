@@ -127,12 +127,13 @@ function UpsellPage() {
   const ganho = eventos.filter((e) => e.aceito).reduce((s, e) => s + (e.valor_ganho || 0), 0);
 
   return (
-    <div className="p-8 space-y-6">
+    <div className="space-y-5">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-black flex items-center gap-3">
-            <Sparkles className="w-8 h-8 text-blue-600" /> Compre Junto / Upsell
-          </h1>
+          <h1>Compre junto</h1>
+          <p className="text-sm text-[#475467]">
+            Sugira a peça certa na hora da venda e aumente o ticket.
+          </p>
         </div>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>

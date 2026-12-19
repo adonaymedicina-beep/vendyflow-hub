@@ -246,13 +246,18 @@
  * Especificidade dupla (.app-typography.app-typography) vence utilitários
  * Tailwind sem precisar de !important.
  */
-.app-typography.app-typography h1,
 .app-typography.app-typography .text-5xl,
 .app-typography.app-typography .text-4xl,
 .app-typography.app-typography .text-3xl,
 .app-typography.app-typography .text-2xl {
   font-size: 1.5rem;
   line-height: 2rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.app-typography.app-typography h1 {
+  font-size: 1.75rem;
+  line-height: 2.25rem;
   font-weight: 600;
   letter-spacing: -0.02em;
 }

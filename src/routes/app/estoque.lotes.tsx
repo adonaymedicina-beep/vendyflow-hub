@@ -119,12 +119,13 @@ function LotesPage() {
   }).length;
 
   return (
-    <div className="p-8 space-y-6">
+    <div className="space-y-5">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-black flex items-center gap-3">
-            <Package className="w-8 h-8 text-blue-600" /> Lotes & Validade
-          </h1>
+          <h1>Lotes</h1>
+          <p className="text-sm text-[#475467]">
+            Saiba de onde cada peça veio e quanto tempo está parada.
+          </p>
         </div>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>

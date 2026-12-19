@@ -118,15 +118,12 @@ function ComprasPage() {
   });
 
   return (
-    <div className="p-6 md:p-8 space-y-6">
+    <div className="space-y-5">
       <header className="flex items-center justify-between gap-4 flex-wrap">
         <div>
-          <h1 className="text-2xl font-semibold text-slate-900 flex items-center gap-2">
-            <IconTruckDelivery className="w-6 h-6" stroke={1.5} />
-            Compras & Entrada de Mercadoria
-          </h1>
-          <p className="text-xs text-slate-500 mt-1">
-            Registre entradas do fornecedor, com ou sem nota fiscal.
+          <h1>Compras</h1>
+          <p className="text-sm text-[#475467]">
+            Peça ao fornecedor, receba e já deixe o estoque e o custo certos.
           </p>
         </div>
         <Button

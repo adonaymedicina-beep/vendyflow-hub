@@ -128,13 +128,11 @@ function AuditoriaPage() {
   const finalizadas = contagens.filter((c) => c.status === "concluida" || c.status === "cancelada");
 
   return (
-    <div className="p-6 max-w-7xl mx-auto space-y-6">
+    <div className="space-y-5">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2">
-            <ShieldCheck className="w-6 h-6" /> Auditoria de Estoque
-          </h1>
-          <p className="text-sm text-muted-foreground">
+          <h1>Contagem</h1>
+          <p className="text-sm text-[#475467]">
             Contagem física com bipagem dupla para eliminar erros.
           </p>
         </div>

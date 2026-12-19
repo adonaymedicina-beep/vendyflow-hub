@@ -138,17 +138,11 @@ function EstoqueInteligente() {
     );
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-500">
+    <div className="space-y-5">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="flex items-center gap-4">
-          <div className="w-12 h-12 bg-blue-100 rounded-2xl flex items-center justify-center text-blue-600">
-            <BrainCircuit className="w-6 h-6" />
-          </div>
-          <div>
-            <h1 className="text-3xl font-black tracking-tight text-slate-900 dark:text-white">
-              Estoque Inteligente
-            </h1>
-          </div>
+        <div>
+          <h1>Reposição</h1>
+          <p className="text-sm text-[#475467]">Compre na hora certa: nem falta, nem sobra.</p>
         </div>
         <div className="flex items-center gap-3">
           <Button

@@ -13,6 +13,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
+import { cn } from "@/lib/utils";
+import { GridTable, PageHeader, Pill, V2Card, type PillTone } from "@/components/layout/v2";
 import { RefreshCw, Plus, Check, X } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -269,91 +271,134 @@ function TrocasPage() {
 
   const filtradas = (trocas.data ?? []).filter((t) => t.status === filtro);
 
+  const todas = trocas.data ?? [];
+  const PILL_TONE: Record<Status, PillTone> = {
+    pendente: "amber",
+    aprovada: "green",
+    rejeitada: "red",
+    concluida: "blue",
+  };
+
   return (
-    <div className="p-6 max-w-5xl mx-auto space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-black text-slate-900">Trocas & Devoluções</h1>
-        </div>
-        <Dialog open={open} onOpenChange={setOpen}>
-          <DialogTrigger asChild>
-            <Button className="rounded-full font-black">
-              <Plus className="w-4 h-4 mr-1" /> Nova solicitação
-            </Button>
-          </DialogTrigger>
-          <NovaTrocaDialog
-            tenantId={tenantId}
-            clientes={clientes.data ?? []}
-            onSuccess={() => {
-              setOpen(false);
-              qc.invalidateQueries({ queryKey: ["trocas", tenantId] });
-            }}
-          />
-        </Dialog>
-      </div>
+    <div className="space-y-5">
+      <PageHeader
+        title="Trocas e devoluções"
+        sub="Devolveu? Trocou? O estoque e o dinheiro acertam sozinhos."
+        actions={
+          <Dialog open={open} onOpenChange={setOpen}>
+            <DialogTrigger asChild>
+              <Button className="bg-[#1A56DB] hover:bg-[#1A44B4]">Nova troca</Button>
+            </DialogTrigger>
+            <NovaTrocaDialog
+              tenantId={tenantId}
+              clientes={clientes.data ?? []}
+              onSuccess={() => {
+                setOpen(false);
+                qc.invalidateQueries({ queryKey: ["trocas", tenantId] });
+              }}
+            />
+          </Dialog>
+        }
+      />
 
-      <Tabs value={filtro} onValueChange={(v) => setFiltro(v as Status)}>
-        <TabsList className="bg-white border rounded-full">
-          {STATUS_OPTIONS.map((s) => (
-            <TabsTrigger key={s} value={s} className="rounded-full font-black">
-              {STATUS_LABEL[s]}
-            </TabsTrigger>
-          ))}
-        </TabsList>
-      </Tabs>
-
-      {trocas.isLoading ? (
-        <p className="text-slate-400 font-bold">Carregando...</p>
-      ) : filtradas.length === 0 ? (
-        <div className="bg-white p-12 rounded-2xl border border-dashed text-center">
-          <RefreshCw className="w-12 h-12 mx-auto text-slate-300 mb-2" />
-          <p className="font-black text-slate-500">
-            Nenhuma troca {STATUS_LABEL[filtro].toLowerCase()}
-          </p>
-        </div>
-      ) : (
-        <div className="space-y-3">
-          {filtradas.map((t) => (
-            <div
-              key={t.id}
-              className="bg-white p-4 rounded-2xl border flex items-center justify-between gap-4"
-            >
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2">
-                  <span className="font-black truncate">{t.clientes?.nome ?? "Cliente"}</span>
-                  <Badge variant="outline" className="font-bold text-xs">
+      <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1.5fr)_minmax(320px,1fr)] gap-5 items-start">
+        <V2Card title="Trocas e devoluções" right={`${todas.length} no total`} className="min-w-0">
+          <div className="flex gap-2 overflow-x-auto pb-3">
+            {STATUS_OPTIONS.map((st) => (
+              <button
+                key={st}
+                onClick={() => setFiltro(st)}
+                className={cn(
+                  "shrink-0 h-8 px-3.5 rounded-full border text-[13px] font-semibold",
+                  filtro === st
+                    ? "bg-[#101828] text-white border-[#101828]"
+                    : "bg-white text-[#344054] border-[#E4E7EC] hover:border-[#D0D5DD]",
+                )}
+              >
+                {STATUS_LABEL[st]} ({todas.filter((t) => t.status === st).length})
+              </button>
+            ))}
+          </div>
+          {trocas.isLoading ? (
+            <p className="py-8 text-center text-sm text-[#667085]">Carregando...</p>
+          ) : (
+            <GridTable
+              cols={[
+                ["Venda", "70px"],
+                ["Cliente", "1.1fr"],
+                ["Motivo", "1.4fr"],
+                ["Tipo", "100px"],
+                ["Situação", "100px"],
+                ["", "190px"],
+              ]}
+              empty={`Nenhuma troca ${STATUS_LABEL[filtro].toLowerCase()}.`}
+              rows={filtradas.map((t) => ({
+                key: t.id,
+                cells: [
+                  <span className="tabular-nums text-[#475467]">
+                    {t.venda_id ? t.venda_id.slice(0, 6) : "—"}
+                  </span>,
+                  <span className="font-semibold">{t.clientes?.nome ?? "Cliente"}</span>,
+                  <span className="text-[#475467]" title={t.motivo ?? ""}>
+                    {t.motivo || "—"}
+                  </span>,
+                  <Pill tone={t.tipo === "troca" ? "blue" : "violet"}>
                     {t.tipo === "troca" ? "Troca" : "Devolução"}
-                  </Badge>
-                </div>
-                <div className="text-xs font-bold text-slate-500 mt-1 line-clamp-2">{t.motivo}</div>
-                <div className="text-[10px] font-bold text-slate-400 mt-1">
-                  {new Date(t.created_at).toLocaleString("pt-BR")}
-                </div>
-              </div>
-              <div className="flex items-center gap-2 shrink-0">
-                <Badge className={`${STATUS_CLASS[t.status]} font-black`}>
-                  {STATUS_LABEL[t.status]}
-                </Badge>
-                {t.status === "pendente" && (
-                  <>
-                    <Button size="sm" variant="outline" onClick={() => rejeitar.mutate(t.id)}>
-                      <X className="w-4 h-4" />
-                    </Button>
-                    <Button size="sm" onClick={() => aprovar.mutate(t.id)}>
-                      <Check className="w-4 h-4 mr-1" /> Aprovar
-                    </Button>
-                  </>
-                )}
-                {t.status === "aprovada" && (
-                  <Button size="sm" onClick={() => handleConcluir(t)}>
-                    Concluir
-                  </Button>
-                )}
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
+                  </Pill>,
+                  <Pill tone={PILL_TONE[t.status]}>{STATUS_LABEL[t.status]}</Pill>,
+                  <div className="flex justify-end gap-3 text-sm font-semibold">
+                    {t.status === "pendente" && (
+                      <>
+                        <button
+                          className="text-red-600 hover:underline"
+                          onClick={() => rejeitar.mutate(t.id)}
+                        >
+                          Rejeitar
+                        </button>
+                        <button
+                          className="text-[#1A56DB] hover:underline"
+                          onClick={() => aprovar.mutate(t.id)}
+                        >
+                          Aprovar
+                        </button>
+                      </>
+                    )}
+                    {t.status === "aprovada" && (
+                      <button
+                        className="text-[#1A56DB] hover:underline"
+                        onClick={() => handleConcluir(t)}
+                      >
+                        Concluir
+                      </button>
+                    )}
+                  </div>,
+                ],
+              }))}
+            />
+          )}
+        </V2Card>
+
+        <V2Card title="Como funciona">
+          <ol className="space-y-3 text-sm text-[#475467]">
+            <li>
+              <b className="text-[#101828]">1. Registre</b> a troca ou devolução pelo botão “Nova
+              troca”, com a cliente e o motivo.
+            </li>
+            <li>
+              <b className="text-[#101828]">2. Aprove</b> (gerente ou dona). Rejeitar encerra o
+              pedido sem mexer em nada.
+            </li>
+            <li>
+              <b className="text-[#101828]">3. Conclua</b> escolhendo as peças devolvidas. A peça
+              volta ao estoque sozinha e o valor vira crédito na loja ou estorno.
+            </li>
+          </ol>
+          <p className="mt-4 rounded-lg bg-[#EEF3FF] text-[#1A44B4] text-[13px] px-3 py-2.5">
+            Se a venda tiver nota fiscal, a nota é cancelada ou a devolução é emitida
+            automaticamente.
+          </p>
+        </V2Card>
+      </div>
 
       {devolucaoAlvo && (
         <SelecionarItensDevolucaoDialog

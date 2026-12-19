@@ -200,7 +200,11 @@ function Etiquetas() {
     "text-[11px] font-semibold uppercase tracking-wide text-[#7B7B8A] px-5 py-3 border-b border-[#E7E7EC] bg-[#FBFBFD]";
 
   return (
-    <div className="space-y-4 animate-in fade-in duration-300">
+    <div className="space-y-5">
+      <header className="print:hidden">
+        <h1>Etiquetas</h1>
+        <p className="text-sm text-[#475467]">Etiqueta com código de barras para ler no caixa.</p>
+      </header>
       {/* 1. GERADOR / FILTROS */}
       <div className="bg-white border border-[#E7E7EC] rounded-[14px] p-5 print:hidden">
         <div className="flex items-center gap-2.5 mb-4">
