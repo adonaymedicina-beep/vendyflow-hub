@@ -141,10 +141,13 @@ function CrmFunilPage() {
   ).length;
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-500 p-4 md:p-6">
+    <div className="space-y-5">
       <div className="flex items-end justify-between gap-4 flex-wrap">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight text-slate-900">Funil de Clientes</h1>
+        <div className="min-w-0">
+          <h1>Funil de clientes</h1>
+          <p className="text-sm text-[#475467]">
+            Veja em que etapa cada cliente está e quem precisa de atenção.
+          </p>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
           <Select value={tipo} onValueChange={setTipo}>

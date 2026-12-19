@@ -168,12 +168,12 @@ function EscalaPage() {
   const baixos = dias.filter((_, i) => lista.length > 0 && cobertura[i] < min);
 
   return (
-    <div className="p-4 md:p-6 space-y-4 max-w-7xl mx-auto">
-      <div>
-        <h1 className="text-2xl font-semibold">Escala de trabalho</h1>
-        <p className="text-sm text-muted-foreground">
-          Cadastre o funcionário no RH e a escala 5x2 sai sozinha: 5 dias de trabalho e 2 de folga
-          por semana. Clique em um dia para trocar entre trabalho e folga.
+    <div className="space-y-5">
+      <div className="min-w-0">
+        <h1>Escala</h1>
+        <p className="text-sm text-[#475467]">
+          Cadastre o funcionário no RH e a escala 5x2 sai sozinha. Clique em um dia para trocar
+          entre trabalho e folga.
         </p>
       </div>
 

@@ -236,14 +236,11 @@ function FidelidadePage() {
   const anyError = configQuery.error || niveisQuery.error || extratoQuery.error || engQuery.error;
 
   return (
-    <div className="p-6 max-w-7xl mx-auto space-y-6">
+    <div className="space-y-5">
       <div className="flex justify-between items-center">
-        <div>
-          <h1 className="text-3xl font-bold flex items-center gap-2">
-            <Award className="h-8 w-8 text-primary" />
-            Fidelidade & Recompensas
-          </h1>
-          <p className="text-muted-foreground">Configure pontos, cashback e níveis automáticos.</p>
+        <div className="min-w-0">
+          <h1>Recompensas</h1>
+          <p className="text-sm text-[#475467]">Configure pontos, cashback e níveis automáticos.</p>
         </div>
       </div>
 

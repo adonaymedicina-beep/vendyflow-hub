@@ -143,13 +143,11 @@ function Configuracoes() {
   const labelCls = "block text-xs font-medium text-[#7B7B8A] mb-1.5";
 
   return (
-    <div className="max-w-[920px] mx-auto space-y-[18px] animate-in fade-in duration-300">
+    <div className="max-w-[920px] space-y-5">
       {/* Cabeçalho */}
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-[#1A1A2E]">Configuração geral</h1>
-        <p className="text-sm text-[#7B7B8A] mt-1">
-          Perfil da loja, endereço e segurança da sua conta.
-        </p>
+        <h1>Loja</h1>
+        <p className="text-sm text-[#475467]">Perfil da loja, endereço e segurança da sua conta.</p>
       </div>
 
       <PixConfigCard />

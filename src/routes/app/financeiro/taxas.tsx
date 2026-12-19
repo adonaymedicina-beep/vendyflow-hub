@@ -266,21 +266,14 @@ function TaxasMaquininhas() {
   const pixItem = mix.find((m) => m.label === "PIX");
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {/* Header */}
       <div className="flex items-center justify-between gap-4">
-        <div className="flex items-start gap-3">
-          <div className="h-10 w-10 rounded-xl bg-[#EEF3FF] flex items-center justify-center">
-            <CreditCard className="h-5 w-5 text-[#1A56DB]" />
-          </div>
-          <div>
-            <h1 className="text-[20px] font-semibold tracking-tight text-slate-900">
-              Taxas & maquininhas
-            </h1>
-            <p className="text-[13px] text-slate-500">
-              Configure as taxas por adquirente para cálculo automático de margem
-            </p>
-          </div>
+        <div className="min-w-0">
+          <h1>Taxas e maquininhas</h1>
+          <p className="text-sm text-[#475467]">
+            Configure as taxas por adquirente para calcular a margem automaticamente.
+          </p>
         </div>
         <Button
           onClick={() => setOpen(true)}

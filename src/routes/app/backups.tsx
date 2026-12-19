@@ -140,18 +140,14 @@ function Backups() {
   };
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-500">
+    <div className="space-y-5">
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="flex items-center gap-4">
-          <div className="w-12 h-12 bg-blue-100 rounded-2xl flex items-center justify-center text-blue-600">
-            <Database className="w-6 h-6" />
-          </div>
-          <div>
-            <h1 className="text-3xl font-black tracking-tight text-slate-900">
-              Backup & Recuperação
-            </h1>
-          </div>
+        <div className="min-w-0">
+          <h1>Backups</h1>
+          <p className="text-sm text-[#475467]">
+            Cópias de segurança dos seus dados e como recuperar.
+          </p>
         </div>
         <div className="flex items-center gap-3">
           <Button

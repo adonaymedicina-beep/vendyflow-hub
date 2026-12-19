@@ -97,10 +97,11 @@ function ComissoesPage() {
   });
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-black tracking-tight">Comissões</h1>
+        <div className="min-w-0">
+          <h1>Comissões</h1>
+          <p className="text-sm text-[#475467]">Quanto cada vendedora ganhou no período.</p>
         </div>
       </div>
 

@@ -119,9 +119,7 @@ function ConfigLuPage() {
       {/* Cabeçalho */}
       <header className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4">
         <div className="min-w-0">
-          <h1 className="text-2xl font-semibold" style={{ color: C.accent }}>
-            Configuração da Lu
-          </h1>
+          <h1>Lu no WhatsApp</h1>
           <p className="text-[13px] mt-1" style={{ color: C.muted }}>
             Personalize como sua assistente atende no WhatsApp.
           </p>

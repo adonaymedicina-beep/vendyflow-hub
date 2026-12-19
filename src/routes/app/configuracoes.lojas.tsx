@@ -147,8 +147,8 @@ function LojasPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-black tracking-tight">Minhas Lojas</h1>
-          <p className="text-sm text-muted-foreground font-medium">
+          <h1>Lojas</h1>
+          <p className="text-sm text-[#475467]">
             Gerencie suas unidades, estoques e configurações por loja.
           </p>
         </div>

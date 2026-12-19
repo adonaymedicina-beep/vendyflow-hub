@@ -347,11 +347,14 @@ function CRMContent() {
   ];
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-500 p-4 md:p-6">
+    <div className="space-y-5">
       {/* Header padrão DS v2 */}
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4 sm:flex sm:flex-wrap sm:justify-between">
         <div className="min-w-0">
-          <h1 className="text-3xl font-bold tracking-tight text-slate-900">CRM — Clientes</h1>
+          <h1>Clientes — visão geral</h1>
+          <p className="text-sm text-[#475467]">
+            Quem compra, quem sumiu e quem merece um carinho hoje.
+          </p>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
           <Button variant="outline" className="h-10 rounded-xl gap-2" onClick={exportarClientes}>

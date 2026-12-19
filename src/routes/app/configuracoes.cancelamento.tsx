@@ -79,7 +79,7 @@ function CancelamentoPage() {
   const temPendente = pedidos.some((p) => p.status === "pendente");
 
   return (
-    <div className="p-8 space-y-6 max-w-3xl">
+    <div className="space-y-5 max-w-3xl">
       <div>
         <h1 className="text-3xl font-black flex items-center gap-3">
           <XCircle className="w-8 h-8 text-red-500" /> Cancelar Assinatura

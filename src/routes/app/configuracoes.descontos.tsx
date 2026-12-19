@@ -71,11 +71,12 @@ function DescontosPage() {
   }
 
   return (
-    <div className="p-8 space-y-6">
-      <div>
-        <h1 className="text-3xl font-black flex items-center gap-3">
-          <Percent className="w-8 h-8 text-blue-600" /> Limites de Desconto
-        </h1>
+    <div className="space-y-5">
+      <div className="min-w-0">
+        <h1>Descontos</h1>
+        <p className="text-sm text-[#475467]">
+          Limites de desconto por cargo e regras de aprovação.
+        </p>
       </div>
 
       <Card>

@@ -247,425 +247,423 @@ function CuponsPage() {
   };
 
   return (
-    <div className="flex flex-col h-full bg-white">
-      {/* Topbar */}
-      <div
-        className="flex items-center justify-between px-5 py-3.5"
-        style={{ background: "#1A56DB" }}
-      >
-        <div className="flex items-center gap-3">
-          <IconTicket size={20} className="text-white" />
-          <div>
-            <div className="text-white text-[15px] font-medium leading-tight">Cupons</div>
-            <div className="text-[12px]" style={{ color: "rgba(255,255,255,0.65)" }}>
-              Gerencie cupons de desconto e disparos automáticos
-            </div>
-          </div>
+    <div className="space-y-5">
+      <div className="flex items-end justify-between gap-4 flex-wrap">
+        <div className="min-w-0">
+          <h1>Cupons</h1>
+          <p className="text-sm text-[#475467]">
+            Gerencie cupons de desconto e disparos automáticos.
+          </p>
         </div>
         <button
           onClick={handleNew}
-          className="inline-flex items-center gap-2 bg-white text-[13px] font-medium rounded-md px-3.5 py-2 hover:bg-white/90 transition"
-          style={{ color: "#1A56DB" }}
+          className="inline-flex items-center gap-2 rounded-lg bg-[#1A56DB] px-4 py-2 text-sm font-medium text-white hover:bg-[#1A44B4]"
         >
           <IconPlus size={16} /> Novo cupom
         </button>
       </div>
-
-      {/* Stats */}
-      <div className="grid grid-cols-4 border-b" style={{ borderColor: "rgba(0,0,0,0.06)" }}>
-        {[
-          { label: "Total de cupons", value: totalCount, color: "#1A56DB" },
-          { label: "Ativos", value: activeCount, color: "#0F6E56" },
-          { label: "Usados este mês", value: stats?.usedMonth ?? 0, color: "#0F172A" },
-          {
-            label: "Desconto concedido",
-            value: brl((stats?.discount ?? 0) / 100),
-            color: "#0F172A",
-          },
-        ].map((s, i) => (
-          <div
-            key={i}
-            className={cn("px-5 py-3.5", i > 0 && "border-l")}
-            style={{ borderColor: "rgba(0,0,0,0.06)" }}
-          >
-            <div className="text-[11px] uppercase tracking-wider text-slate-500 font-medium">
-              {s.label}
-            </div>
-            <div className="text-[20px] font-semibold mt-1" style={{ color: s.color }}>
-              {s.value}
-            </div>
-          </div>
-        ))}
-      </div>
-
-      {/* Main */}
-      <div className="grid grid-cols-[1fr_440px] flex-1 min-h-0">
-        {/* LEFT */}
-        <div className="flex flex-col min-h-0 border-r" style={{ borderColor: "rgba(0,0,0,0.06)" }}>
-          <div
-            className="px-5 py-3.5 flex items-center justify-between border-b"
-            style={{ borderColor: "rgba(0,0,0,0.06)" }}
-          >
-            <h2 className="text-[14px] font-medium text-slate-900">Cupons cadastrados</h2>
-            <div className="flex gap-1.5">
-              {(
-                [
-                  ["all", "Todos"],
-                  ["active", "Ativos"],
-                  ["auto", "Automáticos"],
-                  ["expired", "Expirados"],
-                ] as const
-              ).map(([k, label]) => (
-                <button
-                  key={k}
-                  onClick={() => setFilter(k)}
-                  className={cn(
-                    "px-2.5 py-1 rounded-full text-[11px] font-medium border transition",
-                    filter === k ? "" : "border-slate-200 text-slate-500 hover:bg-slate-50",
-                  )}
-                  style={
-                    filter === k
-                      ? { background: "#EEF3FF", color: "#1A44B4", borderColor: "#AFA9EC" }
-                      : {}
-                  }
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="p-4 overflow-y-auto space-y-2.5">
-            {filtered.length === 0 && (
-              <div className="text-center text-slate-400 text-sm py-12">
-                Nenhum cupom encontrado. Clique em "Novo cupom" para começar.
+      <div className="flex flex-col bg-white border border-[#E4E7EC] rounded-xl overflow-hidden">
+        {/* Stats */}
+        <div className="grid grid-cols-4 border-b" style={{ borderColor: "rgba(0,0,0,0.06)" }}>
+          {[
+            { label: "Total de cupons", value: totalCount, color: "#1A56DB" },
+            { label: "Ativos", value: activeCount, color: "#0F6E56" },
+            { label: "Usados este mês", value: stats?.usedMonth ?? 0, color: "#0F172A" },
+            {
+              label: "Desconto concedido",
+              value: brl((stats?.discount ?? 0) / 100),
+              color: "#0F172A",
+            },
+          ].map((s, i) => (
+            <div
+              key={i}
+              className={cn("px-5 py-3.5", i > 0 && "border-l")}
+              style={{ borderColor: "rgba(0,0,0,0.06)" }}
+            >
+              <div className="text-[11px] uppercase tracking-wider text-slate-500 font-medium">
+                {s.label}
               </div>
-            )}
-            {filtered.map((c) => {
-              const selected = selectedId === c.id;
-              const badge = STATUS_BADGES[c.status];
-              const isAuto = c.trigger_type !== "manual";
-              const pct = c.usage_limit
-                ? Math.min(100, Math.round((c.usage_count / c.usage_limit) * 100))
-                : 0;
-              return (
-                <div
-                  key={c.id}
-                  onClick={() => setSelectedId(c.id)}
-                  className="rounded-lg p-3.5 cursor-pointer transition bg-white"
-                  style={{
-                    border: selected ? "1.5px solid #1A56DB" : "0.5px solid rgba(0,0,0,0.1)",
-                  }}
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <div className="text-[14px] font-medium text-slate-900 truncate">
-                        {c.nome}
-                      </div>
-                      <div className="text-[11px] font-mono text-slate-400 mt-0.5">{c.codigo}</div>
-                    </div>
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      <span
-                        className="text-[10px] font-medium px-2 py-0.5 rounded-full"
-                        style={{ background: badge.bg, color: badge.text }}
-                      >
-                        {badge.label}
-                      </span>
-                      {isAuto && (
-                        <span
-                          className="text-[10px] font-medium px-2 py-0.5 rounded-full"
-                          style={{ background: "#EEF3FF", color: "#1A44B4" }}
-                        >
-                          Automático
-                        </span>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-3 mt-2.5 text-[11px] text-slate-500 flex-wrap">
-                    <span className="inline-flex items-center gap-1">
-                      <IconPercentage size={13} />
-                      {c.discount_type === "percentage"
-                        ? `${c.discount_value}%`
-                        : brl(c.discount_value)}
-                    </span>
-                    {!!c.min_purchase && Number(c.min_purchase) > 0 && (
-                      <span className="inline-flex items-center gap-1">
-                        <IconCurrencyDollar size={13} /> mín. {brl(Number(c.min_purchase))}
-                      </span>
-                    )}
-                    <span className="inline-flex items-center gap-1">
-                      <IconCalendar size={13} />
-                      {c.validity_date
-                        ? new Date(c.validity_date).toLocaleDateString("pt-BR")
-                        : c.validity_days
-                          ? `${c.validity_days} dias`
-                          : "sem prazo"}
-                    </span>
-                    <span className="inline-flex items-center gap-1">
-                      {c.channel === "email" ? (
-                        <IconMail size={13} />
-                      ) : c.channel === "both" ? (
-                        <IconDevices size={13} />
-                      ) : (
-                        <IconBrandWhatsapp size={13} />
-                      )}
-                      {c.channel === "both"
-                        ? "WhatsApp + E-mail"
-                        : c.channel === "email"
-                          ? "E-mail"
-                          : "WhatsApp"}
-                    </span>
-                    {c.status === "expired" && (
-                      <span className="inline-flex items-center gap-1">
-                        <IconUsers size={13} /> {c.usage_count} usos
-                      </span>
-                    )}
-                  </div>
-
-                  {c.status === "active" && c.usage_limit ? (
-                    <div className="mt-3">
-                      <div className="flex items-center justify-between text-[11px] text-slate-500 mb-1">
-                        <span>
-                          Usados: {c.usage_count} de {c.usage_limit} emitidos
-                        </span>
-                        <span>{pct}%</span>
-                      </div>
-                      <div className="h-1 rounded-full bg-slate-100 overflow-hidden">
-                        <div
-                          className="h-full rounded-full"
-                          style={{ width: `${pct}%`, background: "#1A56DB" }}
-                        />
-                      </div>
-                    </div>
-                  ) : null}
-                </div>
-              );
-            })}
-          </div>
+              <div className="text-[20px] font-semibold mt-1" style={{ color: s.color }}>
+                {s.value}
+              </div>
+            </div>
+          ))}
         </div>
 
-        {/* RIGHT (form) */}
-        <div className="flex flex-col min-h-0" style={{ background: "#FAFAFB" }}>
+        {/* Main */}
+        <div className="grid grid-cols-[1fr_440px] flex-1 min-h-0">
+          {/* LEFT */}
           <div
-            className="px-5 py-3.5 bg-white border-b"
+            className="flex flex-col min-h-0 border-r"
             style={{ borderColor: "rgba(0,0,0,0.06)" }}
           >
-            <div className="text-[13px] font-medium text-slate-900">
-              {isEditing ? "Editar cupom" : "Novo cupom"}
+            <div
+              className="px-5 py-3.5 flex items-center justify-between border-b"
+              style={{ borderColor: "rgba(0,0,0,0.06)" }}
+            >
+              <h2 className="text-[14px] font-medium text-slate-900">Cupons cadastrados</h2>
+              <div className="flex gap-1.5">
+                {(
+                  [
+                    ["all", "Todos"],
+                    ["active", "Ativos"],
+                    ["auto", "Automáticos"],
+                    ["expired", "Expirados"],
+                  ] as const
+                ).map(([k, label]) => (
+                  <button
+                    key={k}
+                    onClick={() => setFilter(k)}
+                    className={cn(
+                      "px-2.5 py-1 rounded-full text-[11px] font-medium border transition",
+                      filter === k ? "" : "border-slate-200 text-slate-500 hover:bg-slate-50",
+                    )}
+                    style={
+                      filter === k
+                        ? { background: "#EEF3FF", color: "#1A44B4", borderColor: "#AFA9EC" }
+                        : {}
+                    }
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
             </div>
-            <div className="text-[11px] text-slate-500">
-              Configure as regras e o disparo automático
-            </div>
-          </div>
 
-          <div className="flex-1 overflow-y-auto p-5 space-y-4">
-            {/* Nome */}
-            <Field label="Nome interno do cupom">
-              <input
-                value={form.nome}
-                onChange={(e) => setForm({ ...form, nome: e.target.value })}
-                placeholder="Ex: Aniversário junho 2026"
-                className="w-full text-[13px] px-3 py-2 rounded-md border bg-white focus:outline-none focus:ring-1 focus:ring-[#1A56DB]/40"
-                style={{ borderColor: "rgba(0,0,0,0.1)" }}
-              />
-            </Field>
-
-            {/* Gatilho */}
-            <Field label="Gatilho de disparo" hint="Quando este cupom será gerado e enviado?">
-              <div className="grid grid-cols-2 gap-2">
-                {TRIGGERS.map((t) => {
-                  const active = form.trigger_type === t.value;
-                  const Icon = t.icon;
-                  return (
-                    <button
-                      key={t.value}
-                      type="button"
-                      onClick={() => setForm({ ...form, trigger_type: t.value })}
-                      className="text-left rounded-md px-2.5 py-2 transition"
-                      style={{
-                        background: active ? "#EEF3FF" : "white",
-                        border: active ? "0.5px solid #1A56DB" : "0.5px solid rgba(0,0,0,0.1)",
-                      }}
-                    >
-                      <div className="flex items-center gap-2">
-                        <Icon size={14} style={{ color: active ? "#1A56DB" : "#64748b" }} />
-                        <div
-                          className="text-[12px] font-medium"
-                          style={{ color: active ? "#1A44B4" : "#0F172A" }}
-                        >
-                          {t.label}
+            <div className="p-4 overflow-y-auto space-y-2.5">
+              {filtered.length === 0 && (
+                <div className="text-center text-slate-400 text-sm py-12">
+                  Nenhum cupom encontrado. Clique em "Novo cupom" para começar.
+                </div>
+              )}
+              {filtered.map((c) => {
+                const selected = selectedId === c.id;
+                const badge = STATUS_BADGES[c.status];
+                const isAuto = c.trigger_type !== "manual";
+                const pct = c.usage_limit
+                  ? Math.min(100, Math.round((c.usage_count / c.usage_limit) * 100))
+                  : 0;
+                return (
+                  <div
+                    key={c.id}
+                    onClick={() => setSelectedId(c.id)}
+                    className="rounded-lg p-3.5 cursor-pointer transition bg-white"
+                    style={{
+                      border: selected ? "1.5px solid #1A56DB" : "0.5px solid rgba(0,0,0,0.1)",
+                    }}
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <div className="text-[14px] font-medium text-slate-900 truncate">
+                          {c.nome}
+                        </div>
+                        <div className="text-[11px] font-mono text-slate-400 mt-0.5">
+                          {c.codigo}
                         </div>
                       </div>
-                      <div className="text-[10px] text-slate-500 ml-6">{t.desc}</div>
-                    </button>
-                  );
-                })}
-              </div>
-            </Field>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <span
+                          className="text-[10px] font-medium px-2 py-0.5 rounded-full"
+                          style={{ background: badge.bg, color: badge.text }}
+                        >
+                          {badge.label}
+                        </span>
+                        {isAuto && (
+                          <span
+                            className="text-[10px] font-medium px-2 py-0.5 rounded-full"
+                            style={{ background: "#EEF3FF", color: "#1A44B4" }}
+                          >
+                            Automático
+                          </span>
+                        )}
+                      </div>
+                    </div>
 
-            {/* Tipo de desconto */}
-            <Field label="Tipo de desconto">
-              <div className="flex gap-2">
-                {(
-                  [
-                    ["percentage", "Percentual (%)"],
-                    ["fixed", "Valor fixo (R$)"],
-                  ] as const
-                ).map(([k, label]) => {
-                  const active = form.discount_type === k;
-                  return (
-                    <button
-                      key={k}
-                      type="button"
-                      onClick={() => setForm({ ...form, discount_type: k })}
-                      className="flex-1 text-[12px] font-medium rounded-md py-1.5 transition"
-                      style={{
-                        background: active ? "#EEF3FF" : "white",
-                        color: active ? "#1A44B4" : "#475569",
-                        border: active ? "0.5px solid #AFA9EC" : "0.5px solid rgba(0,0,0,0.1)",
-                      }}
-                    >
-                      {label}
-                    </button>
-                  );
-                })}
-              </div>
-            </Field>
+                    <div className="flex items-center gap-3 mt-2.5 text-[11px] text-slate-500 flex-wrap">
+                      <span className="inline-flex items-center gap-1">
+                        <IconPercentage size={13} />
+                        {c.discount_type === "percentage"
+                          ? `${c.discount_value}%`
+                          : brl(c.discount_value)}
+                      </span>
+                      {!!c.min_purchase && Number(c.min_purchase) > 0 && (
+                        <span className="inline-flex items-center gap-1">
+                          <IconCurrencyDollar size={13} /> mín. {brl(Number(c.min_purchase))}
+                        </span>
+                      )}
+                      <span className="inline-flex items-center gap-1">
+                        <IconCalendar size={13} />
+                        {c.validity_date
+                          ? new Date(c.validity_date).toLocaleDateString("pt-BR")
+                          : c.validity_days
+                            ? `${c.validity_days} dias`
+                            : "sem prazo"}
+                      </span>
+                      <span className="inline-flex items-center gap-1">
+                        {c.channel === "email" ? (
+                          <IconMail size={13} />
+                        ) : c.channel === "both" ? (
+                          <IconDevices size={13} />
+                        ) : (
+                          <IconBrandWhatsapp size={13} />
+                        )}
+                        {c.channel === "both"
+                          ? "WhatsApp + E-mail"
+                          : c.channel === "email"
+                            ? "E-mail"
+                            : "WhatsApp"}
+                      </span>
+                      {c.status === "expired" && (
+                        <span className="inline-flex items-center gap-1">
+                          <IconUsers size={13} /> {c.usage_count} usos
+                        </span>
+                      )}
+                    </div>
 
-            {/* Desconto + Compra mínima */}
-            <div className="grid grid-cols-2 gap-3">
-              <Field label="Desconto">
-                <input
-                  value={form.discount_value}
-                  onChange={(e) => setForm({ ...form, discount_value: e.target.value })}
-                  placeholder={form.discount_type === "percentage" ? "15%" : "R$ 50,00"}
-                  className="w-full text-[13px] px-3 py-2 rounded-md border bg-white focus:outline-none focus:ring-1 focus:ring-[#1A56DB]/40"
-                  style={{ borderColor: "rgba(0,0,0,0.1)" }}
-                />
-              </Field>
-              <Field label="Compra mínima">
-                <input
-                  value={form.min_purchase}
-                  onChange={(e) => setForm({ ...form, min_purchase: e.target.value })}
-                  placeholder="R$ 0,00"
-                  className="w-full text-[13px] px-3 py-2 rounded-md border bg-white focus:outline-none focus:ring-1 focus:ring-[#1A56DB]/40"
-                  style={{ borderColor: "rgba(0,0,0,0.1)" }}
-                />
-              </Field>
+                    {c.status === "active" && c.usage_limit ? (
+                      <div className="mt-3">
+                        <div className="flex items-center justify-between text-[11px] text-slate-500 mb-1">
+                          <span>
+                            Usados: {c.usage_count} de {c.usage_limit} emitidos
+                          </span>
+                          <span>{pct}%</span>
+                        </div>
+                        <div className="h-1 rounded-full bg-slate-100 overflow-hidden">
+                          <div
+                            className="h-full rounded-full"
+                            style={{ width: `${pct}%`, background: "#1A56DB" }}
+                          />
+                        </div>
+                      </div>
+                    ) : null}
+                  </div>
+                );
+              })}
             </div>
-
-            {/* Validade + Limite */}
-            <div className="grid grid-cols-2 gap-3">
-              <Field label="Validade">
-                <select
-                  value={form.validity_days}
-                  onChange={(e) => setForm({ ...form, validity_days: e.target.value })}
-                  className="w-full text-[13px] px-3 py-2 rounded-md border bg-white"
-                  style={{ borderColor: "rgba(0,0,0,0.1)" }}
-                >
-                  <option value="30">30 dias após emissão</option>
-                  <option value="15">15 dias</option>
-                  <option value="7">7 dias</option>
-                </select>
-              </Field>
-              <Field label="Limite por cliente">
-                <select
-                  value={form.usage_limit}
-                  onChange={(e) => setForm({ ...form, usage_limit: e.target.value })}
-                  className="w-full text-[13px] px-3 py-2 rounded-md border bg-white"
-                  style={{ borderColor: "rgba(0,0,0,0.1)" }}
-                >
-                  <option value="1">1 uso</option>
-                  <option value="2">2 usos</option>
-                  <option value="0">Ilimitado</option>
-                </select>
-              </Field>
-            </div>
-
-            {/* Canal */}
-            <Field label="Canal de envio">
-              <div className="flex gap-2">
-                {(
-                  [
-                    ["whatsapp", "WhatsApp", IconBrandWhatsapp],
-                    ["email", "E-mail", IconMail],
-                    ["both", "Ambos", IconDevices],
-                  ] as const
-                ).map(([k, label, Icon]) => {
-                  const active = form.channel === k;
-                  return (
-                    <button
-                      key={k}
-                      type="button"
-                      onClick={() => setForm({ ...form, channel: k })}
-                      className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-md text-[12px] font-medium transition"
-                      style={{
-                        padding: "7px 12px",
-                        background: active ? "#EEF3FF" : "white",
-                        color: active ? "#1A44B4" : "#475569",
-                        border: active ? "0.5px solid #AFA9EC" : "0.5px solid rgba(0,0,0,0.1)",
-                      }}
-                    >
-                      <Icon size={14} /> {label}
-                    </button>
-                  );
-                })}
-              </div>
-            </Field>
-
-            {/* Mensagem */}
-            <Field label="Mensagem personalizada">
-              <textarea
-                value={form.message}
-                onChange={(e) => setForm({ ...form, message: e.target.value })}
-                rows={3}
-                placeholder="Olá {nome}! Parabéns pelo seu aniversário! Use o cupom abaixo e ganhe {desconto} na sua próxima compra."
-                className="w-full text-[12px] px-3 py-2 rounded-md border bg-white resize-none focus:outline-none focus:ring-1 focus:ring-[#1A56DB]/40"
-                style={{ borderColor: "rgba(0,0,0,0.1)" }}
-              />
-            </Field>
-
-            {/* Código */}
-            <Field label="Código do cupom">
-              <div
-                className="flex items-center justify-between rounded-md px-3.5 py-2.5 bg-white"
-                style={{ border: "0.5px solid rgba(0,0,0,0.1)" }}
-              >
-                <div
-                  className="font-mono text-[15px] font-medium tracking-wider"
-                  style={{ color: "#1A56DB" }}
-                >
-                  {form.codigo}
-                </div>
-                <button
-                  type="button"
-                  onClick={handleRegenCode}
-                  className="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-600 hover:text-slate-900"
-                >
-                  <IconRefresh size={13} /> Gerar novo
-                </button>
-              </div>
-            </Field>
           </div>
 
-          <div
-            className="flex items-center justify-end gap-2 px-5 py-3 bg-white border-t"
-            style={{ borderColor: "rgba(0,0,0,0.06)" }}
-          >
-            <button
-              onClick={handleNew}
-              className="text-[12px] font-medium px-3.5 py-2 rounded-md text-slate-600 hover:bg-slate-100"
+          {/* RIGHT (form) */}
+          <div className="flex flex-col min-h-0" style={{ background: "#FAFAFB" }}>
+            <div
+              className="px-5 py-3.5 bg-white border-b"
+              style={{ borderColor: "rgba(0,0,0,0.06)" }}
             >
-              Cancelar
-            </button>
-            <button
-              onClick={handleSave}
-              className="inline-flex items-center gap-1.5 text-[12px] font-medium text-white px-4 py-2 rounded-md hover:opacity-90"
-              style={{ background: "#1A56DB" }}
+              <div className="text-[13px] font-medium text-slate-900">
+                {isEditing ? "Editar cupom" : "Novo cupom"}
+              </div>
+              <div className="text-[11px] text-slate-500">
+                Configure as regras e o disparo automático
+              </div>
+            </div>
+
+            <div className="flex-1 overflow-y-auto p-5 space-y-4">
+              {/* Nome */}
+              <Field label="Nome interno do cupom">
+                <input
+                  value={form.nome}
+                  onChange={(e) => setForm({ ...form, nome: e.target.value })}
+                  placeholder="Ex: Aniversário junho 2026"
+                  className="w-full text-[13px] px-3 py-2 rounded-md border bg-white focus:outline-none focus:ring-1 focus:ring-[#1A56DB]/40"
+                  style={{ borderColor: "rgba(0,0,0,0.1)" }}
+                />
+              </Field>
+
+              {/* Gatilho */}
+              <Field label="Gatilho de disparo" hint="Quando este cupom será gerado e enviado?">
+                <div className="grid grid-cols-2 gap-2">
+                  {TRIGGERS.map((t) => {
+                    const active = form.trigger_type === t.value;
+                    const Icon = t.icon;
+                    return (
+                      <button
+                        key={t.value}
+                        type="button"
+                        onClick={() => setForm({ ...form, trigger_type: t.value })}
+                        className="text-left rounded-md px-2.5 py-2 transition"
+                        style={{
+                          background: active ? "#EEF3FF" : "white",
+                          border: active ? "0.5px solid #1A56DB" : "0.5px solid rgba(0,0,0,0.1)",
+                        }}
+                      >
+                        <div className="flex items-center gap-2">
+                          <Icon size={14} style={{ color: active ? "#1A56DB" : "#64748b" }} />
+                          <div
+                            className="text-[12px] font-medium"
+                            style={{ color: active ? "#1A44B4" : "#0F172A" }}
+                          >
+                            {t.label}
+                          </div>
+                        </div>
+                        <div className="text-[10px] text-slate-500 ml-6">{t.desc}</div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </Field>
+
+              {/* Tipo de desconto */}
+              <Field label="Tipo de desconto">
+                <div className="flex gap-2">
+                  {(
+                    [
+                      ["percentage", "Percentual (%)"],
+                      ["fixed", "Valor fixo (R$)"],
+                    ] as const
+                  ).map(([k, label]) => {
+                    const active = form.discount_type === k;
+                    return (
+                      <button
+                        key={k}
+                        type="button"
+                        onClick={() => setForm({ ...form, discount_type: k })}
+                        className="flex-1 text-[12px] font-medium rounded-md py-1.5 transition"
+                        style={{
+                          background: active ? "#EEF3FF" : "white",
+                          color: active ? "#1A44B4" : "#475569",
+                          border: active ? "0.5px solid #AFA9EC" : "0.5px solid rgba(0,0,0,0.1)",
+                        }}
+                      >
+                        {label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </Field>
+
+              {/* Desconto + Compra mínima */}
+              <div className="grid grid-cols-2 gap-3">
+                <Field label="Desconto">
+                  <input
+                    value={form.discount_value}
+                    onChange={(e) => setForm({ ...form, discount_value: e.target.value })}
+                    placeholder={form.discount_type === "percentage" ? "15%" : "R$ 50,00"}
+                    className="w-full text-[13px] px-3 py-2 rounded-md border bg-white focus:outline-none focus:ring-1 focus:ring-[#1A56DB]/40"
+                    style={{ borderColor: "rgba(0,0,0,0.1)" }}
+                  />
+                </Field>
+                <Field label="Compra mínima">
+                  <input
+                    value={form.min_purchase}
+                    onChange={(e) => setForm({ ...form, min_purchase: e.target.value })}
+                    placeholder="R$ 0,00"
+                    className="w-full text-[13px] px-3 py-2 rounded-md border bg-white focus:outline-none focus:ring-1 focus:ring-[#1A56DB]/40"
+                    style={{ borderColor: "rgba(0,0,0,0.1)" }}
+                  />
+                </Field>
+              </div>
+
+              {/* Validade + Limite */}
+              <div className="grid grid-cols-2 gap-3">
+                <Field label="Validade">
+                  <select
+                    value={form.validity_days}
+                    onChange={(e) => setForm({ ...form, validity_days: e.target.value })}
+                    className="w-full text-[13px] px-3 py-2 rounded-md border bg-white"
+                    style={{ borderColor: "rgba(0,0,0,0.1)" }}
+                  >
+                    <option value="30">30 dias após emissão</option>
+                    <option value="15">15 dias</option>
+                    <option value="7">7 dias</option>
+                  </select>
+                </Field>
+                <Field label="Limite por cliente">
+                  <select
+                    value={form.usage_limit}
+                    onChange={(e) => setForm({ ...form, usage_limit: e.target.value })}
+                    className="w-full text-[13px] px-3 py-2 rounded-md border bg-white"
+                    style={{ borderColor: "rgba(0,0,0,0.1)" }}
+                  >
+                    <option value="1">1 uso</option>
+                    <option value="2">2 usos</option>
+                    <option value="0">Ilimitado</option>
+                  </select>
+                </Field>
+              </div>
+
+              {/* Canal */}
+              <Field label="Canal de envio">
+                <div className="flex gap-2">
+                  {(
+                    [
+                      ["whatsapp", "WhatsApp", IconBrandWhatsapp],
+                      ["email", "E-mail", IconMail],
+                      ["both", "Ambos", IconDevices],
+                    ] as const
+                  ).map(([k, label, Icon]) => {
+                    const active = form.channel === k;
+                    return (
+                      <button
+                        key={k}
+                        type="button"
+                        onClick={() => setForm({ ...form, channel: k })}
+                        className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-md text-[12px] font-medium transition"
+                        style={{
+                          padding: "7px 12px",
+                          background: active ? "#EEF3FF" : "white",
+                          color: active ? "#1A44B4" : "#475569",
+                          border: active ? "0.5px solid #AFA9EC" : "0.5px solid rgba(0,0,0,0.1)",
+                        }}
+                      >
+                        <Icon size={14} /> {label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </Field>
+
+              {/* Mensagem */}
+              <Field label="Mensagem personalizada">
+                <textarea
+                  value={form.message}
+                  onChange={(e) => setForm({ ...form, message: e.target.value })}
+                  rows={3}
+                  placeholder="Olá {nome}! Parabéns pelo seu aniversário! Use o cupom abaixo e ganhe {desconto} na sua próxima compra."
+                  className="w-full text-[12px] px-3 py-2 rounded-md border bg-white resize-none focus:outline-none focus:ring-1 focus:ring-[#1A56DB]/40"
+                  style={{ borderColor: "rgba(0,0,0,0.1)" }}
+                />
+              </Field>
+
+              {/* Código */}
+              <Field label="Código do cupom">
+                <div
+                  className="flex items-center justify-between rounded-md px-3.5 py-2.5 bg-white"
+                  style={{ border: "0.5px solid rgba(0,0,0,0.1)" }}
+                >
+                  <div
+                    className="font-mono text-[15px] font-medium tracking-wider"
+                    style={{ color: "#1A56DB" }}
+                  >
+                    {form.codigo}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleRegenCode}
+                    className="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-600 hover:text-slate-900"
+                  >
+                    <IconRefresh size={13} /> Gerar novo
+                  </button>
+                </div>
+              </Field>
+            </div>
+
+            <div
+              className="flex items-center justify-end gap-2 px-5 py-3 bg-white border-t"
+              style={{ borderColor: "rgba(0,0,0,0.06)" }}
             >
-              <IconCheck size={14} /> Salvar cupom
-            </button>
+              <button
+                onClick={handleNew}
+                className="text-[12px] font-medium px-3.5 py-2 rounded-md text-slate-600 hover:bg-slate-100"
+              >
+                Cancelar
+              </button>
+              <button
+                onClick={handleSave}
+                className="inline-flex items-center gap-1.5 text-[12px] font-medium text-white px-4 py-2 rounded-md hover:opacity-90"
+                style={{ background: "#1A56DB" }}
+              >
+                <IconCheck size={14} /> Salvar cupom
+              </button>
+            </div>
           </div>
         </div>
       </div>

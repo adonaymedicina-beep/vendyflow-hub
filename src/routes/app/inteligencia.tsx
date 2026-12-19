@@ -111,11 +111,11 @@ function InteligenciaPage() {
   const f = cx.data;
 
   return (
-    <div className="p-4 md:p-6 space-y-4 max-w-6xl mx-auto">
+    <div className="space-y-5">
       <div className="flex items-center justify-between gap-3 flex-wrap">
-        <div>
-          <h1 className="text-2xl font-semibold">Inteligência de negócio</h1>
-          <p className="text-sm text-muted-foreground">
+        <div className="min-w-0">
+          <h1>Análises de vendas</h1>
+          <p className="text-sm text-[#475467]">
             Indicadores que mostram onde está o dinheiro e onde ele está escapando.
           </p>
         </div>

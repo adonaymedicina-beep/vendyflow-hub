@@ -167,14 +167,12 @@ function CustosPage() {
   };
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6 p-4 md:p-6">
+    <div className="space-y-5">
       {/* Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-[18px] font-semibold text-slate-900">Custos</h1>
-          <p className="text-[12px] text-slate-500">
-            Cadastre todos os custos da loja em um só lugar
-          </p>
+        <div className="min-w-0">
+          <h1>Custos e taxas</h1>
+          <p className="text-sm text-[#475467]">Cadastre todos os custos da loja em um só lugar.</p>
         </div>
         <Button
           onClick={onSalvar}

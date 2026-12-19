@@ -168,10 +168,13 @@ function AlertasPage() {
   }
 
   return (
-    <div className="p-6 max-w-5xl mx-auto space-y-6">
+    <div className="space-y-5">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-black text-slate-900">Central de Alertas</h1>
+          <div className="min-w-0">
+            <h1>Alertas</h1>
+            <p className="text-sm text-[#475467]">Tudo o que pede sua atenção na loja.</p>
+          </div>
         </div>
         {totalAlertas > 0 ? (
           <Badge className="bg-red-100 text-red-700 font-black text-base px-4 py-2">

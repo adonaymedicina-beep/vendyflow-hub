@@ -221,11 +221,11 @@ function HojePage() {
   ];
 
   return (
-    <div className="p-4 md:p-6 space-y-5 max-w-6xl mx-auto">
+    <div className="space-y-5">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <div className="text-[13px] text-muted-foreground capitalize">{hoje}</div>
-          <h1 className="text-[28px] leading-tight font-semibold tracking-tight">Hoje</h1>
+          <h1>Hoje</h1>
           <p className="text-sm text-muted-foreground">O que merece sua atenção agora.</p>
         </div>
         <div className="flex gap-2 flex-wrap">

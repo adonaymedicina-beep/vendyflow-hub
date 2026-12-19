@@ -138,16 +138,11 @@ function NpsPage() {
           : "Crítico";
 
   return (
-    <div className="space-y-3">
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h1 className="text-xl font-semibold flex items-center gap-2">
-            <IconMessage2Star className="w-5 h-5 text-[#1A56DB]" />
-            NPS
-          </h1>
-          <p className="text-sm text-slate-500 mt-1">
-            Satisfação dos clientes · últimos {periodo} dias
-          </p>
+    <div className="space-y-5">
+      <div className="flex items-center justify-between">
+        <div className="min-w-0">
+          <h1>Satisfação</h1>
+          <p className="text-sm text-[#475467]">NPS e notas dos clientes nos últimos dias.</p>
         </div>
         <div className="flex items-center gap-2">
           <div className="flex gap-1">

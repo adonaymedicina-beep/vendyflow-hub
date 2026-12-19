@@ -144,9 +144,9 @@ function ConsumoIaPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-black tracking-tight">Consumo de IA</h1>
-        <p className="text-sm text-muted-foreground font-medium">
-          Monitore o gasto da Lu-Bot por loja e configure limites para não ter prejuízo.
+        <h1>Consumo</h1>
+        <p className="text-sm text-[#475467]">
+          Monitore o gasto da Lu por loja e configure limites.
         </p>
       </div>
 

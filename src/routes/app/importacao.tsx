@@ -507,18 +507,14 @@ function Importacao() {
   ];
 
   return (
-    <div className="max-w-6xl mx-auto space-y-8 animate-in fade-in duration-500 pb-20">
+    <div className="space-y-5 pb-20">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-4">
-          <div className="w-12 h-12 bg-blue-100 rounded-2xl flex items-center justify-center text-blue-600">
-            <Upload className="w-6 h-6" />
-          </div>
-          <div>
-            <h1 className="text-3xl font-black tracking-tight text-slate-900 uppercase">
-              Importação de Dados
-            </h1>
-          </div>
+        <div className="min-w-0">
+          <h1>Importação</h1>
+          <p className="text-sm text-[#475467]">
+            Traga produtos, clientes e vendas de uma planilha.
+          </p>
         </div>
         {step !== "type" && step !== "processing" && (
           <Button

@@ -90,11 +90,10 @@ function IndicacoesPage() {
     .reduce((s, r) => s + (r.reward_months || 0), 0);
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-black tracking-tight flex items-center gap-2">
-          <Gift className="w-7 h-7 text-blue-600" /> Programa de Indicações
-        </h1>
+    <div className="space-y-5">
+      <div className="min-w-0">
+        <h1>Indicações</h1>
+        <p className="text-sm text-[#475467]">Quem indica ganha; a loja ganha cliente novo.</p>
       </div>
 
       <Card className="bg-primary text-white border-none overflow-hidden relative">

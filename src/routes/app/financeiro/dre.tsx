@@ -206,10 +206,13 @@ function DREView() {
   const isLoading = loadingVendas || loadingItens || loadingLancamentos;
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-500">
+    <div className="space-y-5">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-black tracking-tight text-slate-900">DRE</h1>
+        <div className="min-w-0">
+          <h1>DRE e fluxo de caixa</h1>
+          <p className="text-sm text-[#475467]">
+            O resultado da loja: o que entrou, o que saiu e o que sobrou.
+          </p>
         </div>
 
         <div className="flex items-center gap-2">

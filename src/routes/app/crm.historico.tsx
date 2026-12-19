@@ -101,7 +101,7 @@ function HistoricoClientesPage() {
   };
 
   return (
-    <div className="p-6 max-w-[1400px] mx-auto space-y-6">
+    <div className="space-y-5">
       {/* Header */}
       <div>
         <p className="text-[12px] text-muted-foreground font-semibold">

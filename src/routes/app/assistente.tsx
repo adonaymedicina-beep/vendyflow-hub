@@ -163,13 +163,11 @@ function AssistentePage() {
   }
 
   return (
-    <div className="p-6 max-w-4xl mx-auto h-[calc(100vh-4rem)] flex flex-col gap-4">
+    <div className="max-w-4xl h-[calc(100vh-10rem)] flex flex-col gap-4">
       <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-black flex items-center gap-2">
-            <Sparkles className="w-6 h-6 text-blue-600" /> Lu — Assistente Operacional
-          </h1>
-          <p className="text-sm text-slate-500">
+        <div className="min-w-0">
+          <h1>Assistente</h1>
+          <p className="text-sm text-[#475467]">
             Lance despesas, consulte caixa e vendas conversando. Sem precisar abrir telas.
           </p>
         </div>

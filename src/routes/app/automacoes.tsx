@@ -359,18 +359,10 @@ function AutomacoesPage() {
   }, [lista]);
 
   return (
-    <div className="space-y-4" style={{ fontFamily: "Inter, sans-serif" }}>
+    <div className="space-y-5">
       <div className="flex items-start gap-3">
-        <div
-          className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
-          style={{ background: "#EEF3FF" }}
-        >
-          <IconRobot size={22} style={{ color: "#1A56DB" }} />
-        </div>
         <div className="flex-1">
-          <h1 className="font-semibold" style={{ fontSize: 18 }}>
-            Automações
-          </h1>
+          <h1>Mensagens automáticas</h1>
           <p className="text-muted-foreground" style={{ fontSize: 13 }}>
             Mensagens automáticas para seus clientes. Use{" "}
             <code className="px-1 rounded" style={{ background: "#EEF3FF" }}>

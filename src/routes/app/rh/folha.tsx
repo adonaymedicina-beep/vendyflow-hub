@@ -205,15 +205,12 @@ function FolhaPage() {
   );
 
   return (
-    <div className="p-6 max-w-7xl mx-auto space-y-6" style={{ color: TEXT }}>
+    <div className="space-y-5" style={{ color: TEXT }}>
       <div className="flex items-center justify-between flex-wrap gap-4">
-        <div>
-          <h1 className="text-xl font-semibold flex items-center gap-2" style={{ color: TEXT }}>
-            <IconWallet size={22} stroke={1.75} /> Folha de Pagamento
-          </h1>
-          <p className="text-xs" style={{ color: TEXT, opacity: 0.7 }}>
-            Cálculo automático: salário + horas extras + comissões − INSS/IRRF, com bônus e
-            descontos opcionais.
+        <div className="min-w-0">
+          <h1>Folha</h1>
+          <p className="text-sm text-[#475467]">
+            Salário + horas extras + comissões − INSS/IRRF, com bônus e descontos opcionais.
           </p>
         </div>
         <div className="flex gap-2 items-end flex-wrap">

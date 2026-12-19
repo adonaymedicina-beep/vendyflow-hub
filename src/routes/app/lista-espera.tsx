@@ -97,7 +97,7 @@ function ListaEsperaPage() {
   }
 
   return (
-    <div className="p-4 md:p-6 space-y-4 max-w-4xl mx-auto">
+    <div className="space-y-5">
       <div>
         <h1 className="text-2xl font-semibold">Lista de espera</h1>
         <p className="text-sm text-muted-foreground">

@@ -137,12 +137,11 @@ function FeriasPage() {
   };
 
   return (
-    <div className="p-8 space-y-6">
+    <div className="space-y-5">
       <div className="flex items-center justify-between flex-wrap gap-3">
-        <div>
-          <h1 className="text-3xl font-black flex items-center gap-3">
-            <Palmtree className="w-8 h-8 text-emerald-600" /> Férias
-          </h1>
+        <div className="min-w-0">
+          <h1>Férias</h1>
+          <p className="text-sm text-[#475467]">Planeje as férias sem deixar a loja descoberta.</p>
         </div>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>

@@ -543,7 +543,9 @@ function HistoricoVendas() {
         ].map(([l, v]) => (
           <div key={l} className="bg-white px-4 py-3.5 flex flex-col gap-0.5">
             <span className="text-[13px] text-[#475467]">{l}</span>
-            <span className="text-[20px] leading-7 font-semibold tracking-tight tabular-nums">{v}</span>
+            <span className="text-[20px] leading-7 font-semibold tracking-tight tabular-nums">
+              {v}
+            </span>
           </div>
         ))}
       </section>

@@ -126,7 +126,7 @@ function JornadaConfigPage() {
   });
 
   return (
-    <div className="max-w-3xl mx-auto p-6 space-y-6" style={{ color: TEXT }}>
+    <div className="max-w-3xl space-y-5" style={{ color: TEXT }}>
       <div className="flex items-center gap-3">
         <div
           className="w-10 h-10 rounded-xl flex items-center justify-center"

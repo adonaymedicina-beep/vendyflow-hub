@@ -534,12 +534,12 @@ function CentralAjudaPage() {
   };
 
   return (
-    <div className="max-w-[1080px] mx-auto space-y-5 animate-in fade-in duration-300">
+    <div className="space-y-5">
       {/* Cabeçalho */}
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-[#1A1A2E]">Central de Ajuda</h1>
-        <p className="text-sm text-[#7B7B8A] mt-1">
-          Aprenda a usar o Vendy360 e descubra onde fazer cada coisa — sem precisar abrir chamado.
+        <h1>Central de ajuda</h1>
+        <p className="text-sm text-[#475467]">
+          Aprenda a usar o Vendy360 e descubra onde fazer cada coisa — sem abrir chamado.
         </p>
       </div>
 

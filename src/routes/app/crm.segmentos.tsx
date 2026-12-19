@@ -346,15 +346,12 @@ function SegmentosPage() {
   }
 
   return (
-    <div className="p-6 max-w-7xl mx-auto">
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2 text-slate-900">
-            <IconListDetails className="w-6 h-6 text-[#1A56DB]" />
-            Segmentos
-          </h1>
-          <p className="text-sm text-slate-500 mt-1">
-            Grupos dinâmicos de clientes para campanhas, cupons e automações
+    <div className="space-y-5">
+      <div className="flex items-center justify-between">
+        <div className="min-w-0">
+          <h1>Segmentos</h1>
+          <p className="text-sm text-[#475467]">
+            Grupos dinâmicos de clientes para campanhas, cupons e automações.
           </p>
         </div>
         <Button

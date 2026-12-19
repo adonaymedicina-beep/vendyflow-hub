@@ -33,14 +33,10 @@ function RecebimentosPage() {
   };
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-500">
-      <div className="flex items-center gap-4">
-        <div className="w-12 h-12 bg-blue-100 rounded-2xl flex items-center justify-center text-blue-600 shadow-inner">
-          <Wallet className="w-6 h-6" />
-        </div>
-        <div>
-          <h1 className="text-3xl font-black tracking-tight text-slate-900">Recebimentos</h1>
-        </div>
+    <div className="space-y-5">
+      <div className="min-w-0">
+        <h1>Recebimentos</h1>
+        <p className="text-sm text-[#475467]">O que as clientes ainda devem e o que já entrou.</p>
       </div>
 
       <Tabs value={current} onValueChange={setTab} className="w-full">

@@ -338,14 +338,9 @@ function ConfiguracoesFiscalPage() {
     <div className="space-y-6 animate-in fade-in duration-300">
       {/* Header */}
       <div className="flex items-center gap-4">
-        <div className="w-12 h-12 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-600">
-          <IconBuildingStore className="w-6 h-6" stroke={1.5} />
-        </div>
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
-            Configuração Fiscal
-          </h1>
-          <p className="text-sm text-slate-500">Emissão de NFC-e via Focus NFe</p>
+          <h1>Configuração fiscal</h1>
+          <p className="text-sm text-[#475467]">Emissão de NFC-e via Focus NFe.</p>
         </div>
       </div>
 

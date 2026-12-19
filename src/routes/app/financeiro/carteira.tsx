@@ -127,12 +127,13 @@ function CarteiraPage() {
   );
 
   return (
-    <div className="p-8 space-y-6">
+    <div className="space-y-5">
       <div className="flex items-center justify-between flex-wrap gap-3">
-        <div>
-          <h1 className="text-3xl font-black flex items-center gap-3">
-            <Wallet className="w-8 h-8 text-emerald-600" /> Carteira de Crédito
-          </h1>
+        <div className="min-w-0">
+          <h1>Contas e crédito</h1>
+          <p className="text-sm text-[#475467]">
+            Crédito de clientes por troca, devolução ou vale-presente.
+          </p>
         </div>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>

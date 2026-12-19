@@ -349,7 +349,7 @@ function ClienteProfilePage() {
   const waHref = phoneDigits ? `https://wa.me/55${phoneDigits}` : null;
 
   return (
-    <div className="p-6 max-w-[1400px] mx-auto space-y-6">
+    <div className="space-y-5">
       <Link
         to="/app/crm"
         search={{ tipo: undefined, cliente_id: undefined }}
