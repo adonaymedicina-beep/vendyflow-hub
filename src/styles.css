@@ -275,9 +275,29 @@
 .app-typography.app-typography .font-semibold {
   font-weight: 500;
 }
-.app-typography.app-typography .uppercase.tracking-widest,
-.app-typography.app-typography .uppercase.tracking-wider {
-  letter-spacing: 0.05em;
+.app-typography.app-typography .uppercase {
+  text-transform: none;
+}
+.app-typography.app-typography .tracking-widest,
+.app-typography.app-typography .tracking-wider {
+  letter-spacing: normal;
+}
+/* Páginas antigas: cantos e sombras do protótipo (cartão 12px, sem sombra) */
+.app-typography.app-typography .rounded-3xl,
+.app-typography.app-typography .rounded-\[32px\],
+.app-typography.app-typography .rounded-\[28px\],
+.app-typography.app-typography .rounded-2xl {
+  border-radius: 12px;
+}
+.app-typography.app-typography .shadow-lg,
+.app-typography.app-typography .shadow-xl,
+.app-typography.app-typography .shadow-2xl {
+  box-shadow: none;
+}
+.app-typography.app-typography .text-\[10px\].text-slate-400,
+.app-typography.app-typography .text-\[10px\].text-slate-300 {
+  font-size: 0.75rem;
+  color: #667085;
 }
 
 /* =========================================================================

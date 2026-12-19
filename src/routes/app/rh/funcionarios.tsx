@@ -32,6 +32,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { GridTable, Pill, StatStrip, V2Card } from "@/components/layout/v2";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -424,145 +425,97 @@ function FuncionariosRH() {
         </div>
       </div>
 
-      {/* Metrics Row */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-        {[
-          {
-            label: "Total Equipe",
-            value: stats?.total || 0,
-            sub: `${stats?.ativosCount || 0} ativos hoje`,
-            icon: <Users className="w-4 h-4" />,
-          },
-          {
-            label: "Folha Estimada",
-            value: "R$ 32.450",
-            sub: "Ref. Junho",
-            icon: <FileText className="w-4 h-4" />,
-          },
-          {
-            label: "Em Férias",
-            value: stats?.feriasCount || 0,
-            sub: "Colaboradores",
-            icon: <Calendar className="w-4 h-4" />,
-          },
-          {
-            label: "Documentos",
-            value: "3",
-            sub: "Vencendo em 7d",
-            icon: <AlertCircle className="w-4 h-4 text-red-500" />,
-          },
-        ].map((s, i) => (
-          <Card key={i} className="border-none shadow-sm bg-white">
-            <CardContent className="pt-6">
-              <div className="flex items-center justify-between mb-1">
-                <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-                  {s.label}
-                </span>
-                <div className="text-slate-300">{s.icon}</div>
-              </div>
-              <div className="text-2xl font-black text-slate-900">{s.value}</div>
-              <p className="text-[10px] font-bold text-slate-400 mt-1 uppercase tracking-widest">
-                {s.sub}
-              </p>
-            </CardContent>
-          </Card>
-        ))}
+      <StatStrip
+        items={[
+          ["Equipe", String(stats?.total || 0), `${stats?.ativosCount || 0} ativos`],
+          ["Em férias", String(stats?.feriasCount || 0), "colaboradores"],
+        ]}
+      />
+
+      <div className="relative">
+        <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#667085]" />
+        <Input
+          placeholder="Buscar funcionário por nome ou CPF"
+          className="pl-10 h-10 bg-white border-[#E4E7EC] rounded-lg"
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+        />
       </div>
 
-      {/* Main List */}
-      <Card className="border-none shadow-sm bg-white rounded-[32px] overflow-hidden">
-        <CardHeader className="p-6 border-b border-slate-50 flex flex-row items-center justify-between">
-          <div className="flex items-center gap-4">
-            <div className="relative w-80">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-              <Input
-                placeholder="Buscar por nome ou CPF..."
-                className="pl-9 h-11 bg-slate-50 border-none text-sm font-bold rounded-xl"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-              />
-            </div>
+      <V2Card title="Equipe" right={`${funcionarios?.length ?? 0} pessoas`}>
+        {isLoading ? (
+          <div className="flex items-center justify-center p-10">
+            <Loader2 className="w-6 h-6 text-[#1A56DB] animate-spin" />
           </div>
-        </CardHeader>
-        <CardContent className="p-0">
-          <ScrollArea className="h-[600px]">
-            {isLoading ? (
-              <div className="flex items-center justify-center p-12">
-                <Loader2 className="w-8 h-8 text-blue-600 animate-spin" />
-              </div>
-            ) : (
-              <div className="divide-y divide-slate-50">
-                {funcionarios?.map((f) => (
-                  <div
-                    key={f.id}
-                    className="p-6 flex items-center justify-between hover:bg-slate-50 transition-all cursor-pointer group"
-                    onClick={() => navigate({ to: `/app/rh/funcionario/${f.id}` })}
+        ) : (
+          <GridTable
+            cols={[
+              ["Nome", "1.4fr"],
+              ["Admissão", "100px"],
+              ["Salário base", "110px"],
+              ["Situação", "100px"],
+              ["", "120px"],
+            ]}
+            empty="Nenhum funcionário cadastrado."
+            onRow={(id) => navigate({ to: `/app/rh/funcionario/${id}` })}
+            rows={(funcionarios ?? []).map((f) => ({
+              key: f.id,
+              cells: [
+                <div className="flex items-center gap-3">
+                  <span className="w-9 h-9 rounded-full bg-[#EEF3FF] text-[#1A44B4] font-semibold flex items-center justify-center overflow-hidden shrink-0">
+                    {f.foto_url ? (
+                      <img src={f.foto_url} alt={f.nome} className="w-full h-full object-cover" />
+                    ) : (
+                      f.nome[0]
+                    )}
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block font-semibold text-[#101828] truncate">{f.nome}</span>
+                    <span className="block text-xs text-[#667085] truncate">
+                      {f.cargo}
+                      {f.departamento ? ` · ${f.departamento}` : ""}
+                    </span>
+                  </span>
+                </div>,
+                <span>
+                  {f.data_admissao ? format(new Date(f.data_admissao), "dd/MM/yyyy") : "-"}
+                </span>,
+                <span>
+                  {(f.salario_base / 100).toLocaleString("pt-BR", {
+                    style: "currency",
+                    currency: "BRL",
+                  })}
+                </span>,
+                <Pill
+                  tone={
+                    f.status === "ativo"
+                      ? "green"
+                      : f.status === "ferias"
+                        ? "blue"
+                        : f.status === "afastado"
+                          ? "amber"
+                          : "red"
+                  }
+                >
+                  {statusMap[f.status as keyof typeof statusMap]?.label || f.status}
+                </Pill>,
+                <div className="flex justify-end gap-3 text-sm font-semibold">
+                  <span className="text-[#1A56DB]">Abrir</span>
+                  <button
+                    className="text-[#B42318] hover:underline"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setFuncionarioToDeactivate({ id: f.id, nome: f.nome });
+                    }}
                   >
-                    <div className="flex items-center gap-4">
-                      {f.foto_url ? (
-                        <img
-                          src={f.foto_url}
-                          alt={f.nome}
-                          className="w-12 h-12 rounded-2xl object-cover"
-                        />
-                      ) : (
-                        <div className="w-12 h-12 bg-slate-100 rounded-2xl flex items-center justify-center text-slate-400 font-black group-hover:bg-blue-50 group-hover:text-blue-600 transition-colors">
-                          {f.nome[0]}
-                        </div>
-                      )}
-                      <div>
-                        <h4 className="font-black text-slate-900">{f.nome}</h4>
-                        <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mt-0.5">
-                          {f.cargo} · {f.departamento}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-12">
-                      <div className="text-right">
-                        <span className="text-[10px] font-black uppercase tracking-widest text-slate-300 block mb-1">
-                          Admissão
-                        </span>
-                        <span className="text-sm font-black text-slate-900">
-                          {f.data_admissao ? format(new Date(f.data_admissao), "dd/MM/yyyy") : "-"}
-                        </span>
-                      </div>
-                      <div className="text-right">
-                        <span className="text-[10px] font-black uppercase tracking-widest text-slate-300 block mb-1">
-                          Salário Base
-                        </span>
-                        <span className="text-sm font-black text-slate-900">
-                          R$ {(f.salario_base / 100).toFixed(2)}
-                        </span>
-                      </div>
-                      <Badge
-                        className={cn(
-                          "font-black text-[9px] uppercase tracking-widest px-3 py-1 border-none",
-                          statusMap[f.status as keyof typeof statusMap]?.color ||
-                            "bg-slate-100 text-slate-600",
-                        )}
-                      >
-                        {statusMap[f.status as keyof typeof statusMap]?.label || f.status}
-                      </Badge>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-10 w-10 text-slate-300 hover:text-red-600"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setFuncionarioToDeactivate({ id: f.id, nome: f.nome });
-                        }}
-                        title="Desativar"
-                      >
-                        <XCircle className="w-4 h-4" />
-                      </Button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </ScrollArea>
-        </CardContent>
-      </Card>
+                    Desativar
+                  </button>
+                </div>,
+              ],
+            }))}
+          />
+        )}
+      </V2Card>
 
       <AlertDialog
         open={!!funcionarioToDeactivate}

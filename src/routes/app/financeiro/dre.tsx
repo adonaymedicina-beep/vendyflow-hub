@@ -28,6 +28,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { format, startOfMonth, endOfMonth, subMonths } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { StatStrip, V2Card } from "@/components/layout/v2";
 import { Button } from "@/components/ui/button";
 import { Calendar as CalendarComponent } from "@/components/ui/calendar";
 import { useMultiLojaStore } from "@/hooks/use-multi-loja";
@@ -272,124 +273,53 @@ function DREView() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <Card className="border-none shadow-sm bg-emerald-50 border border-emerald-100">
-          <CardContent className="pt-6">
-            <span className="text-[10px] font-black uppercase tracking-widest text-emerald-600">
-              Receita Bruta
-            </span>
-            <div className="text-2xl font-black text-emerald-700 mt-1">
-              {isLoading ? "..." : formatCurrency(stats?.receitaBruta || 0)}
-            </div>
-          </CardContent>
-        </Card>
-        <Card className="border-none shadow-sm bg-red-50 border border-red-100">
-          <CardContent className="pt-6">
-            <span className="text-[10px] font-black uppercase tracking-widest text-red-600">
-              Despesas
-            </span>
-            <div className="text-2xl font-black text-red-700 mt-1">
-              {isLoading
-                ? "..."
-                : formatCurrency(
-                    (stats?.deducoes || 0) + (stats?.cmv || 0) + (stats?.despesasOperacionais || 0),
-                  )}
-            </div>
-          </CardContent>
-        </Card>
-        <Card className="border-none shadow-sm bg-blue-50 border border-blue-100">
-          <CardContent className="pt-6">
-            <span className="text-[10px] font-black uppercase tracking-widest text-blue-600">
-              Lucro Operacional
-            </span>
-            <div className="text-2xl font-black text-blue-700 mt-1">
-              {isLoading ? "..." : formatCurrency(stats?.lucroOperacional || 0)}
-            </div>
-          </CardContent>
-        </Card>
-        <Card className="border-none shadow-sm bg-slate-900 text-white">
-          <CardContent className="pt-6">
-            <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-              Margem %
-            </span>
-            <div className="text-2xl font-black text-white mt-1">
-              {isLoading ? "..." : `${stats?.margem.toFixed(2)}%`}
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+      <StatStrip
+        items={[
+          ["Receita bruta", isLoading ? "..." : formatCurrency(stats?.receitaBruta || 0)],
+          [
+            "Despesas",
+            isLoading
+              ? "..."
+              : formatCurrency(
+                  (stats?.deducoes || 0) + (stats?.cmv || 0) + (stats?.despesasOperacionais || 0),
+                ),
+          ],
+          ["Lucro operacional", isLoading ? "..." : formatCurrency(stats?.lucroOperacional || 0)],
+          ["Margem", isLoading ? "..." : `${(stats?.margem ?? 0).toFixed(1)}%`],
+        ]}
+      />
 
-      <Card className="border-none shadow-sm bg-white rounded-[32px] overflow-hidden">
-        <CardHeader className="p-8 pb-4">
-          <CardTitle className="text-sm font-black uppercase tracking-widest text-slate-400">
-            Estrutura de Resultados
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="p-0">
-          <Table>
-            <TableHeader className="bg-slate-50/50">
-              <TableRow className="hover:bg-transparent border-slate-50">
-                <TableHead className="px-8 h-12 font-black text-[10px] uppercase text-slate-400">
-                  Descrição da Linha
-                </TableHead>
-                <TableHead className="px-8 h-12 font-black text-[10px] uppercase text-slate-400 text-right">
-                  Valor
-                </TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {dreLines.map((row, i) => (
-                <TableRow
-                  key={i}
-                  className={cn(
-                    "hover:bg-slate-50 transition-colors border-slate-50",
-                    row.tipo === "subtotal" && "bg-slate-50/30",
-                    row.tipo === "total" && "bg-slate-100/50",
-                  )}
-                >
-                  <TableCell
-                    className={cn(
-                      "px-8 py-4 text-slate-900",
-                      row.negrito ? "font-black" : "font-medium text-slate-600",
-                      row.tipo === "subtotal" && "pl-12",
-                      row.tipo === "total" && "text-lg",
-                    )}
-                  >
-                    {row.label}
-                  </TableCell>
-                  <TableCell
-                    className={cn(
-                      "px-8 py-4 text-right font-black",
-                      row.valor < 0 ? "text-red-500" : "text-emerald-500",
-                      row.tipo === "total" && "text-blue-600 text-xl",
-                      row.valor === 0 && "text-slate-300",
-                    )}
-                  >
-                    {formatCurrency(row.valor)}
-                  </TableCell>
-                </TableRow>
-              ))}
-              <TableRow className="hover:bg-transparent border-none">
-                <TableCell className="px-8 py-8 font-black text-sm uppercase text-slate-400">
-                  Margem Operacional Final
-                </TableCell>
-                <TableCell className="px-8 py-8 text-right">
-                  <span
-                    className={cn(
-                      "px-4 py-2 rounded-full text-lg font-black",
-                      (stats?.margem || 0) > 0
-                        ? "bg-emerald-100 text-emerald-700"
-                        : "bg-red-100 text-red-700",
-                    )}
-                  >
-                    {stats?.margem.toFixed(2)}%
-                  </span>
-                </TableCell>
-              </TableRow>
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
+      <V2Card title="Resultado do período">
+        <div>
+          {dreLines.map((row, i) => (
+            <div
+              key={i}
+              className={cn(
+                "flex items-center justify-between gap-3 py-3 border-b border-[#EAECF0] text-sm",
+                row.tipo === "subtotal" && "pl-4",
+                row.tipo === "total" && "bg-[#F9FAFB] px-3 -mx-3 rounded-lg border-b-0",
+              )}
+            >
+              <span className={cn(row.negrito ? "font-semibold text-[#101828]" : "text-[#475467]")}>
+                {row.label}
+              </span>
+              <span
+                className={cn(
+                  "font-semibold tabular-nums",
+                  row.valor < 0 ? "text-[#B42318]" : "text-[#101828]",
+                  row.valor === 0 && "text-[#98A2B3]",
+                  row.tipo === "total" && "text-[#1A56DB]",
+                )}
+              >
+                {formatCurrency(row.valor)}
+              </span>
+            </div>
+          ))}
+        </div>
+        <div className="mt-4 rounded-lg bg-[#EEF3FF] px-3 py-2 text-sm text-[#1A44B4]">
+          Margem operacional final: <b>{(stats?.margem ?? 0).toFixed(2)}%</b>
+        </div>
+      </V2Card>
     </div>
   );
 }

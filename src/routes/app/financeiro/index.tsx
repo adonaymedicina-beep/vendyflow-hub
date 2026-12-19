@@ -9,6 +9,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/hooks/use-tenant";
+import { StatStrip } from "@/components/layout/v2";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { ReactNode } from "react";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
@@ -197,52 +198,36 @@ function FinanceiroDashboard() {
         <p className="text-sm text-[#475467] capitalize">{subtitulo}</p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <KpiCard
-          label="Receita bruta"
-          value={brl(receitaV)}
-          sub={`${ticketData?.count ?? 0} vendas no mês`}
-          icon={<IconCurrencyDollar size={18} className="text-slate-400" />}
-          isLoading={lReceita}
-        />
-        <KpiCard
-          label="Despesas totais"
-          value={brl(despesasV)}
-          sub="Lançamentos do mês"
-          icon={<IconTrendingDown size={18} className="text-slate-400" />}
-          isLoading={lDespesas}
-        />
-        <KpiCard
-          label="Lucro líquido"
-          value={brl(lucro)}
-          sub={`Margem ${margem}%`}
-          subColor={lucro >= 0 ? "up" : "down"}
-          icon={<IconTrendingUp size={18} className="text-slate-400" />}
-          isLoading={lReceita || lDespesas}
-        />
-        <KpiCard
-          label="Ticket médio"
-          value={brl(ticketData?.ticket ?? 0)}
-          sub={`${ticketData?.count ?? 0} vendas`}
-          icon={<IconTag size={18} className="text-slate-400" />}
-          isLoading={lTicket}
-        />
-        <KpiCard
-          label="A receber"
-          value={brl(aReceber?.total ?? 0)}
-          sub={`${aReceber?.count ?? 0} parcelas em 30 dias`}
-          icon={<IconCalendarDue size={18} className="text-slate-400" />}
-          isLoading={lAReceber}
-        />
-        <KpiCard
-          label="Inadimplência"
-          value={brl(inadimplencia?.total ?? 0)}
-          sub={`${inadimplencia?.clientes ?? 0} clientes em atraso`}
-          subColor={inadimplencia?.total ? "down" : "muted"}
-          icon={<IconAlertCircle size={18} className="text-slate-400" />}
-          isLoading={lInad}
-        />
-      </div>
+      <StatStrip
+        items={[
+          [
+            "Receita bruta",
+            lReceita ? "..." : brl(receitaV),
+            `${ticketData?.count ?? 0} vendas no mês`,
+          ],
+          ["Despesas totais", lDespesas ? "..." : brl(despesasV), "lançamentos do mês"],
+          ["Lucro líquido", lReceita || lDespesas ? "..." : brl(lucro), `margem ${margem}%`],
+        ]}
+      />
+      <StatStrip
+        items={[
+          [
+            "Ticket médio",
+            lTicket ? "..." : brl(ticketData?.ticket ?? 0),
+            `${ticketData?.count ?? 0} vendas`,
+          ],
+          [
+            "A receber",
+            lAReceber ? "..." : brl(aReceber?.total ?? 0),
+            `${aReceber?.count ?? 0} parcelas em 30 dias`,
+          ],
+          [
+            "Inadimplência",
+            lInad ? "..." : brl(inadimplencia?.total ?? 0),
+            `${inadimplencia?.clientes ?? 0} clientes em atraso`,
+          ],
+        ]}
+      />
 
       <div className="border border-slate-200 rounded-xl bg-white p-5">
         <div className="mb-4">
