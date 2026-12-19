@@ -4,6 +4,7 @@
  */
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import type * as React from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/hooks/use-tenant";
@@ -35,21 +36,43 @@ function waLink(tel: string | null, nome: string) {
   return `https://wa.me/${n}?text=${encodeURIComponent(`Oi ${nome.split(" ")[0]}! `)}`;
 }
 
-function Lista({ titulo, itens, extra }: { titulo: string; itens: Cli[]; extra: (c: Cli) => string }) {
+type Tarefa = { c: Cli; tag: string; cls: string; texto: string };
+
+const TAG_CLS = {
+  recompra: "bg-blue-50 text-blue-700",
+  aniversario: "bg-amber-50 text-amber-800",
+  sumido: "bg-rose-50 text-rose-700",
+};
+
+function ParaFazer({ itens }: { itens: Tarefa[] }) {
   return (
     <Card>
-      <CardHeader className="pb-2"><CardTitle className="text-base">{titulo}</CardTitle></CardHeader>
-      <CardContent className="space-y-2">
-        {itens.length === 0 && <p className="text-sm text-muted-foreground">Nada por aqui hoje.</p>}
-        {itens.map((c) => {
-          const link = waLink(c.whatsapp, c.nome);
+      <CardHeader className="pb-2 flex-row items-baseline justify-between space-y-0">
+        <CardTitle className="text-base font-semibold">Para fazer hoje</CardTitle>
+        <span className="text-sm text-muted-foreground">
+          {itens.length === 0 ? "Nada pendente" : `${itens.length} ${itens.length === 1 ? "item" : "itens"}`}
+        </span>
+      </CardHeader>
+      <CardContent className="p-0">
+        {itens.length === 0 && (
+          <p className="px-5 py-4 text-sm text-muted-foreground">
+            Tudo em dia. Quando houver clientes para chamar, aniversários ou recompras previstas, eles aparecem aqui.
+          </p>
+        )}
+        {itens.map((t) => {
+          const link = waLink(t.c.whatsapp, t.c.nome);
           return (
-            <div key={c.id} className="flex items-center justify-between gap-2 text-sm">
-              <div className="min-w-0">
-                <div className="truncate font-medium">{c.nome}</div>
-                <div className="text-xs text-muted-foreground">{extra(c)}</div>
+            <div key={`${t.tag}-${t.c.id}`} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-5 py-3 border-t text-sm">
+              <span className={`w-28 shrink-0 text-center text-xs font-semibold px-2 py-0.5 rounded-full ${t.cls}`}>{t.tag}</span>
+              <div className="min-w-0 flex-1 basis-60">
+                <span className="font-medium">{t.c.nome}</span>
+                <span className="text-muted-foreground"> · {t.texto}</span>
               </div>
-              {link && <a className="text-xs text-primary underline shrink-0" href={link} target="_blank" rel="noreferrer">Chamar</a>}
+              {link && (
+                <a className="text-sm font-semibold text-primary hover:underline shrink-0" href={link} target="_blank" rel="noreferrer">
+                  Chamar no WhatsApp
+                </a>
+              )}
             </div>
           );
         })}
@@ -58,17 +81,23 @@ function Lista({ titulo, itens, extra }: { titulo: string; itens: Cli[]; extra: 
   );
 }
 
-function Kpi({ label, value, hint, to }: { label: string; value: string; hint?: string; to?: string }) {
+function Indicador({ label, value, hint, to }: { label: string; value: string; hint?: string; to?: string }) {
   const body = (
-    <Card className={to ? "hover:bg-muted/40 transition-colors" : undefined}>
-      <CardContent className="p-4">
-        <div className="text-xs text-muted-foreground">{label}</div>
-        <div className="text-2xl font-semibold">{value}</div>
-        {hint && <div className="text-xs text-muted-foreground mt-1">{hint}</div>}
-      </CardContent>
-    </Card>
+    <div className={`bg-card px-5 py-4 h-full flex flex-col gap-1 ${to ? "hover:bg-muted/40 transition-colors" : ""}`}>
+      <span className="text-[13px] text-muted-foreground">{label}</span>
+      <span className="text-2xl font-semibold tracking-tight tabular-nums">{value}</span>
+      {hint && <span className="text-xs text-muted-foreground">{hint}</span>}
+    </div>
   );
-  return to ? <Link to={to as never}>{body}</Link> : body;
+  return to ? <Link to={to as never} className="block">{body}</Link> : body;
+}
+
+function Faixa({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <section aria-label={label} className="grid grid-cols-2 lg:grid-cols-4 gap-px bg-border border rounded-xl overflow-hidden">
+      {children}
+    </section>
+  );
 }
 
 function HojePage() {
@@ -101,65 +130,117 @@ function HojePage() {
   const p = data;
   const vs = p.vendas_hoje.ontem > 0 ? Math.round(((p.vendas_hoje.faturamento - p.vendas_hoje.ontem) / p.vendas_hoje.ontem) * 100) : null;
 
+  const hoje = new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
+  const tarefas: Tarefa[] = [
+    ...p.clientes.previsao_recompra.map((c) => ({ c, tag: "Vai comprar", cls: TAG_CLS.recompra, texto: `previsto para ${c.data ? new Date(c.data).toLocaleDateString("pt-BR") : "-"}` })),
+    ...p.clientes.aniversarios.map((c) => ({ c, tag: "Aniversário", cls: TAG_CLS.aniversario, texto: c.data ?? "nos próximos 3 dias" })),
+    ...p.clientes.inativos_valiosos.map((c) => ({ c, tag: "Cliente sumido", cls: TAG_CLS.sumido, texto: `${c.dias_sem_comprar} dias sem comprar` })),
+  ];
+
   return (
-    <div className="p-4 md:p-6 space-y-4 max-w-6xl mx-auto">
-      <div>
-        <h1 className="text-2xl font-semibold">Hoje</h1>
-        <p className="text-sm text-muted-foreground">O que merece sua atenção agora.</p>
-      </div>
+    <div className="p-4 md:p-6 space-y-5 max-w-6xl mx-auto">
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <div className="text-[13px] text-muted-foreground capitalize">{hoje}</div>
+          <h1 className="text-[28px] leading-tight font-semibold tracking-tight">Hoje</h1>
+          <p className="text-sm text-muted-foreground">O que merece sua atenção agora.</p>
+        </div>
+        <div className="flex gap-2 flex-wrap">
+          <Link to={"/app/caixa" as never} className="h-10 px-4 inline-flex items-center rounded-lg border bg-background text-sm font-semibold hover:bg-muted/50">Abrir caixa</Link>
+          <Link to={"/app/pdv" as never} className="h-10 px-4 inline-flex items-center rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:opacity-90">Nova venda</Link>
+        </div>
+      </header>
 
       {!p.whatsapp.conectado && (
-        <Card className="border-amber-500/50"><CardContent className="p-4 text-sm">
-          O WhatsApp ainda não está conectado: mensagens automáticas e relatórios ficam parados até você conectar em Configurações.
-        </CardContent></Card>
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-3.5 py-2.5 rounded-[10px] border border-amber-200 bg-amber-50 text-sm text-amber-900">
+          <span>WhatsApp não conectado. Mensagens automáticas e relatórios ficam parados até a conexão.</span>
+          <Link to={"/app/configuracoes" as never} className="font-semibold underline">Conectar agora</Link>
+        </div>
       )}
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <Kpi label="Vendido hoje" value={formatBRL(p.vendas_hoje.faturamento)} hint={vs === null ? `${p.vendas_hoje.qtd} vendas` : `${p.vendas_hoje.qtd} vendas • ${vs >= 0 ? "+" : ""}${vs}% vs ontem`} />
-        <Kpi label="Ticket médio hoje" value={formatBRL(p.vendas_hoje.ticket)} />
-        <Kpi label="A receber hoje" value={formatBRL(p.contas.receber_hoje.valor)} hint={`${p.contas.receber_hoje.qtd} parcelas • amanhã ${formatBRL(p.contas.receber_amanha.valor)}`} to="/app/financeiro" />
-        <Kpi label="A pagar (até amanhã)" value={formatBRL(p.contas.pagar.valor)} hint={`${p.contas.pagar.qtd} contas`} to="/app/financeiro" />
+      <div className="space-y-3">
+        <h2 className="text-sm font-semibold text-muted-foreground">Operação</h2>
+        <Faixa label="Indicadores do dia">
+          <Indicador label="Vendido hoje" value={formatBRL(p.vendas_hoje.faturamento)} hint={vs === null ? `${p.vendas_hoje.qtd} vendas` : `${p.vendas_hoje.qtd} vendas • ${vs >= 0 ? "+" : ""}${vs}% vs ontem`} />
+          <Indicador label="Ticket médio hoje" value={formatBRL(p.vendas_hoje.ticket)} />
+          <Indicador label="A receber hoje" value={formatBRL(p.contas.receber_hoje.valor)} hint={`${p.contas.receber_hoje.qtd} parcelas • amanhã ${formatBRL(p.contas.receber_amanha.valor)}`} to="/app/financeiro" />
+          <Indicador label="A pagar (até amanhã)" value={formatBRL(p.contas.pagar.valor)} hint={`${p.contas.pagar.qtd} contas`} to="/app/financeiro" />
+        </Faixa>
+
+        <div className="grid md:grid-cols-2 gap-4">
+          <Card>
+            <CardContent className="p-5 space-y-3">
+              <div className="flex items-baseline justify-between gap-3">
+                <h3 className="text-base font-semibold">Meta do dia</h3>
+                {p.meta.dia > 0 && <span className="font-semibold tabular-nums">{Math.round(p.meta.pct_dia ?? 0)}%</span>}
+              </div>
+              {p.meta.dia > 0 ? (
+                <>
+                  <Progress value={Math.min(p.meta.pct_dia ?? 0, 100)} />
+                  <div className="flex justify-between flex-wrap gap-2 text-[13px] text-muted-foreground">
+                    <span>{formatBRL(p.vendas_hoje.faturamento)} de {formatBRL(p.meta.dia)}</span>
+                    <span>{p.meta.dias_restantes} dias restantes no mês</span>
+                  </div>
+                </>
+              ) : (
+                <div className="space-y-1 text-sm">
+                  <p className="text-muted-foreground">Defina a meta mensal da loja para acompanhar o dia aqui.</p>
+                  <Link to={"/app/metas" as never} className="font-semibold text-primary hover:underline">Configurar metas</Link>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="p-5 space-y-3">
+              <h3 className="text-base font-semibold">Estoque e reservas</h3>
+              <div className="grid grid-cols-2 gap-x-6 gap-y-4">
+                {[
+                  { l: "Peças em ruptura", v: String(p.estoque.ruptura), h: undefined, to: "/app/estoque-inteligente" },
+                  { l: "Dinheiro parado em estoque", v: formatBRL(p.estoque.capital_parado), h: "sem venda há 90 dias", to: "/app/inteligencia" },
+                  { l: "Reservas ativas", v: String(p.reservas.ativas), h: `${p.reservas.expirando_24h} expiram em 24h`, to: "/app/reservas" },
+                  { l: "Lista de espera", v: String(p.lista_espera), h: undefined, to: "/app/lista-espera" },
+                ].map((e) => (
+                  <Link key={e.l} to={e.to as never} className="flex flex-col gap-0.5 hover:opacity-80">
+                    <span className="text-[13px] text-muted-foreground">{e.l}</span>
+                    <span className="text-xl font-semibold tabular-nums">{e.v}</span>
+                    {e.h && <span className="text-xs text-muted-foreground">{e.h}</span>}
+                  </Link>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        <ParaFazer itens={tarefas} />
       </div>
 
-      <Card>
-        <CardContent className="p-4 space-y-2">
-          <div className="flex justify-between text-sm">
-            <span className="font-medium">Meta do dia</span>
-            <span>{p.meta.dia > 0 ? `${formatBRL(p.vendas_hoje.faturamento)} de ${formatBRL(p.meta.dia)}` : "Defina uma meta mensal da loja para acompanhar"}</span>
-          </div>
-          {p.meta.dia > 0 ? <Progress value={Math.min(p.meta.pct_dia ?? 0, 100)} /> : <Link to={"/app/metas" as never} className="text-xs text-primary underline">Configurar metas</Link>}
-        </CardContent>
-      </Card>
-
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <Kpi label="Peças em ruptura" value={String(p.estoque.ruptura)} to="/app/estoque-inteligente" />
-        <Kpi label="Dinheiro parado em estoque" value={formatBRL(p.estoque.capital_parado)} hint="sem venda há 90 dias" to="/app/inteligencia" />
-        <Kpi label="Reservas ativas" value={String(p.reservas.ativas)} hint={`${p.reservas.expirando_24h} expiram em 24h`} to="/app/reservas" />
-        <Kpi label="Lista de espera" value={String(p.lista_espera)} to="/app/lista-espera" />
+      <div className="space-y-3">
+        <h2 className="text-sm font-semibold text-muted-foreground">Automação e acompanhamento</h2>
+        <Card>
+          <CardContent className="p-5 space-y-3 text-sm">
+            <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+              <div>
+                <span className="font-semibold">Relatório no seu WhatsApp</span>
+                <span className="text-muted-foreground"> · enviado quando o WhatsApp estiver conectado</span>
+              </div>
+              <div className="flex gap-6 flex-wrap">
+                <label className="flex items-center gap-2">Resumo diário, no fim do dia
+                  <Switch checked={diario} onCheckedChange={(v) => setRel(v, semanal)} />
+                </label>
+                <label className="flex items-center gap-2">Resumo semanal, às segundas
+                  <Switch checked={semanal} onCheckedChange={(v) => setRel(diario, v)} />
+                </label>
+              </div>
+            </div>
+            <div className="flex gap-2 flex-wrap">
+              <Badge variant="outline">Fila: {p.whatsapp.fila_pendente}</Badge>
+              <Badge variant="outline">Erros 7d: {p.whatsapp.erros_7d}</Badge>
+              <Badge variant="outline">Erros no app 24h: {p.erros_app_24h}</Badge>
+            </div>
+          </CardContent>
+        </Card>
       </div>
-
-      <div className="grid md:grid-cols-3 gap-3">
-        <Lista titulo="Vão comprar em breve" itens={p.clientes.previsao_recompra} extra={(c) => `previsto para ${c.data ? new Date(c.data).toLocaleDateString("pt-BR") : "-"}`} />
-        <Lista titulo="Aniversários (3 dias)" itens={p.clientes.aniversarios} extra={(c) => c.data ?? ""} />
-        <Lista titulo="Clientes valiosos sumidos" itens={p.clientes.inativos_valiosos} extra={(c) => `${c.dias_sem_comprar} dias sem comprar`} />
-      </div>
-
-      <Card>
-        <CardHeader className="pb-2"><CardTitle className="text-base">Relatório no seu WhatsApp</CardTitle></CardHeader>
-        <CardContent className="space-y-3 text-sm">
-          <label className="flex items-center justify-between gap-3">Resumo diário (todo fim de dia)
-            <Switch checked={diario} onCheckedChange={(v) => setRel(v, semanal)} />
-          </label>
-          <label className="flex items-center justify-between gap-3">Resumo semanal (segunda-feira)
-            <Switch checked={semanal} onCheckedChange={(v) => setRel(diario, v)} />
-          </label>
-          <div className="flex gap-2 flex-wrap">
-            <Badge variant="outline">Fila: {p.whatsapp.fila_pendente}</Badge>
-            <Badge variant="outline">Erros 7d: {p.whatsapp.erros_7d}</Badge>
-            <Badge variant="outline">Erros no app 24h: {p.erros_app_24h}</Badge>
-          </div>
-        </CardContent>
-      </Card>
     </div>
   );
 }

@@ -344,6 +344,18 @@ const groups: NavGroup[] = [
   },
 ];
 
+const TITULOS: Record<string, string> = {
+  "OPERAÇÃO": "Operação",
+  "CLIENTES & RELACIONAMENTO": "Clientes e relacionamento",
+  "PRODUTOS & ESTOQUE": "Produtos e estoque",
+  FINANCEIRO: "Financeiro",
+  "RH & PESSOAS": "RH e pessoas",
+  "IA & ASSISTENTES": "IA e assistentes",
+  SUPORTE: "Suporte",
+  "CONFIGURAÇÕES": "Configurações",
+};
+const tituloGrupo = (t: string) => TITULOS[t] ?? t;
+
 interface AppSidebarProps {
   onNavigate?: () => void;
 }
@@ -353,7 +365,16 @@ export function AppSidebar({ onNavigate }: AppSidebarProps = {}) {
   const navigate = useNavigate();
   const { signOut, user } = useAuth();
   const { role } = useMyRole();
-  const [openGroup, setOpenGroup] = React.useState<string | null>("OPERAÇÃO");
+  const [openGroup, setOpenGroup] = React.useState<string | null>(
+    () =>
+      groups.find(
+        (g) =>
+          g.title !== "OPERAÇÃO" &&
+          g.items.some(
+            (it) => location.pathname === it.href || location.pathname.startsWith(it.href + "/"),
+          ),
+      )?.title ?? null,
+  );
 
   // Filtra itens por papel — rota sem recurso mapeado fica visível para todos.
   // Admin vê tudo; RLS ainda é a barreira real (permissions.ts é só UX).
@@ -397,81 +418,98 @@ export function AppSidebar({ onNavigate }: AppSidebarProps = {}) {
 
       {/* Navigation */}
       <ScrollArea className="flex-1 px-3 py-3">
-        <div className="space-y-1">
-          {visibleGroups.map((group) => (
-            <Collapsible
-              key={group.title}
-              open={openGroup === group.title}
-              onOpenChange={() => setOpenGroup(openGroup === group.title ? null : group.title)}
+        {(() => {
+          const operacao = visibleGroups.find((g) => g.title === "OPERAÇÃO");
+          const demais = visibleGroups.filter((g) => g.title !== "OPERAÇÃO");
+          const renderItem = (item: NavItem) => (
+            <Link
+              key={item.href}
+              to={item.href}
+              onClick={() => onNavigate?.()}
+              className={cn(
+                "flex items-center justify-between gap-2 px-2.5 py-2 text-[13px] font-medium rounded-lg transition-colors",
+                location.pathname === item.href
+                  ? "bg-blue-50 dark:bg-blue-900/15 text-blue-700 dark:text-blue-400 font-semibold"
+                  : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/60",
+              )}
             >
-              <CollapsibleTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className={cn(
-                    "w-full h-8 px-2 justify-between hover:bg-slate-100 dark:hover:bg-slate-800 font-bold text-[10px] uppercase tracking-[0.12em] text-slate-500 transition-all",
-                    openGroup === group.title && "text-blue-600",
-                  )}
+              <div className="flex items-center gap-2.5">
+                {item.icon}
+                {item.title}
+              </div>
+              {item.badge && (
+                <Badge
+                  variant="secondary"
+                  className="h-4 px-1.5 text-[10px] bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400 border-none"
                 >
-                  <div className="flex items-center gap-2.5">
-                    {group.icon}
-                    {group.title}
+                  {item.badge}
+                </Badge>
+              )}
+            </Link>
+          );
+          return (
+            <div className="space-y-3">
+              {operacao && (
+                <div className="space-y-0.5">
+                  <div className="px-2.5 pb-1 text-xs font-semibold text-slate-500">
+                    {tituloGrupo(operacao.title)}
                   </div>
-                  <ChevronDown
-                    className={cn(
-                      "w-3.5 h-3.5 transition-transform",
-                      openGroup === group.title && "rotate-180",
-                    )}
-                  />
-                </Button>
-              </CollapsibleTrigger>
-              <CollapsibleContent className="space-y-0.5 pt-1 ml-3.5 border-l border-slate-100 dark:border-slate-800">
-                {group.items.map((item) => (
-                  <Link
-                    key={item.href}
-                    to={item.href}
-                    onClick={() => onNavigate?.()}
-                    className={cn(
-                      "flex items-center justify-between pl-3 pr-2 py-2 text-[13px] font-medium rounded-md transition-all",
-                      location.pathname === item.href
-                        ? "bg-blue-50 dark:bg-blue-900/15 text-blue-600 font-semibold"
-                        : "text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-white",
-                    )}
-                  >
-                    <div className="flex items-center gap-2.5">
-                      {item.icon}
-                      {item.title}
-                    </div>
-                    {item.badge && (
-                      <Badge
-                        variant="secondary"
-                        className="h-4 px-1.5 text-[10px] bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400 border-none"
-                      >
-                        {item.badge}
-                      </Badge>
-                    )}
-                  </Link>
-                ))}
-              </CollapsibleContent>
-            </Collapsible>
-          ))}
-        </div>
+                  {operacao.items.map(renderItem)}
+                </div>
+              )}
+              {demais.length > 0 && (
+                <div className="space-y-0.5 border-t border-slate-200 dark:border-slate-800 pt-3">
+                  {demais.map((group) => (
+                    <Collapsible
+                      key={group.title}
+                      open={openGroup === group.title}
+                      onOpenChange={() =>
+                        setOpenGroup(openGroup === group.title ? null : group.title)
+                      }
+                    >
+                      <CollapsibleTrigger asChild>
+                        <button
+                          type="button"
+                          className={cn(
+                            "w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-[13px] font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-colors",
+                            openGroup === group.title && "text-slate-900 dark:text-white font-semibold",
+                          )}
+                        >
+                          {tituloGrupo(group.title)}
+                          <ChevronDown
+                            className={cn(
+                              "w-3.5 h-3.5 text-slate-500 transition-transform",
+                              openGroup === group.title && "rotate-180",
+                            )}
+                          />
+                        </button>
+                      </CollapsibleTrigger>
+                      <CollapsibleContent className="space-y-0.5 pt-0.5 pb-1 ml-2.5 pl-2 border-l border-slate-200 dark:border-slate-800">
+                        {group.items.map(renderItem)}
+                      </CollapsibleContent>
+                    </Collapsible>
+                  ))}
+                </div>
+              )}
+            </div>
+          );
+        })()}
       </ScrollArea>
 
       {/* Footer */}
       <div className="p-4 border-t border-slate-200 dark:border-slate-800">
         <div className="flex items-center gap-3 mb-4">
-          <Avatar className="w-9 h-9 border-2 border-blue-100 dark:border-blue-900">
+          <Avatar className="w-9 h-9">
             <AvatarImage src="" />
-            <AvatarFallback className="bg-blue-600 text-white font-bold">
+            <AvatarFallback className="bg-blue-50 text-blue-700 font-semibold">
               {user?.email?.charAt(0).toUpperCase() ?? "U"}
             </AvatarFallback>
           </Avatar>
           <div className="flex flex-col min-w-0">
-            <span className="text-sm font-bold dark:text-white truncate">
+            <span className="text-sm font-semibold dark:text-white truncate">
               {user?.email ?? "Usuário"}
             </span>
-            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+            <span className="text-xs text-slate-500">
               Proprietário
             </span>
           </div>
