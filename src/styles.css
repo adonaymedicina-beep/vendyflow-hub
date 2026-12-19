@@ -466,3 +466,16 @@ html.tema-app.dark {
   --input: oklch(1 0 0 / 15%);
   --sidebar: oklch(0.22 0.04 264);
 }
+
+/* Visual 2.0: cantos de 12px e borda fina nos cartões do app (protótipo). */
+.app-typography.app-typography .rounded-3xl,
+.app-typography.app-typography .rounded-2xl,
+.app-typography.app-typography .rounded-\[14px\],
+.app-typography.app-typography .rounded-\[20px\] {
+  border-radius: 12px;
+}
+.app-typography.app-typography .bg-white.rounded-3xl,
+.app-typography.app-typography .bg-white.rounded-2xl,
+.app-typography.app-typography .bg-card.rounded-xl {
+  border: 1px solid #e4e7ec;
+}

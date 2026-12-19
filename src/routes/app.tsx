@@ -15,6 +15,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { IconMenu2, IconX } from "@tabler/icons-react";
 import { Logo } from "@/components/Logo";
 import { ImpersonationBanner } from "@/components/ImpersonationBanner";
+import { TopBar } from "@/components/layout/TopBar";
 import { AreaTabs } from "@/components/layout/AreaTabs";
 import { CommandPalette } from "@/components/layout/CommandPalette";
 import { PALETTE_ITEMS } from "@/lib/command-palette-items";
@@ -165,6 +166,7 @@ function AppLayout() {
         </div>
         <main className="flex-1 overflow-y-auto">
           <div className="app-typography p-4 sm:p-6 lg:p-8 lg:pt-4 max-w-[1600px] mx-auto">
+            <TopBar />
             <AreaTabs />
             <Outlet />
           </div>
