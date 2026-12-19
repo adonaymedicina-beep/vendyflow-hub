@@ -9,6 +9,7 @@
 const DEFAULT_ORIGINS = [
   "https://vendy360.com.br",
   "https://www.vendy360.com.br",
+  "https://vendyflow-hub.vercel.app",
   "https://vendyflow-hub.lovable.app",
   "http://localhost:8080",
   "http://localhost:5173",
