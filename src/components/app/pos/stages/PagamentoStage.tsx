@@ -61,7 +61,7 @@ const formas = [
   { key: "debito", label: "Cartão Débito", icon: CreditCard },
   { key: "credito_loja", label: "Crédito Loja", icon: Store },
   { key: "saldo_troca", label: "Saldo (Troca)", icon: Repeat },
-  { key: "multiplas", label: "Múltiplas Formas", icon: Layers },
+  { key: "multiplas", label: "Mais de uma forma", icon: Layers },
 ];
 const formasSimples = formas.filter((f) => f.key !== "multiplas");
 
@@ -176,9 +176,16 @@ export const PagamentoStage: React.FC<PagamentoStageProps> = ({
   const setarFormaUnica = (key: string) => {
     setForma(key);
     if (key === "multiplas") {
-      const init = multi.length
-        ? multi
-        : [{ forma_pagamento: "dinheiro", valor: totalVenda, parcelas: 1 }];
+      // Começa pela forma que já estava escolhida, com o valor total — a pessoa reduz e adiciona outra.
+      const atual = formasSimples.some((f) => f.key === forma) ? forma : "dinheiro";
+      const init = [
+        {
+          forma_pagamento: atual,
+          valor: totalVenda,
+          parcelas: atual === "credito" ? parcelas : 1,
+          maquininha_nome: FORMAS_COM_TAXA.has(atual) ? maquininha || maquininhas[0] || null : null,
+        },
+      ];
       setMulti(init);
       setPagamentos(recomputarMulti(init, taxas));
     }
@@ -366,6 +373,17 @@ export const PagamentoStage: React.FC<PagamentoStageProps> = ({
 
           {forma === "pix" && <PixPanel valorCentavos={totalVenda} />}
 
+          {forma !== "multiplas" && (
+            <button
+              type="button"
+              onClick={() => setarFormaUnica("multiplas")}
+              className="mb-4 inline-flex items-center gap-2 text-xs font-black text-blue-600 hover:text-blue-700 w-fit"
+            >
+              <Plus className="w-4 h-4" /> Pagar com mais de uma forma (ex.: parte no PIX, parte no
+              cartão)
+            </button>
+          )}
+
           {/* Valor recebido + troco — apenas para dinheiro em forma única */}
           {forma === "dinheiro" && (
             <div className="border border-slate-100 rounded-2xl p-4 bg-slate-50/50 mb-4">
@@ -452,7 +470,7 @@ export const PagamentoStage: React.FC<PagamentoStageProps> = ({
                       key={idx}
                       className="rounded-xl p-2 bg-white border border-slate-100 space-y-2"
                     >
-                      <div className="grid grid-cols-[1fr_140px_auto] gap-2 items-center">
+                      <div className="grid grid-cols-[1fr_130px_auto_auto] gap-2 items-center">
                         <select
                           value={p.forma_pagamento}
                           onChange={(e) => alterarLinha(idx, { forma_pagamento: e.target.value })}
@@ -476,6 +494,19 @@ export const PagamentoStage: React.FC<PagamentoStageProps> = ({
                           }
                           className="h-10 rounded-lg text-xs font-bold text-right"
                         />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            alterarLinha(idx, {
+                              valor: Math.max(0, (Number(p.valor) || 0) + diferenca),
+                            })
+                          }
+                          disabled={diferenca === 0}
+                          title="Preencher com o valor que falta"
+                          className="h-10 px-2 rounded-lg border border-slate-200 text-[11px] font-bold text-blue-600 hover:bg-blue-50 disabled:opacity-30 disabled:hover:bg-transparent"
+                        >
+                          Restante
+                        </button>
                         <button
                           onClick={() => removerLinha(idx)}
                           disabled={multi.length === 1}
@@ -552,6 +583,16 @@ export const PagamentoStage: React.FC<PagamentoStageProps> = ({
                 </span>
                 <span>{brl(Math.abs(diferenca))}</span>
               </div>
+              {(() => {
+                const pixTotal = multi
+                  .filter((p) => p.forma_pagamento === "pix")
+                  .reduce((a, p) => a + (Number(p.valor) || 0), 0);
+                return pixTotal > 0 ? (
+                  <div className="mt-3">
+                    <PixPanel valorCentavos={pixTotal} />
+                  </div>
+                ) : null;
+              })()}
             </div>
           )}
 
@@ -600,6 +641,21 @@ export const PagamentoStage: React.FC<PagamentoStageProps> = ({
                     {formaSelecionada.label}
                   </span>
                 </div>
+                {forma === "multiplas" && (
+                  <ul className="mt-2 space-y-1">
+                    {multi.map((p, i) => (
+                      <li key={i} className="flex justify-between text-xs font-bold text-slate-600">
+                        <span>
+                          {formas.find((f) => f.key === p.forma_pagamento)?.label}
+                          {p.forma_pagamento === "credito" && Number(p.parcelas) > 1
+                            ? ` ${p.parcelas}x`
+                            : ""}
+                        </span>
+                        <span>{brl(Number(p.valor) || 0)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </div>
               {totalTaxaMulti > 0 && (
                 <div className="flex items-center justify-between text-xs pt-1">

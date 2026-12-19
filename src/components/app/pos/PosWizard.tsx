@@ -748,6 +748,13 @@ export const PosWizard = () => {
               cliente: clienteSelecionado,
               numero: vendaNumero,
               troco: trocoServidor,
+              observacao: observacao || null,
+              cupom: cupomAplicado
+                ? {
+                    codigo: (cupomAplicado as any).codigo ?? null,
+                    nome: (cupomAplicado as any).nome ?? null,
+                  }
+                : null,
             }}
             onNovaVenda={resetVenda}
             loading={loading}

@@ -102,6 +102,12 @@ export const Route = createFileRoute("/app")({
 function AppLayout() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  // Tema 2.0 vale só dentro do sistema logado (login e páginas públicas ficam como eram).
+  useEffect(() => {
+    document.documentElement.classList.add("tema-app");
+    return () => document.documentElement.classList.remove("tema-app");
+  }, []);
+
   // Toast quando o RBAC redireciona por falta de permissão (?denied=<resource>)
   useEffect(() => {
     if (typeof window === "undefined") return;

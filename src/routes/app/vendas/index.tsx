@@ -75,14 +75,24 @@ type VendaRow = {
   total: number;
   cliente_id: string | null;
   vendedor_id: string;
-  clientes: { nome: string | null } | null;
+  observacao?: string | null;
+  clientes: { nome: string | null; documento?: string | null; whatsapp?: string | null } | null;
   funcionarios: { nome: string | null } | null;
-  pagamentos_venda: { forma_pagamento: string; valor: number }[];
+  pagamentos_venda: {
+    forma_pagamento: string;
+    valor: number;
+    parcelas?: number | null;
+    maquininha_nome?: string | null;
+    valor_recebido?: number | null;
+    troco?: number | null;
+    status?: string | null;
+  }[];
   itens_venda: {
     quantidade: number;
     preco_unitario: number;
+    desconto?: number | null;
     total: number;
-    produtos: { nome: string | null } | null;
+    produtos: { nome: string | null; sku?: string | null } | null;
     produto_variantes: { cor: string | null; tamanho: string | null } | null;
   }[];
 };
@@ -227,11 +237,11 @@ function HistoricoVendas() {
       let q = supabase
         .from("vendas")
         .select(
-          `id, created_at, status, subtotal, desconto, total, cliente_id, vendedor_id,
-           clientes(nome),
-           pagamentos_venda(forma_pagamento, valor),
-           itens_venda(quantidade, preco_unitario, total,
-             produtos(nome),
+          `id, created_at, status, subtotal, desconto, total, cliente_id, vendedor_id, observacao,
+           clientes(nome, documento, whatsapp),
+           pagamentos_venda(forma_pagamento, valor, parcelas, maquininha_nome, valor_recebido, troco, status),
+           itens_venda(quantidade, preco_unitario, desconto, total,
+             produtos(nome, sku),
              produto_variantes(cor, tamanho)
            )`,
           { count: "exact" },
@@ -815,12 +825,25 @@ function DetailDrawer({ venda, onCancelClick }: { venda: VendaRow; onCancelClick
       numero: venda.id.slice(0, 8),
       cart: (venda.itens_venda ?? []).map((i) => ({
         nome: i.produtos?.nome ?? "Item",
+        sku: i.produtos?.sku ?? null,
+        variante_nome:
+          [i.produto_variantes?.tamanho, i.produto_variantes?.cor].filter(Boolean).join(" · ") ||
+          null,
         quantidade: i.quantidade,
         preco_unitario: i.preco_unitario,
+        desconto_centavos: Number(i.desconto ?? 0),
       })),
       pagamentos: venda.pagamentos_venda ?? [],
       vendedores: venda.funcionarios?.nome ? [{ nome: venda.funcionarios.nome }] : [],
-      cliente: venda.clientes ? { nome: venda.clientes.nome } : null,
+      cliente: venda.clientes
+        ? {
+            nome: venda.clientes.nome,
+            documento: venda.clientes.documento,
+            whatsapp: venda.clientes.whatsapp,
+          }
+        : null,
+      data: venda.created_at,
+      observacao: venda.observacao ?? null,
       total: venda.total,
       subtotal: venda.subtotal,
       desconto: venda.desconto,

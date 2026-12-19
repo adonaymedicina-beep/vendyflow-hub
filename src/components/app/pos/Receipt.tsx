@@ -29,6 +29,23 @@ const formatEndereco = (e: any): string => {
   return [e.logradouro, e.numero, e.bairro, e.cidade, e.uf].filter(Boolean).join(", ");
 };
 
+// Desconto do item em centavos (PDV: percent/reais; histórico: desconto_centavos).
+const descontoItem = (i: any): number => {
+  if (i.desconto_centavos != null) return Number(i.desconto_centavos) || 0;
+  const bruto = (i.preco_unitario || 0) * (i.quantidade || 0);
+  if (!i.desconto_valor) return 0;
+  return i.desconto_tipo === "percent"
+    ? Math.floor((bruto * i.desconto_valor) / 100)
+    : Math.round(i.desconto_valor * 100);
+};
+
+const formatDoc = (d?: string | null) => {
+  const n = (d ?? "").replace(/\D/g, "");
+  if (n.length === 11) return n.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, "$1.$2.$3-$4");
+  if (n.length === 14) return n.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/, "$1.$2.$3/$4-$5");
+  return d ?? "";
+};
+
 const pagamentoLabel: Record<string, string> = {
   pix: "PIX",
   dinheiro: "Dinheiro",
@@ -56,6 +73,9 @@ interface ReceiptProps {
     desconto?: number;
     pdvName?: string;
     troco?: number;
+    data?: string | Date | null;
+    observacao?: string | null;
+    cupom?: { codigo?: string | null; nome?: string | null } | null;
   };
 }
 
@@ -91,7 +111,7 @@ export const Receipt: React.FC<ReceiptProps> = ({ open, onOpenChange, venda }) =
   const telefone = loja?.telefone_contato ?? tenant?.whatsapp_phone ?? "";
   const documento = tenant?.document ?? "";
 
-  const dataFmt = new Date().toLocaleString("pt-BR", {
+  const dataFmt = (venda.data ? new Date(venda.data) : new Date()).toLocaleString("pt-BR", {
     day: "2-digit",
     month: "2-digit",
     year: "numeric",
@@ -99,13 +119,41 @@ export const Receipt: React.FC<ReceiptProps> = ({ open, onOpenChange, venda }) =
     minute: "2-digit",
   });
 
-  const vendedorNome = venda.vendedores?.[0]?.nome ?? null;
+  const vendedorNome =
+    (venda.vendedores ?? [])
+      .map((v: any) =>
+        v?.nome
+          ? v.percentual && v.percentual < 100
+            ? `${v.nome} (${v.percentual}%)`
+            : v.nome
+          : "",
+      )
+      .filter(Boolean)
+      .join(", ") || null;
   const clienteNome = venda.cliente?.nome ?? null;
   const numero = formatNumero(venda.numero);
 
   const pagamentos = venda.pagamentos?.length
     ? venda.pagamentos
     : [{ forma_pagamento: "dinheiro" }];
+
+  const totalPago = pagamentos.reduce(
+    (s: number, p: any) => s + Number(p.valor_cents ?? p.valor ?? p.amount ?? 0),
+    0,
+  );
+  const clienteDoc = formatDoc(venda.cliente?.documento ?? venda.cliente?.cpf);
+  const clienteTel = venda.cliente?.whatsapp ?? venda.cliente?.telefone ?? "";
+  const detalhePagamento = (p: any) => {
+    const partes: string[] = [];
+    const parc = Number(p.parcelas || 1);
+    const valor = Number(p.valor_cents ?? p.valor ?? p.amount ?? 0);
+    if (p.forma_pagamento === "credito" && parc > 1)
+      partes.push(`${parc}x de ${brl(Math.round(valor / parc))}`);
+    else if (p.forma_pagamento === "credito") partes.push("à vista");
+    if (p.maquininha_nome) partes.push(p.maquininha_nome);
+    if (p.status === "pendente" || p.status === "pending") partes.push("aguardando confirmação");
+    return partes.join(" · ");
+  };
 
   const handleImprimir = () => window.print();
 
@@ -134,14 +182,25 @@ export const Receipt: React.FC<ReceiptProps> = ({ open, onOpenChange, venda }) =
       `Nº da venda  ${numero}`,
       `Data  ${dataFmt}`,
       "",
+      ...(clienteNome ? [`Cliente  ${clienteNome}`] : []),
+      ...(vendedorNome ? [`Vendedora  ${vendedorNome}`] : []),
+      "",
       ...venda.cart.map(
         (i: any) =>
-          `${i.nome ?? i.produto?.nome ?? "Item"}\n${i.quantidade} × ${brl(
+          `${i.nome ?? i.produto?.nome ?? "Item"}${i.variante_nome && i.variante_nome !== "Padrão" ? ` (${i.variante_nome})` : ""}\n${i.quantidade} × ${brl(
             i.preco_unitario,
-          )}  =  ${brl(i.preco_unitario * i.quantidade)}`,
+          )}  =  ${brl(i.preco_unitario * i.quantidade - descontoItem(i))}`,
       ),
       "",
+      ...(desconto > 0 ? [`Subtotal  ${brl(subtotal)}`, `Desconto  − ${brl(desconto)}`] : []),
       `TOTAL  ${brl(venda.total)}`,
+      "",
+      ...pagamentos.map(
+        (p: any) =>
+          `${pagamentoLabel[p.forma_pagamento] ?? p.forma_pagamento}  ${brl(
+            Number(p.valor_cents ?? p.valor ?? p.amount ?? 0),
+          )}${detalhePagamento(p) ? ` (${detalhePagamento(p)})` : ""}`,
+      ),
       "",
       "Obrigada pela preferência!",
     ].join("\n");
@@ -236,13 +295,25 @@ export const Receipt: React.FC<ReceiptProps> = ({ open, onOpenChange, venda }) =
               {clienteNome && (
                 <div style={{ ...row, marginTop: 4 }}>
                   <span style={{ color: "#666" }}>Cliente</span>
-                  <span style={{ color: "#000" }}>{clienteNome}</span>
+                  <span style={{ color: "#000", textAlign: "right" }}>{clienteNome}</span>
+                </div>
+              )}
+              {clienteNome && clienteDoc && (
+                <div style={{ ...row, marginTop: 4 }}>
+                  <span style={{ color: "#666" }}>CPF/CNPJ</span>
+                  <span style={{ color: "#000" }}>{clienteDoc}</span>
+                </div>
+              )}
+              {clienteNome && clienteTel && (
+                <div style={{ ...row, marginTop: 4 }}>
+                  <span style={{ color: "#666" }}>Telefone</span>
+                  <span style={{ color: "#000" }}>{clienteTel}</span>
                 </div>
               )}
               {vendedorNome && (
                 <div style={{ ...row, marginTop: 4 }}>
                   <span style={{ color: "#666" }}>Vendedora</span>
-                  <span style={{ color: "#000" }}>{vendedorNome}</span>
+                  <span style={{ color: "#000", textAlign: "right" }}>{vendedorNome}</span>
                 </div>
               )}
             </div>
@@ -265,6 +336,16 @@ export const Receipt: React.FC<ReceiptProps> = ({ open, onOpenChange, venda }) =
                   <div style={{ fontWeight: 600, color: "#000" }}>
                     {i.nome ?? i.produto?.nome ?? "Item"}
                   </div>
+                  {(i.sku || (i.variante_nome && i.variante_nome !== "Padrão")) && (
+                    <div style={{ fontSize: 11, color: "#888" }}>
+                      {[
+                        i.sku ? `Cód. ${i.sku}` : "",
+                        i.variante_nome !== "Padrão" ? i.variante_nome : "",
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </div>
+                  )}
                   <div style={row}>
                     <span style={{ fontSize: 11, color: "#888" }}>
                       {i.quantidade} × {brl(i.preco_unitario)}
@@ -273,15 +354,33 @@ export const Receipt: React.FC<ReceiptProps> = ({ open, onOpenChange, venda }) =
                       {brl(i.preco_unitario * i.quantidade)}
                     </span>
                   </div>
+                  {descontoItem(i) > 0 && (
+                    <div style={{ ...row, fontSize: 11, color: "#888" }}>
+                      <span>Desconto no item</span>
+                      <span>− {brl(descontoItem(i))}</span>
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
 
             {/* TOTAIS */}
             <div style={{ ...dash, marginTop: 12, paddingTop: 12 }}>
+              <div style={row}>
+                <span style={{ color: "#666" }}>Qtd. de itens</span>
+                <span style={{ color: "#000" }}>
+                  {venda.cart.reduce((a: number, i: any) => a + Number(i.quantidade || 0), 0)}
+                </span>
+              </div>
+              {venda.cupom?.codigo && (
+                <div style={{ ...row, marginTop: 4 }}>
+                  <span style={{ color: "#666" }}>Cupom</span>
+                  <span style={{ color: "#000" }}>{venda.cupom.codigo}</span>
+                </div>
+              )}
               {desconto > 0 && (
                 <>
-                  <div style={row}>
+                  <div style={{ ...row, marginTop: 4 }}>
                     <span style={{ color: "#666" }}>Subtotal</span>
                     <span style={{ color: "#000" }}>{brl(subtotal)}</span>
                   </div>
@@ -324,14 +423,18 @@ export const Receipt: React.FC<ReceiptProps> = ({ open, onOpenChange, venda }) =
                         <span style={{ fontWeight: 600, color: "#000" }}>{brl(valorCents)}</span>
                       )}
                     </div>
-                    <div style={{ fontSize: 11, color: "#888" }}>Pagamento confirmado</div>
+                    {detalhePagamento(p) && (
+                      <div style={{ fontSize: 11, color: "#888" }}>{detalhePagamento(p)}</div>
+                    )}
                   </div>
                 );
               })}
               {pagamentos.length > 1 && (
                 <div style={{ ...row, marginTop: 8, paddingTop: 8, borderTop: "1px dashed #ddd" }}>
                   <span style={{ fontWeight: 700, color: "#000" }}>Total pago</span>
-                  <span style={{ fontWeight: 700, color: "#000" }}>{brl(venda.total)}</span>
+                  <span style={{ fontWeight: 700, color: "#000" }}>
+                    {brl(totalPago || venda.total)}
+                  </span>
                 </div>
               )}
               {(() => {
@@ -363,6 +466,22 @@ export const Receipt: React.FC<ReceiptProps> = ({ open, onOpenChange, venda }) =
                 );
               })()}
             </div>
+
+            {venda.observacao && (
+              <div style={{ ...dash, marginTop: 12, paddingTop: 12 }}>
+                <div
+                  style={{
+                    fontSize: 10,
+                    color: "#888",
+                    textTransform: "uppercase",
+                    marginBottom: 4,
+                  }}
+                >
+                  Observação
+                </div>
+                <div style={{ fontSize: 12, color: "#000" }}>{venda.observacao}</div>
+              </div>
+            )}
 
             {/* FOOTER */}
             <div
