@@ -8,7 +8,6 @@
 
 import { createFileRoute, useNavigate, useSearch } from "@tanstack/react-router";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { DollarSign, CreditCard, Wallet } from "lucide-react";
 import { z } from "zod";
 import { VisaoGeralPanel } from "@/components/financeiro/VisaoGeralPanel";
 import { CrediarioPanel } from "@/components/financeiro/CrediarioPanel";
@@ -40,24 +39,24 @@ function RecebimentosPage() {
       </div>
 
       <Tabs value={current} onValueChange={setTab} className="w-full">
-        <TabsList className="bg-slate-100 p-1 rounded-2xl h-12">
+        <TabsList className="bg-transparent p-0 h-auto gap-2 justify-start">
           <TabsTrigger
             value="visao"
-            className="rounded-xl font-black text-xs uppercase tracking-widest data-[state=active]:bg-white data-[state=active]:shadow-sm gap-2"
+            className="rounded-full border border-[#D0D5DD] bg-white px-3.5 py-1.5 text-sm font-medium text-[#344054] data-[state=active]:bg-[#101828] data-[state=active]:text-white data-[state=active]:border-[#101828] data-[state=active]:shadow-none gap-0"
           >
-            <DollarSign className="w-4 h-4" /> Visão Geral
+            Visão geral
           </TabsTrigger>
           <TabsTrigger
             value="crediario"
-            className="rounded-xl font-black text-xs uppercase tracking-widest data-[state=active]:bg-white data-[state=active]:shadow-sm gap-2"
+            className="rounded-full border border-[#D0D5DD] bg-white px-3.5 py-1.5 text-sm font-medium text-[#344054] data-[state=active]:bg-[#101828] data-[state=active]:text-white data-[state=active]:border-[#101828] data-[state=active]:shadow-none gap-0"
           >
-            <CreditCard className="w-4 h-4" /> Crediário
+            Crediário
           </TabsTrigger>
           <TabsTrigger
             value="todos"
-            className="rounded-xl font-black text-xs uppercase tracking-widest data-[state=active]:bg-white data-[state=active]:shadow-sm gap-2"
+            className="rounded-full border border-[#D0D5DD] bg-white px-3.5 py-1.5 text-sm font-medium text-[#344054] data-[state=active]:bg-[#101828] data-[state=active]:text-white data-[state=active]:border-[#101828] data-[state=active]:shadow-none gap-0"
           >
-            <Wallet className="w-4 h-4" /> Todos os Recebíveis
+            Todos os Recebíveis
           </TabsTrigger>
         </TabsList>
 

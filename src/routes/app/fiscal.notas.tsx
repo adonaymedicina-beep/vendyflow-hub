@@ -193,16 +193,11 @@ function NotasFiscaisPage() {
     <div className="space-y-5">
       {/* Cabeçalho */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div className="w-[42px] h-[42px] rounded-[12px] bg-primary/10 text-primary flex items-center justify-center">
-            <IconFileInvoice className="w-5 h-5" stroke={1.75} />
-          </div>
-          <div>
-            <h1 className="text-2xl font-semibold text-foreground">Notas Fiscais</h1>
-            <p className="text-xs text-muted-foreground font-semibold">
-              NFC-e, eventos e envio manual — emissão via Focus NFe
-            </p>
-          </div>
+        <div className="min-w-0">
+          <h1>Fiscal</h1>
+          <p className="text-sm text-[#475467]">
+            Notas, impostos e prazos, com o contador recebendo tudo sozinho.
+          </p>
         </div>
         <Link
           to="/app/configuracoes/fiscal"

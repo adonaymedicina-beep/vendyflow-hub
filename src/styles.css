@@ -256,6 +256,7 @@
   letter-spacing: -0.02em;
 }
 .app-typography.app-typography h1 {
+  color: #101828;
   font-size: 1.75rem;
   line-height: 2.25rem;
   font-weight: 600;
