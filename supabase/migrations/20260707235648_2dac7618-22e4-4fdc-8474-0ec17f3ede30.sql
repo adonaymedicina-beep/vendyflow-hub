@@ -1,3 +1,22 @@
+-- Funções que existiam no banco original (criadas fora das migrations).
+-- Recriadas aqui para que um banco novo consiga aplicar o restante desta migration.
+CREATE OR REPLACE FUNCTION public.admin_get_tenant_owners(p_tenant_ids uuid[])
+RETURNS TABLE(tenant_id uuid, email text, last_sign_in_at timestamptz)
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, auth, pg_temp
+AS $$
+  SELECT DISTINCT ON (tm.tenant_id) tm.tenant_id, u.email::text, u.last_sign_in_at
+  FROM public.tenant_members tm
+  JOIN auth.users u ON u.id = tm.user_id
+  WHERE tm.tenant_id = ANY(p_tenant_ids) AND tm.role = 'admin'
+  ORDER BY tm.tenant_id, tm.created_at
+$$;
+
+-- Fila de e-mail ainda não configurada neste ambiente: funções vazias (e-mails ficam para depois).
+CREATE OR REPLACE FUNCTION public.email_queue_dispatch() RETURNS void
+LANGUAGE sql SECURITY DEFINER SET search_path = public, pg_temp AS $$ SELECT $$;
+CREATE OR REPLACE FUNCTION public.email_queue_wake() RETURNS void
+LANGUAGE sql SECURITY DEFINER SET search_path = public, pg_temp AS $$ SELECT $$;
+
 
 -- =========================================================
 -- FASE 1a — Blindagem de funções SECURITY DEFINER
