@@ -23,11 +23,18 @@ if ($Backup -like "*.zip") {
 }
 Write-Host "Backup: $Backup"
 
-# 3) Conexao com o banco NOVO (digitada aqui, nao fica salva em lugar nenhum)
-$sec = Read-Host "Cole a connection string do Supabase NOVO (Session pooler, com a senha)" -AsSecureString
-$url = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($sec))
-if ($url -notmatch "gvydsnbgvqjbwpsfdqbx") { throw "Essa nao parece a connection string do projeto vendy360 (gvydsnbgvqjbwpsfdqbx). Abortando por seguranca." }
-& $psql $url -c "select 1" | Out-Null
+# 3) Conexao com o banco NOVO: so a senha e digitada (aceita qualquer simbolo, ex: @ # /)
+$sec = Read-Host "Digite a SENHA do banco do Supabase novo (nao aparece na tela)" -AsSecureString
+$senha = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($sec))
+$senhaUrl = [uri]::EscapeDataString($senha)
+$ref = "gvydsnbgvqjbwpsfdqbx"
+$url = $null
+foreach ($h in @("aws-1-sa-east-1.pooler.supabase.com","aws-0-sa-east-1.pooler.supabase.com")) {
+  $try = "postgresql://postgres.${ref}:${senhaUrl}@${h}:5432/postgres"
+  & $psql $try -c "select 1" *> $null
+  if ($LASTEXITCODE -eq 0) { $url = $try; Write-Host "Conectado em $h"; break }
+}
+if (-not $url) { throw "Nao consegui conectar. Confira a senha do banco (Supabase > Database > Settings)." }
 
 # 4) Gera os arquivos SQL de dados a partir do backup
 $work = Join-Path $env:TEMP "vendy-restore"; New-Item -ItemType Directory -Force $work | Out-Null
