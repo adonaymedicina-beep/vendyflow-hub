@@ -96,7 +96,7 @@ interface NavGroup {
   defaultOpen?: boolean;
 }
 
-const groups: NavGroup[] = [
+const gruposAntigos: NavGroup[] = [
   {
     title: "OPERAÇÃO",
     icon: <LayoutDashboard className="w-4 h-4" />,
@@ -348,6 +348,64 @@ const groups: NavGroup[] = [
   },
 ];
 
+// Nova organização (etapa 1): mesmas rotas e permissões, agrupadas em áreas.
+const AREAS = [
+  "Hoje",
+  "Vender",
+  "Produtos e estoque",
+  "Clientes",
+  "Dinheiro",
+  "Equipe",
+  "Lu",
+  "Análises",
+  "Configurações",
+  "Ajuda",
+] as const;
+const AREAS_FIXAS = ["Hoje", "Vender"];
+const areaDoItem = (grupo: string, href: string): (typeof AREAS)[number] => {
+  if (href === "/app/hoje" || href === "/app" || href === "/app/alertas") return "Hoje";
+  if (href === "/app/inteligencia") return "Análises";
+  if (href === "/app/ranking" || href === "/app/metas" || href === "/app/equipe") return "Equipe";
+  if (href === "/app/fiscal/notas") return "Dinheiro";
+  if (
+    [
+      "/app/pdv",
+      "/app/caixa",
+      "/app/malinhas",
+      "/app/vendas",
+      "/app/encomendas",
+      "/app/reservas",
+    ].includes(href) ||
+    href.startsWith("/app/trocas")
+  )
+    return "Vender";
+  switch (grupo) {
+    case "OPERAÇÃO":
+      return "Vender";
+    case "CLIENTES & RELACIONAMENTO":
+      return "Clientes";
+    case "PRODUTOS & ESTOQUE":
+      return "Produtos e estoque";
+    case "FINANCEIRO":
+      return "Dinheiro";
+    case "RH & PESSOAS":
+      return "Equipe";
+    case "IA & ASSISTENTES":
+      return "Lu";
+    case "SUPORTE":
+      return "Ajuda";
+    default:
+      return "Configurações";
+  }
+};
+const groups: NavGroup[] = AREAS.map((area) => ({
+  title: area,
+  icon: <LayoutDashboard className="w-4 h-4" />,
+  items: gruposAntigos.flatMap((g) =>
+    g.items.filter((it) => areaDoItem(g.title, it.href) === area),
+  ),
+})).filter((g) => g.items.length > 0);
+
 const TITULOS: Record<string, string> = {
   OPERAÇÃO: "Operação",
   "CLIENTES & RELACIONAMENTO": "Clientes e relacionamento",
@@ -373,7 +431,7 @@ export function AppSidebar({ onNavigate }: AppSidebarProps = {}) {
     () =>
       groups.find(
         (g) =>
-          g.title !== "OPERAÇÃO" &&
+          !AREAS_FIXAS.includes(g.title) &&
           g.items.some(
             (it) => location.pathname === it.href || location.pathname.startsWith(it.href + "/"),
           ),
@@ -423,8 +481,8 @@ export function AppSidebar({ onNavigate }: AppSidebarProps = {}) {
       {/* Navigation */}
       <ScrollArea className="flex-1 px-3 py-3">
         {(() => {
-          const operacao = visibleGroups.find((g) => g.title === "OPERAÇÃO");
-          const demais = visibleGroups.filter((g) => g.title !== "OPERAÇÃO");
+          const fixas = visibleGroups.filter((g) => AREAS_FIXAS.includes(g.title));
+          const demais = visibleGroups.filter((g) => !AREAS_FIXAS.includes(g.title));
           const renderItem = (item: NavItem) => (
             <Link
               key={item.href}
@@ -453,14 +511,14 @@ export function AppSidebar({ onNavigate }: AppSidebarProps = {}) {
           );
           return (
             <div className="space-y-3">
-              {operacao && (
-                <div className="space-y-0.5">
+              {fixas.map((g) => (
+                <div key={g.title} className="space-y-0.5">
                   <div className="px-2.5 pb-1 text-xs font-semibold text-slate-500">
-                    {tituloGrupo(operacao.title)}
+                    {tituloGrupo(g.title)}
                   </div>
-                  {operacao.items.map(renderItem)}
+                  {g.items.map(renderItem)}
                 </div>
-              )}
+              ))}
               {demais.length > 0 && (
                 <div className="space-y-0.5 border-t border-slate-200 dark:border-slate-800 pt-3">
                   {demais.map((group) => (
