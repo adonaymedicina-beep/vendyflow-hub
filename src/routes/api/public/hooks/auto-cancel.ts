@@ -21,7 +21,7 @@ export const Route = createFileRoute("/api/public/hooks/auto-cancel")({
         if (guard) return guard;
 
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-        const appUrl = process.env.APP_URL ?? "https://vendyflow-hub.lovable.app";
+        const appUrl = process.env.APP_URL ?? "https://vendyflow-hub.vercel.app";
         const nowIso = new Date().toISOString();
 
         const sevenDaysAgo = new Date();

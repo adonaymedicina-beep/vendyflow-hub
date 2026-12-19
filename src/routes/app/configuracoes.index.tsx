@@ -7,6 +7,7 @@
  * Cancelamento) agora são itens próprios no grupo Configurações do menu.
  */
 
+import { PixConfigCard } from "@/components/app/PixConfigCard";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { IconBuildingStore, IconMapPin, IconLock, IconInfoCircle } from "@tabler/icons-react";
@@ -150,6 +151,8 @@ function Configuracoes() {
           Perfil da loja, endereço e segurança da sua conta.
         </p>
       </div>
+
+      <PixConfigCard />
 
       {/* Perfil da loja */}
       <div className="bg-white border border-[#E7E7EC] rounded-[14px] overflow-hidden">

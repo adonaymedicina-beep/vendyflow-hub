@@ -8854,6 +8854,10 @@ export type Database = {
         Args: { new_tenant_id: string }
         Returns: undefined
       }
+      set_pix_config: {
+        Args: { _tenant: string; _chave: string; _nome: string; _cidade: string }
+        Returns: boolean
+      }
       set_relatorio_whatsapp: {
         Args: { _diario: boolean; _semanal: boolean; _tenant: string }
         Returns: boolean

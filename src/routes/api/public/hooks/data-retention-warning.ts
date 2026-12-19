@@ -21,7 +21,7 @@ export const Route = createFileRoute("/api/public/hooks/data-retention-warning")
         if (guard) return guard;
 
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-        const appUrl = process.env.APP_URL ?? "https://vendyflow-hub.lovable.app";
+        const appUrl = process.env.APP_URL ?? "https://vendyflow-hub.vercel.app";
         const nowIso = new Date().toISOString();
 
         const d25 = new Date();

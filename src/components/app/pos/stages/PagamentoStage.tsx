@@ -28,6 +28,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import { PixPanel } from "@/components/app/pos/PixPanel";
 
 interface Taxa {
   id: string;
@@ -362,6 +363,8 @@ export const PagamentoStage: React.FC<PagamentoStageProps> = ({
               )}
             </div>
           )}
+
+          {forma === "pix" && <PixPanel valorCentavos={totalVenda} />}
 
           {/* Valor recebido + troco — apenas para dinheiro em forma única */}
           {forma === "dinheiro" && (

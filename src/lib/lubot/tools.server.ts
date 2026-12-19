@@ -11,6 +11,7 @@ import { tool } from "ai";
 import { z } from "zod";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { LuBotContext } from "./prompt.server";
+import { gerarPixCopiaECola } from "../pix";
 
 const fmtBRL = (cents: number) => `R$ ${(cents / 100).toFixed(2).replace(".", ",")}`;
 
@@ -111,9 +112,76 @@ export function buildLuBotTools(supabase: SupabaseClient, ctx: LuBotContext) {
       },
     }),
 
-    // Ferramentas de fechamento de venda foram removidas de propósito.
-    // A IA NÃO fecha vendas: ao detectar intenção de compra, deve chamar
-    // escalar_humano para que um atendente conduza o fechamento.
+    // Vendedora: a Lu separa a peça (reserva com validade), avisa quando voltar ao
+    // estoque, sugere looks e envia o PIX. A baixa do estoque e o fechamento da venda
+    // continuam com a equipe, depois que o pagamento é confirmado.
+    reservar_peca: tool({
+      description:
+        "Separa (reserva) uma peça para a cliente por tempo limitado. Use quando ela disser que quer a peça. Confirme tamanho/cor antes. Se não houver estoque disponível, ofereça a lista de espera.",
+      inputSchema: z.object({
+        variante_id: z.string().uuid(),
+        nome: z.string().min(1),
+        telefone: z.string().min(8),
+        horas: z.number().int().min(1).max(72).default(24),
+      }),
+      execute: async ({ variante_id, nome, telefone, horas }) => {
+        const { data, error } = await supabase.rpc("fn_reservar_peca_core", {
+          _tenant: ctx.tenantId, _loja: ctx.lojaId, _variante: variante_id, _cliente: null,
+          _nome: nome, _tel: telefone, _qtd: 1, _sinal: 0, _horas: horas, _origem: "lubot", _obs: null, _user: null,
+        });
+        if (error) return { erro: "Sem estoque disponível dessa peça agora. Ofereça entrar na lista de espera." };
+        return { ok: true, reserva: data, instrucao: `Diga que a peça está separada por ${horas}h e ofereça enviar o PIX.` };
+      },
+    }),
+
+    entrar_lista_espera: tool({
+      description: "Coloca a cliente na lista de espera de um produto sem estoque; ela é avisada automaticamente quando chegar.",
+      inputSchema: z.object({
+        produto_id: z.string().uuid(),
+        nome: z.string().min(1),
+        telefone: z.string().min(8),
+        tamanho: z.string().optional(),
+        cor: z.string().optional(),
+      }),
+      execute: async ({ produto_id, nome, telefone, tamanho, cor }) => {
+        const { error } = await supabase.from("lista_espera").insert({
+          tenant_id: ctx.tenantId, produto_id, cliente_nome: nome, telefone,
+          tamanho: tamanho ?? null, cor: cor ?? null, origem: "lubot",
+        });
+        if (error) return { erro: "Não consegui registrar agora." };
+        return { ok: true };
+      },
+    }),
+
+    montar_look: tool({
+      description: "Sugere peças que combinam com um produto (look completo), com preço e disponibilidade.",
+      inputSchema: z.object({ produto_id: z.string().uuid() }),
+      execute: async ({ produto_id }) => {
+        const { data, error } = await supabase.rpc("fn_sugerir_look_core", { _tenant: ctx.tenantId, _produto: produto_id, _limite: 3 });
+        if (error) return { erro: error.message };
+        return {
+          sugestoes: ((data as any[]) || []).map((x) => ({
+            produto_id: x.produto_id, nome: x.nome, preco: fmtBRL(x.preco_venda || 0), disponivel: x.disponivel, motivo: x.motivo,
+          })),
+        };
+      },
+    }),
+
+    enviar_pix: tool({
+      description:
+        "Gera o PIX copia-e-cola da loja com o valor informado (em reais). Use depois que a cliente confirmar a compra. Nunca invente chave PIX: se a loja não configurou, escale para humano.",
+      inputSchema: z.object({ valor_reais: z.number().positive().max(50000), referencia: z.string().max(20).optional() }),
+      execute: async ({ valor_reais, referencia }) => {
+        const { data } = await supabase.from("tenants").select("store_name, settings").eq("id", ctx.tenantId).maybeSingle();
+        const pix = ((data as any)?.settings?.pix ?? {}) as { chave?: string; nome?: string; cidade?: string };
+        if (!pix.chave) return { erro: "A loja ainda não configurou a chave PIX. Escale para um atendente." };
+        const codigo = gerarPixCopiaECola({
+          chave: pix.chave, nome: pix.nome || (data as any)?.store_name || "Loja", cidade: pix.cidade || "Brasil",
+          valorCentavos: Math.round(valor_reais * 100), txid: referencia,
+        });
+        return { ok: true, copia_e_cola: codigo, instrucao: "Envie o código em uma mensagem separada e peça o comprovante. Avise que a equipe confirma o pagamento e finaliza o pedido." };
+      },
+    }),
 
     registrar_followup: tool({
       description:

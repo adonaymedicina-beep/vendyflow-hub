@@ -238,7 +238,7 @@ function Login() {
                 <label className="text-[13px] font-semibold text-[#0D1117]" htmlFor="password">
                   Senha
                 </label>
-                <Link to="/" className="text-[12px] font-semibold text-[#1A56DB] hover:underline">
+                <Link to="/esqueci-senha" className="text-[12px] font-semibold text-[#1A56DB] hover:underline">
                   Esqueceu sua senha?
                 </Link>
               </div>

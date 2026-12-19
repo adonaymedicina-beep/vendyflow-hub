@@ -4,12 +4,8 @@ import { setResponseHeader } from "@tanstack/react-start/server";
 import { renderErrorPage } from "./lib/error-page";
 import { attachSupabaseAuth } from "@/integrations/supabase/auth-attacher";
 
-const errorMiddleware = createMiddleware().server(async ({ next, request }) => {
-  const url = new URL(request.url);
-  if (url.pathname.startsWith("/lovable/")) {
-    return next();
-  }
-  try {
+const errorMiddleware = createMiddleware().server(async ({ next }) => {
+    try {
     return await next();
   } catch (error) {
     if (error != null && typeof error === "object" && "statusCode" in error) {
@@ -31,11 +27,10 @@ const errorMiddleware = createMiddleware().server(async ({ next, request }) => {
  * - Referrer-Policy: não vaza URL completa para terceiros.
  * - Permissions-Policy: desativa APIs de sensor por padrão.
  * - CSP frame-ancestors: bloqueia clickjacking permitindo somente o próprio
- *   domínio e os previews do Lovable (necessário para o editor funcionar).
+ *   domínio.
  */
-const securityHeadersMiddleware = createMiddleware().server(async ({ next, request }) => {
-  const url = new URL(request.url);
-
+const securityHeadersMiddleware = createMiddleware().server(async ({ next }) => {
+  
   setResponseHeader("X-Content-Type-Options", "nosniff");
   setResponseHeader("Referrer-Policy", "strict-origin-when-cross-origin");
   setResponseHeader(
@@ -47,10 +42,10 @@ const securityHeadersMiddleware = createMiddleware().server(async ({ next, reque
     setResponseHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
   }
 
-  // Anti-clickjacking. Permite o iframe do editor Lovable (preview).
+  // Anti-clickjacking. Só permite iframe do próprio domínio.
   setResponseHeader(
     "Content-Security-Policy",
-    "frame-ancestors 'self' https://*.lovable.app https://*.lovable.dev",
+    "frame-ancestors 'self'",
   );
 
   return next();
