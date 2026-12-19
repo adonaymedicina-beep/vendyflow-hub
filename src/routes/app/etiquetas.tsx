@@ -197,7 +197,7 @@ function Etiquetas() {
   };
 
   const thBase =
-    "text-[11px] font-semibold uppercase tracking-wide text-[#7B7B8A] px-5 py-3 border-b border-[#E7E7EC] bg-[#FBFBFD]";
+    "text-[11px] font-semibold uppercase tracking-wide text-[#667085] px-5 py-3 border-b border-[#E4E7EC] bg-[#FBFBFD]";
 
   return (
     <div className="space-y-5">
@@ -206,39 +206,39 @@ function Etiquetas() {
         <p className="text-sm text-[#475467]">Etiqueta com código de barras para ler no caixa.</p>
       </header>
       {/* 1. GERADOR / FILTROS */}
-      <div className="bg-white border border-[#E7E7EC] rounded-[14px] p-5 print:hidden">
+      <div className="bg-white border border-[#E4E7EC] rounded-xl p-5 print:hidden">
         <div className="flex items-center gap-2.5 mb-4">
           <div className="w-8 h-8 rounded-[9px] bg-[#EEF3FF] text-[#1A56DB] flex items-center justify-center">
             <IconTag className="w-[18px] h-[18px]" stroke={1.8} />
           </div>
-          <h2 className="text-[15px] font-semibold text-[#1A1A2E]">
+          <h2 className="text-[15px] font-semibold text-[#101828]">
             Gerador de etiquetas com código de barras
           </h2>
         </div>
 
         <div className="flex flex-wrap items-end gap-3.5">
           <div className="flex-1 min-w-[220px]">
-            <label className="block text-xs font-medium text-[#7B7B8A] mb-1.5">
+            <label className="block text-xs font-medium text-[#667085] mb-1.5">
               Buscar produto
             </label>
             <div className="relative">
               <IconSearch
-                className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#7B7B8A]"
+                className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#667085]"
                 stroke={1.8}
               />
               <Input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Nome ou SKU"
-                className="pl-9 h-[42px] rounded-[10px] border-[#E7E7EC] text-sm"
+                className="pl-9 h-[42px] rounded-lg border-[#E4E7EC] text-sm"
               />
             </div>
           </div>
 
           <div className="w-[150px]">
-            <label className="block text-xs font-medium text-[#7B7B8A] mb-1.5">Tamanho</label>
+            <label className="block text-xs font-medium text-[#667085] mb-1.5">Tamanho</label>
             <Select value={tamanho} onValueChange={setTamanho}>
-              <SelectTrigger className="h-[42px] rounded-[10px] border-[#E7E7EC]">
+              <SelectTrigger className="h-[42px] rounded-lg border-[#E4E7EC]">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -252,9 +252,9 @@ function Etiquetas() {
           </div>
 
           <div className="w-[170px]">
-            <label className="block text-xs font-medium text-[#7B7B8A] mb-1.5">Folha</label>
+            <label className="block text-xs font-medium text-[#667085] mb-1.5">Folha</label>
             <Select value={folha} onValueChange={setFolha}>
-              <SelectTrigger className="h-[42px] rounded-[10px] border-[#E7E7EC]">
+              <SelectTrigger className="h-[42px] rounded-lg border-[#E4E7EC]">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -268,10 +268,10 @@ function Etiquetas() {
           </div>
 
           <div className="flex items-center gap-5 h-[42px] px-1">
-            <label className="flex items-center gap-2 text-[13px] font-medium text-[#1A1A2E] cursor-pointer">
+            <label className="flex items-center gap-2 text-[13px] font-medium text-[#101828] cursor-pointer">
               <Switch checked={showPreco} onCheckedChange={setShowPreco} /> Preço
             </label>
-            <label className="flex items-center gap-2 text-[13px] font-medium text-[#1A1A2E] cursor-pointer">
+            <label className="flex items-center gap-2 text-[13px] font-medium text-[#101828] cursor-pointer">
               <Switch checked={showMarca} onCheckedChange={setShowMarca} /> Marca
             </label>
           </div>
@@ -279,7 +279,7 @@ function Etiquetas() {
           <Button
             onClick={handlePrint}
             disabled={totalEtiquetas === 0}
-            className="h-[42px] rounded-[10px] bg-[#1A56DB] hover:bg-[#4335d6] text-white font-semibold gap-2 px-4"
+            className="h-[42px] rounded-lg bg-[#1A56DB] hover:bg-[#4335d6] text-white font-semibold gap-2 px-4"
           >
             <IconPrinter className="w-[17px] h-[17px]" stroke={1.8} /> Imprimir {totalEtiquetas}
           </Button>
@@ -287,11 +287,11 @@ function Etiquetas() {
       </div>
 
       {/* 2. FILA DE IMPRESSÃO */}
-      <div className="bg-white border border-[#E7E7EC] rounded-[14px] overflow-hidden print:hidden">
-        <div className="flex items-center justify-between p-5 border-b border-[#E7E7EC]">
+      <div className="bg-white border border-[#E4E7EC] rounded-xl overflow-hidden print:hidden">
+        <div className="flex items-center justify-between p-5 border-b border-[#E4E7EC]">
           <div className="flex items-center gap-2.5 flex-wrap">
             <IconListDetails className="w-[18px] h-[18px] text-[#1A56DB]" stroke={1.8} />
-            <h2 className="text-[15px] font-semibold text-[#1A1A2E]">Fila de impressão</h2>
+            <h2 className="text-[15px] font-semibold text-[#101828]">Fila de impressão</h2>
             <span className="inline-flex items-center h-[22px] px-2.5 rounded-full text-xs font-semibold bg-[#EEF3FF] text-[#1A44B4]">
               {fila.length} produto{fila.length !== 1 ? "s" : ""}
             </span>
@@ -303,7 +303,7 @@ function Etiquetas() {
             {fila.length > 0 && (
               <button
                 onClick={limparFila}
-                className="text-[13px] font-medium text-[#7B7B8A] hover:text-[#1A1A2E] flex items-center gap-1.5"
+                className="text-[13px] font-medium text-[#667085] hover:text-[#101828] flex items-center gap-1.5"
               >
                 <IconTrash className="w-3.5 h-3.5" stroke={1.8} /> Limpar fila
               </button>
@@ -311,7 +311,7 @@ function Etiquetas() {
             <Button
               onClick={handlePrint}
               disabled={totalEtiquetas === 0}
-              className="h-[42px] rounded-[10px] bg-[#1A56DB] hover:bg-[#4335d6] text-white font-semibold gap-2 px-4"
+              className="h-[42px] rounded-lg bg-[#1A56DB] hover:bg-[#4335d6] text-white font-semibold gap-2 px-4"
             >
               <IconPrinter className="w-4 h-4" stroke={1.8} /> Imprimir
             </Button>
@@ -319,7 +319,7 @@ function Etiquetas() {
         </div>
 
         {fila.length === 0 ? (
-          <div className="py-10 text-center text-[13px] text-[#7B7B8A]">
+          <div className="py-10 text-center text-[13px] text-[#667085]">
             Nenhuma etiqueta na fila. Defina as cópias na lista de produtos abaixo.
           </div>
         ) : (
@@ -337,22 +337,22 @@ function Etiquetas() {
               {fila.map((p) => (
                 <tr
                   key={p.id}
-                  className="border-b border-[#E7E7EC] last:border-0 hover:bg-[#FAFAFD]"
+                  className="border-b border-[#E4E7EC] last:border-0 hover:bg-[#FAFAFD]"
                 >
-                  <td className="px-5 py-3.5 text-sm font-medium text-[#1A1A2E]">{p.nome}</td>
-                  <td className="px-5 py-3.5 text-xs text-[#7B7B8A]">{p.ean}</td>
-                  <td className="px-5 py-3.5 text-sm text-right font-semibold text-[#1A1A2E]">
+                  <td className="px-5 py-3.5 text-sm font-medium text-[#101828]">{p.nome}</td>
+                  <td className="px-5 py-3.5 text-xs text-[#667085]">{p.ean}</td>
+                  <td className="px-5 py-3.5 text-sm text-right font-semibold text-[#101828]">
                     {brl(p.preco_venda)}
                   </td>
                   <td className="px-5 py-3.5 text-center">
-                    <div className="inline-flex items-center border border-[#E7E7EC] rounded-[10px] overflow-hidden">
+                    <div className="inline-flex items-center border border-[#E4E7EC] rounded-lg overflow-hidden">
                       <button
                         onClick={() => bump(p.id, -1)}
                         className="w-8 h-[34px] text-[#1A44B4] hover:bg-[#EEF3FF] flex items-center justify-center"
                       >
                         <IconMinus className="w-4 h-4" />
                       </button>
-                      <span className="w-10 text-center font-semibold text-sm border-x border-[#E7E7EC] leading-[34px]">
+                      <span className="w-10 text-center font-semibold text-sm border-x border-[#E4E7EC] leading-[34px]">
                         {copias[p.id]}
                       </span>
                       <button
@@ -366,7 +366,7 @@ function Etiquetas() {
                   <td className="px-5 py-3.5 text-center">
                     <button
                       onClick={() => setCopiaValor(p.id, 0)}
-                      className="p-1.5 rounded-lg text-[#7B7B8A] hover:text-[#C0392B] hover:bg-[#FDECEA]"
+                      className="p-1.5 rounded-lg text-[#667085] hover:text-[#C0392B] hover:bg-[#FDECEA]"
                       title="Remover"
                     >
                       <IconTrash className="w-4 h-4" stroke={1.8} />
@@ -380,7 +380,7 @@ function Etiquetas() {
       </div>
 
       {/* 3. LISTA DE PRODUTOS */}
-      <div className="bg-white border border-[#E7E7EC] rounded-[14px] overflow-hidden print:hidden">
+      <div className="bg-white border border-[#E4E7EC] rounded-xl overflow-hidden print:hidden">
         <table className="w-full">
           <thead>
             <tr>
@@ -394,13 +394,13 @@ function Etiquetas() {
           <tbody>
             {isLoading ? (
               <tr>
-                <td colSpan={5} className="py-10 text-center text-[13px] text-[#7B7B8A]">
+                <td colSpan={5} className="py-10 text-center text-[13px] text-[#667085]">
                   Carregando...
                 </td>
               </tr>
             ) : filtered.length === 0 ? (
               <tr>
-                <td colSpan={5} className="py-10 text-center text-[13px] text-[#7B7B8A]">
+                <td colSpan={5} className="py-10 text-center text-[13px] text-[#667085]">
                   Nenhum produto encontrado.
                 </td>
               </tr>
@@ -412,36 +412,36 @@ function Etiquetas() {
                 return (
                   <tr
                     key={p.id}
-                    className="border-b border-[#E7E7EC] last:border-0 hover:bg-[#FAFAFD]"
+                    className="border-b border-[#E4E7EC] last:border-0 hover:bg-[#FAFAFD]"
                   >
                     <td className="px-5 py-3.5 text-sm font-medium text-[#1A44B4]">
                       {p.nome}
                       {noEan && (
-                        <span className="text-xs text-[#7B7B8A] font-normal"> (sem EAN)</span>
+                        <span className="text-xs text-[#667085] font-normal"> (sem EAN)</span>
                       )}
                     </td>
-                    <td className="px-5 py-3.5 text-xs text-[#7B7B8A]">{p.ean || "—"}</td>
+                    <td className="px-5 py-3.5 text-xs text-[#667085]">{p.ean || "—"}</td>
                     <td
                       className={cn(
                         "px-5 py-3.5 text-sm text-center font-medium",
-                        est <= 1 ? "text-[#B4451F]" : "text-[#1A1A2E]",
+                        est <= 1 ? "text-[#B4451F]" : "text-[#101828]",
                       )}
                     >
                       {est}
                     </td>
-                    <td className="px-5 py-3.5 text-sm text-right font-semibold text-[#1A1A2E]">
+                    <td className="px-5 py-3.5 text-sm text-right font-semibold text-[#101828]">
                       {brl(p.preco_venda)}
                     </td>
                     <td className="px-5 py-3.5 text-center">
                       {noEan ? (
-                        <span className="text-xs text-[#7B7B8A]">indisponível</span>
+                        <span className="text-xs text-[#667085]">indisponível</span>
                       ) : (
                         <input
                           type="number"
                           min={0}
                           value={val}
                           onChange={(e) => setCopiaValor(p.id, parseInt(e.target.value) || 0)}
-                          className="w-14 h-9 text-center border border-[#E7E7EC] rounded-[9px] font-semibold text-sm outline-none focus:border-[#1A56DB]"
+                          className="w-14 h-9 text-center border border-[#E4E7EC] rounded-[9px] font-semibold text-sm outline-none focus:border-[#1A56DB]"
                         />
                       )}
                     </td>

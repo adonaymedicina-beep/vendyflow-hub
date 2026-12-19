@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { GridTable, Pill, StatStrip, V2Card } from "@/components/layout/v2";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -145,17 +146,13 @@ function EstoqueInteligente() {
           <p className="text-sm text-[#475467]">Compre na hora certa: nem falta, nem sobra.</p>
         </div>
         <div className="flex items-center gap-3">
-          <Button
-            onClick={exportar}
-            variant="outline"
-            className="font-black gap-2 h-12 rounded-xl border-slate-200"
-          >
+          <Button onClick={exportar} variant="outline" className="font-semibold gap-2">
             <Download className="w-5 h-5" /> Exportar Lista
           </Button>
           <Button
             onClick={() => recalcular.mutate()}
             disabled={recalcular.isPending}
-            className="bg-blue-600 hover:bg-blue-700 text-white font-black gap-2 h-12 rounded-xl shadow-lg shadow-blue-100"
+            className="bg-[#1A56DB] hover:bg-[#1A44B4] text-white font-semibold gap-2"
           >
             {recalcular.isPending ? (
               <RefreshCw className="w-5 h-5 animate-spin" />
@@ -167,120 +164,75 @@ function EstoqueInteligente() {
         </div>
       </div>
 
+      <StatStrip
+        items={[
+          ["Produtos analisados", String(stats.total)],
+          ["Repor urgente", String(stats.urgentes), "acabam em poucos dias"],
+          ["Produtos parados", `${stats.pctParados}%`, `${stats.parados} sem giro`],
+        ]}
+      />
+
       <div className="flex flex-wrap gap-2">
         {FILTROS.map((f) => (
-          <Button
+          <button
             key={f.id}
-            size="sm"
-            variant={filtro === f.id ? "default" : "outline"}
             onClick={() => setFiltro(f.id)}
-            className="font-black rounded-xl"
+            className={cn(
+              "rounded-full border px-3.5 py-1.5 text-sm font-medium",
+              filtro === f.id
+                ? "bg-[#101828] border-[#101828] text-white"
+                : "bg-white border-[#D0D5DD] text-[#344054]",
+            )}
           >
             {f.label}
-          </Button>
+          </button>
         ))}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <div className="lg:col-span-2">
-          <Card className="border-none shadow-sm bg-white rounded-3xl overflow-hidden">
-            <CardHeader className="p-6">
-              <CardTitle className="text-lg font-black flex items-center gap-2">
-                Recomendações da Lu-Bot
-              </CardTitle>
-              <CardDescription className="font-bold">
-                Ações sugeridas baseadas no giro e vendas reais
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="p-0">
-              <ScrollArea className="h-[500px]">
-                {isLoading ? (
-                  <div className="p-10 text-center text-slate-400 font-bold">Carregando...</div>
-                ) : filtered.length === 0 ? (
-                  <div className="p-10 text-center text-slate-400 font-bold flex flex-col items-center gap-3">
-                    <Package className="w-10 h-10" />
-                    {items.length === 0
-                      ? "Nenhuma análise ainda. Clique em Atualizar."
-                      : "Nenhum produto neste filtro."}
-                  </div>
-                ) : (
-                  <div className="divide-y divide-slate-50">
-                    {filtered.map((rec: any) => (
-                      <div
-                        key={rec.id}
-                        className="p-6 flex items-center justify-between hover:bg-slate-50 transition-all"
-                      >
-                        <div className="flex items-center gap-4">
-                          <div className="w-10 h-10 bg-slate-100 rounded-xl flex items-center justify-center">
-                            {iconFor(rec.recomendacao)}
-                          </div>
-                          <div>
-                            <h4 className="font-black text-slate-900">
-                              {(rec.produtos as any)?.nome ?? "Produto"}
-                            </h4>
-                            <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">
-                              Estoque: {rec.estoque_atual} • 30d: {rec.vendas_30d}
-                            </p>
-                          </div>
-                        </div>
-                        <div className="text-right max-w-[240px]">
-                          <Badge
-                            className={cn(
-                              "font-black text-[10px] uppercase tracking-widest px-3 py-1 mb-2 border-none",
-                              badgeClass(rec.recomendacao),
-                            )}
-                          >
-                            {rec.recomendacao.replace("_", " ")}
-                          </Badge>
-                          <p className="text-[10px] font-bold text-slate-400 italic">
-                            {rec.justificativa}
-                          </p>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </ScrollArea>
-            </CardContent>
-          </Card>
-        </div>
-
-        <div className="space-y-8">
-          <Card className="border-none shadow-sm bg-[#0D1B3E] text-white rounded-3xl p-6 relative overflow-hidden">
-            <div className="absolute top-0 right-0 p-4 opacity-10">
-              <BrainCircuit className="w-32 h-32" />
-            </div>
-            <div className="relative z-10">
-              <h3 className="text-lg font-black mb-4 flex items-center gap-2">
-                <Sparkles className="w-5 h-5 text-blue-400" /> Insights
-              </h3>
-              <div className="space-y-4">
-                <div className="p-4 bg-white/5 rounded-2xl border border-white/10">
-                  <div className="text-[10px] font-black uppercase tracking-widest text-white/50 mb-1">
-                    Total Analisado
-                  </div>
-                  <div className="text-2xl font-black">{stats.total}</div>
-                </div>
-                <div className="p-4 bg-white/5 rounded-2xl border border-white/10">
-                  <div className="text-[10px] font-black uppercase tracking-widest text-white/50 mb-1">
-                    Repor Urgente
-                  </div>
-                  <div className="text-2xl font-black">{stats.urgentes}</div>
-                </div>
-                <div className="p-4 bg-white/5 rounded-2xl border border-white/10">
-                  <div className="text-[10px] font-black uppercase tracking-widest text-white/50 mb-1">
-                    Produtos Parados
-                  </div>
-                  <div className="text-2xl font-black">{stats.pctParados}%</div>
-                  <p className="text-[10px] font-bold text-red-400 mt-1 uppercase tracking-widest">
-                    {stats.parados} produtos sem giro
-                  </p>
-                </div>
-              </div>
-            </div>
-          </Card>
-        </div>
-      </div>
+      <V2Card title="O que repor primeiro" right="Calculado com as vendas reais">
+        {isLoading ? (
+          <p className="py-8 text-center text-sm text-[#667085]">Carregando...</p>
+        ) : (
+          <GridTable
+            cols={[
+              ["Produto", "1.3fr"],
+              ["Estoque", "80px"],
+              ["Vendas 30 dias", "110px"],
+              ["Sugestão", "130px"],
+              ["Motivo", "1.4fr"],
+            ]}
+            empty={
+              items.length === 0
+                ? "Nenhuma análise ainda. Clique em Atualizar Análise."
+                : "Nenhum produto neste filtro."
+            }
+            rows={filtered.map((rec: any) => ({
+              key: rec.id,
+              cells: [
+                <span className="font-semibold text-[#101828]">
+                  {(rec.produtos as any)?.nome ?? "Produto"}
+                </span>,
+                <span>{rec.estoque_atual}</span>,
+                <span>{rec.vendas_30d}</span>,
+                <Pill
+                  tone={
+                    rec.recomendacao === "repor_urgente"
+                      ? "red"
+                      : rec.recomendacao === "liquidar"
+                        ? "amber"
+                        : rec.recomendacao === "promover"
+                          ? "blue"
+                          : "green"
+                  }
+                >
+                  {rec.recomendacao.replace("_", " ")}
+                </Pill>,
+                <span className="text-[#667085]">{rec.justificativa}</span>,
+              ],
+            }))}
+          />
+        )}
+      </V2Card>
     </div>
   );
 }

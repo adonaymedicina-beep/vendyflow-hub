@@ -29,6 +29,7 @@ import { toDateISO } from "@/lib/format";
 import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/hooks/use-tenant";
 
+import { GridTable, Pill, V2Card } from "@/components/layout/v2";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -135,58 +136,71 @@ function ComprasPage() {
         </Button>
       </header>
 
-      <Card className="border border-slate-200 rounded-2xl overflow-hidden">
-        {isLoading ? (
-          <div className="p-10 flex items-center justify-center text-slate-400 text-xs">
-            <IconLoader2 className="w-4 h-4 mr-2 animate-spin" stroke={1.5} />
-            Carregando compras…
-          </div>
-        ) : compras.length === 0 ? (
-          <EmptyState onNew={() => setDialogOpen(true)} />
-        ) : (
-          <div className="divide-y divide-slate-100">
-            <div className="grid grid-cols-12 px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide bg-slate-50">
-              <div className="col-span-4">Fornecedor</div>
-              <div className="col-span-2">Data</div>
-              <div className="col-span-3">Documento</div>
-              <div className="col-span-3 text-right">Valor total</div>
+      <div className="grid gap-4 lg:grid-cols-[1.5fr_1fr] items-start">
+        <V2Card title="Compras registradas" right={`${compras.length} no total`}>
+          {isLoading ? (
+            <div className="p-6 flex items-center justify-center text-[#667085] text-sm">
+              <IconLoader2 className="w-4 h-4 mr-2 animate-spin" stroke={1.5} />
+              Carregando compras…
             </div>
-            {compras.map((c: any) => (
-              <div
-                key={c.id}
-                className="grid grid-cols-12 px-4 py-3 items-center text-sm hover:bg-slate-50"
-              >
-                <div className="col-span-4">
-                  <div className="font-semibold text-slate-800">{c.fornecedor?.nome ?? "—"}</div>
-                  {!c.processada && (
-                    <div className="text-xs text-amber-600 mt-0.5">Pendente de processamento</div>
-                  )}
-                </div>
-                <div className="col-span-2 text-slate-600 text-xs">
-                  {new Date(c.data_compra).toLocaleDateString("pt-BR")}
-                </div>
-                <div className="col-span-3">
-                  {c.possui_documento_fiscal ? (
-                    <Badge className="bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold text-xs hover:bg-emerald-50">
-                      <IconFileInvoice className="w-3 h-3 mr-1" stroke={1.5} />
-                      Com nota fiscal
-                      {c.numero_nota_fiscal ? ` #${c.numero_nota_fiscal}` : ""}
-                    </Badge>
+          ) : (
+            <GridTable
+              cols={[
+                ["Fornecedor", "1.2fr"],
+                ["Data", "90px"],
+                ["Documento", "1.2fr"],
+                ["Valor", "110px"],
+                ["Situação", "110px"],
+              ]}
+              empty="Nenhuma compra registrada. Comece registrando a primeira entrada de mercadoria."
+              rows={compras.map((c: any) => ({
+                key: c.id,
+                cells: [
+                  <span className="font-semibold text-[#101828]">{c.fornecedor?.nome ?? "—"}</span>,
+                  <span>{new Date(c.data_compra).toLocaleDateString("pt-BR")}</span>,
+                  c.possui_documento_fiscal ? (
+                    <span>NF{c.numero_nota_fiscal ? ` ${c.numero_nota_fiscal}` : ""}</span>
                   ) : (
-                    <Badge className="bg-amber-50 text-amber-700 border border-amber-200 font-semibold text-xs hover:bg-amber-50">
-                      <IconFileOff className="w-3 h-3 mr-1" stroke={1.5} />
-                      Sem documento fiscal
-                    </Badge>
-                  )}
-                </div>
-                <div className="col-span-3 text-right font-semibold text-slate-800">
-                  {brl(c.valor_total_cents ?? 0)}
-                </div>
-              </div>
-            ))}
+                    <span className="text-[#667085]">Sem nota fiscal</span>
+                  ),
+                  <span className="font-semibold">{brl(c.valor_total_cents ?? 0)}</span>,
+                  c.processada ? (
+                    <Pill tone="green">Recebido</Pill>
+                  ) : (
+                    <Pill tone="amber">Pendente</Pill>
+                  ),
+                ],
+              }))}
+            />
+          )}
+        </V2Card>
+        <V2Card title="Receber mercadoria">
+          <div className="space-y-3 text-sm text-[#475467]">
+            <p>
+              <b className="text-[#101828]">1.</b> Clique em “Nova Compra” e escolha o fornecedor e
+              a loja de destino.
+            </p>
+            <p>
+              <b className="text-[#101828]">2.</b> Adicione as peças com quantidade e custo; informe
+              a nota fiscal, se houver.
+            </p>
+            <p>
+              <b className="text-[#101828]">3.</b> Ao confirmar, o estoque sobe e o custo é
+              atualizado.
+            </p>
+            <div className="rounded-lg bg-[#EEF3FF] px-3 py-2 text-[#1A44B4]">
+              Ao confirmar, o estoque sobe, o custo médio é recalculado e as etiquetas ficam prontas
+              para imprimir.
+            </div>
+            <Button
+              onClick={() => setDialogOpen(true)}
+              className="w-full bg-[#1A56DB] hover:bg-[#1A44B4] text-white font-semibold"
+            >
+              Nova compra
+            </Button>
           </div>
-        )}
-      </Card>
+        </V2Card>
+      </div>
 
       {dialogOpen && (
         <NovaCompraDialog open={dialogOpen} onOpenChange={setDialogOpen} tenantId={tenantId} />

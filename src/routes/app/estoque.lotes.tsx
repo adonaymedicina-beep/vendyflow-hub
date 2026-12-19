@@ -15,6 +15,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/hooks/use-tenant";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { GridTable, Pill, StatStrip, V2Card } from "@/components/layout/v2";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -207,82 +208,64 @@ function LotesPage() {
         </Dialog>
       </div>
 
-      <div className="grid grid-cols-3 gap-4">
-        <Card>
-          <CardContent className="p-6">
-            <p className="text-xs text-slate-500 uppercase font-bold">Total de lotes</p>
-            <p className="text-3xl font-black mt-2">{lotes.length}</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-6">
-            <p className="text-xs text-slate-500 uppercase font-bold flex items-center gap-2">
-              <AlertTriangle className="w-3 h-3 text-amber-500" /> Vencendo em 30 dias
-            </p>
-            <p className="text-3xl font-black mt-2 text-amber-600">{vencendo}</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-6">
-            <p className="text-xs text-slate-500 uppercase font-bold">Unidades totais</p>
-            <p className="text-3xl font-black mt-2">
-              {lotes.reduce((s, l) => s + (l.quantidade || 0), 0)}
-            </p>
-          </CardContent>
-        </Card>
-      </div>
+      <StatStrip
+        items={[
+          ["Lotes ativos", String(lotes.length)],
+          ["Vencendo em 30 dias", String(vencendo), "precisam de atenção"],
+          ["Peças nos lotes", String(lotes.reduce((s, l) => s + (l.quantidade || 0), 0))],
+        ]}
+      />
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Lotes em estoque</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Produto</TableHead>
-                <TableHead>Lote</TableHead>
-                <TableHead>Qtd</TableHead>
-                <TableHead>Validade</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Fornecedor</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {lotes.map((l) => {
-                const d = diasParaVencer(l.data_validade);
-                const status = d === null ? null : d < 0 ? "vencido" : d <= 30 ? "vencendo" : "ok";
-                return (
-                  <TableRow key={l.id}>
-                    <TableCell className="font-semibold">{l.produtos?.nome}</TableCell>
-                    <TableCell>{l.codigo_lote}</TableCell>
-                    <TableCell>{l.quantidade}</TableCell>
-                    <TableCell>
-                      {l.data_validade
-                        ? new Date(l.data_validade).toLocaleDateString("pt-BR")
-                        : "—"}
-                    </TableCell>
-                    <TableCell>
-                      {status === "vencido" && <Badge variant="destructive">Vencido</Badge>}
-                      {status === "vencendo" && <Badge className="bg-amber-500">{d}d</Badge>}
-                      {status === "ok" && <Badge variant="secondary">OK</Badge>}
-                      {status === null && <span className="text-slate-400">—</span>}
-                    </TableCell>
-                    <TableCell>{l.fornecedor || "—"}</TableCell>
-                  </TableRow>
-                );
-              })}
-              {lotes.length === 0 && (
-                <TableRow>
-                  <TableCell colSpan={6} className="text-center text-slate-400 py-8">
-                    Nenhum lote registrado
-                  </TableCell>
-                </TableRow>
-              )}
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
+      <V2Card title="Lotes" right={`${lotes.length} lotes ativos`}>
+        <GridTable
+          cols={[
+            ["Lote", "1.4fr"],
+            ["Validade", "100px"],
+            ["Peças", "80px"],
+            ["Custo", "100px"],
+            ["Situação", "110px"],
+          ]}
+          empty="Nenhum lote registrado. Use “Novo lote” para começar."
+          rows={lotes.map((l) => {
+            const d = diasParaVencer(l.data_validade);
+            const status = d === null ? null : d < 0 ? "vencido" : d <= 30 ? "vencendo" : "ok";
+            return {
+              key: l.id,
+              cells: [
+                <div>
+                  <span className="font-semibold text-[#101828]">{l.produtos?.nome}</span>
+                  <span className="text-[#667085]">
+                    {" · "}
+                    {l.codigo_lote}
+                    {l.fornecedor ? ` · ${l.fornecedor}` : ""}
+                  </span>
+                </div>,
+                <span>
+                  {l.data_validade ? new Date(l.data_validade).toLocaleDateString("pt-BR") : "—"}
+                </span>,
+                <span>{l.quantidade}</span>,
+                <span>
+                  {l.custo_unitario
+                    ? (l.custo_unitario / 100).toLocaleString("pt-BR", {
+                        style: "currency",
+                        currency: "BRL",
+                      })
+                    : "—"}
+                </span>,
+                status === "vencido" ? (
+                  <Pill tone="red">Vencido</Pill>
+                ) : status === "vencendo" ? (
+                  <Pill tone="amber">{d} dias</Pill>
+                ) : status === "ok" ? (
+                  <Pill tone="green">Em venda</Pill>
+                ) : (
+                  <span className="text-[#667085]">—</span>
+                ),
+              ],
+            };
+          })}
+        />
+      </V2Card>
     </div>
   );
 }

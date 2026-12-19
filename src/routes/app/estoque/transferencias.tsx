@@ -15,6 +15,7 @@ import { ArrowRightLeft, Plus, Search, ArrowRight, AlertCircle } from "lucide-re
 
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { GridTable, Pill, V2Card } from "@/components/layout/v2";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -94,134 +95,66 @@ function TransferenciasEstoque() {
           </Button>
         </div>
 
-        <Alert className="border-amber-200 bg-amber-50 text-amber-900">
-          <AlertCircle className="h-4 w-4 !text-amber-600" />
-          <AlertTitle className="font-black">Registro de solicitação</AlertTitle>
-          <AlertDescription className="text-amber-800">
-            As transferências registram o pedido de movimentação entre lojas para controle e
-            histórico. A baixa automática de estoque por loja está em desenvolvimento — por
-            enquanto, ajuste o estoque manualmente na loja de origem e destino após a transferência
-            física.
-          </AlertDescription>
-        </Alert>
-
-        <div className="grid grid-cols-1 gap-6">
-          <Card className="border-none shadow-sm bg-white">
-            <CardContent className="pt-6">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-                  Total Transferido
-                </span>
-                <ArrowRightLeft className="w-4 h-4 text-slate-400" />
+        <div className="grid gap-4 lg:grid-cols-[1.5fr_1fr] items-start">
+          <V2Card title="Transferências entre lojas" right="Últimos registros">
+            <GridTable
+              cols={[
+                ["Data", "80px"],
+                ["Produto", "1.2fr"],
+                ["De → Para", "1.4fr"],
+                ["Peças", "70px"],
+                ["Situação", "110px"],
+                ["", "80px"],
+              ]}
+              empty="Nenhuma transferência registrada."
+              rows={(transferencias ?? []).map((t) => ({
+                key: t.id,
+                cells: [
+                  <span>{new Date(t.created_at || "").toLocaleDateString("pt-BR")}</span>,
+                  <span className="font-semibold text-[#101828]">{(t.produto as any)?.nome}</span>,
+                  <span>
+                    {(t.loja_origem as any)?.nome} → {(t.loja_destino as any)?.nome}
+                  </span>,
+                  <span>{t.quantidade}</span>,
+                  t.status === "concluido" ? (
+                    <Pill tone="green">Recebida</Pill>
+                  ) : t.status === "enviado" ? (
+                    <Pill tone="blue">A caminho</Pill>
+                  ) : (
+                    <Pill tone="gray">{t.status}</Pill>
+                  ),
+                  <button
+                    className="text-sm font-semibold text-[#1A56DB] hover:underline"
+                    onClick={() => setDetalheTransferencia(t)}
+                  >
+                    Detalhes
+                  </button>,
+                ],
+              }))}
+            />
+          </V2Card>
+          <V2Card title="Nova transferência">
+            <div className="space-y-3 text-sm text-[#475467]">
+              <p>
+                Já enviadas:{" "}
+                <b className="text-[#101828]">
+                  {transferencias?.reduce((acc, t) => acc + (t.quantidade || 0), 0) || 0} peças
+                </b>{" "}
+                no total.
+              </p>
+              <div className="rounded-lg bg-[#EEF3FF] px-3 py-2 text-[#1A44B4]">
+                A transferência registra o pedido entre lojas. Ajuste o estoque na origem e no
+                destino após a movimentação física.
               </div>
-              <div className="text-2xl font-black text-slate-900">
-                {transferencias?.reduce((acc, t) => acc + (t.quantidade || 0), 0) || 0} un
-              </div>
-            </CardContent>
-          </Card>
+              <Button
+                onClick={() => setIsTransferModalOpen(true)}
+                className="w-full bg-[#1A56DB] hover:bg-[#1A44B4] text-white font-semibold"
+              >
+                Enviar
+              </Button>
+            </div>
+          </V2Card>
         </div>
-
-        <Card className="border-none shadow-sm bg-white rounded-[32px] overflow-hidden">
-          <CardHeader className="p-8 pb-4">
-            <div className="flex items-center justify-between">
-              <CardTitle className="text-sm font-black uppercase tracking-widest text-slate-400">
-                Histórico de Movimentações
-              </CardTitle>
-              <div className="relative w-64">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                <Input
-                  placeholder="Buscar produto..."
-                  className="pl-9 h-10 bg-slate-50 border-none rounded-xl text-xs font-bold"
-                />
-              </div>
-            </div>
-          </CardHeader>
-          <CardContent className="p-0">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse">
-                <thead>
-                  <tr className="bg-slate-50/50">
-                    <th className="px-8 py-4 font-black text-[10px] uppercase text-slate-400">
-                      Data
-                    </th>
-                    <th className="px-8 py-4 font-black text-[10px] uppercase text-slate-400">
-                      Produto
-                    </th>
-                    <th className="px-8 py-4 font-black text-[10px] uppercase text-slate-400">
-                      Origem → Destino
-                    </th>
-                    <th className="px-8 py-4 font-black text-[10px] uppercase text-slate-400">
-                      Qtd
-                    </th>
-                    <th className="px-8 py-4 font-black text-[10px] uppercase text-slate-400">
-                      Status
-                    </th>
-                    <th className="px-8 py-4 font-black text-[10px] uppercase text-slate-400">
-                      Ações
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-50">
-                  {transferencias?.map((t) => (
-                    <tr key={t.id} className="hover:bg-slate-50 transition-colors">
-                      <td className="px-8 py-4 text-xs font-bold text-slate-500">
-                        {new Date(t.created_at || "").toLocaleDateString("pt-BR")}
-                      </td>
-                      <td className="px-8 py-4">
-                        <div className="flex flex-col">
-                          <span className="text-sm font-black text-slate-900">
-                            {(t.produto as any)?.nome}
-                          </span>
-                          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                            ID: {t.id.slice(0, 8)}
-                          </span>
-                        </div>
-                      </td>
-                      <td className="px-8 py-4">
-                        <div className="flex items-center gap-2 text-xs font-black text-slate-600">
-                          <span className="bg-slate-100 px-2 py-1 rounded-lg">
-                            {(t.loja_origem as any)?.nome}
-                          </span>
-                          <ArrowRight className="w-3 h-3 text-slate-300" />
-                          <span className="bg-blue-50 text-blue-600 px-2 py-1 rounded-lg">
-                            {(t.loja_destino as any)?.nome}
-                          </span>
-                        </div>
-                      </td>
-                      <td className="px-8 py-4">
-                        <span className="text-sm font-black text-slate-900">{t.quantidade} un</span>
-                      </td>
-                      <td className="px-8 py-4">
-                        <Badge
-                          className={cn(
-                            "font-black text-[9px] uppercase tracking-widest px-2 py-0.5 border-none",
-                            t.status === "concluido"
-                              ? "bg-emerald-100 text-emerald-600"
-                              : t.status === "enviado"
-                                ? "bg-blue-100 text-blue-600"
-                                : "bg-slate-100 text-slate-500",
-                          )}
-                        >
-                          {t.status}
-                        </Badge>
-                      </td>
-                      <td className="px-8 py-4">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="font-black text-blue-600"
-                          onClick={() => setDetalheTransferencia(t)}
-                        >
-                          Ver Detalhes
-                        </Button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </CardContent>
-        </Card>
 
         <TransferModal
           open={isTransferModalOpen}

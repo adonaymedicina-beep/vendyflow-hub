@@ -15,6 +15,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/hooks/use-tenant";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { GridTable, Pill, StatStrip, V2Card } from "@/components/layout/v2";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -210,85 +211,51 @@ function UpsellPage() {
         </Dialog>
       </div>
 
-      <div className="grid grid-cols-3 gap-4">
-        <Card>
-          <CardContent className="p-6">
-            <p className="text-xs text-slate-500 uppercase font-bold">Regras ativas</p>
-            <p className="text-3xl font-black mt-2">{regras.filter((r) => r.ativo).length}</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-6">
-            <p className="text-xs text-slate-500 uppercase font-bold">Sugestões aceitas</p>
-            <p className="text-3xl font-black mt-2">{aceitos}</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-6">
-            <p className="text-xs text-slate-500 uppercase font-bold flex items-center gap-2">
-              <TrendingUp className="w-3 h-3" /> Ganho gerado
-            </p>
-            <p className="text-3xl font-black mt-2 text-emerald-600">
-              R$ {(ganho / 100).toFixed(2)}
-            </p>
-          </CardContent>
-        </Card>
-      </div>
+      <StatStrip
+        items={[
+          ["Regras ativas", String(regras.filter((r) => r.ativo).length)],
+          ["Sugestões aceitas", String(aceitos)],
+          ["Ganho gerado", `R$ ${(ganho / 100).toFixed(2).replace(".", ",")}`],
+        ]}
+      />
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Regras configuradas</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Quando vender</TableHead>
-                <TableHead>Sugerir</TableHead>
-                <TableHead>Desconto</TableHead>
-                <TableHead>Prioridade</TableHead>
-                <TableHead>Ativo</TableHead>
-                <TableHead></TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {regras.map((r) => (
-                <TableRow key={r.id}>
-                  <TableCell className="font-semibold">{r.ancora?.nome}</TableCell>
-                  <TableCell>{r.sugerido?.nome}</TableCell>
-                  <TableCell>
-                    <Badge variant="secondary">{r.desconto_percentual}%</Badge>
-                  </TableCell>
-                  <TableCell>{r.prioridade}</TableCell>
-                  <TableCell>
-                    <Switch checked={r.ativo} onCheckedChange={() => toggle(r.id, r.ativo)} />
-                  </TableCell>
-                  <TableCell>
-                    <ConfirmDelete
-                      item="regra de upsell"
-                      description="Esta regra será removida. Histórico de eventos é preservado."
-                      onConfirm={async () => {
-                        await remover(r.id);
-                      }}
-                    >
-                      <Button variant="ghost" size="icon">
-                        <Trash2 className="w-4 h-4 text-red-500" />
-                      </Button>
-                    </ConfirmDelete>
-                  </TableCell>
-                </TableRow>
-              ))}
-              {regras.length === 0 && (
-                <TableRow>
-                  <TableCell colSpan={6} className="text-center text-slate-400 py-8">
-                    Nenhuma regra configurada
-                  </TableCell>
-                </TableRow>
-              )}
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
+      <V2Card title="Combinações que mais vendem" right="Regras configuradas">
+        <GridTable
+          cols={[
+            ["Quem compra", "1.1fr"],
+            ["Também leva", "1.1fr"],
+            ["Desconto", "90px"],
+            ["Prioridade", "90px"],
+            ["Ativa", "70px"],
+            ["", "50px"],
+          ]}
+          empty="Nenhuma regra configurada. Use “Nova regra” para começar."
+          rows={regras.map((r) => ({
+            key: r.id,
+            cells: [
+              <span className="font-semibold text-[#101828]">{r.ancora?.nome}</span>,
+              <span>{r.sugerido?.nome}</span>,
+              <Pill tone="gray">{r.desconto_percentual}%</Pill>,
+              <span>{r.prioridade}</span>,
+              <Switch checked={r.ativo} onCheckedChange={() => toggle(r.id, r.ativo)} />,
+              <ConfirmDelete
+                item="regra de upsell"
+                description="Esta regra será removida. Histórico de eventos é preservado."
+                onConfirm={async () => {
+                  await remover(r.id);
+                }}
+              >
+                <Button variant="ghost" size="icon">
+                  <Trash2 className="w-4 h-4 text-red-500" />
+                </Button>
+              </ConfirmDelete>,
+            ],
+          }))}
+        />
+        <div className="mt-4 rounded-lg bg-[#EEF3FF] px-3 py-2 text-sm text-[#1A44B4]">
+          A sugestão aparece no PDV e a vendedora decide. Dá para ligar ou desligar cada regra.
+        </div>
+      </V2Card>
     </div>
   );
 }

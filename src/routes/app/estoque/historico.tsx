@@ -89,12 +89,12 @@ function HistoricoEstoquePage() {
     termoBusca: string;
     filtrosAplicados: boolean;
   }>({
-    dataInicio: "",
-    dataFim: "",
+    dataInicio: toISODate(primeiroDia),
+    dataFim: toISODate(hoje),
     lojaId: null,
     autorId: null,
     termoBusca: "",
-    filtrosAplicados: false,
+    filtrosAplicados: true,
   });
 
   // Lojas do tenant
@@ -194,15 +194,15 @@ function HistoricoEstoquePage() {
       </div>
 
       {/* Card de filtros */}
-      <div className="bg-white border border-[#E5E7EB] rounded-[14px] p-4 md:p-5 space-y-3">
+      <div className="bg-white border border-[#E4E7EC] rounded-xl p-4 md:p-5 space-y-3">
         {/* Linha 1 — período */}
         <div>
-          <label className="text-[12px] font-semibold text-[#1A44B4] block mb-1.5">Período</label>
+          <label className="text-[12px] font-medium text-[#344054] block mb-1.5">Período</label>
           <Popover>
             <PopoverTrigger asChild>
               <button
                 type="button"
-                className="flex items-center gap-2 border border-[#E5E7EB] bg-white rounded-full px-3 h-9 text-[12px] font-semibold text-[#0D1117] hover:bg-[#F9FAFB]"
+                className="flex items-center gap-2 border border-[#E4E7EC] bg-white rounded-full px-3 h-9 text-[12px] font-semibold text-[#101828] hover:bg-[#F9FAFB]"
               >
                 <IconCalendar size={14} stroke={1.75} color={PRIMARY} />
                 {rangeLabel}
@@ -237,9 +237,9 @@ function HistoricoEstoquePage() {
         <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
           {lojas.length > 1 && (
             <div className="md:col-span-3">
-              <label className="text-[12px] font-semibold text-[#1A44B4] block mb-1.5">Loja</label>
+              <label className="text-[12px] font-medium text-[#344054] block mb-1.5">Loja</label>
               <Select value={lojaId} onValueChange={setLojaId}>
-                <SelectTrigger className="h-9 rounded-[10px] border-[#E5E7EB] bg-white text-[13px]">
+                <SelectTrigger className="h-9 rounded-lg border-[#E4E7EC] bg-white text-[13px]">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -255,11 +255,9 @@ function HistoricoEstoquePage() {
           )}
 
           <div className={cn("md:col-span-3", lojas.length <= 1 && "md:col-span-4")}>
-            <label className="text-[12px] font-semibold text-[#1A44B4] block mb-1.5">
-              Quem fez
-            </label>
+            <label className="text-[12px] font-medium text-[#344054] block mb-1.5">Quem fez</label>
             <Select value={autorId} onValueChange={setAutorId}>
-              <SelectTrigger className="h-9 rounded-[10px] border-[#E5E7EB] bg-white text-[13px]">
+              <SelectTrigger className="h-9 rounded-lg border-[#E4E7EC] bg-white text-[13px]">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -274,7 +272,7 @@ function HistoricoEstoquePage() {
           </div>
 
           <div className={cn("md:col-span-6", lojas.length <= 1 && "md:col-span-8")}>
-            <label className="text-[12px] font-semibold text-[#1A44B4] block mb-1.5">
+            <label className="text-[12px] font-medium text-[#344054] block mb-1.5">
               Produto, SKU ou código de barras
             </label>
             <div className="relative">
@@ -288,7 +286,7 @@ function HistoricoEstoquePage() {
                 value={termoBusca}
                 onChange={(e) => setTermoBusca(e.target.value)}
                 placeholder="Digite o nome, SKU ou código de barras..."
-                className="pl-8 h-9 rounded-[10px] border-[#E5E7EB] bg-white text-[13px]"
+                className="pl-8 h-9 rounded-lg border-[#E4E7EC] bg-white text-[13px]"
               />
             </div>
           </div>
@@ -299,7 +297,7 @@ function HistoricoEstoquePage() {
           <button
             type="button"
             onClick={limpar}
-            className="flex items-center gap-1.5 h-9 px-3 rounded-[10px] border border-[#E5E7EB] bg-white text-[13px] font-semibold text-[#0D1117] hover:bg-[#F9FAFB]"
+            className="flex items-center gap-1.5 h-9 px-3 rounded-lg border border-[#E4E7EC] bg-white text-[13px] font-semibold text-[#101828] hover:bg-[#F9FAFB]"
           >
             <IconX size={14} stroke={1.75} />
             Limpar
@@ -308,7 +306,7 @@ function HistoricoEstoquePage() {
             type="button"
             onClick={aplicar}
             disabled={!range?.from || !range?.to}
-            className="flex items-center gap-1.5 h-9 px-4 rounded-[10px] text-[13px] font-semibold text-white disabled:opacity-60"
+            className="flex items-center gap-1.5 h-9 px-4 rounded-lg text-[13px] font-semibold text-white disabled:opacity-60"
             style={{ backgroundColor: PRIMARY }}
           >
             <IconFilter size={14} stroke={1.75} />
@@ -319,14 +317,14 @@ function HistoricoEstoquePage() {
 
       {/* Empty state inicial */}
       {!aplicados.filtrosAplicados && (
-        <div className="bg-white border border-[#E5E7EB] rounded-[14px] p-10 flex flex-col items-center text-center">
+        <div className="bg-white border border-[#E4E7EC] rounded-xl p-10 flex flex-col items-center text-center">
           <div
-            className="w-14 h-14 rounded-[14px] flex items-center justify-center mb-3"
+            className="w-14 h-14 rounded-xl flex items-center justify-center mb-3"
             style={{ backgroundColor: PRIMARY_BG }}
           >
             <IconFilter size={26} stroke={1.75} color={PRIMARY} />
           </div>
-          <div className="text-[15px] font-semibold text-[#0D1117]">
+          <div className="text-[15px] font-semibold text-[#101828]">
             Selecione os filtros e clique em Filtrar
           </div>
           <div className="text-[12px] text-[#6B7280] mt-1 max-w-md">
@@ -369,7 +367,7 @@ function ResultadosSection({
 }) {
   if (isFetching && diasOrdenados.length === 0) {
     return (
-      <div className="bg-white border border-[#E5E7EB] rounded-[14px] p-10 text-center text-[13px] text-[#6B7280]">
+      <div className="bg-white border border-[#E4E7EC] rounded-xl p-10 text-center text-[13px] text-[#6B7280]">
         Carregando...
       </div>
     );
@@ -393,9 +391,9 @@ function ResultadosSection({
 
       {/* Lista por dia */}
       {diasOrdenados.length === 0 ? (
-        <div className="bg-white border border-[#E5E7EB] rounded-[14px] p-10 flex flex-col items-center text-center">
+        <div className="bg-white border border-[#E4E7EC] rounded-xl p-10 flex flex-col items-center text-center">
           <div
-            className="w-14 h-14 rounded-[14px] flex items-center justify-center mb-3"
+            className="w-14 h-14 rounded-xl flex items-center justify-center mb-3"
             style={{ backgroundColor: PRIMARY_BG }}
           >
             <IconSearch size={26} stroke={1.75} color={PRIMARY} />
@@ -417,7 +415,7 @@ function ResultadosSection({
 
 function KpiCard({ label, value, icon }: { label: string; value: number; icon: React.ReactNode }) {
   return (
-    <div className="bg-white border border-[#E5E7EB] rounded-[14px] p-4 flex items-center gap-3">
+    <div className="bg-white border border-[#E4E7EC] rounded-xl p-4 flex items-center gap-3">
       <div
         className="w-11 h-11 rounded-[12px] flex items-center justify-center shrink-0"
         style={{ backgroundColor: PRIMARY_BG }}
@@ -426,7 +424,7 @@ function KpiCard({ label, value, icon }: { label: string; value: number; icon: R
       </div>
       <div className="min-w-0">
         <div className="text-[12px] text-[#6B7280]">{label}</div>
-        <div className="text-[22px] font-semibold text-[#0D1117] leading-tight">{value}</div>
+        <div className="text-[22px] font-semibold text-[#101828] leading-tight">{value}</div>
       </div>
     </div>
   );
@@ -444,7 +442,7 @@ function DiaCard({
   const diaSemana = format(dia.dataRef, "EEEE", { locale: ptBR });
 
   return (
-    <div className="bg-white border border-[#E5E7EB] rounded-[14px] overflow-hidden">
+    <div className="bg-white border border-[#E4E7EC] rounded-xl overflow-hidden">
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
@@ -458,7 +456,7 @@ function DiaCard({
             className={cn("transition-transform", open && "rotate-90")}
           />
           <div className="text-left min-w-0">
-            <div className="text-[14px] font-semibold text-[#0D1117] capitalize">{dataExtenso}</div>
+            <div className="text-[14px] font-semibold text-[#101828] capitalize">{dataExtenso}</div>
             <div className="text-[12px] text-[#6B7280] capitalize">{diaSemana}</div>
           </div>
         </div>
@@ -480,7 +478,7 @@ function DiaCard({
         </div>
       </button>
       {open && (
-        <div className="border-t border-[#E5E7EB] divide-y divide-[#F1F2F4]">
+        <div className="border-t border-[#E4E7EC] divide-y divide-[#F1F2F4]">
           {dia.eventos.map((ev, i) => (
             <EventoLinha key={i} evento={ev} />
           ))}
@@ -498,7 +496,7 @@ function EventoLinha({ evento }: { evento: DiaEvento }) {
       <div className="flex items-center gap-3 px-4 py-3">
         <Thumb kind="cadastro" />
         <div className="flex-1 min-w-0">
-          <div className="text-[14px] font-medium text-[#0D1117] truncate">{p.nome}</div>
+          <div className="text-[14px] font-medium text-[#101828] truncate">{p.nome}</div>
           <div className="text-[12px] text-[#6B7280] truncate">
             SKU {p.sku || "—"} · {p.codigo_barras || "—"} · {p.categoria || "Sem categoria"}
           </div>
@@ -524,7 +522,7 @@ function EventoLinha({ evento }: { evento: DiaEvento }) {
     <div className="flex items-center gap-3 px-4 py-3">
       <Thumb kind={kind} />
       <div className="flex-1 min-w-0">
-        <div className="text-[14px] font-medium text-[#0D1117] truncate">
+        <div className="text-[14px] font-medium text-[#101828] truncate">
           {m.produto.nome || "Produto"}
         </div>
         <div className="text-[12px] text-[#6B7280] truncate">
@@ -623,7 +621,7 @@ function AutorInline({
   if (!temAutor) {
     return (
       <div className="hidden sm:flex flex-col items-end shrink-0 min-w-[70px]">
-        <span className="text-[13px] text-[#0D1117]">—</span>
+        <span className="text-[13px] text-[#101828]">—</span>
         <span className="text-[12px] text-[#6B7280]">{hora}</span>
       </div>
     );
@@ -631,7 +629,7 @@ function AutorInline({
   return (
     <div className="hidden sm:flex items-center gap-2 shrink-0">
       <div className="flex flex-col items-end">
-        <span className="text-[13px] text-[#0D1117] max-w-[140px] truncate">{nome}</span>
+        <span className="text-[13px] text-[#101828] max-w-[140px] truncate">{nome}</span>
         <span className="text-[12px] text-[#6B7280]">{hora}</span>
       </div>
       <div
