@@ -52,9 +52,9 @@ export const Route = createFileRoute("/app/estoque/historico")({
   component: HistoricoEstoquePage,
 });
 
-const PRIMARY = "#4F3EF5";
-const PRIMARY_BG = "#EEEDFE";
-const TEXT_DARK = "#3C3489";
+const PRIMARY = "#1A56DB";
+const PRIMARY_BG = "#EEF3FF";
+const TEXT_DARK = "#1A44B4";
 const SUCCESS = "#0F6E56";
 const SUCCESS_BG = "#E7F4F0";
 
@@ -199,7 +199,7 @@ function HistoricoEstoquePage() {
       <div className="bg-white border border-[#E5E7EB] rounded-[14px] p-4 md:p-5 space-y-3">
         {/* Linha 1 — período */}
         <div>
-          <label className="text-[12px] font-semibold text-[#3C3489] block mb-1.5">Período</label>
+          <label className="text-[12px] font-semibold text-[#1A44B4] block mb-1.5">Período</label>
           <Popover>
             <PopoverTrigger asChild>
               <button
@@ -239,7 +239,7 @@ function HistoricoEstoquePage() {
         <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
           {lojas.length > 1 && (
             <div className="md:col-span-3">
-              <label className="text-[12px] font-semibold text-[#3C3489] block mb-1.5">Loja</label>
+              <label className="text-[12px] font-semibold text-[#1A44B4] block mb-1.5">Loja</label>
               <Select value={lojaId} onValueChange={setLojaId}>
                 <SelectTrigger className="h-9 rounded-[10px] border-[#E5E7EB] bg-white text-[13px]">
                   <SelectValue />
@@ -257,7 +257,7 @@ function HistoricoEstoquePage() {
           )}
 
           <div className={cn("md:col-span-3", lojas.length <= 1 && "md:col-span-4")}>
-            <label className="text-[12px] font-semibold text-[#3C3489] block mb-1.5">
+            <label className="text-[12px] font-semibold text-[#1A44B4] block mb-1.5">
               Quem fez
             </label>
             <Select value={autorId} onValueChange={setAutorId}>
@@ -276,7 +276,7 @@ function HistoricoEstoquePage() {
           </div>
 
           <div className={cn("md:col-span-6", lojas.length <= 1 && "md:col-span-8")}>
-            <label className="text-[12px] font-semibold text-[#3C3489] block mb-1.5">
+            <label className="text-[12px] font-semibold text-[#1A44B4] block mb-1.5">
               Produto, SKU ou código de barras
             </label>
             <div className="relative">

@@ -41,6 +41,8 @@ const SEED_DEFAULTS: Array<{ nome: string; tipo: CustoTipo; ordem: number }> = [
   { nome: "Custo do fornecedor no mês", tipo: "cmv", ordem: 1 },
 ];
 
+const SEM_CUSTOS: Custo[] = [];
+
 export function useCustos() {
   const { tenantId } = useTenant();
   const qc = useQueryClient();
@@ -82,7 +84,7 @@ export function useCustos() {
     })();
   }, [tenantId, query.isLoading, query.data, qc]);
 
-  const custos = query.data ?? [];
+  const custos = query.data ?? SEM_CUSTOS;
 
   const grouped = useMemo(() => {
     return {

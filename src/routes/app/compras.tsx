@@ -7,7 +7,7 @@
  * para efetivar a entrada de estoque e atualização de custo.
  *
  * Design system oficial: @tabler/icons-react (outline), font-semibold máx,
- * mínimo text-xs, sem shadows. Cor primária de referência: #4F3EF5.
+ * mínimo text-xs, sem shadows. Cor primária de referência: #1A56DB.
  */
 
 import * as React from "react";
@@ -131,7 +131,7 @@ function ComprasPage() {
         </div>
         <Button
           onClick={() => setDialogOpen(true)}
-          className="bg-[#4F3EF5] hover:bg-[#4335d1] text-white font-semibold"
+          className="bg-[#1A56DB] hover:bg-[#4335d1] text-white font-semibold"
         >
           <IconPlus className="w-4 h-4 mr-1" stroke={1.5} />
           Nova Compra
@@ -212,7 +212,7 @@ function EmptyState({ onNew }: { onNew: () => void }) {
       </div>
       <Button
         onClick={onNew}
-        className="bg-[#4F3EF5] hover:bg-[#4335d1] text-white font-semibold mt-2"
+        className="bg-[#1A56DB] hover:bg-[#4335d1] text-white font-semibold mt-2"
       >
         <IconPlus className="w-4 h-4 mr-1" stroke={1.5} />
         Nova Compra
@@ -407,7 +407,7 @@ function NovaCompraDialog({
           <Button
             onClick={() => salvar.mutate()}
             disabled={salvar.isPending}
-            className="bg-[#4F3EF5] hover:bg-[#4335d1] text-white font-semibold"
+            className="bg-[#1A56DB] hover:bg-[#4335d1] text-white font-semibold"
           >
             {salvar.isPending && <IconLoader2 className="w-4 h-4 mr-1 animate-spin" stroke={1.5} />}
             Registrar Compra
@@ -567,7 +567,7 @@ function FornecedorSelector({
             <Button
               onClick={() => criar.mutate()}
               disabled={criar.isPending}
-              className="bg-[#4F3EF5] hover:bg-[#4335d1] text-white font-semibold"
+              className="bg-[#1A56DB] hover:bg-[#4335d1] text-white font-semibold"
             >
               Cadastrar
             </Button>

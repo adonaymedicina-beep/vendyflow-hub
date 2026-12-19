@@ -134,7 +134,9 @@ function AdminPlatform() {
       setSupportUnread(list.reduce((sum, t) => sum + (t.unread_admin || 0), 0));
 
       const fmt = (iso: string | null) =>
-        iso ? new Date(iso).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "";
+        iso
+          ? new Date(iso).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })
+          : "";
 
       const items: AdminNotification[] = [
         ...list

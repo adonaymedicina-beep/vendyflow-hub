@@ -15,33 +15,33 @@ describe("fechar_caixa — dinheiro físico vs eletrônico", () => {
     const fx = await createTenantFixture({ precoVendaCentavos: 50000 }); // R$500
 
     // abre com R$100
-    await admin
-      .from("caixa_sessoes")
-      .update({ saldo_inicial: 10000 })
-      .eq("id", fx.sessaoCaixaId);
+    await admin.from("caixa_sessoes").update({ saldo_inicial: 10000 }).eq("id", fx.sessaoCaixaId);
 
     // venda em DINHEIRO — R$500
-    const vendaDinheiro = await fx.client.rpc("finalizar_venda" as never, {
-      _payload: {
-        tenant_id: fx.tenantId,
-        loja_id: fx.lojaId,
-        sessao_id: fx.sessaoCaixaId,
-        vendedor_id: fx.ownerId,
-        vendedores: [{ id: fx.ownerId, percentual: 100 }],
-        desconto_tipo: "reais",
-        desconto_valor: 0,
-        itens: [
-          {
-            produto_id: fx.produtoId,
-            variante_id: fx.varianteId,
-            quantidade: 1,
-            desconto_tipo: "percent",
-            desconto_valor: 0,
-          },
-        ],
-        pagamentos: [{ forma_pagamento: "dinheiro", valor: 50000, parcelas: 1 }],
-      },
-    } as never);
+    const vendaDinheiro = await fx.client.rpc(
+      "finalizar_venda" as never,
+      {
+        _payload: {
+          tenant_id: fx.tenantId,
+          loja_id: fx.lojaId,
+          sessao_id: fx.sessaoCaixaId,
+          vendedor_id: fx.ownerId,
+          vendedores: [{ id: fx.ownerId, percentual: 100 }],
+          desconto_tipo: "reais",
+          desconto_valor: 0,
+          itens: [
+            {
+              produto_id: fx.produtoId,
+              variante_id: fx.varianteId,
+              quantidade: 1,
+              desconto_tipo: "percent",
+              desconto_valor: 0,
+            },
+          ],
+          pagamentos: [{ forma_pagamento: "dinheiro", valor: 50000, parcelas: 1 }],
+        },
+      } as never,
+    );
     expect(vendaDinheiro.error).toBeNull();
 
     // venda no CARTÃO (débito) — R$300 (usa outro produto virtualmente com preço 300)
@@ -65,27 +65,30 @@ describe("fechar_caixa — dinheiro físico vs eletrônico", () => {
       ativo: true,
     });
 
-    const vendaCartao = await fx.client.rpc("finalizar_venda" as never, {
-      _payload: {
-        tenant_id: fx.tenantId,
-        loja_id: fx.lojaId,
-        sessao_id: fx.sessaoCaixaId,
-        vendedor_id: fx.ownerId,
-        vendedores: [{ id: fx.ownerId, percentual: 100 }],
-        desconto_tipo: "reais",
-        desconto_valor: 0,
-        itens: [
-          {
-            produto_id: produto2,
-            variante_id: variante2,
-            quantidade: 1,
-            desconto_tipo: "percent",
-            desconto_valor: 0,
-          },
-        ],
-        pagamentos: [{ forma_pagamento: "debito", valor: 30000, parcelas: 1 }],
-      },
-    } as never);
+    const vendaCartao = await fx.client.rpc(
+      "finalizar_venda" as never,
+      {
+        _payload: {
+          tenant_id: fx.tenantId,
+          loja_id: fx.lojaId,
+          sessao_id: fx.sessaoCaixaId,
+          vendedor_id: fx.ownerId,
+          vendedores: [{ id: fx.ownerId, percentual: 100 }],
+          desconto_tipo: "reais",
+          desconto_valor: 0,
+          itens: [
+            {
+              produto_id: produto2,
+              variante_id: variante2,
+              quantidade: 1,
+              desconto_tipo: "percent",
+              desconto_valor: 0,
+            },
+          ],
+          pagamentos: [{ forma_pagamento: "debito", valor: 30000, parcelas: 1 }],
+        },
+      } as never,
+    );
     expect(vendaCartao.error).toBeNull();
 
     // sangria de R$20

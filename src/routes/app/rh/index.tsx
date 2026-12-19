@@ -187,7 +187,7 @@ function RHDashboard() {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
-          <div className="w-12 h-12 bg-indigo-100 rounded-2xl flex items-center justify-center text-indigo-600">
+          <div className="w-12 h-12 bg-blue-100 rounded-2xl flex items-center justify-center text-blue-600">
             <Users className="w-6 h-6" />
           </div>
           <div>
@@ -197,7 +197,7 @@ function RHDashboard() {
         <div className="flex items-center gap-3">
           <Button
             onClick={() => navigate({ to: "/app/rh/funcionarios" })}
-            className="bg-indigo-600 hover:bg-indigo-700 text-white font-black gap-2 h-12 rounded-xl shadow-lg shadow-indigo-100"
+            className="bg-blue-600 hover:bg-blue-700 text-white font-black gap-2 h-12 rounded-xl shadow-lg shadow-blue-100"
           >
             <UserPlus className="w-5 h-5" /> Nova Admissão
           </Button>
@@ -242,7 +242,7 @@ function RHDashboard() {
         ].map((s, i) => (
           <Card
             key={i}
-            className="border-none shadow-sm bg-white cursor-pointer hover:ring-2 hover:ring-indigo-100 transition-all group"
+            className="border-none shadow-sm bg-white cursor-pointer hover:ring-2 hover:ring-blue-100 transition-all group"
             onClick={() => navigate({ to: s.route })}
           >
             <CardContent className="pt-6">
@@ -252,7 +252,7 @@ function RHDashboard() {
                 </span>
                 <div className={s.color}>{s.icon}</div>
               </div>
-              <div className="text-2xl font-black text-slate-900 group-hover:text-indigo-600 transition-colors">
+              <div className="text-2xl font-black text-slate-900 group-hover:text-blue-600 transition-colors">
                 {s.value}
               </div>
               <p className="text-[10px] font-bold text-slate-400 mt-1 uppercase tracking-widest">
@@ -277,7 +277,7 @@ function RHDashboard() {
             </div>
             <Button
               variant="ghost"
-              className="text-indigo-600 font-black text-xs hover:bg-indigo-50"
+              className="text-blue-600 font-black text-xs hover:bg-blue-50"
               onClick={() => navigate({ to: "/app/rh/ferias" })}
             >
               Ver Calendário
@@ -354,19 +354,19 @@ function RHDashboard() {
             <div className="space-y-6">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 bg-white/10 rounded-xl flex items-center justify-center text-indigo-300">
+                  <div className="w-10 h-10 bg-white/10 rounded-xl flex items-center justify-center text-blue-300">
                     <Fingerprint className="w-5 h-5" />
                   </div>
                   <div>
                     <p className="text-2xl font-black">66%</p>
-                    <p className="text-[10px] font-bold text-indigo-300 uppercase tracking-widest">
+                    <p className="text-[10px] font-bold text-blue-300 uppercase tracking-widest">
                       Equipe Presente
                     </p>
                   </div>
                 </div>
                 <Button
                   variant="ghost"
-                  className="text-indigo-300 hover:text-white hover:bg-white/5"
+                  className="text-blue-300 hover:text-white hover:bg-white/5"
                   onClick={() => navigate({ to: "/app/rh/ponto" })}
                 >
                   <ArrowRight className="w-5 h-5" />
@@ -375,11 +375,11 @@ function RHDashboard() {
               <Progress value={66} className="h-1.5 bg-white/10" />
               <div className="grid grid-cols-2 gap-4">
                 <div className="p-4 bg-white/5 rounded-2xl border border-white/10 text-center">
-                  <p className="text-[10px] font-black uppercase text-indigo-300 mb-1">Atrasos</p>
+                  <p className="text-[10px] font-black uppercase text-blue-300 mb-1">Atrasos</p>
                   <p className="text-xl font-black">0</p>
                 </div>
                 <div className="p-4 bg-white/5 rounded-2xl border border-white/10 text-center">
-                  <p className="text-[10px] font-black uppercase text-indigo-300 mb-1">Extras</p>
+                  <p className="text-[10px] font-black uppercase text-blue-300 mb-1">Extras</p>
                   <p className="text-xl font-black">2</p>
                 </div>
               </div>
@@ -408,7 +408,7 @@ function RHDashboard() {
                   label: "Programar férias",
                   date: "Gestão de período aquisitivo",
                   icon: <AlertCircle className="w-4 h-4" />,
-                  color: "bg-purple-50 text-purple-600",
+                  color: "bg-blue-50 text-blue-600",
                   href: "/app/rh/ferias",
                 },
               ].map((task, i) => (

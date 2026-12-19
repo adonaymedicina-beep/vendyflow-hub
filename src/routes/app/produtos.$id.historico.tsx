@@ -132,8 +132,8 @@ const eventoMeta: Record<EventoTipo, { label: string; icon: any; color: string; 
   venda: {
     label: "Venda realizada",
     icon: ShoppingCart,
-    color: "text-indigo-600",
-    bg: "bg-indigo-50 border-indigo-200",
+    color: "text-blue-600",
+    bg: "bg-blue-50 border-blue-200",
   },
   devolucao: {
     label: "Devolução",
@@ -144,8 +144,8 @@ const eventoMeta: Record<EventoTipo, { label: string; icon: any; color: string; 
   troca: {
     label: "Troca de produto",
     icon: ArrowLeftRight,
-    color: "text-purple-600",
-    bg: "bg-purple-50 border-purple-200",
+    color: "text-blue-600",
+    bg: "bg-blue-50 border-blue-200",
   },
   transferencia: {
     label: "Transferência",
@@ -598,7 +598,7 @@ function HistoricoProduto() {
           icon={ShoppingCart}
           label="Qtd vendida"
           value={`${stats.vendidas}`}
-          color="text-indigo-600"
+          color="text-blue-600"
         />
         <Kpi
           icon={DollarSign}
@@ -715,7 +715,7 @@ function HistoricoProduto() {
                   Nenhum evento registrado ainda
                 </div>
               ) : (
-                <div className="relative pl-8 space-y-4 before:content-[''] before:absolute before:left-3 before:top-2 before:bottom-2 before:w-0.5 before:bg-gradient-to-b before:from-indigo-200 before:via-purple-200 before:to-pink-200 dark:before:from-indigo-900 dark:before:via-purple-900 dark:before:to-pink-900">
+                <div className="relative pl-8 space-y-4 before:content-[''] before:absolute before:left-3 before:top-2 before:bottom-2 before:w-0.5 before:bg-gradient-to-b before:from-blue-200 before:via-blue-200 before:to-pink-200 dark:before:from-blue-900 dark:before:via-blue-900 dark:before:to-pink-900">
                   {timelineFiltrada.map((e, i) => {
                     const meta = eventoMeta[e.tipo];
                     const Icon = meta.icon;

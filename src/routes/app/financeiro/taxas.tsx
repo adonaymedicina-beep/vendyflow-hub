@@ -259,7 +259,7 @@ function TaxasMaquininhas() {
 
   const mixCor: Record<string, string> = {
     PIX: "#1D9E75",
-    Crédito: "#4F3EF5",
+    Crédito: "#1A56DB",
     Débito: "#378ADD",
     Dinheiro: "#888780",
   };
@@ -270,8 +270,8 @@ function TaxasMaquininhas() {
       {/* Header */}
       <div className="flex items-center justify-between gap-4">
         <div className="flex items-start gap-3">
-          <div className="h-10 w-10 rounded-xl bg-[#EEEDFE] flex items-center justify-center">
-            <CreditCard className="h-5 w-5 text-[#4F3EF5]" />
+          <div className="h-10 w-10 rounded-xl bg-[#EEF3FF] flex items-center justify-center">
+            <CreditCard className="h-5 w-5 text-[#1A56DB]" />
           </div>
           <div>
             <h1 className="text-[20px] font-semibold tracking-tight text-slate-900">
@@ -284,7 +284,7 @@ function TaxasMaquininhas() {
         </div>
         <Button
           onClick={() => setOpen(true)}
-          className="bg-[#4F3EF5] hover:bg-[#3F32C4] text-white rounded-xl h-10 font-semibold text-[13px]"
+          className="bg-[#1A56DB] hover:bg-[#3F32C4] text-white rounded-xl h-10 font-semibold text-[13px]"
         >
           <Plus className="h-4 w-4 mr-1.5" /> Nova maquininha
         </Button>
@@ -294,8 +294,8 @@ function TaxasMaquininhas() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
         <KpiCard
           icon={<CreditCard className="h-4 w-4" />}
-          iconBg="#EEEDFE"
-          iconColor="#4F3EF5"
+          iconBg="#EEF3FF"
+          iconColor="#1A56DB"
           label="Maquininhas ativas"
           value={String(ativas)}
         />
@@ -322,8 +322,8 @@ function TaxasMaquininhas() {
         <div className="flex-1 space-y-3">
           {maquininhas.length === 0 ? (
             <div className="rounded-xl border border-slate-100 bg-white p-12 flex flex-col items-center text-center gap-3">
-              <div className="h-12 w-12 rounded-xl bg-[#EEEDFE] flex items-center justify-center">
-                <Inbox className="h-6 w-6 text-[#4F3EF5]" />
+              <div className="h-12 w-12 rounded-xl bg-[#EEF3FF] flex items-center justify-center">
+                <Inbox className="h-6 w-6 text-[#1A56DB]" />
               </div>
               <p className="text-[13px] text-slate-600 max-w-sm">
                 Nenhuma maquininha cadastrada. Adicione a sua primeira para calcular margens
@@ -331,7 +331,7 @@ function TaxasMaquininhas() {
               </p>
               <Button
                 onClick={() => setOpen(true)}
-                className="bg-[#4F3EF5] hover:bg-[#3F32C4] text-white rounded-xl h-9 text-[13px] font-semibold"
+                className="bg-[#1A56DB] hover:bg-[#3F32C4] text-white rounded-xl h-9 text-[13px] font-semibold"
               >
                 <Plus className="h-4 w-4 mr-1.5" /> Nova maquininha
               </Button>
@@ -341,8 +341,8 @@ function TaxasMaquininhas() {
               <div key={m.nome} className="rounded-xl border border-slate-100 bg-white p-4">
                 <div className="flex items-center justify-between mb-4">
                   <div className="flex items-center gap-3">
-                    <div className="h-9 w-9 rounded-lg bg-[#EEEDFE] flex items-center justify-center">
-                      <CreditCard className="h-4 w-4 text-[#4F3EF5]" />
+                    <div className="h-9 w-9 rounded-lg bg-[#EEF3FF] flex items-center justify-center">
+                      <CreditCard className="h-4 w-4 text-[#1A56DB]" />
                     </div>
                     <div>
                       <div className="text-[14px] font-semibold text-slate-900">{m.nome}</div>
@@ -396,7 +396,7 @@ function TaxasMaquininhas() {
         <div className="w-full lg:w-72">
           <div className="rounded-xl border border-slate-100 bg-white p-4">
             <div className="flex items-center gap-2 mb-4">
-              <PieChart className="h-4 w-4 text-[#4F3EF5]" />
+              <PieChart className="h-4 w-4 text-[#1A56DB]" />
               <h3 className="text-[13px] font-semibold text-slate-900">Mix de pagamentos</h3>
             </div>
 
@@ -524,7 +524,7 @@ function TaxasMaquininhas() {
             <Button
               onClick={salvar}
               disabled={saving}
-              className="bg-[#4F3EF5] hover:bg-[#3F32C4] text-white rounded-xl font-semibold text-[13px]"
+              className="bg-[#1A56DB] hover:bg-[#3F32C4] text-white rounded-xl font-semibold text-[13px]"
             >
               {saving ? "Salvando…" : "Salvar"}
             </Button>
@@ -629,7 +629,7 @@ function Campo({ label, children }: { label: string; children: React.ReactNode }
 function Secao({ titulo, children }: { titulo: string; children: React.ReactNode }) {
   return (
     <div className="rounded-lg border border-slate-100 p-3 space-y-2">
-      <div className="text-[11px] font-semibold uppercase tracking-wider text-[#4F3EF5]">
+      <div className="text-[11px] font-semibold uppercase tracking-wider text-[#1A56DB]">
         {titulo}
       </div>
       {children}

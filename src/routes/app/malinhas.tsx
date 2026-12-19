@@ -68,12 +68,7 @@ export const Route = createFileRoute("/app/malinhas")({
 });
 
 type MalinhaStatus =
-  | "Preparando"
-  | "Enviada"
-  | "Com Cliente"
-  | "Aprovada"
-  | "Venda Gerada"
-  | "Devolvida";
+  "Preparando" | "Enviada" | "Com Cliente" | "Aprovada" | "Venda Gerada" | "Devolvida";
 
 interface Malinha {
   id: string;
@@ -467,7 +462,7 @@ function MalinhaFashion() {
     const styles: Record<MalinhaStatus, string> = {
       Preparando: "bg-slate-100 text-slate-700 border-slate-200",
       Enviada: "bg-blue-100 text-blue-700 border-blue-200",
-      "Com Cliente": "bg-purple-100 text-purple-700 border-purple-200",
+      "Com Cliente": "bg-blue-100 text-blue-700 border-blue-200",
       Aprovada: "bg-amber-100 text-amber-700 border-amber-200",
       "Venda Gerada": "bg-green-100 text-green-700 border-green-200",
       Devolvida: "bg-orange-100 text-orange-700 border-orange-200",
@@ -767,9 +762,9 @@ function MalinhaFashion() {
             </p>
           </CardContent>
         </Card>
-        <Card className="border-none shadow-sm bg-purple-50">
+        <Card className="border-none shadow-sm bg-blue-50">
           <CardContent className="pt-6">
-            <div className="flex items-center gap-3 text-purple-600 mb-2">
+            <div className="flex items-center gap-3 text-blue-600 mb-2">
               <Clock className="w-5 h-5" />
               <span className="font-bold uppercase text-xs tracking-wider">Com Cliente</span>
             </div>

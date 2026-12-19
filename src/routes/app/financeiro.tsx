@@ -134,7 +134,7 @@ function Financeiro() {
               label="Margem"
               value={`${margem}%`}
               icon={<PieChart className="w-4 h-4" />}
-              color="text-purple-600"
+              color="text-blue-600"
             />
           </div>
           <Card className="border-none shadow-sm rounded-[32px]">

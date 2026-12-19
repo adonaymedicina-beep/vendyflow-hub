@@ -22,7 +22,7 @@ export const Route = createFileRoute("/app/crm/historico")({
   component: HistoricoClientesPage,
 });
 
-const PRIMARY = "#4F3EF5";
+const PRIMARY = "#1A56DB";
 
 const brl = (cents: number) =>
   `R$ ${(cents / 100).toLocaleString("pt-BR", { minimumFractionDigits: 2 })}`;
@@ -184,7 +184,7 @@ function HistoricoClientesPage() {
                     <div className="flex items-center gap-3 min-w-0">
                       <div
                         className="w-9 h-9 rounded-full flex items-center justify-center text-[12px] font-semibold shrink-0"
-                        style={{ background: "#EEEDFE", color: "#534AB7" }}
+                        style={{ background: "#EEF3FF", color: "#534AB7" }}
                       >
                         {initials(c.nome)}
                       </div>
@@ -196,7 +196,7 @@ function HistoricoClientesPage() {
                           {isVip && (
                             <Badge
                               className="font-semibold text-[12px] border-none"
-                              style={{ background: "#EEEDFE", color: "#534AB7" }}
+                              style={{ background: "#EEF3FF", color: "#534AB7" }}
                             >
                               <IconCrown size={12} className="mr-1" /> VIP
                             </Badge>

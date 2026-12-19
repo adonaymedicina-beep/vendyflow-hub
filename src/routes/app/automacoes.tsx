@@ -363,9 +363,9 @@ function AutomacoesPage() {
       <div className="flex items-start gap-3">
         <div
           className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
-          style={{ background: "#EEEDFE" }}
+          style={{ background: "#EEF3FF" }}
         >
-          <IconRobot size={22} style={{ color: "#4F3EF5" }} />
+          <IconRobot size={22} style={{ color: "#1A56DB" }} />
         </div>
         <div className="flex-1">
           <h1 className="font-semibold" style={{ fontSize: 18 }}>
@@ -373,7 +373,7 @@ function AutomacoesPage() {
           </h1>
           <p className="text-muted-foreground" style={{ fontSize: 13 }}>
             Mensagens automáticas para seus clientes. Use{" "}
-            <code className="px-1 rounded" style={{ background: "#EEEDFE" }}>
+            <code className="px-1 rounded" style={{ background: "#EEF3FF" }}>
               {"{nome}"}
             </code>{" "}
             para personalizar.
@@ -476,9 +476,9 @@ function AutomacaoCard({
         <div className="flex items-center gap-2 min-w-0">
           <div
             className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
-            style={{ background: "#EEEDFE" }}
+            style={{ background: "#EEF3FF" }}
           >
-            <Icon size={18} style={{ color: "#4F3EF5" }} />
+            <Icon size={18} style={{ color: "#1A56DB" }} />
           </div>
           <div className="font-semibold truncate" style={{ fontSize: 13 }}>
             {template.label}
@@ -517,7 +517,7 @@ function AutomacaoCard({
           disabled={!dirty || mutation.isPending}
           className="gap-1.5"
           style={{
-            background: "#4F3EF5",
+            background: "#1A56DB",
             color: "#fff",
             borderRadius: 8,
             padding: "6px 16px",

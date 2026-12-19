@@ -58,35 +58,46 @@ function TenantDetailPage() {
   const load = async () => {
     setLoading(true);
     setError(false);
-    const [tenant, members, sub, tickets, activity, produtos, clientes, vendas] = await Promise.all([
-      supabase.from("tenants").select("*").eq("id", tenantId).maybeSingle(),
-      supabase
-        .from("tenant_members")
-        .select("id, nome, role, ativo, created_at")
-        .eq("tenant_id", tenantId),
-      supabase
-        .from("subscriptions")
-        .select("*")
-        .eq("tenant_id", tenantId)
-        .order("created_at", { ascending: false })
-        .limit(1)
-        .maybeSingle(),
-      supabase
-        .from("support_tickets")
-        .select("id, subject, status, priority, last_message_at")
-        .eq("tenant_id", tenantId)
-        .order("last_message_at", { ascending: false })
-        .limit(20),
-      supabase
-        .from("admin_audit_log")
-        .select("id, tipo_acao, descricao, criado_em")
-        .eq("tenant_id", tenantId)
-        .order("criado_em", { ascending: false })
-        .limit(20),
-      supabase.from("produtos").select("id", { count: "exact", head: true }).eq("tenant_id", tenantId),
-      supabase.from("clientes").select("id", { count: "exact", head: true }).eq("tenant_id", tenantId),
-      supabase.from("vendas").select("id", { count: "exact", head: true }).eq("tenant_id", tenantId),
-    ]);
+    const [tenant, members, sub, tickets, activity, produtos, clientes, vendas] = await Promise.all(
+      [
+        supabase.from("tenants").select("*").eq("id", tenantId).maybeSingle(),
+        supabase
+          .from("tenant_members")
+          .select("id, nome, role, ativo, created_at")
+          .eq("tenant_id", tenantId),
+        supabase
+          .from("subscriptions")
+          .select("*")
+          .eq("tenant_id", tenantId)
+          .order("created_at", { ascending: false })
+          .limit(1)
+          .maybeSingle(),
+        supabase
+          .from("support_tickets")
+          .select("id, subject, status, priority, last_message_at")
+          .eq("tenant_id", tenantId)
+          .order("last_message_at", { ascending: false })
+          .limit(20),
+        supabase
+          .from("admin_audit_log")
+          .select("id, tipo_acao, descricao, criado_em")
+          .eq("tenant_id", tenantId)
+          .order("criado_em", { ascending: false })
+          .limit(20),
+        supabase
+          .from("produtos")
+          .select("id", { count: "exact", head: true })
+          .eq("tenant_id", tenantId),
+        supabase
+          .from("clientes")
+          .select("id", { count: "exact", head: true })
+          .eq("tenant_id", tenantId),
+        supabase
+          .from("vendas")
+          .select("id", { count: "exact", head: true })
+          .eq("tenant_id", tenantId),
+      ],
+    );
 
     if (tenant.error || !tenant.data) {
       console.error(tenant.error);
@@ -314,7 +325,9 @@ function TenantDetailPage() {
                       <Badge
                         className={cn(
                           "border-none font-black text-[10px] uppercase",
-                          m.ativo ? "bg-emerald-50 text-emerald-600" : "bg-slate-100 text-slate-400",
+                          m.ativo
+                            ? "bg-emerald-50 text-emerald-600"
+                            : "bg-slate-100 text-slate-400",
                         )}
                       >
                         {m.ativo ? "Ativo" : "Inativo"}

@@ -39,10 +39,7 @@ const PREVIEW_UNLOCK: boolean = (() => {
   if (import.meta.env.DEV) return true;
   if (typeof window !== "undefined") {
     const h = window.location.hostname;
-    if (
-      h === "localhost" ||
-      h === "127.0.0.1"
-    ) {
+    if (h === "localhost" || h === "127.0.0.1") {
       return true;
     }
   }

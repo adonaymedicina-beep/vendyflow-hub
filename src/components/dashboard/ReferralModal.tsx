@@ -102,11 +102,11 @@ export function ReferralModal() {
         onEscapeKeyDown={(e) => e.preventDefault()}
       >
         <DialogHeader className="items-center text-center space-y-3">
-          <span className="text-[11px] font-semibold text-[#4F3EF5] bg-purple-50 rounded-full px-2.5 py-0.5">
+          <span className="text-[11px] font-semibold text-[#1A56DB] bg-blue-50 rounded-full px-2.5 py-0.5">
             Programa de Indicação
           </span>
-          <div className="h-20 w-20 rounded-full bg-purple-50 flex items-center justify-center">
-            <Gift className="h-12 w-12 text-[#4F3EF5]" />
+          <div className="h-20 w-20 rounded-full bg-blue-50 flex items-center justify-center">
+            <Gift className="h-12 w-12 text-[#1A56DB]" />
           </div>
           <DialogTitle className="text-xl font-bold text-center">
             Indique e ganhe 1 mês grátis
@@ -117,8 +117,8 @@ export function ReferralModal() {
           </DialogDescription>
         </DialogHeader>
 
-        <div className="rounded-xl border border-purple-200 bg-purple-50/60 p-4 space-y-2">
-          <div className="flex items-center gap-2 text-[12px] font-semibold text-[#4F3EF5]">
+        <div className="rounded-xl border border-blue-200 bg-blue-50/60 p-4 space-y-2">
+          <div className="flex items-center gap-2 text-[12px] font-semibold text-[#1A56DB]">
             <LinkIcon className="h-4 w-4" />
             Seu link exclusivo de indicação
           </div>
@@ -127,7 +127,7 @@ export function ReferralModal() {
             <Button
               type="button"
               onClick={handleCopy}
-              className="bg-[#4F3EF5] hover:bg-[#3F30D5] text-white shrink-0"
+              className="bg-[#1A56DB] hover:bg-[#3F30D5] text-white shrink-0"
             >
               {copied ? (
                 <>
@@ -149,8 +149,8 @@ export function ReferralModal() {
             { icon: Gift, label: "Você ganha 1 mês grátis" },
           ].map(({ icon: Icon, label }, i) => (
             <div key={i} className="flex flex-col items-center text-center gap-2">
-              <div className="h-9 w-9 rounded-full bg-purple-50 flex items-center justify-center">
-                <Icon className="h-4 w-4 text-[#4F3EF5]" />
+              <div className="h-9 w-9 rounded-full bg-blue-50 flex items-center justify-center">
+                <Icon className="h-4 w-4 text-[#1A56DB]" />
               </div>
               <span className="text-[11px] text-[#374151] leading-tight">{label}</span>
             </div>
@@ -160,7 +160,7 @@ export function ReferralModal() {
         <div className="flex flex-col gap-2 pt-2">
           <Button
             onClick={handleShare}
-            className="w-full bg-[#4F3EF5] hover:bg-[#3F30D5] text-white font-semibold"
+            className="w-full bg-[#1A56DB] hover:bg-[#3F30D5] text-white font-semibold"
           >
             Compartilhar agora
           </Button>

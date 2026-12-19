@@ -131,7 +131,7 @@ export const CARDS_REGISTRY: CardDef[] = [
     section: "Clientes",
     icon: <RefreshCw className="h-4 w-4" />,
     iconBg: "#E0E7FF",
-    iconStroke: "#4F3EF5",
+    iconStroke: "#1A56DB",
   },
   {
     key: "csat",

@@ -544,11 +544,8 @@ function CentralAjudaPage() {
       </div>
 
       {/* Hero de busca */}
-      <div
-        className="rounded-[14px] border border-[#E3E0FB] p-7"
-        style={{ background: "linear-gradient(135deg,#F3F1FF 0%,#EEEDFE 100%)" }}
-      >
-        <div className="text-[17px] font-semibold text-[#3C3489] mb-3.5">
+      <div className="rounded-[14px] border border-[#E3E0FB] p-7" style={{ background: "#EEF3FF" }}>
+        <div className="text-[17px] font-semibold text-[#1A44B4] mb-3.5">
           Como podemos ajudar você hoje?
         </div>
         <div className="relative max-w-[560px]">
@@ -560,7 +557,7 @@ function CentralAjudaPage() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Buscar: emitir nota, abrir caixa, criar campanha..."
-            className="w-full h-[50px] rounded-xl border border-[#E7E7EC] bg-white pl-[46px] pr-4 text-[15px] outline-none focus:border-[#4F3EF5]"
+            className="w-full h-[50px] rounded-xl border border-[#E7E7EC] bg-white pl-[46px] pr-4 text-[15px] outline-none focus:border-[#1A56DB]"
           />
         </div>
         <div className="flex items-center gap-2 flex-wrap mt-3.5">
@@ -571,7 +568,7 @@ function CentralAjudaPage() {
               <button
                 key={id}
                 onClick={() => abrir(id)}
-                className="rounded-full border border-[#E3E0FB] bg-white text-[#3C3489] text-xs font-medium px-3 py-1.5 hover:bg-[#EEEDFE] transition-colors"
+                className="rounded-full border border-[#E3E0FB] bg-white text-[#1A44B4] text-xs font-medium px-3 py-1.5 hover:bg-[#EEF3FF] transition-colors"
               >
                 {a.titulo.replace(/^Como /, "").replace(/^Configure /, "Configurar ")}
               </button>
@@ -597,7 +594,7 @@ function CentralAjudaPage() {
                     onClick={() => abrir(id)}
                     className="text-left bg-white border border-[#E7E7EC] rounded-[14px] p-[18px] hover:border-[#CFC9FA] hover:bg-[#FCFBFF] transition-colors flex flex-col gap-2.5"
                   >
-                    <span className="w-[26px] h-[26px] rounded-lg bg-[#EEEDFE] text-[#4F3EF5] font-semibold text-[13px] flex items-center justify-center">
+                    <span className="w-[26px] h-[26px] rounded-lg bg-[#EEF3FF] text-[#1A56DB] font-semibold text-[13px] flex items-center justify-center">
                       {i + 1}
                     </span>
                     <span className="text-sm font-semibold leading-tight text-[#1A1A2E]">
@@ -636,7 +633,7 @@ function CentralAjudaPage() {
                     }}
                     className="text-left bg-white border border-[#E7E7EC] rounded-[14px] p-[18px] hover:border-[#CFC9FA] hover:bg-[#FCFBFF] transition-colors flex items-center gap-3.5"
                   >
-                    <span className="w-[42px] h-[42px] rounded-[11px] bg-[#EEEDFE] text-[#4F3EF5] flex items-center justify-center shrink-0">
+                    <span className="w-[42px] h-[42px] rounded-[11px] bg-[#EEF3FF] text-[#1A56DB] flex items-center justify-center shrink-0">
                       <Icon className="w-5 h-5" stroke={1.8} />
                     </span>
                     <span>
@@ -657,7 +654,7 @@ function CentralAjudaPage() {
           <div className="flex items-center gap-3 mb-3.5 px-0.5">
             <button
               onClick={voltar}
-              className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#3C3489] px-2.5 py-1.5 rounded-lg hover:bg-[#EEEDFE]"
+              className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#1A44B4] px-2.5 py-1.5 rounded-lg hover:bg-[#EEF3FF]"
             >
               <IconArrowLeft className="w-[15px] h-[15px]" stroke={2} /> Voltar
             </button>
@@ -683,7 +680,7 @@ function CentralAjudaPage() {
                     onClick={() => setArtigo(a)}
                     className="w-full text-left flex items-center gap-3.5 px-5 py-4 border-b border-[#E7E7EC] last:border-0 hover:bg-[#FAFAFD] transition-colors"
                   >
-                    <span className="w-[34px] h-[34px] rounded-[9px] bg-[#EEEDFE] text-[#4F3EF5] flex items-center justify-center shrink-0">
+                    <span className="w-[34px] h-[34px] rounded-[9px] bg-[#EEF3FF] text-[#1A56DB] flex items-center justify-center shrink-0">
                       <Icon className="w-[18px] h-[18px]" stroke={1.8} />
                     </span>
                     <span className="flex-1 min-w-0">
@@ -709,7 +706,7 @@ function CentralAjudaPage() {
       {/* Rodapé de suporte */}
       <div
         className="rounded-[14px] border border-[#E7E5FB] p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
-        style={{ background: "linear-gradient(135deg,#FBFBFF,#F5F4FF)" }}
+        style={{ background: "#F8FAFF" }}
       >
         <div>
           <h4 className="text-[15px] font-semibold text-[#1A1A2E]">
@@ -728,7 +725,7 @@ function CentralAjudaPage() {
           </button>
           <Link
             to="/app/chamados/novo"
-            className="inline-flex items-center gap-2 h-[42px] px-4 rounded-[10px] bg-[#4F3EF5] hover:bg-[#4335d6] text-sm font-semibold text-white"
+            className="inline-flex items-center gap-2 h-[42px] px-4 rounded-[10px] bg-[#1A56DB] hover:bg-[#4335d6] text-sm font-semibold text-white"
           >
             <IconTicket className="w-4 h-4" stroke={1.8} /> Abrir chamado
           </Link>
@@ -751,7 +748,7 @@ function CentralAjudaPage() {
               </div>
 
               <div className="px-6 py-5 overflow-y-auto flex-1">
-                <div className="flex items-start gap-2 rounded-[10px] bg-[#EEEDFE] text-[#3C3489] text-[13px] px-3.5 py-3">
+                <div className="flex items-start gap-2 rounded-[10px] bg-[#EEF3FF] text-[#1A44B4] text-[13px] px-3.5 py-3">
                   <IconMapPin className="w-4 h-4 shrink-0 mt-0.5" stroke={1.8} />
                   <div>
                     <span className="font-semibold">Onde encontrar:</span> {artigo.onde}
@@ -764,7 +761,7 @@ function CentralAjudaPage() {
                       {i < artigo.passos.length - 1 && (
                         <span className="absolute left-[13px] top-7 bottom-0 w-[1.5px] bg-[#E7E7EC]" />
                       )}
-                      <span className="w-7 h-7 rounded-full bg-[#4F3EF5] text-white text-[13px] font-semibold flex items-center justify-center shrink-0 z-[1]">
+                      <span className="w-7 h-7 rounded-full bg-[#1A56DB] text-white text-[13px] font-semibold flex items-center justify-center shrink-0 z-[1]">
                         {i + 1}
                       </span>
                       <div>
@@ -786,14 +783,14 @@ function CentralAjudaPage() {
                   <button
                     onClick={() => registrarFeedback(true)}
                     disabled={feedbackSaving || feedbackDone[artigo.id]}
-                    className="h-[34px] px-3.5 rounded-[9px] border border-[#E7E7EC] bg-white text-[13px] font-medium inline-flex items-center gap-1.5 hover:border-[#4F3EF5] hover:text-[#4F3EF5] disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="h-[34px] px-3.5 rounded-[9px] border border-[#E7E7EC] bg-white text-[13px] font-medium inline-flex items-center gap-1.5 hover:border-[#1A56DB] hover:text-[#1A56DB] disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <IconThumbUp className="w-[15px] h-[15px]" stroke={1.8} /> Sim
                   </button>
                   <button
                     onClick={() => registrarFeedback(false)}
                     disabled={feedbackSaving || feedbackDone[artigo.id]}
-                    className="h-[34px] px-3.5 rounded-[9px] border border-[#E7E7EC] bg-white text-[13px] font-medium inline-flex items-center gap-1.5 hover:border-[#4F3EF5] hover:text-[#4F3EF5] disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="h-[34px] px-3.5 rounded-[9px] border border-[#E7E7EC] bg-white text-[13px] font-medium inline-flex items-center gap-1.5 hover:border-[#1A56DB] hover:text-[#1A56DB] disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <IconThumbDown className="w-[15px] h-[15px]" stroke={1.8} /> Não
                   </button>

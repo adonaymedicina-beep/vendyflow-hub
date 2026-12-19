@@ -21,7 +21,7 @@ import { useDashboardRealtime } from "@/hooks/use-dashboard-realtime";
 
 export const Route = createFileRoute("/app/crm/funil")({ component: CrmFunilPage });
 
-const BRAND = "#4F3EF5";
+const BRAND = "#1A56DB";
 
 type Cliente = { id: string; nome: string; valor: number };
 
@@ -49,9 +49,9 @@ const SEG_CONFIG = [
   {
     key: "novo",
     nome: "Nova",
-    badge: { bg: "#EEEDFE", fg: "#4F3EF5" },
-    avatarBg: "#EEEDFE",
-    avatarFg: "#4F3EF5",
+    badge: { bg: "#EEF3FF", fg: "#1A56DB" },
+    avatarBg: "#EEF3FF",
+    avatarFg: "#1A56DB",
     match: (s: string | null) => !s || s === "novo",
   },
   {

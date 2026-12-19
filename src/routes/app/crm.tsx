@@ -48,7 +48,7 @@ export const Route = createFileRoute("/app/crm")({
   component: CRM,
 });
 
-const BRAND = "#4F3EF5";
+const BRAND = "#1A56DB";
 
 function getInitials(nome: string) {
   const parts = (nome || "").trim().split(/\s+/);
@@ -236,7 +236,7 @@ function CRMContent() {
   const segPct = (n: number) => (statsView.total > 0 ? Math.round((n / statsView.total) * 100) : 0);
 
   const segmentos = [
-    { label: "VIPs", count: statsView.vips, color: "#4F3EF5" },
+    { label: "VIPs", count: statsView.vips, color: "#1A56DB" },
     { label: "Ativas", count: statsView.ativas, color: "#0F6E56" },
     { label: "Em risco", count: statsView.emRisco, color: "#BA7517" },
     { label: "Inativas", count: statsView.inativas, color: "#E24B4A" },
@@ -439,11 +439,11 @@ function CRMContent() {
               onClick={() => navigate({ to: "/app/cupons", search: { segmento_id: undefined } })}
             />
             <AlertCard
-              bg="#EEEDFE"
+              bg="#EEF3FF"
               border="#AFA9EC"
               icon={<Sparkles size={16} style={{ color: "#534AB7" }} />}
               title={`${statsView.novasMes} novas clientes este mês`}
-              titleColor="#3C3489"
+              titleColor="#1A44B4"
               desc="Envie boas-vindas e cupom de primeira recompra"
               descColor="#534AB7"
               actionBg={BRAND}
@@ -586,7 +586,7 @@ function CRMContent() {
                     {(c.total_compras || 0) >= 150000 && (
                       <span
                         className="rounded-full px-1.5 py-0.5"
-                        style={{ background: "#EEEDFE", color: "#3C3489", fontSize: 10 }}
+                        style={{ background: "#EEF3FF", color: "#1A44B4", fontSize: 10 }}
                       >
                         VIP
                       </span>
@@ -630,7 +630,7 @@ function CRMContent() {
                         {(c.total_compras || 0) >= 150000 && (
                           <span
                             className="rounded-full px-1.5"
-                            style={{ background: "#EEEDFE", color: "#3C3489", fontSize: 10 }}
+                            style={{ background: "#EEF3FF", color: "#1A44B4", fontSize: 10 }}
                           >
                             VIP
                           </span>
@@ -681,8 +681,8 @@ function Avatar({
       style={{
         width: size,
         height: size,
-        background: "#EEEDFE",
-        color: "#3C3489",
+        background: "#EEF3FF",
+        color: "#1A44B4",
         fontSize,
         fontWeight: 500,
       }}
@@ -711,7 +711,7 @@ function ClienteRow({ cliente, mostrarCupom, onCupom, onWpp }: any) {
       <button
         onClick={onWpp}
         className="rounded-md text-white flex items-center gap-1"
-        style={{ background: "#4F3EF5", padding: "5px 10px", fontSize: 11 }}
+        style={{ background: "#1A56DB", padding: "5px 10px", fontSize: 11 }}
       >
         <MessageCircle size={12} /> Enviar
       </button>

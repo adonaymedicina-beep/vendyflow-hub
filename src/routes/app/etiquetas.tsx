@@ -204,7 +204,7 @@ function Etiquetas() {
       {/* 1. GERADOR / FILTROS */}
       <div className="bg-white border border-[#E7E7EC] rounded-[14px] p-5 print:hidden">
         <div className="flex items-center gap-2.5 mb-4">
-          <div className="w-8 h-8 rounded-[9px] bg-[#EEEDFE] text-[#4F3EF5] flex items-center justify-center">
+          <div className="w-8 h-8 rounded-[9px] bg-[#EEF3FF] text-[#1A56DB] flex items-center justify-center">
             <IconTag className="w-[18px] h-[18px]" stroke={1.8} />
           </div>
           <h2 className="text-[15px] font-semibold text-[#1A1A2E]">
@@ -275,7 +275,7 @@ function Etiquetas() {
           <Button
             onClick={handlePrint}
             disabled={totalEtiquetas === 0}
-            className="h-[42px] rounded-[10px] bg-[#4F3EF5] hover:bg-[#4335d6] text-white font-semibold gap-2 px-4"
+            className="h-[42px] rounded-[10px] bg-[#1A56DB] hover:bg-[#4335d6] text-white font-semibold gap-2 px-4"
           >
             <IconPrinter className="w-[17px] h-[17px]" stroke={1.8} /> Imprimir {totalEtiquetas}
           </Button>
@@ -286,12 +286,12 @@ function Etiquetas() {
       <div className="bg-white border border-[#E7E7EC] rounded-[14px] overflow-hidden print:hidden">
         <div className="flex items-center justify-between p-5 border-b border-[#E7E7EC]">
           <div className="flex items-center gap-2.5 flex-wrap">
-            <IconListDetails className="w-[18px] h-[18px] text-[#4F3EF5]" stroke={1.8} />
+            <IconListDetails className="w-[18px] h-[18px] text-[#1A56DB]" stroke={1.8} />
             <h2 className="text-[15px] font-semibold text-[#1A1A2E]">Fila de impressão</h2>
-            <span className="inline-flex items-center h-[22px] px-2.5 rounded-full text-xs font-semibold bg-[#EEEDFE] text-[#3C3489]">
+            <span className="inline-flex items-center h-[22px] px-2.5 rounded-full text-xs font-semibold bg-[#EEF3FF] text-[#1A44B4]">
               {fila.length} produto{fila.length !== 1 ? "s" : ""}
             </span>
-            <span className="inline-flex items-center h-[22px] px-2.5 rounded-full text-xs font-semibold bg-[#EEEDFE] text-[#3C3489]">
+            <span className="inline-flex items-center h-[22px] px-2.5 rounded-full text-xs font-semibold bg-[#EEF3FF] text-[#1A44B4]">
               {totalEtiquetas} etiqueta{totalEtiquetas !== 1 ? "s" : ""}
             </span>
           </div>
@@ -307,7 +307,7 @@ function Etiquetas() {
             <Button
               onClick={handlePrint}
               disabled={totalEtiquetas === 0}
-              className="h-[42px] rounded-[10px] bg-[#4F3EF5] hover:bg-[#4335d6] text-white font-semibold gap-2 px-4"
+              className="h-[42px] rounded-[10px] bg-[#1A56DB] hover:bg-[#4335d6] text-white font-semibold gap-2 px-4"
             >
               <IconPrinter className="w-4 h-4" stroke={1.8} /> Imprimir
             </Button>
@@ -344,7 +344,7 @@ function Etiquetas() {
                     <div className="inline-flex items-center border border-[#E7E7EC] rounded-[10px] overflow-hidden">
                       <button
                         onClick={() => bump(p.id, -1)}
-                        className="w-8 h-[34px] text-[#3C3489] hover:bg-[#EEEDFE] flex items-center justify-center"
+                        className="w-8 h-[34px] text-[#1A44B4] hover:bg-[#EEF3FF] flex items-center justify-center"
                       >
                         <IconMinus className="w-4 h-4" />
                       </button>
@@ -353,7 +353,7 @@ function Etiquetas() {
                       </span>
                       <button
                         onClick={() => bump(p.id, 1)}
-                        className="w-8 h-[34px] text-[#3C3489] hover:bg-[#EEEDFE] flex items-center justify-center"
+                        className="w-8 h-[34px] text-[#1A44B4] hover:bg-[#EEF3FF] flex items-center justify-center"
                       >
                         <IconPlus className="w-4 h-4" />
                       </button>
@@ -410,7 +410,7 @@ function Etiquetas() {
                     key={p.id}
                     className="border-b border-[#E7E7EC] last:border-0 hover:bg-[#FAFAFD]"
                   >
-                    <td className="px-5 py-3.5 text-sm font-medium text-[#3C3489]">
+                    <td className="px-5 py-3.5 text-sm font-medium text-[#1A44B4]">
                       {p.nome}
                       {noEan && (
                         <span className="text-xs text-[#7B7B8A] font-normal"> (sem EAN)</span>
@@ -437,7 +437,7 @@ function Etiquetas() {
                           min={0}
                           value={val}
                           onChange={(e) => setCopiaValor(p.id, parseInt(e.target.value) || 0)}
-                          className="w-14 h-9 text-center border border-[#E7E7EC] rounded-[9px] font-semibold text-sm outline-none focus:border-[#4F3EF5]"
+                          className="w-14 h-9 text-center border border-[#E7E7EC] rounded-[9px] font-semibold text-sm outline-none focus:border-[#1A56DB]"
                         />
                       )}
                     </td>

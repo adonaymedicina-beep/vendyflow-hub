@@ -15,6 +15,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { IconMenu2, IconX } from "@tabler/icons-react";
 import { Logo } from "@/components/Logo";
 import { ImpersonationBanner } from "@/components/ImpersonationBanner";
+import { AreaTabs } from "@/components/layout/AreaTabs";
 import { CommandPalette } from "@/components/layout/CommandPalette";
 import { PALETTE_ITEMS } from "@/lib/command-palette-items";
 import { verifyServerSession } from "@/lib/auth-ssr.functions";
@@ -117,7 +118,7 @@ function AppLayout() {
   }, []);
 
   return (
-    <div className="flex h-screen bg-slate-50 dark:bg-[#020617] overflow-hidden">
+    <div className="flex h-screen bg-background dark:bg-[#020617] overflow-hidden">
       {/* Sidebar Desktop (>= lg) */}
       <div className="hidden lg:flex shrink-0">
         <AppSidebar />
@@ -158,6 +159,7 @@ function AppLayout() {
         </div>
         <main className="flex-1 overflow-y-auto">
           <div className="app-typography p-4 sm:p-6 lg:p-8 lg:pt-4 max-w-[1600px] mx-auto">
+            <AreaTabs />
             <Outlet />
           </div>
         </main>

@@ -344,7 +344,7 @@ function FidelidadePage() {
                       <Bar
                         dataKey="clientesAtivos"
                         name="Clientes ativos"
-                        fill="#4f3ef5"
+                        fill="#1A56DB"
                         radius={[4, 4, 0, 0]}
                       />
                     </BarChart>

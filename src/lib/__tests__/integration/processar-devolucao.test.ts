@@ -102,12 +102,13 @@ run("processar_devolucao", () => {
   });
 
   it("credita SÓ o valor dos itens devolvidos e restaura estoque por delta", async () => {
-    const { error } = await admin.rpc("processar_devolucao" as never, {
-      _troca_id: trocaId,
-      _itens: [
-        { variante_id: varianteId, quantidade: QTD_DEVOLVIDA, preco_unitario: PRECO },
-      ],
-    } as never);
+    const { error } = await admin.rpc(
+      "processar_devolucao" as never,
+      {
+        _troca_id: trocaId,
+        _itens: [{ variante_id: varianteId, quantidade: QTD_DEVOLVIDA, preco_unitario: PRECO }],
+      } as never,
+    );
     expect(error).toBeNull();
 
     const { data: saldo } = await admin
@@ -133,12 +134,13 @@ run("processar_devolucao", () => {
   });
 
   it("é idempotente: segunda chamada falha e não credita de novo", async () => {
-    const { error } = await admin.rpc("processar_devolucao" as never, {
-      _troca_id: trocaId,
-      _itens: [
-        { variante_id: varianteId, quantidade: QTD_DEVOLVIDA, preco_unitario: PRECO },
-      ],
-    } as never);
+    const { error } = await admin.rpc(
+      "processar_devolucao" as never,
+      {
+        _troca_id: trocaId,
+        _itens: [{ variante_id: varianteId, quantidade: QTD_DEVOLVIDA, preco_unitario: PRECO }],
+      } as never,
+    );
     expect(error).not.toBeNull();
     expect(error!.message).toMatch(/devolucao_ja_processada/);
 

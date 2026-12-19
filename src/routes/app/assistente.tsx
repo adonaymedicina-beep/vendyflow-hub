@@ -32,15 +32,45 @@ function inferirCategoriaPergunta(texto: string): string {
   const match = (kws: string[]) => kws.some((k) => t.includes(k));
   if (
     match([
-      "despesa", "receita", "conta", "pagar", "pago", "boleto", "pix",
-      "financeiro", "lucro", "margem", "faturamento", "custo", "gasto",
-      "gastei", "paguei", "dinheiro", "saldo bancário", "banco",
+      "despesa",
+      "receita",
+      "conta",
+      "pagar",
+      "pago",
+      "boleto",
+      "pix",
+      "financeiro",
+      "lucro",
+      "margem",
+      "faturamento",
+      "custo",
+      "gasto",
+      "gastei",
+      "paguei",
+      "dinheiro",
+      "saldo bancário",
+      "banco",
     ])
-  ) return "financeiro";
+  )
+    return "financeiro";
   if (match(["venda", "vendi", "vendas", "pedido", "ticket", "faturei"])) return "vendas";
-  if (match(["caixa", "sangria", "suprimento", "abrir caixa", "fechar caixa"])) return "operacional";
-  if (match(["cliente", "clientes", "aniversariante", "inativo", "melhor comprador"])) return "clientes";
-  if (match(["estoque", "produto", "produtos", "sku", "inventário", "reposição", "critico", "crítico"])) return "estoque";
+  if (match(["caixa", "sangria", "suprimento", "abrir caixa", "fechar caixa"]))
+    return "operacional";
+  if (match(["cliente", "clientes", "aniversariante", "inativo", "melhor comprador"]))
+    return "clientes";
+  if (
+    match([
+      "estoque",
+      "produto",
+      "produtos",
+      "sku",
+      "inventário",
+      "reposição",
+      "critico",
+      "crítico",
+    ])
+  )
+    return "estoque";
   return "operacional";
 }
 import { useMultiLojaStore } from "@/hooks/use-multi-loja";
@@ -137,7 +167,7 @@ function AssistentePage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-black flex items-center gap-2">
-            <Sparkles className="w-6 h-6 text-violet-600" /> Lu — Assistente Operacional
+            <Sparkles className="w-6 h-6 text-blue-600" /> Lu — Assistente Operacional
           </h1>
           <p className="text-sm text-slate-500">
             Lance despesas, consulte caixa e vendas conversando. Sem precisar abrir telas.
@@ -156,14 +186,14 @@ function AssistentePage() {
             <SheetContent className="overflow-y-auto sm:max-w-md">
               <SheetHeader>
                 <SheetTitle className="flex items-center gap-2">
-                  <Sparkles className="w-5 h-5 text-violet-600" /> Ajustar a Lu
+                  <Sparkles className="w-5 h-5 text-blue-600" /> Ajustar a Lu
                 </SheetTitle>
               </SheetHeader>
               <div className="mt-4">
                 <LuPreferenciasEditor escopo="pessoal" />
                 <Link
                   to="/app/configuracoes/assistente"
-                  className="mt-4 inline-flex items-center gap-1 text-xs text-violet-600 hover:underline"
+                  className="mt-4 inline-flex items-center gap-1 text-xs text-blue-600 hover:underline"
                 >
                   Abrir configurações completas <ExternalLink className="w-3 h-3" />
                 </Link>
@@ -203,7 +233,7 @@ function AssistentePage() {
               <button
                 key={s}
                 onClick={() => enviar(s)}
-                className="text-xs px-3 py-1.5 rounded-full bg-violet-50 hover:bg-violet-100 text-violet-700 border border-violet-200 transition"
+                className="text-xs px-3 py-1.5 rounded-full bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 transition"
               >
                 {s}
               </button>
@@ -250,7 +280,7 @@ function Avatar({ role }: { role: "user" | "assistant" }) {
     );
   }
   return (
-    <div className="w-9 h-9 rounded-full bg-gradient-to-br from-violet-500 to-fuchsia-500 flex items-center justify-center shrink-0 shadow">
+    <div className="w-9 h-9 rounded-full bg-primary flex items-center justify-center shrink-0 shadow">
       <Bot className="w-4 h-4 text-white" />
     </div>
   );
@@ -265,7 +295,7 @@ function MessageBubble({ msg }: { msg: Msg }) {
         <div
           className={`rounded-2xl px-4 py-2.5 text-sm whitespace-pre-wrap leading-relaxed ${
             isUser
-              ? "bg-violet-600 text-white rounded-tr-none"
+              ? "bg-blue-600 text-white rounded-tr-none"
               : "bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 rounded-tl-none"
           }`}
         >

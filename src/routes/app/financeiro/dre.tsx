@@ -75,7 +75,9 @@ function DREView() {
     queryFn: async () => {
       let query = supabase
         .from("itens_venda")
-        .select("*, custo_unitario, produto:produtos(preco_custo), venda:vendas!inner(loja_id,tenant_id,status)")
+        .select(
+          "*, custo_unitario, produto:produtos(preco_custo), venda:vendas!inner(loja_id,tenant_id,status)",
+        )
         .eq("tenant_id", tenantId!)
         .eq("venda.tenant_id", tenantId!)
         .eq("venda.status", "finalizada")

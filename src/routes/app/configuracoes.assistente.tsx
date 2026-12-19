@@ -24,7 +24,7 @@ function Page() {
           <ChevronLeft className="w-3 h-3" /> Configurações
         </Link>
         <h1 className="text-2xl font-black flex items-center gap-2">
-          <Sparkles className="w-6 h-6 text-violet-600" /> Assistente Lu
+          <Sparkles className="w-6 h-6 text-blue-600" /> Assistente Lu
         </h1>
         <p className="text-sm text-slate-500 mt-1">
           Escolha o que a Lu mostra ao abrir o chat. No modo automático, ela aprende com o que você

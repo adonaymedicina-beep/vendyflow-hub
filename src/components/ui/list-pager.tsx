@@ -123,7 +123,7 @@ export function ListPager({
                 onClick={() => onPageChange(p)}
                 className={cn(
                   "min-w-[36px] rounded-lg",
-                  p === currentPage && "bg-indigo-600 hover:bg-indigo-700 text-white",
+                  p === currentPage && "bg-blue-600 hover:bg-blue-700 text-white",
                 )}
               >
                 {p + 1}

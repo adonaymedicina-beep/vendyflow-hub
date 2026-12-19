@@ -124,7 +124,7 @@ export function WhatsappPreview({ nomeBot, nivelEmoji }: WhatsappPreviewProps) {
               <div key={i} className="flex justify-center py-2">
                 <div
                   className="px-3 py-1 rounded-full text-[12px] font-semibold"
-                  style={{ background: "rgba(255,255,255,0.85)", color: "#3C3489" }}
+                  style={{ background: "rgba(255,255,255,0.85)", color: "#1A44B4" }}
                 >
                   {b.text}
                 </div>

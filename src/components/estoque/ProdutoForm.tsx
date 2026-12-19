@@ -387,7 +387,7 @@ export function ProdutoForm({ open, onOpenChange, onSuccess, produto }: ProdutoF
                   {/* Seção Fiscal — visível apenas se configuracoes_fiscais.ativo = true */}
                   <div className="space-y-6">
                     <div className="flex items-center gap-2">
-                      <IconFileText stroke={1.5} className="w-4 h-4 text-indigo-600" />
+                      <IconFileText stroke={1.5} className="w-4 h-4 text-blue-600" />
                       <h3 className="font-semibold text-slate-900">Dados Fiscais (NFC-e)</h3>
                       <span className="text-xs font-semibold text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full">
                         Regime:{" "}
@@ -654,7 +654,7 @@ export function ProdutoForm({ open, onOpenChange, onSuccess, produto }: ProdutoF
             <Button
               type="submit"
               disabled={loading}
-              className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold h-12 px-8 rounded-xl shadow-lg shadow-indigo-100"
+              className="bg-blue-600 hover:bg-blue-700 text-white font-semibold h-12 px-8 rounded-xl shadow-lg shadow-blue-100"
             >
               {loading ? (
                 <IconLoader2 stroke={1.5} className="w-5 h-5 animate-spin" />

@@ -13,10 +13,7 @@ describe("fechar_caixa — registra conciliação", () => {
     const fx = await createTenantFixture();
 
     // saldo_inicial = 0. Vamos abrir com 100,00 via update direto (fixture usa 0).
-    await admin
-      .from("caixa_sessoes")
-      .update({ saldo_inicial: 10000 })
-      .eq("id", fx.sessaoCaixaId);
+    await admin.from("caixa_sessoes").update({ saldo_inicial: 10000 }).eq("id", fx.sessaoCaixaId);
 
     // suprimento +50,00 e sangria -20,00
     await admin.from("caixa_movimentacoes").insert([

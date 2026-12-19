@@ -77,9 +77,9 @@ export const Route = createFileRoute("/app/lubot/")({
 // Cores do design system
 // ============================================================
 const C = {
-  primary: "#4F3EF5",
-  primaryBg: "#EEEDFE",
-  accent: "#3C3489",
+  primary: "#1A56DB",
+  primaryBg: "#EEF3FF",
+  accent: "#1A44B4",
   muted: "#7A76A6",
   success: "#0F6E56",
   successBg: "#DCF5EC",

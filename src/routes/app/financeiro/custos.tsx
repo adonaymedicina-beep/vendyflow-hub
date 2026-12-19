@@ -30,8 +30,8 @@ const BRL = (v: number) => v.toLocaleString("pt-BR", { style: "currency", curren
 const PCT = (v: number) =>
   `${v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%`;
 
-const PRIMARY = "#4F3EF5";
-const SOFT = "#EEEDFE";
+const PRIMARY = "#1A56DB";
+const SOFT = "#EEF3FF";
 
 type Draft = { nome: string; valor: number };
 

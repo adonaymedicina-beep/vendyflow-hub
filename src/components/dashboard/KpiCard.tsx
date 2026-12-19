@@ -31,7 +31,7 @@ export function KpiCard({ icon, label, value, meta }: Props) {
           className="h-7 w-7 rounded-[7px] flex items-center justify-center"
           style={{ background: "#EEF2FF" }}
         >
-          <span style={{ color: "#4F3EF5" }}>{icon}</span>
+          <span style={{ color: "#1A56DB" }}>{icon}</span>
         </div>
         <span className="text-[10px] font-bold uppercase tracking-wider text-[#6B7280]">
           {label}

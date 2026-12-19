@@ -24,9 +24,9 @@ import {
 
 export const Route = createFileRoute("/app/rh/ponto/terminal")({ component: TerminalPonto });
 
-const PRIMARY = "#4F3EF5";
-const BG_SEC = "#EEEDFE";
-const TEXT = "#3C3489";
+const PRIMARY = "#1A56DB";
+const BG_SEC = "#EEF3FF";
+const TEXT = "#1A44B4";
 const SUCCESS = "#0F6E56";
 
 function maskCpf(v: string) {

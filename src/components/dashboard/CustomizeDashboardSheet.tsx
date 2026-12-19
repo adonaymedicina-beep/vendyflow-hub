@@ -165,7 +165,7 @@ export function CustomizeDashboardSheet({ open, onOpenChange, selected, lojaId }
           <Button
             onClick={handleSave}
             disabled={saving}
-            style={{ background: "#4F3EF5" }}
+            style={{ background: "#1A56DB" }}
             className="text-white hover:opacity-90"
           >
             {saving ? "Salvando…" : "Salvar"}

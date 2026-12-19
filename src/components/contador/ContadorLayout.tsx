@@ -29,7 +29,7 @@ export function ContadorLayout() {
           </div>
 
           <aside className="hidden xl:flex flex-col gap-5">
-            <div className="rounded-3xl bg-gradient-to-br from-slate-900 to-slate-800 text-white p-6 shadow-sm">
+            <div className="rounded-3xl bg-slate-900 text-white p-6 shadow-sm">
               <div className="flex items-center gap-2 mb-3">
                 <Sparkles className="w-4 h-4 text-amber-300" />
                 <p className="text-[10px] font-black uppercase tracking-widest text-slate-300">

@@ -6,7 +6,13 @@ describe("pix", () => {
     expect(crc16("123456789")).toBe("29B1");
   });
   it("gera payload válido com valor e CRC correto", () => {
-    const code = gerarPixCopiaECola({ chave: "loja@exemplo.com", nome: "Lupink Moda", cidade: "São Luís", valorCentavos: 12990, txid: "VENDA1" });
+    const code = gerarPixCopiaECola({
+      chave: "loja@exemplo.com",
+      nome: "Lupink Moda",
+      cidade: "São Luís",
+      valorCentavos: 12990,
+      txid: "VENDA1",
+    });
     expect(code.startsWith("000201")).toBe(true);
     expect(code).toContain("5406129.90");
     expect(code).toContain("br.gov.bcb.pix");

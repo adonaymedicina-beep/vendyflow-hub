@@ -380,8 +380,7 @@ function Caixa() {
       setValorDeclarado("");
       const diff = data?.diferenca ?? 0;
       if (diff === 0) toast.success("Caixa fechado — sem diferença");
-      else if (diff > 0)
-        toast.success(`Caixa fechado — sobra de R$ ${formatBRL(diff)}`);
+      else if (diff > 0) toast.success(`Caixa fechado — sobra de R$ ${formatBRL(diff)}`);
       else toast.warning(`Caixa fechado — falta de R$ ${formatBRL(Math.abs(diff))}`);
     },
     onError: (err: Error) => toast.error(err.message || "Falha ao fechar caixa"),
@@ -1130,16 +1129,14 @@ function Caixa() {
           <DialogHeader>
             <DialogTitle>Fechar Caixa</DialogTitle>
             <DialogDescription>
-              Conte o dinheiro em caixa e informe o valor contado para registrar a
-              conciliação (saldo esperado × valor contado).
+              Conte o dinheiro em caixa e informe o valor contado para registrar a conciliação
+              (saldo esperado × valor contado).
             </DialogDescription>
           </DialogHeader>
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              const parsed = parseFloat(
-                valorDeclarado.replace(/\./g, "").replace(",", "."),
-              );
+              const parsed = parseFloat(valorDeclarado.replace(/\./g, "").replace(",", "."));
               if (Number.isNaN(parsed) || parsed < 0) {
                 toast.error("Informe um valor válido");
                 return;
@@ -1155,9 +1152,7 @@ function Caixa() {
               </div>
             </div>
             <div className="space-y-1.5">
-              <label className="text-sm font-semibold text-slate-700">
-                Valor contado (R$)
-              </label>
+              <label className="text-sm font-semibold text-slate-700">Valor contado (R$)</label>
               <Input
                 autoFocus
                 inputMode="decimal"
@@ -1287,7 +1282,7 @@ function ResumoItem({
     teal: "bg-teal-50 text-teal-600",
     blue: "bg-blue-50 text-blue-600",
     amber: "bg-amber-50 text-amber-600",
-    violet: "bg-violet-50 text-violet-600",
+    violet: "bg-blue-50 text-blue-600",
     sky: "bg-sky-50 text-sky-600",
   }[color];
   return (
@@ -1307,8 +1302,8 @@ function ResumoItem({
 // Nova visão: HISTÓRICO DE CAIXA (mostrada quando não há caixa aberto)
 // ============================================================
 
-const HC_PRIMARY = "#4F3EF5";
-const HC_PRIMARY_BG = "#EEEDFE";
+const HC_PRIMARY = "#1A56DB";
+const HC_PRIMARY_BG = "#EEF3FF";
 const HC_SUCCESS = "#0F6E56";
 const HC_SUCCESS_BG = "#E7F4F0";
 const HC_DANGER = "#B4413C";

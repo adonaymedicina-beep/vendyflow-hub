@@ -57,10 +57,10 @@ export const LuBotAssistant = () => {
   return (
     <Card className="w-full h-[450px] flex flex-col rounded-[14px] border border-[#E7E7EC] bg-white overflow-hidden">
       <CardHeader className="py-4 px-5 border-b border-[#E7E7EC]">
-        <CardTitle className="text-sm font-semibold flex items-center justify-between text-[#3C3489]">
+        <CardTitle className="text-sm font-semibold flex items-center justify-between text-[#1A44B4]">
           <span className="flex items-center gap-2.5">
-            <span className="flex items-center justify-center w-8 h-8 rounded-[10px] bg-[#EEEDFE]">
-              <IconRobotFace className="w-4 h-4 text-[#4F3EF5]" stroke={1.75} />
+            <span className="flex items-center justify-center w-8 h-8 rounded-[10px] bg-[#EEF3FF]">
+              <IconRobotFace className="w-4 h-4 text-[#1A56DB]" stroke={1.75} />
             </span>
             <span className="flex flex-col leading-tight">
               <span className="text-sm font-semibold">Lu · Assistente</span>
@@ -79,31 +79,31 @@ export const LuBotAssistant = () => {
                 className={`flex gap-2 ${m.role === "user" ? "justify-end" : "justify-start"}`}
               >
                 {m.role === "assistant" && (
-                  <span className="flex items-center justify-center w-7 h-7 rounded-full bg-[#EEEDFE] shrink-0">
-                    <IconRobotFace className="w-4 h-4 text-[#4F3EF5]" stroke={1.75} />
+                  <span className="flex items-center justify-center w-7 h-7 rounded-full bg-[#EEF3FF] shrink-0">
+                    <IconRobotFace className="w-4 h-4 text-[#1A56DB]" stroke={1.75} />
                   </span>
                 )}
                 <div
                   className={`max-w-[80%] rounded-[14px] px-4 py-2.5 text-[13px] leading-relaxed ${
-                    m.role === "user" ? "bg-[#4F3EF5] text-white" : "bg-[#EEEDFE] text-[#3C3489]"
+                    m.role === "user" ? "bg-[#1A56DB] text-white" : "bg-[#EEF3FF] text-[#1A44B4]"
                   }`}
                 >
                   {m.content}
                 </div>
                 {m.role === "user" && (
-                  <span className="flex items-center justify-center w-7 h-7 rounded-full bg-[#EEEDFE] shrink-0">
-                    <IconUser className="w-4 h-4 text-[#4F3EF5]" stroke={1.75} />
+                  <span className="flex items-center justify-center w-7 h-7 rounded-full bg-[#EEF3FF] shrink-0">
+                    <IconUser className="w-4 h-4 text-[#1A56DB]" stroke={1.75} />
                   </span>
                 )}
               </div>
             ))}
             {loading && (
               <div className="flex justify-start">
-                <div className="bg-[#EEEDFE] rounded-[14px] px-4 py-3">
+                <div className="bg-[#EEF3FF] rounded-[14px] px-4 py-3">
                   <div className="flex gap-1">
-                    <span className="w-1.5 h-1.5 bg-[#4F3EF5] rounded-full animate-bounce [animation-delay:-0.3s]" />
-                    <span className="w-1.5 h-1.5 bg-[#4F3EF5] rounded-full animate-bounce [animation-delay:-0.15s]" />
-                    <span className="w-1.5 h-1.5 bg-[#4F3EF5] rounded-full animate-bounce" />
+                    <span className="w-1.5 h-1.5 bg-[#1A56DB] rounded-full animate-bounce [animation-delay:-0.3s]" />
+                    <span className="w-1.5 h-1.5 bg-[#1A56DB] rounded-full animate-bounce [animation-delay:-0.15s]" />
+                    <span className="w-1.5 h-1.5 bg-[#1A56DB] rounded-full animate-bounce" />
                   </div>
                 </div>
               </div>
@@ -117,13 +117,13 @@ export const LuBotAssistant = () => {
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && handleSend()}
             placeholder="Ex: lança R$ 120 de combustível"
-            className="text-[13px] h-11 rounded-[12px] bg-white border border-[#E7E7EC] focus-visible:ring-[#4F3EF5]"
+            className="text-[13px] h-11 rounded-[12px] bg-white border border-[#E7E7EC] focus-visible:ring-[#1A56DB]"
           />
           <Button
             size="icon"
             onClick={handleSend}
             disabled={loading}
-            className="h-11 w-11 rounded-[12px] bg-[#4F3EF5] hover:bg-[#4335d6]"
+            className="h-11 w-11 rounded-[12px] bg-[#1A56DB] hover:bg-[#4335d6]"
           >
             <IconSend className="w-4 h-4" stroke={1.75} />
           </Button>

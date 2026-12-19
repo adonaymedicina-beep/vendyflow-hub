@@ -154,10 +154,7 @@ function Produtos() {
         valorCentavos += q * (r.produtos?.preco_venda ?? 0);
         if (q <= (r.estoque_minimo ?? 0)) estoqueBaixo += 1;
         if (r.produtos?.created_at) {
-          const dias = Math.max(
-            0,
-            (now - new Date(r.produtos.created_at).getTime()) / 86_400_000,
-          );
+          const dias = Math.max(0, (now - new Date(r.produtos.created_at).getTime()) / 86_400_000);
           idadePonderadaDias += dias * q;
         }
       }
@@ -191,7 +188,7 @@ function Produtos() {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
-          <div className="w-12 h-12 bg-indigo-100 rounded-2xl flex items-center justify-center text-indigo-600">
+          <div className="w-12 h-12 bg-blue-100 rounded-2xl flex items-center justify-center text-blue-600">
             <Package className="w-6 h-6" />
           </div>
           <div>
@@ -213,7 +210,7 @@ function Produtos() {
               setEditProduto(null);
               setIsFormOpen(true);
             }}
-            className="bg-indigo-600 hover:bg-indigo-700 text-white font-black gap-2 h-12 rounded-xl shadow-lg shadow-indigo-100"
+            className="bg-blue-600 hover:bg-blue-700 text-white font-black gap-2 h-12 rounded-xl shadow-lg shadow-blue-100"
           >
             <Plus className="w-5 h-5" /> Novo Produto
           </Button>
@@ -228,7 +225,7 @@ function Produtos() {
             valor: (resumo?.totalUnidades ?? 0).toLocaleString("pt-BR"),
             sufixo: "unidades",
             Icon: Boxes,
-            tone: "text-indigo-600",
+            tone: "text-blue-600",
           },
           {
             label: "Tempo médio de estoque",
@@ -284,7 +281,6 @@ function Produtos() {
         ))}
       </div>
 
-
       {/* Toolbar */}
       <div className="flex items-center justify-between bg-white p-3 rounded-2xl shadow-sm border border-slate-50">
         <div className="flex items-center gap-4 flex-1">
@@ -326,7 +322,7 @@ function Produtos() {
               onClick={() => setView("grid")}
               className={cn(
                 "h-9 w-9 rounded-lg shadow-sm transition-all",
-                view === "grid" ? "bg-white text-indigo-600" : "text-slate-400",
+                view === "grid" ? "bg-white text-blue-600" : "text-slate-400",
               )}
             >
               <Grid className="w-4 h-4" />
@@ -337,7 +333,7 @@ function Produtos() {
               onClick={() => setView("list")}
               className={cn(
                 "h-9 w-9 rounded-lg shadow-sm transition-all",
-                view === "list" ? "bg-white text-indigo-600" : "text-slate-400",
+                view === "list" ? "bg-white text-blue-600" : "text-slate-400",
               )}
             >
               <List className="w-4 h-4" />
@@ -354,7 +350,7 @@ function Produtos() {
         </div>
       ) : isLoading ? (
         <div className="h-64 flex items-center justify-center">
-          <Loader2 className="w-8 h-8 animate-spin text-indigo-600" />
+          <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
         </div>
       ) : produtos.length === 0 ? (
         <Card className="p-12 text-center border-dashed border-2 border-slate-100 bg-white/50 rounded-[32px]">
@@ -368,7 +364,7 @@ function Produtos() {
               setEditProduto(null);
               setIsFormOpen(true);
             }}
-            className="bg-indigo-600 hover:bg-indigo-700 text-white font-black h-12 px-8 rounded-xl"
+            className="bg-blue-600 hover:bg-blue-700 text-white font-black h-12 px-8 rounded-xl"
           >
             Cadastrar Produto
           </Button>
@@ -456,7 +452,7 @@ function Produtos() {
                   </div>
                   <CardContent className="p-6">
                     <div className="flex items-center justify-between mb-1">
-                      <span className="text-[10px] font-black uppercase tracking-widest text-indigo-500">
+                      <span className="text-[10px] font-black uppercase tracking-widest text-blue-500">
                         {categorias.find((c) => c.id === p.categoria_id)?.nome || "Geral"}
                       </span>
                       <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">

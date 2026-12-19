@@ -93,11 +93,11 @@ function IndicacoesPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-3xl font-black tracking-tight flex items-center gap-2">
-          <Gift className="w-7 h-7 text-fuchsia-600" /> Programa de Indicações
+          <Gift className="w-7 h-7 text-blue-600" /> Programa de Indicações
         </h1>
       </div>
 
-      <Card className="bg-gradient-to-br from-fuchsia-600 via-purple-600 to-blue-600 text-white border-none overflow-hidden relative">
+      <Card className="bg-primary text-white border-none overflow-hidden relative">
         <CardContent className="p-8">
           <div className="absolute top-0 right-0 opacity-10">
             <Gift className="w-40 h-40" />
@@ -153,12 +153,12 @@ function IndicacoesPage() {
         <Card>
           <CardContent className="p-5">
             <div className="flex items-center gap-2 mb-2">
-              <Gift className="w-4 h-4 text-fuchsia-500" />
+              <Gift className="w-4 h-4 text-blue-500" />
               <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">
                 Recompensados
               </span>
             </div>
-            <p className="text-3xl font-black text-fuchsia-600">{recompensados}</p>
+            <p className="text-3xl font-black text-blue-600">{recompensados}</p>
           </CardContent>
         </Card>
         <Card>
@@ -226,7 +226,7 @@ function IndicacoesPage() {
                   </TableCell>
                   <TableCell>
                     {r.rewarded_at ? (
-                      <Badge className="bg-fuchsia-100 text-fuchsia-700">
+                      <Badge className="bg-blue-100 text-blue-700">
                         <Gift className="w-3 h-3 mr-1" />
                         {r.reward_months || 1} mês grátis
                       </Badge>

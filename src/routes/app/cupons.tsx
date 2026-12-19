@@ -115,14 +115,16 @@ const emptyForm = (): FormState => ({
   codigo: genCode(),
 });
 
+const SEM_CUPONS: Cupom[] = [];
+
 function CuponsPage() {
   const { tenantId } = useTenant();
   const qc = useQueryClient();
   const [filter, setFilter] = useState<"all" | "active" | "auto" | "expired">("all");
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [form, setForm] = useState<FormState>(emptyForm());
+  const [form, setForm] = useState<FormState>(() => ({ ...emptyForm(), codigo: "" }));
 
-  const { data: cupons = [] } = useQuery({
+  const { data: cupons = SEM_CUPONS } = useQuery({
     queryKey: ["cupons", tenantId],
     enabled: !!tenantId,
     queryFn: async () => {
@@ -249,7 +251,7 @@ function CuponsPage() {
       {/* Topbar */}
       <div
         className="flex items-center justify-between px-5 py-3.5"
-        style={{ background: "#4F3EF5" }}
+        style={{ background: "#1A56DB" }}
       >
         <div className="flex items-center gap-3">
           <IconTicket size={20} className="text-white" />
@@ -263,7 +265,7 @@ function CuponsPage() {
         <button
           onClick={handleNew}
           className="inline-flex items-center gap-2 bg-white text-[13px] font-medium rounded-md px-3.5 py-2 hover:bg-white/90 transition"
-          style={{ color: "#4F3EF5" }}
+          style={{ color: "#1A56DB" }}
         >
           <IconPlus size={16} /> Novo cupom
         </button>
@@ -272,7 +274,7 @@ function CuponsPage() {
       {/* Stats */}
       <div className="grid grid-cols-4 border-b" style={{ borderColor: "rgba(0,0,0,0.06)" }}>
         {[
-          { label: "Total de cupons", value: totalCount, color: "#4F3EF5" },
+          { label: "Total de cupons", value: totalCount, color: "#1A56DB" },
           { label: "Ativos", value: activeCount, color: "#0F6E56" },
           { label: "Usados este mês", value: stats?.usedMonth ?? 0, color: "#0F172A" },
           {
@@ -323,7 +325,7 @@ function CuponsPage() {
                   )}
                   style={
                     filter === k
-                      ? { background: "#EEEDFE", color: "#3C3489", borderColor: "#AFA9EC" }
+                      ? { background: "#EEF3FF", color: "#1A44B4", borderColor: "#AFA9EC" }
                       : {}
                   }
                 >
@@ -352,7 +354,7 @@ function CuponsPage() {
                   onClick={() => setSelectedId(c.id)}
                   className="rounded-lg p-3.5 cursor-pointer transition bg-white"
                   style={{
-                    border: selected ? "1.5px solid #4F3EF5" : "0.5px solid rgba(0,0,0,0.1)",
+                    border: selected ? "1.5px solid #1A56DB" : "0.5px solid rgba(0,0,0,0.1)",
                   }}
                 >
                   <div className="flex items-start justify-between gap-3">
@@ -372,7 +374,7 @@ function CuponsPage() {
                       {isAuto && (
                         <span
                           className="text-[10px] font-medium px-2 py-0.5 rounded-full"
-                          style={{ background: "#EEEDFE", color: "#3C3489" }}
+                          style={{ background: "#EEF3FF", color: "#1A44B4" }}
                         >
                           Automático
                         </span>
@@ -432,7 +434,7 @@ function CuponsPage() {
                       <div className="h-1 rounded-full bg-slate-100 overflow-hidden">
                         <div
                           className="h-full rounded-full"
-                          style={{ width: `${pct}%`, background: "#4F3EF5" }}
+                          style={{ width: `${pct}%`, background: "#1A56DB" }}
                         />
                       </div>
                     </div>
@@ -464,7 +466,7 @@ function CuponsPage() {
                 value={form.nome}
                 onChange={(e) => setForm({ ...form, nome: e.target.value })}
                 placeholder="Ex: Aniversário junho 2026"
-                className="w-full text-[13px] px-3 py-2 rounded-md border bg-white focus:outline-none focus:ring-1 focus:ring-[#4F3EF5]/40"
+                className="w-full text-[13px] px-3 py-2 rounded-md border bg-white focus:outline-none focus:ring-1 focus:ring-[#1A56DB]/40"
                 style={{ borderColor: "rgba(0,0,0,0.1)" }}
               />
             </Field>
@@ -482,15 +484,15 @@ function CuponsPage() {
                       onClick={() => setForm({ ...form, trigger_type: t.value })}
                       className="text-left rounded-md px-2.5 py-2 transition"
                       style={{
-                        background: active ? "#EEEDFE" : "white",
-                        border: active ? "0.5px solid #4F3EF5" : "0.5px solid rgba(0,0,0,0.1)",
+                        background: active ? "#EEF3FF" : "white",
+                        border: active ? "0.5px solid #1A56DB" : "0.5px solid rgba(0,0,0,0.1)",
                       }}
                     >
                       <div className="flex items-center gap-2">
-                        <Icon size={14} style={{ color: active ? "#4F3EF5" : "#64748b" }} />
+                        <Icon size={14} style={{ color: active ? "#1A56DB" : "#64748b" }} />
                         <div
                           className="text-[12px] font-medium"
-                          style={{ color: active ? "#3C3489" : "#0F172A" }}
+                          style={{ color: active ? "#1A44B4" : "#0F172A" }}
                         >
                           {t.label}
                         </div>
@@ -519,8 +521,8 @@ function CuponsPage() {
                       onClick={() => setForm({ ...form, discount_type: k })}
                       className="flex-1 text-[12px] font-medium rounded-md py-1.5 transition"
                       style={{
-                        background: active ? "#EEEDFE" : "white",
-                        color: active ? "#3C3489" : "#475569",
+                        background: active ? "#EEF3FF" : "white",
+                        color: active ? "#1A44B4" : "#475569",
                         border: active ? "0.5px solid #AFA9EC" : "0.5px solid rgba(0,0,0,0.1)",
                       }}
                     >
@@ -538,7 +540,7 @@ function CuponsPage() {
                   value={form.discount_value}
                   onChange={(e) => setForm({ ...form, discount_value: e.target.value })}
                   placeholder={form.discount_type === "percentage" ? "15%" : "R$ 50,00"}
-                  className="w-full text-[13px] px-3 py-2 rounded-md border bg-white focus:outline-none focus:ring-1 focus:ring-[#4F3EF5]/40"
+                  className="w-full text-[13px] px-3 py-2 rounded-md border bg-white focus:outline-none focus:ring-1 focus:ring-[#1A56DB]/40"
                   style={{ borderColor: "rgba(0,0,0,0.1)" }}
                 />
               </Field>
@@ -547,7 +549,7 @@ function CuponsPage() {
                   value={form.min_purchase}
                   onChange={(e) => setForm({ ...form, min_purchase: e.target.value })}
                   placeholder="R$ 0,00"
-                  className="w-full text-[13px] px-3 py-2 rounded-md border bg-white focus:outline-none focus:ring-1 focus:ring-[#4F3EF5]/40"
+                  className="w-full text-[13px] px-3 py-2 rounded-md border bg-white focus:outline-none focus:ring-1 focus:ring-[#1A56DB]/40"
                   style={{ borderColor: "rgba(0,0,0,0.1)" }}
                 />
               </Field>
@@ -600,8 +602,8 @@ function CuponsPage() {
                       className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-md text-[12px] font-medium transition"
                       style={{
                         padding: "7px 12px",
-                        background: active ? "#EEEDFE" : "white",
-                        color: active ? "#3C3489" : "#475569",
+                        background: active ? "#EEF3FF" : "white",
+                        color: active ? "#1A44B4" : "#475569",
                         border: active ? "0.5px solid #AFA9EC" : "0.5px solid rgba(0,0,0,0.1)",
                       }}
                     >
@@ -619,7 +621,7 @@ function CuponsPage() {
                 onChange={(e) => setForm({ ...form, message: e.target.value })}
                 rows={3}
                 placeholder="Olá {nome}! Parabéns pelo seu aniversário! Use o cupom abaixo e ganhe {desconto} na sua próxima compra."
-                className="w-full text-[12px] px-3 py-2 rounded-md border bg-white resize-none focus:outline-none focus:ring-1 focus:ring-[#4F3EF5]/40"
+                className="w-full text-[12px] px-3 py-2 rounded-md border bg-white resize-none focus:outline-none focus:ring-1 focus:ring-[#1A56DB]/40"
                 style={{ borderColor: "rgba(0,0,0,0.1)" }}
               />
             </Field>
@@ -632,7 +634,7 @@ function CuponsPage() {
               >
                 <div
                   className="font-mono text-[15px] font-medium tracking-wider"
-                  style={{ color: "#4F3EF5" }}
+                  style={{ color: "#1A56DB" }}
                 >
                   {form.codigo}
                 </div>
@@ -660,7 +662,7 @@ function CuponsPage() {
             <button
               onClick={handleSave}
               className="inline-flex items-center gap-1.5 text-[12px] font-medium text-white px-4 py-2 rounded-md hover:opacity-90"
-              style={{ background: "#4F3EF5" }}
+              style={{ background: "#1A56DB" }}
             >
               <IconCheck size={14} /> Salvar cupom
             </button>

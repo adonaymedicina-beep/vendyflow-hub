@@ -40,10 +40,13 @@ describe("baixar_parcela_crediario — multa e juros por atraso", () => {
     venc.setDate(venc.getDate() + 5);
     const parcelaId = await criarParcela(fx.tenantId, cliente, 10000, venc);
 
-    const { data, error } = await fx.client.rpc("baixar_parcela_crediario" as never, {
-      _parcela_id: parcelaId,
-      _forma: "pix",
-    } as never);
+    const { data, error } = await fx.client.rpc(
+      "baixar_parcela_crediario" as never,
+      {
+        _parcela_id: parcelaId,
+        _forma: "pix",
+      } as never,
+    );
     expect(error).toBeNull();
     const r = data as any;
     expect(r.valor_face).toBe(10000);
@@ -69,10 +72,13 @@ describe("baixar_parcela_crediario — multa e juros por atraso", () => {
     venc.setDate(venc.getDate() - 60);
     const parcelaId = await criarParcela(fx.tenantId, cliente, 10000, venc);
 
-    const { data, error } = await fx.client.rpc("baixar_parcela_crediario" as never, {
-      _parcela_id: parcelaId,
-      _forma: "pix",
-    } as never);
+    const { data, error } = await fx.client.rpc(
+      "baixar_parcela_crediario" as never,
+      {
+        _parcela_id: parcelaId,
+        _forma: "pix",
+      } as never,
+    );
     expect(error).toBeNull();
     const r = data as any;
     // Multa 2% de 10000 = 200; juros 1% * 60/30 = 2% de 10000 = 200; total = 10400.
@@ -118,10 +124,13 @@ describe("baixar_parcela_crediario — multa e juros por atraso", () => {
     venc.setDate(venc.getDate() - 30);
     const parcelaId = await criarParcela(fx.tenantId, cliente, 10000, venc);
 
-    const { data, error } = await fx.client.rpc("baixar_parcela_crediario" as never, {
-      _parcela_id: parcelaId,
-      _forma: "pix",
-    } as never);
+    const { data, error } = await fx.client.rpc(
+      "baixar_parcela_crediario" as never,
+      {
+        _parcela_id: parcelaId,
+        _forma: "pix",
+      } as never,
+    );
     expect(error).toBeNull();
     const r = data as any;
     // Multa 5% = 500; juros 3% * 30/30 = 3% = 300; total = 10800.

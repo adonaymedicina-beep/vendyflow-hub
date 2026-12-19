@@ -157,7 +157,7 @@ function Configuracoes() {
       {/* Perfil da loja */}
       <div className="bg-white border border-[#E7E7EC] rounded-[14px] overflow-hidden">
         <div className="flex items-center gap-2.5 px-[22px] py-4 border-b border-[#E7E7EC]">
-          <span className="w-8 h-8 rounded-[9px] bg-[#EEEDFE] text-[#4F3EF5] flex items-center justify-center">
+          <span className="w-8 h-8 rounded-[9px] bg-[#EEF3FF] text-[#1A56DB] flex items-center justify-center">
             <IconBuildingStore className="w-[17px] h-[17px]" stroke={1.8} />
           </span>
           <div>
@@ -198,7 +198,7 @@ function Configuracoes() {
       {/* Endereço */}
       <div className="bg-white border border-[#E7E7EC] rounded-[14px] overflow-hidden">
         <div className="flex items-center gap-2.5 px-[22px] py-4 border-b border-[#E7E7EC]">
-          <span className="w-8 h-8 rounded-[9px] bg-[#EEEDFE] text-[#4F3EF5] flex items-center justify-center">
+          <span className="w-8 h-8 rounded-[9px] bg-[#EEF3FF] text-[#1A56DB] flex items-center justify-center">
             <IconMapPin className="w-[17px] h-[17px]" stroke={1.8} />
           </span>
           <div>
@@ -261,7 +261,7 @@ function Configuracoes() {
           <Button
             onClick={() => save.mutate()}
             disabled={save.isPending}
-            className="h-[42px] rounded-[10px] bg-[#4F3EF5] hover:bg-[#4335d6] text-white font-semibold px-[18px]"
+            className="h-[42px] rounded-[10px] bg-[#1A56DB] hover:bg-[#4335d6] text-white font-semibold px-[18px]"
           >
             {save.isPending ? "Salvando..." : "Salvar alterações"}
           </Button>
@@ -271,7 +271,7 @@ function Configuracoes() {
       {/* Segurança / redefinir senha */}
       <div className="bg-white border border-[#E7E7EC] rounded-[14px] overflow-hidden">
         <div className="flex items-center gap-2.5 px-[22px] py-4 border-b border-[#E7E7EC]">
-          <span className="w-8 h-8 rounded-[9px] bg-[#EEEDFE] text-[#4F3EF5] flex items-center justify-center">
+          <span className="w-8 h-8 rounded-[9px] bg-[#EEF3FF] text-[#1A56DB] flex items-center justify-center">
             <IconLock className="w-[17px] h-[17px]" stroke={1.8} />
           </span>
           <div>
@@ -320,7 +320,7 @@ function Configuracoes() {
           <Button
             onClick={redefinirSenha}
             disabled={savingPw}
-            className="h-[42px] rounded-[10px] bg-[#4F3EF5] hover:bg-[#4335d6] text-white font-semibold px-[18px]"
+            className="h-[42px] rounded-[10px] bg-[#1A56DB] hover:bg-[#4335d6] text-white font-semibold px-[18px]"
           >
             {savingPw ? "Salvando..." : "Redefinir senha"}
           </Button>

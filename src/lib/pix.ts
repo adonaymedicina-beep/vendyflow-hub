@@ -11,12 +11,18 @@ export function crc16(payload: string): string {
   let crc = 0xffff;
   for (let i = 0; i < payload.length; i++) {
     crc ^= payload.charCodeAt(i) << 8;
-    for (let b = 0; b < 8; b++) crc = crc & 0x8000 ? ((crc << 1) ^ 0x1021) & 0xffff : (crc << 1) & 0xffff;
+    for (let b = 0; b < 8; b++)
+      crc = crc & 0x8000 ? ((crc << 1) ^ 0x1021) & 0xffff : (crc << 1) & 0xffff;
   }
   return crc.toString(16).toUpperCase().padStart(4, "0");
 }
 
-const semAcento = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9 ]/g, "").trim();
+const semAcento = (s: string) =>
+  s
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^A-Za-z0-9 ]/g, "")
+    .trim();
 
 export interface PixInput {
   chave: string;
@@ -37,7 +43,15 @@ export function gerarPixCopiaECola({ chave, nome, cidade, valorCentavos, txid }:
     tlv("58", "BR") +
     tlv("59", semAcento(nome).slice(0, 25) || "LOJA") +
     tlv("60", semAcento(cidade).slice(0, 15) || "BRASIL") +
-    tlv("62", tlv("05", (semAcento(txid ?? "").replace(/ /g, "").slice(0, 25)) || "***"));
+    tlv(
+      "62",
+      tlv(
+        "05",
+        semAcento(txid ?? "")
+          .replace(/ /g, "")
+          .slice(0, 25) || "***",
+      ),
+    );
   p += "6304";
   return p + crc16(p);
 }

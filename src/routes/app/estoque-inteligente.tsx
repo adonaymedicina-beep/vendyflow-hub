@@ -141,7 +141,7 @@ function EstoqueInteligente() {
     <div className="space-y-8 animate-in fade-in duration-500">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
-          <div className="w-12 h-12 bg-purple-100 rounded-2xl flex items-center justify-center text-purple-600">
+          <div className="w-12 h-12 bg-blue-100 rounded-2xl flex items-center justify-center text-blue-600">
             <BrainCircuit className="w-6 h-6" />
           </div>
           <div>
@@ -161,7 +161,7 @@ function EstoqueInteligente() {
           <Button
             onClick={() => recalcular.mutate()}
             disabled={recalcular.isPending}
-            className="bg-purple-600 hover:bg-purple-700 text-white font-black gap-2 h-12 rounded-xl shadow-lg shadow-purple-100"
+            className="bg-blue-600 hover:bg-blue-700 text-white font-black gap-2 h-12 rounded-xl shadow-lg shadow-blue-100"
           >
             {recalcular.isPending ? (
               <RefreshCw className="w-5 h-5 animate-spin" />
@@ -258,7 +258,7 @@ function EstoqueInteligente() {
             </div>
             <div className="relative z-10">
               <h3 className="text-lg font-black mb-4 flex items-center gap-2">
-                <Sparkles className="w-5 h-5 text-purple-400" /> Insights
+                <Sparkles className="w-5 h-5 text-blue-400" /> Insights
               </h3>
               <div className="space-y-4">
                 <div className="p-4 bg-white/5 rounded-2xl border border-white/10">

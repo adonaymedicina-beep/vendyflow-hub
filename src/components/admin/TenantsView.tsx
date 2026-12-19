@@ -125,7 +125,6 @@ export function TenantsView() {
                     </div>
                   </Link>
 
-
                   <div className="flex items-center gap-8">
                     <div className="hidden lg:block text-right">
                       <p className="text-[10px] font-black uppercase tracking-widest text-slate-300 mb-1">

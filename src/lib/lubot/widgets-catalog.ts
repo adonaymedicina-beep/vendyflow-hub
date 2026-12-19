@@ -16,12 +16,7 @@ import { toDateISO } from "@/lib/format";
 
 export type WidgetTone = "info" | "success" | "warning" | "danger" | "neutral";
 export type WidgetCategoria =
-  | "financeiro"
-  | "estoque"
-  | "clientes"
-  | "vendas"
-  | "metas"
-  | "operacional";
+  "financeiro" | "estoque" | "clientes" | "vendas" | "metas" | "operacional";
 
 export interface WidgetResult {
   slug: string;

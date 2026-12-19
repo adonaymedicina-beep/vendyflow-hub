@@ -62,9 +62,9 @@ export const Route = createFileRoute("/app/vendas/")({
 });
 
 const PAGE_SIZE = 50;
-const BRAND = "#4F3EF5";
-const LIGHT = "#EEEDFE";
-const DARK = "#3C3489";
+const BRAND = "#1A56DB";
+const LIGHT = "#EEF3FF";
+const DARK = "#1A44B4";
 
 type VendaRow = {
   id: string;
@@ -309,12 +309,10 @@ function HistoricoVendas() {
         .eq("ativo", true)
         .order("nome");
       if (error) throw error;
-      return (data ?? []).map(
-        (v: any): VendedorOption => ({
-          id: v.user_id,
-          nome: v.nome ?? "Usuário",
-        }),
-      );
+      return (data ?? []).map((v: any): VendedorOption => ({
+        id: v.user_id,
+        nome: v.nome ?? "Usuário",
+      }));
     },
   });
 

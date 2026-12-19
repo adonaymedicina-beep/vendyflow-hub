@@ -31,7 +31,7 @@ export const LuFloatingButton: React.FC = () => {
             "animate-in slide-in-from-right-4 fade-in duration-300",
           )}
         >
-          <div className="relative bg-gradient-to-br from-primary via-[oklch(0.55_0.22_263)] to-[oklch(0.42_0.20_270)] px-3.5 pt-3.5 pb-4">
+          <div className="relative bg-primary px-3.5 pt-3.5 pb-4">
             <div className="absolute inset-0 opacity-20 [background:radial-gradient(circle_at_30%_20%,white,transparent_60%)]" />
             <button
               onClick={() => setOpen(false)}
@@ -81,7 +81,7 @@ export const LuFloatingButton: React.FC = () => {
             <Link
               to="/app/assistente"
               onClick={() => setOpen(false)}
-              className="group flex items-center justify-center gap-1.5 w-full py-2 rounded-xl bg-gradient-to-r from-primary to-[oklch(0.55_0.22_263)] text-primary-foreground font-black text-[9px] uppercase tracking-[0.14em] shadow-md shadow-primary/30 hover:shadow-lg hover:shadow-primary/40 transition-all hover:-translate-y-0.5"
+              className="group flex items-center justify-center gap-1.5 w-full py-2 rounded-xl bg-primary text-primary-foreground font-black text-[9px] uppercase tracking-[0.14em] shadow-md shadow-primary/30 hover:shadow-lg hover:shadow-primary/40 transition-all hover:-translate-y-0.5"
             >
               <Sparkles className="w-2.5 h-2.5" />
               Conversar com a Lu
@@ -99,7 +99,7 @@ export const LuFloatingButton: React.FC = () => {
             "fixed right-0 top-1/2 -translate-y-1/2 z-50 group",
             "flex items-center gap-1.5 pl-2 pr-1.5 py-3",
             "rounded-l-xl rounded-r-none",
-            "bg-gradient-to-b from-primary to-[oklch(0.45_0.22_270)]",
+            "bg-primary",
             "text-primary-foreground shadow-lg shadow-primary/30",
             "hover:pl-3 hover:pr-2 transition-all duration-200",
             "ring-1 ring-white/30",

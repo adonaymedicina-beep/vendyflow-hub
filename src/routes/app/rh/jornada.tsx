@@ -22,9 +22,9 @@ export const Route = createFileRoute("/app/rh/jornada")({
   component: JornadaConfigPage,
 });
 
-const PRIMARY = "#4F3EF5";
-const SURFACE = "#EEEDFE";
-const TEXT = "#3C3489";
+const PRIMARY = "#1A56DB";
+const SURFACE = "#EEF3FF";
+const TEXT = "#1A44B4";
 const SUCCESS = "#0F6E56";
 
 interface JornadaCfg {

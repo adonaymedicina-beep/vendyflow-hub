@@ -201,7 +201,7 @@ function SegmentosPage() {
   const [editando, setEditando] = useState<Partial<Segmento> | null>(null);
   const [regras, setRegras] = useState<Regras>({ match: "all", conditions: [] });
   const [nomeForm, setNomeForm] = useState("");
-  const [corForm, setCorForm] = useState("#4F3EF5");
+  const [corForm, setCorForm] = useState("#1A56DB");
   const [preview, setPreview] = useState<{ count: number; nomes: string[] } | null>(null);
   const [previewLoading, setPreviewLoading] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -211,7 +211,7 @@ function SegmentosPage() {
     setEditando({});
     setRegras({ match: "all", conditions: [] });
     setNomeForm("");
-    setCorForm("#4F3EF5");
+    setCorForm("#1A56DB");
     setPreview(null);
   }
 
@@ -231,7 +231,7 @@ function SegmentosPage() {
     });
     setRegras({ match: r.match ?? "all", conditions: conds });
     setNomeForm(seg.nome);
-    setCorForm(seg.cor || "#4F3EF5");
+    setCorForm(seg.cor || "#1A56DB");
   }
 
   function adicionarRegra() {
@@ -350,7 +350,7 @@ function SegmentosPage() {
       <div className="flex items-center justify-between mb-6">
         <div>
           <h1 className="text-2xl font-bold flex items-center gap-2 text-slate-900">
-            <IconListDetails className="w-6 h-6 text-[#4F3EF5]" />
+            <IconListDetails className="w-6 h-6 text-[#1A56DB]" />
             Segmentos
           </h1>
           <p className="text-sm text-slate-500 mt-1">
@@ -359,7 +359,7 @@ function SegmentosPage() {
         </div>
         <Button
           onClick={abrirNovo}
-          className="gap-2 bg-[#4F3EF5] hover:bg-[#3C3489] text-white border-0"
+          className="gap-2 bg-[#1A56DB] hover:bg-[#1A44B4] text-white border-0"
         >
           <IconPlus className="w-4 h-4" /> Novo segmento
         </Button>
@@ -466,11 +466,11 @@ function SegmentosPage() {
         <div className="bg-white border border-slate-200 rounded-xl p-5">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-base font-semibold flex items-center gap-2 text-slate-900">
-              <IconFilter className="w-4 h-4 text-[#4F3EF5]" />
+              <IconFilter className="w-4 h-4 text-[#1A56DB]" />
               {editando.id ? "Editar segmento" : "Novo segmento"}
             </h2>
             {preview && (
-              <div className="bg-[#EEEDFE] text-[#3C3489] text-xs font-medium px-3 py-1 rounded-full border border-[#AFA9EC]">
+              <div className="bg-[#EEF3FF] text-[#1A44B4] text-xs font-medium px-3 py-1 rounded-full border border-[#AFA9EC]">
                 {previewLoading ? "..." : `${preview.count} clientes correspondem`}
               </div>
             )}
@@ -509,7 +509,7 @@ function SegmentosPage() {
                   className={cn(
                     "px-3 py-1.5 text-xs rounded-full border transition-colors",
                     regras.match === m
-                      ? "bg-[#4F3EF5] text-white border-[#4F3EF5]"
+                      ? "bg-[#1A56DB] text-white border-[#1A56DB]"
                       : "border-slate-200 text-slate-500 hover:border-slate-300",
                   )}
                 >
@@ -691,19 +691,19 @@ function SegmentosPage() {
 
           <button
             onClick={adicionarRegra}
-            className="flex items-center gap-2 text-sm text-[#4F3EF5] hover:text-[#3C3489] font-medium py-1"
+            className="flex items-center gap-2 text-sm text-[#1A56DB] hover:text-[#1A44B4] font-medium py-1"
           >
             <IconPlus className="w-4 h-4" /> Adicionar regra
           </button>
 
-          <div className="flex items-center gap-4 mt-4 p-3 bg-[#EEEDFE] rounded-lg border border-[#AFA9EC]/40">
+          <div className="flex items-center gap-4 mt-4 p-3 bg-[#EEF3FF] rounded-lg border border-[#AFA9EC]/40">
             <div className="flex-1">
               {previewLoading ? (
-                <div className="text-sm text-[#3C3489]">Calculando...</div>
+                <div className="text-sm text-[#1A44B4]">Calculando...</div>
               ) : preview ? (
                 <>
-                  <span className="text-xl font-semibold text-[#4F3EF5]">{preview.count}</span>
-                  <span className="text-sm text-[#3C3489] ml-2">
+                  <span className="text-xl font-semibold text-[#1A56DB]">{preview.count}</span>
+                  <span className="text-sm text-[#1A44B4] ml-2">
                     {preview.count === 1 ? "cliente corresponde" : "clientes correspondem"}
                   </span>
                   {preview.nomes.length > 0 && (
@@ -723,14 +723,14 @@ function SegmentosPage() {
               <Button
                 variant="outline"
                 size="sm"
-                className="text-xs h-8 gap-1 border-[#AFA9EC] text-[#3C3489] hover:bg-white"
+                className="text-xs h-8 gap-1 border-[#AFA9EC] text-[#1A44B4] hover:bg-white"
                 onClick={() => setEditando(null)}
               >
                 Cancelar
               </Button>
               <Button
                 size="sm"
-                className="text-xs h-8 gap-1 bg-[#4F3EF5] hover:bg-[#3C3489] text-white border-0"
+                className="text-xs h-8 gap-1 bg-[#1A56DB] hover:bg-[#1A44B4] text-white border-0"
                 onClick={salvar}
                 disabled={!nomeForm.trim()}
               >
@@ -819,7 +819,7 @@ function ClientesDoSegmento({
               }
               className="w-full flex items-center gap-3 p-2.5 rounded-lg hover:bg-slate-50 border border-slate-100 text-left"
             >
-              <div className="w-9 h-9 rounded-full bg-[#EEEDFE] text-[#4F3EF5] flex items-center justify-center text-xs font-semibold flex-shrink-0">
+              <div className="w-9 h-9 rounded-full bg-[#EEF3FF] text-[#1A56DB] flex items-center justify-center text-xs font-semibold flex-shrink-0">
                 {initials(c.nome || "?")}
               </div>
               <div className="flex-1 min-w-0">
@@ -836,7 +836,7 @@ function ClientesDoSegmento({
       <div className="pt-3 border-t border-slate-100 mt-3">
         <Button
           onClick={onCampanha}
-          className="w-full gap-2 bg-[#4F3EF5] hover:bg-[#3C3489] text-white border-0"
+          className="w-full gap-2 bg-[#1A56DB] hover:bg-[#1A44B4] text-white border-0"
         >
           <IconSend className="w-4 h-4" /> Criar campanha para este segmento
         </Button>

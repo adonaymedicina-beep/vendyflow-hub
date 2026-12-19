@@ -384,9 +384,7 @@ function SelecionarItensDevolucaoDialog({
 }: {
   troca: Troca;
   onCancel: () => void;
-  onConfirm: (
-    itens: { variante_id: string; quantidade: number; preco_unitario: number }[],
-  ) => void;
+  onConfirm: (itens: { variante_id: string; quantidade: number; preco_unitario: number }[]) => void;
   pending: boolean;
 }) {
   const [quantidades, setQuantidades] = useState<Record<string, number>>({});
@@ -444,12 +442,10 @@ function SelecionarItensDevolucaoDialog({
             <p className="text-slate-500 font-bold">Nenhum item na venda original.</p>
           ) : (
             (itens.data ?? []).map((i) => {
-              const nome =
-                i.produtos?.nome ??
-                i.produto_variantes?.nome ??
-                "Produto";
+              const nome = i.produtos?.nome ?? i.produto_variantes?.nome ?? "Produto";
               const varianteNome = i.produto_variantes?.nome;
-              const label = varianteNome && varianteNome !== nome ? `${nome} · ${varianteNome}` : nome;
+              const label =
+                varianteNome && varianteNome !== nome ? `${nome} · ${varianteNome}` : nome;
               const disabled = !i.variante_id;
               return (
                 <div
@@ -469,12 +465,9 @@ function SelecionarItensDevolucaoDialog({
                       min={0}
                       max={i.quantidade}
                       disabled={disabled}
-                      value={disabled ? 0 : quantidades[i.variante_id] ?? 0}
+                      value={disabled ? 0 : (quantidades[i.variante_id] ?? 0)}
                       onChange={(e) => {
-                        const v = Math.max(
-                          0,
-                          Math.min(i.quantidade, Number(e.target.value) || 0),
-                        );
+                        const v = Math.max(0, Math.min(i.quantidade, Number(e.target.value) || 0));
                         setQuantidades((q) => ({ ...q, [i.variante_id]: v }));
                       }}
                       className="w-20 text-center font-black"

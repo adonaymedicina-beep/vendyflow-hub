@@ -28,7 +28,13 @@ interface Hit {
   to: string;
 }
 
-export function AdminSearch({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
+export function AdminSearch({
+  open,
+  onOpenChange,
+}: {
+  open: boolean;
+  onOpenChange: (o: boolean) => void;
+}) {
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
   const debounced = useDebouncedValue(query, 250);

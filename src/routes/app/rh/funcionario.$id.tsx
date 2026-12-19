@@ -445,7 +445,7 @@ function FuncionarioPerfil() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-[60vh]">
-        <Loader2 className="w-12 h-12 text-indigo-600 animate-spin" />
+        <Loader2 className="w-12 h-12 text-blue-600 animate-spin" />
       </div>
     );
   }
@@ -497,7 +497,7 @@ function FuncionarioPerfil() {
                   (funcionario.nome?.[0] ?? "?")
                 )}
               </div>
-              <label className="absolute bottom-0 right-0 w-10 h-10 bg-indigo-600 text-white rounded-2xl flex items-center justify-center cursor-pointer shadow-lg hover:scale-110 transition-transform">
+              <label className="absolute bottom-0 right-0 w-10 h-10 bg-blue-600 text-white rounded-2xl flex items-center justify-center cursor-pointer shadow-lg hover:scale-110 transition-transform">
                 <Camera className="w-5 h-5" />
                 <input
                   type="file"
@@ -544,7 +544,7 @@ function FuncionarioPerfil() {
                   <span className="text-[10px] font-black text-slate-300 uppercase tracking-widest block mb-1">
                     Salário
                   </span>
-                  <span className="text-sm font-black text-indigo-600">
+                  <span className="text-sm font-black text-blue-600">
                     R$ {((funcionario.salario_base ?? 0) / 100).toFixed(2)}
                   </span>
                 </div>
@@ -567,26 +567,26 @@ function FuncionarioPerfil() {
         <TabsList className="bg-slate-100 p-1 rounded-2xl w-full max-w-2xl">
           <TabsTrigger
             value="perfil"
-            className="rounded-xl font-black text-xs uppercase data-[state=active]:bg-white data-[state=active]:text-indigo-600 px-6"
+            className="rounded-xl font-black text-xs uppercase data-[state=active]:bg-white data-[state=active]:text-blue-600 px-6"
           >
             Perfil
           </TabsTrigger>
           <TabsTrigger
             value="documentos"
-            className="rounded-xl font-black text-xs uppercase data-[state=active]:bg-white data-[state=active]:text-indigo-600 px-6"
+            className="rounded-xl font-black text-xs uppercase data-[state=active]:bg-white data-[state=active]:text-blue-600 px-6"
           >
             Documentos
           </TabsTrigger>
           <TabsTrigger
             value="ferias"
-            className="rounded-xl font-black text-xs uppercase data-[state=active]:bg-white data-[state=active]:text-indigo-600 px-6"
+            className="rounded-xl font-black text-xs uppercase data-[state=active]:bg-white data-[state=active]:text-blue-600 px-6"
           >
             Férias
           </TabsTrigger>
 
           <TabsTrigger
             value="historico"
-            className="rounded-xl font-black text-xs uppercase data-[state=active]:bg-white data-[state=active]:text-indigo-600 px-6"
+            className="rounded-xl font-black text-xs uppercase data-[state=active]:bg-white data-[state=active]:text-blue-600 px-6"
           >
             Histórico/Adv
           </TabsTrigger>
@@ -680,7 +680,7 @@ function FuncionarioPerfil() {
                   </p>
                   <Button
                     variant="ghost"
-                    className="mt-4 text-indigo-600 font-black text-xs uppercase tracking-widest"
+                    className="mt-4 text-blue-600 font-black text-xs uppercase tracking-widest"
                     onClick={abrirBanco}
                   >
                     Adicionar Dados
@@ -702,7 +702,7 @@ function FuncionarioPerfil() {
               </div>
               <Button
                 onClick={() => setDocOpen(true)}
-                className="bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-xl h-11 px-6 shadow-lg shadow-indigo-100 gap-2"
+                className="bg-blue-600 hover:bg-blue-700 text-white font-black rounded-xl h-11 px-6 shadow-lg shadow-blue-100 gap-2"
               >
                 <Plus className="w-4 h-4" /> Adicionar Documento
               </Button>
@@ -715,7 +715,7 @@ function FuncionarioPerfil() {
                     className="p-6 flex items-center justify-between hover:bg-slate-50 transition-colors group"
                   >
                     <div className="flex items-center gap-4">
-                      <div className="w-12 h-12 bg-slate-100 rounded-2xl flex items-center justify-center text-slate-400 group-hover:bg-indigo-50 group-hover:text-indigo-600 transition-colors">
+                      <div className="w-12 h-12 bg-slate-100 rounded-2xl flex items-center justify-center text-slate-400 group-hover:bg-blue-50 group-hover:text-blue-600 transition-colors">
                         <FileText className="w-6 h-6" />
                       </div>
                       <div>
@@ -734,7 +734,7 @@ function FuncionarioPerfil() {
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="h-10 w-10 text-slate-400 hover:text-indigo-600"
+                        className="h-10 w-10 text-slate-400 hover:text-blue-600"
                         onClick={() => window.open(doc.url, "_blank")}
                       >
                         <Download className="w-4 h-4" />
@@ -762,12 +762,12 @@ function FuncionarioPerfil() {
 
         <TabsContent value="ferias" className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <Card className="border-none shadow-sm bg-indigo-600 text-white rounded-[32px] p-8 flex flex-col justify-between overflow-hidden relative">
+            <Card className="border-none shadow-sm bg-blue-600 text-white rounded-[32px] p-8 flex flex-col justify-between overflow-hidden relative">
               <div className="absolute top-0 right-0 p-6 opacity-10">
                 <Calendar className="w-24 h-24" />
               </div>
               <div className="relative z-10">
-                <p className="text-[10px] font-black uppercase tracking-widest text-indigo-200 mb-2">
+                <p className="text-[10px] font-black uppercase tracking-widest text-blue-200 mb-2">
                   Saldo de Férias
                 </p>
                 <h2 className="text-5xl font-black">
@@ -775,7 +775,7 @@ function FuncionarioPerfil() {
                 </h2>
               </div>
               <div className="relative z-10 pt-8 border-t border-white/10 mt-8">
-                <p className="text-[10px] font-bold text-indigo-100 leading-relaxed italic">
+                <p className="text-[10px] font-bold text-blue-100 leading-relaxed italic">
                   "Referente ao período aquisitivo: 10/01/2024 - 09/01/2025"
                 </p>
               </div>
@@ -793,7 +793,7 @@ function FuncionarioPerfil() {
                 </div>
                 <Button
                   onClick={() => setFeriasOpen(true)}
-                  className="bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-xl h-11 px-6 shadow-lg shadow-indigo-100 gap-2"
+                  className="bg-blue-600 hover:bg-blue-700 text-white font-black rounded-xl h-11 px-6 shadow-lg shadow-blue-100 gap-2"
                 >
                   Agendar Férias
                 </Button>
@@ -806,7 +806,7 @@ function FuncionarioPerfil() {
                       className="p-6 flex items-center justify-between hover:bg-slate-50 transition-colors"
                     >
                       <div className="flex items-center gap-4">
-                        <div className="w-10 h-10 bg-indigo-50 text-indigo-600 rounded-xl flex items-center justify-center">
+                        <div className="w-10 h-10 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center">
                           <Calendar className="w-5 h-5" />
                         </div>
                         <div>
@@ -905,7 +905,7 @@ function FuncionarioPerfil() {
                         {adv.documento_url && (
                           <Button
                             variant="link"
-                            className="h-auto p-0 text-[10px] font-black text-indigo-600 uppercase tracking-widest"
+                            className="h-auto p-0 text-[10px] font-black text-blue-600 uppercase tracking-widest"
                             onClick={() => window.open(adv.documento_url!, "_blank")}
                           >
                             Ver Comprovante

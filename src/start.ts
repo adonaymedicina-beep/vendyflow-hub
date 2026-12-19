@@ -44,10 +44,7 @@ const securityHeadersMiddleware = createMiddleware().server(async ({ next, reque
   }
 
   // Anti-clickjacking. Só permite iframe do próprio domínio.
-  setResponseHeader(
-    "Content-Security-Policy",
-    "frame-ancestors 'self'",
-  );
+  setResponseHeader("Content-Security-Policy", "frame-ancestors 'self'");
 
   return next();
 });

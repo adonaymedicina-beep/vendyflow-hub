@@ -306,9 +306,9 @@ function ConfiguracoesFiscalPage() {
       case "valido":
         return {
           label: "Certificado válido",
-          bg: "bg-[#4F3EF5]/10",
-          fg: "text-[#4F3EF5]",
-          border: "border-[#4F3EF5]/30",
+          bg: "bg-[#1A56DB]/10",
+          fg: "text-[#1A56DB]",
+          border: "border-[#1A56DB]/30",
         };
       case "vencido":
         return {
@@ -532,7 +532,7 @@ function ConfiguracoesFiscalPage() {
               <Button
                 onClick={() => saveMutation.mutate()}
                 disabled={!obrigatoriosOk || saveMutation.isPending || isLoading}
-                className="bg-[#4F3EF5] hover:bg-[#3d30d4] text-white font-semibold h-10 rounded-xl"
+                className="bg-[#1A56DB] hover:bg-[#3d30d4] text-white font-semibold h-10 rounded-xl"
               >
                 {saveMutation.isPending ? (
                   <>

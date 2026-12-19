@@ -36,9 +36,12 @@ async function callFinalizarVenda(
     pagamentos: [dinheiro(5000)],
     ...overrides,
   };
-  return fx.client.rpc("finalizar_venda" as never, {
-    _payload: payload,
-  } as never);
+  return fx.client.rpc(
+    "finalizar_venda" as never,
+    {
+      _payload: payload,
+    } as never,
+  );
 }
 
 describe("finalizar_venda — teto de desconto por cargo", () => {

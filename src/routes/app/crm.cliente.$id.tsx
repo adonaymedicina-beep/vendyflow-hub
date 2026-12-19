@@ -39,7 +39,7 @@ export const Route = createFileRoute("/app/crm/cliente/$id")({
   component: ClienteProfilePage,
 });
 
-const PRIMARY = "#4F3EF5";
+const PRIMARY = "#1A56DB";
 
 const brl = (cents: number | null | undefined) =>
   `R$ ${((cents ?? 0) / 100).toLocaleString("pt-BR", { minimumFractionDigits: 2 })}`;
@@ -100,7 +100,7 @@ const TYPE_STYLE: Record<
   TimelineEvent["type"],
   { bg: string; color: string; Icon: any; label: string }
 > = {
-  compra: { bg: "#EEEDFE", color: "#534AB7", Icon: IconShoppingBag, label: "Compras" },
+  compra: { bg: "#EEF3FF", color: "#534AB7", Icon: IconShoppingBag, label: "Compras" },
   troca: { bg: "#FAEEDA", color: "#854F0B", Icon: IconArrowsExchange, label: "Trocas" },
   pagamento: { bg: "#EAF3DE", color: "#3B6D11", Icon: IconCash, label: "Pagamentos" },
   mensagem: { bg: "#E6F1FB", color: "#185FA5", Icon: IconMessage, label: "Mensagens" },
@@ -364,7 +364,7 @@ function ClienteProfilePage() {
         <div className="flex flex-col md:flex-row md:items-center gap-4">
           <div
             className="w-16 h-16 rounded-xl flex items-center justify-center text-lg font-semibold"
-            style={{ background: "#EEEDFE", color: "#534AB7" }}
+            style={{ background: "#EEF3FF", color: "#534AB7" }}
           >
             {initials(cliente.nome)}
           </div>
@@ -377,7 +377,7 @@ function ClienteProfilePage() {
                   className="font-semibold text-[12px] border-none"
                   style={
                     b.tone === "vip"
-                      ? { background: "#EEEDFE", color: "#534AB7" }
+                      ? { background: "#EEF3FF", color: "#534AB7" }
                       : b.tone === "loyal"
                         ? { background: "#EAF3DE", color: "#3B6D11" }
                         : { background: "#FAEEDA", color: "#854F0B" }
@@ -487,7 +487,7 @@ function ClienteProfilePage() {
                 <Badge
                   key={s}
                   className="font-semibold text-[12px] border-none"
-                  style={{ background: "#EEEDFE", color: "#534AB7" }}
+                  style={{ background: "#EEF3FF", color: "#534AB7" }}
                 >
                   {s}
                 </Badge>

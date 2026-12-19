@@ -46,7 +46,7 @@ export function OnboardingResumeBanner() {
   }
 
   return (
-    <div className="rounded-[14px] border border-blue-200 bg-gradient-to-r from-blue-50 to-indigo-50 px-5 py-4 flex items-center gap-3.5 mb-3">
+    <div className="rounded-[14px] border border-blue-200 bg-[#EEF3FF] px-5 py-4 flex items-center gap-3.5 mb-3">
       <div className="h-10 w-10 rounded-[10px] bg-white flex items-center justify-center shrink-0">
         <Sparkles className="h-5 w-5 text-blue-600" />
       </div>

@@ -208,7 +208,7 @@ export const ProdutosStage: React.FC<ProdutosStageProps> = ({
                       estoqueTotal > 0 ? "cursor-pointer" : "cursor-not-allowed opacity-60",
                     )}
                   >
-                    <div className="aspect-square bg-gradient-to-br from-slate-50 to-slate-100 flex items-center justify-center text-slate-300 relative">
+                    <div className="aspect-square bg-slate-100 flex items-center justify-center text-slate-300 relative">
                       <Package className="w-12 h-12" />
                       <button
                         onClick={(e) => e.stopPropagation()}

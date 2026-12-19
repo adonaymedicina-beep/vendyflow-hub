@@ -148,7 +148,11 @@ function IntegracoesPage() {
                   Última sincronização: {c.sync}
                 </p>
                 {c.to ? (
-                  <Button asChild variant="outline" className="mt-4 h-10 rounded-xl font-black text-xs">
+                  <Button
+                    asChild
+                    variant="outline"
+                    className="mt-4 h-10 rounded-xl font-black text-xs"
+                  >
                     <Link to={c.to}>Configurar</Link>
                   </Button>
                 ) : (

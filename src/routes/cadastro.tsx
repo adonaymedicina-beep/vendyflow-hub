@@ -869,7 +869,11 @@ function Cadastro() {
                   💳 Ir para o pagamento →
                 </Link>
               ) : (
-                <Link to="/onboarding" search={{ phase: undefined }} className="btn-next no-underline">
+                <Link
+                  to="/onboarding"
+                  search={{ phase: undefined }}
+                  className="btn-next no-underline"
+                >
                   Configurar minha loja agora →
                 </Link>
               )}

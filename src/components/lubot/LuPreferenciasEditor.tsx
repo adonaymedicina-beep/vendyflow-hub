@@ -78,10 +78,10 @@ export function LuPreferenciasEditor({ escopo = "pessoal", onSaved }: Props) {
         </div>
       )}
 
-      <div className="flex items-start justify-between gap-4 p-4 rounded-xl border bg-violet-50/50">
+      <div className="flex items-start justify-between gap-4 p-4 rounded-xl border bg-blue-50/50">
         <div className="flex-1">
           <div className="flex items-center gap-2 mb-1">
-            <Sparkles className="w-4 h-4 text-violet-600" />
+            <Sparkles className="w-4 h-4 text-blue-600" />
             <p className="font-bold text-slate-900">Deixar a Lu decidir sozinha</p>
           </div>
           <p className="text-xs text-slate-600">
@@ -110,7 +110,7 @@ export function LuPreferenciasEditor({ escopo = "pessoal", onSaved }: Props) {
                 key={w.slug}
                 className={`flex items-start gap-3 p-3 rounded-lg border cursor-pointer transition ${
                   isAtivo && modo === "manual"
-                    ? "border-violet-300 bg-violet-50/50"
+                    ? "border-blue-300 bg-blue-50/50"
                     : "border-slate-200 bg-white hover:bg-slate-50"
                 }`}
               >

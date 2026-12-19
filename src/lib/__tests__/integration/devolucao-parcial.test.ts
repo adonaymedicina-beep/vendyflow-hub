@@ -51,7 +51,10 @@ run("devolução parcial vs total", () => {
     return { produtoId: prod!.id, varianteId: v!.id };
   }
 
-  async function seedVenda(clienteId: string, itens: { produtoId: string; varianteId: string; preco: number }[]) {
+  async function seedVenda(
+    clienteId: string,
+    itens: { produtoId: string; varianteId: string; preco: number }[],
+  ) {
     const total = itens.reduce((s, i) => s + i.preco * QTD, 0);
     const { data: venda } = await admin
       .from("vendas")
@@ -150,10 +153,13 @@ run("devolução parcial vs total", () => {
   });
 
   it("devolução parcial: credita e repõe estoque só do item selecionado", async () => {
-    const { error } = await admin.rpc("processar_devolucao" as never, {
-      _troca_id: trocaParcialId,
-      _itens: [{ variante_id: varB, quantidade: QTD, preco_unitario: PRECO_B }],
-    } as never);
+    const { error } = await admin.rpc(
+      "processar_devolucao" as never,
+      {
+        _troca_id: trocaParcialId,
+        _itens: [{ variante_id: varB, quantidade: QTD, preco_unitario: PRECO_B }],
+      } as never,
+    );
     expect(error).toBeNull();
 
     const { data: saldo } = await admin
@@ -175,14 +181,17 @@ run("devolução parcial vs total", () => {
 
   it("devolução total: credita a venda inteira e repõe todos os itens", async () => {
     const totalVenda = (PRECO_A + PRECO_B + PRECO_C) * QTD;
-    const { error } = await admin.rpc("processar_devolucao" as never, {
-      _troca_id: trocaTotalId,
-      _itens: [
-        { variante_id: varA2, quantidade: QTD, preco_unitario: PRECO_A },
-        { variante_id: varB2, quantidade: QTD, preco_unitario: PRECO_B },
-        { variante_id: varC2, quantidade: QTD, preco_unitario: PRECO_C },
-      ],
-    } as never);
+    const { error } = await admin.rpc(
+      "processar_devolucao" as never,
+      {
+        _troca_id: trocaTotalId,
+        _itens: [
+          { variante_id: varA2, quantidade: QTD, preco_unitario: PRECO_A },
+          { variante_id: varB2, quantidade: QTD, preco_unitario: PRECO_B },
+          { variante_id: varC2, quantidade: QTD, preco_unitario: PRECO_C },
+        ],
+      } as never,
+    );
     expect(error).toBeNull();
 
     const { data: saldo } = await admin

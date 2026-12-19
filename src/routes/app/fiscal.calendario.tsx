@@ -155,7 +155,7 @@ function CalendarioFiscal() {
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
           <h1 className="text-2xl font-semibold text-slate-900 flex items-center gap-2">
-            <CalendarClock className="w-6 h-6 text-[#4F3EF5]" /> Calendário fiscal
+            <CalendarClock className="w-6 h-6 text-[#1A56DB]" /> Calendário fiscal
           </h1>
           <p className="text-sm text-slate-500 mt-1">
             DAS, DARF, SIMPLES e demais vencimentos com alertas automáticos
@@ -163,7 +163,7 @@ function CalendarioFiscal() {
         </div>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
-            <Button className="gap-2 bg-[#4F3EF5] hover:bg-[#4334d4]">
+            <Button className="gap-2 bg-[#1A56DB] hover:bg-[#4334d4]">
               <Plus className="w-4 h-4" /> Novo vencimento
             </Button>
           </DialogTrigger>
@@ -213,7 +213,7 @@ function CalendarioFiscal() {
               </div>
             </div>
             <DialogFooter>
-              <Button onClick={salvar} className="bg-[#4F3EF5] hover:bg-[#4334d4]">
+              <Button onClick={salvar} className="bg-[#1A56DB] hover:bg-[#4334d4]">
                 Salvar
               </Button>
             </DialogFooter>
@@ -222,19 +222,19 @@ function CalendarioFiscal() {
       </div>
 
       {/* Banner LuBot */}
-      <div className="bg-[#EEEDFE] border border-[#AFA9EC] rounded-xl p-4 flex items-center gap-3">
+      <div className="bg-[#EEF3FF] border border-[#AFA9EC] rounded-xl p-4 flex items-center gap-3">
         <div className="w-10 h-10 rounded-lg bg-white flex items-center justify-center">
-          <Sparkles className="w-5 h-5 text-[#4F3EF5]" />
+          <Sparkles className="w-5 h-5 text-[#1A56DB]" />
         </div>
         <div className="flex-1">
-          <div className="text-sm font-semibold text-[#3C3489]">LuBot — Assistente fiscal</div>
-          <div className="text-xs text-[#3C3489]/70">
+          <div className="text-sm font-semibold text-[#1A44B4]">LuBot — Assistente fiscal</div>
+          <div className="text-xs text-[#1A44B4]/70">
             Tire dúvidas sobre multas, parcelamento e prazos
           </div>
         </div>
         <Button
           size="sm"
-          className="bg-[#4F3EF5] hover:bg-[#4334d4]"
+          className="bg-[#1A56DB] hover:bg-[#4334d4]"
           onClick={() => navigate({ to: "/app/lubot" })}
         >
           Conversar com LuBot
@@ -261,11 +261,11 @@ function CalendarioFiscal() {
         />
         <KpiCard
           icon={<Wallet className="w-5 h-5" />}
-          bg="bg-[#EEEDFE]"
-          iconColor="text-[#4F3EF5]"
+          bg="bg-[#EEF3FF]"
+          iconColor="text-[#1A56DB]"
           label="Total pendente"
           value={`R$ ${agrupado.totalPend.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
-          valueColor="text-[#4F3EF5]"
+          valueColor="text-[#1A56DB]"
         />
         <KpiCard
           icon={<CheckCheck className="w-5 h-5" />}
@@ -291,7 +291,7 @@ function CalendarioFiscal() {
           </div>
           <div className="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
             <div
-              className="h-full bg-[#4F3EF5] rounded-full transition-all"
+              className="h-full bg-[#1A56DB] rounded-full transition-all"
               style={{ width: `${progresso}%` }}
             />
           </div>
@@ -343,7 +343,7 @@ function CalendarioFiscal() {
                 className={cn(
                   "px-4 py-2 text-sm font-semibold border-b-2 -mb-px transition-colors",
                   tab === t.key
-                    ? "border-[#4F3EF5] text-[#4F3EF5]"
+                    ? "border-[#1A56DB] text-[#1A56DB]"
                     : "border-transparent text-slate-500 hover:text-slate-700",
                 )}
               >
@@ -463,7 +463,7 @@ function CalendarioFiscal() {
               <button
                 key={a}
                 onClick={() => abrirComNome(a)}
-                className="px-3 py-1.5 text-xs font-semibold rounded-full bg-[#EEEDFE] text-[#3C3489] hover:bg-[#dedbfb] border border-[#AFA9EC]/50 transition-colors"
+                className="px-3 py-1.5 text-xs font-semibold rounded-full bg-[#EEF3FF] text-[#1A44B4] hover:bg-[#dedbfb] border border-[#AFA9EC]/50 transition-colors"
               >
                 + {a}
               </button>
@@ -485,7 +485,7 @@ function CalendarioFiscal() {
                   {proximosLateral.map((r) => {
                     const dias = diasAte(r.data_vencimento);
                     const cor =
-                      dias <= 3 ? "bg-rose-500" : dias <= 7 ? "bg-amber-500" : "bg-[#4F3EF5]";
+                      dias <= 3 ? "bg-rose-500" : dias <= 7 ? "bg-amber-500" : "bg-[#1A56DB]";
                     return (
                       <div key={r.id} className="flex items-center gap-2">
                         <div className={cn("w-2 h-2 rounded-full shrink-0", cor)} />
@@ -550,7 +550,7 @@ function CalendarioFiscal() {
                         className={cn(
                           "px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors",
                           ativo
-                            ? "bg-[#4F3EF5] text-white border-[#4F3EF5]"
+                            ? "bg-[#1A56DB] text-white border-[#1A56DB]"
                             : "bg-white text-slate-600 border-slate-200 hover:border-slate-300",
                         )}
                       >

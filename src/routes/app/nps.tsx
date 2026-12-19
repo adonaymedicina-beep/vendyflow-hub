@@ -142,7 +142,7 @@ function NpsPage() {
       <div className="flex items-center justify-between mb-6">
         <div>
           <h1 className="text-xl font-semibold flex items-center gap-2">
-            <IconMessage2Star className="w-5 h-5 text-[#4F3EF5]" />
+            <IconMessage2Star className="w-5 h-5 text-[#1A56DB]" />
             NPS
           </h1>
           <p className="text-sm text-slate-500 mt-1">
@@ -158,7 +158,7 @@ function NpsPage() {
                 className={cn(
                   "px-4 py-1.5 rounded-full text-xs font-medium border transition-colors",
                   periodo === p
-                    ? "bg-[#4F3EF5] text-white border-[#4F3EF5]"
+                    ? "bg-[#1A56DB] text-white border-[#1A56DB]"
                     : "border-slate-200 text-slate-500 hover:border-slate-300",
                 )}
               >
@@ -263,14 +263,14 @@ function NpsPage() {
                     className="w-full rounded-t-sm transition-all"
                     style={{
                       height: `${heightPct}%`,
-                      background: "#4F3EF5",
+                      background: "#1A56DB",
                       opacity: isAtual ? 1 : 0.35 + i * 0.1,
                     }}
                   />
                   <span
                     className={cn(
                       "text-[11px] font-medium",
-                      isAtual ? "text-[#4F3EF5]" : "text-slate-400",
+                      isAtual ? "text-[#1A56DB]" : "text-slate-400",
                     )}
                   >
                     {t.total > 0 ? t.nps : "—"}
@@ -278,7 +278,7 @@ function NpsPage() {
                   <span
                     className={cn(
                       "text-[11px]",
-                      isAtual ? "text-[#4F3EF5] font-medium" : "text-slate-400",
+                      isAtual ? "text-[#1A56DB] font-medium" : "text-slate-400",
                     )}
                   >
                     {t.mes}
@@ -583,7 +583,7 @@ function GaugeNPS({ score }: { score: number }) {
         strokeWidth="10"
         strokeLinecap="round"
       />
-      <circle cx={px} cy={py} r="5" fill="#4F3EF5" />
+      <circle cx={px} cy={py} r="5" fill="#1A56DB" />
       <text x="80" y="65" textAnchor="middle" fontSize="22" fontWeight="600" fill="#0f172a">
         {score}
       </text>

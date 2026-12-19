@@ -288,7 +288,7 @@ function AdvertenciasPage() {
                   </TableCell>
                   <TableCell className="text-sm">{r.motivo}</TableCell>
                   <TableCell>
-                    {r.documento_url ? <FileText className="w-4 h-4 text-indigo-500" /> : "—"}
+                    {r.documento_url ? <FileText className="w-4 h-4 text-blue-500" /> : "—"}
                   </TableCell>
                   <TableCell>
                     {r.ciencia_funcionario ? (

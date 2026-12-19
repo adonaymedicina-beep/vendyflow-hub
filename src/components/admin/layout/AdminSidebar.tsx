@@ -120,7 +120,9 @@ export function AdminSidebar({
                       <span
                         className={cn(
                           "bg-red-500 text-white text-[10px] font-black rounded-full",
-                          collapsed ? "absolute translate-x-4 -translate-y-3 px-1.5" : "px-2 py-0.5",
+                          collapsed
+                            ? "absolute translate-x-4 -translate-y-3 px-1.5"
+                            : "px-2 py-0.5",
                         )}
                       >
                         {badge}

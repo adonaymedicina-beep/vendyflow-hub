@@ -21,7 +21,9 @@ function RedefinirSenha() {
     const { data } = supabase.auth.onAuthStateChange((evento) => {
       if (evento === "PASSWORD_RECOVERY" || evento === "SIGNED_IN") setPronto(true);
     });
-    supabase.auth.getSession().then(({ data: s }) => { if (s.session) setPronto(true); });
+    supabase.auth.getSession().then(({ data: s }) => {
+      if (s.session) setPronto(true);
+    });
     return () => data.subscription.unsubscribe();
   }, []);
 
@@ -39,16 +41,35 @@ function RedefinirSenha() {
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4 bg-muted/30">
-      <form onSubmit={salvar} className="w-full max-w-sm space-y-4 bg-background border rounded-lg p-6">
+      <form
+        onSubmit={salvar}
+        className="w-full max-w-sm space-y-4 bg-background border rounded-lg p-6"
+      >
         <h1 className="text-xl font-semibold">Nova senha</h1>
         {!pronto ? (
-          <p className="text-sm text-muted-foreground">Validando o link… se nada acontecer, peça um novo link na tela de login.</p>
+          <p className="text-sm text-muted-foreground">
+            Validando o link… se nada acontecer, peça um novo link na tela de login.
+          </p>
         ) : (
           <>
-            <Input type="password" required placeholder="Nova senha" value={senha} onChange={(e) => setSenha(e.target.value)} />
-            <Input type="password" required placeholder="Repita a senha" value={confirma} onChange={(e) => setConfirma(e.target.value)} />
+            <Input
+              type="password"
+              required
+              placeholder="Nova senha"
+              value={senha}
+              onChange={(e) => setSenha(e.target.value)}
+            />
+            <Input
+              type="password"
+              required
+              placeholder="Repita a senha"
+              value={confirma}
+              onChange={(e) => setConfirma(e.target.value)}
+            />
             {erro && <p className="text-sm text-destructive">{erro}</p>}
-            <Button type="submit" className="w-full" disabled={salvando}>{salvando ? "Salvando…" : "Salvar senha"}</Button>
+            <Button type="submit" className="w-full" disabled={salvando}>
+              {salvando ? "Salvando…" : "Salvar senha"}
+            </Button>
           </>
         )}
       </form>

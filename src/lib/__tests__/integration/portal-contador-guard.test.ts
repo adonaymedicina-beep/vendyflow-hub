@@ -40,11 +40,7 @@ async function criarContador(tenantId: string) {
 }
 
 async function guardAllows(client: ReturnType<typeof makeUserClient>, slug: string) {
-  const { data: tenant } = await client
-    .from("tenants")
-    .select("id")
-    .eq("slug", slug)
-    .maybeSingle();
+  const { data: tenant } = await client.from("tenants").select("id").eq("slug", slug).maybeSingle();
   if (!tenant) return false;
   const { data: uid } = await client.auth.getUser();
   const userId = uid.user!.id;

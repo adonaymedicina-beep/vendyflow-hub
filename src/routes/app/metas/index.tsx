@@ -208,7 +208,7 @@ function MetasPage() {
               setDlgOpen(true);
             }}
             className="h-9 text-xs font-semibold text-white"
-            style={{ background: "#4F3EF5" }}
+            style={{ background: "#1A56DB" }}
           >
             <IconPlus size={16} stroke={1.5} className="mr-1" />
             Nova meta
@@ -237,9 +237,9 @@ function MetasPage() {
           <CardContent className="py-12 flex flex-col items-center text-center gap-3">
             <div
               className="h-12 w-12 rounded-[10px] flex items-center justify-center"
-              style={{ background: "#EEEDFE" }}
+              style={{ background: "#EEF3FF" }}
             >
-              <IconTarget size={22} stroke={1.5} style={{ color: "#4F3EF5" }} />
+              <IconTarget size={22} stroke={1.5} style={{ color: "#1A56DB" }} />
             </div>
             <div>
               <div className="text-sm font-semibold text-[#0D1117]">
@@ -255,7 +255,7 @@ function MetasPage() {
                 setDlgOpen(true);
               }}
               className="h-9 text-xs font-semibold text-white"
-              style={{ background: "#4F3EF5" }}
+              style={{ background: "#1A56DB" }}
             >
               <IconPlus size={16} stroke={1.5} className="mr-1" />
               Nova meta
@@ -303,10 +303,10 @@ function MetasPage() {
                   {fmtBRL(d.faltante)}
                 </div>
               </div>
-              <div className="h-2 w-full rounded-full" style={{ background: "#EEEDFE" }}>
+              <div className="h-2 w-full rounded-full" style={{ background: "#EEF3FF" }}>
                 <div
                   className="h-full rounded-full"
-                  style={{ width: `${Math.min(100, d.percentual)}%`, background: "#4F3EF5" }}
+                  style={{ width: `${Math.min(100, d.percentual)}%`, background: "#1A56DB" }}
                 />
               </div>
               <div className="text-xs text-[#6B7280]">
@@ -330,17 +330,17 @@ function MetasPage() {
                 const badge = isFutura
                   ? { txt: "Futura", color: "#6B7280", bg: "#F3F4F6" }
                   : isAtual
-                    ? { txt: "Atual", color: "#3C3489", bg: "#EEEDFE" }
+                    ? { txt: "Atual", color: "#1A44B4", bg: "#EEF3FF" }
                     : acima
                       ? { txt: "Concluída", color: "#085041", bg: "#E1F5EE" }
-                      : { txt: "Concluída", color: "#3C3489", bg: "#EEEDFE" };
-                const barColor = isFutura ? "#E5E7EB" : acima ? "#1D9E75" : "#4F3EF5";
+                      : { txt: "Concluída", color: "#1A44B4", bg: "#EEF3FF" };
+                const barColor = isFutura ? "#E5E7EB" : acima ? "#1D9E75" : "#1A56DB";
                 return (
                   <div
                     key={s.numero}
                     className="rounded-[12px] p-3 bg-white"
                     style={{
-                      border: isAtual ? "2px solid #4F3EF5" : "0.5px solid #E5E7EB",
+                      border: isAtual ? "2px solid #1A56DB" : "0.5px solid #E5E7EB",
                     }}
                   >
                     <div className="flex items-center justify-between">
@@ -388,7 +388,7 @@ function MetasPage() {
                   <span className="flex items-center gap-1.5">
                     <span
                       className="inline-block w-3 h-3 rounded-sm"
-                      style={{ background: "#4F3EF5" }}
+                      style={{ background: "#1A56DB" }}
                     />
                     Realizado
                   </span>
@@ -420,7 +420,7 @@ function MetasPage() {
                       labelFormatter={(l) => `Dia ${l}`}
                       contentStyle={{ fontSize: 12, border: "1px solid #E5E7EB", borderRadius: 8 }}
                     />
-                    <Bar dataKey="realizado" fill="#4F3EF5" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="realizado" fill="#1A56DB" radius={[4, 4, 0, 0]} />
                     <Line
                       type="monotone"
                       dataKey="meta_dia"
@@ -453,7 +453,7 @@ function MetasPage() {
                       pct >= 90
                         ? { color: "#085041", bg: "#E1F5EE" }
                         : pct >= 70
-                          ? { color: "#3C3489", bg: "#EEEDFE" }
+                          ? { color: "#1A44B4", bg: "#EEF3FF" }
                           : { color: "#854F0B", bg: "#FAEEDA" };
                     return (
                       <div
@@ -464,8 +464,8 @@ function MetasPage() {
                         <div
                           className="h-6 w-6 rounded-full flex items-center justify-center text-xs font-semibold"
                           style={{
-                            background: i === 0 ? "#EEEDFE" : "#F3F4F6",
-                            color: i === 0 ? "#3C3489" : "#6B7280",
+                            background: i === 0 ? "#EEF3FF" : "#F3F4F6",
+                            color: i === 0 ? "#1A44B4" : "#6B7280",
                           }}
                         >
                           {i + 1}
@@ -490,7 +490,7 @@ function MetasPage() {
                           >
                             <div
                               className="h-full rounded-full"
-                              style={{ width: `${Math.min(100, pct)}%`, background: "#4F3EF5" }}
+                              style={{ width: `${Math.min(100, pct)}%`, background: "#1A56DB" }}
                             />
                           </div>
                         </div>
@@ -541,15 +541,15 @@ function MetasPage() {
                       >
                         <div
                           className="h-8 w-8 rounded-[8px] flex items-center justify-center"
-                          style={{ background: "#EEEDFE" }}
+                          style={{ background: "#EEF3FF" }}
                         >
                           {isIndiv ? (
-                            <IconUser size={16} stroke={1.5} style={{ color: "#4F3EF5" }} />
+                            <IconUser size={16} stroke={1.5} style={{ color: "#1A56DB" }} />
                           ) : (
                             <IconBuildingStore
                               size={16}
                               stroke={1.5}
-                              style={{ color: "#4F3EF5" }}
+                              style={{ color: "#1A56DB" }}
                             />
                           )}
                         </div>
@@ -628,7 +628,7 @@ function MetasPage() {
             <AlertDialogCancel className="text-xs">Cancelar</AlertDialogCancel>
             <AlertDialogAction
               className="text-xs text-white"
-              style={{ background: "#4F3EF5" }}
+              style={{ background: "#1A56DB" }}
               onClick={() => delId && delMut.mutate(delId)}
             >
               Remover
@@ -646,7 +646,7 @@ function KpiCard({ icon, label, value }: { icon: React.ReactNode; label: string;
       <div className="flex items-center gap-2 mb-2">
         <div
           className="h-8 w-8 rounded-[8px] flex items-center justify-center"
-          style={{ background: "#EEEDFE", color: "#4F3EF5" }}
+          style={{ background: "#EEF3FF", color: "#1A56DB" }}
         >
           {icon}
         </div>
@@ -843,7 +843,7 @@ function MetaFormDialog({
           </Button>
           <Button
             className="text-xs h-9 text-white font-semibold"
-            style={{ background: "#4F3EF5" }}
+            style={{ background: "#1A56DB" }}
             disabled={saveMut.isPending}
             onClick={() => saveMut.mutate()}
           >

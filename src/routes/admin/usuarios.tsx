@@ -101,9 +101,7 @@ function UsuariosPage() {
       if (status === "ativos" && !r.ativo) return false;
       if (status === "inativos" && r.ativo) return false;
       if (!t) return true;
-      return (
-        (r.nome ?? "").toLowerCase().includes(t) || r.tenant_name.toLowerCase().includes(t)
-      );
+      return (r.nome ?? "").toLowerCase().includes(t) || r.tenant_name.toLowerCase().includes(t);
     });
   }, [rows, debounced, role, status]);
 

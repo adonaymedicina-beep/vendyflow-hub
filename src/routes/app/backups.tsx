@@ -144,7 +144,7 @@ function Backups() {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
-          <div className="w-12 h-12 bg-indigo-100 rounded-2xl flex items-center justify-center text-indigo-600">
+          <div className="w-12 h-12 bg-blue-100 rounded-2xl flex items-center justify-center text-blue-600">
             <Database className="w-6 h-6" />
           </div>
           <div>
@@ -157,7 +157,7 @@ function Backups() {
           <Button
             disabled={loading}
             onClick={handleManualBackup}
-            className="bg-indigo-600 hover:bg-indigo-700 text-white font-black gap-2 h-12 rounded-xl shadow-lg shadow-indigo-100"
+            className="bg-blue-600 hover:bg-blue-700 text-white font-black gap-2 h-12 rounded-xl shadow-lg shadow-blue-100"
           >
             {loading ? (
               <RefreshCw className="w-5 h-5 animate-spin" />
@@ -203,7 +203,7 @@ function Backups() {
                                 ? "bg-blue-50 text-blue-600"
                                 : b.tipo === "seguranca"
                                   ? "bg-emerald-50 text-emerald-600"
-                                  : "bg-purple-50 text-purple-600",
+                                  : "bg-blue-50 text-blue-600",
                             )}
                           >
                             {b.tipo === "automatico" ? (

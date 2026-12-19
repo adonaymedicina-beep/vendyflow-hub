@@ -174,7 +174,7 @@ function CompletarCadastro() {
   return (
     <div
       className="min-h-screen flex flex-col items-center justify-center px-4 py-10"
-      style={{ background: "#EEEDFE" }}
+      style={{ background: "#EEF3FF" }}
     >
       <div className="w-full max-w-xl">
         <div className="flex justify-center mb-6">
@@ -183,7 +183,7 @@ function CompletarCadastro() {
 
         <div className="rounded-2xl bg-white border" style={{ borderColor: "#E4E1FA" }}>
           <div className="p-6 sm:p-8 border-b" style={{ borderColor: "#F0EEFB" }}>
-            <h1 className="text-xl sm:text-2xl font-semibold" style={{ color: "#3C3489" }}>
+            <h1 className="text-xl sm:text-2xl font-semibold" style={{ color: "#1A44B4" }}>
               Finalize o cadastro da sua loja
             </h1>
             <p className="text-sm mt-2" style={{ color: "#6B6699" }}>
@@ -193,7 +193,7 @@ function CompletarCadastro() {
 
           <form onSubmit={submit} className="p-6 sm:p-8 space-y-5">
             <Field
-              icon={<IconBuildingStore size={16} stroke={1.75} color="#4F3EF5" />}
+              icon={<IconBuildingStore size={16} stroke={1.75} color="#1A56DB" />}
               label="Nome da loja"
               required
             >
@@ -206,7 +206,7 @@ function CompletarCadastro() {
             </Field>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <Field icon={<IconId size={16} stroke={1.75} color="#4F3EF5" />} label="CNPJ ou CPF">
+              <Field icon={<IconId size={16} stroke={1.75} color="#1A56DB" />} label="CNPJ ou CPF">
                 <input
                   className="input"
                   placeholder="Opcional"
@@ -215,7 +215,7 @@ function CompletarCadastro() {
                 />
               </Field>
               <Field
-                icon={<IconPhone size={16} stroke={1.75} color="#4F3EF5" />}
+                icon={<IconPhone size={16} stroke={1.75} color="#1A56DB" />}
                 label="Telefone / WhatsApp"
               >
                 <input
@@ -229,7 +229,7 @@ function CompletarCadastro() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Field
-                icon={<IconMapPin size={16} stroke={1.75} color="#4F3EF5" />}
+                icon={<IconMapPin size={16} stroke={1.75} color="#1A56DB" />}
                 label="Estado"
                 required
               >
@@ -250,7 +250,7 @@ function CompletarCadastro() {
                 </select>
               </Field>
               <Field
-                icon={<IconMapPin size={16} stroke={1.75} color="#4F3EF5" />}
+                icon={<IconMapPin size={16} stroke={1.75} color="#1A56DB" />}
                 label="Cidade"
                 required
               >
@@ -271,7 +271,7 @@ function CompletarCadastro() {
             </div>
 
             <Field
-              icon={<IconCategory size={16} stroke={1.75} color="#4F3EF5" />}
+              icon={<IconCategory size={16} stroke={1.75} color="#1A56DB" />}
               label="Segmentos de atuação"
               required
             >
@@ -285,9 +285,9 @@ function CompletarCadastro() {
                       onClick={() => toggleSeg(s.id)}
                       className="text-xs font-semibold rounded-lg border px-3 py-2 transition-colors"
                       style={{
-                        borderColor: active ? "#4F3EF5" : "#E4E1FA",
-                        background: active ? "#EEEDFE" : "#FFFFFF",
-                        color: active ? "#3C3489" : "#6B6699",
+                        borderColor: active ? "#1A56DB" : "#E4E1FA",
+                        background: active ? "#EEF3FF" : "#FFFFFF",
+                        color: active ? "#1A44B4" : "#6B6699",
                       }}
                     >
                       {s.label}
@@ -298,7 +298,7 @@ function CompletarCadastro() {
             </Field>
 
             <Field
-              icon={<IconRocket size={16} stroke={1.75} color="#4F3EF5" />}
+              icon={<IconRocket size={16} stroke={1.75} color="#1A56DB" />}
               label="Plano de interesse"
               required
             >
@@ -312,11 +312,11 @@ function CompletarCadastro() {
                       onClick={() => setSelectedPlan(p.id)}
                       className="text-left rounded-lg border px-3 py-2 transition-colors"
                       style={{
-                        borderColor: active ? "#4F3EF5" : "#E4E1FA",
-                        background: active ? "#EEEDFE" : "#FFFFFF",
+                        borderColor: active ? "#1A56DB" : "#E4E1FA",
+                        background: active ? "#EEF3FF" : "#FFFFFF",
                       }}
                     >
-                      <div className="text-sm font-semibold" style={{ color: "#3C3489" }}>
+                      <div className="text-sm font-semibold" style={{ color: "#1A44B4" }}>
                         {p.label}
                       </div>
                       <div className="text-xs" style={{ color: "#6B6699" }}>
@@ -335,7 +335,7 @@ function CompletarCadastro() {
               type="submit"
               disabled={loading}
               className="w-full flex items-center justify-center gap-2 rounded-lg py-3 text-sm font-semibold text-white transition-opacity disabled:opacity-60"
-              style={{ background: "#4F3EF5" }}
+              style={{ background: "#1A56DB" }}
             >
               {loading ? (
                 <IconLoader2 size={16} stroke={1.75} className="animate-spin" />
@@ -359,7 +359,7 @@ function CompletarCadastro() {
           width: 100%;
           font-size: 14px;
           font-weight: 500;
-          color: #3C3489;
+          color: #1A44B4;
           background: #FFFFFF;
           border: 1px solid #E4E1FA;
           border-radius: 10px;
@@ -367,7 +367,7 @@ function CompletarCadastro() {
           outline: none;
           transition: border-color .15s;
         }
-        .input:focus { border-color: #4F3EF5; }
+        .input:focus { border-color: #1A56DB; }
       `}</style>
     </div>
   );
@@ -388,11 +388,11 @@ function Field({
     <div className="space-y-1.5">
       <label
         className="flex items-center gap-1.5 text-xs font-semibold"
-        style={{ color: "#3C3489" }}
+        style={{ color: "#1A44B4" }}
       >
         {icon}
         {label}
-        {required && <span style={{ color: "#4F3EF5" }}>*</span>}
+        {required && <span style={{ color: "#1A56DB" }}>*</span>}
       </label>
       {children}
     </div>

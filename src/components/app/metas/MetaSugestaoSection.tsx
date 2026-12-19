@@ -129,7 +129,7 @@ export function MetaSugestaoSection({ mesRef, lojaId, somaMetasIndividuais }: Pr
         <div className="flex items-center gap-2">
           <div
             className="h-8 w-8 rounded-[8px] flex items-center justify-center"
-            style={{ background: "#EEEDFE", color: "#4F3EF5" }}
+            style={{ background: "#EEF3FF", color: "#1A56DB" }}
           >
             <IconTargetArrow size={16} stroke={1.5} />
           </div>
@@ -158,7 +158,7 @@ export function MetaSugestaoSection({ mesRef, lojaId, somaMetasIndividuais }: Pr
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             <label className="text-xs font-semibold text-[#0D1117]">Margem de lucro</label>
-            <span className="text-sm font-semibold" style={{ color: "#4F3EF5" }}>
+            <span className="text-sm font-semibold" style={{ color: "#1A56DB" }}>
               {margem}%
             </span>
           </div>
@@ -184,9 +184,9 @@ export function MetaSugestaoSection({ mesRef, lojaId, somaMetasIndividuais }: Pr
         ) : (
           <div
             className="rounded-[12px] p-4"
-            style={{ border: "0.5px solid #4F3EF5", background: "#EEEDFE" }}
+            style={{ border: "0.5px solid #1A56DB", background: "#EEF3FF" }}
           >
-            <div className="text-xs text-[#3C3489]">Meta do mês para lucrar essa margem</div>
+            <div className="text-xs text-[#1A44B4]">Meta do mês para lucrar essa margem</div>
             <div className="text-2xl font-semibold text-[#0D1117] mt-1">{fmtBRL(metaSugerida)}</div>
             <div className="text-xs text-[#6B7280] mt-1">
               {fmtBRL(metaDia)}/dia · lucro de {fmtBRL(lucroEstimado)}/mês
@@ -225,7 +225,7 @@ export function MetaSugestaoSection({ mesRef, lojaId, somaMetasIndividuais }: Pr
         <div className="flex justify-end">
           <Button
             className="h-9 text-xs font-semibold text-white"
-            style={{ background: "#4F3EF5" }}
+            style={{ background: "#1A56DB" }}
             disabled={impossivel || usarComoMeta.isPending}
             onClick={() => usarComoMeta.mutate()}
           >

@@ -45,7 +45,7 @@ export const Route = createFileRoute("/portal-contador/$tenantSlug/")({
   component: DashboardContador,
 });
 
-const COLOR_PRIMARY = "#4F3EF5";
+const COLOR_PRIMARY = "#1A56DB";
 const COLOR_SUCCESS = "#0F6E56";
 const COLOR_TAX = "#1D9E75";
 const COLOR_AMBER = "#854F0B";
@@ -297,7 +297,7 @@ function DashboardContador() {
       );
     }
     return (
-      <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">
+      <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700">
         Pendente
       </span>
     );

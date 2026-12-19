@@ -38,10 +38,7 @@ describe("finalizar_inventario — aplica delta, não valor absoluto", () => {
     if (iErr) throw iErr;
 
     // 2) Simula venda de 2 unidades durante a contagem: estoque cai para 8.
-    await admin
-      .from("produto_variantes")
-      .update({ estoque: 8 })
-      .eq("id", fx.varianteId);
+    await admin.from("produto_variantes").update({ estoque: 8 }).eq("id", fx.varianteId);
 
     // 3) Finaliza.
     const { error: fErr } = await admin.rpc("finalizar_inventario", {

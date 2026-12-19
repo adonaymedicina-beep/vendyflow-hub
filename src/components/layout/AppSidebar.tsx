@@ -80,7 +80,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 
-interface NavItem {
+export interface NavItem {
   title: string;
   href: string;
   icon: React.ReactNode;
@@ -89,7 +89,7 @@ interface NavItem {
   feature?: string;
 }
 
-interface NavGroup {
+export interface NavGroup {
   title: string;
   icon: React.ReactNode;
   items: NavItem[];
@@ -398,13 +398,15 @@ const areaDoItem = (grupo: string, href: string): (typeof AREAS)[number] => {
       return "Configurações";
   }
 };
-const groups: NavGroup[] = AREAS.map((area) => ({
+export const NAV_GROUPS: NavGroup[] = AREAS.map((area) => ({
   title: area,
   icon: <LayoutDashboard className="w-4 h-4" />,
   items: gruposAntigos.flatMap((g) =>
     g.items.filter((it) => areaDoItem(g.title, it.href) === area),
   ),
 })).filter((g) => g.items.length > 0);
+
+const groups = NAV_GROUPS;
 
 const TITULOS: Record<string, string> = {
   OPERAÇÃO: "Operação",
@@ -491,7 +493,7 @@ export function AppSidebar({ onNavigate }: AppSidebarProps = {}) {
               className={cn(
                 "flex items-center justify-between gap-2 px-2.5 py-2 text-[13px] font-medium rounded-lg transition-colors",
                 location.pathname === item.href
-                  ? "bg-blue-50 dark:bg-blue-900/15 text-blue-700 dark:text-blue-400 font-semibold"
+                  ? "bg-[#EEF3FF] dark:bg-blue-900/15 text-[#1A44B4] dark:text-blue-400 font-semibold"
                   : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/60",
               )}
             >

@@ -35,7 +35,6 @@ import { useMyRole } from "@/hooks/use-role";
 import { toast } from "sonner";
 import type { CupomAplicado } from "../PosWizard";
 
-
 interface CarrinhoStageProps {
   cart: any[];
   setCart: (cart: any[]) => void;
@@ -101,10 +100,7 @@ export const CarrinhoStage: React.FC<CarrinhoStageProps> = ({
         .eq("tenant_id", tenantId)
         .eq("role", role)
         .maybeSingle();
-      if (!cancel)
-        setDescontoTetoPct(
-          data ? Number((data as any).desconto_max_percentual) : null,
-        );
+      if (!cancel) setDescontoTetoPct(data ? Number((data as any).desconto_max_percentual) : null);
     })();
     return () => {
       cancel = true;
@@ -112,12 +108,9 @@ export const CarrinhoStage: React.FC<CarrinhoStageProps> = ({
   }, [tenantId, role]);
 
   // % efetivo do desconto manual sobre o subtotal.
-  const descontoManualPctEfetivo =
-    subtotal > 0 ? (descontoVendaCents / subtotal) * 100 : 0;
+  const descontoManualPctEfetivo = subtotal > 0 ? (descontoVendaCents / subtotal) * 100 : 0;
   const descontoAcimaDoTeto =
-    descontoTetoPct !== null &&
-    descontoManualPctEfetivo > descontoTetoPct + 0.0001;
-
+    descontoTetoPct !== null && descontoManualPctEfetivo > descontoTetoPct + 0.0001;
 
   const aplicarCupom = async () => {
     const code = cupom.trim().toUpperCase();
@@ -490,12 +483,11 @@ export const CarrinhoStage: React.FC<CarrinhoStageProps> = ({
               </div>
               {descontoAcimaDoTeto && (
                 <p className="mt-2 text-[10px] font-black text-red-600">
-                  Acima do limite do seu cargo ({descontoTetoPct?.toFixed(2)}%).
-                  Aplicado: {descontoManualPctEfetivo.toFixed(2)}%.
+                  Acima do limite do seu cargo ({descontoTetoPct?.toFixed(2)}%). Aplicado:{" "}
+                  {descontoManualPctEfetivo.toFixed(2)}%.
                 </p>
               )}
             </div>
-
 
             <div className="rounded-2xl border border-slate-100 p-3 mb-3">
               <div className="flex items-center gap-2 mb-1.5">
