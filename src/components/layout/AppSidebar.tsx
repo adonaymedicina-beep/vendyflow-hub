@@ -104,7 +104,11 @@ const groups: NavGroup[] = [
     items: [
       { title: "Hoje", href: "/app/hoje", icon: <Calendar className="w-4 h-4" /> },
       { title: "Dashboard", href: "/app", icon: <LayoutDashboard className="w-4 h-4" /> },
-      { title: "Inteligência", href: "/app/inteligencia", icon: <BrainCircuit className="w-4 h-4" /> },
+      {
+        title: "Inteligência",
+        href: "/app/inteligencia",
+        icon: <BrainCircuit className="w-4 h-4" />,
+      },
       { title: "Ranking e bônus", href: "/app/ranking", icon: <Star className="w-4 h-4" /> },
       {
         title: "PDV",
@@ -345,14 +349,14 @@ const groups: NavGroup[] = [
 ];
 
 const TITULOS: Record<string, string> = {
-  "OPERAÇÃO": "Operação",
+  OPERAÇÃO: "Operação",
   "CLIENTES & RELACIONAMENTO": "Clientes e relacionamento",
   "PRODUTOS & ESTOQUE": "Produtos e estoque",
   FINANCEIRO: "Financeiro",
   "RH & PESSOAS": "RH e pessoas",
   "IA & ASSISTENTES": "IA e assistentes",
   SUPORTE: "Suporte",
-  "CONFIGURAÇÕES": "Configurações",
+  CONFIGURAÇÕES: "Configurações",
 };
 const tituloGrupo = (t: string) => TITULOS[t] ?? t;
 
@@ -472,7 +476,8 @@ export function AppSidebar({ onNavigate }: AppSidebarProps = {}) {
                           type="button"
                           className={cn(
                             "w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-[13px] font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-colors",
-                            openGroup === group.title && "text-slate-900 dark:text-white font-semibold",
+                            openGroup === group.title &&
+                              "text-slate-900 dark:text-white font-semibold",
                           )}
                         >
                           {tituloGrupo(group.title)}
@@ -509,9 +514,7 @@ export function AppSidebar({ onNavigate }: AppSidebarProps = {}) {
             <span className="text-sm font-semibold dark:text-white truncate">
               {user?.email ?? "Usuário"}
             </span>
-            <span className="text-xs text-slate-500">
-              Proprietário
-            </span>
+            <span className="text-xs text-slate-500">Proprietário</span>
           </div>
         </div>
         <div className="flex items-center justify-end">
