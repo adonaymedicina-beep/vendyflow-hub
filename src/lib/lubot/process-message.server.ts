@@ -11,7 +11,12 @@
  */
 
 import { generateText, type ModelMessage } from "ai";
-import { createLovableAiGatewayProvider } from "@/lib/ai-gateway.server";
+import {
+  calcularCustoBrl,
+  getClaudeModel,
+  getModeloCliente,
+  hasClaudeKey,
+} from "@/lib/claude.server";
 import { buildSystemPrompt, type LuBotContext } from "./prompt.server";
 import { buildLuBotTools } from "./tools.server";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -26,10 +31,6 @@ export interface ProcessMessageInput {
 
 const HISTORICO_LIMITE = 20;
 const RESUMO_A_CADA = 10; // gera/atualiza resumo a cada 10 mensagens
-
-// Custo por 1M tokens (Gemini 3 Flash, aprox em BRL — 1 USD ≈ R$ 5,20)
-const PRICE_IN_BRL_PER_1M = 0.39; // ~US$ 0,075/1M
-const PRICE_OUT_BRL_PER_1M = 1.56; // ~US$ 0,30/1M
 
 export async function processarMensagemLuBot(input: ProcessMessageInput) {
   const { supabase, ctx, conversaId, mensagemUsuario, telefone } = input;
@@ -77,20 +78,22 @@ export async function processarMensagemLuBot(input: ProcessMessageInput) {
     .order("created_at", { ascending: false })
     .limit(HISTORICO_LIMITE);
 
-  const messages: ModelMessage[] = (historico || []).reverse().map((m) => ({
-    role: m.role === "user" ? "user" : m.role === "assistant" ? "assistant" : "system",
-    content: m.content,
-  })) as ModelMessage[];
+  // A API do Claude só aceita user/assistant em `messages` (o system vai em `system`)
+  // e exige que a conversa comece por uma mensagem do cliente.
+  const messages: ModelMessage[] = (historico || [])
+    .reverse()
+    .filter((m) => m.role === "user" || m.role === "assistant")
+    .map((m) => ({ role: m.role, content: m.content })) as ModelMessage[];
+  while (messages.length > 0 && messages[0].role !== "user") messages.shift();
 
   // 4. Montar prompt + tools
   const system = await buildSystemPrompt(supabase, ctx, conversa?.resumo || null);
   const tools = buildLuBotTools(supabase, ctx);
 
-  const apiKey = process.env.LOVABLE_API_KEY;
-  if (!apiKey) throw new Error("LOVABLE_API_KEY ausente");
+  if (!hasClaudeKey()) throw new Error("ANTHROPIC_API_KEY ausente");
 
-  const gateway = createLovableAiGatewayProvider(apiKey);
-  const model = gateway("google/gemini-3-flash-preview");
+  const modeloId = getModeloCliente();
+  const model = getClaudeModel(modeloId);
 
   // 5. Chamar IA com tools
   const result = await generateText({
@@ -119,8 +122,7 @@ export async function processarMensagemLuBot(input: ProcessMessageInput) {
   // 7. Calcular tokens e custo
   const tokensIn = result.usage?.inputTokens ?? 0;
   const tokensOut = result.usage?.outputTokens ?? 0;
-  const custoBrl =
-    (tokensIn / 1_000_000) * PRICE_IN_BRL_PER_1M + (tokensOut / 1_000_000) * PRICE_OUT_BRL_PER_1M;
+  const custoBrl = calcularCustoBrl(modeloId, tokensIn, tokensOut);
 
   // 8. Persistir resposta com tokens
   await supabase.from("lubot_mensagens").insert({
@@ -131,7 +133,7 @@ export async function processarMensagemLuBot(input: ProcessMessageInput) {
     tokens_in: tokensIn,
     tokens_out: tokensOut,
     custo_brl: custoBrl,
-    modelo: "google/gemini-3-flash-preview",
+    modelo: modeloId,
     tool_calls: steps.flatMap((s) =>
       (s.toolCalls || []).map((tc) => ({ name: tc.toolName, input: tc.input })),
     ),

@@ -150,7 +150,7 @@ serve(async (req) => {
         break;
 
       case "monthly-invoice":
-        // Gera cobranças via Stripe (fora do escopo deste prompt)
+        // Geração de cobranças (fora do escopo; sem gateway de pagamento ativo)
         break;
 
       case "process-referrals":

@@ -43,9 +43,7 @@ export function SubscriptionsView() {
       <header className="p-8 border-b border-slate-50">
         <div>
           <h2 className="text-lg font-black text-slate-900">Histórico de Faturamento</h2>
-          <p className="text-sm text-slate-500 font-bold">
-            Últimas transações processadas via Stripe
-          </p>
+          <p className="text-sm text-slate-500 font-bold">Últimas transações de assinatura</p>
         </div>
       </header>
       <div className="p-0">

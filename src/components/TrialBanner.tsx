@@ -15,12 +15,14 @@ import { Link } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { AlertTriangle, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { BILLING_ENFORCED } from "@/lib/billing-config";
 
 export function TrialBanner() {
   const [daysLeft, setDaysLeft] = useState<number | null>(null);
   const [dismissed, setDismissed] = useState(false);
 
   useEffect(() => {
+    if (!BILLING_ENFORCED) return;
     let mounted = true;
     (async () => {
       const {

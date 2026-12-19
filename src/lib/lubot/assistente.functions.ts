@@ -14,7 +14,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 import { generateText, type ModelMessage } from "ai";
-import { createLovableAiGatewayProvider } from "@/lib/ai-gateway.server";
+import { getClaudeModel, getModeloAssistente, hasClaudeKey } from "@/lib/claude.server";
 import { buildLuBotOperacionalTools } from "./tools-operacional.server";
 
 const MessageSchema = z.object({
@@ -59,8 +59,7 @@ export const assistenteChat = createServerFn({ method: "POST" })
     }
     const isAdmin = membro.role === "admin" || membro.role === "gerente";
 
-    const apiKey = process.env.LOVABLE_API_KEY;
-    if (!apiKey) return { error: "IA não configurada (LOVABLE_API_KEY ausente)." };
+    if (!hasClaudeKey()) return { error: "IA não configurada (ANTHROPIC_API_KEY ausente)." };
 
     // Resolver loja: se não veio do cliente (usuário está em "Consolidado"),
     // usar a loja principal do tenant para que os lançamentos apareçam no financeiro
@@ -105,9 +104,11 @@ export const assistenteChat = createServerFn({ method: "POST" })
       role: m.role,
       content: m.content,
     })) as ModelMessage[];
+    // A API do Claude exige que a conversa comece por uma mensagem do usuário
+    // (a saudação inicial da Lu, vinda da interface, é descartada).
+    while (messages.length > 0 && messages[0].role !== "user") messages.shift();
 
-    const gateway = createLovableAiGatewayProvider(apiKey);
-    const model = gateway("google/gemini-3-flash-preview");
+    const model = getClaudeModel(getModeloAssistente());
 
     try {
       const result = await generateText({
@@ -152,10 +153,12 @@ export const assistenteChat = createServerFn({ method: "POST" })
       };
     } catch (e: any) {
       const msg = String(e?.message || e);
-      if (msg.includes("429"))
-        return { error: "Muitas requisições. Tente novamente em alguns segundos." };
-      if (msg.includes("402"))
-        return { error: "Créditos de IA esgotados. Adicione créditos no workspace." };
+      if (msg.includes("429") || msg.includes("overloaded") || msg.includes("529"))
+        return { error: "A IA está com muitas requisições. Tente novamente em alguns segundos." };
+      if (msg.toLowerCase().includes("credit balance") || msg.includes("402"))
+        return {
+          error: "Créditos da API do Claude esgotados. Adicione créditos no Console da Anthropic.",
+        };
       return { error: msg };
     }
   });

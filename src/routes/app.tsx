@@ -19,6 +19,7 @@ import { CommandPalette } from "@/components/layout/CommandPalette";
 import { PALETTE_ITEMS } from "@/lib/command-palette-items";
 import { verifyServerSession } from "@/lib/auth-ssr.functions";
 import { can, resourceForPath, type Role } from "@/lib/permissions";
+import { BILLING_ENFORCED } from "@/lib/billing-config";
 
 export const Route = createFileRoute("/app")({
   beforeLoad: async ({ location }) => {
@@ -75,7 +76,7 @@ export const Route = createFileRoute("/app")({
       }
     }
 
-    if (!isPlatformAdmin) {
+    if (BILLING_ENFORCED && !isPlatformAdmin) {
       const now = Date.now();
       const subAtiva = !!(
         ctx.subscription_status &&

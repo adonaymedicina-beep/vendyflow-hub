@@ -140,7 +140,6 @@ export function DashboardView() {
               {[
                 { t: "Database Latency", v: "42ms", status: "ok" },
                 { t: "Z-API Admin", v: "Conectado", status: "ok" },
-                { t: "Stripe API", v: "Operacional", status: "ok" },
                 { t: "WhatsApp Bridge", v: "Estável", status: "ok" },
               ].map((h, i) => (
                 <div

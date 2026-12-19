@@ -123,7 +123,6 @@ import { Route as AppRhFuncionarioIdRouteImport } from './routes/app/rh/funciona
 import { Route as AppProdutosIdHistoricoRouteImport } from './routes/app/produtos.$id.historico'
 import { Route as AppCrmClienteIdRouteImport } from './routes/app/crm.cliente.$id'
 import { Route as ApiPublicWhatsappWebhookRouteImport } from './routes/api/public/whatsapp/webhook'
-import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
 import { Route as ApiPublicHooksResetCotasIaRouteImport } from './routes/api/public/hooks/reset-cotas-ia'
 import { Route as ApiPublicHooksRecalculateStockRouteImport } from './routes/api/public/hooks/recalculate-stock'
 import { Route as ApiPublicHooksRecalculateRfvRouteImport } from './routes/api/public/hooks/recalculate-rfv'
@@ -721,12 +720,6 @@ const ApiPublicWhatsappWebhookRoute =
     path: '/api/public/whatsapp/webhook',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiPublicPaymentsWebhookRoute =
-  ApiPublicPaymentsWebhookRouteImport.update({
-    id: '/api/public/payments/webhook',
-    path: '/api/public/payments/webhook',
-    getParentRoute: () => rootRouteImport,
-  } as any)
 const ApiPublicHooksResetCotasIaRoute =
   ApiPublicHooksResetCotasIaRouteImport.update({
     id: '/api/public/hooks/reset-cotas-ia',
@@ -929,7 +922,6 @@ export interface FileRoutesByFullPath {
   '/api/public/hooks/recalculate-rfv': typeof ApiPublicHooksRecalculateRfvRoute
   '/api/public/hooks/recalculate-stock': typeof ApiPublicHooksRecalculateStockRoute
   '/api/public/hooks/reset-cotas-ia': typeof ApiPublicHooksResetCotasIaRoute
-  '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
   '/app/crm/cliente/$id': typeof AppCrmClienteIdRoute
   '/app/produtos/$id/historico': typeof AppProdutosIdHistoricoRoute
@@ -1053,7 +1045,6 @@ export interface FileRoutesByTo {
   '/api/public/hooks/recalculate-rfv': typeof ApiPublicHooksRecalculateRfvRoute
   '/api/public/hooks/recalculate-stock': typeof ApiPublicHooksRecalculateStockRoute
   '/api/public/hooks/reset-cotas-ia': typeof ApiPublicHooksResetCotasIaRoute
-  '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
   '/app/crm/cliente/$id': typeof AppCrmClienteIdRoute
   '/app/produtos/$id/historico': typeof AppProdutosIdHistoricoRoute
@@ -1185,7 +1176,6 @@ export interface FileRoutesById {
   '/api/public/hooks/recalculate-rfv': typeof ApiPublicHooksRecalculateRfvRoute
   '/api/public/hooks/recalculate-stock': typeof ApiPublicHooksRecalculateStockRoute
   '/api/public/hooks/reset-cotas-ia': typeof ApiPublicHooksResetCotasIaRoute
-  '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
   '/app/crm/cliente/$id': typeof AppCrmClienteIdRoute
   '/app/produtos/$id/historico': typeof AppProdutosIdHistoricoRoute
@@ -1318,7 +1308,6 @@ export interface FileRouteTypes {
     | '/api/public/hooks/recalculate-rfv'
     | '/api/public/hooks/recalculate-stock'
     | '/api/public/hooks/reset-cotas-ia'
-    | '/api/public/payments/webhook'
     | '/api/public/whatsapp/webhook'
     | '/app/crm/cliente/$id'
     | '/app/produtos/$id/historico'
@@ -1442,7 +1431,6 @@ export interface FileRouteTypes {
     | '/api/public/hooks/recalculate-rfv'
     | '/api/public/hooks/recalculate-stock'
     | '/api/public/hooks/reset-cotas-ia'
-    | '/api/public/payments/webhook'
     | '/api/public/whatsapp/webhook'
     | '/app/crm/cliente/$id'
     | '/app/produtos/$id/historico'
@@ -1573,7 +1561,6 @@ export interface FileRouteTypes {
     | '/api/public/hooks/recalculate-rfv'
     | '/api/public/hooks/recalculate-stock'
     | '/api/public/hooks/reset-cotas-ia'
-    | '/api/public/payments/webhook'
     | '/api/public/whatsapp/webhook'
     | '/app/crm/cliente/$id'
     | '/app/produtos/$id/historico'
@@ -1621,7 +1608,6 @@ export interface RootRouteChildren {
   ApiPublicHooksRecalculateRfvRoute: typeof ApiPublicHooksRecalculateRfvRoute
   ApiPublicHooksRecalculateStockRoute: typeof ApiPublicHooksRecalculateStockRoute
   ApiPublicHooksResetCotasIaRoute: typeof ApiPublicHooksResetCotasIaRoute
-  ApiPublicPaymentsWebhookRoute: typeof ApiPublicPaymentsWebhookRoute
   ApiPublicWhatsappWebhookRoute: typeof ApiPublicWhatsappWebhookRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
   LovableEmailAuthWebhookRoute: typeof LovableEmailAuthWebhookRoute
@@ -2430,13 +2416,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicWhatsappWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/payments/webhook': {
-      id: '/api/public/payments/webhook'
-      path: '/api/public/payments/webhook'
-      fullPath: '/api/public/payments/webhook'
-      preLoaderRoute: typeof ApiPublicPaymentsWebhookRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/public/hooks/reset-cotas-ia': {
       id: '/api/public/hooks/reset-cotas-ia'
       path: '/api/public/hooks/reset-cotas-ia'
@@ -2836,7 +2815,6 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicHooksRecalculateRfvRoute: ApiPublicHooksRecalculateRfvRoute,
   ApiPublicHooksRecalculateStockRoute: ApiPublicHooksRecalculateStockRoute,
   ApiPublicHooksResetCotasIaRoute: ApiPublicHooksResetCotasIaRoute,
-  ApiPublicPaymentsWebhookRoute: ApiPublicPaymentsWebhookRoute,
   ApiPublicWhatsappWebhookRoute: ApiPublicWhatsappWebhookRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
   LovableEmailAuthWebhookRoute: LovableEmailAuthWebhookRoute,

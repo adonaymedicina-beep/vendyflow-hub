@@ -570,7 +570,7 @@ function Privacidade() {
               {[
                 {
                   t: "Gateways de pagamento",
-                  d: "Stripe — para processamento das cobranças (cartão, PIX e boleto).",
+                  d: "Provedores de pagamento contratados — para processamento das cobranças (cartão, PIX e boleto).",
                   icon: (
                     <>
                       <rect x="2" y="5" width="20" height="14" rx="2" />

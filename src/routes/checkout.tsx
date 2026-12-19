@@ -2,7 +2,7 @@
  * VENDY360-DOC — Checkout de assinatura
  * Arquivo: src/routes/checkout.tsx
  *
- * Exibe planos e inicia sessão de pagamento Stripe/Asaas para conversão pós-trial.
+ * Exibe os planos. O pagamento online está desativado (Stripe removido): a ativação do plano é manual.
  *
  * Convenções deste arquivo:
  *  - Cada função handler/hook abaixo possui comentário explicando seu papel.
@@ -11,12 +11,8 @@
  */
 
 import { createFileRoute, useNavigate, useSearch } from "@tanstack/react-router";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { EmbeddedCheckoutProvider, EmbeddedCheckout } from "@stripe/react-stripe-js";
+import { useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/Logo";
-import { PaymentTestModeBanner } from "@/components/PaymentTestModeBanner";
-import { getStripe, getStripeEnvironment } from "@/lib/stripe";
-import { createCheckoutSession } from "@/lib/payments.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
@@ -88,13 +84,6 @@ const planos: Record<
       "SLA prioritário e suporte VIP",
     ],
   },
-};
-
-const PRICE_IDS: Record<PlanKey, Record<Cycle, string>> = {
-  basico: { mensal: "basico_mensal", anual: "basico_anual" },
-  starter: { mensal: "starter_monthly_once", anual: "starter_annual_once" },
-  pro: { mensal: "pro_monthly_once", anual: "pro_annual_once" },
-  emp: { mensal: "emp_monthly_once", anual: "emp_annual_once" },
 };
 
 const fmt = (v: number) =>
@@ -226,29 +215,6 @@ function CheckoutPage() {
   const p = planos[plan];
   const price = cycle === "mensal" ? p.mensal : p.anual;
   const ecoVal = p.mensal * 12 - p.anualTotal;
-  const priceId = PRICE_IDS[plan][cycle];
-
-  const fetchClientSecret = useMemo(
-    () => async (): Promise<string> => {
-      if (!user) throw new Error("Você precisa estar logado para assinar.");
-      const result = await createCheckoutSession({
-        data: {
-          priceId,
-          customerEmail: user.email,
-          userId: user.id,
-          ...(user.tenantId && { tenantId: user.tenantId }),
-          returnUrl: `${window.location.origin}/onboarding?paid=1&session_id={CHECKOUT_SESSION_ID}`,
-          environment: getStripeEnvironment(),
-        },
-      });
-      if ("error" in result) throw new Error(result.error);
-      if (!result.clientSecret) throw new Error("Falha ao criar sessão de pagamento.");
-      return result.clientSecret;
-    },
-    // showCheckout incluído para garantir nova session quando reabrir
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [priceId, user?.id, user?.email, user?.tenantId, showCheckout],
-  );
 
   const iniciarPagamento = async () => {
     if (preparingAccount) {
@@ -271,7 +237,6 @@ function CheckoutPage() {
   return (
     <>
       <style>{CSS}</style>
-      <PaymentTestModeBanner />
       <div className="vc-page">
         {/* LEFT */}
         <div className="vc-left">
@@ -497,15 +462,14 @@ function CheckoutPage() {
                   </span>
                 </div>
               </div>
-              <div className="vc-stripe-mount">
-                <EmbeddedCheckoutProvider stripe={getStripe()} options={{ fetchClientSecret }}>
-                  <EmbeddedCheckout />
-                </EmbeddedCheckoutProvider>
-              </div>
-              <div className="vc-stripe-trust">
-                <span>🔒 SSL 256-bit</span>
-                <span>🛡 PCI-DSS</span>
-                <span>✕ Cancele quando quiser</span>
+              <div className="vc-stripe-mount" style={{ minHeight: 0, padding: "20px 4px" }}>
+                <p style={{ fontWeight: 700, marginBottom: 6 }}>
+                  O pagamento online não está disponível no momento.
+                </p>
+                <p style={{ fontSize: 14, opacity: 0.85 }}>
+                  A ativação do plano {p.nome} é feita manualmente. Fale com o suporte para concluir
+                  a contratação.
+                </p>
               </div>
             </div>
           )}

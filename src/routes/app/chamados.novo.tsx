@@ -57,7 +57,7 @@ const CATEGORIAS: Record<string, string[]> = {
     "Nota fiscal",
   ],
   Clientes: ["Cadastro de cliente", "Histórico de compras", "Endereços", "Exportar lista"],
-  Pagamentos: ["PIX (Stripe)", "Cartão (Stripe)", "Boleto", "Extrato de recebimentos", "Estornos"],
+  Pagamentos: ["PIX", "Cartão", "Boleto", "Extrato de recebimentos", "Estornos"],
   Relatórios: [
     "Vendas por período",
     "Produtos mais vendidos",
