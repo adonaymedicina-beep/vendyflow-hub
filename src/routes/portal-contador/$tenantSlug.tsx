@@ -16,7 +16,7 @@ export const Route = createFileRoute("/portal-contador/$tenantSlug")({
     const sessionResult = await supabase.auth.getSession();
     const session = sessionResult?.data?.session ?? null;
     if (!session) {
-      throw redirect({ to: "/" });
+      throw redirect({ to: "/login" });
     }
 
     const { data: tenant, error: tenantErr } = await supabase

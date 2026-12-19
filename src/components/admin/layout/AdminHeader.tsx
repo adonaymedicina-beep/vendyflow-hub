@@ -186,7 +186,7 @@ export function AdminHeader({
                 try {
                   await signOut();
                 } finally {
-                  navigate({ to: "/" });
+                  navigate({ to: "/login" });
                 }
               }}
             >

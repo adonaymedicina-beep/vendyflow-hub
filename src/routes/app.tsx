@@ -28,7 +28,7 @@ export const Route = createFileRoute("/app")({
     if (typeof window === "undefined") {
       const { authenticated } = await verifyServerSession();
       if (!authenticated) {
-        throw redirect({ to: "/", search: { redirect: location.href } });
+        throw redirect({ to: "/login", search: { redirect: location.href } });
       }
       // Sessão presente no servidor: as checagens profundas de
       // tenant/MFA/subscription rodam no cliente na hidratação.
@@ -39,7 +39,7 @@ export const Route = createFileRoute("/app")({
     const session = sessionResult?.data?.session ?? null;
 
     if (!session) {
-      throw redirect({ to: "/", search: { redirect: location.href } });
+      throw redirect({ to: "/login", search: { redirect: location.href } });
     }
 
     // Uma única RPC substitui 4 queries em cascata (platform_admins,

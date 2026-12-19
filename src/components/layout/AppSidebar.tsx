@@ -372,7 +372,7 @@ export function AppSidebar({ onNavigate }: AppSidebarProps = {}) {
 
   const handleSignOut = async () => {
     await signOut();
-    navigate({ to: "/", replace: true });
+    navigate({ to: "/login", replace: true });
   };
 
   return (

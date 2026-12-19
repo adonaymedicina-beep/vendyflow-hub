@@ -39,7 +39,7 @@ export function AdminSidebar({
     try {
       await signOut();
     } finally {
-      navigate({ to: "/" });
+      navigate({ to: "/login" });
     }
   };
 
