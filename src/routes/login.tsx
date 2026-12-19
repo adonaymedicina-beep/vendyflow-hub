@@ -109,16 +109,16 @@ function Login() {
     }
   };
 
+  // Login com Google pelo OAuth nativo do Supabase (precisa do provider Google
+  // habilitado em Authentication → Providers e da URL do site em URL Configuration).
   const handleGoogleLogin = async () => {
     try {
-      const { lovable } = await import("@/integrations/lovable");
-      const result = await lovable.auth.signInWithOAuth("google", {
-        redirect_uri: window.location.origin,
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo: window.location.origin },
       });
-      if (result.redirected) return;
-      if (result.error) throw result.error;
-      toast.success("Login realizado com sucesso!");
-      goAfterAuth();
+      if (error) throw error;
+      // O navegador é redirecionado para o Google; o retorno é tratado pelo Supabase.
     } catch (error: any) {
       console.error("Erro Google login:", error);
       toast.error(error?.message || "Erro ao entrar com Google.");
