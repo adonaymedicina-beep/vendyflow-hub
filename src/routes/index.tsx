@@ -10,12 +10,19 @@
  *  - Botões/ícones sem ação implementada são marcados com "SEM FUNÇÃO".
  */
 
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Logo } from "@/components/Logo";
 const dashboardPreview = { url: "/vendy-dashboard-preview-upload.png" };
 
+// Landing oculta por enquanto (só a loja própria usa o sistema).
+// Para voltar a exibir: defina VITE_LANDING_ENABLED=true na Vercel e faça um novo deploy.
+const LANDING_ENABLED = import.meta.env.VITE_LANDING_ENABLED === "true";
+
 export const Route = createFileRoute("/")({
+  beforeLoad: () => {
+    if (!LANDING_ENABLED) throw redirect({ to: "/app" });
+  },
   component: Landing,
   head: () => ({
     meta: [
