@@ -1,0 +1,483 @@
+/**
+ * PDV 2.0 — tela única (igual ao protótipo): catálogo à esquerda; cliente, carrinho,
+ * totais, vendedora e forma de pagamento à direita. Os detalhes (cliente, desconto/cupom,
+ * pagamento com maquininha/parcelas/divisão) abrem em janelas usando as mesmas etapas do
+ * fluxo clássico, então nenhuma regra de venda muda.
+ */
+import React, { useMemo, useState } from "react";
+import { Link } from "@tanstack/react-router";
+import { Minus, Plus, ScanLine, Search, X } from "lucide-react";
+import { toast } from "sonner";
+import { cn } from "@/lib/utils";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { BarcodeScannerDialog } from "./BarcodeScannerDialog";
+
+const brl = (cents: number) =>
+  `R$ ${(cents / 100).toLocaleString("pt-BR", { minimumFractionDigits: 2 })}`;
+
+export const FORMAS_RAPIDAS = [
+  { key: "dinheiro", label: "Dinheiro" },
+  { key: "pix", label: "PIX" },
+  { key: "credito", label: "Cartão crédito" },
+  { key: "debito", label: "Cartão débito" },
+] as const;
+
+interface Props {
+  produtos: any[];
+  cart: any[];
+  setCart: (c: any[]) => void;
+  cliente: any | null;
+  vendedores: any[];
+  vendedoresSelecionados: any[];
+  setVendedoresSelecionados: (v: any[]) => void;
+  subtotal: number;
+  descontoVendaCents: number;
+  totalVenda: number;
+  lojaNome: string | null;
+  caixaAberto: boolean;
+  forma: string;
+  setForma: (f: string) => void;
+  /** Conteúdo das janelas (recebem uma função para fechar). */
+  renderCliente: (fechar: () => void) => React.ReactNode;
+  renderAjustes: (fechar: () => void) => React.ReactNode;
+  renderPagamento: (fechar: () => void) => React.ReactNode;
+}
+
+const varianteLabel = (v: any) => {
+  const partes = [v.cor, v.tamanho].filter(Boolean);
+  return partes.length ? partes.join(" · ") : v.nome || "Padrão";
+};
+
+export function PosTelaUnica(p: Props) {
+  const [busca, setBusca] = useState("");
+  const [categoria, setCategoria] = useState<string | null>(null);
+  const [variacao, setVariacao] = useState<any | null>(null);
+  const [scanner, setScanner] = useState(false);
+  const [janela, setJanela] = useState<null | "cliente" | "ajustes" | "pagamento">(null);
+  const fechar = () => setJanela(null);
+
+  const categorias = useMemo(() => {
+    const s = new Set<string>();
+    (p.produtos ?? []).forEach((x) => x.categoria && s.add(x.categoria));
+    return Array.from(s).sort();
+  }, [p.produtos]);
+
+  const filtrados = useMemo(() => {
+    const q = busca.trim().toLowerCase();
+    return (p.produtos ?? []).filter((x) => {
+      const okBusca =
+        !q ||
+        x.nome?.toLowerCase().includes(q) ||
+        (x.sku && String(x.sku).toLowerCase().includes(q));
+      return okBusca && (!categoria || x.categoria === categoria);
+    });
+  }, [p.produtos, busca, categoria]);
+
+  const estoqueDe = (x: any) =>
+    (x.variantes ?? []).reduce((a: number, v: any) => a + (v.estoque ?? 0), 0);
+
+  const adicionarVariante = (produto: any, v: any) => {
+    if (!v || v.estoque <= 0) return toast.error("Sem estoque disponível");
+    const ja = p.cart.find((i) => i.variante_id === v.id);
+    if (ja) {
+      if (ja.quantidade + 1 > v.estoque) return toast.error("Estoque insuficiente");
+      p.setCart(
+        p.cart.map((i) => (i.variante_id === v.id ? { ...i, quantidade: i.quantidade + 1 } : i)),
+      );
+      return;
+    }
+    p.setCart([
+      ...p.cart,
+      {
+        produto_id: produto.id,
+        variante_id: v.id,
+        nome: produto.nome,
+        sku: produto.sku,
+        categoria: produto.categoria,
+        variante_nome: varianteLabel(v),
+        preco_unitario: produto.preco_venda,
+        quantidade: 1,
+        estoque: v.estoque,
+        desconto_tipo: "percent",
+        desconto_valor: 0,
+      },
+    ]);
+  };
+
+  const adicionar = (produto: any) => {
+    const vs = produto.variantes ?? [];
+    if (vs.length === 0) return toast.error("Sem variante de estoque cadastrada");
+    if (vs.length > 1) return setVariacao(produto);
+    adicionarVariante(produto, vs[0]);
+  };
+
+  const mudarQtd = (idv: string, delta: number) => {
+    const item = p.cart.find((i) => i.variante_id === idv);
+    if (!item) return;
+    const nova = item.quantidade + delta;
+    if (nova <= 0) return p.setCart(p.cart.filter((i) => i.variante_id !== idv));
+    if (nova > (item.estoque ?? Infinity)) return toast.error("Estoque insuficiente");
+    p.setCart(p.cart.map((i) => (i.variante_id === idv ? { ...i, quantidade: nova } : i)));
+  };
+
+  const vendedoraAtual = p.vendedoresSelecionados[0]?.id ?? "";
+  const nomeCliente = p.cliente?.nome ?? null;
+  const cobrar = (forma?: string) => {
+    if (p.cart.length === 0) return toast.error("Adicione ao menos um item ao carrinho.");
+    if (forma) p.setForma(forma);
+    setJanela("pagamento");
+  };
+
+  return (
+    <div className="flex flex-col gap-5">
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="text-[28px] leading-9 font-semibold tracking-tight text-[#101828]">
+            Nova venda
+          </h1>
+          <p className="text-sm text-[#475467]">
+            {p.lojaNome ? `${p.lojaNome} · ` : ""}
+            {p.caixaAberto ? "Caixa aberto" : "Caixa fechado"}
+          </p>
+        </div>
+        <div className="flex gap-2">
+          <Button asChild variant="ghost" className="text-[#667085]">
+            <Link to="/app/pdv-classico">PDV clássico</Link>
+          </Button>
+          <Button asChild variant="outline" className="bg-white">
+            <Link to="/app/caixa">Sangria / suprimento</Link>
+          </Button>
+          <Button asChild variant="outline" className="bg-white">
+            <Link to="/app/caixa">Fechar caixa</Link>
+          </Button>
+        </div>
+      </header>
+
+      <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_430px] gap-5 items-start">
+        {/* Catálogo */}
+        <section className="flex flex-col gap-4 min-w-0">
+          <div className="flex gap-3">
+            <div className="relative flex-1">
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#667085]" />
+              <Input
+                value={busca}
+                onChange={(e) => setBusca(e.target.value)}
+                placeholder="Buscar por nome ou código, ou leia a etiqueta"
+                className="h-11 pl-10 bg-white border-[#D0D5DD] rounded-lg"
+              />
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setScanner(true)}
+              className="h-11 bg-white gap-2"
+            >
+              <ScanLine className="w-4 h-4" /> Ler etiqueta
+            </Button>
+          </div>
+
+          <div className="flex gap-2 overflow-x-auto pb-1">
+            {[null, ...categorias].map((c) => (
+              <button
+                key={c ?? "todos"}
+                onClick={() => setCategoria(c)}
+                className={cn(
+                  "shrink-0 h-9 px-4 rounded-full border text-[13px] font-semibold transition-colors",
+                  categoria === c
+                    ? "bg-[#101828] text-white border-[#101828]"
+                    : "bg-white text-[#344054] border-[#E4E7EC] hover:border-[#D0D5DD]",
+                )}
+              >
+                {c ?? "Todos"}
+              </button>
+            ))}
+          </div>
+
+          {filtrados.length === 0 ? (
+            <div className="rounded-xl border border-dashed border-[#D0D5DD] bg-white p-10 text-center text-sm text-[#667085]">
+              Nenhum produto encontrado.
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 md:grid-cols-3 2xl:grid-cols-4 gap-3">
+              {filtrados.map((x) => {
+                const est = estoqueDe(x);
+                return (
+                  <button
+                    key={x.id}
+                    type="button"
+                    disabled={est <= 0}
+                    onClick={() => adicionar(x)}
+                    className={cn(
+                      "flex flex-col text-left rounded-xl border border-[#E4E7EC] bg-white p-2.5 transition-colors",
+                      est > 0 ? "hover:border-[#1A56DB]" : "opacity-55 cursor-not-allowed",
+                    )}
+                  >
+                    <div className="aspect-[5/3] rounded-lg bg-[#F2F4F7] overflow-hidden mb-2.5">
+                      {x.imagem_url || x.foto_url ? (
+                        <img
+                          src={x.imagem_url || x.foto_url}
+                          alt=""
+                          className="w-full h-full object-cover"
+                        />
+                      ) : null}
+                    </div>
+                    <div className="text-sm font-semibold text-[#101828] line-clamp-2 min-h-[2.5rem] leading-5">
+                      {x.nome}
+                    </div>
+                    <div className="text-xs text-[#667085] mt-0.5">{x.sku || "—"}</div>
+                    <div className="text-sm font-semibold mt-1.5">{brl(x.preco_venda)}</div>
+                    <div className="mt-1.5 flex items-center justify-between gap-2 text-xs text-[#667085] whitespace-nowrap">
+                      <span>{est} un.</span>
+                      {est <= 0 ? (
+                        <span className="px-2 py-0.5 rounded-full bg-red-50 text-red-700 font-semibold">
+                          Sem estoque
+                        </span>
+                      ) : est === 1 ? (
+                        <span className="px-2 py-0.5 rounded-full bg-red-50 text-red-700 font-semibold">
+                          Última peça
+                        </span>
+                      ) : est <= 4 ? (
+                        <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 font-semibold">
+                          Poucas
+                        </span>
+                      ) : null}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </section>
+
+        {/* Carrinho */}
+        <aside className="flex flex-col gap-4 xl:sticky xl:top-2">
+          <div className="rounded-xl border border-[#E4E7EC] bg-white p-5">
+            <div className="flex items-center gap-3 pb-4 border-b border-[#E4E7EC]">
+              <div className="w-9 h-9 rounded-full bg-[#EEF3FF] text-[#1A44B4] font-semibold flex items-center justify-center shrink-0">
+                {(nomeCliente ?? "C").charAt(0).toUpperCase()}
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="font-semibold truncate">{nomeCliente ?? "Consumidor final"}</div>
+                <div className="text-xs text-[#667085]">
+                  {nomeCliente ? "Cliente da venda" : "Venda sem cadastro"}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setJanela("cliente")}
+                className="text-sm font-semibold text-[#1A56DB] hover:underline"
+              >
+                {nomeCliente ? "Trocar" : "Selecionar"}
+              </button>
+            </div>
+
+            <div className="divide-y divide-[#EAECF0]">
+              {p.cart.length === 0 ? (
+                <p className="py-8 text-center text-sm text-[#667085]">
+                  Toque em um produto para começar a venda.
+                </p>
+              ) : (
+                p.cart.map((i) => (
+                  <div key={i.variante_id} className="flex items-center gap-3 py-3">
+                    <div className="flex-1 min-w-0">
+                      <div className="text-sm font-semibold truncate">{i.nome}</div>
+                      <div className="text-xs text-[#667085] truncate">
+                        {[i.sku, i.variante_nome !== "Padrão" ? i.variante_nome : ""]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        aria-label="Diminuir"
+                        onClick={() => mudarQtd(i.variante_id, -1)}
+                        className="w-6 h-6 rounded-md border border-[#D0D5DD] flex items-center justify-center hover:bg-[#F2F4F7]"
+                      >
+                        <Minus className="w-3 h-3" />
+                      </button>
+                      <span className="w-5 text-center text-sm">{i.quantidade}</span>
+                      <button
+                        type="button"
+                        aria-label="Aumentar"
+                        onClick={() => mudarQtd(i.variante_id, 1)}
+                        className="w-6 h-6 rounded-md border border-[#D0D5DD] flex items-center justify-center hover:bg-[#F2F4F7]"
+                      >
+                        <Plus className="w-3 h-3" />
+                      </button>
+                    </div>
+                    <div className="w-[88px] text-right text-sm font-semibold">
+                      {brl(i.preco_unitario * i.quantidade)}
+                    </div>
+                    <button
+                      type="button"
+                      aria-label="Remover"
+                      onClick={() =>
+                        p.setCart(p.cart.filter((x) => x.variante_id !== i.variante_id))
+                      }
+                      className="text-[#98A2B3] hover:text-red-600"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+                ))
+              )}
+            </div>
+
+            <div className="mt-3 pt-3 border-t border-[#E4E7EC] space-y-1.5 text-sm">
+              <div className="flex justify-between">
+                <span className="text-[#475467]">Subtotal</span>
+                <span>{brl(p.subtotal)}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-[#475467]">
+                  Desconto, cupom e vendedoras{" "}
+                  <button
+                    type="button"
+                    onClick={() => setJanela("ajustes")}
+                    className="font-semibold text-[#1A56DB] hover:underline"
+                  >
+                    ajustar
+                  </button>
+                </span>
+                <span>{p.descontoVendaCents > 0 ? `− ${brl(p.descontoVendaCents)}` : brl(0)}</span>
+              </div>
+              <div className="flex justify-between items-end pt-2">
+                <span className="font-semibold">Total</span>
+                <span className="text-[32px] leading-9 font-semibold tracking-tight">
+                  {brl(p.totalVenda)}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-[#E4E7EC] bg-white p-5 space-y-3">
+            <div className="flex items-center gap-2 text-sm text-[#475467]">
+              <span>Vendedora:</span>
+              <select
+                value={vendedoraAtual}
+                onChange={(e) => {
+                  const v = p.vendedores.find((x) => x.id === e.target.value);
+                  p.setVendedoresSelecionados(v ? [{ ...v, participacao: 100 }] : []);
+                }}
+                className="h-8 rounded-md border border-[#D0D5DD] bg-white px-2 text-sm font-semibold text-[#101828] max-w-[170px]"
+              >
+                <option value="">Selecione…</option>
+                {p.vendedores.map((v) => (
+                  <option key={v.id} value={v.id}>
+                    {v.nome}
+                  </option>
+                ))}
+              </select>
+              <span>· Forma de pagamento</span>
+            </div>
+            <div className="grid grid-cols-2 gap-2.5">
+              {FORMAS_RAPIDAS.map((f) => (
+                <button
+                  key={f.key}
+                  type="button"
+                  onClick={() => cobrar(f.key)}
+                  className={cn(
+                    "h-11 rounded-lg border text-sm font-semibold transition-colors",
+                    p.forma === f.key && p.cart.length > 0
+                      ? "border-[#1A56DB] bg-[#EEF3FF] text-[#1A44B4]"
+                      : "border-[#D0D5DD] bg-white text-[#101828] hover:border-[#98A2B3]",
+                  )}
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
+            <Button
+              type="button"
+              onClick={() => cobrar()}
+              disabled={p.cart.length === 0}
+              className="w-full h-12 text-[15px] font-semibold bg-[#1A56DB] hover:bg-[#1A44B4]"
+            >
+              Cobrar {brl(p.totalVenda)}
+            </Button>
+          </div>
+        </aside>
+      </div>
+
+      {/* Janelas */}
+      <Dialog open={janela === "cliente"} onOpenChange={(o) => !o && fechar()}>
+        <DialogContent className="max-w-4xl max-h-[88vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Cliente da venda</DialogTitle>
+            <DialogDescription>Busque um cliente ou siga como consumidor final.</DialogDescription>
+          </DialogHeader>
+          {janela === "cliente" && p.renderCliente(fechar)}
+        </DialogContent>
+      </Dialog>
+      <Dialog open={janela === "ajustes"} onOpenChange={(o) => !o && fechar()}>
+        <DialogContent className="max-w-6xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Desconto, cupom e vendedoras</DialogTitle>
+            <DialogDescription>Ajustes aplicados ao total da venda.</DialogDescription>
+          </DialogHeader>
+          {janela === "ajustes" && p.renderAjustes(fechar)}
+        </DialogContent>
+      </Dialog>
+      <Dialog open={janela === "pagamento"} onOpenChange={(o) => !o && fechar()}>
+        <DialogContent className="max-w-6xl max-h-[92vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Pagamento</DialogTitle>
+            <DialogDescription>Confira a forma de pagamento e finalize a venda.</DialogDescription>
+          </DialogHeader>
+          {janela === "pagamento" && p.renderPagamento(fechar)}
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={!!variacao} onOpenChange={(o) => !o && setVariacao(null)}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>{variacao?.nome}</DialogTitle>
+            <DialogDescription>Escolha a variação para adicionar à venda.</DialogDescription>
+          </DialogHeader>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-[60vh] overflow-y-auto">
+            {(variacao?.variantes ?? []).map((v: any) => {
+              const sem = v.estoque <= 0;
+              return (
+                <button
+                  key={v.id}
+                  disabled={sem}
+                  onClick={() => {
+                    adicionarVariante(variacao, v);
+                    setVariacao(null);
+                  }}
+                  className={cn(
+                    "p-3 rounded-lg border text-left",
+                    sem
+                      ? "border-[#E4E7EC] bg-[#F9FAFB] opacity-50 cursor-not-allowed"
+                      : "border-[#D0D5DD] hover:border-[#1A56DB] hover:bg-[#EEF3FF]",
+                  )}
+                >
+                  <p className="text-sm font-semibold truncate">{varianteLabel(v)}</p>
+                  <p className={cn("text-xs mt-1", sem ? "text-red-600" : "text-[#667085]")}>
+                    {sem ? "Sem estoque" : `${v.estoque} em estoque`}
+                  </p>
+                </button>
+              );
+            })}
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <BarcodeScannerDialog
+        open={scanner}
+        onOpenChange={setScanner}
+        produtos={p.produtos ?? []}
+        onMatch={(x) => adicionar(x)}
+      />
+    </div>
+  );
+}

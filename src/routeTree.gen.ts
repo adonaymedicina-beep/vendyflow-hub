@@ -68,6 +68,7 @@ import { Route as AppListaEsperaRouteImport } from './routes/app/lista-espera'
 import { Route as AppMalinhasRouteImport } from './routes/app/malinhas'
 import { Route as AppNpsRouteImport } from './routes/app/nps'
 import { Route as AppPdvRouteImport } from './routes/app/pdv'
+import { Route as AppPdvClassicoRouteImport } from './routes/app/pdv-classico'
 import { Route as AppPortalContadorRouteImport } from './routes/app/portal-contador'
 import { Route as AppProdutosRouteImport } from './routes/app/produtos'
 import { Route as AppRankingRouteImport } from './routes/app/ranking'
@@ -433,6 +434,11 @@ const AppNpsRoute = AppNpsRouteImport.update({
 const AppPdvRoute = AppPdvRouteImport.update({
   id: '/pdv',
   path: '/pdv',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPdvClassicoRoute = AppPdvClassicoRouteImport.update({
+  id: '/pdv-classico',
+  path: '/pdv-classico',
   getParentRoute: () => AppRoute,
 } as any)
 const AppPortalContadorRoute = AppPortalContadorRouteImport.update({
@@ -870,6 +876,7 @@ export interface FileRoutesByFullPath {
   '/app/malinhas': typeof AppMalinhasRoute
   '/app/nps': typeof AppNpsRoute
   '/app/pdv': typeof AppPdvRoute
+  '/app/pdv-classico': typeof AppPdvClassicoRoute
   '/app/portal-contador': typeof AppPortalContadorRoute
   '/app/produtos': typeof AppProdutosRouteWithChildren
   '/app/ranking': typeof AppRankingRoute
@@ -997,6 +1004,7 @@ export interface FileRoutesByTo {
   '/app/malinhas': typeof AppMalinhasRoute
   '/app/nps': typeof AppNpsRoute
   '/app/pdv': typeof AppPdvRoute
+  '/app/pdv-classico': typeof AppPdvClassicoRoute
   '/app/portal-contador': typeof AppPortalContadorRoute
   '/app/ranking': typeof AppRankingRoute
   '/app/reservas': typeof AppReservasRoute
@@ -1128,6 +1136,7 @@ export interface FileRoutesById {
   '/app/malinhas': typeof AppMalinhasRoute
   '/app/nps': typeof AppNpsRoute
   '/app/pdv': typeof AppPdvRoute
+  '/app/pdv-classico': typeof AppPdvClassicoRoute
   '/app/portal-contador': typeof AppPortalContadorRoute
   '/app/produtos': typeof AppProdutosRouteWithChildren
   '/app/ranking': typeof AppRankingRoute
@@ -1262,6 +1271,7 @@ export interface FileRouteTypes {
     | '/app/malinhas'
     | '/app/nps'
     | '/app/pdv'
+    | '/app/pdv-classico'
     | '/app/portal-contador'
     | '/app/produtos'
     | '/app/ranking'
@@ -1389,6 +1399,7 @@ export interface FileRouteTypes {
     | '/app/malinhas'
     | '/app/nps'
     | '/app/pdv'
+    | '/app/pdv-classico'
     | '/app/portal-contador'
     | '/app/ranking'
     | '/app/reservas'
@@ -1519,6 +1530,7 @@ export interface FileRouteTypes {
     | '/app/malinhas'
     | '/app/nps'
     | '/app/pdv'
+    | '/app/pdv-classico'
     | '/app/portal-contador'
     | '/app/produtos'
     | '/app/ranking'
@@ -2046,6 +2058,13 @@ declare module '@tanstack/react-router' {
       path: '/pdv'
       fullPath: '/app/pdv'
       preLoaderRoute: typeof AppPdvRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/pdv-classico': {
+      id: '/app/pdv-classico'
+      path: '/pdv-classico'
+      fullPath: '/app/pdv-classico'
+      preLoaderRoute: typeof AppPdvClassicoRouteImport
       parentRoute: typeof AppRoute
     }
     '/app/portal-contador': {
@@ -2718,6 +2737,7 @@ interface AppRouteChildren {
   AppMalinhasRoute: typeof AppMalinhasRoute
   AppNpsRoute: typeof AppNpsRoute
   AppPdvRoute: typeof AppPdvRoute
+  AppPdvClassicoRoute: typeof AppPdvClassicoRoute
   AppPortalContadorRoute: typeof AppPortalContadorRoute
   AppProdutosRoute: typeof AppProdutosRouteWithChildren
   AppRankingRoute: typeof AppRankingRoute
@@ -2776,6 +2796,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppMalinhasRoute: AppMalinhasRoute,
   AppNpsRoute: AppNpsRoute,
   AppPdvRoute: AppPdvRoute,
+  AppPdvClassicoRoute: AppPdvClassicoRoute,
   AppPortalContadorRoute: AppPortalContadorRoute,
   AppProdutosRoute: AppProdutosRouteWithChildren,
   AppRankingRoute: AppRankingRoute,

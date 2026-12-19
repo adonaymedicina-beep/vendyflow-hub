@@ -49,6 +49,8 @@ interface PagamentoStageProps {
   taxas: Taxa[];
   saldoCliente?: number;
   loading?: boolean;
+  /** Forma já escolhida na tela do PDV (opcional). */
+  formaInicial?: string;
 }
 
 const brl = (cents: number) =>
@@ -113,8 +115,11 @@ export const PagamentoStage: React.FC<PagamentoStageProps> = ({
   taxas,
   saldoCliente = 0,
   loading,
+  formaInicial,
 }) => {
-  const [forma, setForma] = useState<string>("dinheiro");
+  const [forma, setForma] = useState<string>(
+    formaInicial && formasSimples.some((f) => f.key === formaInicial) ? formaInicial : "dinheiro",
+  );
   const [maquininha, setMaquininha] = useState<string>("");
   const [parcelas, setParcelas] = useState<number>(1);
   const [multi, setMulti] = useState<any[]>([

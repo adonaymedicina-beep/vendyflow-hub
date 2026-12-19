@@ -20,6 +20,7 @@ import { CarrinhoStage } from "./stages/CarrinhoStage";
 import { PagamentoStage } from "./stages/PagamentoStage";
 import { PreflightBlocker } from "./PreflightBlocker";
 import { FinalizacaoStage } from "./stages/FinalizacaoStage";
+import { PosTelaUnica } from "./PosTelaUnica";
 
 const steps = ["Cliente", "Produtos", "Carrinho", "Pagamento", "Finalização"];
 
@@ -30,7 +31,9 @@ export interface CupomAplicado {
   discount_value: number;
 }
 
-export const PosWizard = () => {
+export const PosWizard = ({ modo = "classico" }: { modo?: "classico" | "novo" }) => {
+  const novo = modo === "novo";
+  const [formaRapida, setFormaRapida] = useState<string>("dinheiro");
   const { tenantId } = useTenant();
   const queryClient = useQueryClient();
   const [currentStep, setCurrentStep] = useState(1);
@@ -264,7 +267,8 @@ export const PosWizard = () => {
     }
   };
 
-  const handleNext = () => setCurrentStep((prev) => Math.min(prev + 1, steps.length));
+  const handleNext = () =>
+    setCurrentStep((prev) => (novo ? steps.length : Math.min(prev + 1, steps.length)));
   const handleBack = () => setCurrentStep((prev) => Math.max(prev - 1, 1));
 
   const subtotalBruto = cart.reduce((acc, i) => acc + i.preco_unitario * i.quantidade, 0);
@@ -363,17 +367,18 @@ export const PosWizard = () => {
   // Auto-inicializa vendedores com o usuário logado a 100% quando entra no
   // step do Carrinho sem seleção prévia (fluxo mais comum: operador vende para si).
   useEffect(() => {
-    if (currentStep !== 3) return;
+    if (novo ? currentStep >= 5 : currentStep !== 3) return;
     if (vendedoresSelecionados.length > 0) return;
     if (!currentUserId) return;
     const self = vendedores.find((v: any) => v.id === currentUserId);
     if (self) {
       setVendedoresSelecionados([{ ...self, participacao: 100 }]);
     }
-  }, [currentStep, currentUserId, vendedores, vendedoresSelecionados.length]);
+  }, [novo, currentStep, currentUserId, vendedores, vendedoresSelecionados.length]);
 
   const resetVenda = () => {
     setCurrentStep(1);
+    setFormaRapida("dinheiro");
     setCart([]);
     setClienteSelecionado(null);
     setVendedoresSelecionados([]);
@@ -642,10 +647,99 @@ export const PosWizard = () => {
 
   return (
     <div className="h-full flex flex-col gap-6 animate-in fade-in duration-500">
-      <WizardProgress currentStep={currentStep} steps={steps} />
+      {!novo && <WizardProgress currentStep={currentStep} steps={steps} />}
 
-      <div className="flex-1 min-h-0 overflow-hidden">
-        {currentStep === 1 && (
+      {novo && currentStep < 5 && (
+        <PosTelaUnica
+          produtos={produtos}
+          cart={cart}
+          setCart={setCart}
+          cliente={clienteSelecionado}
+          vendedores={vendedores}
+          vendedoresSelecionados={vendedoresSelecionados}
+          setVendedoresSelecionados={setVendedoresSelecionados}
+          subtotal={subtotal}
+          descontoVendaCents={descontoVendaCents}
+          totalVenda={totalVenda}
+          lojaNome={lojaAtiva?.nome ?? null}
+          caixaAberto={!!sessaoCaixa}
+          forma={formaRapida}
+          setForma={setFormaRapida}
+          renderCliente={(fechar) => (
+            <ClienteStage
+              clienteSelecionado={clienteSelecionado}
+              onSelect={setClienteSelecionado}
+              onContinue={fechar}
+              onBack={fechar}
+              clientes={clientes}
+            />
+          )}
+          renderAjustes={(fechar) => (
+            <CarrinhoStage
+              cart={cart}
+              setCart={setCart}
+              descontoVenda={descontoVenda}
+              setDescontoVenda={setDescontoVenda}
+              observacao={observacao}
+              setObservacao={setObservacao}
+              vendedoresSelecionados={vendedoresSelecionados}
+              setVendedoresSelecionados={setVendedoresSelecionados}
+              vendedoresDisponiveis={vendedores}
+              subtotal={subtotal}
+              totalVenda={totalVenda}
+              descontoVendaCents={descontoVendaCents}
+              cupomAplicado={cupomAplicado}
+              setCupomAplicado={setCupomAplicado}
+              descontoCupomCents={descontoCupomCents}
+              onContinue={fechar}
+              onBack={fechar}
+              loading={loading}
+            />
+          )}
+          renderPagamento={(fechar) =>
+            !lojaAtiva ? (
+              <PreflightBlocker
+                titulo="Nenhuma loja configurada"
+                descricao={
+                  lojaError ??
+                  "Configure a loja da sua operação antes de vender. Isso é feito uma única vez, no onboarding."
+                }
+                acaoLabel="Ir para Configurações"
+                acaoHref="/app/configuracoes"
+                onBack={fechar}
+              />
+            ) : requiresCaixa && !sessaoCaixa ? (
+              <PreflightBlocker
+                titulo={`Caixa da loja "${lojaAtiva.nome}" está fechado`}
+                descricao={
+                  caixaError ??
+                  "Abra o caixa (com o fundo de troco correto) antes de registrar vendas em dinheiro, pix, cartão ou boleto. Pagamentos por crédito da loja, saldo de troca e crediário não exigem caixa aberto."
+                }
+                acaoLabel="Abrir caixa"
+                acaoHref="/app/caixa"
+                onBack={fechar}
+                onRefresh={loadLojaESessao}
+              />
+            ) : (
+              <PagamentoStage
+                totalVenda={totalVenda}
+                pagamentos={pagamentos}
+                setPagamentos={setPagamentos}
+                onContinue={finalizarVenda}
+                onBack={fechar}
+                cliente={clienteSelecionado}
+                taxas={taxas}
+                saldoCliente={saldoCliente}
+                loading={loading}
+                formaInicial={formaRapida}
+              />
+            )
+          }
+        />
+      )}
+
+      <div className={novo && currentStep < 5 ? "hidden" : "flex-1 min-h-0 overflow-hidden"}>
+        {!novo && currentStep === 1 && (
           <ClienteStage
             clienteSelecionado={clienteSelecionado}
             onSelect={setClienteSelecionado}
@@ -655,7 +749,7 @@ export const PosWizard = () => {
           />
         )}
 
-        {currentStep === 2 && (
+        {!novo && currentStep === 2 && (
           <ProdutosStage
             produtos={produtos}
             cart={cart}
@@ -665,7 +759,7 @@ export const PosWizard = () => {
           />
         )}
 
-        {currentStep === 3 && (
+        {!novo && currentStep === 3 && (
           <CarrinhoStage
             cart={cart}
             setCart={setCart}
@@ -688,7 +782,8 @@ export const PosWizard = () => {
           />
         )}
 
-        {currentStep === 4 &&
+        {!novo &&
+          currentStep === 4 &&
           (!lojaAtiva ? (
             <PreflightBlocker
               titulo="Nenhuma loja configurada"

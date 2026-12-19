@@ -235,7 +235,7 @@ export function resourceForPath(pathname: string): Resource | null {
   if (p === "/app/fiscal/calendario") return "fiscal.calendario";
 
   // Operação
-  if (p === "/app/pdv") return "pdv";
+  if (p === "/app/pdv" || p === "/app/pdv-classico") return "pdv";
   if (p === "/app/caixa") return "caixa";
   if (p === "/app/vendas" || p.startsWith("/app/vendas/")) return "vendas.historico";
   if (p === "/app/malinhas") return "malinhas";
