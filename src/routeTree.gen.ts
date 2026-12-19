@@ -112,6 +112,7 @@ import { Route as AppMetasIndexRouteImport } from './routes/app/metas/index'
 import { Route as AppProdutosIndexRouteImport } from './routes/app/produtos.index'
 import { Route as AppRhIndexRouteImport } from './routes/app/rh/index'
 import { Route as AppRhAdvertenciasRouteImport } from './routes/app/rh/advertencias'
+import { Route as AppRhEscalaRouteImport } from './routes/app/rh/escala'
 import { Route as AppRhFeriasRouteImport } from './routes/app/rh/ferias'
 import { Route as AppRhFolhaRouteImport } from './routes/app/rh/folha'
 import { Route as AppRhFuncionariosRouteImport } from './routes/app/rh/funcionarios'
@@ -661,6 +662,11 @@ const AppRhAdvertenciasRoute = AppRhAdvertenciasRouteImport.update({
   path: '/rh/advertencias',
   getParentRoute: () => AppRoute,
 } as any)
+const AppRhEscalaRoute = AppRhEscalaRouteImport.update({
+  id: '/rh/escala',
+  path: '/rh/escala',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppRhFeriasRoute = AppRhFeriasRouteImport.update({
   id: '/rh/ferias',
   path: '/rh/ferias',
@@ -903,6 +909,7 @@ export interface FileRoutesByFullPath {
   '/app/fiscal/notas': typeof AppFiscalNotasRoute
   '/app/lubot/numeros': typeof AppLubotNumerosRoute
   '/app/rh/advertencias': typeof AppRhAdvertenciasRoute
+  '/app/rh/escala': typeof AppRhEscalaRoute
   '/app/rh/ferias': typeof AppRhFeriasRoute
   '/app/rh/folha': typeof AppRhFolhaRoute
   '/app/rh/funcionarios': typeof AppRhFuncionariosRoute
@@ -1027,6 +1034,7 @@ export interface FileRoutesByTo {
   '/app/fiscal/notas': typeof AppFiscalNotasRoute
   '/app/lubot/numeros': typeof AppLubotNumerosRoute
   '/app/rh/advertencias': typeof AppRhAdvertenciasRoute
+  '/app/rh/escala': typeof AppRhEscalaRoute
   '/app/rh/ferias': typeof AppRhFeriasRoute
   '/app/rh/folha': typeof AppRhFolhaRoute
   '/app/rh/funcionarios': typeof AppRhFuncionariosRoute
@@ -1159,6 +1167,7 @@ export interface FileRoutesById {
   '/app/fiscal/notas': typeof AppFiscalNotasRoute
   '/app/lubot/numeros': typeof AppLubotNumerosRoute
   '/app/rh/advertencias': typeof AppRhAdvertenciasRoute
+  '/app/rh/escala': typeof AppRhEscalaRoute
   '/app/rh/ferias': typeof AppRhFeriasRoute
   '/app/rh/folha': typeof AppRhFolhaRoute
   '/app/rh/funcionarios': typeof AppRhFuncionariosRoute
@@ -1292,6 +1301,7 @@ export interface FileRouteTypes {
     | '/app/fiscal/notas'
     | '/app/lubot/numeros'
     | '/app/rh/advertencias'
+    | '/app/rh/escala'
     | '/app/rh/ferias'
     | '/app/rh/folha'
     | '/app/rh/funcionarios'
@@ -1416,6 +1426,7 @@ export interface FileRouteTypes {
     | '/app/fiscal/notas'
     | '/app/lubot/numeros'
     | '/app/rh/advertencias'
+    | '/app/rh/escala'
     | '/app/rh/ferias'
     | '/app/rh/folha'
     | '/app/rh/funcionarios'
@@ -1547,6 +1558,7 @@ export interface FileRouteTypes {
     | '/app/fiscal/notas'
     | '/app/lubot/numeros'
     | '/app/rh/advertencias'
+    | '/app/rh/escala'
     | '/app/rh/ferias'
     | '/app/rh/folha'
     | '/app/rh/funcionarios'
@@ -2344,6 +2356,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppRhAdvertenciasRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/rh/escala': {
+      id: '/app/rh/escala'
+      path: '/rh/escala'
+      fullPath: '/app/rh/escala'
+      preLoaderRoute: typeof AppRhEscalaRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/rh/ferias': {
       id: '/app/rh/ferias'
       path: '/rh/ferias'
@@ -2716,6 +2735,7 @@ interface AppRouteChildren {
   AppFiscalNotasRoute: typeof AppFiscalNotasRoute
   AppLubotNumerosRoute: typeof AppLubotNumerosRoute
   AppRhAdvertenciasRoute: typeof AppRhAdvertenciasRoute
+  AppRhEscalaRoute: typeof AppRhEscalaRoute
   AppRhFeriasRoute: typeof AppRhFeriasRoute
   AppRhFolhaRoute: typeof AppRhFolhaRoute
   AppRhFuncionariosRoute: typeof AppRhFuncionariosRoute
@@ -2773,6 +2793,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppFiscalNotasRoute: AppFiscalNotasRoute,
   AppLubotNumerosRoute: AppLubotNumerosRoute,
   AppRhAdvertenciasRoute: AppRhAdvertenciasRoute,
+  AppRhEscalaRoute: AppRhEscalaRoute,
   AppRhFeriasRoute: AppRhFeriasRoute,
   AppRhFolhaRoute: AppRhFolhaRoute,
   AppRhFuncionariosRoute: AppRhFuncionariosRoute,

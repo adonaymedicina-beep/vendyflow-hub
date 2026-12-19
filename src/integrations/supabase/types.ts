@@ -2910,6 +2910,52 @@ export type Database = {
           },
         ]
       }
+      escala_dias: {
+        Row: {
+          created_at: string
+          data: string
+          funcionario_id: string
+          id: string
+          manual: boolean
+          tenant_id: string
+          tipo: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          data: string
+          funcionario_id: string
+          id?: string
+          manual?: boolean
+          tenant_id: string
+          tipo: string
+        }
+        Update: {
+          created_at?: string
+          data?: string
+          funcionario_id?: string
+          id?: string
+          manual?: boolean
+          tenant_id?: string
+          tipo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "escala_dias_funcionario_id_fkey"
+            columns: ["funcionario_id"]
+            isOneToOne: false
+            referencedRelation: "funcionarios"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "escala_dias_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       estoque_alertas: {
         Row: {
           created_at: string
@@ -3699,6 +3745,8 @@ export type Database = {
           departamento: string | null
           email: string | null
           endereco: Json | null
+          escala_folgas: number[] | null
+          escala_tipo: string
           foto_url: string | null
           id: string
           jornada_diaria_minutos: number | null
@@ -3727,6 +3775,8 @@ export type Database = {
           departamento?: string | null
           email?: string | null
           endereco?: Json | null
+          escala_folgas?: number[] | null
+          escala_tipo?: string
           foto_url?: string | null
           id?: string
           jornada_diaria_minutos?: number | null
@@ -3754,6 +3804,8 @@ export type Database = {
           departamento?: string | null
           email?: string | null
           endereco?: Json | null
+          escala_folgas?: number[] | null
+          escala_tipo?: string
           foto_url?: string | null
           id?: string
           jornada_diaria_minutos?: number | null
@@ -8418,6 +8470,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      fn_atribuir_folgas_5x2: { Args: { _tenant: string }; Returns: number }
       fn_auditar_tenant: { Args: { _tenant_id: string }; Returns: Json }
       fn_auditar_todos_tenants: {
         Args: Record<PropertyKey, never>
@@ -8472,12 +8525,20 @@ export type Database = {
         }
         Returns: boolean
       }
+      fn_escala_5x2_automatica: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       fn_executar_automacoes: {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
       fn_expirar_reservas: { Args: Record<PropertyKey, never>; Returns: Json }
       fn_fmt_telefone: { Args: { _t: string }; Returns: string }
+      fn_gerar_escala_5x2: {
+        Args: { _ate: string; _de: string; _refazer?: boolean; _tenant: string }
+        Returns: number
+      }
       fn_lembretes_crediario: {
         Args: Record<PropertyKey, never>
         Returns: Json
@@ -8542,6 +8603,10 @@ export type Database = {
       generate_internal_ean13: {
         Args: Record<PropertyKey, never>
         Returns: string
+      }
+      gerar_escala_5x2: {
+        Args: { _ate: string; _de: string; _refazer?: boolean; _tenant: string }
+        Returns: number
       }
       gerar_folha_pagamento:
         | {
@@ -8854,8 +8919,22 @@ export type Database = {
         Args: { new_tenant_id: string }
         Returns: undefined
       }
+      set_escala_funcionario: {
+        Args: {
+          _folgas?: number[]
+          _func: string
+          _tenant: string
+          _tipo: string
+        }
+        Returns: boolean
+      }
       set_pix_config: {
-        Args: { _tenant: string; _chave: string; _nome: string; _cidade: string }
+        Args: {
+          _chave: string
+          _cidade: string
+          _nome: string
+          _tenant: string
+        }
         Returns: boolean
       }
       set_relatorio_whatsapp: {
@@ -8888,6 +8967,10 @@ export type Database = {
           _variante_id: string
         }
         Returns: Json
+      }
+      trocar_dia_escala: {
+        Args: { _data: string; _func: string; _tenant: string; _tipo: string }
+        Returns: boolean
       }
       trocar_senha_ponto: {
         Args: {

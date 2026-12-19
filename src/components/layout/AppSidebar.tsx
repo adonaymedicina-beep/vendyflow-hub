@@ -251,6 +251,7 @@ const groups: NavGroup[] = [
         icon: <UsersRound className="w-4 h-4" />,
       },
       { title: "Controle de Ponto", href: "/app/rh/ponto", icon: <Calendar className="w-4 h-4" /> },
+      { title: "Escala", href: "/app/rh/escala", icon: <Calendar className="w-4 h-4" /> },
       { title: "Férias", href: "/app/rh/ferias", icon: <Calendar className="w-4 h-4" /> },
       {
         title: "Advertências",

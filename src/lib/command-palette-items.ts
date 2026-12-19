@@ -77,6 +77,7 @@ export const PALETTE_ITEMS: PaletteItem[] = [
   { title: "Funcionários", href: "/app/rh/funcionarios", group: "RH" },
   { title: "Ponto", href: "/app/rh/ponto", group: "RH" },
   { title: "Terminal de ponto", href: "/app/rh/ponto/terminal", group: "RH" },
+  { title: "Escala de trabalho", href: "/app/rh/escala", group: "RH" },
   { title: "Férias", href: "/app/rh/ferias", group: "RH" },
   { title: "Folha de pagamento", href: "/app/rh/folha", group: "RH" },
   { title: "Advertências", href: "/app/rh/advertencias", group: "RH" },
