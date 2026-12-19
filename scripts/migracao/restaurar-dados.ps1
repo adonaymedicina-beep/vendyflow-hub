@@ -1,7 +1,7 @@
 # Restaura o backup do banco antigo (Lovable) no Supabase novo (vendy360).
 # Uso (PowerShell, dentro da pasta do projeto):  .\scripts\migracao\restaurar-dados.ps1
 # Requer: PostgreSQL 17 (somente "Command Line Tools") instalado.
-param([string]$Backup = "")
+param([string]$Backup = "", [switch]$SoAuth)
 $ErrorActionPreference = "Stop"
 
 # 1) Ferramentas do Postgres 17
@@ -40,10 +40,15 @@ if (-not $url) { throw "Nao consegui conectar. Confira a senha do banco (Supabas
 $work = Join-Path $env:TEMP "vendy-restore"; New-Item -ItemType Directory -Force $work | Out-Null
 $pre = Join-Path $PSScriptRoot "restaurar-dados.pre.sql"
 & $pgrestore --data-only --no-owner --no-privileges -n public -f "$work\public.sql" $Backup
-& $pgrestore --data-only --no-owner --no-privileges -t auth.users -t auth.identities -f "$work\auth.sql" $Backup
+& $pgrestore --data-only --no-owner --no-privileges -n auth -t users -t identities -f "$work\auth.sql" $Backup
+if ((Get-Item "$work\auth.sql").Length -lt 2000) { throw "Nao encontrei usuarios no backup (auth.sql vazio)." }
 
 # 5) Carrega tudo em uma unica transacao (se algo falhar, nada fica pela metade)
-& $psql $url -v ON_ERROR_STOP=1 --single-transaction -f $pre -f "$work\auth.sql" -f "$work\public.sql"
+if ($SoAuth) {
+  & $psql $url -v ON_ERROR_STOP=1 --single-transaction -c "SET session_replication_role = replica" -f "$work\auth.sql"
+} else {
+  & $psql $url -v ON_ERROR_STOP=1 --single-transaction -f $pre -f "$work\auth.sql" -f "$work\public.sql"
+}
 if ($LASTEXITCODE -ne 0) { throw "A restauracao falhou. Nada foi gravado. Copie o erro acima e me envie." }
 
 # 6) Conferencia
