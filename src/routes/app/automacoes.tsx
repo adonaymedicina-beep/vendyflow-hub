@@ -7,12 +7,14 @@
  * do banco se existir, senão usa o template padrão. Salvar faz insert/update.
  */
 
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTenant } from "@/hooks/use-tenant";
+import { StatStrip, V2Card } from "@/components/layout/v2";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
@@ -362,46 +364,146 @@ function AutomacoesPage() {
     <div className="space-y-5">
       <div className="flex items-start gap-3">
         <div className="flex-1">
-          <h1>Mensagens automáticas</h1>
-          <p className="text-muted-foreground" style={{ fontSize: 13 }}>
-            Mensagens automáticas para seus clientes. Use{" "}
-            <code className="px-1 rounded" style={{ background: "#EEF3FF" }}>
-              {"{nome}"}
-            </code>{" "}
-            para personalizar.
+          <h1>Automações de mensagens</h1>
+          <p className="text-sm text-[#475467]">
+            Todas as mensagens que saem sozinhas, ligadas ou desligadas em um toque.
           </p>
         </div>
-      </div>
-
-      <div
-        className="flex items-start gap-2 rounded-xl px-3 py-2.5"
-        style={{ background: "#EEF6FF", border: "1px solid #BFDBFE", color: "#1D4ED8" }}
-      >
-        <IconInfoCircle size={18} className="shrink-0 mt-0.5" />
-        <p style={{ fontSize: 12 }}>
-          Pronto para enviar via WhatsApp — as mensagens são geradas e ficam no histórico do
-          cliente. Para envio automático real, conecte a API do WhatsApp em uma próxima etapa.
-        </p>
+        <Link
+          to="/app/campanhas"
+          className="rounded-lg border border-[#D0D5DD] bg-white px-4 py-2 text-sm font-medium text-[#344054]"
+        >
+          Campanhas
+        </Link>
       </div>
 
       {isLoading || !allowed ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          {Array.from({ length: 8 }).map((_, i) => (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          {Array.from({ length: 4 }).map((_, i) => (
             <Skeleton key={i} className="h-56 rounded-xl" />
           ))}
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          {CATALOGO.map((tpl) => (
-            <AutomacaoCard
-              key={tpl.gatilho}
-              template={tpl}
-              automacao={byGatilho.get(tpl.gatilho) ?? null}
-              tenantId={tenantId!}
-            />
-          ))}
-        </div>
+        <>
+          <StatStrip
+            items={[
+              [
+                "Ligadas",
+                `${CATALOGO.filter((t) => byGatilho.get(t.gatilho)?.ativa ?? t.ativa).length} de ${CATALOGO.length}`,
+                "automações",
+              ],
+              ["Modelos", String(CATALOGO.length), "prontos para personalizar"],
+            ]}
+          />
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+            {GRUPOS.map((g) => (
+              <V2Card key={g.titulo} title={g.titulo}>
+                <div>
+                  {CATALOGO.filter((t) => g.gatilhos(t.gatilho)).map((tpl) => (
+                    <AutomacaoLinha
+                      key={tpl.gatilho}
+                      template={tpl}
+                      automacao={byGatilho.get(tpl.gatilho) ?? null}
+                      tenantId={tenantId!}
+                    />
+                  ))}
+                </div>
+              </V2Card>
+            ))}
+          </div>
+        </>
       )}
+    </div>
+  );
+}
+
+const GRUPOS: { titulo: string; gatilhos: (g: string) => boolean }[] = [
+  {
+    titulo: "Relacionamento",
+    gatilhos: (g) =>
+      g.startsWith("aniversario") || ["boas_vindas", "vip", "presente_amiga"].includes(g),
+  },
+  {
+    titulo: "Depois da compra",
+    gatilhos: (g) =>
+      g === "agradecimento_compra" || g.startsWith("pos_venda") || g === "nps" || g === "csat",
+  },
+  {
+    titulo: "Trazer de volta",
+    gatilhos: (g) => ["reativacao", "campanha_agressiva_d90", "carrinho_abandonado"].includes(g),
+  },
+  {
+    titulo: "Peças, cupons e pontos",
+    gatilhos: (g) =>
+      [
+        "produto_disponivel",
+        "encomenda_pronta",
+        "cupom_disponivel",
+        "indicacao",
+        "fidelidade_pontos",
+      ].includes(g),
+  },
+];
+
+function AutomacaoLinha({
+  template,
+  automacao,
+  tenantId,
+}: {
+  template: TemplateDef;
+  automacao: Automacao | null;
+  tenantId: string;
+}) {
+  const qc = useQueryClient();
+  const [open, setOpen] = useState(false);
+  const ativa = automacao?.ativa ?? template.ativa;
+  const toggle = useMutation({
+    mutationFn: async (v: boolean) => {
+      if (automacao) {
+        const { error } = await supabase
+          .from("automacoes")
+          .update({ ativa: v })
+          .eq("id", automacao.id)
+          .eq("tenant_id", tenantId);
+        if (error) throw error;
+      } else {
+        const { error } = await supabase.from("automacoes").insert({
+          tenant_id: tenantId,
+          nome: template.label,
+          gatilho: template.gatilho,
+          mensagem: template.mensagem,
+          ativa: v,
+          delay_dias: template.delay_dias,
+        });
+        if (error) throw error;
+      }
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["automacoes", tenantId] }),
+    onError: (e: any) => toast.error(e?.message ?? "Erro ao salvar"),
+  });
+  return (
+    <div className="flex items-center gap-3 py-3 border-t border-[#EAECF0] first:border-t-0">
+      <div className="min-w-0 flex-1">
+        <div className="font-semibold text-[#101828] truncate">{template.label}</div>
+        <div className="text-[13px] text-[#667085] truncate">
+          {(automacao?.mensagem ?? template.mensagem).slice(0, 60)}…
+        </div>
+      </div>
+      <button
+        onClick={() => setOpen(true)}
+        className="text-sm font-semibold text-[#1A56DB] hover:underline"
+      >
+        Editar
+      </button>
+      <Switch checked={ativa} onCheckedChange={(v) => toggle.mutate(v)} />
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="max-w-xl">
+          <DialogHeader>
+            <DialogTitle>{template.label}</DialogTitle>
+          </DialogHeader>
+          <AutomacaoCard template={template} automacao={automacao} tenantId={tenantId} />
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

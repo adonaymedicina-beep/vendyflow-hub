@@ -3,7 +3,7 @@
  * Arquivo: src/routes/app/crm.funil.tsx
  */
 
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { IconPlus, IconUsers, IconCash, IconCrown, IconAlertTriangle } from "@tabler/icons-react";
@@ -149,122 +149,61 @@ function CrmFunilPage() {
             Veja em que etapa cada cliente está e quem precisa de atenção.
           </p>
         </div>
-        <div className="flex items-center gap-2 flex-wrap">
-          <Select value={tipo} onValueChange={setTipo}>
-            <SelectTrigger className="h-11 rounded-xl bg-white min-w-[240px]">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="automatico">Automático (por comportamento)</SelectItem>
-              <SelectItem value="manual">Manual</SelectItem>
-              <SelectItem value="valor">Por valor de compra</SelectItem>
-            </SelectContent>
-          </Select>
+        <Link
+          to="/app/crm"
+          className="inline-flex items-center rounded-lg bg-[#1A56DB] px-4 py-2 text-sm font-medium text-white hover:bg-[#1A44B4]"
+        >
+          Ver clientes
+        </Link>
+      </div>
+
+      {isLoading ? (
+        <div className="py-12 text-center text-sm text-[#667085]">Carregando clientes...</div>
+      ) : (
+        <div className="flex gap-3.5 overflow-x-auto pb-2">
+          {segmentos.map((seg) => (
+            <Coluna key={seg.key} seg={seg} />
+          ))}
         </div>
-      </div>
-
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <KpiCard
-          label="Total de clientes"
-          value={String(total)}
-          icon={<IconUsers size={18} />}
-          color="text-slate-900"
-        />
-        <KpiCard
-          label="Receita total"
-          value={fmtBRL(receita)}
-          icon={<IconCash size={18} />}
-          color="text-emerald-600"
-        />
-        <KpiCard
-          label="VIPs ativos"
-          value={String(vips)}
-          icon={<IconCrown size={18} />}
-          color="text-amber-600"
-        />
-        <KpiCard
-          label="Em risco (inativas)"
-          value={String(emRisco)}
-          icon={<IconAlertTriangle size={18} />}
-          color="text-orange-600"
-        />
-      </div>
-
-      <div className="bg-white border border-slate-200 rounded-xl p-4 overflow-x-auto">
-        {isLoading ? (
-          <div className="py-12 text-center text-sm text-slate-400">Carregando clientes...</div>
-        ) : (
-          <div className="flex gap-3 min-w-max pb-2">
-            {segmentos.map((seg) => (
-              <Coluna key={seg.key} seg={seg} />
-            ))}
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
-
-function KpiCard({
-  label,
-  value,
-  icon,
-  color,
-}: {
-  label: string;
-  value: string;
-  icon: React.ReactNode;
-  color: string;
-}) {
-  return (
-    <div className="bg-white border border-slate-200 rounded-xl p-4">
-      <div className="flex items-center justify-between mb-2">
-        <span className="text-xs font-medium text-slate-500">{label}</span>
-        <span className="text-slate-400">{icon}</span>
-      </div>
-      <div className={`text-2xl font-semibold ${color}`}>{value}</div>
+      )}
     </div>
   );
 }
 
 function Coluna({ seg }: { seg: Seg }) {
   return (
-    <div className="bg-slate-50 border border-slate-200 rounded-xl w-[240px] shrink-0 flex flex-col max-h-[640px]">
-      <div className="px-3 py-3 flex items-center justify-between border-b border-slate-200">
+    <div className="flex-1 basis-[200px] min-w-[200px] bg-[#F2F4F7] rounded-xl p-3.5 flex flex-col gap-2.5 max-h-[640px]">
+      <div className="flex items-baseline justify-between">
+        <span className="font-semibold text-[#101828]">{seg.nome}</span>
         <span
-          className="text-[11px] font-semibold px-2.5 py-1 rounded-full"
+          className="text-xs font-medium px-2 py-0.5 rounded-full"
           style={{ background: seg.badge.bg, color: seg.badge.fg }}
         >
-          {seg.nome}
+          {seg.count}
         </span>
-        <span className="text-sm font-semibold text-slate-600">{seg.count}</span>
       </div>
-      <div className="p-2 flex flex-col gap-2 overflow-y-auto flex-1">
+      <div className="flex flex-col gap-2.5 overflow-y-auto">
         {seg.clientes.length === 0 ? (
-          <div className="py-10 text-center text-xs text-slate-400">Vazio</div>
+          <div className="py-8 text-center text-sm text-[#667085]">Vazio</div>
         ) : (
-          seg.clientes.map((c) => <CardCliente key={c.id} c={c} seg={seg} />)
+          seg.clientes.map((c) => <CardCliente key={c.id} c={c} />)
         )}
       </div>
     </div>
   );
 }
 
-function CardCliente({ c, seg }: { c: Cliente; seg: Seg }) {
+function CardCliente({ c }: { c: Cliente }) {
   return (
-    <div className="bg-white border border-slate-200 rounded-lg p-2.5 flex items-center gap-2.5 hover:border-slate-300 transition-colors">
-      <div
-        className="w-8 h-8 rounded-full flex items-center justify-center text-[11px] font-semibold shrink-0"
-        style={{ background: seg.avatarBg, color: seg.avatarFg }}
-      >
-        {iniciais(c.nome)}
+    <Link
+      to="/app/crm/cliente/$id"
+      params={{ id: c.id }}
+      className="block bg-white border border-[#E4E7EC] rounded-[10px] p-3 hover:border-[#D0D5DD]"
+    >
+      <div className="font-semibold text-[#101828] truncate" title={c.nome}>
+        {c.nome}
       </div>
-      <div className="min-w-0 flex-1">
-        <div className="text-[12.5px] font-semibold text-slate-900 truncate" title={c.nome}>
-          {c.nome}
-        </div>
-        <div className="text-[11px] text-slate-500 mt-0.5">{fmtBRL(c.valor)}</div>
-      </div>
-    </div>
+      <div className="text-xs text-[#667085]">{fmtBRL(c.valor)} gastos</div>
+    </Link>
   );
 }

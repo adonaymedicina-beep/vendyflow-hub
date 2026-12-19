@@ -10,6 +10,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/hooks/use-tenant";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import { GridTable, V2Card } from "@/components/layout/v2";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -362,102 +363,56 @@ function SegmentosPage() {
         </Button>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 mb-8">
-        {segmentos.map((seg) => (
-          <div
-            key={seg.id}
-            className="bg-white border border-slate-200 rounded-xl p-4 hover:border-slate-300 transition-colors"
-            style={{ borderLeftWidth: 3, borderLeftColor: seg.cor }}
-          >
-            <div className="flex items-center gap-2 mb-3">
-              <div
-                className="w-2.5 h-2.5 rounded-full flex-shrink-0"
-                style={{ background: seg.cor }}
-              />
-              <span className="font-medium text-sm flex-1 truncate text-slate-900">{seg.nome}</span>
-              <button
-                onClick={() => abrirEditar(seg)}
-                className="text-slate-400 hover:text-slate-600 p-0.5 rounded"
-                aria-label="Editar"
-              >
-                <IconPencil className="w-3.5 h-3.5" />
-              </button>
-              <button
-                onClick={() => excluir(seg.id)}
-                className="text-slate-300 hover:text-red-500 p-0.5 rounded"
-                aria-label="Excluir"
-              >
-                <IconTrash className="w-3.5 h-3.5" />
-              </button>
-            </div>
-
-            <div className="text-2xl font-semibold text-slate-900">{seg.total_clientes ?? 0}</div>
-            <div className="text-xs text-slate-400 mt-0.5">clientes neste segmento</div>
-
-            <div className="flex flex-wrap gap-1 mt-3">
-              {(seg.regras?.conditions ?? []).slice(0, 3).map((c, i) => {
-                const campo = CAMPOS.find((x) => x.value === c.field);
-                return (
-                  <span
-                    key={i}
-                    className="text-xs px-2 py-0.5 bg-slate-100 text-slate-600 rounded-full"
-                  >
-                    {campo?.label ?? c.field}
-                  </span>
-                );
-              })}
-              {(seg.regras?.conditions?.length ?? 0) > 3 && (
-                <span className="text-xs px-2 py-0.5 bg-slate-100 text-slate-400 rounded-full">
-                  +{seg.regras.conditions.length - 3} regras
-                </span>
-              )}
-              {(seg.regras?.conditions?.length ?? 0) === 0 && (
-                <span className="text-xs text-slate-300 italic">sem regras definidas</span>
-              )}
-            </div>
-
-            <div className="flex gap-2 mt-3 pt-3 border-t border-slate-100">
-              <Button
-                variant="outline"
-                size="sm"
-                className="flex-1 text-xs h-7 gap-1"
-                onClick={() => verLista(seg)}
-              >
-                <IconEye className="w-3 h-3" /> Ver lista
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                className="flex-1 text-xs h-7 gap-1"
-                onClick={() => irParaCampanha(seg)}
-              >
-                <IconSend className="w-3 h-3" /> Campanha
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                className="flex-1 text-xs h-7 gap-1"
-                onClick={() => irParaCupom(seg)}
-              >
-                <IconTicket className="w-3 h-3" /> Cupom
-              </Button>
-            </div>
-          </div>
-        ))}
-
-        {!isLoading && segmentos.length === 0 && (
-          <div className="col-span-full text-center py-16 text-slate-400">
-            <IconListDetails className="w-12 h-12 mx-auto mb-3 text-slate-200" />
-            <p className="font-medium text-slate-500">Nenhum segmento criado ainda</p>
-            <p className="text-sm mt-1">
-              Crie grupos de clientes por comportamento de compra para campanhas direcionadas.
-            </p>
-            <Button onClick={abrirNovo} className="mt-4 gap-2" variant="outline">
-              <IconPlus className="w-4 h-4" /> Criar primeiro segmento
-            </Button>
-          </div>
-        )}
-      </div>
+      <V2Card title="Grupos de clientes" right={`${segmentos.length} grupos`}>
+        <GridTable
+          cols={[
+            ["Grupo", "1.3fr"],
+            ["Clientes", "80px"],
+            ["Regra", "1.4fr"],
+            ["Ação", "250px"],
+          ]}
+          empty={
+            isLoading
+              ? "Carregando..."
+              : "Nenhum grupo criado ainda. Use “Novo grupo” para começar."
+          }
+          rows={segmentos.map((seg) => ({
+            key: seg.id,
+            cells: [
+              <span className="flex items-center gap-2 font-semibold text-[#101828]">
+                <span
+                  className="w-2.5 h-2.5 rounded-full shrink-0"
+                  style={{ background: seg.cor }}
+                />
+                {seg.nome}
+              </span>,
+              <span>{seg.total_clientes ?? 0}</span>,
+              <span className="text-[#667085]">
+                {(seg.regras?.conditions ?? [])
+                  .map((c: any) => CAMPOS.find((x) => x.value === c.field)?.label ?? c.field)
+                  .join(" · ") || "sem regras definidas"}
+              </span>,
+              <div className="flex gap-3 text-sm font-semibold text-[#1A56DB]">
+                <button className="hover:underline" onClick={() => verLista(seg)}>
+                  Ver lista
+                </button>
+                <button className="hover:underline" onClick={() => irParaCampanha(seg)}>
+                  Chamar todas
+                </button>
+                <button className="hover:underline" onClick={() => irParaCupom(seg)}>
+                  Cupom
+                </button>
+                <button className="text-[#667085] hover:underline" onClick={() => abrirEditar(seg)}>
+                  Editar
+                </button>
+                <button className="text-[#B42318] hover:underline" onClick={() => excluir(seg.id)}>
+                  Excluir
+                </button>
+              </div>,
+            ],
+          }))}
+        />
+      </V2Card>
 
       {editando !== null && (
         <div className="bg-white border border-slate-200 rounded-xl p-5">
