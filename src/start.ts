@@ -5,7 +5,7 @@ import { renderErrorPage } from "./lib/error-page";
 import { attachSupabaseAuth } from "@/integrations/supabase/auth-attacher";
 
 const errorMiddleware = createMiddleware().server(async ({ next }) => {
-    try {
+  try {
     return await next();
   } catch (error) {
     if (error != null && typeof error === "object" && "statusCode" in error) {
@@ -29,8 +29,9 @@ const errorMiddleware = createMiddleware().server(async ({ next }) => {
  * - CSP frame-ancestors: bloqueia clickjacking permitindo somente o próprio
  *   domínio.
  */
-const securityHeadersMiddleware = createMiddleware().server(async ({ next }) => {
-  
+const securityHeadersMiddleware = createMiddleware().server(async ({ next, request }) => {
+  const url = new URL(request.url);
+
   setResponseHeader("X-Content-Type-Options", "nosniff");
   setResponseHeader("Referrer-Policy", "strict-origin-when-cross-origin");
   setResponseHeader(
