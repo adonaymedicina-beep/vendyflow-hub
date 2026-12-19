@@ -5,6 +5,8 @@
 export interface NavTab {
   titulo: string;
   href: string;
+  /** Outras rotas que pertencem a esta aba (telas abertas a partir dela). */
+  tambem?: string[];
 }
 export interface NavArea {
   nome: string;
@@ -38,10 +40,12 @@ export const NAV_AREAS: NavArea[] = [
       { titulo: "PDV", href: "/app/pdv" },
       { titulo: "Caixa", href: "/app/caixa" },
       { titulo: "Histórico de vendas", href: "/app/vendas" },
-      { titulo: "Pedidos e separações", href: "/app/encomendas" },
-      { titulo: "Reservas", href: "/app/reservas" },
+      {
+        titulo: "Pedidos e separações",
+        href: "/app/encomendas",
+        tambem: ["/app/reservas", "/app/malinhas"],
+      },
       { titulo: "Trocas e devoluções", href: "/app/trocas" },
-      { titulo: "Malinha fashion", href: "/app/malinhas" },
     ],
   },
   {
@@ -156,9 +160,11 @@ export const rotaCasa = (path: string, href: string) =>
 
 /** Aba ativa: a de href mais específico que casa com a rota. */
 export function abaAtiva(area: NavArea, path: string): NavTab | undefined {
-  return area.tabs
+  const casa = (t: NavTab) => [t.href, ...(t.tambem ?? [])].some((h) => rotaCasa(path, h));
+  const diretas = area.tabs
     .filter((t) => rotaCasa(path, t.href))
-    .sort((a, b) => b.href.length - a.href.length)[0];
+    .sort((a, b) => b.href.length - a.href.length);
+  return diretas[0] ?? area.tabs.find(casa);
 }
 
 /** Área da rota atual: a que tem a aba de href mais específico. */

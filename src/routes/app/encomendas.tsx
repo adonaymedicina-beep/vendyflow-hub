@@ -10,7 +10,7 @@
  *  - Botões/ícones sem ação implementada são marcados com "SEM FUNÇÃO".
  */
 
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Package, Plus } from "lucide-react";
@@ -117,97 +117,279 @@ function EncomendasPage() {
     onError: (e: any) => toast.error(e?.message ?? "Erro"),
   });
 
-  const filtradas = (encomendas.data ?? []).filter((e) => e.status === filtro);
+  const reservas = useQuery({
+    queryKey: ["pedidos-reservas", tenantId],
+    enabled: !!tenantId,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("reservas_pecas")
+        .select(
+          "id, cliente_nome, quantidade, sinal_centavos, expira_em, status, produto_variantes(tamanho, cor, produtos(nome))",
+        )
+        .eq("tenant_id", tenantId!)
+        .eq("status", "ativa")
+        .order("expira_em", { ascending: true })
+        .limit(100);
+      if (error) throw error;
+      return (data ?? []) as any[];
+    },
+  });
+  const espera = useQuery({
+    queryKey: ["pedidos-espera", tenantId],
+    enabled: !!tenantId,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("lista_espera")
+        .select("id, cliente_nome, tamanho, cor, status, created_at, produtos(nome)")
+        .eq("tenant_id", tenantId!)
+        .eq("status", "aguardando")
+        .order("created_at", { ascending: true })
+        .limit(100);
+      if (error) throw error;
+      return (data ?? []) as any[];
+    },
+  });
+  const malinhas = useQuery({
+    queryKey: ["pedidos-malinhas", tenantId],
+    enabled: !!tenantId,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("malinhas")
+        .select("id, status, data_entrega, cliente:clientes(nome), malinha_itens(count)")
+        .in("status", ["Preparando", "Enviada", "Com Cliente", "Aprovada"])
+        .order("created_at", { ascending: false })
+        .limit(100);
+      if (error) throw error;
+      return (data ?? []) as any[];
+    },
+  });
+
+  const abertas = (encomendas.data ?? []).filter(
+    (e) => e.status === "pendente" || e.status === "confirmada",
+  );
+  const reservasAtivas = reservas.data ?? [];
+  const esperaAtiva = espera.data ?? [];
+  const malinhasAbertas = malinhas.data ?? [];
+  const brl = (c: number) =>
+    (c / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  const diasAte = (iso: string) => Math.ceil((new Date(iso).getTime() - Date.now()) / 86400000);
+  const prazoLabel = (iso: string) => {
+    const d = diasAte(iso);
+    return d <= 0 ? "Venceu" : d === 1 ? "Expira amanhã" : `${d} dias`;
+  };
+  const pecasSeparadas =
+    reservasAtivas.reduce((n, r) => n + (r.quantidade ?? 1), 0) +
+    malinhasAbertas.reduce((n, m) => n + (m.malinha_itens?.[0]?.count ?? 0), 0);
+  const vencem24h = reservasAtivas.filter((r) => diasAte(r.expira_em) <= 1);
+  const sinais =
+    reservasAtivas.reduce((n, r) => n + (r.sinal_centavos ?? 0), 0) +
+    abertas.reduce((n, e) => n + Number(e.detalhes?.valor_sinal ?? 0), 0);
+  const nomeVar = (v: any) =>
+    [v?.produtos?.nome, [v?.tamanho, v?.cor].filter(Boolean).join(" · ")]
+      .filter(Boolean)
+      .join(" · ") || "Peça";
+
+  const Cartao = ({
+    titulo,
+    cliente,
+    selo,
+    seloCls = "bg-[#F2F4F7] text-[#344054]",
+    acao,
+  }: {
+    titulo: string;
+    cliente: string;
+    selo: string;
+    seloCls?: string;
+    acao: React.ReactNode;
+  }) => (
+    <div className="rounded-[10px] border border-[#E4E7EC] bg-white p-3 flex flex-col gap-1.5">
+      <div className="flex items-start justify-between gap-2">
+        <span className="font-semibold text-sm">{titulo}</span>
+        <span
+          className={`shrink-0 px-2 py-0.5 rounded-full text-xs font-semibold whitespace-nowrap ${seloCls}`}
+        >
+          {selo}
+        </span>
+      </div>
+      <div className="text-[13px] text-[#475467]">{cliente}</div>
+      <div className="text-[13px] font-semibold text-[#1A56DB]">{acao}</div>
+    </div>
+  );
+  const Coluna = ({
+    titulo,
+    n,
+    sub,
+    vazio,
+    children,
+  }: {
+    titulo: string;
+    n: number;
+    sub: string;
+    vazio: string;
+    children: React.ReactNode;
+  }) => (
+    <div className="bg-[#F2F4F7] rounded-xl p-3.5 flex flex-col gap-2.5 min-w-0">
+      <div>
+        <div className="flex items-baseline justify-between">
+          <span className="font-semibold">{titulo}</span>
+          <span className="text-[13px] text-[#475467]">{n}</span>
+        </div>
+        <div className="text-xs text-[#667085]">{sub}</div>
+      </div>
+      {n === 0 ? <p className="text-[13px] text-[#667085] py-3">{vazio}</p> : children}
+    </div>
+  );
 
   return (
-    <div className="p-6 max-w-5xl mx-auto space-y-6">
-      <div className="flex items-center justify-between">
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-black text-slate-900">Encomendas</h1>
-        </div>
-        <Dialog open={open} onOpenChange={setOpen}>
-          <DialogTrigger asChild>
-            <Button className="rounded-full font-black">
-              <Plus className="w-4 h-4 mr-1" /> Nova encomenda
-            </Button>
-          </DialogTrigger>
-          <NovaEncomendaDialog
-            tenantId={tenantId}
-            clientes={clientes.data ?? []}
-            onSuccess={() => {
-              setOpen(false);
-              qc.invalidateQueries({ queryKey: ["encomendas", tenantId] });
-            }}
-          />
-        </Dialog>
-      </div>
-
-      <Tabs value={filtro} onValueChange={(v) => setFiltro(v as Status)}>
-        <TabsList className="bg-white border rounded-full">
-          {STATUS_OPTIONS.map((s) => (
-            <TabsTrigger key={s} value={s} className="rounded-full font-black">
-              {STATUS_LABEL[s]}
-            </TabsTrigger>
-          ))}
-        </TabsList>
-      </Tabs>
-
-      {encomendas.isLoading ? (
-        <p className="text-slate-400 font-bold">Carregando...</p>
-      ) : filtradas.length === 0 ? (
-        <div className="bg-white p-12 rounded-2xl border border-dashed text-center">
-          <Package className="w-12 h-12 mx-auto text-slate-300 mb-2" />
-          <p className="font-black text-slate-500">
-            Nenhuma encomenda {STATUS_LABEL[filtro].toLowerCase()}
+          <h1 className="text-[28px] leading-9 font-semibold tracking-tight text-[#101828]">
+            Pedidos e separações
+          </h1>
+          <p className="text-sm text-[#475467]">
+            Tudo que está guardado ou prometido para uma cliente, em um só quadro.
           </p>
         </div>
-      ) : (
-        <div className="space-y-3">
-          {filtradas.map((e) => (
-            <div
-              key={e.id}
-              className="bg-white p-4 rounded-2xl border flex items-center justify-between gap-4"
-            >
-              <div className="min-w-0">
-                <div className="font-black truncate">{e.clientes?.nome ?? "Cliente"}</div>
-                <div className="text-xs font-bold text-slate-500">
-                  {e.detalhes?.observacoes
-                    ? String(e.detalhes.observacoes).slice(0, 80)
-                    : "Sem observações"}
-                </div>
-                <div className="text-xs font-bold text-slate-400 mt-1">
-                  {e.prazo_entrega
-                    ? `Prazo: ${new Date(e.prazo_entrega).toLocaleDateString("pt-BR")}`
-                    : ""}
-                  {e.total_estimado ? ` · R$ ${(e.total_estimado / 100).toFixed(2)}` : ""}
-                </div>
-              </div>
-              <div className="flex items-center gap-2 shrink-0">
-                <Badge
-                  className={`${STATUS_CLASS[e.status as Status] ?? "bg-slate-100"} font-black`}
-                >
-                  {STATUS_LABEL[e.status as Status] ?? e.status}
-                </Badge>
-                <Select
-                  value={e.status}
-                  onValueChange={(v) => updateStatus.mutate({ id: e.id, status: v as Status })}
-                >
-                  <SelectTrigger className="w-[140px] h-8 text-xs font-bold">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {STATUS_OPTIONS.map((s) => (
-                      <SelectItem key={s} value={s}>
-                        {STATUS_LABEL[s]}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-          ))}
+        <div className="flex gap-2">
+          <Button asChild variant="outline" className="bg-white">
+            <Link to="/app/reservas">Nova reserva</Link>
+          </Button>
+          <Dialog open={open} onOpenChange={setOpen}>
+            <DialogTrigger asChild>
+              <Button variant="outline" className="bg-white">
+                Nova encomenda
+              </Button>
+            </DialogTrigger>
+            <NovaEncomendaDialog
+              tenantId={tenantId}
+              clientes={clientes.data ?? []}
+              onSuccess={() => {
+                setOpen(false);
+                qc.invalidateQueries({ queryKey: ["encomendas", tenantId] });
+              }}
+            />
+          </Dialog>
+          <Button asChild className="bg-[#1A56DB] hover:bg-[#1A44B4]">
+            <Link to="/app/malinhas">Nova malinha</Link>
+          </Button>
         </div>
-      )}
+      </div>
+
+      <section className="grid grid-cols-2 lg:grid-cols-4 gap-px bg-[#E4E7EC] border border-[#E4E7EC] rounded-xl overflow-hidden">
+        {[
+          ["Peças separadas", String(pecasSeparadas), "em reservas e malinha"],
+          [
+            "Vencem em 24h",
+            String(vencem24h.length),
+            vencem24h[0]?.cliente_nome ?? "nenhuma agora",
+          ],
+          ["Clientes na espera", String(esperaAtiva.length), "avisadas quando a peça chega"],
+          ["Sinais recebidos", brl(sinais), "em reservas e encomendas"],
+        ].map(([l, v, sub]) => (
+          <div key={l} className="bg-white px-4 py-3.5 flex flex-col gap-0.5">
+            <span className="text-[13px] text-[#475467]">{l}</span>
+            <span className="text-xl font-semibold tracking-tight tabular-nums">{v}</span>
+            <span className="text-xs text-[#667085]">{sub}</span>
+          </div>
+        ))}
+      </section>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3.5">
+        <Coluna
+          titulo="Reservas"
+          n={reservasAtivas.length}
+          sub="“Separa para mim”, com prazo"
+          vazio="Nenhuma reserva ativa."
+        >
+          {reservasAtivas.map((r) => (
+            <Cartao
+              key={r.id}
+              titulo={nomeVar(r.produto_variantes)}
+              cliente={r.cliente_nome ?? "Cliente"}
+              selo={prazoLabel(r.expira_em)}
+              seloCls={
+                diasAte(r.expira_em) <= 1
+                  ? "bg-amber-50 text-amber-800"
+                  : "bg-[#F2F4F7] text-[#344054]"
+              }
+              acao={<Link to="/app/reservas">Ver reserva</Link>}
+            />
+          ))}
+        </Coluna>
+        <Coluna
+          titulo="Lista de espera"
+          n={esperaAtiva.length}
+          sub="Avisar quando chegar"
+          vazio="Ninguém esperando peça."
+        >
+          {esperaAtiva.map((i) => (
+            <Cartao
+              key={i.id}
+              titulo={[i.produtos?.nome, [i.tamanho, i.cor].filter(Boolean).join(" · ")]
+                .filter(Boolean)
+                .join(" · ")}
+              cliente={i.cliente_nome ?? "Cliente"}
+              selo="Aguardando"
+              acao={<Link to="/app/lista-espera">Ver lista</Link>}
+            />
+          ))}
+        </Coluna>
+        <Coluna
+          titulo="Encomendas"
+          n={abertas.length}
+          sub="Sob pedido ao fornecedor"
+          vazio="Nenhuma encomenda aberta."
+        >
+          {abertas.map((e) => (
+            <Cartao
+              key={e.id}
+              titulo={
+                e.detalhes?.observacoes ? String(e.detalhes.observacoes).slice(0, 48) : "Encomenda"
+              }
+              cliente={`${e.clientes?.nome ?? "Cliente"}${
+                e.detalhes?.valor_sinal ? ` · sinal ${brl(Number(e.detalhes.valor_sinal))}` : ""
+              }`}
+              selo={e.status === "pendente" ? "A pedir" : "Pedido feito"}
+              seloCls={
+                e.status === "pendente"
+                  ? "bg-amber-50 text-amber-800"
+                  : "bg-[#EEF3FF] text-[#1A44B4]"
+              }
+              acao={
+                <button
+                  type="button"
+                  onClick={() =>
+                    updateStatus.mutate({
+                      id: e.id,
+                      status: e.status === "pendente" ? "confirmada" : "entregue",
+                    })
+                  }
+                >
+                  {e.status === "pendente" ? "Marcar pedido feito" : "Registrar chegada"}
+                </button>
+              }
+            />
+          ))}
+        </Coluna>
+        <Coluna
+          titulo="Malinhas"
+          n={malinhasAbertas.length}
+          sub="Peças com a cliente"
+          vazio="Nenhuma malinha em aberto."
+        >
+          {malinhasAbertas.map((m) => (
+            <Cartao
+              key={m.id}
+              titulo={`${m.malinha_itens?.[0]?.count ?? 0} peças`}
+              cliente={m.cliente?.nome ?? "Cliente"}
+              selo={m.status}
+              seloCls="bg-amber-50 text-amber-800"
+              acao={<Link to="/app/malinhas">Abrir malinha</Link>}
+            />
+          ))}
+        </Coluna>
+      </div>
     </div>
   );
 }

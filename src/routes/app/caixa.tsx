@@ -557,465 +557,298 @@ function Caixa() {
 
   const visibleMovs = showAll ? movimentacoes : movimentacoes?.slice(0, 4);
 
+  const hora = (iso: string) =>
+    new Date(iso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+  const rs = (cents: number) => `R$ ${formatBRL(cents)}`;
+  const tipoPill = (cls: string, label: string) => (
+    <span className={cn("inline-block px-2 py-0.5 rounded-full text-xs font-semibold", cls)}>
+      {label}
+    </span>
+  );
+  const PILL = {
+    gray: "bg-[#F2F4F7] text-[#344054]",
+    blue: "bg-[#EEF3FF] text-[#1A44B4]",
+    amber: "bg-amber-50 text-amber-800",
+    green: "bg-emerald-50 text-emerald-700",
+    red: "bg-red-50 text-red-700",
+  };
+  const linhasMov = [
+    ...(movimentacoes ?? []).map((m: any) => {
+      const isVenda = m.tipo === "venda";
+      const isSangria = m.tipo === "sangria";
+      const isCancel = isCancelamentoMovimento(m);
+      const vId = extractVendaIdFromDescricao(m.descricao);
+      const cancelada = isVenda && vId && cancelledIds.has(vId);
+      const valor = getMovimentoSignedValue(m);
+      return {
+        key: m.id,
+        quando: m.created_at as string,
+        pill: isCancel
+          ? tipoPill(PILL.amber, "Estorno")
+          : isVenda
+            ? tipoPill(cancelada ? PILL.gray : PILL.blue, cancelada ? "Venda cancelada" : "Venda")
+            : isSangria || valor < 0
+              ? tipoPill(PILL.amber, "Sangria")
+              : tipoPill(PILL.green, "Suprimento"),
+        desc: isVenda
+          ? /^venda/i.test(m.descricao ?? "")
+            ? m.descricao
+            : `Venda ${move_id(m.id)}${m.descricao ? " · " + m.descricao : ""}`
+          : m.descricao || (isSangria ? "Sangria" : "Suprimento"),
+        valor,
+        riscado: !!cancelada,
+      };
+    }),
+    {
+      key: "abertura",
+      quando: sessao.aberto_em as string,
+      pill: tipoPill(PILL.gray, "Abertura"),
+      desc: "Troco inicial",
+      valor: sessao.saldo_inicial || 0,
+      riscado: false,
+    },
+  ].sort((x, y) => +new Date(x.quando) - +new Date(y.quando));
+  const movsMostradas = showAll ? linhasMovOrdenadas() : linhasMovOrdenadas().slice(-8);
+  function move_id(id: string) {
+    return id.substring(0, 8);
+  }
+  function linhasMovOrdenadas() {
+    return linhasMov;
+  }
+
+  const exportarLog = () => {
+    if (!movimentacoes?.length) {
+      toast.error("Nenhuma movimentação para exportar.");
+      return;
+    }
+    withExportFeedback("Exportação do log", async () => {
+      const rows: (string | number)[][] = [
+        ["Data", "Tipo", "Valor (R$)", "Descrição", "ID"],
+        ...movimentacoes.map((m: any) => [
+          new Date(m.created_at).toLocaleString("pt-BR"),
+          m.tipo ?? "",
+          (Number(m.valor || 0) / 100).toFixed(2).replace(".", ","),
+          m.descricao ?? "",
+          m.id,
+        ]),
+      ];
+      downloadCsv(rows, `caixa-${sessao?.id?.slice(0, 8) || "sessao"}.csv`);
+    });
+  };
+
+  const abrirFechamento = () => {
+    setValorDeclarado(formatBRL(saldoAtual).replace(/\./g, "").replace(",", ","));
+    setIsFecharCaixaOpen(true);
+  };
+
   return (
-    <div className="space-y-5 animate-in fade-in duration-500 pb-8">
-      {/* Header */}
-      <div className="flex items-center justify-between gap-4">
-        <div className="flex items-center gap-4">
-          <div className="w-12 h-12 bg-emerald-100 rounded-2xl flex items-center justify-center text-emerald-600">
-            <Unlock className="w-6 h-6" />
-          </div>
-          <h1 className="text-3xl font-black tracking-tight text-slate-900">Caixa Aberto</h1>
+    <div className="space-y-5 pb-8">
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="text-[28px] leading-9 font-semibold tracking-tight text-[#101828]">
+            Caixa
+          </h1>
+          <p className="text-sm text-[#475467]">Abrir, acompanhar e fechar o dia sem planilha.</p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex gap-2">
           <Button
-            variant="outline"
-            className="font-bold gap-2 h-11 px-5 rounded-xl border-slate-200 bg-white"
+            variant="ghost"
+            className="text-[#667085]"
             onClick={() => navigate({ to: "/app/conferencia" })}
           >
-            <History className="w-4 h-4" /> Histórico
+            Histórico de caixas
           </Button>
           <Button
+            variant="outline"
+            className="bg-white"
             onClick={() => {
-              setValorDeclarado(formatBRL(saldoAtual).replace(/\./g, "").replace(",", ","));
-              setIsFecharCaixaOpen(true);
+              setMovType("sangria");
+              setIsMovimentacaoOpen(true);
             }}
-            className="font-bold gap-2 h-11 px-5 rounded-xl bg-red-500 hover:bg-red-600 text-white shadow-lg shadow-red-100"
           >
-            <Lock className="w-4 h-4" /> Fechar Caixa
+            Sangria
+          </Button>
+          <Button
+            variant="outline"
+            className="bg-white"
+            onClick={() => {
+              setMovType("suprimento");
+              setIsMovimentacaoOpen(true);
+            }}
+          >
+            Suprimento
           </Button>
         </div>
-      </div>
+      </header>
 
-      {/* Top row: Saldo + Ações Rápidas */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        {/* Saldo card */}
-        <div className="lg:col-span-2 relative overflow-hidden rounded-[28px] bg-[#0D1B3E] text-white p-7">
-          <div className="absolute -right-4 top-4 opacity-10">
-            <DollarSign className="w-48 h-48" strokeWidth={1.5} />
+      <section className="grid grid-cols-2 lg:grid-cols-4 gap-px bg-[#E4E7EC] border border-[#E4E7EC] rounded-xl overflow-hidden">
+        {[
+          ["Caixa", "Aberto", `desde ${hora(sessao.aberto_em)}`],
+          ["Vendas no caixa", rs(totalVendas), `${qtdVendas} venda${qtdVendas === 1 ? "" : "s"}`],
+          ["Dinheiro na gaveta", rs(saldoAtual), "esperado agora"],
+          ["Sangrias", rs(totalSangrias), "neste turno"],
+        ].map(([l, v, sub]) => (
+          <div key={l} className="bg-white px-4 py-3.5 flex flex-col gap-0.5 min-w-0">
+            <span className="text-[13px] text-[#475467]">{l}</span>
+            <span className="text-xl font-semibold tracking-tight tabular-nums">{v}</span>
+            <span className="text-xs text-[#667085]">{sub}</span>
           </div>
-          <div className="relative z-10">
-            <span className="text-[11px] font-bold uppercase tracking-[0.15em] text-white/60">
-              Saldo Atual em Caixa
-            </span>
-            <div className="text-5xl font-black mt-2">R$ {formatBRL(saldoAtual)}</div>
-            <p className="text-sm text-white/50 font-medium mt-2">
-              Este é o valor disponível no momento em dinheiro no caixa.
-            </p>
+        ))}
+      </section>
 
-            <div className="border-t border-white/10 mt-6 pt-5 grid grid-cols-1 sm:grid-cols-3 gap-6">
-              <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-full bg-emerald-500/15 flex items-center justify-center text-emerald-400">
-                  <ArrowDownRight className="w-5 h-5" />
-                </div>
-                <div>
-                  <div className="text-[10px] font-bold uppercase tracking-widest text-white/50">
-                    Entradas no caixa
-                  </div>
-                  <div className="text-xl font-black text-emerald-400 mt-0.5">
-                    R$ {formatBRL(totalEntradas)}
-                  </div>
-                </div>
-              </div>
-              <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-full bg-amber-500/15 flex items-center justify-center text-amber-300">
-                  <Ban className="w-5 h-5" />
-                </div>
-                <div>
-                  <div className="text-[10px] font-bold uppercase tracking-widest text-white/50">
-                    Estornos/cancel.
-                  </div>
-                  <div className="text-xl font-black text-amber-300 mt-0.5">
-                    R$ {formatBRL(totalEstornosCancelamento)}
-                  </div>
-                </div>
-              </div>
-              <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-full bg-red-500/15 flex items-center justify-center text-red-300">
-                  <ArrowUpRight className="w-5 h-5" />
-                </div>
-                <div>
-                  <div className="text-[10px] font-bold uppercase tracking-widest text-white/50">
-                    Sangrias manuais
-                  </div>
-                  <div className="text-xl font-black text-red-300 mt-0.5">
-                    R$ {formatBRL(totalSangrias)}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Ações Rápidas */}
-        <Card className="border-none shadow-sm bg-white rounded-[28px] p-5">
-          <div className="text-[11px] font-bold uppercase tracking-[0.15em] text-slate-400 mb-3 px-1">
-            Ações Rápidas
-          </div>
-          <div className="space-y-2.5">
-            <ActionRow
-              color="emerald"
-              icon={<Plus className="w-5 h-5" />}
-              title="Suprimento"
-              desc="Adicionar valores ao caixa"
-              onClick={() => {
-                setMovType("suprimento");
-                setIsMovimentacaoOpen(true);
-              }}
-            />
-            <ActionRow
-              color="red"
-              icon={<Minus className="w-5 h-5" />}
-              title="Sangria"
-              desc="Retirar valores do caixa"
-              onClick={() => {
-                setMovType("sangria");
-                setIsMovimentacaoOpen(true);
-              }}
-            />
-            <ActionRow
-              color="blue"
-              icon={<FileText className="w-5 h-5" />}
-              title="Relatório Z"
-              desc="Imprimir fechamento parcial"
-              onClick={() =>
-                imprimirRelatorioZ({
-                  loja,
-                  sessao,
-                  qtdVendas,
-                  totalVendas,
-                  ticketMedio,
-                  totalDinheiro,
-                  totalPix,
-                  totalCartao,
-                  totalSuprimentos,
-                  totalSangrias,
-                  totalEstornosCancelamento,
-                  totalOutrasSaidas,
-                  saldoAtual,
-                  operador: user?.email ?? "—",
-                })
-              }
-            />
-          </div>
-        </Card>
-      </div>
-
-      {/* Resumo do turno */}
-      <Card className="border-none shadow-sm bg-white rounded-[28px] p-5">
-        <div className="flex items-center gap-2 mb-4 px-1">
-          <TrendingUp className="w-4 h-4 text-slate-400" />
-          <span className="text-[11px] font-bold uppercase tracking-[0.15em] text-slate-400">
-            Resumo do Turno
-          </span>
-        </div>
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-          <ResumoItem
-            color="emerald"
-            icon={<Wallet className="w-5 h-5" />}
-            label="Vendas"
-            value={`R$ ${formatBRL(totalVendas)}`}
-          />
-          <ResumoItem
-            color="teal"
-            icon={<Link2 className="w-5 h-5" />}
-            label="Pix"
-            value={`R$ ${formatBRL(totalPix)}`}
-          />
-          <ResumoItem
-            color="blue"
-            icon={<CreditCard className="w-5 h-5" />}
-            label="Cartão"
-            value={`R$ ${formatBRL(totalCartao)}`}
-          />
-          <ResumoItem
-            color="amber"
-            icon={<Banknote className="w-5 h-5" />}
-            label="Dinheiro"
-            value={`R$ ${formatBRL(totalDinheiro)}`}
-          />
-          <ResumoItem
-            color="violet"
-            icon={<Receipt className="w-5 h-5" />}
-            label="Ticket médio"
-            value={`R$ ${formatBRL(ticketMedio)}`}
-          />
-          <ResumoItem
-            color="sky"
-            icon={<ShoppingCart className="w-5 h-5" />}
-            label="Qtd. vendas"
-            value={String(qtdVendas)}
-          />
-        </div>
-      </Card>
-
-      {/* Vendas da Sessão (com cancelamento) */}
-      <Card className="border-none shadow-sm bg-white rounded-[28px] p-5">
-        <div className="flex items-center justify-between mb-4 px-1">
-          <div className="flex items-center gap-2">
-            <Receipt className="w-4 h-4 text-slate-400" />
-            <span className="text-[11px] font-bold uppercase tracking-[0.15em] text-slate-400">
-              Vendas da Sessão
-            </span>
-          </div>
-          <span className="text-xs font-bold text-slate-400">
-            {vendasAtivas.length} ativa(s) · {cancelledIds.size} cancelada(s)
-          </span>
-        </div>
-        {vendasSessao && vendasSessao.length > 0 ? (
-          <div className="divide-y divide-slate-100">
-            {vendasSessao.map((v: any) => {
-              const cancelada = v.status === "cancelada";
-              return (
-                <div key={v.id} className="flex items-center gap-4 py-3 px-1">
-                  <div className="w-14 text-[11px] font-bold text-slate-400 tabular-nums">
-                    {new Date(v.created_at).toLocaleTimeString([], {
-                      hour: "2-digit",
-                      minute: "2-digit",
-                    })}
-                  </div>
-                  <div
-                    className={cn(
-                      "w-9 h-9 rounded-full flex items-center justify-center shrink-0",
-                      cancelada ? "bg-red-50 text-red-500" : "bg-emerald-50 text-emerald-600",
-                    )}
-                  >
-                    {cancelada ? <Ban className="w-4 h-4" /> : <DollarSign className="w-4 h-4" />}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-black text-slate-900 truncate">
-                      Venda #{v.id.substring(0, 8)}{" "}
-                      {cancelada && <span className="text-red-500 text-xs ml-2">CANCELADA</span>}
-                    </p>
-                    <p className="text-xs text-slate-400 font-medium truncate">
-                      {v.clientes?.nome || "Cliente avulso"}
-                      {v.desconto > 0 && ` · desconto R$ ${formatBRL(v.desconto)}`}
-                    </p>
-                  </div>
-                  <p
-                    className={cn(
-                      "text-sm font-black tabular-nums shrink-0",
-                      cancelada ? "text-slate-400 line-through" : "text-emerald-600",
-                    )}
-                  >
-                    R$ {formatBRL(v.total)}
-                  </p>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    disabled={cancelada}
-                    onClick={() => setCancelVendaId(v.id)}
-                    className="font-bold gap-1.5 text-red-600 hover:bg-red-50 hover:text-red-700 disabled:opacity-30"
-                  >
-                    <XCircle className="w-4 h-4" /> Cancelar
-                  </Button>
-                </div>
-              );
-            })}
-          </div>
-        ) : (
-          <div className="py-10 text-center text-slate-400 font-bold text-sm">
-            Nenhuma venda registrada nesta sessão.
-          </div>
-        )}
-      </Card>
-
-      {/* Bottom row: Movimentações + Atalhos */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        <Card className="lg:col-span-2 border-none shadow-sm bg-white rounded-[28px] p-5">
-          <div className="flex items-center justify-between mb-4 px-1">
-            <div className="flex items-center gap-2">
-              <ListChecks className="w-4 h-4 text-slate-400" />
-              <span className="text-[11px] font-bold uppercase tracking-[0.15em] text-slate-400">
-                Movimentações do Turno
-              </span>
-            </div>
-            <button
-              type="button"
-              onClick={() => {
-                if (!movimentacoes?.length) {
-                  toast.error("Nenhuma movimentação para exportar.");
-                  return;
-                }
-                withExportFeedback("Exportação do log", async () => {
-                  const rows: (string | number)[][] = [
-                    ["Data", "Tipo", "Valor (R$)", "Descrição", "ID"],
-                    ...movimentacoes.map((m: any) => [
-                      new Date(m.created_at).toLocaleString("pt-BR"),
-                      m.tipo ?? "",
-                      (Number(m.valor || 0) / 100).toFixed(2).replace(".", ","),
-                      m.descricao ?? "",
-                      m.id,
-                    ]),
-                  ];
-                  const stamp = sessao?.id?.slice(0, 8) || "sessao";
-                  downloadCsv(rows, `caixa-${stamp}.csv`);
-                });
-              }}
-              className="flex items-center gap-1.5 text-blue-600 font-bold text-sm hover:underline"
-            >
-              <Download className="w-4 h-4" /> Exportar log
-            </button>
-          </div>
-
-          <div className="relative">
-            <div className="absolute left-[68px] top-2 bottom-2 w-px bg-slate-100" />
-            <div className="space-y-1">
-              {visibleMovs && visibleMovs.length > 0 ? (
-                visibleMovs.map((move) => {
-                  const isVenda = move.tipo === "venda";
-                  const isSangria = move.tipo === "sangria";
-                  const isSupr = move.tipo === "suprimento" || move.tipo === "entrada";
-                  const isCancelamento = isCancelamentoMovimento(move);
-                  const vendaMovId = extractVendaIdFromDescricao(move.descricao);
-                  const isVendaCancelada = isVenda && vendaMovId && cancelledIds.has(vendaMovId);
-                  const signedValue = getMovimentoSignedValue(move);
-                  const cfg = isCancelamento
-                    ? {
-                        bg: "bg-amber-50",
-                        text: "text-amber-600",
-                        icon: <Ban className="w-4 h-4" />,
-                      }
-                    : isVendaCancelada
-                      ? {
-                          bg: "bg-slate-100",
-                          text: "text-slate-500",
-                          icon: <DollarSign className="w-4 h-4" />,
-                        }
-                      : isVenda
-                        ? {
-                            bg: "bg-emerald-50",
-                            text: "text-emerald-600",
-                            icon: <DollarSign className="w-4 h-4" />,
-                          }
-                        : isSangria || signedValue < 0
-                          ? {
-                              bg: "bg-red-50",
-                              text: "text-red-500",
-                              icon: <Minus className="w-4 h-4" />,
-                            }
-                          : {
-                              bg: "bg-emerald-50",
-                              text: "text-emerald-600",
-                              icon: <Plus className="w-4 h-4" />,
-                            };
-                  const title = isCancelamento
-                    ? "Estorno de cancelamento"
-                    : isVendaCancelada
-                      ? "Venda cancelada — entrada original"
-                      : isVenda
-                        ? `Venda #${move.id.substring(0, 8)}`
-                        : isSangria
-                          ? "Sangria"
-                          : isSupr
-                            ? "Suprimento"
-                            : move.descricao || move.tipo;
-                  return (
-                    <div key={move.id} className="flex items-center gap-4 py-3 px-1 relative">
-                      <div className="w-12 text-[11px] font-bold text-slate-400 tabular-nums">
-                        {new Date(move.created_at).toLocaleTimeString([], {
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        })}
-                      </div>
-                      <div
-                        className={cn(
-                          "relative z-10 w-9 h-9 rounded-full flex items-center justify-center shrink-0",
-                          cfg.bg,
-                          cfg.text,
-                        )}
-                      >
-                        {cfg.icon}
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-black text-slate-900 truncate">{title}</p>
-                        <p className="text-xs text-slate-400 font-medium truncate">
-                          {move.descricao || (isVenda ? "Crédito" : "—")}
-                        </p>
-                      </div>
-                      <p
-                        className={cn(
-                          "text-sm font-black tabular-nums shrink-0",
-                          signedValue < 0 ? "text-red-500" : "text-emerald-600",
-                        )}
-                      >
-                        {signedValue < 0 ? "- " : "+ "}R$ {formatBRL(Math.abs(signedValue))}
-                      </p>
-                    </div>
-                  );
-                })
-              ) : (
-                <div className="py-12 text-center text-slate-400 font-bold text-sm">
-                  Nenhuma movimentação registrada.
-                </div>
-              )}
-              {/* Abertura row sempre */}
-              <div className="flex items-center gap-4 py-3 px-1 relative">
-                <div className="w-12 text-[11px] font-bold text-slate-400 tabular-nums">
-                  {new Date(sessao.aberto_em).toLocaleTimeString([], {
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  })}
-                </div>
-                <div className="relative z-10 w-9 h-9 rounded-full bg-blue-50 text-blue-500 flex items-center justify-center shrink-0">
-                  <Lock className="w-4 h-4" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-black text-slate-900">Abertura de Caixa</p>
-                  <p className="text-xs text-slate-400 font-medium">Fundo inicial</p>
-                </div>
-                <p className="text-sm font-black tabular-nums text-emerald-600 shrink-0">
-                  + R$ {formatBRL(sessao.saldo_inicial || 0)}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {movimentacoes && movimentacoes.length > 4 && (
-            <div className="flex justify-center mt-4">
+      <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1.7fr)_minmax(320px,1fr)] gap-5 items-start">
+        <div className="space-y-5 min-w-0">
+          <section className="rounded-xl border border-[#E4E7EC] bg-white p-5">
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="text-base font-semibold">Movimentos do caixa</h2>
               <button
-                onClick={() => setShowAll((v) => !v)}
-                className="inline-flex items-center gap-2 px-5 h-10 rounded-full border border-slate-200 bg-white text-sm font-bold text-slate-700 hover:bg-slate-50"
+                type="button"
+                onClick={exportarLog}
+                className="text-sm font-semibold text-[#1A56DB] hover:underline"
               >
-                {showAll ? "Ver menos" : "Ver todas as movimentações"}{" "}
-                <ChevronDown
-                  className={cn("w-4 h-4 transition-transform", showAll && "rotate-180")}
-                />
+                Exportar log
               </button>
             </div>
-          )}
-        </Card>
+            <div className="grid grid-cols-[64px_130px_1fr_120px] gap-3 py-2 border-b border-[#E4E7EC] text-xs font-medium text-[#667085]">
+              <span>Hora</span>
+              <span>Tipo</span>
+              <span>Descrição</span>
+              <span className="text-right">Valor</span>
+            </div>
+            {movsMostradas.map((l) => (
+              <div
+                key={l.key}
+                className="grid grid-cols-[64px_130px_1fr_120px] gap-3 py-3 border-b border-[#EAECF0] last:border-0 items-center text-sm"
+              >
+                <span className="tabular-nums">{hora(l.quando)}</span>
+                <span>{l.pill}</span>
+                <span className="truncate">{l.desc}</span>
+                <span
+                  className={cn(
+                    "text-right tabular-nums",
+                    l.riscado && "line-through text-[#98A2B3]",
+                  )}
+                >
+                  {l.valor < 0 ? "− " : ""}
+                  {rs(Math.abs(l.valor))}
+                </span>
+              </div>
+            ))}
+            {linhasMov.length > 8 && (
+              <button
+                onClick={() => setShowAll((v) => !v)}
+                className="mt-3 text-sm font-semibold text-[#1A56DB] hover:underline"
+              >
+                {showAll ? "Ver menos" : "Ver todos os movimentos"}
+              </button>
+            )}
+          </section>
 
-        {/* Atalhos */}
-        <Card className="border-none shadow-sm bg-white rounded-[28px] p-5">
-          <div className="text-[11px] font-bold uppercase tracking-[0.15em] text-slate-400 mb-3 px-1">
-            Atalhos
-          </div>
-          <div className="space-y-2.5">
-            <ShortcutRow
-              icon={<Calendar className="w-5 h-5" />}
-              title="Histórico de Caixas"
-              desc="Role até a seção 'Histórico' abaixo"
-              onClick={() => {
-                document
-                  .getElementById("historico-caixa")
-                  ?.scrollIntoView({ behavior: "smooth", block: "start" });
-              }}
-            />
-            <ShortcutRow
-              icon={<UserCog className="w-5 h-5" />}
-              title="Trocar Operador"
-              desc="Em breve — troque via logout/login"
-              disabled
-            />
-            <ShortcutRow
-              icon={<Settings className="w-5 h-5" />}
-              title="Configurações do Caixa"
-              desc="Preferências e configurações"
-              onClick={() => navigate({ to: "/app/configuracoes" })}
-            />
-          </div>
-        </Card>
+          <section className="rounded-xl border border-[#E4E7EC] bg-white p-5">
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="text-base font-semibold">Vendas deste turno</h2>
+              <span className="text-xs text-[#667085]">
+                {vendasAtivas.length} ativa(s) · {cancelledIds.size} cancelada(s)
+              </span>
+            </div>
+            {vendasSessao && vendasSessao.length > 0 ? (
+              <div className="divide-y divide-[#EAECF0]">
+                {vendasSessao.map((v: any) => {
+                  const cancelada = v.status === "cancelada";
+                  return (
+                    <div key={v.id} className="flex items-center gap-4 py-3 text-sm">
+                      <span className="w-12 tabular-nums text-[#667085]">{hora(v.created_at)}</span>
+                      <div className="flex-1 min-w-0">
+                        <div className="font-semibold truncate">
+                          Venda {move_id(v.id)}
+                          {cancelada && (
+                            <span className="ml-2">{tipoPill(PILL.red, "Cancelada")}</span>
+                          )}
+                        </div>
+                        <div className="text-xs text-[#667085] truncate">
+                          {v.clientes?.nome || "Cliente avulso"}
+                          {v.desconto > 0 && ` · desconto ${rs(v.desconto)}`}
+                        </div>
+                      </div>
+                      <span
+                        className={cn(
+                          "tabular-nums font-semibold",
+                          cancelada && "line-through text-[#98A2B3]",
+                        )}
+                      >
+                        {rs(v.total)}
+                      </span>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        disabled={cancelada}
+                        onClick={() => setCancelVendaId(v.id)}
+                        className="text-red-600 hover:bg-red-50 hover:text-red-700 disabled:opacity-30"
+                      >
+                        Cancelar
+                      </Button>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <p className="py-8 text-center text-sm text-[#667085]">
+                Nenhuma venda registrada neste turno.
+              </p>
+            )}
+          </section>
+        </div>
+
+        <aside className="rounded-xl border border-[#E4E7EC] bg-white p-5 space-y-4 xl:sticky xl:top-2">
+          <h2 className="text-base font-semibold">Fechar o caixa</h2>
+          <dl className="text-sm divide-y divide-[#EAECF0]">
+            {[
+              ["Esperado em dinheiro", rs(saldoAtual)],
+              ["PIX", rs(totalPix)],
+              ["Cartão", rs(totalCartao)],
+              ["Ticket médio", rs(ticketMedio)],
+            ].map(([k, v]) => (
+              <div key={k} className="flex justify-between py-2.5">
+                <dt className="text-[#475467]">{k}</dt>
+                <dd className="font-semibold tabular-nums">{v}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="rounded-lg bg-[#EEF3FF] text-[#1A44B4] text-[13px] px-3 py-2.5">
+            Na hora de fechar você informa quanto contou na gaveta. Se faltar ou sobrar, o sistema
+            pede o motivo e avisa a gerente.
+          </p>
+          <Button
+            onClick={abrirFechamento}
+            className="w-full h-11 font-semibold bg-[#1A56DB] hover:bg-[#1A44B4]"
+          >
+            Fechar caixa
+          </Button>
+          <Button
+            variant="outline"
+            className="w-full bg-white"
+            onClick={() =>
+              imprimirRelatorioZ({
+                loja,
+                sessao,
+                qtdVendas,
+                totalVendas,
+                ticketMedio,
+                totalDinheiro,
+                totalPix,
+                totalCartao,
+                totalSuprimentos,
+                totalSangrias,
+                totalEstornosCancelamento,
+                totalOutrasSaidas,
+                saldoAtual,
+                operador: user?.email ?? "—",
+              })
+            }
+          >
+            Imprimir relatório Z (parcial)
+          </Button>
+        </aside>
       </div>
 
       {/* Confirmação de cancelamento de venda */}

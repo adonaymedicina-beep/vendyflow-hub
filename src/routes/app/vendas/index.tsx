@@ -117,6 +117,7 @@ function initials(name?: string | null) {
 
 function pagamentoLabel(p?: string) {
   if (!p) return "—";
+  if (p.toLowerCase().startsWith("crediar")) return "Crediário";
   if (p.toLowerCase().startsWith("cred")) return "Crédito";
   if (p.toLowerCase().startsWith("deb")) return "Débito";
   if (p.toLowerCase() === "pix") return "PIX";
@@ -133,15 +134,15 @@ function PagIcon({ forma }: { forma: string }) {
 }
 
 function statusBadgeClass(s: string) {
-  if (s === "cancelada") return "bg-red-50 text-red-600";
-  if (s === "pendente") return "bg-yellow-50 text-yellow-700";
-  return "bg-green-50 text-green-700";
+  if (s === "cancelada") return "bg-red-50 text-red-700";
+  if (s === "pendente") return "bg-amber-50 text-amber-800";
+  return "bg-emerald-50 text-emerald-700";
 }
 
 function statusLabel(s: string) {
   if (s === "cancelada") return "Cancelada";
-  if (s === "pendente") return "Parcial";
-  return "Concluída";
+  if (s === "pendente") return "A receber";
+  return "Paga";
 }
 
 function HistoricoVendas() {
@@ -431,21 +432,19 @@ function HistoricoVendas() {
   }
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-500">
+    <div className="space-y-5">
       {/* HEADER */}
       <div className="flex items-end justify-between gap-4 flex-wrap">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-slate-900">Histórico de Vendas</h1>
-          <p className="text-slate-500 font-bold text-sm">
-            {hoje} · {total} vendas
+          <h1 className="text-[28px] leading-9 font-semibold tracking-tight text-[#101828]">
+            Histórico de vendas
+          </h1>
+          <p className="text-sm text-[#475467]">
+            Toda venda feita, com filtros e a nota de cada uma. {hoje} · {total} vendas
           </p>
         </div>
-        <Button
-          variant="outline"
-          onClick={exportarCSV}
-          className="rounded-xl gap-2 h-11 font-semibold"
-        >
-          <IconDownload size={16} /> Exportar
+        <Button variant="outline" onClick={exportarCSV} className="bg-white">
+          Exportar planilha
         </Button>
       </div>
 
@@ -459,14 +458,14 @@ function HistoricoVendas() {
               setPage(0);
             }}
           >
-            <SelectTrigger className="min-w-[160px] rounded-xl h-11 bg-white">
+            <SelectTrigger className="min-w-[160px] rounded-lg h-10 bg-white">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="todos">Todos os status</SelectItem>
-              <SelectItem value="concluido">Concluída</SelectItem>
+              <SelectItem value="concluido">Paga</SelectItem>
               <SelectItem value="cancelado">Cancelada</SelectItem>
-              <SelectItem value="parcial">Parcial</SelectItem>
+              <SelectItem value="parcial">A receber</SelectItem>
             </SelectContent>
           </Select>
         </FilterField>
@@ -479,7 +478,7 @@ function HistoricoVendas() {
               setPage(0);
             }}
           >
-            <SelectTrigger className="min-w-[160px] rounded-xl h-11 bg-white">
+            <SelectTrigger className="min-w-[160px] rounded-lg h-10 bg-white">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -500,7 +499,7 @@ function HistoricoVendas() {
               setPage(0);
             }}
           >
-            <SelectTrigger className="min-w-[160px] rounded-xl h-11 bg-white">
+            <SelectTrigger className="min-w-[160px] rounded-lg h-10 bg-white">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -524,59 +523,48 @@ function HistoricoVendas() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Cliente, vendedora ou peça"
-              className="pl-9 rounded-xl h-11 bg-white"
+              className="pl-9 rounded-lg h-10 bg-white"
             />
           </div>
         </FilterField>
 
-        <Button variant="outline" onClick={limpar} className="rounded-xl gap-2 h-11 font-semibold">
+        <Button variant="outline" onClick={limpar} className="rounded-lg h-10 bg-white">
           <IconX size={14} /> Limpar
         </Button>
       </div>
 
       {/* RESUMO */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-        <ResumoCard
-          label="Total filtrado"
-          value={fmtBRL(resumo.totalCents)}
-          color="text-emerald-600"
-        />
-        <ResumoCard label="Vendas" value={String(resumo.count)} color="text-slate-900" />
-        <ResumoCard label="Ticket médio" value={fmtBRL(resumo.ticket)} color="text-blue-600" />
-        <ResumoCard label="Cancelamentos" value={String(resumo.cancel)} color="text-red-500" />
-      </div>
+      <section className="grid grid-cols-2 md:grid-cols-4 gap-px bg-[#E4E7EC] border border-[#E4E7EC] rounded-xl overflow-hidden">
+        {[
+          ["Total filtrado", fmtBRL(resumo.totalCents)],
+          ["Vendas", String(resumo.count)],
+          ["Ticket médio", fmtBRL(resumo.ticket)],
+          ["Cancelamentos", String(resumo.cancel)],
+        ].map(([l, v]) => (
+          <div key={l} className="bg-white px-4 py-3.5 flex flex-col gap-0.5">
+            <span className="text-[13px] text-[#475467]">{l}</span>
+            <span className="text-xl font-semibold tracking-tight tabular-nums">{v}</span>
+          </div>
+        ))}
+      </section>
 
       {/* TABELA */}
-      <div className="bg-white rounded-[32px] border-none shadow-sm overflow-hidden">
+      <div className="bg-white rounded-xl border border-[#E4E7EC] overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-sm" style={{ tableLayout: "fixed" }}>
-            <colgroup>
-              <col style={{ width: 175 }} />
-              <col style={{ width: 160 }} />
-              <col style={{ width: 90 }} />
-              <col style={{ width: 115 }} />
-              <col style={{ width: 90 }} />
-              <col style={{ width: 75 }} />
-              <col style={{ width: 85 }} />
-              <col style={{ width: 70 }} />
-            </colgroup>
-            <thead className="bg-muted text-[11px] uppercase tracking-wide text-muted-foreground">
-              <tr>
+          <table className="w-full text-sm">
+            <thead className="text-xs text-[#667085]">
+              <tr className="border-b border-[#E4E7EC]">
                 {[
+                  "Nº",
+                  "Data e hora",
                   "Cliente",
-                  "Peças",
-                  "Valor",
-                  "Pagamento",
                   "Vendedora",
-                  "Horário",
-                  "Status",
-                  "Ações",
+                  "Pagamento",
+                  "Total",
+                  "Situação",
+                  "",
                 ].map((h) => (
-                  <th
-                    key={h}
-                    className="text-left px-3 py-2 font-medium"
-                    style={{ borderBottomWidth: "0.5px" }}
-                  >
+                  <th key={h} className="text-left px-4 py-3 font-medium whitespace-nowrap">
                     {h}
                   </th>
                 ))}
@@ -585,113 +573,66 @@ function HistoricoVendas() {
             <tbody>
               {vendasQuery.error && (
                 <tr>
-                  <td colSpan={8} className="text-center py-10 text-red-500 text-sm">
+                  <td colSpan={8} className="text-center py-10 text-red-600 text-sm">
                     Erro ao carregar dados. Tente recarregar a página.
                   </td>
                 </tr>
               )}
               {vendasQuery.isLoading && !vendasQuery.error && (
                 <tr>
-                  <td colSpan={8} className="text-center py-10 text-muted-foreground text-sm">
+                  <td colSpan={8} className="text-center py-10 text-[#667085] text-sm">
                     Carregando...
                   </td>
                 </tr>
               )}
               {!vendasQuery.isLoading && filtered.length === 0 && (
                 <tr>
-                  <td colSpan={8} className="text-center py-10 text-muted-foreground text-sm">
+                  <td colSpan={8} className="text-center py-10 text-[#667085] text-sm">
                     Nenhuma venda encontrada
                   </td>
                 </tr>
               )}
               {filtered.map((r) => {
-                const pag = r.pagamentos_venda?.[0];
-                const itens = r.itens_venda ?? [];
+                const pags = r.pagamentos_venda ?? [];
+                const dt = new Date(r.created_at);
                 const desc = r.subtotal > 0 ? Math.round((r.desconto / r.subtotal) * 100) : 0;
                 return (
                   <tr
                     key={r.id}
-                    className="hover:bg-muted cursor-pointer"
-                    style={{ borderBottomWidth: "0.5px", borderColor: "hsl(var(--border))" }}
+                    className="border-b border-[#EAECF0] last:border-0 hover:bg-[#F9FAFB] cursor-pointer"
                     onClick={() => setSelected(r)}
                   >
-                    <td className="px-3 py-2.5">
-                      <div className="flex items-center gap-2 min-w-0">
-                        <div
-                          className="w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-medium shrink-0"
-                          style={{ background: LIGHT, color: DARK }}
-                        >
-                          {initials(r.clientes?.nome)}
-                        </div>
-                        <div className="min-w-0">
-                          <div className="text-sm font-medium truncate">
-                            {r.clientes?.nome ?? "Cliente final"}
-                          </div>
-                          <div className="text-[11px] text-muted-foreground truncate">
-                            #{r.id.slice(0, 8)}
-                          </div>
-                        </div>
-                      </div>
+                    <td className="px-4 py-3 tabular-nums text-[#475467]">{r.id.slice(0, 8)}</td>
+                    <td className="px-4 py-3 whitespace-nowrap tabular-nums">
+                      {dt.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })}{" "}
+                      <span className="text-[#667085]">
+                        {dt.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}
+                      </span>
                     </td>
-                    <td className="px-3 py-2.5">
-                      <div className="space-y-1">
-                        {itens.slice(0, 2).map((i, idx) => (
-                          <div key={idx} className="flex items-center gap-1.5 min-w-0">
-                            <span
-                              className="bg-background rounded text-[10px] px-1 shrink-0"
-                              style={{
-                                borderWidth: "0.5px",
-                                borderStyle: "solid",
-                                borderColor: "hsl(var(--border))",
-                              }}
-                            >
-                              {i.quantidade}x
-                            </span>
-                            <span className="text-xs text-muted-foreground truncate">
-                              {i.produtos?.nome ?? "Item"}
-                            </span>
-                          </div>
-                        ))}
-                        {itens.length > 2 && (
-                          <div className="text-[11px] text-muted-foreground">
-                            +{itens.length - 2}
-                          </div>
-                        )}
-                      </div>
+                    <td className="px-4 py-3 font-semibold max-w-[220px] truncate">
+                      {r.clientes?.nome ?? "Sem cadastro"}
                     </td>
-                    <td className="px-3 py-2.5">
-                      <div className="font-medium">{fmtBRL(r.total)}</div>
-                      {r.desconto > 0 && <div className="text-[11px] text-red-500">-{desc}%</div>}
+                    <td className="px-4 py-3">{r.funcionarios?.nome ?? "—"}</td>
+                    <td className="px-4 py-3 whitespace-nowrap">
+                      {pags.length === 0
+                        ? "—"
+                        : pags.length > 1
+                          ? `${pags.length} formas`
+                          : `${pagamentoLabel(pags[0].forma_pagamento)}${
+                              (pags[0] as any).parcelas > 1 ? ` ${(pags[0] as any).parcelas}x` : ""
+                            }`}
                     </td>
-                    <td className="px-3 py-2.5">
-                      {pag ? (
-                        <span
-                          className="inline-flex items-center gap-1 bg-background rounded-full text-[11px] px-2 py-0.5"
-                          style={{
-                            borderWidth: "0.5px",
-                            borderStyle: "solid",
-                            borderColor: "hsl(var(--border))",
-                          }}
-                        >
-                          <PagIcon forma={pag.forma_pagamento} />
-                          {pagamentoLabel(pag.forma_pagamento)}
-                        </span>
-                      ) : (
-                        <span className="text-muted-foreground text-xs">—</span>
+                    <td className="px-4 py-3 tabular-nums whitespace-nowrap">
+                      <span className="font-semibold">{fmtBRL(r.total)}</span>
+                      {r.desconto > 0 && (
+                        <span className="ml-1.5 text-xs text-[#667085]">−{desc}%</span>
                       )}
                     </td>
-                    <td className="px-3 py-2.5 text-xs truncate">{r.funcionarios?.nome ?? "—"}</td>
-                    <td className="px-3 py-2.5 text-xs text-muted-foreground">
-                      {new Date(r.created_at).toLocaleTimeString("pt-BR", {
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })}
-                    </td>
-                    <td className="px-3 py-2.5">
+                    <td className="px-4 py-3">
                       <div className="flex flex-col items-start gap-1">
                         <span
                           className={cn(
-                            "inline-flex items-center rounded-full text-[11px] font-medium px-2 py-1",
+                            "inline-flex items-center rounded-full text-xs font-semibold px-2 py-0.5",
                             statusBadgeClass(r.status),
                           )}
                         >
@@ -700,34 +641,26 @@ function HistoricoVendas() {
                         <NfceBadge vendaId={r.id} />
                       </div>
                     </td>
-                    <td className="px-3 py-2.5">
-                      <div className="flex gap-1" onClick={(e) => e.stopPropagation()}>
-                        <button
-                          className="w-7 h-7 rounded flex items-center justify-center hover:bg-muted"
-                          style={{
-                            borderWidth: "0.5px",
-                            borderStyle: "solid",
-                            borderColor: "hsl(var(--border))",
-                          }}
-                          onClick={() => setSelected(r)}
-                          aria-label="Ver detalhes"
-                        >
-                          <IconReceipt size={14} />
-                        </button>
-                        <button
-                          className="w-7 h-7 rounded flex items-center justify-center text-red-500 hover:bg-red-50 disabled:opacity-30"
-                          style={{
-                            borderWidth: "0.5px",
-                            borderStyle: "solid",
-                            borderColor: "rgb(254 202 202)",
-                          }}
-                          onClick={() => setCancelTarget(r)}
-                          disabled={r.status === "cancelada"}
-                          aria-label="Cancelar venda"
-                        >
-                          <IconBan size={14} />
-                        </button>
-                      </div>
+                    <td className="px-4 py-3 text-right whitespace-nowrap">
+                      <button
+                        className="text-sm font-semibold text-[#1A56DB] hover:underline"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelected(r);
+                        }}
+                      >
+                        Ver
+                      </button>
+                      <button
+                        className="ml-3 text-sm text-red-600 hover:underline disabled:opacity-30 disabled:no-underline"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setCancelTarget(r);
+                        }}
+                        disabled={r.status === "cancelada"}
+                      >
+                        Cancelar
+                      </button>
                     </td>
                   </tr>
                 );
@@ -737,7 +670,7 @@ function HistoricoVendas() {
         </div>
 
         {/* PAGINAÇÃO */}
-        <div className="px-6 py-4 border-t border-slate-100">
+        <div className="px-4 py-3 border-t border-[#E4E7EC]">
           <ListPager
             page={page}
             pageSize={PAGE_SIZE}
