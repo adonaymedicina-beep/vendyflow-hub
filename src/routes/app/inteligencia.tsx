@@ -1,6 +1,7 @@
 /**
  * VENDY360 — Inteligência de negócio (indicadores, clientes, estoque, caixa)
  */
+import { PageHeader } from "@/components/layout/v2";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -112,31 +113,49 @@ function InteligenciaPage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex items-center justify-between gap-3 flex-wrap">
-        <div className="min-w-0">
-          <h1>Análises de vendas</h1>
-          <p className="text-sm text-[#475467]">
-            Indicadores que mostram onde está o dinheiro e onde ele está escapando.
-          </p>
-        </div>
-        <Select value={dias} onValueChange={setDias}>
-          <SelectTrigger className="w-44">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="7">Últimos 7 dias</SelectItem>
-            <SelectItem value="30">Últimos 30 dias</SelectItem>
-            <SelectItem value="90">Últimos 90 dias</SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
+      <PageHeader
+        title="Análises de vendas"
+        sub="Indicadores que mostram onde está o dinheiro e onde ele está escapando."
+        actions={
+          <Select value={dias} onValueChange={setDias}>
+            <SelectTrigger className="w-44">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="7">Últimos 7 dias</SelectItem>
+              <SelectItem value="30">Últimos 30 dias</SelectItem>
+              <SelectItem value="90">Últimos 90 dias</SelectItem>
+            </SelectContent>
+          </Select>
+        }
+      />
 
       <Tabs defaultValue="indicadores">
-        <TabsList className="flex-wrap h-auto">
-          <TabsTrigger value="indicadores">Indicadores</TabsTrigger>
-          <TabsTrigger value="clientes">Clientes</TabsTrigger>
-          <TabsTrigger value="estoque">Estoque e dinheiro parado</TabsTrigger>
-          <TabsTrigger value="caixa">Caixa 30 dias</TabsTrigger>
+        <TabsList className="h-11 flex-wrap justify-start rounded-none border-b border-[#E4E7EC] bg-transparent p-0">
+          <TabsTrigger
+            value="indicadores"
+            className="rounded-none border-b-2 border-transparent px-4 font-medium text-[#475467] shadow-none data-[state=active]:border-[#1A56DB] data-[state=active]:bg-transparent data-[state=active]:text-[#101828] data-[state=active]:shadow-none"
+          >
+            Indicadores
+          </TabsTrigger>
+          <TabsTrigger
+            value="clientes"
+            className="rounded-none border-b-2 border-transparent px-4 font-medium text-[#475467] shadow-none data-[state=active]:border-[#1A56DB] data-[state=active]:bg-transparent data-[state=active]:text-[#101828] data-[state=active]:shadow-none"
+          >
+            Clientes
+          </TabsTrigger>
+          <TabsTrigger
+            value="estoque"
+            className="rounded-none border-b-2 border-transparent px-4 font-medium text-[#475467] shadow-none data-[state=active]:border-[#1A56DB] data-[state=active]:bg-transparent data-[state=active]:text-[#101828] data-[state=active]:shadow-none"
+          >
+            Estoque e dinheiro parado
+          </TabsTrigger>
+          <TabsTrigger
+            value="caixa"
+            className="rounded-none border-b-2 border-transparent px-4 font-medium text-[#475467] shadow-none data-[state=active]:border-[#1A56DB] data-[state=active]:bg-transparent data-[state=active]:text-[#101828] data-[state=active]:shadow-none"
+          >
+            Caixa 30 dias
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="indicadores" className="space-y-3">

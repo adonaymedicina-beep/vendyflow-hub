@@ -23,6 +23,7 @@ import {
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/hooks/use-tenant";
+import { PageHeader, StatStrip, V2Card } from "@/components/layout/v2";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -169,43 +170,38 @@ function AlertasPage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex items-center justify-between">
-        <div>
-          <div className="min-w-0">
-            <h1>Alertas</h1>
-            <p className="text-sm text-[#475467]">Tudo o que pede sua atenção na loja.</p>
-          </div>
-        </div>
-        {totalAlertas > 0 ? (
-          <Badge className="bg-red-100 text-red-700 font-black text-base px-4 py-2">
-            {totalAlertas} alerta{totalAlertas > 1 ? "s" : ""}
-          </Badge>
-        ) : (
-          <Badge className="bg-green-100 text-green-700 font-black px-4 py-2">
-            <IconCircleCheck stroke={1.5} className="w-4 h-4 mr-1" /> Tudo em dia
-          </Badge>
-        )}
-      </div>
+      <PageHeader title="Alertas" sub="Tudo o que pede sua atenção na loja." />
+
+      <StatStrip
+        items={[
+          ["Alertas abertos", String(totalAlertas)],
+          ["Clientes inativos", String(totalInativos)],
+          ["Estoque em ruptura", String(totalRuptura)],
+          ["Parcelas vencidas", String(totalVencidas)],
+        ]}
+      />
 
       {totalAlertas === 0 && !inativos.isLoading && !ruptura.isLoading && !vencidas.isLoading ? (
-        <Card className="border-green-200 bg-green-50">
-          <CardContent className="py-12 text-center">
-            <IconCircleCheck stroke={1.5} className="w-16 h-16 text-green-500 mx-auto mb-4" />
-            <h2 className="text-2xl font-black text-green-800">Tudo em dia! ✓</h2>
-            <p className="text-green-700 font-bold mt-2">Nenhum alerta pendente. Continue assim!</p>
-          </CardContent>
-        </Card>
+        <V2Card title="Tudo em dia">
+          <div className="flex items-center gap-3 py-4 text-sm text-[#475467]">
+            <IconCircleCheck stroke={1.5} className="h-8 w-8 text-emerald-500" />
+            Nenhum alerta pendente. Quando algo pedir sua atenção, aparece aqui.
+          </div>
+        </V2Card>
       ) : (
         <Accordion
           type="multiple"
           defaultValue={["inativos", "ruptura", "vencidas"]}
           className="space-y-3"
         >
-          <AccordionItem value="inativos" className="border rounded-2xl bg-white px-4">
+          <AccordionItem
+            value="inativos"
+            className="rounded-xl border border-[#E4E7EC] bg-white px-4"
+          >
             <AccordionTrigger className="hover:no-underline">
               <div className="flex items-center gap-3">
                 <IconAlertTriangle stroke={1.5} className="w-5 h-5 text-amber-500" />
-                <span className="font-black">Clientes Inativos</span>
+                <span className="font-semibold text-[#101828]">Clientes Inativos</span>
                 <Badge className="bg-amber-100 text-amber-700 font-black">{totalInativos}</Badge>
               </div>
             </AccordionTrigger>
@@ -246,11 +242,14 @@ function AlertasPage() {
             </AccordionContent>
           </AccordionItem>
 
-          <AccordionItem value="ruptura" className="border rounded-2xl bg-white px-4">
+          <AccordionItem
+            value="ruptura"
+            className="rounded-xl border border-[#E4E7EC] bg-white px-4"
+          >
             <AccordionTrigger className="hover:no-underline">
               <div className="flex items-center gap-3">
                 <IconPackage stroke={1.5} className="w-5 h-5 text-red-500" />
-                <span className="font-black">Estoque em Ruptura</span>
+                <span className="font-semibold text-[#101828]">Estoque em Ruptura</span>
                 <Badge className="bg-red-100 text-red-700 font-black">{totalRuptura}</Badge>
               </div>
             </AccordionTrigger>
@@ -287,11 +286,14 @@ function AlertasPage() {
             </AccordionContent>
           </AccordionItem>
 
-          <AccordionItem value="vencidas" className="border rounded-2xl bg-white px-4">
+          <AccordionItem
+            value="vencidas"
+            className="rounded-xl border border-[#E4E7EC] bg-white px-4"
+          >
             <AccordionTrigger className="hover:no-underline">
               <div className="flex items-center gap-3">
                 <IconClock stroke={1.5} className="w-5 h-5 text-rose-500" />
-                <span className="font-black">Contas Vencidas</span>
+                <span className="font-semibold text-[#101828]">Contas Vencidas</span>
                 <Badge className="bg-rose-100 text-rose-700 font-black">{totalVencidas}</Badge>
               </div>
             </AccordionTrigger>
@@ -327,7 +329,10 @@ function AlertasPage() {
           </AccordionItem>
 
           {fiscalLimite.data && (
-            <AccordionItem value="fiscal" className="border rounded-2xl bg-white px-4">
+            <AccordionItem
+              value="fiscal"
+              className="rounded-xl border border-[#E4E7EC] bg-white px-4"
+            >
               <AccordionTrigger className="hover:no-underline">
                 <div className="flex items-center gap-3">
                   <IconFileText

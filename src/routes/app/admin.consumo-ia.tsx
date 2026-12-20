@@ -14,6 +14,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/hooks/use-tenant";
+import { PageHeader, StatStrip, V2Card } from "@/components/layout/v2";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -142,60 +143,29 @@ function ConsumoIaPage() {
   ).length;
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1>Consumo</h1>
-        <p className="text-sm text-[#475467]">
-          Monitore o gasto da Lu por loja e configure limites.
-        </p>
-      </div>
+    <div className="space-y-5">
+      <PageHeader
+        title="Consumo"
+        sub="Quanto a Lu gastou este mês, por loja, e os limites de cada uma."
+      />
 
-      <div className="grid gap-4 md:grid-cols-3">
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-bold flex items-center gap-2">
-              <MessageSquare className="w-4 h-4 text-primary" /> Mensagens (mês)
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-black">{totalMsgs.toLocaleString("pt-BR")}</div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-bold flex items-center gap-2">
-              <Coins className="w-4 h-4 text-primary" /> Custo Total
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-black">
-              R${" "}
-              {totalCusto.toLocaleString("pt-BR", {
+      <StatStrip
+        items={[
+          ["Mensagens no mês", totalMsgs.toLocaleString("pt-BR")],
+          [
+            "Custo total",
+            "R$ " +
+              totalCusto.toLocaleString("pt-BR", {
                 minimumFractionDigits: 2,
                 maximumFractionDigits: 2,
-              })}
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-bold flex items-center gap-2">
-              <Ban className="w-4 h-4 text-destructive" /> Lojas Bloqueadas
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-black">{totalLojasBloqueadas}</div>
-          </CardContent>
-        </Card>
-      </div>
+              }),
+          ],
+          ["Lojas bloqueadas", String(totalLojasBloqueadas)],
+        ]}
+      />
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <TrendingUp className="w-5 h-5" /> Consumo por Loja
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
+      <V2Card title="Consumo por loja">
+        <div>
           {isLoading ? (
             <p className="text-sm text-muted-foreground">Carregando...</p>
           ) : cotas.length === 0 ? (
@@ -284,8 +254,8 @@ function ConsumoIaPage() {
               </TableBody>
             </Table>
           )}
-        </CardContent>
-      </Card>
+        </div>
+      </V2Card>
     </div>
   );
 }
