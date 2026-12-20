@@ -1,185 +1,190 @@
 /**
- * VENDY360-DOC — Pesquisa NPS pública
- * Arquivo: src/routes/nps.$token.tsx
- *
- * Página recebida pelo cliente após compra para nota NPS (0-10) + comentário, com detecção de sentimento.
- *
- * Convenções deste arquivo:
- *  - Cada função handler/hook abaixo possui comentário explicando seu papel.
- *  - Chamadas a supabase.* representam acesso ao backend (Supabase).
- *  - Botões/ícones sem ação implementada são marcados com "SEM FUNÇÃO".
+ * VENDY360 — Pesquisa de satisfação pública (NPS) em 3 passos, feita para o celular da cliente:
+ * 1) nota de 0 a 10  2) motivo (opcional)  3) agradecimento com crédito e "Sair da lista".
+ * RPCs públicas: get_nps_info, responder_nps_v2, comentar_nps, sair_da_lista_nps.
  */
 
 import { createFileRoute, useParams } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
-import { CheckCircle2, Heart } from "lucide-react";
 
 export const Route = createFileRoute("/nps/$token")({ component: NpsPage });
 
-const labelFor = (n: number) => (n <= 6 ? "Detrator" : n <= 8 ? "Neutro" : "Promotor");
-
-const colorFor = (n: number, selected: number) => {
-  const active = selected === n;
-  if (n <= 6)
-    return active
-      ? "bg-rose-500 text-white border-rose-500"
-      : "bg-white text-rose-500 border-rose-200 hover:border-rose-400";
-  if (n <= 8)
-    return active
-      ? "bg-amber-400 text-white border-amber-400"
-      : "bg-white text-amber-500 border-amber-200 hover:border-amber-400";
-  return active
-    ? "bg-emerald-500 text-white border-emerald-500"
-    : "bg-white text-emerald-600 border-emerald-200 hover:border-emerald-400";
-};
+type Info = { loja: string; nome: string; respondido: boolean; credito_cents: number };
+const rpc = (fn: string, args: Record<string, unknown>) => (supabase as any).rpc(fn, args);
+const brl = (c: number) =>
+  (c / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
 function NpsPage() {
   const { token } = useParams({ from: "/nps/$token" });
-  const [info, setInfo] = useState<any>(null);
+  const [info, setInfo] = useState<Info | null>(null);
   const [loading, setLoading] = useState(true);
   const [erro, setErro] = useState<string | null>(null);
+  const [passo, setPasso] = useState<1 | 2 | 3>(1);
   const [nota, setNota] = useState<number | null>(null);
-  const [comentario, setComentario] = useState("");
-  const [enviado, setEnviado] = useState(false);
-  const [enviando, setEnviando] = useState(false);
+  const [motivo, setMotivo] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [credito, setCredito] = useState(0);
+  const [saiu, setSaiu] = useState(false);
 
   useEffect(() => {
     (async () => {
-      const { data, error } = await (supabase as any).rpc("get_nps_by_token", { p_token: token });
-      const row = Array.isArray(data) ? data[0] : data;
-      if (error || !row) setErro("Link inválido ou expirado.");
-      else if (row.respondido_em)
-        setErro("Esta pesquisa já foi respondida. Obrigado pelo seu tempo! 💚");
-      else setInfo(row);
+      const { data, error } = await rpc("get_nps_info", { p_token: token });
+      if (error || !data) setErro("Link inválido ou expirado.");
+      else if ((data as Info).respondido)
+        setErro("Esta pesquisa já foi respondida. Obrigada pelo seu tempo!");
+      else setInfo(data as Info);
       setLoading(false);
     })();
   }, [token]);
 
-  const enviar = async () => {
+  const continuar = async () => {
     if (nota === null) return;
-    setEnviando(true);
-    const { data, error } = await (supabase as any).rpc("responder_nps", {
+    setBusy(true);
+    const { data, error } = await rpc("responder_nps_v2", {
       p_token: token,
       p_nota: nota,
-      p_comentario: comentario || "",
+      p_comentario: "",
     });
-    setEnviando(false);
-    if (error) {
-      setErro(error.message);
-      return;
-    }
-    if (data === false) {
+    setBusy(false);
+    if (error || !data?.ok) {
       setErro("Link inválido ou já respondido.");
       return;
     }
-    setEnviado(true);
+    setCredito(data.credito_cents ?? 0);
+    setPasso(2);
   };
 
-  if (loading)
-    return (
-      <div className="min-h-screen flex items-center justify-center text-slate-500">
-        Carregando…
-      </div>
-    );
+  const enviarMotivo = async (pular: boolean) => {
+    if (!pular && motivo.trim()) {
+      setBusy(true);
+      await rpc("comentar_nps", { p_token: token, p_comentario: motivo.trim() });
+      setBusy(false);
+    }
+    setPasso(3);
+  };
+
+  const sair = async () => {
+    const { data } = await rpc("sair_da_lista_nps", { p_token: token });
+    if (data) setSaiu(true);
+  };
+
+  const loja = info?.loja ?? "a loja";
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-emerald-50 flex items-center justify-center p-4">
-      <Card className="max-w-xl w-full shadow-2xl rounded-3xl border-none">
-        <CardContent className="p-8 sm:p-10">
-          {erro && (
-            <div className="text-center py-8 space-y-2">
-              <Heart className="w-12 h-12 text-rose-400 mx-auto" />
-              <p className="text-slate-600">{erro}</p>
+    <div className="flex min-h-screen items-start justify-center bg-[#F6F7F9] px-4 py-8 font-sans text-[#101828]">
+      <div className="w-full max-w-sm rounded-2xl border border-[#E4E7EC] bg-white p-6 shadow-sm">
+        <div className="mb-5 text-center text-sm font-semibold tracking-wide text-[#1A56DB]">
+          {info?.loja ?? "Pesquisa de satisfação"}
+        </div>
+
+        {loading && <p className="py-10 text-center text-sm text-[#667085]">Carregando…</p>}
+
+        {!loading && erro && <p className="py-10 text-center text-[#475467]">{erro}</p>}
+
+        {!loading && !erro && passo === 1 && (
+          <div className="space-y-4">
+            <h1 className="text-xl font-semibold">
+              Como foi sua compra{info?.nome ? `, ${info.nome}` : ""}?
+            </h1>
+            <p className="text-sm text-[#475467]">
+              De 0 a 10, quanto você indicaria a {loja} para uma amiga?
+            </p>
+            <div className="grid grid-cols-6 gap-2">
+              {Array.from({ length: 11 }, (_, n) => (
+                <button
+                  key={n}
+                  type="button"
+                  aria-label={`Nota ${n}`}
+                  aria-pressed={nota === n}
+                  onClick={() => setNota(n)}
+                  className={
+                    "aspect-square rounded-lg border text-base font-semibold " +
+                    (nota === n
+                      ? "border-[#101828] bg-[#101828] text-white"
+                      : "border-[#E4E7EC] bg-white text-[#344054]")
+                  }
+                >
+                  {n}
+                </button>
+              ))}
             </div>
-          )}
-
-          {!erro && enviado && (
-            <div className="text-center py-8 space-y-3">
-              <CheckCircle2 className="w-16 h-16 text-emerald-500 mx-auto" />
-              <h2 className="text-2xl font-black text-slate-900">Obrigado! 💚</h2>
-              <p className="text-slate-500">
-                Sua avaliação foi registrada. Sua opinião nos ajuda a melhorar cada vez mais.
-              </p>
+            <div className="flex justify-between text-xs text-[#667085]">
+              <span>Nada provável</span>
+              <span>Muito provável</span>
             </div>
-          )}
+            <button
+              type="button"
+              disabled={nota === null || busy}
+              onClick={continuar}
+              className="h-11 w-full rounded-lg bg-[#1A56DB] font-semibold text-white disabled:opacity-50"
+            >
+              {busy ? "Enviando…" : "Continuar"}
+            </button>
+          </div>
+        )}
 
-          {!erro && !enviado && (
-            <>
-              <div className="text-center mb-6">
-                <div className="inline-flex w-12 h-12 rounded-2xl bg-blue-100 items-center justify-center mb-3">
-                  <Heart className="w-6 h-6 text-blue-600" />
-                </div>
-                <h1 className="text-2xl sm:text-3xl font-black text-slate-900 leading-tight">
-                  Em uma escala de 0 a 10,
-                </h1>
-                <p className="text-2xl sm:text-3xl font-black text-slate-900 leading-tight">
-                  o quanto você recomendaria a nossa loja?
-                </p>
-                <p className="text-sm text-slate-500 mt-3">
-                  Sua resposta é anônima e leva menos de 1 minuto.
-                </p>
-              </div>
+        {!loading && !erro && passo === 2 && (
+          <div className="space-y-4">
+            <h1 className="text-xl font-semibold">Obrigada! Quer contar o motivo?</h1>
+            <textarea
+              value={motivo}
+              onChange={(e) => setMotivo(e.target.value)}
+              maxLength={1000}
+              rows={4}
+              placeholder="Escreva aqui, se quiser…"
+              className="w-full rounded-lg border border-[#E4E7EC] p-3 text-sm outline-none focus:ring-2 focus:ring-[#1A56DB]"
+            />
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => enviarMotivo(false)}
+              className="h-11 w-full rounded-lg bg-[#1A56DB] font-semibold text-white disabled:opacity-50"
+            >
+              Enviar
+            </button>
+            <button
+              type="button"
+              onClick={() => enviarMotivo(true)}
+              className="w-full text-sm font-medium text-[#667085] hover:underline"
+            >
+              Pular
+            </button>
+          </div>
+        )}
 
-              <div className="grid grid-cols-11 gap-1.5 mb-2">
-                {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => (
-                  <button
-                    key={n}
-                    onClick={() => setNota(n)}
-                    className={`aspect-square rounded-xl border-2 font-black text-sm sm:text-base transition transform hover:scale-105 ${colorFor(n, nota ?? -1)}`}
-                  >
-                    {n}
-                  </button>
-                ))}
-              </div>
-              <div className="flex justify-between text-[10px] sm:text-xs text-slate-400 font-bold mb-6 px-1">
-                <span>Não recomendaria</span>
-                <span>Recomendaria muito</span>
-              </div>
-
-              {nota !== null && (
-                <div className="mb-4 text-center">
-                  <span
-                    className={`inline-block px-3 py-1 rounded-full text-xs font-black ${
-                      nota <= 6
-                        ? "bg-rose-100 text-rose-700"
-                        : nota <= 8
-                          ? "bg-amber-100 text-amber-700"
-                          : "bg-emerald-100 text-emerald-700"
-                    }`}
-                  >
-                    {labelFor(nota)}
-                  </span>
-                </div>
+        {!loading && !erro && passo === 3 && (
+          <div className="space-y-4 text-center">
+            <h1 className="text-xl font-semibold">Muito obrigada!</h1>
+            <p className="text-sm text-[#475467]">
+              Sua opinião ajuda a {loja} a melhorar.
+              {credito > 0 && (
+                <>
+                  {" "}
+                  Como agradecimento, você ganhou <b>{brl(credito)} de crédito</b> para a próxima
+                  compra.
+                </>
               )}
-
-              <Textarea
-                placeholder={
-                  nota !== null && nota <= 6
-                    ? "O que podemos melhorar? (sua opinião é muito importante)"
-                    : "Deixe um comentário (opcional)"
-                }
-                value={comentario}
-                onChange={(e) => setComentario(e.target.value)}
-                className="mb-4 rounded-xl"
-                rows={3}
-              />
-
-              <Button
-                className="w-full font-black h-12 rounded-xl"
-                size="lg"
-                disabled={nota === null || enviando}
-                onClick={enviar}
-              >
-                {enviando ? "Enviando…" : "Enviar avaliação"}
-              </Button>
-            </>
-          )}
-        </CardContent>
-      </Card>
+            </p>
+            <p className="text-xs text-[#667085]">
+              {saiu ? (
+                `Pronto, você não receberá mais mensagens da ${loja}.`
+              ) : (
+                <>
+                  Não quer mais receber mensagens da {loja}?{" "}
+                  <button
+                    type="button"
+                    onClick={sair}
+                    className="font-semibold text-[#1A56DB] underline"
+                  >
+                    Sair da lista
+                  </button>
+                </>
+              )}
+            </p>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
