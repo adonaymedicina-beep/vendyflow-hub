@@ -118,18 +118,7 @@ function ComprasPage() {
     },
   });
 
-  const qcPage = useQueryClient();
-  const receber = async (id: string) => {
-    const { error } = await supabase.rpc("fn_registrar_entrada_compra", { p_compra_id: id });
-    if (error) return toast.error(error.message);
-    await supabase
-      .from("compras")
-      .update({ status: "recebida" } as any)
-      .eq("id", id);
-    toast.success("Mercadoria recebida e estoque atualizado.");
-    qcPage.invalidateQueries({ queryKey: ["compras"] });
-    qcPage.invalidateQueries({ queryKey: ["produtos"] });
-  };
+  const [receberId, setReceberId] = React.useState<string | null>(null);
 
   return (
     <div className="space-y-5">
@@ -179,9 +168,11 @@ function ComprasPage() {
                   <span className="font-semibold">{brl(c.valor_total_cents ?? 0)}</span>,
                   c.processada ? (
                     <Pill tone="green">Recebido</Pill>
-                  ) : c.status === "a_caminho" ? (
+                  ) : c.status === "a_caminho" || c.status === "parcial" ? (
                     <div className="flex flex-col items-start gap-1">
-                      <Pill tone="blue">A caminho</Pill>
+                      <Pill tone={c.status === "parcial" ? "violet" : "blue"}>
+                        {c.status === "parcial" ? "Parcial" : "A caminho"}
+                      </Pill>
                       {c.previsao_chegada && (
                         <span className="text-[11px] text-[#667085]">
                           até{" "}
@@ -191,9 +182,9 @@ function ComprasPage() {
                       <button
                         type="button"
                         className="text-[12px] font-medium text-[#1A56DB] hover:underline"
-                        onClick={() => receber(c.id)}
+                        onClick={() => setReceberId(c.id)}
                       >
-                        Marcar como recebida
+                        Receber
                       </button>
                     </div>
                   ) : (
@@ -235,6 +226,7 @@ function ComprasPage() {
       {dialogOpen && (
         <NovaCompraDialog open={dialogOpen} onOpenChange={setDialogOpen} tenantId={tenantId} />
       )}
+      <ReceberCompraDialog compraId={receberId} onClose={() => setReceberId(null)} />
     </div>
   );
 }
@@ -259,6 +251,122 @@ function EmptyState({ onNew }: { onNew: () => void }) {
         Nova Compra
       </Button>
     </div>
+  );
+}
+
+// ---------- Dialog receber compra (total ou parcial) ----------
+function ReceberCompraDialog({
+  compraId,
+  onClose,
+}: {
+  compraId: string | null;
+  onClose: () => void;
+}) {
+  const qc = useQueryClient();
+  const [qtds, setQtds] = React.useState<Record<string, string>>({});
+  const [saving, setSaving] = React.useState(false);
+  const { data: itens = [] } = useQuery({
+    queryKey: ["compra-itens-receber", compraId],
+    enabled: !!compraId,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("compras_itens")
+        .select(
+          "id, quantidade, quantidade_recebida, produto_variantes(nome, cor, tamanho, produtos(nome))",
+        )
+        .eq("compra_id", compraId!);
+      if (error) throw error;
+      return (data as any[]) ?? [];
+    },
+  });
+  React.useEffect(() => {
+    const init: Record<string, string> = {};
+    (itens as any[]).forEach((i) => (init[i.id] = String(i.quantidade - i.quantidade_recebida)));
+    setQtds(init);
+  }, [itens]);
+
+  const enviar = async (tudo: boolean) => {
+    if (!compraId) return;
+    setSaving(true);
+    const payload = tudo
+      ? null
+      : (itens as any[]).map((i) => ({
+          item_id: i.id,
+          quantidade: Math.max(0, parseInt(qtds[i.id] || "0", 10) || 0),
+        }));
+    const { data, error } = await supabase.rpc("receber_compra" as any, {
+      p_compra_id: compraId,
+      p_itens: payload,
+    });
+    setSaving(false);
+    if (error) return toast.error(error.message);
+    toast.success(
+      (data as any)?.status === "parcial"
+        ? "Recebimento parcial registrado. O restante continua a caminho."
+        : "Mercadoria recebida e estoque atualizado.",
+    );
+    qc.invalidateQueries({ queryKey: ["compras"] });
+    qc.invalidateQueries({ queryKey: ["produtos"] });
+    onClose();
+  };
+
+  return (
+    <Dialog open={!!compraId} onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-w-xl max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle className="font-semibold text-lg">Receber mercadoria</DialogTitle>
+        </DialogHeader>
+        <p className="text-sm text-[#667085]">
+          Informe quanto chegou de cada peça. O que faltar continua a caminho.
+        </p>
+        <div className="space-y-2">
+          {(itens as any[]).map((i) => {
+            const v = i.produto_variantes;
+            const falta = i.quantidade - i.quantidade_recebida;
+            return (
+              <div
+                key={i.id}
+                className="flex items-center justify-between gap-3 border-b border-[#EAECF0] pb-2 text-sm"
+              >
+                <div className="min-w-0">
+                  <div className="truncate font-medium">
+                    {v?.produtos?.nome ?? v?.nome ?? "Peça"}
+                  </div>
+                  <div className="text-xs text-[#667085]">
+                    {[v?.cor, v?.tamanho].filter(Boolean).join(" · ")} · pedido {i.quantidade}, já
+                    recebido {i.quantidade_recebida}
+                  </div>
+                </div>
+                {falta > 0 ? (
+                  <input
+                    type="number"
+                    min={0}
+                    max={falta}
+                    value={qtds[i.id] ?? ""}
+                    onChange={(e) => setQtds({ ...qtds, [i.id]: e.target.value })}
+                    className="h-9 w-20 rounded border border-[#D0D5DD] px-2 text-center"
+                  />
+                ) : (
+                  <span className="text-xs text-[#067647]">completo</span>
+                )}
+              </div>
+            );
+          })}
+        </div>
+        <DialogFooter className="mt-4 gap-2">
+          <Button variant="outline" disabled={saving} onClick={() => enviar(true)}>
+            Receber tudo que falta
+          </Button>
+          <Button
+            disabled={saving}
+            onClick={() => enviar(false)}
+            className="bg-[#1A56DB] hover:bg-[#1A44B4]"
+          >
+            Receber o que digitei
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
 

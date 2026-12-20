@@ -103,7 +103,23 @@ export const PosWizard = ({ modo = "classico" }: { modo?: "classico" | "novo" })
   }, [tenantId, clienteSelecionado?.id]);
 
   const [clientes, setClientes] = useState<any[]>([]);
-  const [produtos, setProdutos] = useState<any[]>([]);
+  const [produtosBase, setProdutos] = useState<any[]>([]);
+  const [reservasAtivas, setReservasAtivas] = useState<any[]>([]);
+  // Estoque disponível = estoque − reservas de OUTRAS clientes (a cliente que reservou pode comprar a própria peça).
+  const produtos = React.useMemo(() => {
+    const porVariante = new Map<string, number>();
+    reservasAtivas.forEach((r: any) => {
+      if (clienteSelecionado?.id && r.cliente_id === clienteSelecionado.id) return;
+      porVariante.set(r.variante_id, (porVariante.get(r.variante_id) ?? 0) + (r.quantidade ?? 0));
+    });
+    return produtosBase.map((p: any) => ({
+      ...p,
+      variantes: (p.variantes || []).map((v: any) => ({
+        ...v,
+        estoque: Math.max(0, (v.estoque_fisico ?? v.estoque ?? 0) - (porVariante.get(v.id) ?? 0)),
+      })),
+    }));
+  }, [produtosBase, reservasAtivas, clienteSelecionado?.id]);
   const [vendedores, setVendedores] = useState<any[]>([]);
 
   useEffect(() => {
@@ -190,25 +206,19 @@ export const PosWizard = ({ modo = "classico" }: { modo?: "classico" | "novo" })
 
       if (prodsErr) throw prodsErr;
       if (prods) {
-        // Peças reservadas por clientes não podem ser vendidas a outra pessoa:
-        // o PDV mostra o estoque disponível (estoque − reservas ativas).
-        const reservadas = new Map<string, number>();
         const { data: res } = await supabase
           .from("reservas_pecas")
-          .select("variante_id, quantidade")
+          .select("variante_id, cliente_id, quantidade")
           .eq("tenant_id", tid)
           .eq("status", "ativa")
           .gt("expira_em", new Date().toISOString());
-        (res ?? []).forEach((r: any) =>
-          reservadas.set(r.variante_id, (reservadas.get(r.variante_id) ?? 0) + (r.quantidade ?? 0)),
-        );
+        setReservasAtivas(res ?? []);
         setProdutos(
           prods.map((p: any) => ({
             ...p,
             variantes: (p.produto_variantes || []).map((v: any) => ({
               ...v,
               estoque_fisico: v.estoque,
-              estoque: Math.max(0, (v.estoque ?? 0) - (reservadas.get(v.id) ?? 0)),
             })),
           })),
         );
