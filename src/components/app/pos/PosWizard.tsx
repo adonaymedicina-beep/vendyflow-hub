@@ -5,6 +5,7 @@
  * Fluxo: Cliente → Produtos → Carrinho → Finalização (aba Pagamento removida).
  */
 
+import { useNavigate } from "@tanstack/react-router";
 import { useBrindesAtivos } from "@/components/brindes/BrindesPanel";
 import React, { useState, useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -37,6 +38,7 @@ export const PosWizard = ({ modo = "classico" }: { modo?: "classico" | "novo" })
   const [formaRapida, setFormaRapida] = useState<string>("dinheiro");
   const { tenantId } = useTenant();
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
   const [currentStep, setCurrentStep] = useState(1);
   const [loading, setLoading] = useState(false);
   const [vendaNumero, setVendaNumero] = useState<string | null>(null);
@@ -297,7 +299,14 @@ export const PosWizard = ({ modo = "classico" }: { modo?: "classico" | "novo" })
 
   const handleNext = () =>
     setCurrentStep((prev) => (novo ? steps.length : Math.min(prev + 1, steps.length)));
-  const handleBack = () => setCurrentStep((prev) => Math.max(prev - 1, 1));
+  const handleBack = () => {
+    // Na primeira etapa não há etapa anterior: o botão sai do PDV em vez de ficar sem efeito.
+    if (currentStep <= 1) {
+      navigate({ to: "/app/hoje" });
+      return;
+    }
+    setCurrentStep((prev) => Math.max(prev - 1, 1));
+  };
 
   const subtotalBruto = cart.reduce((acc, i) => acc + i.preco_unitario * i.quantidade, 0);
 

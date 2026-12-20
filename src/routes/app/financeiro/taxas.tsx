@@ -33,6 +33,7 @@ function TaxasMaquininhas() {
   const { tenantId } = useTenant();
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [editando, setEditando] = useState<string | null>(null);
   const [form, setForm] = useState({
     nome_maquininha: "",
     taxa_pix: "0",
@@ -199,8 +200,30 @@ function TaxasMaquininhas() {
   async function salvar() {
     if (!tenantId) return;
     if (!form.nome_maquininha.trim()) return toast.error("Informe o nome da maquininha");
+    const campos = [
+      form.taxa_pix,
+      form.taxa_debito,
+      form.taxa_credito_vista,
+      form.taxa_credito_2_3,
+      form.taxa_credito_4_6,
+      form.taxa_credito_7_12,
+    ].filter((v) => v !== "");
+    if (
+      campos.some(
+        (v) => !Number.isFinite(parseFloat(v)) || parseFloat(v) < 0 || parseFloat(v) > 100,
+      )
+    )
+      return toast.error("As taxas devem estar entre 0% e 100%");
+    const nomeNovo = form.nome_maquininha.trim();
+    const antigas = editando ? (taxasRaw ?? []).filter((t) => t.nome_maquininha === editando) : [];
+    if (
+      (!editando || nomeNovo.toLowerCase() !== editando.toLowerCase()) &&
+      (taxasRaw ?? []).some((t) => t.nome_maquininha.toLowerCase() === nomeNovo.toLowerCase())
+    )
+      return toast.error("Já existe uma maquininha com esse nome");
     setSaving(true);
-    const base = { tenant_id: tenantId, nome_maquininha: form.nome_maquininha.trim() };
+    const ativoAtual = antigas.length ? antigas.every((t) => t.ativo !== false) : true;
+    const base = { tenant_id: tenantId, nome_maquininha: nomeNovo, ativo: ativoAtual };
     const inserts: any[] = [
       { ...base, metodo: "pix", parcelas: 1, taxa_porcentagem: parseFloat(form.taxa_pix || "0") },
     ];
@@ -240,11 +263,38 @@ function TaxasMaquininhas() {
         taxa_porcentagem: parseFloat(form.taxa_credito_7_12),
       });
 
+    // Preserva a taxa fixa já cadastrada para a mesma faixa.
+    for (const ins of inserts) {
+      const ant = antigas.find(
+        (t) => t.metodo === ins.metodo && (t.parcelas ?? 1) === ins.parcelas,
+      );
+      if (ant && (ant as any).taxa_fixa_centavos)
+        ins.taxa_fixa_centavos = (ant as any).taxa_fixa_centavos;
+    }
     const { error } = await supabase.from("financeiro_taxas_maquininhas").insert(inserts);
+    if (error) {
+      setSaving(false);
+      return toast.error(error.message);
+    }
+    if (antigas.length) {
+      const { error: delErr } = await supabase
+        .from("financeiro_taxas_maquininhas")
+        .delete()
+        .eq("tenant_id", tenantId)
+        .in(
+          "id",
+          antigas.map((t) => t.id),
+        );
+      if (delErr) {
+        setSaving(false);
+        refetch();
+        return toast.error("Salvou as novas taxas, mas não removeu as antigas: " + delErr.message);
+      }
+    }
     setSaving(false);
-    if (error) return toast.error(error.message);
-    toast.success("Maquininha cadastrada!");
+    toast.success(editando ? "Maquininha atualizada!" : "Maquininha cadastrada!");
     setOpen(false);
+    setEditando(null);
     setForm({
       nome_maquininha: "",
       taxa_pix: "0",
@@ -255,6 +305,48 @@ function TaxasMaquininhas() {
       taxa_credito_7_12: "",
     });
     refetch();
+  }
+
+  function novaMaquininha() {
+    setEditando(null);
+    setForm({
+      nome_maquininha: "",
+      taxa_pix: "0",
+      taxa_debito: "",
+      taxa_credito_vista: "",
+      taxa_credito_2_3: "",
+      taxa_credito_4_6: "",
+      taxa_credito_7_12: "",
+    });
+    setOpen(true);
+  }
+
+  function abrirEdicao(nome: string) {
+    const linhas = (taxasRaw ?? []).filter((t) => t.nome_maquininha === nome);
+    const f = {
+      nome_maquininha: nome,
+      taxa_pix: "0",
+      taxa_debito: "",
+      taxa_credito_vista: "",
+      taxa_credito_2_3: "",
+      taxa_credito_4_6: "",
+      taxa_credito_7_12: "",
+    };
+    for (const t of linhas) {
+      const v = String(Number(t.taxa_porcentagem));
+      const parc = t.parcelas ?? 1;
+      if (t.metodo === "pix") f.taxa_pix = v;
+      else if (t.metodo === "debito") f.taxa_debito = v;
+      else if (t.metodo === "credito_vista") f.taxa_credito_vista = v;
+      else if (t.metodo === "credito_parcelado") {
+        if (parc <= 3) f.taxa_credito_2_3 = v;
+        else if (parc <= 6) f.taxa_credito_4_6 = v;
+        else f.taxa_credito_7_12 = v;
+      }
+    }
+    setForm(f);
+    setEditando(nome);
+    setOpen(true);
   }
 
   const mixCor: Record<string, string> = {
@@ -273,7 +365,7 @@ function TaxasMaquininhas() {
           <h1>Taxas e maquininhas</h1>
         </div>
         <Button
-          onClick={() => setOpen(true)}
+          onClick={novaMaquininha}
           className="bg-[#1A56DB] hover:bg-[#3F32C4] text-white rounded-xl h-10 font-semibold text-[13px]"
         >
           <Plus className="h-4 w-4 mr-1.5" /> Nova maquininha
@@ -320,7 +412,10 @@ function TaxasMaquininhas() {
                 automaticamente.
               </p>
               <Button
-                onClick={() => setOpen(true)}
+                onClick={() => {
+                  setEditando(null);
+                  setOpen(true);
+                }}
                 className="bg-[#1A56DB] hover:bg-[#3F32C4] text-white rounded-xl h-9 text-[13px] font-semibold"
               >
                 <Plus className="h-4 w-4 mr-1.5" /> Nova maquininha
@@ -347,8 +442,7 @@ function TaxasMaquininhas() {
                   </div>
                   <Button
                     variant="ghost"
-                    disabled
-                    title="Edição de maquininhas em breve"
+                    onClick={() => abrirEdicao(m.nome)}
                     className="h-8 text-[12px] text-slate-500 hover:bg-slate-50 font-semibold"
                   >
                     Editar
@@ -426,10 +520,18 @@ function TaxasMaquininhas() {
       </div>
 
       {/* Dialog Nova maquininha */}
-      <Dialog open={open} onOpenChange={setOpen}>
+      <Dialog
+        open={open}
+        onOpenChange={(o) => {
+          setOpen(o);
+          if (!o) setEditando(null);
+        }}
+      >
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle className="text-[16px]">Nova maquininha</DialogTitle>
+            <DialogTitle className="text-[16px]">
+              {editando ? "Editar maquininha" : "Nova maquininha"}
+            </DialogTitle>
           </DialogHeader>
 
           <div className="space-y-4">

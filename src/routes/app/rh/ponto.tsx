@@ -148,6 +148,10 @@ function PontoPage() {
       toast.error((data as any).erro);
       return;
     }
+    if (!data) {
+      toast.error("Não foi possível confirmar o registro do ponto. Tente novamente.");
+      return;
+    }
     toast.success(`Ponto: ${(data as any).slot} às ${String((data as any).hora).substring(0, 5)}`);
     load();
   };
