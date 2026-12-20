@@ -13,7 +13,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useAuth } from "@/contexts/AuthContext";
 import { useTenant } from "@/hooks/use-tenant";
 import { supabase } from "@/integrations/supabase/client";
 import {
@@ -68,7 +67,6 @@ export const Route = createFileRoute("/app/")({
 });
 
 function Dashboard() {
-  const { user } = useAuth();
   const { tenant, tenantId } = useTenant();
   const navigate = useNavigate();
   const [range, setRange] = useState<DateRange | undefined>(() => todayRange());
@@ -141,11 +139,6 @@ function Dashboard() {
 
   const hora = new Date().getHours();
   const saudacao = hora < 12 ? "Bom dia" : hora < 18 ? "Boa tarde" : "Boa noite";
-  const nomeUsuario =
-    (user?.user_metadata as any)?.full_name ||
-    (user?.user_metadata as any)?.name ||
-    user?.email?.split("@")[0] ||
-    "Lojista";
   const dataAtual = new Date().toLocaleDateString("pt-BR", { day: "numeric", month: "long" });
 
   const { data: membros } = useQuery({
@@ -185,9 +178,7 @@ function Dashboard() {
       {/* Topbar */}
       <div className="bg-white border border-[#E5E7EB] flex items-center justify-between px-5 py-2.5 gap-4 flex-wrap rounded-[14px] mx-5 mt-3">
         <div>
-          <h1 className="text-[20px] font-extrabold text-[#0D1117] leading-tight">
-            {saudacao}, {nomeUsuario}
-          </h1>
+          <h1 className="text-[20px] font-extrabold text-[#0D1117] leading-tight">{saudacao}</h1>
 
           <p className="text-[12px] text-[#6B7280]">Hoje, {dataAtual}</p>
         </div>
