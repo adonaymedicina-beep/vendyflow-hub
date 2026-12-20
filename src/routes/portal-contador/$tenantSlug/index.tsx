@@ -20,8 +20,6 @@ import {
   BarChart3,
   FileText,
   DollarSign,
-  Database,
-  Receipt,
   Download,
   AlertCircle,
   Archive,
@@ -303,34 +301,42 @@ function DashboardContador() {
     );
   }
 
+  const baixarXml = async () => {
+    try {
+      const res = await exportarXmlNotasFiscaisServer({ data: { ano: anoAtual } });
+      downloadBase64(res.contentBase64, res.filename, res.mime);
+      toast.success(
+        `ZIP gerado: ${res.baixados}/${res.total} XML(s)${res.pendentes > 0 ? ` — ${res.pendentes} pendente(s)` : ""}`,
+      );
+    } catch (e: any) {
+      toast.error(e?.message || "Erro ao exportar NFes");
+    }
+  };
+  const baixarAnual = async () => {
+    try {
+      const res = await exportarRelatorioAnualServer({ data: { ano: anoAtual } });
+      downloadBase64(res.contentBase64, res.filename, res.mime);
+      toast.success(`Relatório anual ${res.ano} gerado`);
+    } catch (e: any) {
+      toast.error(e?.message || "Erro ao gerar relatório");
+    }
+  };
   const documentos = [
     {
-      t: "Notas Fiscais (XML)",
-      d: "Exportar todas as NFes emitidas",
+      t: "Notas fiscais (XML)",
+      d: `Todas as NFes emitidas em ${anoAtual}`,
       icon: FileText,
       bg: "#EEF2FF",
       color: COLOR_PRIMARY,
+      acao: baixarXml,
     },
     {
-      t: "Extratos Bancários",
-      d: "Movimentações do período",
+      t: "Resultado do ano",
+      d: `Vendas, impostos e resumo de ${anoAtual}`,
       icon: DollarSign,
       bg: "#ECFDF5",
       color: COLOR_SUCCESS,
-    },
-    {
-      t: "GIA / SPED Parcial",
-      d: "Apuração fiscal consolidada",
-      icon: Database,
-      bg: "#FFFBEB",
-      color: COLOR_AMBER,
-    },
-    {
-      t: "Comprovantes Despesa",
-      d: "Recibos e notas digitalizadas",
-      icon: Receipt,
-      bg: "#EFF6FF",
-      color: "#1E40AF",
+      acao: baixarAnual,
     },
   ];
 
@@ -346,8 +352,11 @@ function DashboardContador() {
             <h1 className="text-xl font-semibold tracking-tight text-slate-900">
               Portal do Contador
             </h1>
-            <p className="text-xs text-slate-500">
-              Acesso restrito para auditoria, impostos e fiscal
+            <p className="flex items-center gap-2 text-xs text-slate-500">
+              <span className="rounded-full bg-slate-100 px-2 py-0.5 font-semibold text-slate-700">
+                Somente leitura
+              </span>
+              Faturamento, notas e impostos para o contador
             </p>
           </div>
         </div>
@@ -523,7 +532,7 @@ function DashboardContador() {
           <div className="rounded-xl border border-slate-100 bg-white p-5">
             <div className="mb-4">
               <h3 className="text-sm font-semibold text-slate-900">
-                Documentos do mês — {MESES_LONGO[mesAtual - 1]} {anoAtual}
+                Arquivos do mês — {MESES_LONGO[mesAtual - 1]} {anoAtual}
               </h3>
               <p className="text-[11px] text-slate-500">Arquivos disponíveis para download</p>
             </div>
@@ -546,12 +555,10 @@ function DashboardContador() {
                       <div className="text-[11px] text-slate-500 truncate">{doc.d}</div>
                     </div>
                     <button
-                      className="h-7 px-2 rounded-lg text-[10px] font-semibold text-slate-400 border border-slate-200 bg-slate-50 cursor-not-allowed"
-                      disabled
-                      title="Arquivo indisponível — solicite ao lojista o envio via bucket seguro"
-                      aria-label="Download indisponível"
+                      className="h-7 px-3 rounded-lg text-[11px] font-semibold text-white bg-slate-900 hover:bg-slate-800"
+                      onClick={doc.acao}
                     >
-                      Indisponível
+                      Baixar
                     </button>
                   </div>
                 );
