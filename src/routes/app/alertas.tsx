@@ -11,28 +11,14 @@
  */
 
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import {
-  IconAlertTriangle,
-  IconPackage,
-  IconClock,
-  IconCircleCheck,
-  IconMessageCircle,
-  IconFileText,
-} from "@tabler/icons-react";
+import { IconCircleCheck } from "@tabler/icons-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/hooks/use-tenant";
-import { PageHeader, StatStrip, V2Card } from "@/components/layout/v2";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { PageHeader, V2Card } from "@/components/layout/v2";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
 
 export const Route = createFileRoute("/app/alertas")({
   component: AlertasPage,
@@ -168,234 +154,172 @@ function AlertasPage() {
     window.open(`https://wa.me/55${num}`, "_blank");
   }
 
+  type Item = {
+    key: string;
+    area: "Estoque" | "Clientes" | "Dinheiro" | "Fiscal";
+    titulo: string;
+    detalhe: string;
+    quando: string;
+    acao: string;
+    onClick: () => void;
+  };
+  const tempo = (iso: string) => {
+    const dias = Math.floor((Date.now() - new Date(iso).getTime()) / 86400000);
+    if (dias <= 0) return "hoje";
+    if (dias === 1) return "ontem";
+    return `há ${dias} dias`;
+  };
+  const brl = (n: number) =>
+    (n / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
+  const itens: Item[] = [
+    ...(ruptura.data ?? []).map((v) => ({
+      key: "r" + v.id,
+      area: "Estoque" as const,
+      titulo: `${v.produtos?.nome ?? "Produto"}${v.nome ? " · " + v.nome : ""}: sem estoque`,
+      detalhe: "A peça acabou. Reponha antes de perder venda.",
+      quando: "agora",
+      acao: "Repor",
+      onClick: () => navigate({ to: "/app/compras" }),
+    })),
+    ...(inativos.data ?? []).map((a) => ({
+      key: "i" + a.id,
+      area: "Clientes" as const,
+      titulo: a.titulo,
+      detalhe: a.mensagem ?? `${a.clientes?.nome ?? "Cliente"} não compra há um tempo.`,
+      quando: tempo(a.created_at),
+      acao: "Chamar",
+      onClick: () => whatsapp(a.clientes?.telefone),
+    })),
+    ...(vencidas.data ?? []).map((p) => ({
+      key: "v" + p.id,
+      area: "Dinheiro" as const,
+      titulo: `Parcela vencida de ${p.clientes?.nome ?? "cliente"}`,
+      detalhe: `${brl(p.valor)} venceu em ${new Date(p.data_vencimento + "T12:00:00").toLocaleDateString("pt-BR")}.`,
+      quando: tempo(p.data_vencimento),
+      acao: "Cobrar",
+      onClick: () => whatsapp(p.clientes?.telefone),
+    })),
+    ...(fiscalLimite.data
+      ? [
+          {
+            key: "f",
+            area: "Fiscal" as const,
+            titulo: fiscalLimite.data.critico
+              ? "Limite de notas fiscais atingido"
+              : "Limite de notas fiscais quase no fim",
+            detalhe: `${fiscalLimite.data.usadas} de ${fiscalLimite.data.limite} notas usadas neste mês.`,
+            quando: "este mês",
+            acao: "Ver fiscal",
+            onClick: () => navigate({ to: "/app/configuracoes/fiscal" }),
+          },
+        ]
+      : []),
+  ];
+  const areas = ["Estoque", "Clientes", "Dinheiro", "Equipe", "Sistema", "Fiscal"] as const;
+  const [filtro, setFiltro] = useState<"Todos" | (typeof areas)[number]>("Todos");
+  const visiveis = itens.filter((i) => filtro === "Todos" || i.area === filtro);
+  const tom: Record<string, string> = {
+    Estoque: "bg-[#FEF0C7] text-[#93370D]",
+    Clientes: "bg-[#EEF3FF] text-[#1A44B4]",
+    Dinheiro: "bg-[#FEE4E2] text-[#B42318]",
+    Fiscal: "bg-[#F2F4F7] text-[#344054]",
+    Equipe: "bg-[#ECFDF3] text-[#067647]",
+    Sistema: "bg-[#F4F3FF] text-[#5925DC]",
+  };
+  const carregando = inativos.isLoading || ruptura.isLoading || vencidas.isLoading;
+  const marcarLidos = async () => {
+    const ids = (inativos.data ?? []).map((a) => a.id);
+    if (!ids.length)
+      return toast.info("Nada para marcar: só alertas de clientes podem ser dispensados.");
+    for (const id of ids) await resolver.mutateAsync(id);
+  };
+
   return (
     <div className="space-y-5">
-      <PageHeader title="Alertas" sub="Tudo o que pede sua atenção na loja." />
-
-      <StatStrip
-        items={[
-          ["Alertas abertos", String(totalAlertas)],
-          ["Clientes inativos", String(totalInativos)],
-          ["Estoque em ruptura", String(totalRuptura)],
-          ["Parcelas vencidas", String(totalVencidas)],
-        ]}
+      <PageHeader
+        title="Alertas"
+        sub="Tudo que pede atenção, em ordem de urgência."
+        actions={
+          <Button
+            variant="outline"
+            className="h-10 rounded-lg"
+            onClick={() => navigate({ to: "/app/configuracoes" })}
+          >
+            Configurar avisos
+          </Button>
+        }
       />
 
-      {totalAlertas === 0 && !inativos.isLoading && !ruptura.isLoading && !vencidas.isLoading ? (
-        <V2Card title="Tudo em dia">
+      <div className="flex flex-wrap gap-2">
+        {(["Todos", ...areas] as const).map((f) => {
+          const n = f === "Todos" ? itens.length : itens.filter((i) => i.area === f).length;
+          return (
+            <button
+              key={f}
+              onClick={() => setFiltro(f)}
+              className={`rounded-full border px-3.5 py-1.5 text-sm font-medium ${
+                filtro === f
+                  ? "border-[#101828] bg-[#101828] text-white"
+                  : "border-[#D0D5DD] bg-white text-[#344054]"
+              }`}
+            >
+              {f} {n > 0 && n}
+            </button>
+          );
+        })}
+      </div>
+
+      <V2Card
+        title="Precisam de você"
+        right={
+          <button className="text-[13px] text-[#667085] hover:underline" onClick={marcarLidos}>
+            Marcar tudo como lido
+          </button>
+        }
+      >
+        {carregando ? (
+          <p className="py-6 text-center text-sm text-[#667085]">Carregando…</p>
+        ) : visiveis.length === 0 ? (
           <div className="flex items-center gap-3 py-4 text-sm text-[#475467]">
             <IconCircleCheck stroke={1.5} className="h-8 w-8 text-emerald-500" />
-            Nenhum alerta pendente. Quando algo pedir sua atenção, aparece aqui.
+            Nada pendente aqui. Quando algo pedir sua atenção, aparece nesta lista.
           </div>
-        </V2Card>
-      ) : (
-        <Accordion
-          type="multiple"
-          defaultValue={["inativos", "ruptura", "vencidas"]}
-          className="space-y-3"
-        >
-          <AccordionItem
-            value="inativos"
-            className="rounded-xl border border-[#E4E7EC] bg-white px-4"
-          >
-            <AccordionTrigger className="hover:no-underline">
-              <div className="flex items-center gap-3">
-                <IconAlertTriangle stroke={1.5} className="w-5 h-5 text-amber-500" />
-                <span className="font-semibold text-[#101828]">Clientes Inativos</span>
-                <Badge className="bg-amber-100 text-amber-700 font-black">{totalInativos}</Badge>
-              </div>
-            </AccordionTrigger>
-            <AccordionContent>
-              {totalInativos === 0 ? (
-                <p className="text-slate-400 font-bold text-sm py-2">Nenhum cliente inativo.</p>
-              ) : (
-                <div className="space-y-2 pb-2">
-                  {inativos.data!.map((a) => (
-                    <div
-                      key={a.id}
-                      className="flex items-center justify-between p-3 rounded-xl border border-slate-200"
-                    >
-                      <div className="min-w-0">
-                        <div className="font-black truncate">{a.clientes?.nome ?? "Cliente"}</div>
-                        <div className="text-xs font-bold text-slate-500">{a.titulo}</div>
-                      </div>
-                      <div className="flex gap-2 shrink-0">
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => whatsapp(a.clientes?.telefone)}
-                        >
-                          <IconMessageCircle stroke={1.5} className="w-4 h-4" />
-                        </Button>
-                        <Button
-                          size="sm"
-                          onClick={() => resolver.mutate(a.id)}
-                          disabled={resolver.isPending}
-                        >
-                          Resolver
-                        </Button>
-                      </div>
-                    </div>
-                  ))}
+        ) : (
+          <div>
+            {visiveis.map((i) => (
+              <div
+                key={i.key}
+                className="flex items-start gap-3 border-b border-[#EAECF0] py-3 last:border-0"
+              >
+                <span
+                  className={`mt-0.5 shrink-0 rounded px-2 py-0.5 text-[11px] font-medium ${tom[i.area]}`}
+                >
+                  {i.area}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="font-semibold text-[#101828]">{i.titulo}</div>
+                  <div className="text-[13px] text-[#667085]">{i.detalhe}</div>
                 </div>
-              )}
-            </AccordionContent>
-          </AccordionItem>
-
-          <AccordionItem
-            value="ruptura"
-            className="rounded-xl border border-[#E4E7EC] bg-white px-4"
-          >
-            <AccordionTrigger className="hover:no-underline">
-              <div className="flex items-center gap-3">
-                <IconPackage stroke={1.5} className="w-5 h-5 text-red-500" />
-                <span className="font-semibold text-[#101828]">Estoque em Ruptura</span>
-                <Badge className="bg-red-100 text-red-700 font-black">{totalRuptura}</Badge>
-              </div>
-            </AccordionTrigger>
-            <AccordionContent>
-              {totalRuptura === 0 ? (
-                <p className="text-slate-400 font-bold text-sm py-2">Tudo abastecido.</p>
-              ) : (
-                <div className="space-y-2 pb-2">
-                  {ruptura.data!.map((v) => (
-                    <div
-                      key={v.id}
-                      className="flex items-center justify-between p-3 rounded-xl border border-slate-200"
-                    >
-                      <div className="min-w-0">
-                        <div className="font-black truncate">{v.produtos?.nome ?? "Produto"}</div>
-                        <div className="text-xs font-bold text-slate-500">
-                          {v.nome} · Estoque: 0
-                        </div>
-                      </div>
-                      <div className="flex gap-2 shrink-0 items-center">
-                        <Badge className="bg-red-500 text-white font-black">RUPTURA</Badge>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => navigate({ to: "/app/produtos" })}
-                        >
-                          Ver
-                        </Button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </AccordionContent>
-          </AccordionItem>
-
-          <AccordionItem
-            value="vencidas"
-            className="rounded-xl border border-[#E4E7EC] bg-white px-4"
-          >
-            <AccordionTrigger className="hover:no-underline">
-              <div className="flex items-center gap-3">
-                <IconClock stroke={1.5} className="w-5 h-5 text-rose-500" />
-                <span className="font-semibold text-[#101828]">Contas Vencidas</span>
-                <Badge className="bg-rose-100 text-rose-700 font-black">{totalVencidas}</Badge>
-              </div>
-            </AccordionTrigger>
-            <AccordionContent>
-              {totalVencidas === 0 ? (
-                <p className="text-slate-400 font-bold text-sm py-2">Nenhuma parcela vencida.</p>
-              ) : (
-                <div className="space-y-2 pb-2">
-                  {vencidas.data!.map((p) => (
-                    <div
-                      key={p.id}
-                      className="flex items-center justify-between p-3 rounded-xl border border-slate-200"
-                    >
-                      <div className="min-w-0">
-                        <div className="font-black truncate">{p.clientes?.nome ?? "Cliente"}</div>
-                        <div className="text-xs font-bold text-slate-500">
-                          Venceu em {new Date(p.data_vencimento).toLocaleDateString("pt-BR")} · R${" "}
-                          {(Number(p.valor) / 100).toFixed(2)}
-                        </div>
-                      </div>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => whatsapp(p.clientes?.telefone)}
-                      >
-                        <IconMessageCircle stroke={1.5} className="w-4 h-4 mr-1" /> Cobrar
-                      </Button>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </AccordionContent>
-          </AccordionItem>
-
-          {fiscalLimite.data && (
-            <AccordionItem
-              value="fiscal"
-              className="rounded-xl border border-[#E4E7EC] bg-white px-4"
-            >
-              <AccordionTrigger className="hover:no-underline">
-                <div className="flex items-center gap-3">
-                  <IconFileText
-                    stroke={1.5}
-                    className={`w-5 h-5 ${fiscalLimite.data.critico ? "text-red-500" : "text-amber-500"}`}
-                  />
-                  <span className="font-semibold">Limite de Notas Fiscais</span>
-                  <Badge
-                    className={`font-semibold ${fiscalLimite.data.critico ? "bg-red-100 text-red-700" : "bg-amber-100 text-amber-700"}`}
+                <div className="flex shrink-0 flex-col items-end gap-1 text-[12px] text-[#667085] sm:flex-row sm:items-center sm:gap-4">
+                  <span>{i.quando}</span>
+                  <button
+                    onClick={i.onClick}
+                    className="font-medium text-[#1A56DB] hover:underline"
                   >
-                    {fiscalLimite.data.critico ? "CRÍTICO" : "ATENÇÃO"}
-                  </Badge>
+                    {i.acao}
+                  </button>
                 </div>
-              </AccordionTrigger>
-              <AccordionContent>
-                <div className="p-3 rounded-xl border border-slate-200 space-y-2">
-                  <div className="flex items-center justify-between">
-                    <div className="font-semibold">
-                      {fiscalLimite.data.usadas} / {fiscalLimite.data.limite} notas emitidas no mês
-                    </div>
-                    <Badge
-                      className={`font-semibold ${fiscalLimite.data.critico ? "bg-red-500 text-white" : "bg-amber-500 text-white"}`}
-                    >
-                      {fiscalLimite.data.pct.toFixed(0)}%
-                    </Badge>
-                  </div>
-                  <div className="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
-                    <div
-                      className={`h-full ${fiscalLimite.data.critico ? "bg-red-500" : "bg-amber-500"}`}
-                      style={{ width: `${Math.min(100, fiscalLimite.data.pct)}%` }}
-                    />
-                  </div>
-                  <p className="text-xs font-bold text-slate-600">
-                    {fiscalLimite.data.critico
-                      ? "Você atingiu 100% do limite do plano. Notas excedentes serão cobradas no fechamento do mês conforme o valor por nota do seu plano."
-                      : "Você atingiu 80% do limite do plano de notas fiscais do mês. Considere fazer upgrade para evitar cobrança de excedente."}
-                  </p>
-                  <div className="flex gap-2 pt-1">
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => navigate({ to: "/app/configuracoes/fiscal" })}
-                    >
-                      Configurações fiscais
-                    </Button>
-                    <Button
-                      size="sm"
-                      onClick={() =>
-                        navigate({
-                          to: "/checkout",
-                          search: { plano: undefined, ciclo: undefined },
-                        })
-                      }
-                    >
-                      Fazer upgrade
-                    </Button>
-                  </div>
-                </div>
-              </AccordionContent>
-            </AccordionItem>
-          )}
-        </Accordion>
-      )}
+              </div>
+            ))}
+          </div>
+        )}
+      </V2Card>
+
+      <div className="rounded-xl bg-[#EEF3FF] px-4 py-3 text-[13px] text-[#1A44B4]">
+        O sino do topo mostra a quantidade. Cada alerta leva direto para a tela onde se resolve, e
+        alguns somem sozinhos quando o problema acaba.
+      </div>
     </div>
   );
 }

@@ -202,7 +202,7 @@ function HojePage() {
   const tarefas: Tarefa[] = [
     ...p.clientes.previsao_recompra.map((c) => ({
       c,
-      tag: "Vai comprar",
+      tag: "Recompra",
       cls: TAG_CLS.recompra,
       texto: `previsto para ${c.data ? new Date(c.data).toLocaleDateString("pt-BR") : "-"}`,
     })),
@@ -214,7 +214,7 @@ function HojePage() {
     })),
     ...p.clientes.inativos_valiosos.map((c) => ({
       c,
-      tag: "Cliente sumido",
+      tag: "Cliente sumida",
       cls: TAG_CLS.sumido,
       texto: `${c.dias_sem_comprar} dias sem comprar`,
     })),

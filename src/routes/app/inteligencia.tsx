@@ -1,7 +1,7 @@
 /**
  * VENDY360 — Inteligência de negócio (indicadores, clientes, estoque, caixa)
  */
-import { PageHeader } from "@/components/layout/v2";
+import { PageHeader, StatStrip } from "@/components/layout/v2";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -134,8 +134,8 @@ function InteligenciaPage() {
   return (
     <div className="space-y-5">
       <PageHeader
-        title="Análises de vendas"
-        sub="Indicadores que mostram onde está o dinheiro e onde ele está escapando."
+        title="Análises"
+        sub="O que está funcionando e onde está o dinheiro parado."
         actions={
           <Select value={dias} onValueChange={setDias}>
             <SelectTrigger className="w-44">
@@ -156,7 +156,7 @@ function InteligenciaPage() {
             value="indicadores"
             className="rounded-none border-b-2 border-transparent px-4 font-medium text-[#475467] shadow-none data-[state=active]:border-[#1A56DB] data-[state=active]:bg-transparent data-[state=active]:text-[#101828] data-[state=active]:shadow-none"
           >
-            Indicadores
+            Vendas
           </TabsTrigger>
           <TabsTrigger
             value="clientes"
@@ -168,13 +168,7 @@ function InteligenciaPage() {
             value="estoque"
             className="rounded-none border-b-2 border-transparent px-4 font-medium text-[#475467] shadow-none data-[state=active]:border-[#1A56DB] data-[state=active]:bg-transparent data-[state=active]:text-[#101828] data-[state=active]:shadow-none"
           >
-            Estoque e dinheiro parado
-          </TabsTrigger>
-          <TabsTrigger
-            value="caixa"
-            className="rounded-none border-b-2 border-transparent px-4 font-medium text-[#475467] shadow-none data-[state=active]:border-[#1A56DB] data-[state=active]:bg-transparent data-[state=active]:text-[#101828] data-[state=active]:shadow-none"
-          >
-            Caixa 30 dias
+            Estoque
           </TabsTrigger>
           <TabsTrigger
             value="previsao"
@@ -187,13 +181,23 @@ function InteligenciaPage() {
         <TabsContent value="indicadores" className="space-y-3">
           {i && (
             <>
+              <StatStrip
+                items={[
+                  ["Faturamento", formatBRL(i.receita), `${i.vendas} vendas`],
+                  [
+                    "Ticket médio",
+                    formatBRL(i.ticket_medio),
+                    `${i.itens_por_venda} itens por venda`,
+                  ],
+                  ["Clientes novas", String(c?.novos_30d ?? "—"), "nos últimos 30 dias"],
+                  [
+                    "Dinheiro parado",
+                    formatBRL(e?.capital_estoque ?? 0),
+                    "em estoque, a preço de custo",
+                  ],
+                ]}
+              />
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                <Kpi label="Faturamento" value={formatBRL(i.receita)} hint={`${i.vendas} vendas`} />
-                <Kpi
-                  label="Ticket médio"
-                  value={formatBRL(i.ticket_medio)}
-                  hint={`${i.itens_por_venda} itens por venda`}
-                />
                 <Kpi
                   label="Margem bruta"
                   value={pct(i.margem_bruta_pct)}
@@ -244,7 +248,7 @@ function InteligenciaPage() {
                 ])}
               />
               <Tabela
-                titulo="Retorno de cada régua automática"
+                titulo="Retorno das mensagens automáticas"
                 cols={["Régua", "Envios", "Compraram em 7 dias", "Receita"]}
                 rows={(i.receita_por_regua ?? []).map((x: any) => [
                   x.gatilho,
@@ -361,9 +365,6 @@ function InteligenciaPage() {
             A projeção é uma conta simples (média por dia × dias do mês). Não considera feriados,
             promoções nem sazonalidade.
           </p>
-        </TabsContent>
-
-        <TabsContent value="caixa" className="space-y-3">
           {f && (
             <>
               <Kpi
