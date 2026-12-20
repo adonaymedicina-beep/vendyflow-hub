@@ -48,3 +48,30 @@ Commits na branch `migracao-independente`. Banco e Edge Functions já estão no 
 ## 5. Ações que só o usuário pode fazer
 
 Ver seção 4 da `AUDITORIA_FINAL_VENDY360.md`.
+
+---
+
+## Rodada Z-API + Automações (20/12/2026)
+
+**Problemas reais encontrados e corrigidos**
+
+| # | Problema | Correção |
+|---|----------|----------|
+| 1 | Cron do envio chamava a Edge Function com `Authorization: Bearer service_role`, mas a função exigia `x-internal-secret`: a fila nunca era consumida | Função v4 aceita a chamada do cron (service_role) ou o segredo interno |
+| 2 | Cadastrar instância Z-API sempre falhava: `tenant_id` tinha FK para `auth.users` | FK trocada para `tenants` + instância única |
+| 3 | Criptografia dos tokens quebrada (`pgp_sym_encrypt` fora do `search_path`) | Funções corrigidas; leitura descriptografada só pelo servidor (`fn_zapi_credenciais`, service_role) |
+| 4 | Qualquer membro lia token, client-token e segredo do webhook (RLS ALL) | Tabela fechada ao navegador (SELECT só de colunas seguras); escritas só no servidor, só admin |
+| 5 | Z-API não envia cabeçalhos, então o webhook com `x-webhook-secret` nunca funcionaria | Nova rota `/api/public/whatsapp/webhook/<segredo>` (a antiga continua) |
+| 6 | Status de entrega/leitura e desconexão eram ignorados | Webhook trata `MessageStatusCallback`, `Connected/DisconnectedCallback`; fila mostra Enviada/Entregue/Lida |
+| 7 | Descadastro ("SAIR") impossível e envio de NPS legado duplicava mensagens | `fn_optout_whatsapp` (SAIR/PARAR/…; VOLTAR) e hook legado desativado |
+| 8 | Envio podia duplicar e travar em "processando" | `fn_fila_claim` atômico (SKIP LOCKED) + recuperação após 5 min |
+| 9 | 12 automações da tela sem gerador | 21 gatilhos implementados (casamento, namoro, parceiro, carrinho, cupom, indicação, pontos, NPS, CSAT, presente amiga…) |
+| 10 | Erros de envio sem explicação; falha de credencial queimava tentativas | Coluna `erro`; 400/422 definitivo, 401/403 pausa e marca desconectado, 429/5xx/timeout com espera crescente |
+
+**Proteções:** automações só olham eventos *depois* da ativação do WhatsApp (sem avalanche para clientes antigas), limite diário, 1 mensagem por cliente a cada 20 h, horário e pausa respeitados, envio só com número conectado.
+
+**Tela Conexão:** status real, "Verificar agora", QR code com atualização automática; cadastro de cliente ganhou parceiro(a), aniversário do parceiro, casamento e namoro.
+
+**Testes (banco, revertidos):** token/segredo ilegíveis para membro; INSERT direto bloqueado; claim 3+2+0 sem repetição; recuperação de travadas; desconectado/pausado não saem; status só sobe (lida > recebida), instância errada ignorada; SAIR/VOLTAR; conversa normal não descadastra; gerador de casamento (1 mensagem, 2ª execução não duplica).
+
+**Depende do dono (não é código):** colar `edge_function_url` e `service_role_key` no Vault (cron), `INTERNAL_CRON_SECRET`, cadastrar a instância em Lu › Números, escanear o QR, colar o webhook (com segredo) na Z-API em Ao receber / Status da mensagem / Ao desconectar, `ANTHROPIC_API_KEY`.

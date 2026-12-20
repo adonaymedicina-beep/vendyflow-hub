@@ -1,15 +1,11 @@
 /**
- * VENDY360-DOC — Cron: Envio de NPS
- * Arquivo: src/routes/api/public/hooks/check-nps-send.ts
+ * Cron legado: envio de NPS.
  *
- * Dispara envio de pesquisas NPS pendentes.
- *
- * Convenções deste arquivo:
- *  - Cada função handler/hook abaixo possui comentário explicando seu papel.
- *  - Chamadas a supabase.* representam acesso ao backend (Supabase).
- *  - Botões/ícones sem ação implementada são marcados com "SEM FUNÇÃO".
+ * DESATIVADO. A pesquisa NPS agora é uma automação normal (gatilho "nps"),
+ * gerada por fn_executar_automacoes e enviada pela fila — respeitando opt-out,
+ * horário, limite diário e o que o lojista ligou/desligou em Automações.
+ * Este endpoint não envia mais nada, para evitar mensagens duplicadas.
  */
-
 import { createFileRoute } from "@tanstack/react-router";
 import { requireCronSecret } from "@/lib/cron-auth.server";
 
@@ -19,61 +15,11 @@ export const Route = createFileRoute("/api/public/hooks/check-nps-send")({
       POST: async ({ request }) => {
         const guard = requireCronSecret(request);
         if (guard) return guard;
-
-        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-        const appUrl = process.env.APP_URL ?? "https://vendyflow-hub.vercel.app";
-        const nowIso = new Date().toISOString();
-
-        const start = new Date();
-        start.setDate(start.getDate() - 2);
-        start.setHours(0, 0, 0, 0);
-        const end = new Date(start);
-        end.setHours(23, 59, 59, 999);
-
-        const { data: vendas } = await supabaseAdmin
-          .from("vendas")
-          .select("id, tenant_id, cliente_id, clientes(nome, whatsapp)")
-          .eq("status", "finalizada")
-          .neq("status", "cancelada")
-          .gte("created_at", start.toISOString())
-          .lte("created_at", end.toISOString())
-          .not("cliente_id", "is", null);
-
-        let sent = 0;
-        for (const v of vendas ?? []) {
-          const cli = v.clientes as any;
-          if (!cli?.whatsapp) continue;
-
-          // Evitar duplicado
-          const { data: existente } = await supabaseAdmin
-            .from("nps_respostas")
-            .select("id")
-            .eq("venda_id", v.id)
-            .maybeSingle();
-          if (existente) continue;
-
-          const token = crypto.randomUUID();
-          await supabaseAdmin.from("nps_respostas").insert({
-            tenant_id: v.tenant_id,
-            venda_id: v.id,
-            cliente_id: v.cliente_id,
-            token,
-            nota: 0,
-          });
-
-          await supabaseAdmin.from("fila_mensagens").insert({
-            tenant_id: v.tenant_id,
-            cliente_id: v.cliente_id,
-            telefone: cli.whatsapp,
-            mensagem: `Olá ${cli.nome}! Como foi sua experiência na loja? Avalie em 1 minuto: ${appUrl}/nps/${token}`,
-            prioridade: 5,
-            status: "pendente",
-            agendado_para: nowIso,
-          });
-          sent++;
-        }
-
-        return Response.json({ ok: true, sent });
+        return Response.json({
+          ok: true,
+          deprecated: true,
+          message: "NPS agora é enviado pela automação 'nps' (fila de mensagens).",
+        });
       },
     },
   },

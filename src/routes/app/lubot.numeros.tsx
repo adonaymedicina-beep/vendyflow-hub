@@ -138,15 +138,15 @@ function NumerosPage() {
       id: inst.id,
       loja_id: inst.loja_id ?? null,
       instance_id: inst.instance_id ?? "",
-      token: inst.token ?? "",
-      client_token: inst.client_token ?? "",
+      token: "",
+      client_token: "",
       numero_whatsapp: inst.numero_whatsapp ?? "",
     });
     setDialogOpen(true);
   };
 
   const submit = () => {
-    if (!form.instance_id || !form.token || !form.client_token) {
+    if (!form.instance_id || (!form.id && (!form.token || !form.client_token))) {
       toast.error("Preencha Instance ID, Token e Client-Token");
       return;
     }
@@ -255,15 +255,25 @@ function NumerosPage() {
                 <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
                   <Webhook className="w-3 h-3 inline mr-1" /> Webhook (cole na Z-API)
                 </label>
-                <div className="flex gap-2">
-                  <Input value={inst.webhook_url} readOnly className="font-mono text-xs" />
-                  <Button size="icon" variant="outline" onClick={() => copy(inst.webhook_url)}>
-                    <Copy className="w-4 h-4" />
-                  </Button>
-                </div>
-                <p className="text-[10px] text-slate-400">
-                  Na Z-API, configure este URL em <b>Webhook → Ao receber mensagem</b>.
-                </p>
+                {inst.webhook_url ? (
+                  <>
+                    <div className="flex gap-2">
+                      <Input value={inst.webhook_url} readOnly className="font-mono text-xs" />
+                      <Button size="icon" variant="outline" onClick={() => copy(inst.webhook_url)}>
+                        <Copy className="w-4 h-4" />
+                      </Button>
+                    </div>
+                    <p className="text-[10px] text-slate-400">
+                      Na Z-API, cole este mesmo endereço em <b>Ao receber</b>,{" "}
+                      <b>Receber status da mensagem</b> e <b>Ao desconectar</b>. Ele contém um
+                      segredo: não compartilhe.
+                    </p>
+                  </>
+                ) : (
+                  <p className="text-[10px] text-slate-400">
+                    Apenas administradores veem o endereço do webhook.
+                  </p>
+                )}
               </div>
             </CardContent>
           </Card>
@@ -308,7 +318,9 @@ function NumerosPage() {
               <Input
                 value={form.token}
                 onChange={(e) => setForm({ ...form, token: e.target.value })}
-                placeholder="Token da instância Z-API"
+                placeholder={
+                  form.id ? "Deixe em branco para manter o atual" : "Token da instância Z-API"
+                }
               />
             </div>
             <div className="space-y-1">
@@ -316,7 +328,9 @@ function NumerosPage() {
               <Input
                 value={form.client_token}
                 onChange={(e) => setForm({ ...form, client_token: e.target.value })}
-                placeholder="Client-Token da conta Z-API"
+                placeholder={
+                  form.id ? "Deixe em branco para manter o atual" : "Client-Token da conta Z-API"
+                }
               />
             </div>
             <div className="space-y-1">

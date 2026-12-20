@@ -43,8 +43,19 @@ interface ClienteFormProps {
 // Schema local acrescenta data_nascimento, que não faz parte do contrato base.
 const formSchema = clienteSchema.extend({
   data_nascimento: z.string().optional().or(z.literal("")),
+  // Datas especiais usadas pelas automações de aniversário (guardadas em clientes.metadata)
+  parceiro_nome: z.string().max(80).optional().or(z.literal("")),
+  parceiro_nascimento: z.string().optional().or(z.literal("")),
+  data_casamento: z.string().optional().or(z.literal("")),
+  data_namoro: z.string().optional().or(z.literal("")),
 });
-type FormValues = ClienteInput & { data_nascimento?: string };
+type FormValues = ClienteInput & {
+  data_nascimento?: string;
+  parceiro_nome?: string;
+  parceiro_nascimento?: string;
+  data_casamento?: string;
+  data_namoro?: string;
+};
 
 const empty: FormValues = {
   nome: "",
@@ -52,6 +63,10 @@ const empty: FormValues = {
   email: "",
   whatsapp: "",
   data_nascimento: "",
+  parceiro_nome: "",
+  parceiro_nascimento: "",
+  data_casamento: "",
+  data_namoro: "",
 };
 
 export function ClienteForm({ open, onOpenChange, onSuccess }: ClienteFormProps) {
@@ -89,7 +104,17 @@ export function ClienteForm({ open, onOpenChange, onSuccess }: ClienteFormProps)
         email,
         documento,
         data_nascimento: values.data_nascimento || null,
-      });
+        metadata: Object.fromEntries(
+          (
+            [
+              ["parceiro_nome", values.parceiro_nome?.trim()],
+              ["parceiro_nascimento", values.parceiro_nascimento],
+              ["data_casamento", values.data_casamento],
+              ["data_namoro", values.data_namoro],
+            ] as const
+          ).filter(([, v]) => !!v),
+        ),
+      } as any);
 
       if (error) throw error;
 
@@ -209,6 +234,29 @@ export function ClienteForm({ open, onOpenChange, onSuccess }: ClienteFormProps)
                   className="h-12 bg-slate-50 border-none font-bold rounded-xl"
                 />
               </div>
+              {(
+                [
+                  ["parceiro_nome", "Nome do parceiro(a)", "text"],
+                  ["parceiro_nascimento", "Aniversário do parceiro(a)", "date"],
+                  ["data_casamento", "Data de casamento", "date"],
+                  ["data_namoro", "Data de namoro", "date"],
+                ] as const
+              ).map(([campo, rotulo, tipo]) => (
+                <div className="space-y-2" key={campo}>
+                  <Label
+                    htmlFor={`cli-${campo}`}
+                    className="text-xs font-black uppercase tracking-widest text-slate-400"
+                  >
+                    {rotulo}
+                  </Label>
+                  <Input
+                    id={`cli-${campo}`}
+                    type={tipo}
+                    {...register(campo)}
+                    className="h-12 bg-slate-50 border-none font-bold rounded-xl"
+                  />
+                </div>
+              ))}
             </div>
           </ScrollArea>
 

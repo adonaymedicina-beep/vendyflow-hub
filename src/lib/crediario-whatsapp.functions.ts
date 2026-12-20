@@ -80,29 +80,15 @@ export const sendCrediarioCobrancaWhatsapp = createServerFn({ method: "POST" })
       `\nQualquer dúvida é só responder por aqui. Obrigado! 💙`;
 
     // 2) Z-API do tenant — obrigatória para envio automático
-    const { data: zapi } = await supabase
-      .from("configuracoes_zapi")
-      .select("instance_id, token, client_token, is_active")
-      .eq("tenant_id", parcela.tenant_id ?? "")
-      .eq("is_active", true)
-      .maybeSingle();
-
-    if (!zapi?.instance_id || !zapi?.token || !zapi?.client_token) {
+    const { getTenantZapiCreds, sendTenantText } = await import("@/lib/zapi.server");
+    const creds = await getTenantZapiCreds(parcela.tenant_id ?? "");
+    if (!creds) {
       throw new Error("WhatsApp (Z-API) não configurado ou inativo para este tenant");
     }
 
     // 3) Envia — se falhar, NÃO atualiza status
-    const { sendTenantText } = await import("@/lib/zapi.server");
     try {
-      await sendTenantText(
-        {
-          instanceId: zapi.instance_id,
-          token: zapi.token,
-          clientToken: zapi.client_token,
-        },
-        phone,
-        message,
-      );
+      await sendTenantText(creds, phone, message);
     } catch (e: any) {
       throw new Error("Falha ao enviar via WhatsApp: " + (e?.message ?? "erro desconhecido"));
     }

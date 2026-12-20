@@ -9,6 +9,8 @@
 
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { verificarConexaoWhatsapp, gerarQrCodeWhatsapp } from "@/lib/zapi-conexao.functions";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -624,29 +626,40 @@ function AutomacaoLinha({
 }
 
 const QUANDO: Record<string, string> = {
-  aniversario: "No dia do aniversário, no horário permitido",
+  aniversario: "3 dias antes do aniversário da cliente",
   aniversario_casamento: "No dia do aniversário de casamento",
   aniversario_namoro: "No dia do aniversário de namoro",
-  boas_vindas: "Logo ao cadastrar a cliente",
+  aniversario_parceiro: "3 dias antes do aniversário do parceiro(a)",
+  boas_vindas: "Logo depois de cadastrar a cliente",
+  cliente_novo: "Logo depois de cadastrar a cliente",
   vip: "Quando a cliente vira VIP",
   agradecimento_compra: "30 minutos depois da compra",
-  nps: "2 dias depois da compra",
-  csat: "2 dias depois da compra",
+  pos_venda: "3 dias depois da compra",
+  nps: "2 dias depois da compra, com o link da pesquisa",
+  csat: "2 horas depois da compra, com o link da avaliação",
   reativacao: "Quando a cliente passa 60 dias sem comprar",
   campanha_agressiva_d90: "Quando a cliente chega a 90 dias sem comprar",
-  carrinho_abandonado: "Venda aberta e não concluída",
-  produto_disponivel: "Quando a peça da lista de espera chega",
-  encomenda_pronta: "Quando o pedido da cliente chega",
+  previsao_recompra: "Até 7 dias antes da data prevista da próxima compra",
+  carrinho_abandonado: "1 dia depois de uma venda aberta e não concluída",
+  produto_disponivel: "Quando a peça da lista de espera volta ao estoque",
+  encomenda_pronta: "Quando a encomenda passa para o status Confirmada",
   cupom_disponivel: "Quando um cupom novo é criado para ela",
-  indicacao: "Depois da compra, convidando amigas",
-  fidelidade_pontos: "Quando o saldo de pontos muda",
+  indicacao: "3 dias depois da compra, convidando amigas (uma vez por cliente)",
+  fidelidade_pontos: "Depois da compra, avisando o saldo de pontos",
+  presente_amiga: "No dia 20/07 (Dia do Amigo), para clientes do último ano",
 };
 const PARA_QUEM: Record<string, string> = {
-  aniversario: "Todas as clientes com data de nascimento cadastrada",
-  aniversario_casamento: "Quem informou a data",
-  aniversario_namoro: "Quem informou a data",
+  aniversario: "Clientes com data de nascimento cadastrada",
+  aniversario_casamento: "Quem tem a data de casamento no cadastro",
+  aniversario_namoro: "Quem tem a data de namoro no cadastro",
+  aniversario_parceiro: "Quem tem o aniversário do parceiro(a) no cadastro",
   boas_vindas: "Clientes novas que aceitam mensagens",
+  cliente_novo: "Clientes novas que aceitam mensagens",
   vip: "Clientes que viraram VIP",
+  carrinho_abandonado: "Clientes com venda aberta que não voltaram a comprar",
+  cupom_disponivel: "Clientes com cupom pessoal ativo",
+  produto_disponivel: "Clientes na lista de espera da peça",
+  encomenda_pronta: "Clientes com encomenda confirmada",
 };
 
 function EditarAutomacao({
@@ -1025,7 +1038,7 @@ function FilaHistorico({ tenantId }: { tenantId: string }) {
       const { data } = await supabase
         .from("fila_mensagens")
         .select(
-          "id,telefone,mensagem,status,agendado_para,enviado_em,tentativas,created_at,clientes(nome)",
+          "id,telefone,mensagem,status,agendado_para,enviado_em,tentativas,created_at,erro,entrega,clientes(nome)",
         )
         .eq("tenant_id", tenantId)
         .order("created_at", { ascending: false })
@@ -1036,9 +1049,9 @@ function FilaHistorico({ tenantId }: { tenantId: string }) {
   const { data: zapi } = useQuery({
     queryKey: ["zapi-numero", tenantId],
     queryFn: async () => {
-      const { data } = await supabase
+      const { data } = await (supabase as any)
         .from("configuracoes_zapi")
-        .select("numero_whatsapp,is_active")
+        .select("numero_whatsapp,is_active,conectado")
         .eq("tenant_id", tenantId)
         .order("is_active", { ascending: false })
         .limit(1)
@@ -1149,8 +1162,25 @@ function FilaHistorico({ tenantId }: { tenantId: string }) {
                     <span key="m" className="line-clamp-1 text-[#475467]">
                       {m.mensagem}
                     </span>,
-                    <span key="s" className="flex items-center gap-2">
-                      <Pill tone={st.tone}>{st.label}</Pill>
+                    <span
+                      key="s"
+                      className="flex flex-wrap items-center gap-x-2 gap-y-1"
+                      title={m.erro ?? undefined}
+                    >
+                      <Pill
+                        tone={m.status === "enviado" && m.entrega === "lida" ? "green" : st.tone}
+                      >
+                        {m.status === "enviado" && m.entrega === "lida"
+                          ? "Lida"
+                          : m.status === "enviado" && m.entrega === "recebida"
+                            ? "Entregue"
+                            : st.label}
+                      </Pill>
+                      {m.erro && (m.status === "erro" || m.status === "pendente") && (
+                        <span className="line-clamp-1 max-w-[220px] text-[11px] text-[#B42318]">
+                          {m.erro}
+                        </span>
+                      )}
                       {m.status === "erro" && (
                         <button
                           className="text-xs font-semibold text-[#1A56DB] hover:underline"
@@ -1180,7 +1210,11 @@ function FilaHistorico({ tenantId }: { tenantId: string }) {
               [
                 [
                   "Número conectado",
-                  zapi?.is_active ? zapi?.numero_whatsapp || "Conectado" : "Desconectado",
+                  zapi?.is_active && zapi?.conectado !== false
+                    ? zapi?.numero_whatsapp || "Conectado"
+                    : zapi?.is_active
+                      ? "Desconectado: reconecte"
+                      : "Não configurado",
                 ],
                 ["Na fila agora", `${naFila} mensagens`],
                 ["Enviadas hoje", `${enviadasHoje} de ${cfg.limite}`],
@@ -1213,15 +1247,56 @@ function ConexaoWhatsapp({ tenantId }: { tenantId: string }) {
   const { data = [] } = useQuery({
     queryKey: ["zapi-conexoes", tenantId],
     queryFn: async () => {
-      const { data } = await supabase
+      const { data } = await (supabase as any)
         .from("configuracoes_zapi")
-        .select("id,numero_whatsapp,is_active,modo,ia_ativa")
+        .select(
+          "id,numero_whatsapp,is_active,modo,ia_ativa,conectado,status_detalhe,status_checado_em",
+        )
         .eq("tenant_id", tenantId);
       return data ?? [];
     },
   });
-  const conta = data.find((c) => c.is_active) ?? data[0];
-  const conectado = !!conta?.is_active;
+  const conta = data.find((c: any) => c.is_active) ?? data[0];
+  const conectado = !!conta?.is_active && conta?.conectado === true;
+  const verificar = useServerFn(verificarConexaoWhatsapp);
+  const gerarQr = useServerFn(gerarQrCodeWhatsapp);
+  const [qr, setQr] = useState<string | null>(null);
+  const checar = useMutation({
+    mutationFn: () => verificar(),
+    onSuccess: (r: any) => {
+      qc.invalidateQueries({ queryKey: ["zapi-conexoes", tenantId] });
+      qc.invalidateQueries({ queryKey: ["zapi-numero", tenantId] });
+      if (!r.configurado) toast.error("Cadastre a instância Z-API em Lu › Números.");
+      else if (r.conectado) {
+        setQr(null);
+        toast.success("WhatsApp conectado");
+      } else toast.error(r.detalhe);
+    },
+    onError: (e: any) => toast.error(e?.message ?? "Não foi possível verificar"),
+  });
+  const pedirQr = useMutation({
+    mutationFn: () => gerarQr(),
+    onSuccess: (r: any) => {
+      if (!r.ok) return toast.error(r.motivo);
+      if (r.conectado) {
+        toast.success("Este número já está conectado");
+        return checar.mutate();
+      }
+      setQr(r.imagem);
+    },
+    onError: (e: any) => toast.error(e?.message ?? "Não foi possível gerar o QR code"),
+  });
+  // Com o QR na tela, confere a conexão a cada 6 s e renova o código a cada 40 s
+  useEffect(() => {
+    if (!qr) return;
+    const a = setInterval(() => checar.mutate(), 6000);
+    const b = setInterval(() => pedirQr.mutate(), 40000);
+    return () => {
+      clearInterval(a);
+      clearInterval(b);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [qr]);
   const salvar = useMutation({
     mutationFn: async () => {
       const { error } = await salvarEnvio(tenantId, f);
@@ -1258,8 +1333,12 @@ function ConexaoWhatsapp({ tenantId }: { tenantId: string }) {
       <V2Card
         title="Conexão"
         right={
-          <Pill tone={conectado ? "green" : "gray"}>
-            {conectado ? "Conectado" : "Desconectado"}
+          <Pill tone={conectado ? "green" : conta?.conectado === false ? "red" : "gray"}>
+            {conectado
+              ? "Conectado"
+              : conta?.conectado === false
+                ? "Desconectado"
+                : "Não verificado"}
           </Pill>
         }
       >
@@ -1281,16 +1360,46 @@ function ConexaoWhatsapp({ tenantId }: { tenantId: string }) {
             </li>
           ))}
         </ol>
-        <div className="mt-4 flex items-center gap-3">
-          <Link
-            to="/app/chamados/novo"
-            className="whitespace-nowrap rounded-lg border border-[#D0D5DD] bg-white px-4 py-2 text-sm font-medium text-[#344054]"
-          >
-            Pedir novo QR code
-          </Link>
-          <span className="text-xs text-[#667085]">
-            A equipe Vendy360 gera o QR code com você, por chamado.
-          </span>
+        {conta?.status_detalhe && !conectado && (
+          <p className="mt-3 text-[13px] text-[#B42318]">{conta.status_detalhe}</p>
+        )}
+        {qr && (
+          <div className="mt-4 flex flex-col items-center gap-2 rounded-xl border border-[#E4E7EC] p-4">
+            <img src={qr} alt="QR code para conectar o WhatsApp" className="h-56 w-56" />
+            <span className="text-xs text-[#667085]">
+              No celular da loja: WhatsApp › Aparelhos conectados › Conectar um aparelho
+            </span>
+          </div>
+        )}
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          {conta ? (
+            <>
+              <Button
+                variant="outline"
+                onClick={() => checar.mutate()}
+                disabled={checar.isPending}
+                className="rounded-lg"
+              >
+                {checar.isPending ? "Verificando..." : "Verificar agora"}
+              </Button>
+              {!conectado && (
+                <Button
+                  onClick={() => pedirQr.mutate()}
+                  disabled={pedirQr.isPending}
+                  className="rounded-lg"
+                >
+                  {pedirQr.isPending ? "Gerando..." : qr ? "Gerar outro QR code" : "Gerar QR code"}
+                </Button>
+              )}
+            </>
+          ) : (
+            <Link
+              to="/app/lubot/numeros"
+              className="whitespace-nowrap rounded-lg border border-[#D0D5DD] bg-white px-4 py-2 text-sm font-medium text-[#344054]"
+            >
+              Cadastrar instância Z-API
+            </Link>
+          )}
         </div>
       </V2Card>
 

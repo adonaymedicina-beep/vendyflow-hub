@@ -149,6 +149,7 @@ import { Route as AppProdutosIdEditarRouteImport } from './routes/app/produtos.$
 import { Route as AppProdutosIdHistoricoRouteImport } from './routes/app/produtos.$id.historico'
 import { Route as AppRhFuncionarioIdRouteImport } from './routes/app/rh/funcionario.$id'
 import { Route as AppRhPontoTerminalRouteImport } from './routes/app/rh/ponto.terminal'
+import { Route as ApiPublicWhatsappWebhookSecretRouteImport } from './routes/api/public/whatsapp/webhook.$secret'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -871,6 +872,12 @@ const AppRhPontoTerminalRoute = AppRhPontoTerminalRouteImport.update({
   path: '/terminal',
   getParentRoute: () => AppRhPontoRoute,
 } as any)
+const ApiPublicWhatsappWebhookSecretRoute =
+  ApiPublicWhatsappWebhookSecretRouteImport.update({
+    id: '/$secret',
+    path: '/$secret',
+    getParentRoute: () => ApiPublicWhatsappWebhookRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -1007,12 +1014,13 @@ export interface FileRoutesByFullPath {
   '/api/public/hooks/recalculate-rfv': typeof ApiPublicHooksRecalculateRfvRoute
   '/api/public/hooks/recalculate-stock': typeof ApiPublicHooksRecalculateStockRoute
   '/api/public/hooks/reset-cotas-ia': typeof ApiPublicHooksResetCotasIaRoute
-  '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
+  '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRouteWithChildren
   '/app/crm/cliente/$id': typeof AppCrmClienteIdRoute
   '/app/produtos/$id/editar': typeof AppProdutosIdEditarRoute
   '/app/produtos/$id/historico': typeof AppProdutosIdHistoricoRoute
   '/app/rh/funcionario/$id': typeof AppRhFuncionarioIdRoute
   '/app/rh/ponto/terminal': typeof AppRhPontoTerminalRoute
+  '/api/public/whatsapp/webhook/$secret': typeof ApiPublicWhatsappWebhookSecretRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -1142,12 +1150,13 @@ export interface FileRoutesByTo {
   '/api/public/hooks/recalculate-rfv': typeof ApiPublicHooksRecalculateRfvRoute
   '/api/public/hooks/recalculate-stock': typeof ApiPublicHooksRecalculateStockRoute
   '/api/public/hooks/reset-cotas-ia': typeof ApiPublicHooksResetCotasIaRoute
-  '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
+  '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRouteWithChildren
   '/app/crm/cliente/$id': typeof AppCrmClienteIdRoute
   '/app/produtos/$id/editar': typeof AppProdutosIdEditarRoute
   '/app/produtos/$id/historico': typeof AppProdutosIdHistoricoRoute
   '/app/rh/funcionario/$id': typeof AppRhFuncionarioIdRoute
   '/app/rh/ponto/terminal': typeof AppRhPontoTerminalRoute
+  '/api/public/whatsapp/webhook/$secret': typeof ApiPublicWhatsappWebhookSecretRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -1285,12 +1294,13 @@ export interface FileRoutesById {
   '/api/public/hooks/recalculate-rfv': typeof ApiPublicHooksRecalculateRfvRoute
   '/api/public/hooks/recalculate-stock': typeof ApiPublicHooksRecalculateStockRoute
   '/api/public/hooks/reset-cotas-ia': typeof ApiPublicHooksResetCotasIaRoute
-  '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
+  '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRouteWithChildren
   '/app/crm/cliente/$id': typeof AppCrmClienteIdRoute
   '/app/produtos/$id/editar': typeof AppProdutosIdEditarRoute
   '/app/produtos/$id/historico': typeof AppProdutosIdHistoricoRoute
   '/app/rh/funcionario/$id': typeof AppRhFuncionarioIdRoute
   '/app/rh/ponto/terminal': typeof AppRhPontoTerminalRoute
+  '/api/public/whatsapp/webhook/$secret': typeof ApiPublicWhatsappWebhookSecretRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -1435,6 +1445,7 @@ export interface FileRouteTypes {
     | '/app/produtos/$id/historico'
     | '/app/rh/funcionario/$id'
     | '/app/rh/ponto/terminal'
+    | '/api/public/whatsapp/webhook/$secret'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -1570,6 +1581,7 @@ export interface FileRouteTypes {
     | '/app/produtos/$id/historico'
     | '/app/rh/funcionario/$id'
     | '/app/rh/ponto/terminal'
+    | '/api/public/whatsapp/webhook/$secret'
   id:
     | '__root__'
     | '/'
@@ -1712,6 +1724,7 @@ export interface FileRouteTypes {
     | '/app/produtos/$id/historico'
     | '/app/rh/funcionario/$id'
     | '/app/rh/ponto/terminal'
+    | '/api/public/whatsapp/webhook/$secret'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -1751,7 +1764,7 @@ export interface RootRouteChildren {
   ApiPublicHooksRecalculateRfvRoute: typeof ApiPublicHooksRecalculateRfvRoute
   ApiPublicHooksRecalculateStockRoute: typeof ApiPublicHooksRecalculateStockRoute
   ApiPublicHooksResetCotasIaRoute: typeof ApiPublicHooksResetCotasIaRoute
-  ApiPublicWhatsappWebhookRoute: typeof ApiPublicWhatsappWebhookRoute
+  ApiPublicWhatsappWebhookRoute: typeof ApiPublicWhatsappWebhookRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -2736,6 +2749,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppRhPontoTerminalRouteImport
       parentRoute: typeof AppRhPontoRoute
     }
+    '/api/public/whatsapp/webhook/$secret': {
+      id: '/api/public/whatsapp/webhook/$secret'
+      path: '/$secret'
+      fullPath: '/api/public/whatsapp/webhook/$secret'
+      preLoaderRoute: typeof ApiPublicWhatsappWebhookSecretRouteImport
+      parentRoute: typeof ApiPublicWhatsappWebhookRoute
+    }
   }
 }
 
@@ -3031,6 +3051,20 @@ const PortalContadorTenantSlugRouteWithChildren =
     PortalContadorTenantSlugRouteChildren,
   )
 
+interface ApiPublicWhatsappWebhookRouteChildren {
+  ApiPublicWhatsappWebhookSecretRoute: typeof ApiPublicWhatsappWebhookSecretRoute
+}
+
+const ApiPublicWhatsappWebhookRouteChildren: ApiPublicWhatsappWebhookRouteChildren =
+  {
+    ApiPublicWhatsappWebhookSecretRoute: ApiPublicWhatsappWebhookSecretRoute,
+  }
+
+const ApiPublicWhatsappWebhookRouteWithChildren =
+  ApiPublicWhatsappWebhookRoute._addFileChildren(
+    ApiPublicWhatsappWebhookRouteChildren,
+  )
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRouteWithChildren,
@@ -3069,7 +3103,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicHooksRecalculateRfvRoute: ApiPublicHooksRecalculateRfvRoute,
   ApiPublicHooksRecalculateStockRoute: ApiPublicHooksRecalculateStockRoute,
   ApiPublicHooksResetCotasIaRoute: ApiPublicHooksResetCotasIaRoute,
-  ApiPublicWhatsappWebhookRoute: ApiPublicWhatsappWebhookRoute,
+  ApiPublicWhatsappWebhookRoute: ApiPublicWhatsappWebhookRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

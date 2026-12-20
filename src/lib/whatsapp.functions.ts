@@ -79,30 +79,16 @@ export const sendVendaWhatsapp = createServerFn({ method: "POST" })
       `Agradecemos a preferência! 💙`;
 
     // 2) Tenta envio automatizado via Z-API do tenant
-    const { data: zapi } = await supabase
-      .from("configuracoes_zapi")
-      .select("instance_id, token, client_token, is_active")
-      .eq("tenant_id", venda.tenant_id)
-      .eq("is_active", true)
-      .maybeSingle();
-
-    if (zapi?.instance_id && zapi?.token && zapi?.client_token) {
-      try {
-        const { sendTenantText } = await import("@/lib/zapi.server");
-        await sendTenantText(
-          {
-            instanceId: zapi.instance_id,
-            token: zapi.token,
-            clientToken: zapi.client_token,
-          },
-          phone,
-          message,
-        );
+    try {
+      const { getTenantZapiCreds, sendTenantText } = await import("@/lib/zapi.server");
+      const creds = await getTenantZapiCreds(venda.tenant_id);
+      if (creds && creds.conectado !== false) {
+        await sendTenantText(creds, phone, message);
         return { ok: true as const, mode: "sent" as const, phone };
-      } catch (e: any) {
-        console.error("[whatsapp] falha Z-API, caindo para link wa.me:", e?.message);
-        // fallback para link
       }
+    } catch (e: any) {
+      console.error("[whatsapp] falha Z-API, caindo para link wa.me:", e?.message);
+      // fallback para link
     }
 
     // 3) Fallback: retorna link wa.me para o navegador abrir

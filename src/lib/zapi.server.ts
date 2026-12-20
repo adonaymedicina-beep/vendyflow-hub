@@ -34,19 +34,53 @@ function baseUrl(c: ZapiCreds) {
 }
 
 async function zapiFetch(c: ZapiCreds, path: string, init?: RequestInit) {
-  const res = await fetch(`${baseUrl(c)}${path}`, {
-    ...init,
-    headers: {
-      "Content-Type": "application/json",
-      "Client-Token": c.clientToken,
-      ...(init?.headers || {}),
-    },
-  });
-  if (!res.ok) {
-    const text = await res.text().catch(() => "");
-    throw new Error(`Z-API ${res.status}: ${text.slice(0, 200)}`);
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 15000);
+  try {
+    const res = await fetch(`${baseUrl(c)}${path}`, {
+      ...init,
+      signal: ctrl.signal,
+      headers: {
+        "Content-Type": "application/json",
+        "Client-Token": c.clientToken,
+        ...(init?.headers || {}),
+      },
+    });
+    if (!res.ok) {
+      const text = await res.text().catch(() => "");
+      throw new Error(`Z-API ${res.status}: ${text.slice(0, 200)}`);
+    }
+    return await res.json();
+  } catch (e: any) {
+    if (e?.name === "AbortError") throw new Error("Z-API: tempo esgotado");
+    throw e;
+  } finally {
+    clearTimeout(timer);
   }
-  return res.json();
+}
+
+/**
+ * Credenciais Z-API do tenant, descriptografadas (token fica cifrado no banco e o
+ * navegador nunca lê a tabela). Só servidor. Retorna null se não houver instância ativa.
+ */
+export async function getTenantZapiCreds(
+  tenantId: string,
+): Promise<(ZapiCreds & { configId: string; conectado: boolean | null; iaAtiva: boolean }) | null> {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data, error } = await (supabaseAdmin as any).rpc("fn_zapi_credenciais", {
+    _tenant: tenantId,
+  });
+  if (error) throw new Error("Falha ao ler credenciais Z-API");
+  const row = ((data as any[]) || []).find((r) => r.is_active && r.token);
+  if (!row) return null;
+  return {
+    configId: row.id,
+    instanceId: row.instance_id,
+    token: row.token,
+    clientToken: row.client_token || "",
+    conectado: row.conectado,
+    iaAtiva: !!row.ia_ativa,
+  };
 }
 
 export async function sendAdminText(phone: string, message: string) {
@@ -71,3 +105,5 @@ export async function getInstanceStatus(creds: ZapiCreds) {
 export async function getQrCode(creds: ZapiCreds) {
   return zapiFetch(creds, "/qr-code/image");
 }
+
+export type { ZapiCreds };
