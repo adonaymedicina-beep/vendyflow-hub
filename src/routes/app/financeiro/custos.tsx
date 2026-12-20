@@ -21,6 +21,11 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useCustos, type CustoTipo } from "@/hooks/use-custos";
+import { Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { useTenant } from "@/hooks/use-tenant";
+import { PageHeader, StatStrip, V2Card } from "@/components/layout/v2";
 
 export const Route = createFileRoute("/app/financeiro/custos")({
   component: CustosPage,
@@ -31,61 +36,52 @@ const PCT = (v: number) =>
   `${v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%`;
 
 const PRIMARY = "#1A56DB";
-const SOFT = "#EEF3FF";
 
 type Draft = { nome: string; valor: number };
 
-function IconBadge({ children }: { children: React.ReactNode }) {
-  return (
-    <div
-      className="flex h-8 w-8 items-center justify-center rounded-lg"
-      style={{ background: SOFT, color: PRIMARY }}
-    >
-      {children}
-    </div>
-  );
-}
-
-function KpiCard({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
-  return (
-    <div className="min-w-[160px] rounded-xl border bg-white p-4" style={{ borderWidth: "0.5px" }}>
-      <div className="flex items-center gap-3">
-        <IconBadge>{icon}</IconBadge>
-        <span className="text-[12px] text-slate-500">{label}</span>
-      </div>
-      <div className="mt-3 text-xl font-semibold text-slate-900">{value}</div>
-    </div>
-  );
-}
-
 function SectionCard({
-  icon,
   title,
   description,
   children,
 }: {
-  icon: React.ReactNode;
+  icon?: React.ReactNode;
   title: string;
   description: string;
   children: React.ReactNode;
 }) {
   return (
-    <section className="rounded-xl border bg-white p-5" style={{ borderWidth: "0.5px" }}>
-      <div className="mb-4 flex items-start gap-3">
-        <IconBadge>{icon}</IconBadge>
-        <div>
-          <h2 className="text-[14px] font-semibold text-slate-900">{title}</h2>
-          <p className="text-[12px] text-slate-500">{description}</p>
-        </div>
-      </div>
+    <V2Card title={title}>
+      <p className="-mt-2 mb-3 text-[13px] text-[#667085]">{description}</p>
       {children}
-    </section>
+    </V2Card>
   );
 }
 
 function CustosPage() {
   const { custos, grouped, totais, isLoading, criar, remover, salvarLote } = useCustos();
   const [drafts, setDrafts] = useState<Record<string, Draft>>({});
+  const { tenantId } = useTenant();
+  const { data: taxasMaq = [] } = useQuery({
+    queryKey: ["custos-taxas-resumo", tenantId],
+    enabled: !!tenantId,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("financeiro_taxas_maquininhas")
+        .select("metodo,parcelas,taxa_porcentagem,nome_maquininha,ativo")
+        .eq("tenant_id", tenantId!)
+        .eq("ativo", true)
+        .order("nome_maquininha")
+        .limit(40);
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+  const taxaDe = (metodo: string, parc?: number) => {
+    const t = (taxasMaq as any[]).find(
+      (x) => x.metodo === metodo && (parc === undefined || x.parcelas === parc),
+    );
+    return t ? PCT(Number(t.taxa_porcentagem)) : "—";
+  };
 
   // Sincroniza drafts com dados carregados — preserva edições locais não salvas
   useEffect(() => {
@@ -168,41 +164,29 @@ function CustosPage() {
 
   return (
     <div className="space-y-5">
-      {/* Header */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="min-w-0">
-          <h1>Custos e taxas</h1>
-          <p className="text-sm text-[#475467]">Cadastre todos os custos da loja em um só lugar.</p>
-        </div>
-        <Button
-          onClick={onSalvar}
-          disabled={salvarLote.isPending}
-          className="gap-2 text-white"
-          style={{ background: PRIMARY }}
-        >
-          <IconDeviceFloppy size={16} stroke={1.75} />
-          Salvar
-        </Button>
-      </div>
+      <PageHeader
+        title="Custos e taxas"
+        sub="O que a loja gasta todo mês e quanto cada forma de pagamento custa."
+        actions={
+          <Button
+            onClick={onSalvar}
+            disabled={salvarLote.isPending}
+            className="h-10 gap-2 rounded-lg text-white"
+            style={{ background: PRIMARY }}
+          >
+            <IconDeviceFloppy size={16} stroke={1.75} />
+            Salvar
+          </Button>
+        }
+      />
 
-      {/* KPIs */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        <KpiCard
-          icon={<IconLock size={18} stroke={1.75} />}
-          label="Custo fixo mensal"
-          value={BRL(totaisAoVivo.fixo)}
-        />
-        <KpiCard
-          icon={<IconPercentage size={18} stroke={1.75} />}
-          label="Custos variáveis"
-          value={PCT(totaisAoVivo.variavel)}
-        />
-        <KpiCard
-          icon={<IconPackage size={18} stroke={1.75} />}
-          label="Custo de mercadoria"
-          value={BRL(totaisAoVivo.cmv)}
-        />
-      </div>
+      <StatStrip
+        items={[
+          ["Custo fixo mensal", BRL(totaisAoVivo.fixo)],
+          ["Custos variáveis", PCT(totaisAoVivo.variavel), "sobre cada venda"],
+          ["Custo de mercadoria", BRL(totaisAoVivo.cmv)],
+        ]}
+      />
 
       {isLoading ? (
         <div
@@ -213,62 +197,94 @@ function CustosPage() {
         </div>
       ) : (
         <>
-          {/* Fixos */}
-          <SectionCard
-            icon={<IconLock size={18} stroke={1.75} />}
-            title="Custos fixos mensais"
-            description="Valores em reais que se repetem todo mês, independente do quanto vender"
-          >
-            <div
-              className="grid gap-3"
-              style={{ gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))" }}
+          {/* Fixos + taxas */}
+          <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[1.5fr_1fr]">
+            <SectionCard
+              icon={<IconLock size={18} stroke={1.75} />}
+              title="Custos fixos mensais"
+              description="Valores em reais que se repetem todo mês, independente do quanto vender"
             >
-              {grouped.fixo.map((c) => {
-                const d = drafts[c.id] ?? { nome: c.nome, valor: Number(c.valor) };
-                return (
-                  <div key={c.id} className="space-y-1">
-                    <div className="flex items-center gap-1">
-                      <Input
-                        value={d.nome}
-                        onChange={(e) => updateDraft(c.id, { nome: e.target.value })}
-                        className="h-7 border-0 bg-transparent px-0 text-[12px] text-slate-500 focus-visible:ring-0"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => onRemover(c.id)}
-                        className="text-slate-400 hover:text-red-500"
-                        aria-label="Remover custo"
-                      >
-                        <IconTrash size={14} stroke={1.75} />
-                      </button>
-                    </div>
-                    <Input
-                      type="number"
-                      inputMode="decimal"
-                      step="0.01"
-                      min="0"
-                      value={Number.isFinite(d.valor) ? d.valor : 0}
-                      onChange={(e) =>
-                        updateDraft(c.id, { valor: parseFloat(e.target.value) || 0 })
-                      }
-                      className="h-10 text-[13px]"
-                    />
-                  </div>
-                );
-              })}
-            </div>
-            <div className="mt-4">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => onAdicionar("fixo")}
-                className="gap-2 text-[12px]"
+              <div
+                className="grid gap-3"
+                style={{ gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))" }}
               >
-                <IconPlus size={14} stroke={1.75} />
-                Adicionar custo fixo
-              </Button>
-            </div>
-          </SectionCard>
+                {grouped.fixo.map((c) => {
+                  const d = drafts[c.id] ?? { nome: c.nome, valor: Number(c.valor) };
+                  return (
+                    <div key={c.id} className="space-y-1">
+                      <div className="flex items-center gap-1">
+                        <Input
+                          value={d.nome}
+                          onChange={(e) => updateDraft(c.id, { nome: e.target.value })}
+                          className="h-7 border-0 bg-transparent px-0 text-[12px] text-slate-500 focus-visible:ring-0"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => onRemover(c.id)}
+                          className="text-slate-400 hover:text-red-500"
+                          aria-label="Remover custo"
+                        >
+                          <IconTrash size={14} stroke={1.75} />
+                        </button>
+                      </div>
+                      <Input
+                        type="number"
+                        inputMode="decimal"
+                        step="0.01"
+                        min="0"
+                        value={Number.isFinite(d.valor) ? d.valor : 0}
+                        onChange={(e) =>
+                          updateDraft(c.id, { valor: parseFloat(e.target.value) || 0 })
+                        }
+                        className="h-10 text-[13px]"
+                      />
+                    </div>
+                  );
+                })}
+              </div>
+              <div className="mt-4">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => onAdicionar("fixo")}
+                  className="gap-2 text-[12px]"
+                >
+                  <IconPlus size={14} stroke={1.75} />
+                  Adicionar custo fixo
+                </Button>
+              </div>
+            </SectionCard>
+
+            <V2Card
+              title="Taxas das maquininhas"
+              right={
+                <Link to="/app/financeiro/taxas" className="text-[#1A44B4]">
+                  Editar taxas
+                </Link>
+              }
+            >
+              <dl className="text-sm">
+                {[
+                  ["Débito", taxaDe("debito")],
+                  ["Crédito à vista", taxaDe("credito_vista")],
+                  ["Crédito em 2x", taxaDe("credito_parcelado", 2)],
+                  ["Crédito em 6x", taxaDe("credito_parcelado", 6)],
+                  ["PIX", taxaDe("pix")],
+                ].map(([k, v]) => (
+                  <div
+                    key={k}
+                    className="flex justify-between border-b border-[#EAECF0] py-2 last:border-0"
+                  >
+                    <dt className="text-[#667085]">{k}</dt>
+                    <dd className="font-semibold tabular-nums">{v}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="mt-3 rounded-lg bg-[#EEF3FF] p-3 text-[13px] text-[#1A44B4]">
+                O PDV usa essas taxas para mostrar o lucro de cada venda.
+              </p>
+            </V2Card>
+          </div>
 
           {/* Variáveis */}
           <SectionCard

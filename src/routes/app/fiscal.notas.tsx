@@ -11,6 +11,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { reportError } from "@/lib/report-error";
 import { useTenant } from "@/hooks/use-tenant";
 import { Card } from "@/components/ui/card";
+import { StatStrip, V2Card, Pill } from "@/components/layout/v2";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -151,7 +152,7 @@ const STATUS_STYLES: Record<string, { label: string; cls: string; icon: any }> =
 };
 
 // Card base do design system Vendy360
-const CARD_CLS = "rounded-[14px] border border-black/[0.08] shadow-none bg-white";
+const CARD_CLS = "rounded-xl border border-[#E4E7EC] shadow-none bg-white";
 
 // ============================================================================
 // Componente principal
@@ -181,6 +182,22 @@ function NotasFiscaisPage() {
       ]);
       const comNota = new Set((notasRes.data || []).map((n: any) => n.venda_id).filter(Boolean));
       return (vendasRes.data || []).filter((v: any) => !comNota.has(v.id)).length;
+    },
+  });
+
+  const { data: proximos = [] } = useQuery({
+    queryKey: ["fiscal-proximos-vencimentos", tenantId],
+    enabled: !!tenantId,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("impostos_vencimentos")
+        .select("id,nome_imposto,data_vencimento,valor,status")
+        .eq("tenant_id", tenantId as string)
+        .is("pago_em", null)
+        .order("data_vencimento", { ascending: true })
+        .limit(4);
+      if (error) throw error;
+      return data ?? [];
     },
   });
 
@@ -246,9 +263,71 @@ function NotasFiscaisPage() {
         </div>
       </div>
 
-      {/* Conteúdo das abas */}
-      {activeTab === "emitidas" && <NotasEmitidasTab tenantId={tenantId as string | undefined} />}
-      {activeTab === "pendentes" && <PendentesTab tenantId={tenantId as string | undefined} />}
+      {/* Conteúdo das abas + calendário fiscal */}
+      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+        <div className="min-w-0">
+          {activeTab === "emitidas" && (
+            <NotasEmitidasTab tenantId={tenantId as string | undefined} />
+          )}
+          {activeTab === "pendentes" && <PendentesTab tenantId={tenantId as string | undefined} />}
+        </div>
+        <V2Card
+          title="Calendário fiscal"
+          right={
+            <Link to="/app/fiscal/calendario" className="text-[#1A44B4]">
+              Ver tudo
+            </Link>
+          }
+        >
+          {proximos.length === 0 ? (
+            <p className="py-4 text-center text-sm text-[#667085]">
+              Nenhum imposto a vencer cadastrado.
+            </p>
+          ) : (
+            proximos.map((v: any) => {
+              const dias = Math.round(
+                (new Date(v.data_vencimento + "T00:00:00").getTime() -
+                  new Date().setHours(0, 0, 0, 0)) /
+                  86_400_000,
+              );
+              return (
+                <div
+                  key={v.id}
+                  className="flex items-center gap-3 border-b border-[#EAECF0] py-2.5 text-sm last:border-0"
+                >
+                  <span className="w-12 font-semibold">
+                    {new Date(v.data_vencimento + "T00:00:00").toLocaleDateString("pt-BR", {
+                      day: "2-digit",
+                      month: "2-digit",
+                    })}
+                  </span>
+                  <span className="min-w-0 flex-1 truncate">
+                    {v.nome_imposto}
+                    {v.valor
+                      ? ` · ${Number(v.valor).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}`
+                      : ""}
+                  </span>
+                  <Pill tone={dias < 0 ? "red" : dias <= 3 ? "amber" : "gray"}>
+                    {dias < 0
+                      ? "Vencido"
+                      : dias === 0
+                        ? "Hoje"
+                        : dias === 1
+                          ? "Vence em 1 dia"
+                          : `Em ${dias} dias`}
+                  </Pill>
+                </div>
+              );
+            })
+          )}
+          <Link
+            to="/app/portal-contador"
+            className="mt-3 inline-flex h-10 items-center rounded-lg border border-[#D0D5DD] bg-white px-4 text-sm font-medium text-[#344054] hover:bg-[#F9FAFB]"
+          >
+            Mandar acesso ao contador
+          </Link>
+        </V2Card>
+      </div>
     </div>
   );
 }
@@ -343,24 +422,16 @@ function NotasEmitidasTab({ tenantId }: { tenantId: string | undefined }) {
     reemitirMutation.mutate(nota.venda_id);
   };
 
-  const kpis = [
-    { label: "Total no período", value: stats.total.toString(), cls: "text-foreground" },
-    { label: "Autorizadas", value: stats.autorizadas.toString(), cls: "text-emerald-600" },
-    { label: "Rejeitadas", value: stats.rejeitadas.toString(), cls: "text-red-600" },
-    { label: "Valor autorizado", value: brl(stats.valor), cls: "text-primary" },
-  ];
-
   return (
     <div className="space-y-6">
-      {/* KPIs */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        {kpis.map((k) => (
-          <Card key={k.label} className={cn(CARD_CLS, "p-4")}>
-            <div className="text-xs font-semibold text-muted-foreground">{k.label}</div>
-            <div className={cn("text-2xl font-semibold mt-1", k.cls)}>{k.value}</div>
-          </Card>
-        ))}
-      </div>
+      <StatStrip
+        items={[
+          ["Total no período", stats.total.toString()],
+          ["Autorizadas", stats.autorizadas.toString()],
+          ["Rejeitadas", stats.rejeitadas.toString()],
+          ["Valor autorizado", brl(stats.valor)],
+        ]}
+      />
 
       {/* Filtros */}
       <Card className={cn(CARD_CLS, "p-4")}>

@@ -3,10 +3,7 @@
  * KPIs consolidados de Crediário + Contas a Receber.
  */
 
-import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { DollarSign, CheckCircle2, AlertCircle, Clock, CreditCard, TrendingUp } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { StatStrip, V2Card, Pill, GridTable } from "@/components/layout/v2";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery } from "@tanstack/react-query";
 import { useTenant } from "@/hooks/use-tenant";
@@ -20,6 +17,25 @@ export function VisaoGeralPanel({
   onGoToTab?: (tab: "crediario" | "todos") => void;
 }) {
   const { tenantId } = useTenant();
+
+  // Entradas do mês: pagamentos das vendas, agrupados por dia e forma
+  const { data: entradas } = useQuery({
+    queryKey: ["recebimentos-entradas-mes", tenantId],
+    enabled: !!tenantId,
+    queryFn: async () => {
+      const ini = new Date();
+      ini.setDate(1);
+      ini.setHours(0, 0, 0, 0);
+      const { data, error } = await supabase
+        .from("pagamentos_venda")
+        .select("forma_pagamento,valor,taxa_valor,parcelas,created_at,status")
+        .eq("tenant_id", tenantId!)
+        .gte("created_at", ini.toISOString())
+        .limit(2000);
+      if (error) throw error;
+      return (data ?? []).filter((p: any) => (p.status ?? "pago") !== "cancelado");
+    },
+  });
 
   const { data, isLoading } = useQuery({
     queryKey: ["recebimentos-visao-geral", tenantId],
@@ -77,144 +93,118 @@ export function VisaoGeralPanel({
     },
   });
 
-  const kpis = [
-    {
-      label: "A Receber (total)",
-      value: data?.totalAReceber ?? 0,
-      color: "text-blue-600",
-      icon: <Clock className="w-4 h-4" />,
-    },
-    {
-      label: "Recebido",
-      value: data?.totalRecebido ?? 0,
-      color: "text-emerald-600",
-      icon: <CheckCircle2 className="w-4 h-4" />,
-    },
-    {
-      label: "Vencido",
-      value: data?.totalVencido ?? 0,
-      color: "text-red-600",
-      icon: <AlertCircle className="w-4 h-4" />,
-    },
-    {
-      label: "Inadimplência",
-      value: data?.inadimplencia ?? 0,
-      color: "text-amber-600",
-      icon: <TrendingUp className="w-4 h-4" />,
-      isPercent: true,
-    },
-  ];
+  const forma = (p: string) => {
+    const f = (p || "").toLowerCase();
+    if (f.startsWith("crediar"))
+      return { label: "Crediário", tone: "gray" as const, chega: "Nas parcelas" };
+    if (f.startsWith("cred"))
+      return { label: "Cartão", tone: "violet" as const, chega: "Em 30 dias" };
+    if (f.startsWith("deb")) return { label: "Cartão", tone: "violet" as const, chega: "Em 1 dia" };
+    if (f === "pix") return { label: "PIX", tone: "blue" as const, chega: "Hoje" };
+    return { label: "Dinheiro", tone: "gray" as const, chega: "Hoje" };
+  };
+
+  const linhas = (() => {
+    const m = new Map<string, any>();
+    for (const p of (entradas ?? []) as any[]) {
+      const d = new Date(p.created_at);
+      const fm = forma(p.forma_pagamento);
+      const k = `${d.toISOString().slice(0, 10)}|${fm.label}|${fm.chega}`;
+      const cur = m.get(k) ?? { key: k, ts: d.getTime(), fm, valor: 0, dia: d };
+      cur.valor += Number(p.valor) || 0;
+      m.set(k, cur);
+    }
+    return [...m.values()].sort((a, b) => b.ts - a.ts).slice(0, 10);
+  })();
+
+  const cartao = ((entradas ?? []) as any[]).filter((p) => {
+    const f = (p.forma_pagamento || "").toLowerCase();
+    return (f.startsWith("cred") && !f.startsWith("crediar")) || f.startsWith("deb");
+  });
+  const vendasCartao = cartao.reduce((a, p) => a + (Number(p.valor) || 0), 0) / 100;
+  const taxas = cartao.reduce((a, p) => a + (Number(p.taxa_valor) || 0), 0) / 100;
+  const mes = new Date().toLocaleDateString("pt-BR", { month: "long" });
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-300">
-      <div>
-        <h2 className="text-xl font-black tracking-tight text-slate-900 flex items-center gap-2">
-          <DollarSign className="w-5 h-5 text-slate-700" /> Visão Geral de Recebimentos
-        </h2>
-      </div>
+    <div className="space-y-5">
+      <StatStrip
+        items={[
+          ["A receber", isLoading ? "…" : brl(data?.totalAReceber ?? 0), "crediário e outros"],
+          ["Recebido", isLoading ? "…" : brl(data?.totalRecebido ?? 0)],
+          ["Vencido", isLoading ? "…" : brl(data?.totalVencido ?? 0)],
+          ["Inadimplência", isLoading ? "…" : `${(data?.inadimplencia ?? 0).toFixed(1)}%`],
+        ]}
+      />
+      <div className="grid grid-cols-1 lg:grid-cols-[1.5fr_1fr] gap-4 items-start">
+        <V2Card title="Entradas do mês" right={mes}>
+          <GridTable
+            cols={[
+              ["Dia", "70px"],
+              ["Origem", "1fr"],
+              ["Forma", "100px"],
+              ["Valor", "110px"],
+              ["Chega em", "100px"],
+            ]}
+            empty="Nenhuma venda este mês ainda."
+            rows={linhas.map((l) => ({
+              key: l.key,
+              cells: [
+                l.dia.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }),
+                "Vendas do dia",
+                <Pill key="f" tone={l.fm.tone}>
+                  {l.fm.label}
+                </Pill>,
+                brl(l.valor / 100),
+                l.fm.chega,
+              ],
+            }))}
+          />
+        </V2Card>
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        {kpis.map((k, i) => (
-          <Card key={i} className="border-none shadow-sm bg-white">
-            <CardContent className="pt-6">
-              <div className="flex items-center justify-between mb-1">
-                <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-                  {k.label}
+        <div className="space-y-4">
+          <V2Card title="Taxas e prazos">
+            <dl className="text-sm">
+              {[
+                ["Vendas no cartão", brl(vendasCartao)],
+                ["Taxas descontadas", brl(taxas)],
+                ["Líquido a receber", brl(vendasCartao - taxas)],
+              ].map(([k, v]) => (
+                <div
+                  key={k}
+                  className="flex justify-between py-2 border-b border-[#EAECF0] last:border-0"
+                >
+                  <dt className="text-[#667085]">{k}</dt>
+                  <dd className="font-semibold tabular-nums">{v}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-3 rounded-lg bg-[#EEF3FF] text-[#1A44B4] text-[13px] p-3">
+              O cartão no crédito só chega na parcela. O painel já mostra isso como “a receber”.
+            </p>
+          </V2Card>
+
+          <V2Card title="Contas a receber">
+            {[
+              ["Crediário (carnê)", "crediario", data?.crediario],
+              ["Outros recebíveis", "todos", data?.todos],
+            ].map(([nome, tab, v]: any) => (
+              <button
+                key={tab}
+                type="button"
+                onClick={() => onGoToTab?.(tab)}
+                className="w-full flex items-center justify-between py-2.5 border-b border-[#EAECF0] last:border-0 text-left text-sm hover:bg-[#F9FAFB]"
+              >
+                <span className="font-semibold">{nome}</span>
+                <span className="text-[#475467] tabular-nums">
+                  {brl(v?.aReceber ?? 0)} a receber
+                  {(v?.vencido ?? 0) > 0 && (
+                    <span className="text-red-700"> · {brl(v.vencido)} vencido</span>
+                  )}
                 </span>
-                <div className="text-slate-300">{k.icon}</div>
-              </div>
-              <div className={cn("text-2xl font-black", k.color)}>
-                {isLoading ? "—" : k.isPercent ? `${k.value.toFixed(1)}%` : brl(k.value)}
-              </div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <Card
-          className="border-none shadow-sm bg-white rounded-[24px] p-6 cursor-pointer hover:shadow-md transition"
-          onClick={() => onGoToTab?.("crediario")}
-        >
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-blue-100 rounded-xl flex items-center justify-center text-blue-600">
-                <CreditCard className="w-5 h-5" />
-              </div>
-              <h3 className="font-black text-slate-900">Crediário (Carnê)</h3>
-            </div>
-            <Badge className="bg-blue-100 text-blue-700 font-black text-[9px] uppercase tracking-widest border-none">
-              Interno
-            </Badge>
-          </div>
-          <div className="grid grid-cols-3 gap-2 text-center pt-4 border-t border-slate-100">
-            <div>
-              <div className="text-[9px] font-black uppercase text-slate-400 tracking-widest">
-                A Receber
-              </div>
-              <div className="text-sm font-black text-blue-600">
-                {brl(data?.crediario.aReceber ?? 0)}
-              </div>
-            </div>
-            <div>
-              <div className="text-[9px] font-black uppercase text-slate-400 tracking-widest">
-                Recebido
-              </div>
-              <div className="text-sm font-black text-emerald-600">
-                {brl(data?.crediario.recebido ?? 0)}
-              </div>
-            </div>
-            <div>
-              <div className="text-[9px] font-black uppercase text-slate-400 tracking-widest">
-                Vencido
-              </div>
-              <div className="text-sm font-black text-red-600">
-                {brl(data?.crediario.vencido ?? 0)}
-              </div>
-            </div>
-          </div>
-        </Card>
-
-        <Card
-          className="border-none shadow-sm bg-white rounded-[24px] p-6 cursor-pointer hover:shadow-md transition"
-          onClick={() => onGoToTab?.("todos")}
-        >
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-emerald-100 rounded-xl flex items-center justify-center text-emerald-600">
-                <DollarSign className="w-5 h-5" />
-              </div>
-              <h3 className="font-black text-slate-900">Outros Recebíveis</h3>
-            </div>
-            <Badge className="bg-emerald-100 text-emerald-700 font-black text-[9px] uppercase tracking-widest border-none">
-              Geral
-            </Badge>
-          </div>
-          <div className="grid grid-cols-3 gap-2 text-center pt-4 border-t border-slate-100">
-            <div>
-              <div className="text-[9px] font-black uppercase text-slate-400 tracking-widest">
-                A Vencer
-              </div>
-              <div className="text-sm font-black text-blue-600">
-                {brl(data?.todos.aReceber ?? 0)}
-              </div>
-            </div>
-            <div>
-              <div className="text-[9px] font-black uppercase text-slate-400 tracking-widest">
-                Recebido
-              </div>
-              <div className="text-sm font-black text-emerald-600">
-                {brl(data?.todos.recebido ?? 0)}
-              </div>
-            </div>
-            <div>
-              <div className="text-[9px] font-black uppercase text-slate-400 tracking-widest">
-                Vencido
-              </div>
-              <div className="text-sm font-black text-red-600">{brl(data?.todos.vencido ?? 0)}</div>
-            </div>
-          </div>
-        </Card>
+              </button>
+            ))}
+          </V2Card>
+        </div>
       </div>
     </div>
   );
