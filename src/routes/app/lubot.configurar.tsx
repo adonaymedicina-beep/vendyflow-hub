@@ -69,7 +69,7 @@ import {
   IconX,
 } from "@tabler/icons-react";
 
-export const Route = createFileRoute("/app/lubot/")({
+export const Route = createFileRoute("/app/lubot/configurar")({
   component: ConfigLuPage,
 });
 

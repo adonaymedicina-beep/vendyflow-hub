@@ -10,7 +10,8 @@
  *  - Botões/ícones sem ação implementada são marcados com "SEM FUNÇÃO".
  */
 
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { PageHeader, V2Card, GridTable, Pill } from "@/components/layout/v2";
 import {
   Megaphone,
   Plus,
@@ -205,242 +206,198 @@ function MarketingPage() {
     onError: (e: any) => toast.error(e.message || "Erro ao disparar campanha"),
   });
 
+  const { data: retornoData } = useQuery({
+    queryKey: ["msg-retorno-30d", tenantId],
+    enabled: !!tenantId,
+    queryFn: async () => {
+      const d = new Date();
+      const ini = new Date(Date.now() - 30 * 86400000).toISOString().slice(0, 10);
+      const { data } = await (supabase.rpc as any)("bi_indicadores", {
+        _tenant: tenantId,
+        _de: ini,
+        _ate: d.toISOString().slice(0, 10),
+      });
+      return (data?.receita_por_regua ?? []) as {
+        gatilho: string;
+        envios: number;
+        compraram_7d: number;
+      }[];
+    },
+  });
+  const retorno = new Map((retornoData ?? []).map((r) => [String(r.gatilho), r]));
+
+  const enviarRapido = useMutation({
+    mutationFn: async () => {
+      if (!tenantId) throw new Error("Sem tenant");
+      const { data: nova, error } = await supabase
+        .from("campanhas")
+        .insert({
+          tenant_id: tenantId,
+          nome,
+          mensagem_base: mensagem,
+          segmentacao,
+          status: "rascunho",
+        })
+        .select("id, segmentacao, mensagem_base")
+        .single();
+      if (error) throw error;
+      await dispararMutation.mutateAsync(nova);
+    },
+    onSuccess: () => {
+      setNome("");
+      setMensagem("");
+      setSegmentacao("todos");
+    },
+    onError: (e: any) => toast.error(e.message || "Erro ao enviar"),
+  });
+
   return (
     <div className="space-y-5">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="min-w-0">
-          <h1>Campanhas</h1>
-          <p className="text-sm text-[#475467]">
-            Dispare mensagens para um grupo de clientes de uma vez.
-          </p>
+      <PageHeader
+        title="Mensagens"
+        sub="Campanhas e automações lado a lado, com resultado em vendas."
+        actions={
+          <Button onClick={() => setOpen(true)} className="h-10 rounded-lg">
+            Nova campanha
+          </Button>
+        }
+      />
+
+      <div className="grid gap-4 lg:grid-cols-[1.6fr_1fr]">
+        <div className="space-y-4">
+          <V2Card
+            title="Mensagens automáticas"
+            right={<span className="text-[13px] text-[#667085]">Nos últimos 30 dias</span>}
+          >
+            <GridTable
+              cols={[
+                ["Quando dispara", "1.5fr"],
+                ["Para quem", "1fr"],
+                ["Enviadas", "0.7fr"],
+                ["Voltaram", "0.9fr"],
+                ["Estado", "0.8fr"],
+              ]}
+              empty="Nenhuma mensagem automática configurada. Crie em Automações."
+              onRow={(id) => {
+                const a = (automacoesData ?? []).find((x: any) => x.id === id);
+                if (a) toggleAutomacao(a.id, !!a.ativa);
+              }}
+              rows={(automacoesData ?? []).map((auto: any) => {
+                const r = retorno.get(String(auto.gatilho ?? ""));
+                return {
+                  key: auto.id,
+                  cells: [
+                    <div key="q">
+                      <div className="font-semibold text-[#101828]">{auto.nome}</div>
+                      <div className="text-xs text-[#667085]">{auto.gatilho ?? "—"}</div>
+                    </div>,
+                    <span key="p" className="text-[#475467]">
+                      {auto.publico ?? "Todas"}
+                    </span>,
+                    r ? String(r.envios) : "—",
+                    r ? `${r.compraram_7d} compras` : "—",
+                    <Pill key="e" tone={auto.ativa ? "green" : "gray"}>
+                      {auto.ativa ? "Ligada" : "Desligada"}
+                    </Pill>,
+                  ],
+                };
+              })}
+            />
+            <p className="pt-2 text-[12px] text-[#667085]">
+              Clique em uma linha para ligar ou desligar. Para editar o texto, abra{" "}
+              <Link to="/app/automacoes" className="text-[#1A56DB] hover:underline">
+                Automações
+              </Link>
+              .
+            </p>
+          </V2Card>
+
+          <V2Card title="Campanhas enviadas e agendadas">
+            <GridTable
+              cols={[
+                ["Campanha", "1.5fr"],
+                ["Para", "1fr"],
+                ["Estado", "0.8fr"],
+                ["", "1.1fr"],
+              ]}
+              empty="Nenhuma campanha criada ainda."
+              rows={(campanhas ?? []).map((c: any) => ({
+                key: c.id,
+                cells: [
+                  <span key="n" className="font-semibold text-[#101828]">
+                    {c.nome}
+                  </span>,
+                  <span key="s" className="text-[#475467]">
+                    {c.segmentacao}
+                  </span>,
+                  <Pill key="st" tone={c.status === "enviada" ? "green" : "amber"}>
+                    {c.status}
+                  </Pill>,
+                  <span key="a" className="flex justify-end gap-3 text-[13px]">
+                    {c.status !== "enviada" && (
+                      <button className="text-[#1A56DB]" onClick={() => dispararMutation.mutate(c)}>
+                        Enviar agora
+                      </button>
+                    )}
+                    <button
+                      className="text-[#B42318]"
+                      onClick={() => setPendingDelete({ id: c.id, nome: c.nome })}
+                    >
+                      Excluir
+                    </button>
+                  </span>,
+                ],
+              }))}
+            />
+          </V2Card>
         </div>
-        <Button
-          onClick={() => setOpen(true)}
-          className="bg-blue-600 hover:bg-blue-700 text-white font-black gap-2 h-12 rounded-xl shadow-lg shadow-blue-100"
-        >
-          <Plus className="w-5 h-5" /> Nova Campanha
-        </Button>
+
+        <V2Card title="Campanha">
+          <div className="space-y-3">
+            <div className="space-y-1.5">
+              <Label className="text-[13px]">Nome</Label>
+              <Input
+                value={nome}
+                onChange={(e) => setNome(e.target.value)}
+                placeholder="Liquidação de outono"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-[13px]">Para</Label>
+              <Select value={segmentacao} onValueChange={setSegmentacao}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="todos">Todas as clientes</SelectItem>
+                  <SelectItem value="vip">VIPs</SelectItem>
+                  <SelectItem value="inativos">Inativas (60+ dias)</SelectItem>
+                  <SelectItem value="aniversariantes">Aniversariantes</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-[13px]">Mensagem</Label>
+              <Textarea
+                rows={4}
+                value={mensagem}
+                onChange={(e) => setMensagem(e.target.value)}
+                placeholder="Oi, {nome}! Separei peças de outono com 30% para você. Vem ver?"
+              />
+            </div>
+            <div className="rounded-lg bg-[#EEF3FF] px-3 py-2.5 text-[13px] text-[#1A44B4]">
+              Cliente que pediu para não receber mensagens fica de fora automaticamente.
+            </div>
+            <Button
+              className="h-11 w-full rounded-lg"
+              disabled={!nome.trim() || !mensagem.trim() || enviarRapido.isPending}
+              onClick={() => enviarRapido.mutate()}
+            >
+              {enviarRapido.isPending ? "Enviando…" : "Enviar agora"}
+            </Button>
+          </div>
+        </V2Card>
       </div>
-
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-        <TabsList className="bg-slate-100 p-1 rounded-2xl w-fit">
-          <TabsTrigger
-            value="campanhas"
-            className="rounded-xl font-bold px-6 py-2.5 data-[state=active]:bg-white data-[state=active]:text-blue-600 data-[state=active]:shadow-sm"
-          >
-            <Megaphone className="w-4 h-4 mr-2" /> Campanhas
-          </TabsTrigger>
-          <TabsTrigger
-            value="automacoes"
-            className="rounded-xl font-bold px-6 py-2.5 data-[state=active]:bg-white data-[state=active]:text-blue-600 data-[state=active]:shadow-sm"
-          >
-            <Zap className="w-4 h-4 mr-2" /> Automações
-          </TabsTrigger>
-          <TabsTrigger
-            value="configuracoes"
-            className="rounded-xl font-bold px-6 py-2.5 data-[state=active]:bg-white data-[state=active]:text-blue-600 data-[state=active]:shadow-sm"
-          >
-            <Settings className="w-4 h-4 mr-2" /> Z-API
-          </TabsTrigger>
-        </TabsList>
-
-        <TabsContent value="campanhas" className="space-y-8">
-          <Card className="border-none shadow-sm bg-white rounded-[32px] overflow-hidden">
-            <CardHeader className="p-6 border-b border-slate-50">
-              <CardTitle className="text-lg font-black">Histórico de Campanhas</CardTitle>
-            </CardHeader>
-            <CardContent className="p-0">
-              <ScrollArea className="h-[500px]">
-                {isLoading ? (
-                  <div className="p-12 flex items-center justify-center text-slate-400">
-                    <Loader2 className="w-5 h-5 animate-spin" />
-                  </div>
-                ) : (campanhas ?? []).length === 0 ? (
-                  <div className="p-12 text-center text-sm font-bold text-slate-400">
-                    Nenhuma campanha criada ainda.
-                  </div>
-                ) : (
-                  <div className="divide-y divide-slate-50">
-                    {(campanhas ?? []).map((c: any) => (
-                      <div
-                        key={c.id}
-                        className="p-6 flex items-center justify-between hover:bg-slate-50 transition-all"
-                      >
-                        <div className="flex items-center gap-4">
-                          <div
-                            className={cn(
-                              "w-10 h-10 rounded-xl flex items-center justify-center",
-                              c.status === "agendada"
-                                ? "bg-blue-50 text-blue-600"
-                                : c.status === "enviada"
-                                  ? "bg-emerald-50 text-emerald-600"
-                                  : "bg-slate-50 text-slate-400",
-                            )}
-                          >
-                            {c.status === "agendada" ? (
-                              <Calendar className="w-5 h-5" />
-                            ) : (
-                              <Zap className="w-5 h-5" />
-                            )}
-                          </div>
-                          <div>
-                            <h4 className="font-black text-slate-900">{c.nome}</h4>
-                            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                              {c.segmentacao} ·{" "}
-                              {c.agendado_para
-                                ? format(new Date(c.agendado_para), "dd MMM yyyy", { locale: ptBR })
-                                : "sem data"}
-                            </p>
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-4">
-                          <Badge
-                            className={cn(
-                              "font-black text-[10px] uppercase tracking-widest px-3 py-1 border-none",
-                              c.status === "agendada"
-                                ? "bg-blue-100 text-blue-600"
-                                : c.status === "enviada"
-                                  ? "bg-emerald-100 text-emerald-600"
-                                  : c.status === "cancelada"
-                                    ? "bg-red-100 text-red-600"
-                                    : "bg-slate-100 text-slate-500",
-                            )}
-                          >
-                            {c.status ?? "rascunho"}
-                          </Badge>
-                          <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                              <Button variant="ghost" size="sm" className="font-bold">
-                                Ações
-                              </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end">
-                              <DropdownMenuItem
-                                onClick={() => dispararMutation.mutate(c)}
-                                disabled={dispararMutation.isPending || c.status === "enviada"}
-                                className="text-emerald-600"
-                              >
-                                <Zap className="w-3.5 h-3.5 mr-2" /> Disparar agora
-                              </DropdownMenuItem>
-                              <DropdownMenuItem
-                                onClick={() =>
-                                  statusMutation.mutate({ id: c.id, status: "agendada" })
-                                }
-                              >
-                                Marcar agendada
-                              </DropdownMenuItem>
-                              <DropdownMenuItem
-                                onClick={() =>
-                                  statusMutation.mutate({ id: c.id, status: "cancelada" })
-                                }
-                              >
-                                Cancelar
-                              </DropdownMenuItem>
-                              <DropdownMenuItem
-                                onClick={() =>
-                                  statusMutation.mutate({ id: c.id, status: "rascunho" })
-                                }
-                              >
-                                Voltar para rascunho
-                              </DropdownMenuItem>
-                              <DropdownMenuItem
-                                className="text-red-600"
-                                onSelect={(e) => {
-                                  e.preventDefault();
-                                  setPendingDelete({ id: c.id, nome: c.nome ?? "campanha" });
-                                }}
-                              >
-                                <Trash2 className="w-3.5 h-3.5 mr-2" /> Excluir
-                              </DropdownMenuItem>
-                            </DropdownMenuContent>
-                          </DropdownMenu>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </ScrollArea>
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        <TabsContent value="automacoes" className="space-y-6">
-          {loadingAuto ? (
-            <div className="text-slate-400 text-sm py-8 text-center">Carregando automações...</div>
-          ) : (automacoesData ?? []).length === 0 ? (
-            <div className="bg-white rounded-[32px] p-12 text-center space-y-3">
-              <Zap className="w-10 h-10 mx-auto text-slate-300" />
-              <p className="font-black text-slate-500">Nenhuma automação configurada</p>
-              <p className="text-sm text-slate-400">
-                Acesse Automações no menu para criar gatilhos automáticos.
-              </p>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {(automacoesData ?? []).map((auto: any) => (
-                <Card
-                  key={auto.id}
-                  className="border-none shadow-sm bg-white rounded-[32px] p-6 hover:shadow-md transition-all"
-                >
-                  <div className="flex justify-between items-start mb-4">
-                    <div
-                      className={cn(
-                        "w-12 h-12 rounded-2xl flex items-center justify-center",
-                        auto.ativa
-                          ? "bg-emerald-50 text-emerald-600"
-                          : "bg-slate-50 text-slate-400",
-                      )}
-                    >
-                      <Zap className="w-6 h-6" />
-                    </div>
-                    <Badge
-                      variant={auto.ativa ? "default" : "secondary"}
-                      className="font-black text-[10px] uppercase"
-                    >
-                      {auto.ativa ? "Ativo" : "Pausado"}
-                    </Badge>
-                  </div>
-                  <h3 className="text-lg font-black text-slate-900 mb-1">{auto.nome}</h3>
-                  <p className="text-sm font-bold text-slate-400 mb-6">{auto.gatilho ?? "—"}</p>
-                  <Button
-                    variant="ghost"
-                    className="w-full justify-between font-black text-xs uppercase tracking-widest text-blue-600 hover:bg-blue-50 hover:text-blue-600 rounded-xl px-4"
-                    onClick={() => toggleAutomacao(auto.id, auto.ativa)}
-                  >
-                    {auto.ativa ? "Pausar" : "Ativar"} <ArrowRight className="w-4 h-4" />
-                  </Button>
-                </Card>
-              ))}
-            </div>
-          )}
-        </TabsContent>
-
-        <TabsContent value="configuracoes" className="max-w-2xl">
-          <Card className="border-none shadow-sm bg-white rounded-[32px] p-8">
-            <div className="flex items-center gap-4 mb-8">
-              <div className="w-12 h-12 bg-blue-50 rounded-2xl flex items-center justify-center text-blue-600">
-                <Smartphone className="w-6 h-6" />
-              </div>
-              <div>
-                <h2 className="text-xl font-black text-slate-900">Conexão WhatsApp (Z-API)</h2>
-                <p className="text-sm font-bold text-slate-400">
-                  Integração para envios automáticos
-                </p>
-              </div>
-            </div>
-
-            <div className="space-y-6">
-              <div className="p-4 bg-amber-50 rounded-2xl border border-amber-100 flex items-start gap-3">
-                <ShieldCheck className="w-5 h-5 text-amber-600 mt-0.5" />
-                <p className="text-xs font-bold text-amber-900 leading-relaxed">
-                  Configure a integração Z-API em <strong>Configurações → WhatsApp</strong>. Planos
-                  Pro+ permitem usar sua própria API.
-                </p>
-              </div>
-            </div>
-          </Card>
-        </TabsContent>
-      </Tabs>
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>

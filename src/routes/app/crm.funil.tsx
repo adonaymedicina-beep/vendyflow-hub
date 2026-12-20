@@ -48,7 +48,7 @@ const iniciais = (nome: string) =>
 const SEG_CONFIG = [
   {
     key: "novo",
-    nome: "Nova",
+    nome: "Novas",
     badge: { bg: "#EEF3FF", fg: "#1A56DB" },
     avatarBg: "#EEF3FF",
     avatarFg: "#1A56DB",
@@ -56,7 +56,7 @@ const SEG_CONFIG = [
   },
   {
     key: "primeira_compra",
-    nome: "1ª compra",
+    nome: "Primeira compra",
     badge: { bg: "#E1F5EE", fg: "#1D9E75" },
     avatarBg: "#E1F5EE",
     avatarFg: "#1D9E75",
@@ -64,7 +64,7 @@ const SEG_CONFIG = [
   },
   {
     key: "recorrente",
-    nome: "Recorrente",
+    nome: "Recorrentes",
     badge: { bg: "#E6F1FB", fg: "#1E6CB8" },
     avatarBg: "#E6F1FB",
     avatarFg: "#1E6CB8",
@@ -108,7 +108,7 @@ function CrmFunilPage() {
     queryFn: async () => {
       const { data } = await supabase
         .from("clientes")
-        .select("id, nome, segmento, total_compras")
+        .select("id, nome, segmento, total_compras, ultima_compra")
         .eq("tenant_id", tenantId!)
         .order("nome");
       return (data ?? []) as {
@@ -116,11 +116,12 @@ function CrmFunilPage() {
         nome: string | null;
         segmento: string | null;
         total_compras: number | null;
+        ultima_compra: string | null;
       }[];
     },
   });
 
-  const segmentos: Seg[] = SEG_CONFIG.map((cfg) => {
+  const segmentos: Seg[] = SEG_CONFIG.slice(0, 4).map((cfg) => {
     const todos = clientesData.filter((c) => cfg.match(c.segmento));
     return {
       ...cfg,
@@ -133,6 +134,16 @@ function CrmFunilPage() {
     };
   });
 
+  const sumindo = clientesData
+    .filter((c) => c.segmento === "em_risco" || c.segmento === "inativo")
+    .map((c) => ({
+      id: c.id,
+      nome: c.nome ?? "Cliente",
+      dias: c.ultima_compra
+        ? Math.floor((Date.now() - new Date(c.ultima_compra).getTime()) / 86400000)
+        : null,
+    }))
+    .sort((a, b) => (b.dias ?? 0) - (a.dias ?? 0));
   const total = clientesData.length;
   const receita = clientesData.reduce((s, c) => s + (c.total_compras ?? 0), 0);
   const vips = clientesData.filter((c) => c.segmento === "VIP").length;
@@ -153,18 +164,49 @@ function CrmFunilPage() {
           to="/app/crm"
           className="inline-flex items-center rounded-lg bg-[#1A56DB] px-4 py-2 text-sm font-medium text-white hover:bg-[#1A44B4]"
         >
-          Ver clientes
+          Nova cliente
         </Link>
       </div>
 
       {isLoading ? (
         <div className="py-12 text-center text-sm text-[#667085]">Carregando clientes...</div>
       ) : (
-        <div className="flex gap-3.5 overflow-x-auto pb-2">
-          {segmentos.map((seg) => (
-            <Coluna key={seg.key} seg={seg} />
-          ))}
-        </div>
+        <>
+          <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
+            {segmentos.map((seg) => (
+              <Coluna key={seg.key} seg={seg} />
+            ))}
+          </div>
+          <div className="rounded-xl bg-[#F2F4F7] p-3.5">
+            <div className="mb-2.5 flex items-baseline justify-between">
+              <span className="font-semibold text-[#101828]">Sumindo</span>
+              <span className="rounded-full bg-[#FFF7ED] px-2 py-0.5 text-xs font-medium text-[#C2410C]">
+                {sumindo.length}
+              </span>
+            </div>
+            {sumindo.length === 0 ? (
+              <div className="py-6 text-center text-sm text-[#667085]">
+                Nenhuma cliente sumindo. Bom sinal.
+              </div>
+            ) : (
+              <div className="flex flex-col gap-2.5">
+                {sumindo.slice(0, 10).map((c) => (
+                  <Link
+                    key={c.id}
+                    to="/app/crm/cliente/$id"
+                    params={{ id: c.id }}
+                    className="block rounded-[10px] border border-[#E4E7EC] bg-white p-3 hover:border-[#D0D5DD]"
+                  >
+                    <div className="truncate font-semibold text-[#101828]">{c.nome}</div>
+                    <div className="text-xs text-[#667085]">
+                      {c.dias != null ? `${c.dias} dias sem comprar` : "sem compras registradas"}
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
+        </>
       )}
     </div>
   );
@@ -172,7 +214,7 @@ function CrmFunilPage() {
 
 function Coluna({ seg }: { seg: Seg }) {
   return (
-    <div className="flex-1 basis-[200px] min-w-[200px] bg-[#F2F4F7] rounded-xl p-3.5 flex flex-col gap-2.5 max-h-[640px]">
+    <div className="bg-[#F2F4F7] rounded-xl p-3.5 flex flex-col gap-2.5 max-h-[640px] min-w-0">
       <div className="flex items-baseline justify-between">
         <span className="font-semibold text-[#101828]">{seg.nome}</span>
         <span

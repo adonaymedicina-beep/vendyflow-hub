@@ -19,8 +19,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { Bot, Send, Sparkles, Wrench, User, Settings2, ExternalLink } from "lucide-react";
+import { Bot, Sparkles, Wrench, User, ExternalLink } from "lucide-react";
 import { assistenteChat } from "@/lib/lubot/assistente.functions";
+import { PageHeader, V2Card, Pill } from "@/components/layout/v2";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { useTenant } from "@/hooks/use-tenant";
 import { registrarEventoLu } from "@/lib/lubot/preferencias.functions";
 
 /**
@@ -85,17 +89,16 @@ export const Route = createFileRoute("/app/assistente")({ component: AssistenteP
 type Msg = { role: "user" | "assistant"; content: string; tools?: { name: string; input: any }[] };
 
 const SUGESTOES = [
-  "Gastei 150 reais com energia hoje",
-  "Quanto vendi hoje?",
-  "Mostra o saldo do caixa",
-  "Lança uma despesa de 80 reais de internet, paga via pix",
-  "Quais contas estão pendentes?",
-  "Resumo financeiro do mês",
+  "Quanto vendi esta semana comparado à anterior?",
+  "Quais peças devo repor primeiro?",
+  "Qual vendedora mais vendeu hoje?",
+  "Quem faz aniversário nos próximos 7 dias?",
 ];
 
 function AssistentePage() {
   const chat = useServerFn(assistenteChat);
   const { selectedLojaId } = useMultiLojaStore();
+  const { tenantId } = useTenant();
   const [messages, setMessages] = useState<Msg[]>([
     {
       role: "assistant",
@@ -162,109 +165,176 @@ function AssistentePage() {
     }
   }
 
-  return (
-    <div className="max-w-4xl h-[calc(100vh-10rem)] flex flex-col gap-4">
-      <div className="flex items-center justify-between">
-        <div className="min-w-0">
-          <h1>Assistente</h1>
-          <p className="text-sm text-[#475467]">
-            Lance despesas, consulte caixa e vendas conversando. Sem precisar abrir telas.
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <Badge variant="secondary" className="bg-emerald-100 text-emerald-700 gap-1">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" /> Online
-          </Badge>
-          <Sheet>
-            <SheetTrigger asChild>
-              <Button size="icon" variant="ghost" aria-label="Configurar Lu">
-                <Settings2 className="w-4 h-4" />
-              </Button>
-            </SheetTrigger>
-            <SheetContent className="overflow-y-auto sm:max-w-md">
-              <SheetHeader>
-                <SheetTitle className="flex items-center gap-2">
-                  <Sparkles className="w-5 h-5 text-blue-600" /> Ajustar a Lu
-                </SheetTitle>
-              </SheetHeader>
-              <div className="mt-4">
-                <LuPreferenciasEditor escopo="pessoal" />
-                <Link
-                  to="/app/configuracoes/assistente"
-                  className="mt-4 inline-flex items-center gap-1 text-xs text-blue-600 hover:underline"
-                >
-                  Abrir configurações completas <ExternalLink className="w-3 h-3" />
-                </Link>
-              </div>
-            </SheetContent>
-          </Sheet>
-        </div>
-      </div>
+  const consumo = useQuery({
+    queryKey: ["lu-consumo-mes", tenantId],
+    enabled: !!tenantId,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("loja_cotas_ia")
+        .select("consumido_mensagens, cota_mensagens")
+        .eq("tenant_id", tenantId!);
+      const l = data ?? [];
+      return {
+        usadas: l.reduce((a: number, c: any) => a + (c.consumido_mensagens || 0), 0),
+        cota: l.reduce((a: number, c: any) => a + (c.cota_mensagens || 0), 0),
+      };
+    },
+  });
+  const zap = useQuery({
+    queryKey: ["lu-zap", tenantId],
+    enabled: !!tenantId,
+    queryFn: async () => {
+      const { data } = await (supabase.rpc as any)("fn_tenant_tem_whatsapp", { _tenant: tenantId });
+      return data === true;
+    },
+  });
+  const pctUso =
+    consumo.data && consumo.data.cota > 0
+      ? Math.min(100, Math.round((consumo.data.usadas * 100) / consumo.data.cota))
+      : 0;
 
-      <Card className="flex-1 flex flex-col overflow-hidden">
-        {messages.length <= 1 && (
-          <LuInsightCards lojaId={selectedLojaId} onAskLu={(p) => enviar(p)} />
-        )}
-        <ScrollArea className="flex-1" ref={scrollerRef as any}>
-          <div className="p-6 space-y-5">
-            {messages.map((m, i) => (
-              <MessageBubble key={i} msg={m} />
-            ))}
-            {loading && (
-              <div className="flex gap-3 items-start">
-                <Avatar role="assistant" />
-                <div className="bg-slate-100 dark:bg-slate-800 rounded-2xl rounded-tl-none px-4 py-3">
-                  <div className="flex gap-1">
-                    <span className="w-2 h-2 bg-slate-400 rounded-full animate-bounce [animation-delay:-0.3s]" />
-                    <span className="w-2 h-2 bg-slate-400 rounded-full animate-bounce [animation-delay:-0.15s]" />
-                    <span className="w-2 h-2 bg-slate-400 rounded-full animate-bounce" />
+  return (
+    <div className="space-y-5">
+      <PageHeader
+        title="Lu"
+        sub="Pergunte em português e a Lu consulta os dados da sua loja."
+        actions={
+          <>
+            <Sheet>
+              <SheetTrigger asChild>
+                <Button variant="outline" className="h-10 rounded-lg">
+                  Ajustar a Lu
+                </Button>
+              </SheetTrigger>
+              <SheetContent className="overflow-y-auto sm:max-w-md">
+                <SheetHeader>
+                  <SheetTitle className="flex items-center gap-2">
+                    <Sparkles className="w-5 h-5 text-blue-600" /> Ajustar a Lu
+                  </SheetTitle>
+                </SheetHeader>
+                <div className="mt-4">
+                  <LuPreferenciasEditor escopo="pessoal" />
+                  <Link
+                    to="/app/configuracoes/assistente"
+                    className="mt-4 inline-flex items-center gap-1 text-xs text-blue-600 hover:underline"
+                  >
+                    Abrir configurações completas <ExternalLink className="w-3 h-3" />
+                  </Link>
+                </div>
+              </SheetContent>
+            </Sheet>
+            <Button
+              variant="outline"
+              className="h-10 rounded-lg"
+              onClick={() => {
+                setMessages([messages[0]]);
+                setInput("");
+              }}
+            >
+              Nova conversa
+            </Button>
+          </>
+        }
+      />
+
+      <div className="grid gap-4 lg:grid-cols-[1.7fr_1fr]">
+        <Card className="flex h-[calc(100vh-17rem)] min-h-[440px] flex-col overflow-hidden rounded-xl">
+          {messages.length <= 1 && (
+            <LuInsightCards lojaId={selectedLojaId} onAskLu={(p) => enviar(p)} />
+          )}
+          <ScrollArea className="flex-1" ref={scrollerRef as any}>
+            <div className="p-6 space-y-5">
+              {messages.map((m, i) => (
+                <MessageBubble key={i} msg={m} />
+              ))}
+              {loading && (
+                <div className="flex gap-3 items-start">
+                  <Avatar role="assistant" />
+                  <div className="bg-slate-100 rounded-2xl rounded-tl-none px-4 py-3">
+                    <div className="flex gap-1">
+                      <span className="w-2 h-2 bg-slate-400 rounded-full animate-bounce [animation-delay:-0.3s]" />
+                      <span className="w-2 h-2 bg-slate-400 rounded-full animate-bounce [animation-delay:-0.15s]" />
+                      <span className="w-2 h-2 bg-slate-400 rounded-full animate-bounce" />
+                    </div>
                   </div>
                 </div>
-              </div>
-            )}
+              )}
+            </div>
+          </ScrollArea>
+          <div className="border-t p-3 flex gap-2 items-end bg-white">
+            <Textarea
+              ref={inputRef}
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey) {
+                  e.preventDefault();
+                  enviar();
+                }
+              }}
+              placeholder="Pergunte sobre vendas, estoque e clientes"
+              rows={1}
+              className="resize-none min-h-[44px] max-h-32"
+              disabled={loading}
+            />
+            <Button
+              onClick={() => enviar()}
+              disabled={loading || !input.trim()}
+              className="h-11 shrink-0 rounded-lg px-5"
+            >
+              Enviar
+            </Button>
           </div>
-        </ScrollArea>
+        </Card>
 
-        {messages.length <= 1 && (
-          <div className="px-6 pb-3 flex flex-wrap gap-2">
-            {SUGESTOES.map((s) => (
-              <button
-                key={s}
-                onClick={() => enviar(s)}
-                className="text-xs px-3 py-1.5 rounded-full bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 transition"
-              >
-                {s}
-              </button>
-            ))}
-          </div>
-        )}
+        <div className="space-y-4">
+          <V2Card title="Perguntas comuns">
+            <div className="flex flex-col gap-2">
+              {SUGESTOES.map((q) => (
+                <button
+                  key={q}
+                  onClick={() => enviar(q)}
+                  className="rounded-lg border border-[#E4E7EC] bg-white px-3 py-2.5 text-left text-sm text-[#344054] hover:bg-[#F9FAFB]"
+                >
+                  {q}
+                </button>
+              ))}
+            </div>
+          </V2Card>
 
-        <div className="border-t p-3 flex gap-2 items-end bg-white dark:bg-slate-900">
-          <Textarea
-            ref={inputRef}
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey) {
-                e.preventDefault();
-                enviar();
-              }
-            }}
-            placeholder="Ex: gastei 200 com fornecedor hoje no pix"
-            rows={1}
-            className="resize-none min-h-[44px] max-h-32"
-            disabled={loading}
-          />
-          <Button
-            onClick={() => enviar()}
-            disabled={loading || !input.trim()}
-            size="icon"
-            className="h-11 w-11 shrink-0"
-          >
-            <Send className="w-4 h-4" />
-          </Button>
+          <V2Card title="Lu no WhatsApp">
+            <div className="mb-2 flex items-center justify-between text-sm">
+              <span className="text-[#475467]">Atendimento automático das clientes</span>
+              <Pill tone={zap.data ? "green" : "gray"}>{zap.data ? "Ligada" : "Desligada"}</Pill>
+            </div>
+            <p className="mb-3 text-[13px] text-[#667085]">
+              Responde dúvidas, informa preço e estoque e envia o link da vitrine. Passa para uma
+              pessoa quando não sabe.
+            </p>
+            <Link
+              to="/app/lubot"
+              className="flex h-10 items-center justify-center rounded-lg bg-[#1A56DB] text-sm font-semibold text-white hover:bg-[#1A44B4]"
+            >
+              {zap.data ? "Configurar" : "Conectar WhatsApp"}
+            </Link>
+          </V2Card>
+
+          <V2Card title="Uso de IA neste mês">
+            <div className="mb-1.5 flex items-baseline justify-between text-sm">
+              <span className="text-[#101828]">
+                {consumo.data?.usadas ?? 0} de {consumo.data?.cota || "—"} conversas
+              </span>
+              <b>{pctUso}%</b>
+            </div>
+            <div className="h-2 overflow-hidden rounded-full bg-[#EAECF0]">
+              <div className="h-full rounded-full bg-[#1A56DB]" style={{ width: `${pctUso}%` }} />
+            </div>
+            <p className="mt-2 text-[12px] text-[#667085]">
+              Quando chegar ao limite, a Lu pausa e avisa você.
+            </p>
+          </V2Card>
         </div>
-      </Card>
+      </div>
     </div>
   );
 }

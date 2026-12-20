@@ -25,10 +25,10 @@ import { cn } from "@/lib/utils";
 import { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { format, startOfMonth, endOfMonth, subMonths } from "date-fns";
+import { format, startOfMonth, endOfMonth, subMonths, addMonths } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { StatStrip, V2Card } from "@/components/layout/v2";
+import { PageHeader, V2Card } from "@/components/layout/v2";
 import { Button } from "@/components/ui/button";
 import { Calendar as CalendarComponent } from "@/components/ui/calendar";
 import { useMultiLojaStore } from "@/hooks/use-multi-loja";
@@ -176,31 +176,94 @@ function DREView() {
     return new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(val / 100);
   };
 
-  const dreLines = [
-    { label: "Receita Bruta", valor: stats?.receitaBruta || 0, tipo: "positivo", negrito: true },
-    {
-      label: "(−) Deduções (Cancelamentos/Devoluções)",
-      valor: -(stats?.deducoes || 0),
-      tipo: "negativo",
+  const iniISO = dateRange.from.toISOString();
+  const fimISO = dateRange.to.toISOString();
+  const taxas = useQuery({
+    queryKey: ["dre-taxas", tenantId, iniISO, fimISO],
+    enabled: !!tenantId,
+    queryFn: async () => {
+      const { data } = await (supabase as any)
+        .from("pagamentos_venda")
+        .select("taxa_valor")
+        .eq("tenant_id", tenantId!)
+        .gte("created_at", iniISO)
+        .lte("created_at", fimISO);
+      return (data ?? []).reduce((a: number, x: any) => a + (x.taxa_valor || 0), 0) as number;
     },
-    {
-      label: "(=) Receita Líquida",
-      valor: stats?.receitaLiquida || 0,
-      tipo: "subtotal",
-      negrito: true,
+  });
+  const fluxo6 = useQuery({
+    queryKey: ["dre-fluxo6", tenantId],
+    enabled: !!tenantId,
+    queryFn: async () => {
+      const meses = Array.from({ length: 6 }, (_, i) => subMonths(new Date(), 5 - i));
+      return Promise.all(
+        meses.map(async (d) => {
+          const { data } = await supabase
+            .from("vendas")
+            .select("total")
+            .eq("tenant_id", tenantId!)
+            .eq("status", "finalizada")
+            .gte("created_at", startOfMonth(d).toISOString())
+            .lte("created_at", endOfMonth(d).toISOString());
+          return {
+            mes: format(d, "MMM", { locale: ptBR }),
+            v: (data ?? []).reduce((a, x: any) => a + (x.total || 0), 0),
+          };
+        }),
+      );
     },
-    { label: "(−) CMV (Custo das Mercadorias)", valor: -(stats?.cmv || 0), tipo: "negativo" },
-    { label: "(=) Lucro Bruto", valor: stats?.lucroBruto || 0, tipo: "subtotal", negrito: true },
-    {
-      label: "(−) Despesas Operacionais",
-      valor: -(stats?.despesasOperacionais || 0),
-      tipo: "negativo",
+  });
+  const proximo = useQuery({
+    queryKey: ["dre-proximo", tenantId],
+    enabled: !!tenantId,
+    queryFn: async () => {
+      const prox = addMonths(new Date(), 1);
+      const [par, fix] = await Promise.all([
+        supabase
+          .from("crediario_parcelas")
+          .select("valor")
+          .eq("tenant_id", tenantId!)
+          .eq("status", "pendente")
+          .gte("data_vencimento", format(startOfMonth(prox), "yyyy-MM-dd"))
+          .lte("data_vencimento", format(endOfMonth(prox), "yyyy-MM-dd")),
+        (supabase as any)
+          .from("custos")
+          .select("valor")
+          .eq("tenant_id", tenantId!)
+          .eq("tipo", "fixo")
+          .eq("ativo", true),
+      ]);
+      const soma = (l: any[] | null) => (l ?? []).reduce((a, x) => a + (x.valor || 0), 0);
+      return { entra: soma(par.data), fixas: soma(fix.data) };
     },
+  });
+
+  const comissoes = (lancamentos ?? [])
+    .filter(
+      (l) =>
+        ["despesa", "saida"].includes(l.tipo) &&
+        l.status === "pago" &&
+        String((l as any).categoria ?? "")
+          .toLowerCase()
+          .includes("comiss"),
+    )
+    .reduce((a, l) => a + (l.valor || 0), 0);
+  const base = stats?.receitaLiquida || 0;
+  const taxasV = taxas.data ?? 0;
+  const lucroBrutoV = base - (stats?.cmv || 0) - taxasV;
+  const fixasV = Math.max(0, (stats?.despesasOperacionais || 0) - comissoes);
+  const linhas = [
+    { label: "Vendas", valor: base, forte: true, neg: false },
+    { label: "Custo das peças", valor: stats?.cmv || 0, neg: true },
+    { label: "Taxas de cartão", valor: taxasV, neg: true },
+    { label: "Lucro bruto", valor: lucroBrutoV, forte: true, neg: lucroBrutoV < 0 },
+    { label: "Despesas fixas", valor: fixasV, neg: true },
+    { label: "Comissões", valor: comissoes, neg: true },
     {
-      label: "(=) Lucro Operacional",
-      valor: stats?.lucroOperacional || 0,
-      tipo: "total",
-      negrito: true,
+      label: "Sobrou no mês",
+      valor: lucroBrutoV - fixasV - comissoes,
+      forte: true,
+      neg: lucroBrutoV - fixasV - comissoes < 0,
     },
   ];
 
@@ -208,118 +271,133 @@ function DREView() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="min-w-0">
-          <h1>DRE e fluxo de caixa</h1>
-          <p className="text-sm text-[#475467]">
-            O resultado da loja: o que entrou, o que saiu e o que sobrou.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <Popover>
-            <PopoverTrigger asChild>
-              <Button
-                variant="outline"
-                className="bg-white border-slate-200 font-bold text-slate-700"
-              >
-                <Calendar className="w-4 h-4 mr-2 text-slate-400" />
-                {format(dateRange.from, "dd/MM/yyyy", { locale: ptBR })} -{" "}
-                {format(dateRange.to, "dd/MM/yyyy", { locale: ptBR })}
-                <ChevronDown className="w-4 h-4 ml-2 text-slate-400" />
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent className="w-auto p-0" align="end">
-              <div className="p-4 border-b border-slate-100 flex gap-2">
+      <PageHeader
+        title="Resultado e fluxo"
+        sub="Quanto a loja realmente ganhou, sem precisar ler um balanço."
+        actions={
+          <>
+            <Popover>
+              <PopoverTrigger asChild>
                 <Button
-                  variant="ghost"
-                  size="sm"
-                  className="text-[10px] font-black uppercase"
-                  onClick={() =>
-                    setDateRange({ from: startOfMonth(new Date()), to: endOfMonth(new Date()) })
-                  }
+                  variant="outline"
+                  className="bg-white border-slate-200 font-bold text-slate-700"
                 >
-                  Este Mês
+                  <Calendar className="w-4 h-4 mr-2 text-slate-400" />
+                  {format(dateRange.from, "dd/MM/yyyy", { locale: ptBR })} -{" "}
+                  {format(dateRange.to, "dd/MM/yyyy", { locale: ptBR })}
+                  <ChevronDown className="w-4 h-4 ml-2 text-slate-400" />
                 </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="text-[10px] font-black uppercase"
-                  onClick={() =>
-                    setDateRange({
-                      from: startOfMonth(subMonths(new Date(), 1)),
-                      to: endOfMonth(subMonths(new Date(), 1)),
-                    })
-                  }
-                >
-                  Mês Passado
-                </Button>
-              </div>
-              <CalendarComponent
-                initialFocus
-                mode="range"
-                selected={{ from: dateRange.from, to: dateRange.to }}
-                onSelect={(range: any) => {
-                  if (range?.from && range?.to) {
-                    setDateRange({ from: range.from, to: range.to });
-                  } else if (range?.from) {
-                    setDateRange({ from: range.from, to: range.from });
-                  }
-                }}
-                numberOfMonths={2}
-              />
-            </PopoverContent>
-          </Popover>
-        </div>
-      </div>
-
-      <StatStrip
-        items={[
-          ["Receita bruta", isLoading ? "..." : formatCurrency(stats?.receitaBruta || 0)],
-          [
-            "Despesas",
-            isLoading
-              ? "..."
-              : formatCurrency(
-                  (stats?.deducoes || 0) + (stats?.cmv || 0) + (stats?.despesasOperacionais || 0),
-                ),
-          ],
-          ["Lucro operacional", isLoading ? "..." : formatCurrency(stats?.lucroOperacional || 0)],
-          ["Margem", isLoading ? "..." : `${(stats?.margem ?? 0).toFixed(1)}%`],
-        ]}
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-0" align="end">
+                <div className="p-4 border-b border-slate-100 flex gap-2">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="text-[10px] font-black uppercase"
+                    onClick={() =>
+                      setDateRange({ from: startOfMonth(new Date()), to: endOfMonth(new Date()) })
+                    }
+                  >
+                    Este Mês
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="text-[10px] font-black uppercase"
+                    onClick={() =>
+                      setDateRange({
+                        from: startOfMonth(subMonths(new Date(), 1)),
+                        to: endOfMonth(subMonths(new Date(), 1)),
+                      })
+                    }
+                  >
+                    Mês Passado
+                  </Button>
+                </div>
+                <CalendarComponent
+                  initialFocus
+                  mode="range"
+                  selected={{ from: dateRange.from, to: dateRange.to }}
+                  onSelect={(range: any) => {
+                    if (range?.from && range?.to) {
+                      setDateRange({ from: range.from, to: range.to });
+                    } else if (range?.from) {
+                      setDateRange({ from: range.from, to: range.from });
+                    }
+                  }}
+                  numberOfMonths={2}
+                />
+              </PopoverContent>
+            </Popover>
+            <Button variant="outline" className="h-10 rounded-lg" onClick={() => window.print()}>
+              Exportar PDF
+            </Button>
+          </>
+        }
       />
 
-      <V2Card title="Resultado do período">
-        <div>
-          {dreLines.map((row, i) => (
+      <div className="grid gap-4 lg:grid-cols-[1.2fr_1fr]">
+        <V2Card
+          title="Resultado do período"
+          right={
+            <span className="text-[13px] text-[#667085]">
+              {format(dateRange.from, "dd/MM", { locale: ptBR })} a{" "}
+              {format(dateRange.to, "dd/MM", { locale: ptBR })}
+            </span>
+          }
+        >
+          <div className="grid grid-cols-[1.4fr_1fr_0.5fr] gap-3 border-b border-[#E4E7EC] py-2 text-xs font-medium text-[#667085]">
+            <span className="capitalize">{format(dateRange.from, "MMMM", { locale: ptBR })}</span>
+            <span>Valor</span>
+            <span>%</span>
+          </div>
+          {linhas.map((r) => (
             <div
-              key={i}
-              className={cn(
-                "flex items-center justify-between gap-3 py-3 border-b border-[#EAECF0] text-sm",
-                row.tipo === "subtotal" && "pl-4",
-                row.tipo === "total" && "bg-[#F9FAFB] px-3 -mx-3 rounded-lg border-b-0",
-              )}
+              key={r.label}
+              className="grid grid-cols-[1.4fr_1fr_0.5fr] gap-3 border-b border-[#EAECF0] py-3 text-sm last:border-0"
             >
-              <span className={cn(row.negrito ? "font-semibold text-[#101828]" : "text-[#475467]")}>
-                {row.label}
+              <span className={cn(r.forte ? "font-semibold text-[#101828]" : "text-[#475467]")}>
+                {r.label}
               </span>
-              <span
-                className={cn(
-                  "font-semibold tabular-nums",
-                  row.valor < 0 ? "text-[#B42318]" : "text-[#101828]",
-                  row.valor === 0 && "text-[#98A2B3]",
-                  row.tipo === "total" && "text-[#1A56DB]",
-                )}
-              >
-                {formatCurrency(row.valor)}
+              <span className={cn("tabular-nums", r.forte && "font-semibold")}>
+                {r.neg ? "− " : ""}
+                {formatCurrency(Math.abs(r.valor))}
+              </span>
+              <span className="text-[#475467]">
+                {base > 0 ? Math.round((Math.abs(r.valor) / base) * 100) : 0}%
               </span>
             </div>
           ))}
-        </div>
-        <div className="mt-4 rounded-lg bg-[#EEF3FF] px-3 py-2 text-sm text-[#1A44B4]">
-          Margem operacional final: <b>{(stats?.margem ?? 0).toFixed(2)}%</b>
-        </div>
-      </V2Card>
+        </V2Card>
+
+        <V2Card
+          title="Fluxo de caixa"
+          right={<span className="text-[13px] text-[#667085]">vendas por mês, em R$ mil</span>}
+        >
+          <div className="flex h-44 items-end gap-3">
+            {(fluxo6.data ?? []).map((m, i, arr) => {
+              const max = Math.max(1, ...arr.map((x) => x.v));
+              return (
+                <div key={m.mes} className="flex flex-1 flex-col items-center justify-end gap-1.5">
+                  <div
+                    className={cn(
+                      "w-full rounded-t",
+                      i === arr.length - 1 ? "bg-[#1A56DB]" : "bg-[#C7D7FE]",
+                    )}
+                    style={{ height: `${Math.max(3, (m.v / max) * 100)}%` }}
+                    title={formatCurrency(m.v)}
+                  />
+                  <span className="text-[11px] text-[#667085] capitalize">{m.mes}</span>
+                </div>
+              );
+            })}
+          </div>
+          <div className="mt-3 rounded-lg bg-[#ECFDF3] px-3 py-2.5 text-[13px] text-[#067647]">
+            No próximo mês entram {formatCurrency(proximo.data?.entra ?? 0)} em parcelas a receber e
+            saem {formatCurrency(proximo.data?.fixas ?? 0)} de despesas fixas.
+          </div>
+        </V2Card>
+      </div>
     </div>
   );
 }
