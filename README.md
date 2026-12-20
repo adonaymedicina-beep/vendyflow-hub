@@ -1,6 +1,6 @@
 # Vendy360
 
-ERP/PDV para lojas de moda, rodando no Lovable Cloud (TanStack Start + Supabase).
+ERP/PDV para lojas de moda, rodando na Vercel (TanStack Start) com Supabase.
 
 ## Setup local
 
@@ -21,23 +21,21 @@ cp .env.example .env
 
 ### Chaves públicas (podem ficar no .env do dev)
 
-| Variável                          | Descrição                                                          |
-| --------------------------------- | ------------------------------------------------------------------ |
-| `SUPABASE_URL`                    | URL do projeto Supabase (`https://<ref>.supabase.co`).             |
-| `SUPABASE_PROJECT_ID`             | Ref do projeto Supabase.                                           |
-| `SUPABASE_PUBLISHABLE_KEY`        | Publishable (anon) key — pública por design em apps client-side.   |
-| `VITE_SUPABASE_URL`               | Mesmo valor de `SUPABASE_URL`, exposto ao bundle do frontend.      |
-| `VITE_SUPABASE_PROJECT_ID`        | Mesmo valor de `SUPABASE_PROJECT_ID`, exposto ao bundle.           |
-| `VITE_SUPABASE_PUBLISHABLE_KEY`   | Mesmo valor de `SUPABASE_PUBLISHABLE_KEY`, exposto ao bundle.      |
+| Variável                        | Descrição                                                        |
+| ------------------------------- | ---------------------------------------------------------------- |
+| `SUPABASE_URL`                  | URL do projeto Supabase (`https://<ref>.supabase.co`).           |
+| `SUPABASE_PROJECT_ID`           | Ref do projeto Supabase.                                         |
+| `SUPABASE_PUBLISHABLE_KEY`      | Publishable (anon) key — pública por design em apps client-side. |
+| `VITE_SUPABASE_URL`             | Mesmo valor de `SUPABASE_URL`, exposto ao bundle do frontend.    |
+| `VITE_SUPABASE_PROJECT_ID`      | Mesmo valor de `SUPABASE_PROJECT_ID`, exposto ao bundle.         |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | Mesmo valor de `SUPABASE_PUBLISHABLE_KEY`, exposto ao bundle.    |
 
-> No Lovable Cloud, o `.env` local é gerado automaticamente pela plataforma a partir das
-> configurações do projeto — você normalmente não precisa editá-lo à mão.
+> Em produção, estas variáveis ficam em **Settings → Environment Variables** na Vercel.
 
 ### Segredos sensíveis (NUNCA no .env)
 
 `service_role`, chaves de terceiros (Focus NF-e, Z-API, Stripe, etc.) e webhook secrets são
-configurados em **Project Settings → Secrets** no Lovable Cloud. Eles são injetados como
-variáveis de ambiente nas server functions / edge functions em runtime.
+configurados na Vercel (variáveis de ambiente) e no Supabase (Edge Function secrets e Vault).
 
 ## Higiene de segredos
 

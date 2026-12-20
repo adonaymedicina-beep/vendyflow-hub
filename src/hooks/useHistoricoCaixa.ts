@@ -7,7 +7,7 @@
  * "Histórico de Caixa" mostrada quando não existe caixa aberto.
  *
  * Convenções:
- *  - Chamadas supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Chamadas supabase.* representam acesso ao backend (Supabase).
  *  - Sem dados mockados. Todas as queries filtram por tenant_id via useTenant().
  */
 

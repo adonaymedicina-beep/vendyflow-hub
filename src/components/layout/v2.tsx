@@ -38,7 +38,9 @@ export function StatStrip({ items }: { items: [string, string, string?][] }) {
       {items.map(([l, v, sub]) => (
         <div key={l} className="bg-white px-4 py-3.5 flex flex-col gap-0.5 min-w-0">
           <span className="text-[13px] text-[#475467]">{l}</span>
-          <span className="text-[20px] leading-7 font-semibold tracking-tight tabular-nums truncate">{v}</span>
+          <span className="text-[20px] leading-7 font-semibold tracking-tight tabular-nums truncate">
+            {v}
+          </span>
           {sub && <span className="text-xs text-[#667085]">{sub}</span>}
         </div>
       ))}
@@ -118,7 +120,9 @@ export function GridTable({
           ))}
         </div>
         {rows.length === 0 ? (
-          <p className="py-8 text-center text-sm text-[#667085]">{empty}</p>
+          <p className="sticky left-0 max-w-[calc(100vw-5rem)] py-8 text-sm text-[#667085] sm:max-w-none sm:text-center">
+            {empty}
+          </p>
         ) : (
           rows.map((r) => (
             <div

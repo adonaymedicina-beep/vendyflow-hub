@@ -161,7 +161,7 @@ function HistoricoEstoquePage() {
 
     const mapa = new Map<string, DiaEvento[]>();
     const push = (ev: DiaEvento) => {
-      const chave = ev.data.slice(0, 10);
+      const chave = String(ev.data ?? "").slice(0, 10);
       const lista = mapa.get(chave) ?? [];
       lista.push(ev);
       mapa.set(chave, lista);

@@ -7,7 +7,7 @@
  *
  * Convenções deste arquivo:
  *  - Cada função handler/hook abaixo possui comentário explicando seu papel.
- *  - Chamadas a supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Chamadas a supabase.* representam acesso ao backend (Supabase).
  *  - Botões/ícones sem ação implementada são marcados com "SEM FUNÇÃO".
  */
 

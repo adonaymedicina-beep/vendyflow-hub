@@ -6,7 +6,7 @@
  *
  * Convenções:
  *  - Funções/handlers principais têm comentário acima descrevendo seu papel.
- *  - Chamadas supabase.* representam acesso ao backend (Lovable Cloud).
+ *  - Chamadas supabase.* representam acesso ao backend (Supabase).
  *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
  */
 
