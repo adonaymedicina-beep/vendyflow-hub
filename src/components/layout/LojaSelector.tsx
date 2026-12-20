@@ -27,7 +27,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/hooks/use-tenant";
 import { useMultiLojaStore } from "@/hooks/use-multi-loja";
 
-export function LojaSelector({ nomeLoja }: { nomeLoja?: string } = {}) {
+export function LojaSelector(_props: { nomeLoja?: string } = {}) {
   const { tenantId, checkFeature } = useTenant();
   const rawSelectedLojaId = useMultiLojaStore((s) => s.selectedLojaId);
   const setSelectedLojaId = useMultiLojaStore((s) => s.setSelectedLojaId);
@@ -54,21 +54,8 @@ export function LojaSelector({ nomeLoja }: { nomeLoja?: string } = {}) {
 
   const selectedLoja = lojas?.find((l) => l.id === selectedLojaId);
 
-  if (!isMultiLoja) {
-    return (
-      <div className="px-3 py-3">
-        <div className="flex items-center gap-2.5 px-2.5 py-2 border border-[#E4E7EC] rounded-[10px]">
-          <div className="w-7 h-7 rounded-lg bg-[#101828] text-white font-semibold flex items-center justify-center text-sm shrink-0">
-            {(nomeLoja ?? "L").charAt(0).toUpperCase()}
-          </div>
-          <div className="flex flex-col min-w-0">
-            <span className="text-sm font-semibold truncate">{nomeLoja ?? "Minha loja"}</span>
-            <span className="text-xs text-[#667085]">Loja própria</span>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  // Loja única: nada para alternar, então não mostra o cartão.
+  if (!isMultiLoja) return null;
 
   return (
     <div className="p-4">
