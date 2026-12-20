@@ -112,9 +112,11 @@ interface ProdutoFormProps {
   onOpenChange: (open: boolean) => void;
   onSuccess: () => void;
   produto?: any | null;
+  /** Renderiza como página inteira (duas colunas) em vez de janela. */
+  page?: boolean;
 }
 
-export function ProdutoForm({ open, onOpenChange, onSuccess, produto }: ProdutoFormProps) {
+export function ProdutoForm({ open, onOpenChange, onSuccess, produto, page }: ProdutoFormProps) {
   const { tenantId } = useTenant();
   const { selectedLojaId } = useMultiLojaStore();
   const [loading, setLoading] = useState(false);
@@ -319,6 +321,421 @@ export function ProdutoForm({ open, onOpenChange, onSuccess, produto }: ProdutoF
   const margem = vendaN > 0 && custoN > 0 ? ((vendaN - custoN) / vendaN) * 100 : null;
   const brlN = (n: number) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
+  const blocoBasico = (
+    <>
+      {/* Informações Básicas */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="space-y-2">
+          <Label className="text-[13px] font-medium text-[#344054]">Nome do Produto</Label>
+          <Input
+            required
+            value={nome}
+            onChange={(e) => setNome(e.target.value)}
+            placeholder="Ex: Vestido Midi Floral"
+            className="h-10 bg-white border border-[#D0D5DD] font-normal rounded-xl"
+          />
+        </div>
+        <div className="space-y-2">
+          <Label className="text-[13px] font-medium text-[#344054]">SKU Base</Label>
+          <Input
+            value={sku}
+            onChange={(e) => setSku(e.target.value)}
+            placeholder="Ex: VEST-001"
+            className="h-10 bg-white border border-[#D0D5DD] font-normal rounded-xl"
+          />
+        </div>
+        <div className="space-y-2">
+          <Label className="text-[13px] font-medium text-[#344054]">Preço de Venda (R$)</Label>
+          <Input
+            required
+            value={precoVenda}
+            onChange={(e) => setPrecoVenda(e.target.value)}
+            placeholder="0,00"
+            className="h-10 bg-white border border-[#D0D5DD] font-normal text-lg rounded-xl"
+          />
+        </div>
+        <div className="space-y-2">
+          <Label className="text-[13px] font-medium text-[#344054]">Preço de Custo (R$)</Label>
+          <Input
+            value={precoCusto}
+            onChange={(e) => setPrecoCusto(e.target.value)}
+            placeholder="0,00"
+            className="h-10 bg-white border border-[#D0D5DD] font-normal text-lg rounded-xl"
+          />
+        </div>
+      </div>
+    </>
+  );
+  const blocoFiscal = (
+    <>
+      {fiscalAtivo && (
+        <>
+          <Separator className="bg-slate-100" />
+
+          {/* Seção Fiscal — visível apenas se configuracoes_fiscais.ativo = true */}
+          <div className="space-y-6">
+            <div className="flex items-center gap-2">
+              <IconFileText stroke={1.5} className="w-4 h-4 text-blue-600" />
+              <h3 className="font-semibold text-[#101828]">Dados Fiscais (NFC-e)</h3>
+              <span className="text-xs font-semibold text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full">
+                Regime:{" "}
+                {isSimples
+                  ? "Simples Nacional"
+                  : regime === "lucro_presumido"
+                    ? "Lucro Presumido"
+                    : "Lucro Real"}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {/* NCM com autocomplete */}
+              <div className="space-y-2 md:col-span-2">
+                <Label className="text-[13px] font-medium text-[#344054]">
+                  NCM {ncmObrigatorio && <span className="text-red-500">*</span>}
+                </Label>
+                <Popover open={ncmOpen} onOpenChange={setNcmOpen}>
+                  <PopoverTrigger asChild>
+                    <button
+                      type="button"
+                      className="w-full h-10 bg-white border border-[#D0D5DD] font-normal rounded-xl px-4 text-left flex items-center justify-between"
+                    >
+                      <span className={ncm ? "text-slate-900" : "text-slate-400"}>
+                        {ncm || "Buscar NCM por código ou descrição..."}
+                      </span>
+                      <IconSearch stroke={1.5} className="w-4 h-4 text-slate-400" />
+                    </button>
+                  </PopoverTrigger>
+                  <PopoverContent
+                    className="w-[--radix-popover-trigger-width] p-0 rounded-xl"
+                    align="start"
+                  >
+                    <div className="p-2 border-b border-slate-100">
+                      <Input
+                        autoFocus
+                        value={ncmSearch}
+                        onChange={(e) => setNcmSearch(e.target.value)}
+                        placeholder="Digite código ou descrição"
+                        className="h-10 border border-[#D0D5DD] bg-white font-normal text-sm rounded-lg"
+                      />
+                    </div>
+                    <div className="max-h-64 overflow-auto">
+                      {ncmLoading && (
+                        <div className="p-4 text-center text-sm font-semibold text-slate-400">
+                          Buscando...
+                        </div>
+                      )}
+                      {!ncmLoading && ncmResultados.length === 0 && (
+                        <div className="p-4 text-center text-sm font-semibold text-slate-400">
+                          Nenhum resultado. Digite o código NCM manualmente abaixo.
+                        </div>
+                      )}
+                      {ncmResultados.map((r: any) => (
+                        <button
+                          type="button"
+                          key={r.codigo}
+                          onClick={() => {
+                            setNcm(r.codigo);
+                            setNcmOpen(false);
+                          }}
+                          className="w-full text-left px-4 py-2 hover:bg-slate-50 text-sm font-semibold"
+                        >
+                          <span className="text-slate-900">{r.codigo}</span>
+                          <span className="text-slate-500 ml-2 font-medium">{r.descricao}</span>
+                        </button>
+                      ))}
+                    </div>
+                    <div className="p-2 border-t border-slate-100">
+                      <Input
+                        value={ncm}
+                        onChange={(e) => setNcm(e.target.value.replace(/\D/g, "").slice(0, 8))}
+                        placeholder="Ou digite o NCM (8 dígitos)"
+                        className="h-10 border border-[#D0D5DD] bg-white font-mono text-sm rounded-lg"
+                        maxLength={8}
+                      />
+                    </div>
+                  </PopoverContent>
+                </Popover>
+              </div>
+
+              {/* CSOSN ou CST conforme regime */}
+              <div className="space-y-2">
+                <Label className="text-[13px] font-medium text-[#344054]">
+                  {isSimples ? "CSOSN" : "CST"}
+                </Label>
+                <Select value={csosn} onValueChange={setCsosn}>
+                  <SelectTrigger className="h-10 bg-white border border-[#D0D5DD] font-normal rounded-xl">
+                    <SelectValue
+                      placeholder={isSimples ? "Selecione o CSOSN" : "Selecione o CST"}
+                    />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {(isSimples ? CSOSN_OPTIONS : CST_OPTIONS).map((o) => (
+                      <SelectItem key={o.value} value={o.value}>
+                        {o.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {/* Origem da mercadoria */}
+              <div className="space-y-2">
+                <Label className="text-[13px] font-medium text-[#344054]">
+                  Origem da Mercadoria
+                </Label>
+                <Select value={origemMercadoria} onValueChange={setOrigemMercadoria}>
+                  <SelectTrigger className="h-10 bg-white border border-[#D0D5DD] font-normal rounded-xl">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {ORIGEM_OPTIONS.map((o) => (
+                      <SelectItem key={o.value} value={o.value}>
+                        {o.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {/* Unidade de medida */}
+              <div className="space-y-2">
+                <Label className="text-[13px] font-medium text-[#344054]">Unidade de Medida</Label>
+                <Select value={unidadeMedida} onValueChange={setUnidadeMedida}>
+                  <SelectTrigger className="h-10 bg-white border border-[#D0D5DD] font-normal rounded-xl">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {UNIDADE_OPTIONS.map((u) => (
+                      <SelectItem key={u} value={u}>
+                        {u}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {/* CFOP informativo */}
+              <div className="space-y-2">
+                <Label className="text-[13px] font-medium text-[#344054]">CFOP</Label>
+                <div className="h-12 bg-slate-100/60 border border-dashed border-slate-200 rounded-xl px-4 flex items-center text-sm text-[#475467]">
+                  5102{" "}
+                  <span className="ml-2 font-medium text-slate-400">
+                    (ajustado automaticamente por operação)
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </>
+      )}
+
+      <Separator className="bg-slate-100" />
+    </>
+  );
+  const blocoMargem = (
+    <>
+      {/* Margem e etiqueta */}
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div className="rounded-xl border border-[#E4E7EC] bg-[#F6F7F9] p-4">
+          <div className="text-[13px] font-medium text-[#344054]">Margem</div>
+          {margem === null ? (
+            <p className="mt-1 text-sm text-[#667085]">
+              Preencha custo e preço de venda para ver a margem.
+            </p>
+          ) : (
+            <>
+              <div
+                className={
+                  "mt-1 text-2xl font-semibold " +
+                  (margem >= 40
+                    ? "text-emerald-600"
+                    : margem >= 20
+                      ? "text-amber-600"
+                      : "text-red-600")
+                }
+              >
+                {margem.toFixed(0)}%
+              </div>
+              <p className="text-sm text-[#667085]">
+                Lucro de {brlN(vendaN - custoN)} por peça, antes da taxa da maquininha.
+              </p>
+            </>
+          )}
+        </div>
+        <div className="rounded-xl border border-[#E4E7EC] bg-[#F6F7F9] p-4">
+          <div className="text-[13px] font-medium text-[#344054]">Etiqueta</div>
+          <div className="mt-2 flex items-center gap-3">
+            <div className="flex h-14 w-28 items-center justify-center rounded-md border border-[#D0D5DD] bg-white font-mono text-[11px] text-[#667085]">
+              ||| ||| |||
+            </div>
+            <div className="min-w-0">
+              <div className="truncate text-sm font-semibold text-[#101828]">
+                {sku || "Sem código"}
+              </div>
+              <div className="text-sm text-[#667085]">
+                {vendaN > 0 ? brlN(vendaN) : "Sem preço"}
+              </div>
+            </div>
+          </div>
+          <p className="mt-2 text-xs text-[#667085]">
+            Salve o produto e imprima em Produtos e estoque → Etiquetas.
+          </p>
+        </div>
+      </div>
+    </>
+  );
+  const blocoVariantes = (
+    <>
+      {/* Variantes */}
+      <div className="space-y-6">
+        <div className="flex items-center justify-between">
+          <h3 className="font-semibold text-[#101828] flex items-center gap-2">
+            Tamanhos e estoque
+            <span className="text-xs font-semibold text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full">
+              {variantes.length}
+            </span>
+          </h3>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={addVariante}
+            className="font-semibold gap-2 rounded-xl border-slate-200"
+          >
+            <IconPlus stroke={1.5} className="w-4 h-4" /> Adicionar Variante
+          </Button>
+        </div>
+
+        <div className="space-y-4">
+          {variantes.map((v, index) => (
+            <div
+              key={index}
+              className="group p-4 bg-[#F6F7F9] rounded-xl relative border border-[#E4E7EC] hover:border-slate-200 transition-all"
+            >
+              <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
+                <div className="md:col-span-2 space-y-1">
+                  <Label className="text-[13px] font-medium text-[#344054]">
+                    Nome/Identificador
+                  </Label>
+                  <Input
+                    value={v.nome}
+                    onChange={(e) => updateVariante(index, "nome", e.target.value)}
+                    placeholder="Ex: P / Azul"
+                    className="h-10 bg-white border border-[#D0D5DD] font-normal text-sm rounded-lg"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <Label className="text-[13px] font-medium text-[#344054]">Cor</Label>
+                  <Input
+                    value={v.cor}
+                    onChange={(e) => updateVariante(index, "cor", e.target.value)}
+                    placeholder="Azul"
+                    className="h-10 bg-white border border-[#D0D5DD] font-normal text-sm rounded-lg"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <Label className="text-[13px] font-medium text-[#344054]">Tamanho</Label>
+                  <Input
+                    value={v.tamanho}
+                    onChange={(e) => updateVariante(index, "tamanho", e.target.value)}
+                    placeholder="P"
+                    className="h-10 bg-white border border-[#D0D5DD] font-normal text-sm rounded-lg"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <Label className="text-[13px] font-medium text-[#344054]">Qtd. Inicial</Label>
+                  <Input
+                    type="number"
+                    value={v.estoque}
+                    onChange={(e) =>
+                      updateVariante(index, "estoque", parseInt(e.target.value) || 0)
+                    }
+                    className="h-10 bg-white border border-[#D0D5DD] font-normal text-sm rounded-lg"
+                  />
+                </div>
+              </div>
+
+              {variantes.length > 1 && (
+                <button
+                  type="button"
+                  onClick={() => removeVariante(index)}
+                  className="absolute -right-2 -top-2 w-8 h-8 bg-white border border-slate-100 rounded-full flex items-center justify-center text-slate-400 hover:text-red-500 shadow-sm opacity-0 group-hover:opacity-100 transition-all"
+                >
+                  <IconTrash stroke={1.5} className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+    </>
+  );
+
+  if (page) {
+    return (
+      <form onSubmit={handleSubmit} className="space-y-5">
+        <ScrollArea className="max-h-none">
+          <div className="p-0">
+            {page ? (
+              <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[1.6fr_1fr]">
+                <div className="space-y-5">
+                  <div className="rounded-xl border border-[#E4E7EC] bg-white p-5">
+                    <h3 className="mb-4 font-semibold text-[#101828]">Dados do produto</h3>
+                    {blocoBasico}
+                  </div>
+                  <div className="rounded-xl border border-[#E4E7EC] bg-white p-5">
+                    {blocoVariantes}
+                  </div>
+                </div>
+                <div className="space-y-5">
+                  <div className="rounded-xl border border-[#E4E7EC] bg-white p-5">
+                    <h3 className="mb-4 font-semibold text-[#101828]">Preço e etiqueta</h3>
+                    {blocoMargem}
+                  </div>
+                  {fiscalAtivo && (
+                    <div className="rounded-xl border border-[#E4E7EC] bg-white p-5">
+                      {blocoFiscal}
+                    </div>
+                  )}
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-8">
+                {blocoBasico}
+                {blocoFiscal}
+                {blocoMargem}
+                {blocoVariantes}
+              </div>
+            )}
+          </div>
+        </ScrollArea>
+        <div className="sticky bottom-0 flex justify-end gap-2 border-t border-[#E4E7EC] bg-[#F6F7F9] py-3">
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={() => onOpenChange(false)}
+            className="text-sm text-[#475467]"
+          >
+            Cancelar
+          </Button>
+          <Button
+            type="submit"
+            disabled={loading}
+            className="h-10 rounded-lg bg-[#1A56DB] px-6 font-medium text-white hover:bg-[#1A44B4]"
+          >
+            {loading ? (
+              <IconLoader2 stroke={1.5} className="h-5 w-5 animate-spin" />
+            ) : isEdit ? (
+              "Salvar alterações"
+            ) : (
+              "Salvar produto"
+            )}
+          </Button>
+        </div>
+      </form>
+    );
+  }
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-3xl max-h-[90vh] overflow-hidden flex flex-col p-0 rounded-xl border border-[#E4E7EC] shadow-xl">
@@ -335,356 +752,37 @@ export function ProdutoForm({ open, onOpenChange, onSuccess, produto }: ProdutoF
 
         <form onSubmit={handleSubmit} className="flex-1 overflow-hidden flex flex-col">
           <ScrollArea className="flex-1 p-6 pt-5">
-            <div className="space-y-8">
-              {/* Informações Básicas */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="space-y-2">
-                  <Label className="text-[13px] font-medium text-[#344054]">Nome do Produto</Label>
-                  <Input
-                    required
-                    value={nome}
-                    onChange={(e) => setNome(e.target.value)}
-                    placeholder="Ex: Vestido Midi Floral"
-                    className="h-10 bg-white border border-[#D0D5DD] font-normal rounded-xl"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label className="text-[13px] font-medium text-[#344054]">SKU Base</Label>
-                  <Input
-                    value={sku}
-                    onChange={(e) => setSku(e.target.value)}
-                    placeholder="Ex: VEST-001"
-                    className="h-10 bg-white border border-[#D0D5DD] font-normal rounded-xl"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label className="text-[13px] font-medium text-[#344054]">
-                    Preço de Venda (R$)
-                  </Label>
-                  <Input
-                    required
-                    value={precoVenda}
-                    onChange={(e) => setPrecoVenda(e.target.value)}
-                    placeholder="0,00"
-                    className="h-10 bg-white border border-[#D0D5DD] font-normal text-lg rounded-xl"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label className="text-[13px] font-medium text-[#344054]">
-                    Preço de Custo (R$)
-                  </Label>
-                  <Input
-                    value={precoCusto}
-                    onChange={(e) => setPrecoCusto(e.target.value)}
-                    placeholder="0,00"
-                    className="h-10 bg-white border border-[#D0D5DD] font-normal text-lg rounded-xl"
-                  />
-                </div>
-              </div>
-
-              {fiscalAtivo && (
-                <>
-                  <Separator className="bg-slate-100" />
-
-                  {/* Seção Fiscal — visível apenas se configuracoes_fiscais.ativo = true */}
-                  <div className="space-y-6">
-                    <div className="flex items-center gap-2">
-                      <IconFileText stroke={1.5} className="w-4 h-4 text-blue-600" />
-                      <h3 className="font-semibold text-[#101828]">Dados Fiscais (NFC-e)</h3>
-                      <span className="text-xs font-semibold text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full">
-                        Regime:{" "}
-                        {isSimples
-                          ? "Simples Nacional"
-                          : regime === "lucro_presumido"
-                            ? "Lucro Presumido"
-                            : "Lucro Real"}
-                      </span>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                      {/* NCM com autocomplete */}
-                      <div className="space-y-2 md:col-span-2">
-                        <Label className="text-[13px] font-medium text-[#344054]">
-                          NCM {ncmObrigatorio && <span className="text-red-500">*</span>}
-                        </Label>
-                        <Popover open={ncmOpen} onOpenChange={setNcmOpen}>
-                          <PopoverTrigger asChild>
-                            <button
-                              type="button"
-                              className="w-full h-10 bg-white border border-[#D0D5DD] font-normal rounded-xl px-4 text-left flex items-center justify-between"
-                            >
-                              <span className={ncm ? "text-slate-900" : "text-slate-400"}>
-                                {ncm || "Buscar NCM por código ou descrição..."}
-                              </span>
-                              <IconSearch stroke={1.5} className="w-4 h-4 text-slate-400" />
-                            </button>
-                          </PopoverTrigger>
-                          <PopoverContent
-                            className="w-[--radix-popover-trigger-width] p-0 rounded-xl"
-                            align="start"
-                          >
-                            <div className="p-2 border-b border-slate-100">
-                              <Input
-                                autoFocus
-                                value={ncmSearch}
-                                onChange={(e) => setNcmSearch(e.target.value)}
-                                placeholder="Digite código ou descrição"
-                                className="h-10 border border-[#D0D5DD] bg-white font-normal text-sm rounded-lg"
-                              />
-                            </div>
-                            <div className="max-h-64 overflow-auto">
-                              {ncmLoading && (
-                                <div className="p-4 text-center text-sm font-semibold text-slate-400">
-                                  Buscando...
-                                </div>
-                              )}
-                              {!ncmLoading && ncmResultados.length === 0 && (
-                                <div className="p-4 text-center text-sm font-semibold text-slate-400">
-                                  Nenhum resultado. Digite o código NCM manualmente abaixo.
-                                </div>
-                              )}
-                              {ncmResultados.map((r: any) => (
-                                <button
-                                  type="button"
-                                  key={r.codigo}
-                                  onClick={() => {
-                                    setNcm(r.codigo);
-                                    setNcmOpen(false);
-                                  }}
-                                  className="w-full text-left px-4 py-2 hover:bg-slate-50 text-sm font-semibold"
-                                >
-                                  <span className="text-slate-900">{r.codigo}</span>
-                                  <span className="text-slate-500 ml-2 font-medium">
-                                    {r.descricao}
-                                  </span>
-                                </button>
-                              ))}
-                            </div>
-                            <div className="p-2 border-t border-slate-100">
-                              <Input
-                                value={ncm}
-                                onChange={(e) =>
-                                  setNcm(e.target.value.replace(/\D/g, "").slice(0, 8))
-                                }
-                                placeholder="Ou digite o NCM (8 dígitos)"
-                                className="h-10 border border-[#D0D5DD] bg-white font-mono text-sm rounded-lg"
-                                maxLength={8}
-                              />
-                            </div>
-                          </PopoverContent>
-                        </Popover>
-                      </div>
-
-                      {/* CSOSN ou CST conforme regime */}
-                      <div className="space-y-2">
-                        <Label className="text-[13px] font-medium text-[#344054]">
-                          {isSimples ? "CSOSN" : "CST"}
-                        </Label>
-                        <Select value={csosn} onValueChange={setCsosn}>
-                          <SelectTrigger className="h-10 bg-white border border-[#D0D5DD] font-normal rounded-xl">
-                            <SelectValue
-                              placeholder={isSimples ? "Selecione o CSOSN" : "Selecione o CST"}
-                            />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {(isSimples ? CSOSN_OPTIONS : CST_OPTIONS).map((o) => (
-                              <SelectItem key={o.value} value={o.value}>
-                                {o.label}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
-
-                      {/* Origem da mercadoria */}
-                      <div className="space-y-2">
-                        <Label className="text-[13px] font-medium text-[#344054]">
-                          Origem da Mercadoria
-                        </Label>
-                        <Select value={origemMercadoria} onValueChange={setOrigemMercadoria}>
-                          <SelectTrigger className="h-10 bg-white border border-[#D0D5DD] font-normal rounded-xl">
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {ORIGEM_OPTIONS.map((o) => (
-                              <SelectItem key={o.value} value={o.value}>
-                                {o.label}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
-
-                      {/* Unidade de medida */}
-                      <div className="space-y-2">
-                        <Label className="text-[13px] font-medium text-[#344054]">
-                          Unidade de Medida
-                        </Label>
-                        <Select value={unidadeMedida} onValueChange={setUnidadeMedida}>
-                          <SelectTrigger className="h-10 bg-white border border-[#D0D5DD] font-normal rounded-xl">
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {UNIDADE_OPTIONS.map((u) => (
-                              <SelectItem key={u} value={u}>
-                                {u}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
-
-                      {/* CFOP informativo */}
-                      <div className="space-y-2">
-                        <Label className="text-[13px] font-medium text-[#344054]">CFOP</Label>
-                        <div className="h-12 bg-slate-100/60 border border-dashed border-slate-200 rounded-xl px-4 flex items-center text-sm text-[#475467]">
-                          5102{" "}
-                          <span className="ml-2 font-medium text-slate-400">
-                            (ajustado automaticamente por operação)
-                          </span>
-                        </div>
-                      </div>
-                    </div>
+            {page ? (
+              <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[1.6fr_1fr]">
+                <div className="space-y-5">
+                  <div className="rounded-xl border border-[#E4E7EC] bg-white p-5">
+                    <h3 className="mb-4 font-semibold text-[#101828]">Dados do produto</h3>
+                    {blocoBasico}
                   </div>
-                </>
-              )}
-
-              <Separator className="bg-slate-100" />
-
-              {/* Margem e etiqueta */}
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                <div className="rounded-xl border border-[#E4E7EC] bg-[#F6F7F9] p-4">
-                  <div className="text-[13px] font-medium text-[#344054]">Margem</div>
-                  {margem === null ? (
-                    <p className="mt-1 text-sm text-[#667085]">
-                      Preencha custo e preço de venda para ver a margem.
-                    </p>
-                  ) : (
-                    <>
-                      <div
-                        className={
-                          "mt-1 text-2xl font-semibold " +
-                          (margem >= 40
-                            ? "text-emerald-600"
-                            : margem >= 20
-                              ? "text-amber-600"
-                              : "text-red-600")
-                        }
-                      >
-                        {margem.toFixed(0)}%
-                      </div>
-                      <p className="text-sm text-[#667085]">
-                        Lucro de {brlN(vendaN - custoN)} por peça, antes da taxa da maquininha.
-                      </p>
-                    </>
+                  <div className="rounded-xl border border-[#E4E7EC] bg-white p-5">
+                    {blocoVariantes}
+                  </div>
+                </div>
+                <div className="space-y-5">
+                  <div className="rounded-xl border border-[#E4E7EC] bg-white p-5">
+                    <h3 className="mb-4 font-semibold text-[#101828]">Preço e etiqueta</h3>
+                    {blocoMargem}
+                  </div>
+                  {fiscalAtivo && (
+                    <div className="rounded-xl border border-[#E4E7EC] bg-white p-5">
+                      {blocoFiscal}
+                    </div>
                   )}
                 </div>
-                <div className="rounded-xl border border-[#E4E7EC] bg-[#F6F7F9] p-4">
-                  <div className="text-[13px] font-medium text-[#344054]">Etiqueta</div>
-                  <div className="mt-2 flex items-center gap-3">
-                    <div className="flex h-14 w-28 items-center justify-center rounded-md border border-[#D0D5DD] bg-white font-mono text-[11px] text-[#667085]">
-                      ||| ||| |||
-                    </div>
-                    <div className="min-w-0">
-                      <div className="truncate text-sm font-semibold text-[#101828]">
-                        {sku || "Sem código"}
-                      </div>
-                      <div className="text-sm text-[#667085]">
-                        {vendaN > 0 ? brlN(vendaN) : "Sem preço"}
-                      </div>
-                    </div>
-                  </div>
-                  <p className="mt-2 text-xs text-[#667085]">
-                    Salve o produto e imprima em Produtos e estoque → Etiquetas.
-                  </p>
-                </div>
               </div>
-
-              {/* Variantes */}
-              <div className="space-y-6">
-                <div className="flex items-center justify-between">
-                  <h3 className="font-semibold text-[#101828] flex items-center gap-2">
-                    Tamanhos e estoque
-                    <span className="text-xs font-semibold text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full">
-                      {variantes.length}
-                    </span>
-                  </h3>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={addVariante}
-                    className="font-semibold gap-2 rounded-xl border-slate-200"
-                  >
-                    <IconPlus stroke={1.5} className="w-4 h-4" /> Adicionar Variante
-                  </Button>
-                </div>
-
-                <div className="space-y-4">
-                  {variantes.map((v, index) => (
-                    <div
-                      key={index}
-                      className="group p-4 bg-[#F6F7F9] rounded-xl relative border border-[#E4E7EC] hover:border-slate-200 transition-all"
-                    >
-                      <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
-                        <div className="md:col-span-2 space-y-1">
-                          <Label className="text-[13px] font-medium text-[#344054]">
-                            Nome/Identificador
-                          </Label>
-                          <Input
-                            value={v.nome}
-                            onChange={(e) => updateVariante(index, "nome", e.target.value)}
-                            placeholder="Ex: P / Azul"
-                            className="h-10 bg-white border-none font-semibold text-sm rounded-lg"
-                          />
-                        </div>
-                        <div className="space-y-1">
-                          <Label className="text-[13px] font-medium text-[#344054]">Cor</Label>
-                          <Input
-                            value={v.cor}
-                            onChange={(e) => updateVariante(index, "cor", e.target.value)}
-                            placeholder="Azul"
-                            className="h-10 bg-white border-none font-semibold text-sm rounded-lg"
-                          />
-                        </div>
-                        <div className="space-y-1">
-                          <Label className="text-[13px] font-medium text-[#344054]">Tamanho</Label>
-                          <Input
-                            value={v.tamanho}
-                            onChange={(e) => updateVariante(index, "tamanho", e.target.value)}
-                            placeholder="P"
-                            className="h-10 bg-white border-none font-semibold text-sm rounded-lg"
-                          />
-                        </div>
-                        <div className="space-y-1">
-                          <Label className="text-[13px] font-medium text-[#344054]">
-                            Qtd. Inicial
-                          </Label>
-                          <Input
-                            type="number"
-                            value={v.estoque}
-                            onChange={(e) =>
-                              updateVariante(index, "estoque", parseInt(e.target.value) || 0)
-                            }
-                            className="h-10 bg-white border-none font-semibold text-sm rounded-lg"
-                          />
-                        </div>
-                      </div>
-
-                      {variantes.length > 1 && (
-                        <button
-                          type="button"
-                          onClick={() => removeVariante(index)}
-                          className="absolute -right-2 -top-2 w-8 h-8 bg-white border border-slate-100 rounded-full flex items-center justify-center text-slate-400 hover:text-red-500 shadow-sm opacity-0 group-hover:opacity-100 transition-all"
-                        >
-                          <IconTrash stroke={1.5} className="w-4 h-4" />
-                        </button>
-                      )}
-                    </div>
-                  ))}
-                </div>
+            ) : (
+              <div className="space-y-8">
+                {blocoBasico}
+                {blocoFiscal}
+                {blocoMargem}
+                {blocoVariantes}
               </div>
-            </div>
+            )}
           </ScrollArea>
 
           <DialogFooter className="border-t border-[#E4E7EC] bg-white p-4">

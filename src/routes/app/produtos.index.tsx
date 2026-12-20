@@ -184,10 +184,7 @@ function Produtos() {
     },
   });
 
-  const abrirNovo = () => {
-    setEditProduto(null);
-    setIsFormOpen(true);
-  };
+  const abrirNovo = () => navigate({ to: "/app/produtos/novo" });
   const catAtiva = categoriaFiltro;
   return (
     <div className="space-y-5">
@@ -337,10 +334,9 @@ function Produtos() {
                     </button>
                     <button
                       className="text-[#1A56DB] hover:underline"
-                      onClick={() => {
-                        setEditProduto(p);
-                        setIsFormOpen(true);
-                      }}
+                      onClick={() =>
+                        navigate({ to: "/app/produtos/$id/editar", params: { id: p.id } })
+                      }
                     >
                       Editar
                     </button>

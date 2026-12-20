@@ -111,6 +111,7 @@ import { Route as AppLubotIndexRouteImport } from './routes/app/lubot.index'
 import { Route as AppLubotNumerosRouteImport } from './routes/app/lubot.numeros'
 import { Route as AppMetasIndexRouteImport } from './routes/app/metas/index'
 import { Route as AppProdutosIndexRouteImport } from './routes/app/produtos.index'
+import { Route as AppProdutosNovoRouteImport } from './routes/app/produtos.novo'
 import { Route as AppRhIndexRouteImport } from './routes/app/rh/index'
 import { Route as AppRhAdvertenciasRouteImport } from './routes/app/rh/advertencias'
 import { Route as AppRhEscalaRouteImport } from './routes/app/rh/escala'
@@ -137,6 +138,7 @@ import { Route as ApiPublicHooksRecalculateStockRouteImport } from './routes/api
 import { Route as ApiPublicHooksResetCotasIaRouteImport } from './routes/api/public/hooks/reset-cotas-ia'
 import { Route as ApiPublicWhatsappWebhookRouteImport } from './routes/api/public/whatsapp/webhook'
 import { Route as AppCrmClienteIdRouteImport } from './routes/app/crm.cliente.$id'
+import { Route as AppProdutosIdEditarRouteImport } from './routes/app/produtos.$id.editar'
 import { Route as AppProdutosIdHistoricoRouteImport } from './routes/app/produtos.$id.historico'
 import { Route as AppRhFuncionarioIdRouteImport } from './routes/app/rh/funcionario.$id'
 import { Route as AppRhPontoTerminalRouteImport } from './routes/app/rh/ponto.terminal'
@@ -658,6 +660,11 @@ const AppProdutosIndexRoute = AppProdutosIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AppProdutosRoute,
 } as any)
+const AppProdutosNovoRoute = AppProdutosNovoRouteImport.update({
+  id: '/novo',
+  path: '/novo',
+  getParentRoute: () => AppProdutosRoute,
+} as any)
 const AppRhIndexRoute = AppRhIndexRouteImport.update({
   id: '/rh/',
   path: '/rh/',
@@ -802,6 +809,11 @@ const AppCrmClienteIdRoute = AppCrmClienteIdRouteImport.update({
   path: '/cliente/$id',
   getParentRoute: () => AppCrmRoute,
 } as any)
+const AppProdutosIdEditarRoute = AppProdutosIdEditarRouteImport.update({
+  id: '/$id/editar',
+  path: '/$id/editar',
+  getParentRoute: () => AppProdutosRoute,
+} as any)
 const AppProdutosIdHistoricoRoute = AppProdutosIdHistoricoRouteImport.update({
   id: '/$id/historico',
   path: '/$id/historico',
@@ -915,6 +927,7 @@ export interface FileRoutesByFullPath {
   '/app/fiscal/calendario': typeof AppFiscalCalendarioRoute
   '/app/fiscal/notas': typeof AppFiscalNotasRoute
   '/app/lubot/numeros': typeof AppLubotNumerosRoute
+  '/app/produtos/novo': typeof AppProdutosNovoRoute
   '/app/rh/advertencias': typeof AppRhAdvertenciasRoute
   '/app/rh/escala': typeof AppRhEscalaRoute
   '/app/rh/ferias': typeof AppRhFeriasRoute
@@ -947,6 +960,7 @@ export interface FileRoutesByFullPath {
   '/api/public/hooks/reset-cotas-ia': typeof ApiPublicHooksResetCotasIaRoute
   '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
   '/app/crm/cliente/$id': typeof AppCrmClienteIdRoute
+  '/app/produtos/$id/editar': typeof AppProdutosIdEditarRoute
   '/app/produtos/$id/historico': typeof AppProdutosIdHistoricoRoute
   '/app/rh/funcionario/$id': typeof AppRhFuncionarioIdRoute
   '/app/rh/ponto/terminal': typeof AppRhPontoTerminalRoute
@@ -1041,6 +1055,7 @@ export interface FileRoutesByTo {
   '/app/fiscal/calendario': typeof AppFiscalCalendarioRoute
   '/app/fiscal/notas': typeof AppFiscalNotasRoute
   '/app/lubot/numeros': typeof AppLubotNumerosRoute
+  '/app/produtos/novo': typeof AppProdutosNovoRoute
   '/app/rh/advertencias': typeof AppRhAdvertenciasRoute
   '/app/rh/escala': typeof AppRhEscalaRoute
   '/app/rh/ferias': typeof AppRhFeriasRoute
@@ -1073,6 +1088,7 @@ export interface FileRoutesByTo {
   '/api/public/hooks/reset-cotas-ia': typeof ApiPublicHooksResetCotasIaRoute
   '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
   '/app/crm/cliente/$id': typeof AppCrmClienteIdRoute
+  '/app/produtos/$id/editar': typeof AppProdutosIdEditarRoute
   '/app/produtos/$id/historico': typeof AppProdutosIdHistoricoRoute
   '/app/rh/funcionario/$id': typeof AppRhFuncionarioIdRoute
   '/app/rh/ponto/terminal': typeof AppRhPontoTerminalRoute
@@ -1175,6 +1191,7 @@ export interface FileRoutesById {
   '/app/fiscal/calendario': typeof AppFiscalCalendarioRoute
   '/app/fiscal/notas': typeof AppFiscalNotasRoute
   '/app/lubot/numeros': typeof AppLubotNumerosRoute
+  '/app/produtos/novo': typeof AppProdutosNovoRoute
   '/app/rh/advertencias': typeof AppRhAdvertenciasRoute
   '/app/rh/escala': typeof AppRhEscalaRoute
   '/app/rh/ferias': typeof AppRhFeriasRoute
@@ -1207,6 +1224,7 @@ export interface FileRoutesById {
   '/api/public/hooks/reset-cotas-ia': typeof ApiPublicHooksResetCotasIaRoute
   '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
   '/app/crm/cliente/$id': typeof AppCrmClienteIdRoute
+  '/app/produtos/$id/editar': typeof AppProdutosIdEditarRoute
   '/app/produtos/$id/historico': typeof AppProdutosIdHistoricoRoute
   '/app/rh/funcionario/$id': typeof AppRhFuncionarioIdRoute
   '/app/rh/ponto/terminal': typeof AppRhPontoTerminalRoute
@@ -1310,6 +1328,7 @@ export interface FileRouteTypes {
     | '/app/fiscal/calendario'
     | '/app/fiscal/notas'
     | '/app/lubot/numeros'
+    | '/app/produtos/novo'
     | '/app/rh/advertencias'
     | '/app/rh/escala'
     | '/app/rh/ferias'
@@ -1342,6 +1361,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/reset-cotas-ia'
     | '/api/public/whatsapp/webhook'
     | '/app/crm/cliente/$id'
+    | '/app/produtos/$id/editar'
     | '/app/produtos/$id/historico'
     | '/app/rh/funcionario/$id'
     | '/app/rh/ponto/terminal'
@@ -1436,6 +1456,7 @@ export interface FileRouteTypes {
     | '/app/fiscal/calendario'
     | '/app/fiscal/notas'
     | '/app/lubot/numeros'
+    | '/app/produtos/novo'
     | '/app/rh/advertencias'
     | '/app/rh/escala'
     | '/app/rh/ferias'
@@ -1468,6 +1489,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/reset-cotas-ia'
     | '/api/public/whatsapp/webhook'
     | '/app/crm/cliente/$id'
+    | '/app/produtos/$id/editar'
     | '/app/produtos/$id/historico'
     | '/app/rh/funcionario/$id'
     | '/app/rh/ponto/terminal'
@@ -1569,6 +1591,7 @@ export interface FileRouteTypes {
     | '/app/fiscal/calendario'
     | '/app/fiscal/notas'
     | '/app/lubot/numeros'
+    | '/app/produtos/novo'
     | '/app/rh/advertencias'
     | '/app/rh/escala'
     | '/app/rh/ferias'
@@ -1601,6 +1624,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/reset-cotas-ia'
     | '/api/public/whatsapp/webhook'
     | '/app/crm/cliente/$id'
+    | '/app/produtos/$id/editar'
     | '/app/produtos/$id/historico'
     | '/app/rh/funcionario/$id'
     | '/app/rh/ponto/terminal'
@@ -2361,6 +2385,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppProdutosIndexRouteImport
       parentRoute: typeof AppProdutosRoute
     }
+    '/app/produtos/novo': {
+      id: '/app/produtos/novo'
+      path: '/novo'
+      fullPath: '/app/produtos/novo'
+      preLoaderRoute: typeof AppProdutosNovoRouteImport
+      parentRoute: typeof AppProdutosRoute
+    }
     '/app/rh/': {
       id: '/app/rh/'
       path: '/rh'
@@ -2543,6 +2574,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppCrmClienteIdRouteImport
       parentRoute: typeof AppCrmRoute
     }
+    '/app/produtos/$id/editar': {
+      id: '/app/produtos/$id/editar'
+      path: '/$id/editar'
+      fullPath: '/app/produtos/$id/editar'
+      preLoaderRoute: typeof AppProdutosIdEditarRouteImport
+      parentRoute: typeof AppProdutosRoute
+    }
     '/app/produtos/$id/historico': {
       id: '/app/produtos/$id/historico'
       path: '/$id/historico'
@@ -2684,12 +2722,16 @@ const AppFinanceiroRouteWithChildren = AppFinanceiroRoute._addFileChildren(
 )
 
 interface AppProdutosRouteChildren {
+  AppProdutosNovoRoute: typeof AppProdutosNovoRoute
   AppProdutosIndexRoute: typeof AppProdutosIndexRoute
+  AppProdutosIdEditarRoute: typeof AppProdutosIdEditarRoute
   AppProdutosIdHistoricoRoute: typeof AppProdutosIdHistoricoRoute
 }
 
 const AppProdutosRouteChildren: AppProdutosRouteChildren = {
+  AppProdutosNovoRoute: AppProdutosNovoRoute,
   AppProdutosIndexRoute: AppProdutosIndexRoute,
+  AppProdutosIdEditarRoute: AppProdutosIdEditarRoute,
   AppProdutosIdHistoricoRoute: AppProdutosIdHistoricoRoute,
 }
 
