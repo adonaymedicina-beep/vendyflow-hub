@@ -8,6 +8,7 @@
  */
 
 import { createFileRoute } from "@tanstack/react-router";
+import { StatStrip } from "@/components/layout/v2";
 import { useMemo, useState } from "react";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -168,7 +169,9 @@ function MetasPage() {
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <div className="min-w-0">
           <h1>Metas e bônus</h1>
-          <p className="text-sm text-[#475467]">Acompanhe o desempenho por período e vendedora.</p>
+          <p className="text-sm text-[#475467]">
+            Meta da loja, ranking e comissões em um só lugar, sem briga.
+          </p>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
           {showLojaSelector && (
@@ -231,7 +234,7 @@ function MetasPage() {
           ))}
         </div>
       ) : !d?.metaGeral ? (
-        <Card className="border border-[#E5E7EB] rounded-[12px] shadow-none">
+        <Card className="border border-[#E4E7EC] rounded-xl shadow-none">
           <CardContent className="py-12 flex flex-col items-center text-center gap-3">
             <div
               className="h-12 w-12 rounded-[10px] flex items-center justify-center"
@@ -262,35 +265,18 @@ function MetasPage() {
         </Card>
       ) : (
         <>
-          {/* KPIs */}
-          <div
-            className="grid grid-cols-2 md:grid-cols-4 gap-3"
-            style={{ gridAutoColumns: "minmax(150px, 1fr)" }}
-          >
-            <KpiCard
-              icon={<IconTarget size={16} stroke={1.5} />}
-              label="Meta do mês"
-              value={fmtBRL(d.valorMetaMes)}
-            />
-            <KpiCard
-              icon={<IconCash size={16} stroke={1.5} />}
-              label="Realizado"
-              value={fmtBRL(d.realizadoTotal)}
-            />
-            <KpiCard
-              icon={<IconPercentage size={16} stroke={1.5} />}
-              label="Atingido"
-              value={`${d.percentual.toFixed(1)}%`}
-            />
-            <KpiCard
-              icon={<IconTrendingUp size={16} stroke={1.5} />}
-              label="Ritmo necessário / dia"
-              value={fmtBRL(d.ritmoNecessario)}
-            />
-          </div>
+          {/* Números do mês */}
+          <StatStrip
+            items={[
+              ["Meta do mês", fmtBRL(d.valorMetaMes)],
+              ["Realizado", fmtBRL(d.realizadoTotal)],
+              ["Atingido", `${d.percentual.toFixed(1)}%`],
+              ["Ritmo necessário por dia", fmtBRL(d.ritmoNecessario)],
+            ]}
+          />
 
           {/* Progresso geral */}
-          <Card className="border border-[#E5E7EB] rounded-[12px] shadow-none">
+          <Card className="border border-[#E4E7EC] rounded-xl shadow-none">
             <CardContent className="p-5 space-y-3">
               <div className="flex items-center justify-between flex-wrap gap-2">
                 <div className="text-sm font-semibold text-[#0D1117]">
@@ -378,7 +364,7 @@ function MetasPage() {
           </div>
 
           {/* Meta do dia vs realizado */}
-          <Card className="border border-[#E5E7EB] rounded-[12px] shadow-none">
+          <Card className="border border-[#E4E7EC] rounded-xl shadow-none">
             <CardContent className="p-5">
               <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
                 <div className="text-sm font-semibold text-[#0D1117]">Meta do dia vs realizado</div>
@@ -433,7 +419,7 @@ function MetasPage() {
           </Card>
 
           {/* Ranking */}
-          <Card className="border border-[#E5E7EB] rounded-[12px] shadow-none">
+          <Card className="border border-[#E4E7EC] rounded-xl shadow-none">
             <CardContent className="p-5">
               <div className="flex items-center justify-between mb-3">
                 <div className="text-sm font-semibold text-[#0D1117]">Ranking de vendedoras</div>
@@ -507,7 +493,7 @@ function MetasPage() {
           </Card>
 
           {/* Metas cadastradas */}
-          <Card className="border border-[#E5E7EB] rounded-[12px] shadow-none">
+          <Card className="border border-[#E4E7EC] rounded-xl shadow-none">
             <CardContent className="p-5">
               <div className="flex items-center justify-between mb-3">
                 <div className="text-sm font-semibold text-[#0D1117]">Metas cadastradas</div>

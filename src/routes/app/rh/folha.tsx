@@ -43,12 +43,13 @@ import {
 } from "@tabler/icons-react";
 import { toast } from "sonner";
 import { toDateISO } from "@/lib/format";
+import { StatStrip } from "@/components/layout/v2";
 
 export const Route = createFileRoute("/app/rh/folha")({ component: FolhaPage });
 
 const PRIMARY = "#1A56DB";
-const SURFACE = "#EEF3FF";
-const TEXT = "#1A44B4";
+const SURFACE = "#E4E7EC";
+const TEXT = "#101828";
 const SUCCESS = "#0F6E56";
 
 const fmt = (v: number) =>
@@ -206,11 +207,11 @@ function FolhaPage() {
 
   return (
     <div className="space-y-5" style={{ color: TEXT }}>
-      <div className="flex items-center justify-between flex-wrap gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
           <h1>Folha</h1>
           <p className="text-sm text-[#475467]">
-            Salário + horas extras + comissões − INSS/IRRF, com bônus e descontos opcionais.
+            Quanto cada pessoa recebe, com comissão e horas já somadas.
           </p>
         </div>
         <div className="flex gap-2 items-end flex-wrap">
@@ -257,34 +258,15 @@ function FolhaPage() {
         </div>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-3">
-        <Card style={{ borderColor: SURFACE }}>
-          <CardHeader className="pb-2">
-            <CardDescription className="text-xs">Proventos</CardDescription>
-            <CardTitle className="text-xl font-semibold" style={{ color: TEXT }}>
-              {fmt(totalProventos)}
-            </CardTitle>
-          </CardHeader>
-        </Card>
-        <Card style={{ borderColor: SURFACE }}>
-          <CardHeader className="pb-2">
-            <CardDescription className="text-xs">Deduções</CardDescription>
-            <CardTitle className="text-xl font-semibold text-red-600">
-              −{fmt(totalDeducoes)}
-            </CardTitle>
-          </CardHeader>
-        </Card>
-        <Card style={{ borderColor: SURFACE }}>
-          <CardHeader className="pb-2">
-            <CardDescription className="text-xs">Líquido a pagar</CardDescription>
-            <CardTitle className="text-xl font-semibold" style={{ color: SUCCESS }}>
-              {fmt(totalLiquido)}
-            </CardTitle>
-          </CardHeader>
-        </Card>
-      </div>
+      <StatStrip
+        items={[
+          ["Proventos", fmt(totalProventos)],
+          ["Deduções", `−${fmt(totalDeducoes)}`],
+          ["Líquido a pagar", fmt(totalLiquido), `${mesNomes[mes - 1]}/${ano}`],
+        ]}
+      />
 
-      <Card style={{ borderColor: SURFACE }}>
+      <Card className="rounded-xl shadow-none" style={{ borderColor: SURFACE }}>
         <CardHeader>
           <CardTitle className="text-base font-semibold" style={{ color: TEXT }}>
             Funcionários · {mesNomes[mes - 1]}/{ano}

@@ -14,7 +14,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/hooks/use-tenant";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { PageHeader, V2Card, Pill, GridTable } from "@/components/layout/v2";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -34,16 +34,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Badge } from "@/components/ui/badge";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { AlertTriangle, Plus, FileText } from "lucide-react";
+import { Plus, FileText } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/app/rh/advertencias")({ component: AdvertenciasPage });
@@ -134,178 +125,176 @@ function AdvertenciasPage() {
     load();
   }
 
-  const tipoCor: Record<string, string> = {
-    verbal: "bg-amber-100 text-amber-700",
-    escrita: "bg-orange-100 text-orange-700",
-    suspensao: "bg-rose-100 text-rose-700",
-    justa_causa: "bg-red-200 text-red-900",
+  const tipoTom: Record<string, any> = {
+    verbal: "amber",
+    escrita: "red",
+    suspensao: "red",
+    justa_causa: "red",
+  };
+  const tipoRotulo: Record<string, string> = {
+    verbal: "Verbal",
+    escrita: "Escrita",
+    suspensao: "Suspensão",
+    justa_causa: "Justa causa",
   };
 
   return (
     <div className="space-y-5">
-      <div className="flex items-center justify-between flex-wrap gap-3">
-        <div className="min-w-0">
-          <h1>Advertências</h1>
-          <p className="text-sm text-[#475467]">Registre e acompanhe advertências da equipe.</p>
-        </div>
-        <Dialog open={open} onOpenChange={setOpen}>
-          <DialogTrigger asChild>
-            <Button className="gap-2">
-              <Plus className="w-4 h-4" /> Nova Advertência
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="max-w-2xl">
-            <DialogHeader>
-              <DialogTitle>Registrar advertência</DialogTitle>
-            </DialogHeader>
-            <div className="space-y-4">
-              <div>
-                <Label>Funcionário</Label>
-                <Select
-                  value={form.funcionario_id}
-                  onValueChange={(v) => setForm((f) => ({ ...f, funcionario_id: v }))}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Escolha…" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {funcs.map((f) => (
-                      <SelectItem key={f.id} value={f.id}>
-                        {f.nome}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="grid grid-cols-2 gap-3">
+      <PageHeader
+        title="Advertências"
+        sub="Registro formal de ocorrências, com ciência da pessoa."
+        actions={
+          <Dialog open={open} onOpenChange={setOpen}>
+            <DialogTrigger asChild>
+              <Button
+                className="h-10 gap-2 rounded-lg text-white"
+                style={{ background: "#1A56DB" }}
+              >
+                <Plus className="w-4 h-4" /> Nova ocorrência
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-2xl">
+              <DialogHeader>
+                <DialogTitle>Registrar advertência</DialogTitle>
+              </DialogHeader>
+              <div className="space-y-4">
                 <div>
-                  <Label>Tipo</Label>
+                  <Label>Funcionário</Label>
                   <Select
-                    value={form.tipo}
-                    onValueChange={(v) => setForm((f) => ({ ...f, tipo: v }))}
+                    value={form.funcionario_id}
+                    onValueChange={(v) => setForm((f) => ({ ...f, funcionario_id: v }))}
                   >
                     <SelectTrigger>
-                      <SelectValue />
+                      <SelectValue placeholder="Escolha…" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="verbal">Verbal</SelectItem>
-                      <SelectItem value="escrita">Escrita</SelectItem>
-                      <SelectItem value="suspensao">Suspensão</SelectItem>
-                      <SelectItem value="justa_causa">Justa causa</SelectItem>
+                      {funcs.map((f) => (
+                        <SelectItem key={f.id} value={f.id}>
+                          {f.nome}
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <Label>Tipo</Label>
+                    <Select
+                      value={form.tipo}
+                      onValueChange={(v) => setForm((f) => ({ ...f, tipo: v }))}
+                    >
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="verbal">Verbal</SelectItem>
+                        <SelectItem value="escrita">Escrita</SelectItem>
+                        <SelectItem value="suspensao">Suspensão</SelectItem>
+                        <SelectItem value="justa_causa">Justa causa</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <Label>Data da ocorrência</Label>
+                    <Input
+                      type="date"
+                      value={form.data_ocorrencia}
+                      onChange={(e) => setForm((f) => ({ ...f, data_ocorrencia: e.target.value }))}
+                    />
+                  </div>
+                </div>
+                {form.tipo === "suspensao" && (
+                  <div>
+                    <Label>Dias de suspensão</Label>
+                    <Input
+                      type="number"
+                      value={form.suspensao_dias}
+                      onChange={(e) =>
+                        setForm((f) => ({ ...f, suspensao_dias: Number(e.target.value) }))
+                      }
+                    />
+                  </div>
+                )}
                 <div>
-                  <Label>Data da ocorrência</Label>
+                  <Label>Motivo</Label>
                   <Input
-                    type="date"
-                    value={form.data_ocorrencia}
-                    onChange={(e) => setForm((f) => ({ ...f, data_ocorrencia: e.target.value }))}
+                    value={form.motivo}
+                    onChange={(e) => setForm((f) => ({ ...f, motivo: e.target.value }))}
+                    placeholder="Ex: Atraso reiterado"
+                  />
+                </div>
+                <div>
+                  <Label>Descrição</Label>
+                  <Textarea
+                    rows={4}
+                    value={form.descricao}
+                    onChange={(e) => setForm((f) => ({ ...f, descricao: e.target.value }))}
+                    placeholder="Detalhamento do ocorrido…"
+                  />
+                </div>
+                <div>
+                  <Label>Documento assinado (PDF/imagem)</Label>
+                  <Input
+                    type="file"
+                    accept="application/pdf,image/*"
+                    onChange={(e) => setFile(e.target.files?.[0] ?? null)}
                   />
                 </div>
               </div>
-              {form.tipo === "suspensao" && (
-                <div>
-                  <Label>Dias de suspensão</Label>
-                  <Input
-                    type="number"
-                    value={form.suspensao_dias}
-                    onChange={(e) =>
-                      setForm((f) => ({ ...f, suspensao_dias: Number(e.target.value) }))
-                    }
-                  />
-                </div>
-              )}
-              <div>
-                <Label>Motivo</Label>
-                <Input
-                  value={form.motivo}
-                  onChange={(e) => setForm((f) => ({ ...f, motivo: e.target.value }))}
-                  placeholder="Ex: Atraso reiterado"
-                />
-              </div>
-              <div>
-                <Label>Descrição</Label>
-                <Textarea
-                  rows={4}
-                  value={form.descricao}
-                  onChange={(e) => setForm((f) => ({ ...f, descricao: e.target.value }))}
-                  placeholder="Detalhamento do ocorrido…"
-                />
-              </div>
-              <div>
-                <Label>Documento assinado (PDF/imagem)</Label>
-                <Input
-                  type="file"
-                  accept="application/pdf,image/*"
-                  onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-                />
-              </div>
-            </div>
-            <DialogFooter>
-              <Button onClick={salvar}>Registrar</Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
-      </div>
+              <DialogFooter>
+                <Button onClick={salvar}>Registrar</Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+        }
+      />
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Histórico</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Data</TableHead>
-                <TableHead>Funcionário</TableHead>
-                <TableHead>Tipo</TableHead>
-                <TableHead>Motivo</TableHead>
-                <TableHead>Doc</TableHead>
-                <TableHead>Ciência</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {rows.length === 0 && (
-                <TableRow>
-                  <TableCell colSpan={6} className="text-center text-slate-400 py-8">
-                    Sem advertências registradas.
-                  </TableCell>
-                </TableRow>
-              )}
-              {rows.map((r) => (
-                <TableRow key={r.id}>
-                  <TableCell className="text-sm">
-                    {new Date(r.data_advertencia).toLocaleDateString("pt-BR")}
-                  </TableCell>
-                  <TableCell className="font-medium">{r.funcionarios?.nome ?? "—"}</TableCell>
-                  <TableCell>
-                    <Badge variant="secondary" className={tipoCor[r.tipo] || ""}>
-                      {r.tipo}
-                      {r.suspensao_dias ? ` (${r.suspensao_dias}d)` : ""}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="text-sm">{r.motivo}</TableCell>
-                  <TableCell>
-                    {r.documento_url ? <FileText className="w-4 h-4 text-blue-500" /> : "—"}
-                  </TableCell>
-                  <TableCell>
-                    {r.ciencia_funcionario ? (
-                      <Badge className="bg-emerald-100 text-emerald-700" variant="secondary">
-                        Sim
-                      </Badge>
-                    ) : (
-                      <Button size="sm" variant="ghost" onClick={() => marcarCiencia(r.id)}>
-                        Marcar
-                      </Button>
-                    )}
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
+      <V2Card title="Registros" right="Últimos registros">
+        <GridTable
+          cols={[
+            ["Data", "90px"],
+            ["Pessoa", "1fr"],
+            ["Tipo", "130px"],
+            ["Motivo", "1.4fr"],
+            ["Doc", "50px"],
+            ["Ciência", "100px"],
+          ]}
+          empty="Sem advertências registradas."
+          rows={rows.map((r) => ({
+            key: r.id,
+            cells: [
+              new Date(r.data_advertencia).toLocaleDateString("pt-BR"),
+              <span key="n" className="font-semibold">
+                {r.funcionarios?.nome ?? "—"}
+              </span>,
+              <Pill key="t" tone={tipoTom[r.tipo] || "gray"}>
+                {tipoRotulo[r.tipo] || r.tipo}
+                {r.suspensao_dias ? ` (${r.suspensao_dias}d)` : ""}
+              </Pill>,
+              r.motivo,
+              r.documento_url ? <FileText key="d" className="h-4 w-4 text-[#1A56DB]" /> : "—",
+              r.ciencia_funcionario ? (
+                <Pill key="c" tone="green">
+                  Assinou
+                </Pill>
+              ) : (
+                <Button
+                  key="c"
+                  size="sm"
+                  variant="outline"
+                  className="h-8 rounded-lg"
+                  onClick={() => marcarCiencia(r.id)}
+                >
+                  Marcar
+                </Button>
+              ),
+            ],
+          }))}
+        />
+        <p className="mt-3 rounded-lg bg-[#EEF3FF] p-3 text-[13px] text-[#1A44B4]">
+          Tudo fica guardado para o RH. Anexe o documento assinado ao registrar.
+        </p>
+      </V2Card>
     </div>
   );
 }

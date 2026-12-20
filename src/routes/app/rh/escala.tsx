@@ -11,6 +11,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/hooks/use-tenant";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { PageHeader, V2Card } from "@/components/layout/v2";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -169,59 +170,54 @@ function EscalaPage() {
 
   return (
     <div className="space-y-5">
-      <div className="min-w-0">
-        <h1>Escala</h1>
-        <p className="text-sm text-[#475467]">
-          Cadastre o funcionário no RH e a escala 5x2 sai sozinha. Clique em um dia para trocar
-          entre trabalho e folga.
-        </p>
+      <PageHeader
+        title="Escala"
+        sub="Gerada automaticamente em 5x2. Clique em um dia para trocar entre trabalho e folga."
+        actions={
+          <Button variant="outline" className="h-10 rounded-lg" onClick={gerar}>
+            Refazer escala automática
+          </Button>
+        }
+      />
+
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            className="h-10 rounded-lg"
+            onClick={() => setRef(new Date(ref.getFullYear(), ref.getMonth() - 1, 1))}
+          >
+            ‹
+          </Button>
+          <div className="min-w-36 text-center font-semibold capitalize">
+            {ref.toLocaleDateString("pt-BR", { month: "long", year: "numeric" })}
+          </div>
+          <Button
+            variant="outline"
+            className="h-10 rounded-lg"
+            onClick={() => setRef(new Date(ref.getFullYear(), ref.getMonth() + 1, 1))}
+          >
+            ›
+          </Button>
+        </div>
+        <label className="flex items-center gap-2 text-sm text-[#475467]">
+          Mínimo na loja por dia
+          <Select value={minimo} onValueChange={setMinimo}>
+            <SelectTrigger className="h-10 w-16">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="1">1</SelectItem>
+              <SelectItem value="2">2</SelectItem>
+              <SelectItem value="3">3</SelectItem>
+            </SelectContent>
+          </Select>
+        </label>
       </div>
 
-      <Card>
-        <CardContent className="p-4 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setRef(new Date(ref.getFullYear(), ref.getMonth() - 1, 1))}
-            >
-              ‹
-            </Button>
-            <div className="font-semibold min-w-36 text-center capitalize">
-              {ref.toLocaleDateString("pt-BR", { month: "long", year: "numeric" })}
-            </div>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setRef(new Date(ref.getFullYear(), ref.getMonth() + 1, 1))}
-            >
-              ›
-            </Button>
-          </div>
-          <div className="flex items-center gap-3 flex-wrap text-sm">
-            <label className="flex items-center gap-2">
-              Mínimo na loja por dia
-              <Select value={minimo} onValueChange={setMinimo}>
-                <SelectTrigger className="w-16">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="1">1</SelectItem>
-                  <SelectItem value="2">2</SelectItem>
-                  <SelectItem value="3">3</SelectItem>
-                </SelectContent>
-              </Select>
-            </label>
-            <Button size="sm" variant="outline" onClick={gerar}>
-              Refazer escala automática
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
-
       {baixos.length > 0 && (
-        <Card className="border-amber-500/60">
-          <CardContent className="p-3 text-sm">
+        <Card className="rounded-xl border-amber-200 bg-amber-50 shadow-none">
+          <CardContent className="p-3 text-sm text-amber-800">
             Menos de {min} pessoa(s) na loja nos dias:{" "}
             {baixos
               .slice(0, 10)
@@ -242,15 +238,15 @@ function EscalaPage() {
       )}
 
       {lista.length > 0 && (
-        <Card>
-          <CardContent className="p-0 overflow-x-auto">
+        <V2Card title="Escala do mês" right="T = trabalha · F = folga · Fé = férias">
+          <div className="-mx-1 overflow-x-auto">
             <table
               className="w-full text-xs border-separate border-spacing-0"
               style={{ minWidth: 900 }}
             >
               <thead>
                 <tr>
-                  <th className="sticky left-0 bg-background text-left p-2 min-w-40 border-b">
+                  <th className="sticky left-0 bg-white text-left p-2 min-w-40 border-b">
                     Funcionário
                   </th>
                   {dias.map((d) => (
@@ -270,7 +266,7 @@ function EscalaPage() {
               <tbody>
                 {lista.map((f) => (
                   <tr key={f.id}>
-                    <td className="sticky left-0 bg-background p-2 border-b">
+                    <td className="sticky left-0 bg-white p-2 border-b">
                       <div className="font-medium text-sm">{f.nome}</div>
                       <div className="text-muted-foreground">
                         {f.cargo ?? "—"} · {f.escala_tipo === "5x2" ? "5x2" : "Horário livre"}
@@ -281,20 +277,17 @@ function EscalaPage() {
                       const c = mapa.get(`${f.id}|${k}`);
                       const t = f.escala_tipo !== "5x2" || !c ? null : c.tipo;
                       return (
-                        <td key={k} className="p-0 border-b">
+                        <td key={k} className="border-b p-0.5">
                           <button
                             type="button"
                             disabled={!t || t === "ferias"}
                             onClick={() => t && trocar(f, k, t)}
                             aria-label={`${f.nome}, dia ${d.getDate()}: ${t ?? "sem escala"}`}
                             className={cn(
-                              "relative h-9 w-full min-w-7 font-semibold",
-                              t === "trabalho" &&
-                                "bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-200",
-                              t === "folga" &&
-                                "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-200",
-                              t === "ferias" &&
-                                "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200",
+                              "relative h-9 w-full min-w-7 rounded-md font-semibold",
+                              t === "trabalho" && "bg-[#EEF3FF] text-[#1A44B4]",
+                              t === "folga" && "bg-[#F2F4F7] text-[#667085]",
+                              t === "ferias" && "bg-emerald-50 text-emerald-700",
                               !t && "text-muted-foreground",
                             )}
                           >
@@ -315,13 +308,13 @@ function EscalaPage() {
                   </tr>
                 ))}
                 <tr>
-                  <td className="sticky left-0 bg-muted p-2 font-semibold">Pessoas na loja</td>
+                  <td className="sticky left-0 bg-[#F9FAFB] p-2 font-semibold">Pessoas na loja</td>
                   {dias.map((d, i) => (
                     <td
                       key={i}
                       className={cn(
-                        "bg-muted text-center font-semibold h-8",
-                        cobertura[i] < min && "text-amber-700 bg-amber-100 dark:bg-amber-950",
+                        "bg-[#F9FAFB] text-center font-semibold h-8",
+                        cobertura[i] < min && "bg-amber-50 text-amber-700",
                       )}
                     >
                       {cobertura[i]}
@@ -330,14 +323,13 @@ function EscalaPage() {
                 </tr>
               </tbody>
             </table>
-          </CardContent>
-        </Card>
+          </div>
+        </V2Card>
       )}
 
       {lista.length > 0 && (
-        <Card>
-          <CardContent className="p-4 space-y-1">
-            <h2 className="font-semibold text-sm mb-2">Folgas fixas de cada funcionário</h2>
+        <V2Card title="Folgas fixas de cada pessoa">
+          <div className="space-y-1">
             {lista.map((f) => (
               <div
                 key={f.id}
@@ -364,14 +356,14 @@ function EscalaPage() {
                       className={cn(
                         "size-9 rounded-md border text-xs disabled:opacity-40",
                         f.escala_folgas?.includes(i) &&
-                          "bg-amber-100 border-amber-600 text-amber-800 font-bold dark:bg-amber-950 dark:text-amber-200",
+                          "border-[#1A56DB] bg-[#EEF3FF] font-bold text-[#1A44B4]",
                       )}
                     >
                       {n}
                     </button>
                   ))}
                 </div>
-                <Badge variant="outline">
+                <Badge variant="outline" className="rounded-full">
                   {f.escala_tipo === "5x2" ? "Automático" : "Sem escala"}
                 </Badge>
               </div>
@@ -380,8 +372,8 @@ function EscalaPage() {
               Ao escolher as folgas à mão, a escala dos próximos 60 dias é refeita para aquele
               funcionário.
             </p>
-          </CardContent>
-        </Card>
+          </div>
+        </V2Card>
       )}
     </div>
   );

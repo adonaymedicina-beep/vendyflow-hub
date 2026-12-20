@@ -14,21 +14,12 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/hooks/use-tenant";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { PageHeader, StatStrip, V2Card, Pill, GridTable } from "@/components/layout/v2";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
-import { Clock, Fingerprint, Search, Calendar as CalIcon } from "lucide-react";
+import { Clock, Fingerprint, Search } from "lucide-react";
 import { IconDeviceDesktop } from "@tabler/icons-react";
 import { toast } from "sonner";
 import { toDateISO } from "@/lib/format";
@@ -232,133 +223,129 @@ function PontoPage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex items-center justify-between">
-        <div className="min-w-0">
-          <h1>Ponto</h1>
-          <p className="text-sm text-[#475467]">Entradas e saídas de cada funcionário no dia.</p>
-        </div>
-        <div className="flex items-center gap-2">
-          <CalIcon className="w-4 h-4 text-slate-400" />
-          <Input
-            type="date"
-            value={data}
-            onChange={(e) => setData(e.target.value)}
-            className="w-40"
-          />
-          <Button
-            type="button"
-            variant="outline"
-            onPointerDown={() => setTerminalOpen(true)}
-            onClick={() => setTerminalOpen(true)}
-          >
-            <IconDeviceDesktop className="w-4 h-4 mr-2" /> Abrir terminal
-          </Button>
-        </div>
-      </div>
+      <PageHeader
+        title="Ponto"
+        sub="Entrada, almoço e saída sem folha de papel."
+        actions={
+          <>
+            <Input
+              type="date"
+              value={data}
+              onChange={(e) => setData(e.target.value)}
+              className="h-10 w-40 rounded-lg"
+            />
+            <Button
+              type="button"
+              className="h-10 gap-2 rounded-lg text-white"
+              style={{ background: "#1A56DB" }}
+              onPointerDown={() => setTerminalOpen(true)}
+              onClick={() => setTerminalOpen(true)}
+            >
+              <IconDeviceDesktop className="h-4 w-4" /> Abrir terminal
+            </Button>
+          </>
+        }
+      />
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card>
-          <CardContent className="p-5">
-            <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-              Funcionários ativos
-            </p>
-            <p className="text-3xl font-black mt-1">{funcs.length}</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-5">
-            <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-              Presentes agora
-            </p>
-            <p className="text-3xl font-black mt-1 text-emerald-600">{presentes}</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-5">
-            <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-              Jornada concluída
-            </p>
-            <p className="text-3xl font-black mt-1 text-blue-600">{finalizados}</p>
-          </CardContent>
-        </Card>
-      </div>
+      <StatStrip
+        items={[
+          ["Funcionários ativos", String(funcs.length)],
+          ["Presentes agora", String(presentes)],
+          ["Jornada concluída", String(finalizados)],
+        ]}
+      />
 
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
-          <CardTitle className="text-lg font-black">Registros do dia</CardTitle>
-          <div className="relative w-72">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[1.5fr_1fr]">
+        <V2Card
+          title="Ponto de hoje"
+          right={new Date(data + "T00:00:00").toLocaleDateString("pt-BR", {
+            weekday: "long",
+            day: "2-digit",
+            month: "2-digit",
+          })}
+        >
+          <div className="relative mb-3">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#98A2B3]" />
             <Input
               placeholder="Buscar funcionário..."
-              className="pl-9"
+              className="h-10 rounded-lg pl-9"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
           </div>
-        </CardHeader>
-        <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Funcionário</TableHead>
-                <TableHead>Cargo</TableHead>
-                <TableHead>Entrada 1</TableHead>
-                <TableHead>Saída 1</TableHead>
-                <TableHead>Entrada 2</TableHead>
-                <TableHead>Saída 2</TableHead>
-                <TableHead>Total</TableHead>
-                <TableHead></TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {filtered.length === 0 && (
-                <TableRow>
-                  <TableCell colSpan={8} className="text-center py-8 text-slate-400">
-                    Nenhum funcionário
-                  </TableCell>
-                </TableRow>
-              )}
-              {filtered.map((f) => {
-                const r = regByFunc[f.id] || {};
-                const completo = !!r.saida2 || !!r.saida3;
-                const ativo = !!r.entrada1 && !completo;
-                return (
-                  <TableRow key={f.id}>
-                    <TableCell>
-                      <div className="flex items-center gap-2">
-                        <div className="w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-black text-xs">
-                          {f.nome[0]}
-                        </div>
-                        <span className="font-black">{f.nome}</span>
-                        {ativo && (
-                          <Badge className="bg-emerald-100 text-emerald-700 text-[9px]">
-                            Em jornada
-                          </Badge>
-                        )}
-                      </div>
-                    </TableCell>
-                    <TableCell className="text-xs text-slate-500">{f.cargo || "—"}</TableCell>
-                    <TableCell className="font-mono">{fmtTime(r.entrada1)}</TableCell>
-                    <TableCell className="font-mono">{fmtTime(r.saida1)}</TableCell>
-                    <TableCell className="font-mono">{fmtTime(r.entrada2)}</TableCell>
-                    <TableCell className="font-mono">{fmtTime(r.saida2)}</TableCell>
-                    <TableCell className="font-black">{totalHoras(r)}</TableCell>
-                    <TableCell>
-                      <Button
-                        size="sm"
-                        disabled={loading === f.id || data !== toDateISO()}
-                        onClick={() => bater(f.id)}
-                      >
-                        <Fingerprint className="w-3 h-3 mr-1" /> Bater ponto
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
+          <GridTable
+            cols={[
+              ["Pessoa", "1.2fr"],
+              ["Entrada", "70px"],
+              ["Almoço", "70px"],
+              ["Volta", "70px"],
+              ["Saída", "70px"],
+              ["Situação", "110px"],
+              ["", "110px"],
+            ]}
+            empty="Nenhum funcionário"
+            rows={filtered.map((f) => {
+              const r = regByFunc[f.id] || {};
+              const completo = !!r.saida2 || !!r.saida3;
+              const ativo = !!r.entrada1 && !completo;
+              return {
+                key: f.id,
+                cells: [
+                  <span key="n" className="font-semibold">
+                    {f.nome}
+                  </span>,
+                  fmtTime(r.entrada1),
+                  fmtTime(r.saida1),
+                  fmtTime(r.entrada2),
+                  fmtTime(r.saida2),
+                  completo ? (
+                    <Pill key="s" tone="blue">
+                      Concluído {totalHoras(r)}
+                    </Pill>
+                  ) : ativo ? (
+                    <Pill key="s" tone="green">
+                      Trabalhando
+                    </Pill>
+                  ) : (
+                    <Pill key="s" tone="gray">
+                      Sem registro
+                    </Pill>
+                  ),
+                  <Button
+                    key="b"
+                    size="sm"
+                    variant="outline"
+                    className="h-8 rounded-lg"
+                    disabled={loading === f.id || data !== toDateISO()}
+                    onClick={() => bater(f.id)}
+                  >
+                    <Fingerprint className="mr-1 h-3 w-3" /> Bater ponto
+                  </Button>,
+                ],
+              };
+            })}
+          />
+        </V2Card>
+
+        <V2Card title="Terminal de ponto">
+          <div className="py-2 text-center">
+            <div className="text-[44px] font-semibold leading-tight tracking-tight tabular-nums">
+              {horaAtual.substring(0, 5)}
+            </div>
+            <div className="mb-4 mt-0.5 text-sm capitalize text-[#475467]">{dataExtenso}</div>
+            <Button
+              className="h-10 w-full gap-2 rounded-lg text-white"
+              style={{ background: "#1A56DB" }}
+              onClick={() => setTerminalOpen(true)}
+            >
+              <Clock className="h-4 w-4" /> Abrir terminal por CPF
+            </Button>
+            <p className="mt-3 text-[13px] text-[#667085]">
+              Cada pessoa bate o ponto com CPF e senha, sem precisar de login no sistema.
+            </p>
+          </div>
+        </V2Card>
+      </div>
 
       <Dialog open={terminalOpen} onOpenChange={setTerminalOpen}>
         <DialogContent className="max-w-md bg-[#292927] text-white border-[#454542] p-0 overflow-hidden">

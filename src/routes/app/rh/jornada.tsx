@@ -24,7 +24,7 @@ export const Route = createFileRoute("/app/rh/jornada")({
 
 const PRIMARY = "#1A56DB";
 const SURFACE = "#EEF3FF";
-const TEXT = "#1A44B4";
+const TEXT = "#101828";
 const SUCCESS = "#0F6E56";
 
 interface JornadaCfg {
