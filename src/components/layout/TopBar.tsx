@@ -1,10 +1,10 @@
 import { Link } from "@tanstack/react-router";
-import { Bell, Search } from "lucide-react";
+import { Bell } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/hooks/use-tenant";
 
-/** Barra do topo (desktop): busca rápida (Ctrl K) e sino de alertas. */
+/** Barra do topo (desktop): sino de alertas (a busca rápida segue no atalho Ctrl K). */
 export function TopBar() {
   const { tenantId } = useTenant();
   const { data: abertos = 0 } = useQuery({
@@ -20,19 +20,8 @@ export function TopBar() {
       return count ?? 0;
     },
   });
-  const abrirBusca = () =>
-    window.dispatchEvent(new KeyboardEvent("keydown", { key: "k", ctrlKey: true, bubbles: true }));
   return (
     <div className="hidden lg:flex justify-end items-center gap-3 mb-4">
-      <button
-        type="button"
-        onClick={abrirBusca}
-        className="flex items-center gap-2 h-9 min-w-[300px] px-3 rounded-lg border border-[#E4E7EC] bg-white text-[13px] text-[#667085] hover:border-[#D0D5DD]"
-      >
-        <Search className="w-[15px] h-[15px]" />
-        <span className="flex-1 text-left">Buscar cliente, produto ou venda</span>
-        <span className="text-xs border border-[#E4E7EC] rounded px-1.5">Ctrl K</span>
-      </button>
       <Link
         to="/app/alertas"
         aria-label="Alertas"
