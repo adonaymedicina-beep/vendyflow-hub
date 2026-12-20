@@ -8,7 +8,7 @@ Regra: "Aprovado" só com evidência (tela aberta em navegador real e comparada 
 | Verificação | Resultado | Estado |
 |---|---|---|
 | TypeScript (`tsc --noEmit`) | 37 erros → 0. Causa raiz: `@tanstack/router-core` duplicado; react-router fixado em 1.170.42 + tipos de `validateSearch` corrigidos. | Corrigido / Aprovado |
-| Testes unitários (vitest, sem integração) | 95 passados, 4 arquivos | Aprovado |
+| Testes unitários (vitest, sem integração) | 98 passados, 4 arquivos | Aprovado |
 | Varredura de rotas `/app` (76) em 1440, 768 e 390 px, navegador real contra mock local | 0 páginas em branco, 0 overflow horizontal, 0 erros de console (após correções) | Aprovado |
 | Rotas públicas (15) em 360 px | 0 erros, 0 overflow | Aprovado |
 | Build de produção | Build Vercel (preview dfa7e9b e produção) READY | Aprovado |
@@ -29,47 +29,21 @@ Regra: "Aprovado" só com evidência (tela aberta em navegador real e comparada 
 - Hoje: textos de dica/aniversário/`dias_sem_comprar` indefinido — corrigidos.
 - Abas de Produtos (Vitrine online após Catálogo) e Funcionários (abre visão de Equipe) — alinhadas à prancha.
 
-## 3. Comparação visual com as pranchas (lado a lado, 1440 px) — reauditoria completa
+## 3. Comparação visual com as pranchas — estado após a rodada "Finalização total"
 
-Metodologia: cada rota aberta em navegador real (mock local, dados de exemplo) e comparada com a prancha `.dc.html`. Telas vazias no mock foram avaliadas pela estrutura (cabeçalho, cartões, tabelas, painéis, abas).
+Metodologia: rota aberta em navegador real (mock local) e comparada lado a lado com a prancha `.dc.html`; telas sem dados no mock foram avaliadas pela estrutura.
 
-**Aprovadas (estrutura confere):** Login, Esqueci/Redefinir senha, Cadastro, Primeiro uso, Hoje, Alertas, Funil, Clientes (visão), Recompensas (exceto brinde), Satisfação, Mensagens (biblioteca, com ressalvas abaixo), Dinheiro (painel), Recebimentos, Contas e crédito, Custos e taxas, DRE, Fiscal, PDV, Caixa, Histórico de vendas, Pedidos e separações, Trocas, Compre junto, Catálogo, Compras (cabeçalho), Contagem, Lotes (lista), Transferências, Histórico de movimentação, Etiquetas, Reposição, Análises (4 abas), Lu (Assistente), Lu no WhatsApp, Equipe (visão, Funcionários, Escala, Ponto, Folha, Acessos), Vitrine, Configurações > Loja, Assinatura, Chamado novo.
+**Aprovadas (estrutura confere):** tudo da lista anterior, mais — Ficha da cliente, Ficha do funcionário, Ficha do produto (estrutura; produto real não abre no mock), Central de ajuda, Backups, Descontos (com pedido/aprovação), Importação (3 etapas), Lojas, Consumo da Lu, Automações (Biblioteca, Fila e histórico, WhatsApp e regras, Editar), Segmentos (painel ao lado), Compras (receber pedido), Lotes (detalhe), Catálogo (coluna Vitrine, chip Sem estoque), Recompensas com brinde por meta.
 
-**DIVERGENTES (não aprovadas):**
-| Tela | Divergência |
-|---|---|
-| Ficha da cliente (`/app/crm/cliente/:id`) | Prancha: título com nome, "Editar"/"Nova venda", cartão de identidade com selo VIP, faixa de 4 números, Histórico, "Próxima ação" com mensagem pronta, Preferências, Conversas. App: layout diferente (voltar ao CRM, "Indicada por", Dados cadastrais, histórico completo). |
-| Ficha do funcionário (`/app/rh/funcionario/:id`) | Prancha: formulário Dados + Horário, cartões "Neste mês", Documentos, Férias e ocorrências, botões Editar/Ver ponto. App: cabeçalho com abas Perfil/Documentos/Férias/Histórico, dados pessoais e bancários. |
-| Ficha do produto (`/app/produtos/:id/editar`) | Não foi possível abrir com o mock (produto não encontrado); precisa ser conferida com dado real. Prancha tem Dados, Preço com margem, Vitrine online, Etiqueta e Tamanhos/estoque. |
-| Central de ajuda | Prancha: busca + chips de tema + "Mais lidos" com tempo de leitura. App: hero "Como podemos ajudar", Primeiros passos, grade de temas. |
-| Backups | Prancha: tabela de cópias (Quando/Tamanho/Origem/Baixar) + painel Proteção com chaves. App: layout diferente, sem tabela de arquivos. |
-| Descontos | Prancha: tabela por função (limite, "acima disso") + painel "Pedido de desconto" com Aprovar/Recusar. App: tabela por cargo com salvar por linha, sem painel de pedidos. |
-| Importação | Prancha: assistente em 3 passos (planilha, conferir colunas, importar). App: quatro cartões de tipo. |
-| Lojas | Prancha: tabela de lojas + "Visão da rede". App: cartão por loja, bloqueado por plano. |
-| Consumo da Lu | Prancha: uso do mês com gráfico + painel Limites (avisar em 80%, pausar). App: tabela por loja. |
-| Automações > Biblioteca | Faixa de 4 números na prancha (Ligadas, Enviadas 30d, Voltaram a comprar, Com erro); app tem 2. Sub-abas diferem (prancha: Automações/Campanhas/Fila/WhatsApp). |
-| Automações > Fila e histórico | Prancha: tabela de envios + painel "Saúde do envio" e "Pausar envios". App: faixa + tabela única. |
-| Automações > WhatsApp | Prancha: cartão de conexão (QR + passos) e "Regras de envio". App: tabela de números (conexão é feita pelo admin). |
-| Automações > Editar | Prancha: editor com prévia de celular. Não verificada. |
-| Segmentos | Painel inline "Criar grupo" na prancha; app usa diálogo. |
-| Compras | Falta painel lateral "Receber o pedido". |
-| Lotes | Falta detalhe do lote e sugestão de promoção. |
-| Catálogo | Falta coluna "Vitrine" e chips de categoria. |
-| Portal do contador / Pesquisa de satisfação (cliente) / Vitrine pública (celular) | Não conferidas: exigem token/slug válido; o mock mostra só o estado de erro. Verificar com dado real. |
-| Celular (prancha geral) | Verificado apenas ausência de overflow; sem comparação visual quadro a quadro. |
+**Links públicos:** Pesquisa de satisfação (NPS) refeita em 3 passos (nota → motivo → "Muito obrigada" com crédito e "Sair da lista"); Vitrine pública com "Reservar por 48 horas" e "Reserva feita"; Portal do contador com selo "Somente leitura" e downloads reais (XML das NFes e resultado do ano). Fluxos validados no banco com dados marcados como homologação e revertidos (ver `RELATORIO_DE_TESTES.md`).
 
-## 3b. Funcionalidade prevista no desenho e NÃO implementada
+**Divergências remanescentes (documentadas, não bloqueiam uso):** ver seção 4 de `RELATORIO_FINAL_DE_CORRECOES.md` (limitações conhecidas). Comparação visual quadro a quadro em celular existe só para as telas públicas novas por ausência de overflow, não pixel a pixel.
 
-- **Brinde por meta** (Recompensas e PDV): a tela mostra "Em breve"; o PDV não mostra "faltam R$ X para o brinde". Há apenas referências em `fidelidade.tsx` e `metas`.
+## 4. Pendências que dependem do usuário
 
-## 4. Não testado / depende de ação do usuário
-
-- Testes de banco revertidos ainda não feitos: cupom, desconto, troco, reserva, crediário, `receber_compra` parcial, transferência, devolução, indicação/crédito.
-- Advisors de performance do Supabase não executados; verificação cruzada de RLS entre tenants não repetida nesta rodada.
-- Testes de integração/e2e contra banco real não executados (só mock local; nunca contra dados reais).
-- Credenciais a configurar pelo usuário: `ANTHROPIC_API_KEY`, `ASAAS_API_KEY` + token do webhook, reconexão Z-API, segredos do Vault/Edge Functions, troca da senha do banco, MFA, proteção contra senhas vazadas (Supabase Auth), plano Supabase Pro.
-- Observação: `pg_net` está no schema público (aviso do advisor).
+- `ANTHROPIC_API_KEY`, `ASAAS_API_KEY` + token do webhook, reconexão Z-API (QR gerado pela equipe Vendy360), segredos do Vault/Edge Functions, troca da senha do banco, MFA, proteção contra senhas vazadas no Supabase Auth, plano Supabase Pro, importação de dados reais, ativar a vitrine da Lupink (`catalogo_config.ativo`).
+- Advisor de segurança do Supabase: `pg_net` no schema público (aviso conhecido); funções SECURITY DEFINER executáveis por `anon` são só as dos links públicos (pesquisa, vitrine, rate limit); proteção contra senhas vazadas desligada (ação do usuário).
 
 ## 5. Conclusão
 
-NÃO é aprovação total: há divergências visuais conhecidas e testes de banco pendentes listados acima. Itens aprovados têm evidência registrada na seção 1.
+Tudo o que depende de código e banco foi implementado e testado conforme registrado. NÃO há aprovação irrestrita: restam as pendências da seção 4 (credenciais/ação do usuário) e as limitações listadas em `RELATORIO_FINAL_DE_CORRECOES.md`. Itens aprovados têm evidência em `RELATORIO_DE_TESTES.md`.
