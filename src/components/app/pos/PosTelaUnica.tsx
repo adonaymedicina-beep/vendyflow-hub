@@ -41,6 +41,12 @@ interface Props {
   subtotal: number;
   descontoVendaCents: number;
   totalVenda: number;
+  brinde?: {
+    proximo: { id: string; descricao: string; valor_minimo: number } | null;
+    liberados: { id: string; descricao: string; valor_minimo: number }[];
+    escolhidoId: string;
+    onEscolher: (id: string) => void;
+  };
   lojaNome: string | null;
   caixaAberto: boolean;
   forma: string;
@@ -358,6 +364,42 @@ export function PosTelaUnica(p: Props) {
               </div>
             </div>
           </div>
+
+          {p.brinde && p.cart.length > 0 && (p.brinde.proximo || p.brinde.liberados.length > 0) && (
+            <div
+              className={
+                p.brinde.liberados.length > 0
+                  ? "rounded-xl border border-[#ABEFC6] bg-[#ECFDF3] px-4 py-3 text-[13px] text-[#067647]"
+                  : "rounded-xl border border-[#E4E7EC] bg-[#EEF3FF] px-4 py-3 text-[13px] text-[#1A44B4]"
+              }
+              data-testid="brinde-aviso"
+            >
+              {p.brinde.liberados.length > 0 ? (
+                <div className="space-y-2">
+                  <div className="font-semibold">A cliente desbloqueou um brinde!</div>
+                  <select
+                    value={p.brinde.escolhidoId}
+                    onChange={(e) => p.brinde!.onEscolher(e.target.value)}
+                    className="h-9 w-full rounded-md border border-[#ABEFC6] bg-white px-2 text-sm font-medium text-[#101828]"
+                  >
+                    {p.brinde.liberados.map((b) => (
+                      <option key={b.id} value={b.id}>
+                        {b.descricao}
+                      </option>
+                    ))}
+                    <option value="nenhum">Não entregar brinde agora</option>
+                  </select>
+                </div>
+              ) : (
+                p.brinde.proximo && (
+                  <>
+                    Faltam <b>{brl(p.brinde.proximo.valor_minimo - p.totalVenda)}</b> para ganhar
+                    seu brinde! Sugestão: {p.brinde.proximo.descricao}.
+                  </>
+                )
+              )}
+            </div>
+          )}
 
           <div className="rounded-xl border border-[#E4E7EC] bg-white p-5 space-y-3">
             <div className="flex items-center gap-2 text-sm text-[#475467]">

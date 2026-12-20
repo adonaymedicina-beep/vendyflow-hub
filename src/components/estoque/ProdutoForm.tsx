@@ -10,6 +10,8 @@
  *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
  */
 
+import { Link } from "@tanstack/react-router";
+import { Switch } from "@/components/ui/switch";
 import { useEffect, useMemo, useState } from "react";
 import { useTenant } from "@/hooks/use-tenant";
 import { useMultiLojaStore } from "@/hooks/use-multi-loja";
@@ -148,6 +150,45 @@ export function ProdutoForm({ open, onOpenChange, onSuccess, produto, page }: Pr
   const [fotosRemover, setFotosRemover] = useState<string[]>([]);
   const [vitrineAtiva, setVitrineAtiva] = useState(false);
   const [vitrineDestaque, setVitrineDestaque] = useState(false);
+  const [vitrineReserva, setVitrineReserva] = useState(true);
+  const [categoriaId, setCategoriaId] = useState<string>("");
+  const [fornecedorId, setFornecedorId] = useState<string>("");
+  const [ean, setEan] = useState("");
+
+  const { data: categoriasLista = [] } = useQuery({
+    queryKey: ["produto-form-categorias", tenantId],
+    enabled: !!tenantId && open,
+    queryFn: async () => {
+      const { data } = await supabase.from("categorias").select("id, nome").order("nome");
+      return (data ?? []) as { id: string; nome: string }[];
+    },
+  });
+  const { data: fornecedoresLista = [] } = useQuery({
+    queryKey: ["produto-form-fornecedores", tenantId],
+    enabled: !!tenantId && open,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("fornecedores")
+        .select("id, nome")
+        .eq("tenant_id", tenantId as string)
+        .order("nome");
+      return (data ?? []) as { id: string; nome: string }[];
+    },
+  });
+  const { data: taxaCartao = null } = useQuery({
+    queryKey: ["produto-form-taxa", tenantId],
+    enabled: !!tenantId && open,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("financeiro_taxas_maquininhas")
+        .select("metodo, parcelas, taxa_porcentagem, ativo")
+        .eq("tenant_id", tenantId as string)
+        .eq("ativo", true);
+      const l = (data ?? []) as any[];
+      const cred = l.find((t) => t.metodo === "credito" && Number(t.parcelas) === 1) ?? l[0];
+      return cred ? Number(cred.taxa_porcentagem) : null;
+    },
+  });
   const [ncmOpen, setNcmOpen] = useState(false);
 
   // Lê configuração fiscal do tenant — define visibilidade da seção e obrigatoriedade do NCM
@@ -253,6 +294,10 @@ export function ProdutoForm({ open, onOpenChange, onSuccess, produto, page }: Pr
     setFotosAtuais([]);
     setVitrineAtiva(!!produto?.vitrine_ativa);
     setVitrineDestaque(!!produto?.vitrine_destaque);
+    setVitrineReserva(produto?.vitrine_reserva ?? true);
+    setCategoriaId(produto?.categoria_id ?? "");
+    setFornecedorId(produto?.fornecedor_id ?? "");
+    setEan(produto?.ean ?? "");
     if (!open || !produto?.id) return;
     (async () => {
       const { data } = await supabase
@@ -262,7 +307,13 @@ export function ProdutoForm({ open, onOpenChange, onSuccess, produto, page }: Pr
         .order("ordem");
       setFotosAtuais((data as any[]) || []);
     })();
-  }, [open, produto?.id, produto?.vitrine_ativa, produto?.vitrine_destaque]);
+  }, [
+    open,
+    produto?.id,
+    produto?.vitrine_ativa,
+    produto?.vitrine_destaque,
+    produto?.vitrine_reserva,
+  ]);
 
   const addVariante = () => {
     setVariantes([
@@ -336,7 +387,14 @@ export function ProdutoForm({ open, onOpenChange, onSuccess, produto, page }: Pr
       if (produtoId) {
         await supabase
           .from("produtos")
-          .update({ vitrine_ativa: vitrineAtiva, vitrine_destaque: vitrineDestaque } as any)
+          .update({
+            vitrine_ativa: vitrineAtiva,
+            vitrine_destaque: vitrineDestaque,
+            vitrine_reserva: vitrineReserva,
+            categoria_id: categoriaId || null,
+            fornecedor_id: fornecedorId || null,
+            ean: ean.trim() || null,
+          } as any)
           .eq("id", produtoId);
         if (fotosRemover.length) {
           await supabase.from("fotos_produto").delete().in("id", fotosRemover);
@@ -374,6 +432,10 @@ export function ProdutoForm({ open, onOpenChange, onSuccess, produto, page }: Pr
   const vendaN = numBR(precoVenda);
   const custoN = numBR(precoCusto);
   const margem = vendaN > 0 && custoN > 0 ? ((vendaN - custoN) / vendaN) * 100 : null;
+  const margemLiquida =
+    vendaN > 0 && custoN > 0 && taxaCartao !== null
+      ? ((vendaN * (1 - taxaCartao / 100) - custoN) / vendaN) * 100
+      : null;
   const brlN = (n: number) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
   const blocoBasico = (
@@ -809,46 +871,312 @@ export function ProdutoForm({ open, onOpenChange, onSuccess, produto, page }: Pr
   );
 
   if (page) {
+    const totalPecas = variantes.reduce((n, v) => n + (Number(v.estoque) || 0), 0);
+    const inp = "h-10 w-full rounded-lg border border-[#D0D5DD] bg-white px-3 text-sm";
+    const fotosVisiveis = fotosAtuais.filter((f) => !fotosRemover.includes(f.id));
     return (
-      <form onSubmit={handleSubmit} className="space-y-5">
-        <ScrollArea className="max-h-none">
-          <div className="p-0">
-            {page ? (
-              <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[1.6fr_1fr]">
-                <div className="space-y-5">
-                  <div className="rounded-xl border border-[#E4E7EC] bg-white p-5">
-                    <h3 className="mb-4 font-semibold text-[#101828]">Dados do produto</h3>
-                    {blocoBasico}
+      <form id="produto-form" onSubmit={handleSubmit} className="space-y-4">
+        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[1.6fr_1fr]">
+          <div className="space-y-4">
+            <section className="rounded-xl border border-[#E4E7EC] bg-white p-5">
+              <h3 className="mb-3 text-[15px] font-semibold text-[#101828]">Dados do produto</h3>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <label className="block text-[13px] text-[#475467]">
+                  Nome
+                  <input
+                    required
+                    value={nome}
+                    onChange={(e) => setNome(e.target.value)}
+                    className={inp + " mt-1"}
+                  />
+                </label>
+                <label className="block text-[13px] text-[#475467]">
+                  Código
+                  <input
+                    value={sku}
+                    onChange={(e) => setSku(e.target.value)}
+                    placeholder="Ex: VM-2041"
+                    className={inp + " mt-1"}
+                  />
+                </label>
+                <label className="block text-[13px] text-[#475467]">
+                  Categoria
+                  <select
+                    value={categoriaId}
+                    onChange={(e) => setCategoriaId(e.target.value)}
+                    className={inp + " mt-1"}
+                  >
+                    <option value="">Sem categoria</option>
+                    {categoriasLista.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.nome}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="block text-[13px] text-[#475467]">
+                  Fornecedor
+                  <select
+                    value={fornecedorId}
+                    onChange={(e) => setFornecedorId(e.target.value)}
+                    className={inp + " mt-1"}
+                  >
+                    <option value="">Sem fornecedor</option>
+                    {fornecedoresLista.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.nome}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="block text-[13px] text-[#475467] sm:col-span-2">
+                  Código de barras (EAN)
+                  <input
+                    value={ean}
+                    onChange={(e) => setEan(e.target.value.replace(/\D/g, ""))}
+                    placeholder="7891000012341"
+                    className={inp + " mt-1"}
+                  />
+                </label>
+              </div>
+              <div className="mt-4 grid grid-cols-4 gap-2">
+                {fotosVisiveis.map((f) => (
+                  <div
+                    key={f.id}
+                    className="group relative aspect-square overflow-hidden rounded-lg border border-[#E4E7EC]"
+                  >
+                    <img src={f.url_imagem} alt="" className="h-full w-full object-cover" />
+                    <button
+                      type="button"
+                      onClick={() => setFotosRemover([...fotosRemover, f.id])}
+                      className="absolute right-1 top-1 rounded bg-white/90 p-1 text-[#B42318]"
+                      aria-label="Remover foto"
+                    >
+                      <IconTrash className="h-4 w-4" />
+                    </button>
                   </div>
-                  <div className="rounded-xl border border-[#E4E7EC] bg-white p-5">
-                    {blocoVariantes}
+                ))}
+                {fotosNovas.map((f, i) => (
+                  <div
+                    key={i}
+                    className="relative aspect-square overflow-hidden rounded-lg border border-[#E4E7EC]"
+                  >
+                    <img
+                      src={URL.createObjectURL(f)}
+                      alt=""
+                      className="h-full w-full object-cover"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setFotosNovas(fotosNovas.filter((_, j) => j !== i))}
+                      className="absolute right-1 top-1 rounded bg-white/90 p-1 text-[#B42318]"
+                      aria-label="Remover foto"
+                    >
+                      <IconTrash className="h-4 w-4" />
+                    </button>
                   </div>
-                </div>
-                <div className="space-y-5">
-                  <div className="rounded-xl border border-[#E4E7EC] bg-white p-5">
-                    <h3 className="mb-4 font-semibold text-[#101828]">Preço e etiqueta</h3>
-                    {blocoMargem}
-                  </div>
-                  <div className="rounded-xl border border-[#E4E7EC] bg-white p-5">
-                    {blocoFotos}
-                  </div>
-                  {fiscalAtivo && (
-                    <div className="rounded-xl border border-[#E4E7EC] bg-white p-5">
-                      {blocoFiscal}
-                    </div>
+                ))}
+                <label className="flex aspect-square cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-[#D0D5DD] text-[12px] text-[#667085] hover:bg-[#F6F7F9]">
+                  <IconPhoto className="h-5 w-5" />+ Adicionar foto
+                  <input
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    className="hidden"
+                    onChange={(e) => {
+                      const files = Array.from(e.target.files || []).filter(
+                        (f) => f.size <= 5 * 1024 * 1024,
+                      );
+                      if (files.length < (e.target.files?.length || 0))
+                        toast.error("Fotos acima de 5 MB foram ignoradas.");
+                      setFotosNovas([...fotosNovas, ...files]);
+                      e.target.value = "";
+                    }}
+                  />
+                </label>
+              </div>
+            </section>
+
+            <section className="rounded-xl border border-[#E4E7EC] bg-white p-5">
+              <div className="mb-3 flex items-center justify-between">
+                <h3 className="text-[15px] font-semibold text-[#101828]">Tamanhos e estoque</h3>
+                <span className="text-xs text-[#667085]">Total: {totalPecas} peças</span>
+              </div>
+              <div className="grid grid-cols-[1fr_1fr_88px_88px_28px] gap-2 text-xs text-[#667085]">
+                <span>Tamanho</span>
+                <span>Cor</span>
+                <span>Estoque</span>
+                <span>Mínimo</span>
+                <span />
+              </div>
+              {variantes.map((v, index) => (
+                <div
+                  key={index}
+                  className="mt-2 grid grid-cols-[1fr_1fr_88px_88px_28px] items-center gap-2 border-t border-[#EAECF0] pt-2"
+                >
+                  <input
+                    value={v.tamanho}
+                    onChange={(e) => updateVariante(index, "tamanho", e.target.value)}
+                    placeholder="M"
+                    className={inp}
+                  />
+                  <input
+                    value={v.cor}
+                    onChange={(e) => updateVariante(index, "cor", e.target.value)}
+                    placeholder="Azul"
+                    className={inp}
+                  />
+                  <input
+                    type="number"
+                    min={0}
+                    value={v.estoque}
+                    onChange={(e) =>
+                      updateVariante(index, "estoque", parseInt(e.target.value) || 0)
+                    }
+                    className={inp}
+                  />
+                  <input
+                    type="number"
+                    min={0}
+                    value={v.estoque_minimo}
+                    onChange={(e) =>
+                      updateVariante(index, "estoque_minimo", parseInt(e.target.value) || 0)
+                    }
+                    className={inp}
+                  />
+                  {variantes.length > 1 ? (
+                    <button
+                      type="button"
+                      onClick={() => removeVariante(index)}
+                      className="text-[#98A2B3] hover:text-[#B42318]"
+                      aria-label="Remover tamanho"
+                    >
+                      <IconTrash className="h-4 w-4" />
+                    </button>
+                  ) : (
+                    <span />
                   )}
                 </div>
-              </div>
-            ) : (
-              <div className="space-y-8">
-                {blocoBasico}
+              ))}
+              <button
+                type="button"
+                onClick={addVariante}
+                className="mt-3 text-[13px] font-semibold text-[#1A56DB]"
+              >
+                + Adicionar tamanho
+              </button>
+            </section>
+
+            {fiscalAtivo && (
+              <section className="rounded-xl border border-[#E4E7EC] bg-white p-5">
                 {blocoFiscal}
-                {blocoMargem}
-                {blocoVariantes}
-              </div>
+              </section>
             )}
           </div>
-        </ScrollArea>
+
+          <div className="space-y-4">
+            <section className="rounded-xl border border-[#E4E7EC] bg-white p-5">
+              <h3 className="mb-3 text-[15px] font-semibold text-[#101828]">Preço</h3>
+              <div className="grid grid-cols-2 gap-3">
+                <label className="block text-[13px] text-[#475467]">
+                  Custo
+                  <input
+                    value={precoCusto}
+                    onChange={(e) => setPrecoCusto(e.target.value)}
+                    placeholder="0,00"
+                    className={inp + " mt-1"}
+                  />
+                </label>
+                <label className="block text-[13px] text-[#475467]">
+                  Preço de venda
+                  <input
+                    required
+                    value={precoVenda}
+                    onChange={(e) => setPrecoVenda(e.target.value)}
+                    placeholder="0,00"
+                    className={inp + " mt-1"}
+                  />
+                </label>
+              </div>
+              <div className="mt-3 rounded-lg bg-[#ECFDF3] px-3 py-2.5 text-[13px] text-[#027A48]">
+                {margem === null ? (
+                  "Preencha custo e preço de venda para ver a margem."
+                ) : margemLiquida !== null ? (
+                  <>
+                    Margem de <b>{margemLiquida.toFixed(0)}%</b> depois da taxa de cartão (
+                    {String(taxaCartao).replace(".", ",")}%).
+                  </>
+                ) : (
+                  <>
+                    Margem de <b>{margem.toFixed(0)}%</b> antes da taxa de cartão. Cadastre as taxas
+                    em Dinheiro → Custos e taxas.
+                  </>
+                )}
+              </div>
+            </section>
+
+            <section className="rounded-xl border border-[#E4E7EC] bg-white p-5">
+              <h3 className="mb-1 text-[15px] font-semibold text-[#101828]">Vitrine online</h3>
+              {(
+                [
+                  [
+                    "Mostrar na vitrine",
+                    "Aparece para as clientes no celular",
+                    vitrineAtiva,
+                    setVitrineAtiva,
+                  ],
+                  [
+                    "Permitir reserva por 48 h",
+                    "A peça fica separada até ela buscar",
+                    vitrineReserva,
+                    setVitrineReserva,
+                  ],
+                  [
+                    "Destacar no topo",
+                    "Fica entre as primeiras da vitrine",
+                    vitrineDestaque,
+                    setVitrineDestaque,
+                  ],
+                ] as [string, string, boolean, (v: boolean) => void][]
+              ).map(([l, sub, val, set]) => (
+                <div
+                  key={l}
+                  className="flex items-center justify-between gap-3 border-b border-[#EAECF0] py-3 last:border-0"
+                >
+                  <div>
+                    <div className="text-sm font-medium text-[#101828]">{l}</div>
+                    <div className="text-xs text-[#667085]">{sub}</div>
+                  </div>
+                  <Switch checked={val} onCheckedChange={set} aria-label={l} />
+                </div>
+              ))}
+            </section>
+
+            <section className="rounded-xl border border-[#E4E7EC] bg-white p-5">
+              <h3 className="mb-3 text-[15px] font-semibold text-[#101828]">Etiqueta</h3>
+              <div className="flex items-center gap-3">
+                <div className="flex h-14 w-28 items-center justify-center rounded-md border border-[#D0D5DD] bg-white font-mono text-[11px] text-[#667085]">
+                  ||| ||| |||
+                </div>
+                <div className="min-w-0">
+                  <div className="truncate text-sm font-semibold text-[#101828]">
+                    {sku || "Sem código"}
+                    {variantes[0]?.tamanho ? ` · ${variantes[0].tamanho}` : ""}
+                  </div>
+                  <div className="text-sm text-[#667085]">
+                    {vendaN > 0 ? brlN(vendaN) : "Sem preço"}
+                  </div>
+                </div>
+              </div>
+              <Link
+                to="/app/etiquetas"
+                className="mt-3 flex h-9 items-center justify-center rounded-lg border border-[#D0D5DD] text-sm font-medium text-[#344054] hover:bg-[#F6F7F9]"
+              >
+                Imprimir etiqueta
+              </Link>
+            </section>
+          </div>
+        </div>
         <div className="sticky bottom-0 flex justify-end gap-2 border-t border-[#E4E7EC] bg-[#F6F7F9] py-3">
           <Button
             type="button"
@@ -863,13 +1191,7 @@ export function ProdutoForm({ open, onOpenChange, onSuccess, produto, page }: Pr
             disabled={loading}
             className="h-10 rounded-lg bg-[#1A56DB] px-6 font-medium text-white hover:bg-[#1A44B4]"
           >
-            {loading ? (
-              <IconLoader2 stroke={1.5} className="h-5 w-5 animate-spin" />
-            ) : isEdit ? (
-              "Salvar alterações"
-            ) : (
-              "Salvar produto"
-            )}
+            {loading ? <IconLoader2 stroke={1.5} className="h-5 w-5 animate-spin" /> : "Salvar"}
           </Button>
         </div>
       </form>

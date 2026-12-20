@@ -10,7 +10,7 @@
  *  - Botões/ícones sem ação implementada são marcados com "SEM FUNÇÃO".
  */
 
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import {
   User,
   FileText,
@@ -31,7 +31,7 @@ import {
   Loader2,
   Camera,
 } from "lucide-react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -135,6 +135,53 @@ function FuncionarioPerfil() {
       return data;
     },
     enabled: !!funcionario,
+  });
+
+  const inicioMes = useMemo(() => {
+    const d = new Date();
+    return new Date(d.getFullYear(), d.getMonth(), 1).toISOString();
+  }, []);
+  const { data: vendasMes = 0 } = useQuery({
+    queryKey: ["funcionario-vendas-mes", id, inicioMes],
+    enabled: !!funcionario,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("vendas")
+        .select("total, status")
+        .eq("vendedor_id", id)
+        .gte("created_at", inicioMes);
+      return (data ?? [])
+        .filter((v: any) => v.status !== "cancelada")
+        .reduce((s: number, v: any) => s + (v.total ?? 0), 0);
+    },
+  });
+  const { data: metaMes = 0 } = useQuery({
+    queryKey: ["funcionario-meta-mes", id, inicioMes],
+    enabled: !!funcionario,
+    queryFn: async () => {
+      const d = new Date();
+      const { data } = await supabase
+        .from("metas_vendedores")
+        .select("valor_meta")
+        .eq("vendedor_id", id)
+        .eq("ano", d.getFullYear())
+        .eq("mes", d.getMonth() + 1)
+        .maybeSingle();
+      return Number((data as any)?.valor_meta ?? 0);
+    },
+  });
+  const { data: atrasos = { qtd: 0, min: 0 } } = useQuery({
+    queryKey: ["funcionario-atrasos-mes", id, inicioMes],
+    enabled: !!funcionario,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("registros_ponto")
+        .select("minutos_deficit")
+        .eq("funcionario_id", id)
+        .gte("data", inicioMes.slice(0, 10));
+      const l = (data ?? []).filter((r: any) => (r.minutos_deficit ?? 0) > 0);
+      return { qtd: l.length, min: l.reduce((a: number, r: any) => a + r.minutos_deficit, 0) };
+    },
   });
 
   const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -454,51 +501,42 @@ function FuncionarioPerfil() {
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500 pb-20">
-      {/* Header / Top Nav */}
-      <div className="flex items-center justify-between">
-        <Button
-          variant="ghost"
-          onClick={() => navigate({ to: "/app/rh/funcionarios" })}
-          className="text-slate-500 font-bold hover:bg-slate-100 rounded-xl"
-        >
-          <ArrowLeft className="w-4 h-4 mr-2" /> Voltar para lista
-        </Button>
-        <div className="flex gap-2">
-          <Button
-            variant="outline"
-            className="rounded-xl font-semibold border-slate-200"
-            onClick={abrirEdicao}
-          >
-            Editar Perfil
-          </Button>
-          <Button
-            className="bg-red-50 text-red-600 hover:bg-red-100 rounded-xl font-semibold border-none"
-            disabled={funcionario.status === "demitido"}
-            onClick={() => setDesligarOpen(true)}
-          >
-            {funcionario.status === "demitido" ? "Desligado" : "Desligar"}
-          </Button>
+      {/* Cabeçalho (prancha FichaFuncionario) */}
+      <div>
+        <Link to="/app/rh/funcionarios" className="text-xs text-[#667085] hover:underline">
+          Funcionários ›
+        </Link>
+        <div className="mt-1 flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h1 className="text-[28px] font-semibold leading-9 tracking-tight text-[#101828]">
+              {funcionario.nome}
+            </h1>
+            <p className="text-sm text-[#475467]">Tudo sobre a pessoa em um só lugar.</p>
+          </div>
+          <div className="flex gap-2">
+            <Button
+              variant="outline"
+              className="h-10 rounded-lg font-semibold"
+              onClick={abrirEdicao}
+            >
+              Editar
+            </Button>
+            <Link to="/app/rh/ponto">
+              <Button className="h-10 rounded-lg bg-[#1A56DB] font-semibold hover:bg-[#1A44B4]">
+                Ver ponto
+              </Button>
+            </Link>
+          </div>
         </div>
       </div>
 
-      {/* Profile Summary Card */}
-      <Card className="border border-[#E4E7EC] shadow-none bg-white rounded-xl overflow-hidden">
-        <CardContent className="p-8">
-          <div className="flex flex-col md:flex-row gap-8 items-start">
-            <div className="relative group">
-              <div className="w-32 h-32 bg-slate-100 rounded-xl overflow-hidden border-4 border-white  flex items-center justify-center text-slate-400 font-semibold text-4xl">
-                {funcionario.foto_url ? (
-                  <img
-                    src={funcionario.foto_url}
-                    alt={funcionario.nome}
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  (funcionario.nome?.[0] ?? "?")
-                )}
-              </div>
-              <label className="absolute bottom-0 right-0 w-10 h-10 bg-blue-600 text-white rounded-lg flex items-center justify-center cursor-pointer  hover:scale-110 transition-transform">
-                <Camera className="w-5 h-5" />
+      <div className="grid items-start gap-4 lg:grid-cols-[1.5fr_1fr]">
+        <div className="space-y-4">
+          <section className="rounded-xl border border-[#E4E7EC] bg-white p-5">
+            <div className="mb-3 flex items-center justify-between">
+              <h2 className="text-[15px] font-semibold text-[#101828]">Dados</h2>
+              <label className="flex cursor-pointer items-center gap-1.5 text-xs font-medium text-[#1A56DB]">
+                <Camera className="h-3.5 w-3.5" /> {funcionario.foto_url ? "Trocar foto" : "Foto"}
                 <input
                   type="file"
                   className="hidden"
@@ -507,57 +545,204 @@ function FuncionarioPerfil() {
                 />
               </label>
             </div>
-
-            <div className="flex-1 space-y-4">
-              <div>
-                <div className="flex items-center gap-3 mb-1">
-                  <h1 className="text-[28px] leading-9 font-semibold text-[#101828]">
-                    {funcionario.nome}
-                  </h1>
-                  <Badge className="bg-emerald-100 text-emerald-600 font-semibold border-none px-3 py-1 text-xs">
-                    {funcionario.status}
-                  </Badge>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {(
+                [
+                  ["Nome", funcionario.nome],
+                  ["Cargo", funcionario.cargo],
+                  [
+                    "Admissão",
+                    funcionario.data_admissao
+                      ? format(new Date(funcionario.data_admissao + "T12:00:00"), "dd/MM/yyyy")
+                      : "—",
+                  ],
+                  [
+                    "Salário",
+                    ((funcionario.salario_base ?? 0) / 100).toLocaleString("pt-BR", {
+                      style: "currency",
+                      currency: "BRL",
+                    }),
+                  ],
+                  [
+                    "Jornada",
+                    `${funcionario.carga_horaria_semanal ?? 0} h · ${funcionario.escala_tipo ?? "5x2"}`.replace(
+                      "x",
+                      "×",
+                    ),
+                  ],
+                  [
+                    "Comissão",
+                    funcionario.comissao_percentual
+                      ? `${funcionario.comissao_percentual}% das vendas`
+                      : "Sem comissão",
+                  ],
+                ] as [string, string][]
+              ).map(([l, v]) => (
+                <div key={l}>
+                  <div className="mb-1 text-[13px] text-[#475467]">{l}</div>
+                  <div className="rounded-lg border border-[#E4E7EC] px-3 py-2.5 text-sm text-[#101828]">
+                    {v || "—"}
+                  </div>
                 </div>
-                <p className="text-slate-400 font-bold flex items-center gap-2">
-                  <Briefcase className="w-4 h-4" /> {funcionario.cargo} · {funcionario.departamento}
-                </p>
+              ))}
+            </div>
+            <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-[#667085]">
+              {funcionario.cpf && <span>CPF {funcionario.cpf}</span>}
+              {funcionario.email && <span>· {funcionario.email}</span>}
+              {funcionario.telefone && <span>· {funcionario.telefone}</span>}
+              {funcionario.status === "demitido" && (
+                <span className="rounded-full bg-[#FEF3F2] px-2 py-0.5 font-semibold text-[#B42318]">
+                  Desligado
+                </span>
+              )}
+            </div>
+          </section>
+
+          <section className="rounded-xl border border-[#E4E7EC] bg-white p-5">
+            <h2 className="mb-2 text-[15px] font-semibold text-[#101828]">Horário</h2>
+            {(
+              [
+                [
+                  "Segunda a sexta",
+                  `${Math.floor((funcionario.jornada_diaria_minutos ?? 480) / 60)} h por dia`,
+                ],
+                [
+                  "Folga",
+                  funcionario.escala_folgas?.length
+                    ? funcionario.escala_folgas
+                        .map(
+                          (d: number) =>
+                            ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"][
+                              d
+                            ],
+                        )
+                        .join(" e ")
+                    : "Definida na escala",
+                ],
+              ] as [string, string][]
+            ).map(([l, v]) => (
+              <div
+                key={l}
+                className="flex justify-between gap-3 border-b border-[#EAECF0] py-2 text-sm last:border-0"
+              >
+                <span className="text-[#475467]">{l}</span>
+                <span className="text-right font-medium text-[#101828]">{v}</span>
               </div>
+            ))}
+            <Link
+              to="/app/rh/escala"
+              className="mt-2 inline-block text-xs font-medium text-[#1A56DB]"
+            >
+              Abrir a escala
+            </Link>
+          </section>
+        </div>
 
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-6 pt-4 border-t border-slate-50">
-                <div>
-                  <span className="text-xs font-medium text-[#667085] block mb-1">CPF</span>
-                  <span className="text-sm font-semibold text-slate-700">{funcionario.cpf}</span>
+        <div className="space-y-4">
+          <section className="rounded-xl border border-[#E4E7EC] bg-white p-5">
+            <h2 className="mb-3 text-[15px] font-semibold text-[#101828]">Neste mês</h2>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <div className="text-[13px] text-[#475467]">Vendas</div>
+                <div className="text-lg font-semibold text-[#101828]">
+                  {(vendasMes / 100).toLocaleString("pt-BR", {
+                    style: "currency",
+                    currency: "BRL",
+                    maximumFractionDigits: 0,
+                  })}
                 </div>
-                <div>
-                  <span className="text-xs font-medium text-[#667085] block mb-1">Admissão</span>
-                  <span className="text-sm font-semibold text-slate-700">
-                    {funcionario.data_admissao
-                      ? format(new Date(funcionario.data_admissao), "dd/MM/yyyy")
-                      : "--"}
-                  </span>
+                <div className="text-xs text-[#667085]">
+                  {metaMes
+                    ? `meta ${(metaMes / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 })}`
+                    : "sem meta definida"}
                 </div>
-                <div>
-                  <span className="text-xs font-medium text-[#667085] block mb-1">Salário</span>
-                  <span className="text-sm font-semibold text-blue-600">
-                    R$ {((funcionario.salario_base ?? 0) / 100).toFixed(2)}
-                  </span>
-                </div>
-                <div>
-                  <span className="text-xs font-medium text-[#667085] block mb-1">
-                    Carga Horária
-                  </span>
-                  <span className="text-sm font-semibold text-slate-700">
-                    {funcionario.carga_horaria_semanal ?? 0}h / semana
-                  </span>
-                </div>
+              </div>
+              <div>
+                <div className="text-[13px] text-[#475467]">Atrasos</div>
+                <div className="text-lg font-semibold text-[#101828]">{atrasos.qtd}</div>
+                <div className="text-xs text-[#667085]">{atrasos.min} min no total</div>
               </div>
             </div>
-          </div>
-        </CardContent>
-      </Card>
+            <div className="mt-4">
+              <div className="mb-1 flex justify-between text-[13px]">
+                <span className="text-[#475467]">Meta do mês</span>
+                <span className="font-semibold text-[#101828]">
+                  {metaMes ? `${Math.round((vendasMes / metaMes) * 100)}%` : "—"}
+                </span>
+              </div>
+              <div className="h-2 overflow-hidden rounded-full bg-[#EAECF0]">
+                <div
+                  className="h-full rounded-full bg-[#1A56DB]"
+                  style={{ width: `${metaMes ? Math.min(100, (vendasMes / metaMes) * 100) : 0}%` }}
+                />
+              </div>
+            </div>
+          </section>
+
+          <section className="rounded-xl border border-[#E4E7EC] bg-white p-5">
+            <div className="mb-2 flex items-center justify-between">
+              <h2 className="text-[15px] font-semibold text-[#101828]">Documentos</h2>
+              <button
+                type="button"
+                className="text-xs font-semibold text-[#1A56DB]"
+                onClick={() => setActiveTab("documentos")}
+              >
+                Anexar
+              </button>
+            </div>
+            {(documentos ?? []).length === 0 ? (
+              <p className="text-sm text-[#667085]">Nenhum documento anexado.</p>
+            ) : (
+              <ul className="space-y-1.5 text-sm text-[#101828]">
+                {(documentos ?? []).slice(0, 4).map((d: any) => (
+                  <li key={d.id} className="truncate">
+                    {d.nome_arquivo ?? "Documento"}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+
+          <section className="rounded-xl border border-[#E4E7EC] bg-white p-5">
+            <h2 className="mb-2 text-[15px] font-semibold text-[#101828]">Férias e ocorrências</h2>
+            <ul className="space-y-1.5 text-sm text-[#344054]">
+              <li>
+                {(() => {
+                  const f: any = (ferias ?? []).find((x: any) => x.data_inicio_gozo);
+                  return f
+                    ? `Férias: ${format(new Date(f.data_inicio_gozo + "T12:00:00"), "dd/MM")} a ${format(new Date(f.data_fim_gozo + "T12:00:00"), "dd/MM")}${f.status ? ` (${f.status})` : ""}`
+                    : "Férias: nenhuma marcada";
+                })()}
+              </li>
+              <li>
+                Advertências:{" "}
+                {(advertencias ?? []).length === 0
+                  ? "nenhuma"
+                  : `${(advertencias ?? []).length} registrada(s)`}
+              </li>
+            </ul>
+            <button
+              type="button"
+              className="mt-2 text-xs font-semibold text-[#1A56DB]"
+              onClick={() => setActiveTab("ferias")}
+            >
+              Gerenciar
+            </button>
+          </section>
+
+          <Button
+            variant="outline"
+            className="h-9 w-full rounded-lg border-[#FECDCA] font-semibold text-[#B42318] hover:bg-[#FEF3F2]"
+            disabled={funcionario.status === "demitido"}
+            onClick={() => setDesligarOpen(true)}
+          >
+            {funcionario.status === "demitido" ? "Desligado" : "Desligar funcionário"}
+          </Button>
+        </div>
+      </div>
 
       {/* Tabs Section */}
-      <Tabs defaultValue="perfil" className="space-y-6">
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
         <TabsList className="h-11 w-full justify-start rounded-none border-b border-[#E4E7EC] bg-transparent p-0">
           <TabsTrigger
             value="perfil"

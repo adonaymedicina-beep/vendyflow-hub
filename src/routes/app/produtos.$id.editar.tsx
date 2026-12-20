@@ -31,17 +31,29 @@ function EditarProduto() {
 
   return (
     <div className="space-y-5">
+      <Link to="/app/produtos" className="text-xs text-[#667085] hover:underline">
+        Catálogo ›
+      </Link>
       <PageHeader
         title={produto?.nome ?? "Editar produto"}
         sub="Tudo sobre uma peça em um só lugar."
         actions={
-          <Link
-            to="/app/produtos/$id/historico"
-            params={{ id }}
-            className="rounded-lg border border-[#D0D5DD] bg-white px-4 py-2 text-sm font-medium text-[#344054]"
-          >
-            Ver histórico
-          </Link>
+          <div className="flex gap-2">
+            <Link
+              to="/app/produtos/$id/historico"
+              params={{ id }}
+              className="rounded-lg border border-[#D0D5DD] bg-white px-4 py-2 text-sm font-medium text-[#344054]"
+            >
+              Ver histórico
+            </Link>
+            <button
+              type="submit"
+              form="produto-form"
+              className="rounded-lg bg-[#1A56DB] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1A44B4]"
+            >
+              Salvar
+            </button>
+          </div>
         }
       />
       {isLoading ? (

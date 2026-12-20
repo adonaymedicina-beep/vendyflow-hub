@@ -5,6 +5,7 @@
  * Fluxo: Cliente → Produtos → Carrinho → Finalização (aba Pagamento removida).
  */
 
+import { useBrindesAtivos } from "@/components/brindes/BrindesPanel";
 import React, { useState, useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -334,6 +335,18 @@ export const PosWizard = ({ modo = "classico" }: { modo?: "classico" | "novo" })
 
   const descontoVendaCents = descontoManualCents + descontoCupomCents;
   const totalVenda = Math.max(0, subtotal - descontoVendaCents);
+
+  // Brinde por meta: quanto falta, brindes liberados e o escolhido.
+  const { data: brindesAtivos = [] } = useBrindesAtivos(tenantId);
+  const [brindeEscolhidoId, setBrindeEscolhidoId] = useState<string | "nenhum" | null>(null);
+  const brindesLiberados = brindesAtivos.filter((b) => totalVenda >= b.valor_minimo);
+  const proximoBrinde = brindesAtivos.find((b) => totalVenda < b.valor_minimo) ?? null;
+  const brindeEfetivo =
+    brindeEscolhidoId === "nenhum"
+      ? null
+      : (brindesLiberados.find((b) => b.id === brindeEscolhidoId) ??
+        brindesLiberados[brindesLiberados.length - 1] ??
+        null);
   const descontoTotalCents = Math.max(0, subtotalBruto - totalVenda);
 
   // Sugestões "Compre Junto": produtos ativos com estoque que NÃO estão no cart.
@@ -410,6 +423,7 @@ export const PosWizard = ({ modo = "classico" }: { modo?: "classico" | "novo" })
     setClienteSelecionado(null);
     setVendedoresSelecionados([]);
     setDescontoVenda({ tipo: "percent", valor: 0 });
+    setBrindeEscolhidoId(null);
     setObservacao("");
     setVendaNumero(null);
     setVendaId(null);
@@ -616,6 +630,20 @@ export const PosWizard = ({ modo = "classico" }: { modo?: "classico" | "novo" })
 
       invalidarTudo();
 
+      // Brinde por meta: registra a concessão (idempotente no banco).
+      if (novaVendaId && tenantId && brindeEfetivo) {
+        const { data: g, error: gErr } = await supabase.rpc("conceder_brinde" as any, {
+          _tenant: tenantId,
+          _venda: novaVendaId,
+          _brinde: brindeEfetivo.id,
+        });
+        if (gErr) {
+          toast.error(`Venda feita, mas o brinde não foi registrado: ${gErr.message}`);
+        } else if ((g as any)?.concedido) {
+          toast.success(`Brinde entregue: ${brindeEfetivo.descricao}`);
+        }
+      }
+
       // Indicação: concede o crédito (uma única vez) quando a cliente indicada compra.
       if (clienteSelecionado?.id) {
         void supabase.rpc("conceder_credito_indicacao" as any, {
@@ -695,6 +723,12 @@ export const PosWizard = ({ modo = "classico" }: { modo?: "classico" | "novo" })
           subtotal={subtotal}
           descontoVendaCents={descontoVendaCents}
           totalVenda={totalVenda}
+          brinde={{
+            proximo: proximoBrinde,
+            liberados: brindesLiberados,
+            escolhidoId: brindeEfetivo?.id ?? "nenhum",
+            onEscolher: setBrindeEscolhidoId,
+          }}
           lojaNome={lojaAtiva?.nome ?? null}
           caixaAberto={!!sessaoCaixa}
           forma={formaRapida}

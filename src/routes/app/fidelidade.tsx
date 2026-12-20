@@ -6,6 +6,7 @@
  * Fonte de verdade: `fidelidade_movimentos` (usada pelo PDV).
  */
 
+import { BrindesPanel } from "@/components/brindes/BrindesPanel";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageHeader, V2Card, Pill } from "@/components/layout/v2";
 import { useMemo, useState } from "react";
@@ -389,12 +390,7 @@ function FidelidadePage() {
             </dl>
           </V2Card>
 
-          <V2Card title="Brinde por meta" right={<Pill tone="gray">Em breve</Pill>}>
-            <p className="text-sm text-[#475467]">
-              Em breve: compras acima de um valor ganham um brinde automaticamente, com o custo de
-              cada brinde calculado para você.
-            </p>
-          </V2Card>
+          <BrindesPanel tenantId={tenantId!} />
         </div>
       </div>
 
