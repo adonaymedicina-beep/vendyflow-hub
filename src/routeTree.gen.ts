@@ -70,6 +70,7 @@ import { Route as AppNpsRouteImport } from './routes/app/nps'
 import { Route as AppPdvRouteImport } from './routes/app/pdv'
 import { Route as AppPdvClassicoRouteImport } from './routes/app/pdv-classico'
 import { Route as AppPortalContadorRouteImport } from './routes/app/portal-contador'
+import { Route as AppPrimeirosPassosRouteImport } from './routes/app/primeiros-passos'
 import { Route as AppProdutosRouteImport } from './routes/app/produtos'
 import { Route as AppRankingRouteImport } from './routes/app/ranking'
 import { Route as AppReservasRouteImport } from './routes/app/reservas'
@@ -109,6 +110,7 @@ import { Route as AppFinanceiroTaxasRouteImport } from './routes/app/financeiro/
 import { Route as AppFiscalCalendarioRouteImport } from './routes/app/fiscal.calendario'
 import { Route as AppFiscalNotasRouteImport } from './routes/app/fiscal.notas'
 import { Route as AppLubotIndexRouteImport } from './routes/app/lubot.index'
+import { Route as AppLubotConfigurarRouteImport } from './routes/app/lubot.configurar'
 import { Route as AppLubotNumerosRouteImport } from './routes/app/lubot.numeros'
 import { Route as AppMetasIndexRouteImport } from './routes/app/metas/index'
 import { Route as AppProdutosIndexRouteImport } from './routes/app/produtos.index'
@@ -450,6 +452,11 @@ const AppPortalContadorRoute = AppPortalContadorRouteImport.update({
   path: '/portal-contador',
   getParentRoute: () => AppRoute,
 } as any)
+const AppPrimeirosPassosRoute = AppPrimeirosPassosRouteImport.update({
+  id: '/primeiros-passos',
+  path: '/primeiros-passos',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppProdutosRoute = AppProdutosRouteImport.update({
   id: '/produtos',
   path: '/produtos',
@@ -650,6 +657,11 @@ const AppFiscalNotasRoute = AppFiscalNotasRouteImport.update({
 const AppLubotIndexRoute = AppLubotIndexRouteImport.update({
   id: '/lubot/',
   path: '/lubot/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppLubotConfigurarRoute = AppLubotConfigurarRouteImport.update({
+  id: '/lubot/configurar',
+  path: '/lubot/configurar',
   getParentRoute: () => AppRoute,
 } as any)
 const AppLubotNumerosRoute = AppLubotNumerosRouteImport.update({
@@ -902,6 +914,7 @@ export interface FileRoutesByFullPath {
   '/app/pdv': typeof AppPdvRoute
   '/app/pdv-classico': typeof AppPdvClassicoRoute
   '/app/portal-contador': typeof AppPortalContadorRoute
+  '/app/primeiros-passos': typeof AppPrimeirosPassosRoute
   '/app/produtos': typeof AppProdutosRouteWithChildren
   '/app/ranking': typeof AppRankingRoute
   '/app/reservas': typeof AppReservasRoute
@@ -939,6 +952,7 @@ export interface FileRoutesByFullPath {
   '/app/financeiro/taxas': typeof AppFinanceiroTaxasRoute
   '/app/fiscal/calendario': typeof AppFiscalCalendarioRoute
   '/app/fiscal/notas': typeof AppFiscalNotasRoute
+  '/app/lubot/configurar': typeof AppLubotConfigurarRoute
   '/app/lubot/numeros': typeof AppLubotNumerosRoute
   '/app/produtos/novo': typeof AppProdutosNovoRoute
   '/app/produtos/vitrine': typeof AppProdutosVitrineRoute
@@ -1034,6 +1048,7 @@ export interface FileRoutesByTo {
   '/app/pdv': typeof AppPdvRoute
   '/app/pdv-classico': typeof AppPdvClassicoRoute
   '/app/portal-contador': typeof AppPortalContadorRoute
+  '/app/primeiros-passos': typeof AppPrimeirosPassosRoute
   '/app/ranking': typeof AppRankingRoute
   '/app/reservas': typeof AppReservasRoute
   '/app/trocas': typeof AppTrocasRoute
@@ -1069,6 +1084,7 @@ export interface FileRoutesByTo {
   '/app/financeiro/taxas': typeof AppFinanceiroTaxasRoute
   '/app/fiscal/calendario': typeof AppFiscalCalendarioRoute
   '/app/fiscal/notas': typeof AppFiscalNotasRoute
+  '/app/lubot/configurar': typeof AppLubotConfigurarRoute
   '/app/lubot/numeros': typeof AppLubotNumerosRoute
   '/app/produtos/novo': typeof AppProdutosNovoRoute
   '/app/produtos/vitrine': typeof AppProdutosVitrineRoute
@@ -1170,6 +1186,7 @@ export interface FileRoutesById {
   '/app/pdv': typeof AppPdvRoute
   '/app/pdv-classico': typeof AppPdvClassicoRoute
   '/app/portal-contador': typeof AppPortalContadorRoute
+  '/app/primeiros-passos': typeof AppPrimeirosPassosRoute
   '/app/produtos': typeof AppProdutosRouteWithChildren
   '/app/ranking': typeof AppRankingRoute
   '/app/reservas': typeof AppReservasRoute
@@ -1207,6 +1224,7 @@ export interface FileRoutesById {
   '/app/financeiro/taxas': typeof AppFinanceiroTaxasRoute
   '/app/fiscal/calendario': typeof AppFiscalCalendarioRoute
   '/app/fiscal/notas': typeof AppFiscalNotasRoute
+  '/app/lubot/configurar': typeof AppLubotConfigurarRoute
   '/app/lubot/numeros': typeof AppLubotNumerosRoute
   '/app/produtos/novo': typeof AppProdutosNovoRoute
   '/app/produtos/vitrine': typeof AppProdutosVitrineRoute
@@ -1309,6 +1327,7 @@ export interface FileRouteTypes {
     | '/app/pdv'
     | '/app/pdv-classico'
     | '/app/portal-contador'
+    | '/app/primeiros-passos'
     | '/app/produtos'
     | '/app/ranking'
     | '/app/reservas'
@@ -1346,6 +1365,7 @@ export interface FileRouteTypes {
     | '/app/financeiro/taxas'
     | '/app/fiscal/calendario'
     | '/app/fiscal/notas'
+    | '/app/lubot/configurar'
     | '/app/lubot/numeros'
     | '/app/produtos/novo'
     | '/app/produtos/vitrine'
@@ -1441,6 +1461,7 @@ export interface FileRouteTypes {
     | '/app/pdv'
     | '/app/pdv-classico'
     | '/app/portal-contador'
+    | '/app/primeiros-passos'
     | '/app/ranking'
     | '/app/reservas'
     | '/app/trocas'
@@ -1476,6 +1497,7 @@ export interface FileRouteTypes {
     | '/app/financeiro/taxas'
     | '/app/fiscal/calendario'
     | '/app/fiscal/notas'
+    | '/app/lubot/configurar'
     | '/app/lubot/numeros'
     | '/app/produtos/novo'
     | '/app/produtos/vitrine'
@@ -1576,6 +1598,7 @@ export interface FileRouteTypes {
     | '/app/pdv'
     | '/app/pdv-classico'
     | '/app/portal-contador'
+    | '/app/primeiros-passos'
     | '/app/produtos'
     | '/app/ranking'
     | '/app/reservas'
@@ -1613,6 +1636,7 @@ export interface FileRouteTypes {
     | '/app/financeiro/taxas'
     | '/app/fiscal/calendario'
     | '/app/fiscal/notas'
+    | '/app/lubot/configurar'
     | '/app/lubot/numeros'
     | '/app/produtos/novo'
     | '/app/produtos/vitrine'
@@ -2123,6 +2147,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppPortalContadorRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/primeiros-passos': {
+      id: '/app/primeiros-passos'
+      path: '/primeiros-passos'
+      fullPath: '/app/primeiros-passos'
+      preLoaderRoute: typeof AppPrimeirosPassosRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/produtos': {
       id: '/app/produtos'
       path: '/produtos'
@@ -2394,6 +2425,13 @@ declare module '@tanstack/react-router' {
       path: '/lubot'
       fullPath: '/app/lubot/'
       preLoaderRoute: typeof AppLubotIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/lubot/configurar': {
+      id: '/app/lubot/configurar'
+      path: '/lubot/configurar'
+      fullPath: '/app/lubot/configurar'
+      preLoaderRoute: typeof AppLubotConfigurarRouteImport
       parentRoute: typeof AppRoute
     }
     '/app/lubot/numeros': {
@@ -2822,6 +2860,7 @@ interface AppRouteChildren {
   AppPdvRoute: typeof AppPdvRoute
   AppPdvClassicoRoute: typeof AppPdvClassicoRoute
   AppPortalContadorRoute: typeof AppPortalContadorRoute
+  AppPrimeirosPassosRoute: typeof AppPrimeirosPassosRoute
   AppProdutosRoute: typeof AppProdutosRouteWithChildren
   AppRankingRoute: typeof AppRankingRoute
   AppReservasRoute: typeof AppReservasRoute
@@ -2836,6 +2875,7 @@ interface AppRouteChildren {
   AppEstoqueTransferenciasRoute: typeof AppEstoqueTransferenciasRoute
   AppFiscalCalendarioRoute: typeof AppFiscalCalendarioRoute
   AppFiscalNotasRoute: typeof AppFiscalNotasRoute
+  AppLubotConfigurarRoute: typeof AppLubotConfigurarRoute
   AppLubotNumerosRoute: typeof AppLubotNumerosRoute
   AppRhAdvertenciasRoute: typeof AppRhAdvertenciasRoute
   AppRhEscalaRoute: typeof AppRhEscalaRoute
@@ -2881,6 +2921,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppPdvRoute: AppPdvRoute,
   AppPdvClassicoRoute: AppPdvClassicoRoute,
   AppPortalContadorRoute: AppPortalContadorRoute,
+  AppPrimeirosPassosRoute: AppPrimeirosPassosRoute,
   AppProdutosRoute: AppProdutosRouteWithChildren,
   AppRankingRoute: AppRankingRoute,
   AppReservasRoute: AppReservasRoute,
@@ -2895,6 +2936,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppEstoqueTransferenciasRoute: AppEstoqueTransferenciasRoute,
   AppFiscalCalendarioRoute: AppFiscalCalendarioRoute,
   AppFiscalNotasRoute: AppFiscalNotasRoute,
+  AppLubotConfigurarRoute: AppLubotConfigurarRoute,
   AppLubotNumerosRoute: AppLubotNumerosRoute,
   AppRhAdvertenciasRoute: AppRhAdvertenciasRoute,
   AppRhEscalaRoute: AppRhEscalaRoute,
