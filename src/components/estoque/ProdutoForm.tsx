@@ -313,6 +313,12 @@ export function ProdutoForm({ open, onOpenChange, onSuccess, produto }: ProdutoF
     }
   };
 
+  const numBR = (v: string) => Number(v.replace(/\./g, "").replace(",", ".")) || 0;
+  const vendaN = numBR(precoVenda);
+  const custoN = numBR(precoCusto);
+  const margem = vendaN > 0 && custoN > 0 ? ((vendaN - custoN) / vendaN) * 100 : null;
+  const brlN = (n: number) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-3xl max-h-[90vh] overflow-hidden flex flex-col p-0 rounded-xl border border-[#E4E7EC] shadow-xl">
@@ -545,11 +551,60 @@ export function ProdutoForm({ open, onOpenChange, onSuccess, produto }: ProdutoF
 
               <Separator className="bg-slate-100" />
 
+              {/* Margem e etiqueta */}
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <div className="rounded-xl border border-[#E4E7EC] bg-[#F6F7F9] p-4">
+                  <div className="text-[13px] font-medium text-[#344054]">Margem</div>
+                  {margem === null ? (
+                    <p className="mt-1 text-sm text-[#667085]">
+                      Preencha custo e preço de venda para ver a margem.
+                    </p>
+                  ) : (
+                    <>
+                      <div
+                        className={
+                          "mt-1 text-2xl font-semibold " +
+                          (margem >= 40
+                            ? "text-emerald-600"
+                            : margem >= 20
+                              ? "text-amber-600"
+                              : "text-red-600")
+                        }
+                      >
+                        {margem.toFixed(0)}%
+                      </div>
+                      <p className="text-sm text-[#667085]">
+                        Lucro de {brlN(vendaN - custoN)} por peça, antes da taxa da maquininha.
+                      </p>
+                    </>
+                  )}
+                </div>
+                <div className="rounded-xl border border-[#E4E7EC] bg-[#F6F7F9] p-4">
+                  <div className="text-[13px] font-medium text-[#344054]">Etiqueta</div>
+                  <div className="mt-2 flex items-center gap-3">
+                    <div className="flex h-14 w-28 items-center justify-center rounded-md border border-[#D0D5DD] bg-white font-mono text-[11px] text-[#667085]">
+                      ||| ||| |||
+                    </div>
+                    <div className="min-w-0">
+                      <div className="truncate text-sm font-semibold text-[#101828]">
+                        {sku || "Sem código"}
+                      </div>
+                      <div className="text-sm text-[#667085]">
+                        {vendaN > 0 ? brlN(vendaN) : "Sem preço"}
+                      </div>
+                    </div>
+                  </div>
+                  <p className="mt-2 text-xs text-[#667085]">
+                    Salve o produto e imprima em Produtos e estoque → Etiquetas.
+                  </p>
+                </div>
+              </div>
+
               {/* Variantes */}
               <div className="space-y-6">
                 <div className="flex items-center justify-between">
                   <h3 className="font-semibold text-[#101828] flex items-center gap-2">
-                    Grade de Variantes
+                    Tamanhos e estoque
                     <span className="text-xs font-semibold text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full">
                       {variantes.length}
                     </span>

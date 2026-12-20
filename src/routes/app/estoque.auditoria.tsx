@@ -93,6 +93,25 @@ function AuditoriaPage() {
     load();
   }, [tenantId]);
 
+  async function criarRotativa() {
+    if (!tenantId || !(currentLojaId || novaLoja)) return toast.error("Escolha uma loja primeiro");
+    const hoje = new Date();
+    const { data, error } = await supabase
+      .from("inventario_contagens")
+      .insert({
+        tenant_id: tenantId,
+        loja_id: currentLojaId || novaLoja,
+        nome: `Contagem rotativa · semana de ${hoje.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })}`,
+        responsavel_id: (await supabase.auth.getUser()).data.user?.id,
+      })
+      .select()
+      .single();
+    if (error) return toast.error(error.message);
+    toast.success("Contagem da semana criada");
+    setAtiva(data as any);
+    load();
+  }
+
   async function criar() {
     if (!tenantId || !novoNome || !novaLoja) return toast.error("Informe nome e loja");
     const { data, error } = await supabase
@@ -281,6 +300,15 @@ function AuditoriaPage() {
               mostra só as diferenças entre as duas, você confere e só então o estoque é ajustado.
             </p>
           </V2Card>
+          <V2Card title="Contagem rotativa">
+            <p className="text-sm text-[#475467]">
+              Em vez de parar a loja para contar tudo, conte um pedaço por semana. Assim o estoque
+              fica certo o ano todo.
+            </p>
+            <Button variant="outline" className="mt-3 h-10 rounded-lg" onClick={criarRotativa}>
+              Criar contagem da semana
+            </Button>
+          </V2Card>
           <V2Card title="Última contagem completa">
             {ultima ? (
               <>
@@ -306,6 +334,7 @@ function StatusBadge({ status }: { status: string }) {
   const map: Record<string, { label: string; tone: any }> = {
     em_andamento: { label: "1ª bipagem", tone: "blue" },
     bipagem_2: { label: "2ª bipagem", tone: "violet" },
+    pausada: { label: "Pausada", tone: "amber" },
     concluida: { label: "Concluída", tone: "green" },
     cancelada: { label: "Cancelada", tone: "red" },
   };
@@ -433,6 +462,27 @@ function ContagemDetail({ contagem, onBack }: { contagem: Contagem; onBack: () =
     onBack();
   }
 
+  async function pausar() {
+    const fase = c.status === "bipagem_2" ? "fase:2" : "fase:1";
+    const { error } = await supabase
+      .from("inventario_contagens")
+      .update({ status: "pausada", observacoes: fase })
+      .eq("id", c.id);
+    if (error) return toast.error(error.message);
+    toast.success("Contagem pausada. Você continua de onde parou.");
+    onBack();
+  }
+  async function continuar() {
+    const volta = (c as any).observacoes === "fase:2" ? "bipagem_2" : "em_andamento";
+    const { error } = await supabase
+      .from("inventario_contagens")
+      .update({ status: volta })
+      .eq("id", c.id);
+    if (error) return toast.error(error.message);
+    setC({ ...c, status: volta });
+    setFase(volta === "bipagem_2" ? 2 : 1);
+  }
+
   const divergencias = itens.filter((i) => i.status === "divergente");
   const confirmados = itens.filter((i) => i.status === "confirmado");
   const totalDivergencia = itens.reduce((s, i) => s + Math.abs(i.divergencia || 0), 0);
@@ -449,6 +499,20 @@ function ContagemDetail({ contagem, onBack }: { contagem: Contagem; onBack: () =
               <ArrowLeft className="h-4 w-4" /> Voltar
             </Button>
             <StatusBadge status={c.status} />
+            {!readOnly && c.status !== "pausada" && (
+              <Button variant="outline" className="h-10 rounded-lg" onClick={pausar}>
+                Pausar
+              </Button>
+            )}
+            {c.status === "pausada" && (
+              <Button
+                className="h-10 rounded-lg text-white"
+                style={{ background: "#1A56DB" }}
+                onClick={continuar}
+              >
+                Continuar bipando
+              </Button>
+            )}
             {!readOnly && c.status === "em_andamento" && itens.length > 0 && (
               <Button variant="outline" className="h-10 rounded-lg" onClick={iniciarFase2}>
                 <Play className="mr-2 h-4 w-4" /> Iniciar 2ª bipagem
@@ -475,12 +539,18 @@ function ContagemDetail({ contagem, onBack }: { contagem: Contagem; onBack: () =
           ["Diferenças", String(divergencias.length), `${totalDivergencia} unidade(s)`],
           [
             "Etapa",
-            c.status === "bipagem_2" ? "2ª bipagem" : readOnly ? "Concluída" : "1ª bipagem",
+            c.status === "pausada"
+              ? "Pausada"
+              : c.status === "bipagem_2"
+                ? "2ª bipagem"
+                : readOnly
+                  ? "Concluída"
+                  : "1ª bipagem",
           ],
         ]}
       />
 
-      {!readOnly && (
+      {!readOnly && c.status !== "pausada" && (
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="text-base flex items-center gap-2">
