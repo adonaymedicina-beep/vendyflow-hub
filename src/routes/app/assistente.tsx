@@ -19,7 +19,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { Bot, Sparkles, Wrench, User, ExternalLink } from "lucide-react";
+import { Sparkles, Wrench, ExternalLink } from "lucide-react";
 import { assistenteChat } from "@/lib/lubot/assistente.functions";
 import { PageHeader, V2Card, Pill } from "@/components/layout/v2";
 import { useQuery } from "@tanstack/react-query";
@@ -238,19 +238,15 @@ function AssistentePage() {
       />
 
       <div className="grid gap-4 lg:grid-cols-[1.7fr_1fr]">
-        <Card className="flex h-[calc(100vh-17rem)] min-h-[440px] flex-col overflow-hidden rounded-xl">
-          {messages.length <= 1 && (
-            <LuInsightCards lojaId={selectedLojaId} onAskLu={(p) => enviar(p)} />
-          )}
+        <Card className="flex h-[calc(100vh-19rem)] min-h-[400px] flex-col overflow-hidden rounded-xl border-[#E4E7EC] shadow-none">
           <ScrollArea className="flex-1" ref={scrollerRef as any}>
             <div className="p-6 space-y-5">
               {messages.map((m, i) => (
                 <MessageBubble key={i} msg={m} />
               ))}
               {loading && (
-                <div className="flex gap-3 items-start">
-                  <Avatar role="assistant" />
-                  <div className="bg-slate-100 rounded-2xl rounded-tl-none px-4 py-3">
+                <div className="flex items-start">
+                  <div className="rounded-xl border border-[#E4E7EC] bg-white px-4 py-3">
                     <div className="flex gap-1">
                       <span className="w-2 h-2 bg-slate-400 rounded-full animate-bounce [animation-delay:-0.3s]" />
                       <span className="w-2 h-2 bg-slate-400 rounded-full animate-bounce [animation-delay:-0.15s]" />
@@ -261,7 +257,7 @@ function AssistentePage() {
               )}
             </div>
           </ScrollArea>
-          <div className="border-t p-3 flex gap-2 items-end bg-white">
+          <div className="flex items-end gap-2 bg-white p-4 pt-2">
             <Textarea
               ref={inputRef}
               value={input}
@@ -274,13 +270,13 @@ function AssistentePage() {
               }}
               placeholder="Pergunte sobre vendas, estoque e clientes"
               rows={1}
-              className="resize-none min-h-[44px] max-h-32"
+              className="min-h-[44px] max-h-32 resize-none rounded-lg border-[#D0D5DD]"
               disabled={loading}
             />
             <Button
               onClick={() => enviar()}
               disabled={loading || !input.trim()}
-              className="h-11 shrink-0 rounded-lg px-5"
+              className="h-11 shrink-0 rounded-lg bg-[#1A56DB] px-5 font-semibold hover:bg-[#1A44B4]"
             >
               Enviar
             </Button>
@@ -335,21 +331,11 @@ function AssistentePage() {
           </V2Card>
         </div>
       </div>
-    </div>
-  );
-}
-
-function Avatar({ role }: { role: "user" | "assistant" }) {
-  if (role === "user") {
-    return (
-      <div className="w-9 h-9 rounded-full bg-slate-200 dark:bg-slate-700 flex items-center justify-center shrink-0">
-        <User className="w-4 h-4 text-slate-600 dark:text-slate-300" />
-      </div>
-    );
-  }
-  return (
-    <div className="w-9 h-9 rounded-full bg-primary flex items-center justify-center shrink-0 shadow">
-      <Bot className="w-4 h-4 text-white" />
+      {messages.length <= 1 && (
+        <div className="rounded-xl border border-[#E4E7EC] bg-white pb-3">
+          <LuInsightCards lojaId={selectedLojaId} onAskLu={(p) => enviar(p)} />
+        </div>
+      )}
     </div>
   );
 }
@@ -357,14 +343,13 @@ function Avatar({ role }: { role: "user" | "assistant" }) {
 function MessageBubble({ msg }: { msg: Msg }) {
   const isUser = msg.role === "user";
   return (
-    <div className={`flex gap-3 items-start ${isUser ? "flex-row-reverse" : ""}`}>
-      <Avatar role={msg.role} />
-      <div className={`max-w-[80%] space-y-2 ${isUser ? "items-end" : ""}`}>
+    <div className={`flex ${isUser ? "justify-end" : "justify-start"}`}>
+      <div className={`max-w-[85%] space-y-2 ${isUser ? "items-end" : ""}`}>
         <div
-          className={`rounded-2xl px-4 py-2.5 text-sm whitespace-pre-wrap leading-relaxed ${
+          className={`px-4 py-3 text-sm leading-relaxed ${
             isUser
-              ? "bg-blue-600 text-white rounded-tr-none"
-              : "bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 rounded-tl-none"
+              ? "rounded-xl rounded-tr-sm bg-[#101828] font-medium text-white"
+              : "rounded-xl border border-[#E4E7EC] bg-white text-[#101828]"
           }`}
         >
           {/* V-33: renderização via react-markdown (sem dangerouslySetInnerHTML).

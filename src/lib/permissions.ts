@@ -242,7 +242,8 @@ export function resourceForPath(pathname: string): Resource | null {
   if (p === "/app/malinhas") return "malinhas";
   if (p === "/app/trocas") return "vendas.historico";
   if (p === "/app/encomendas") return "vendas.historico";
-  if (p === "/app/hoje" || p === "/app/inteligencia") return "financeiro.dashboard";
+  if (p === "/app/hoje" || p === "/app/inteligencia" || p.startsWith("/app/analises/"))
+    return "financeiro.dashboard";
   if (p === "/app/ranking") return "metas";
   if (p === "/app/reservas" || p === "/app/lista-espera") return "estoque.leitura";
 

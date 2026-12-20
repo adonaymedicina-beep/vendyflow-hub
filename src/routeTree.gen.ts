@@ -84,6 +84,9 @@ import { Route as VSlugRouteImport } from './routes/v.$slug'
 import { Route as AdminTenantsIndexRouteImport } from './routes/admin/tenants.index'
 import { Route as AdminTenantsTenantIdRouteImport } from './routes/admin/tenants.$tenantId'
 import { Route as AppAdminConsumoIaRouteImport } from './routes/app/admin.consumo-ia'
+import { Route as AppAnalisesClientesRouteImport } from './routes/app/analises.clientes'
+import { Route as AppAnalisesEstoqueRouteImport } from './routes/app/analises.estoque'
+import { Route as AppAnalisesPrevisaoRouteImport } from './routes/app/analises.previsao'
 import { Route as AppChamadosNovoRouteImport } from './routes/app/chamados.novo'
 import { Route as AppConfiguracoesIndexRouteImport } from './routes/app/configuracoes.index'
 import { Route as AppConfiguracoesAssistenteRouteImport } from './routes/app/configuracoes.assistente'
@@ -523,6 +526,21 @@ const AppAdminConsumoIaRoute = AppAdminConsumoIaRouteImport.update({
   path: '/admin/consumo-ia',
   getParentRoute: () => AppRoute,
 } as any)
+const AppAnalisesClientesRoute = AppAnalisesClientesRouteImport.update({
+  id: '/analises/clientes',
+  path: '/analises/clientes',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAnalisesEstoqueRoute = AppAnalisesEstoqueRouteImport.update({
+  id: '/analises/estoque',
+  path: '/analises/estoque',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAnalisesPrevisaoRoute = AppAnalisesPrevisaoRouteImport.update({
+  id: '/analises/previsao',
+  path: '/analises/previsao',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppChamadosNovoRoute = AppChamadosNovoRouteImport.update({
   id: '/chamados/novo',
   path: '/chamados/novo',
@@ -929,6 +947,9 @@ export interface FileRoutesByFullPath {
   '/app/': typeof AppIndexRoute
   '/admin/tenants/$tenantId': typeof AdminTenantsTenantIdRoute
   '/app/admin/consumo-ia': typeof AppAdminConsumoIaRoute
+  '/app/analises/clientes': typeof AppAnalisesClientesRoute
+  '/app/analises/estoque': typeof AppAnalisesEstoqueRoute
+  '/app/analises/previsao': typeof AppAnalisesPrevisaoRoute
   '/app/chamados/novo': typeof AppChamadosNovoRoute
   '/app/configuracoes/assistente': typeof AppConfiguracoesAssistenteRoute
   '/app/configuracoes/cancelamento': typeof AppConfiguracoesCancelamentoRoute
@@ -1061,6 +1082,9 @@ export interface FileRoutesByTo {
   '/app': typeof AppIndexRoute
   '/admin/tenants/$tenantId': typeof AdminTenantsTenantIdRoute
   '/app/admin/consumo-ia': typeof AppAdminConsumoIaRoute
+  '/app/analises/clientes': typeof AppAnalisesClientesRoute
+  '/app/analises/estoque': typeof AppAnalisesEstoqueRoute
+  '/app/analises/previsao': typeof AppAnalisesPrevisaoRoute
   '/app/chamados/novo': typeof AppChamadosNovoRoute
   '/app/configuracoes/assistente': typeof AppConfiguracoesAssistenteRoute
   '/app/configuracoes/cancelamento': typeof AppConfiguracoesCancelamentoRoute
@@ -1201,6 +1225,9 @@ export interface FileRoutesById {
   '/app/': typeof AppIndexRoute
   '/admin/tenants/$tenantId': typeof AdminTenantsTenantIdRoute
   '/app/admin/consumo-ia': typeof AppAdminConsumoIaRoute
+  '/app/analises/clientes': typeof AppAnalisesClientesRoute
+  '/app/analises/estoque': typeof AppAnalisesEstoqueRoute
+  '/app/analises/previsao': typeof AppAnalisesPrevisaoRoute
   '/app/chamados/novo': typeof AppChamadosNovoRoute
   '/app/configuracoes/assistente': typeof AppConfiguracoesAssistenteRoute
   '/app/configuracoes/cancelamento': typeof AppConfiguracoesCancelamentoRoute
@@ -1342,6 +1369,9 @@ export interface FileRouteTypes {
     | '/app/'
     | '/admin/tenants/$tenantId'
     | '/app/admin/consumo-ia'
+    | '/app/analises/clientes'
+    | '/app/analises/estoque'
+    | '/app/analises/previsao'
     | '/app/chamados/novo'
     | '/app/configuracoes/assistente'
     | '/app/configuracoes/cancelamento'
@@ -1474,6 +1504,9 @@ export interface FileRouteTypes {
     | '/app'
     | '/admin/tenants/$tenantId'
     | '/app/admin/consumo-ia'
+    | '/app/analises/clientes'
+    | '/app/analises/estoque'
+    | '/app/analises/previsao'
     | '/app/chamados/novo'
     | '/app/configuracoes/assistente'
     | '/app/configuracoes/cancelamento'
@@ -1613,6 +1646,9 @@ export interface FileRouteTypes {
     | '/app/'
     | '/admin/tenants/$tenantId'
     | '/app/admin/consumo-ia'
+    | '/app/analises/clientes'
+    | '/app/analises/estoque'
+    | '/app/analises/previsao'
     | '/app/chamados/novo'
     | '/app/configuracoes/assistente'
     | '/app/configuracoes/cancelamento'
@@ -2245,6 +2281,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAdminConsumoIaRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/analises/clientes': {
+      id: '/app/analises/clientes'
+      path: '/analises/clientes'
+      fullPath: '/app/analises/clientes'
+      preLoaderRoute: typeof AppAnalisesClientesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/analises/estoque': {
+      id: '/app/analises/estoque'
+      path: '/analises/estoque'
+      fullPath: '/app/analises/estoque'
+      preLoaderRoute: typeof AppAnalisesEstoqueRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/analises/previsao': {
+      id: '/app/analises/previsao'
+      path: '/analises/previsao'
+      fullPath: '/app/analises/previsao'
+      preLoaderRoute: typeof AppAnalisesPrevisaoRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/chamados/novo': {
       id: '/app/chamados/novo'
       path: '/chamados/novo'
@@ -2868,6 +2925,9 @@ interface AppRouteChildren {
   AppUpsellRoute: typeof AppUpsellRoute
   AppIndexRoute: typeof AppIndexRoute
   AppAdminConsumoIaRoute: typeof AppAdminConsumoIaRoute
+  AppAnalisesClientesRoute: typeof AppAnalisesClientesRoute
+  AppAnalisesEstoqueRoute: typeof AppAnalisesEstoqueRoute
+  AppAnalisesPrevisaoRoute: typeof AppAnalisesPrevisaoRoute
   AppChamadosNovoRoute: typeof AppChamadosNovoRoute
   AppEstoqueAuditoriaRoute: typeof AppEstoqueAuditoriaRoute
   AppEstoqueHistoricoRoute: typeof AppEstoqueHistoricoRoute
@@ -2929,6 +2989,9 @@ const AppRouteChildren: AppRouteChildren = {
   AppUpsellRoute: AppUpsellRoute,
   AppIndexRoute: AppIndexRoute,
   AppAdminConsumoIaRoute: AppAdminConsumoIaRoute,
+  AppAnalisesClientesRoute: AppAnalisesClientesRoute,
+  AppAnalisesEstoqueRoute: AppAnalisesEstoqueRoute,
+  AppAnalisesPrevisaoRoute: AppAnalisesPrevisaoRoute,
   AppChamadosNovoRoute: AppChamadosNovoRoute,
   AppEstoqueAuditoriaRoute: AppEstoqueAuditoriaRoute,
   AppEstoqueHistoricoRoute: AppEstoqueHistoricoRoute,
