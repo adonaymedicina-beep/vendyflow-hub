@@ -506,25 +506,72 @@ function Importacao() {
     },
   ];
 
+  const CAMPOS = FIELD_OPTIONS[importType as keyof typeof FIELD_OPTIONS] || [];
+  const etapaAtual =
+    step === "type" || step === "upload" ? 1 : step === "mapping" || step === "preview" ? 2 : 3;
+  const tipoLabel: Record<string, string> = {
+    produtos: "produtos",
+    clientes: "clientes",
+    estoque: "linhas de estoque",
+    funcionarios: "funcionários",
+  };
+
   return (
     <div className="space-y-5 pb-20">
-      {/* Header */}
-      <div className="flex items-center justify-between">
+      {/* Cabeçalho */}
+      <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <h1>Importação</h1>
+          <h1 className="text-2xl font-bold text-[#101828]">Importação</h1>
           <p className="text-sm text-[#475467]">
-            Traga produtos, clientes e vendas de uma planilha.
+            Traga produtos, clientes e vendas de planilhas ou do sistema antigo.
           </p>
         </div>
-        {step !== "type" && step !== "processing" && (
-          <Button
-            variant="outline"
-            onClick={() => setStep("type")}
-            className="rounded-xl font-black"
-          >
-            Cancelar
-          </Button>
-        )}
+        <div className="flex gap-2">
+          {importType === "produtos" && (
+            <Button
+              variant="outline"
+              type="button"
+              onClick={downloadTemplateProdutos}
+              className="rounded-lg gap-2"
+            >
+              <Download className="w-4 h-4" /> Baixar modelo
+            </Button>
+          )}
+          {step !== "type" && step !== "processing" && (
+            <Button variant="outline" onClick={() => setStep("type")} className="rounded-lg">
+              Cancelar
+            </Button>
+          )}
+        </div>
+      </div>
+
+      {/* Etapas */}
+      <div className="flex flex-wrap gap-2" aria-label="Etapas da importação">
+        {[
+          { n: 1, label: "Enviar planilha", on: step === "type" || step === "upload" },
+          { n: 2, label: "Conferir colunas", on: step === "mapping" || step === "preview" },
+          { n: 3, label: "Importar", on: step === "processing" || step === "result" },
+        ].map((e) => {
+          const atual = e.on;
+          const feita = e.n < etapaAtual;
+          return (
+            <div
+              key={e.n}
+              className={cn(
+                "flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold",
+                atual
+                  ? "border-[#1A56DB] bg-[#EEF3FF] text-[#1A44B4]"
+                  : "border-[#E4E7EC] bg-white text-[#667085]",
+              )}
+            >
+              <span>
+                {e.n}. {e.label}
+              </span>
+              {feita && <span className="text-xs font-medium text-emerald-600">feita</span>}
+              {atual && <span className="text-xs font-medium">agora</span>}
+            </div>
+          );
+        })}
       </div>
 
       {step === "type" && (
@@ -609,141 +656,108 @@ function Importacao() {
       )}
 
       {step === "mapping" && (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          <div className="lg:col-span-2 space-y-6">
-            <Card className="border-none shadow-sm bg-white rounded-[32px] overflow-hidden">
-              <CardHeader className="p-8 border-b border-slate-50">
-                <div className="flex justify-between items-center">
-                  <div>
-                    <CardTitle className="text-xl font-black uppercase tracking-tighter">
-                      Mapeamento de Colunas
-                    </CardTitle>
-                    <CardDescription className="font-bold">
-                      Associe os campos do sistema às colunas da sua planilha
-                    </CardDescription>
-                  </div>
-                  <Badge className="bg-blue-50 text-blue-600 border-none font-black px-4 py-2 rounded-lg">
-                    {totalRows} LINHAS DETECTADAS
-                  </Badge>
-                </div>
-              </CardHeader>
-              <CardContent className="p-8 space-y-6">
-                <div className="space-y-4">
-                  {(FIELD_OPTIONS[importType as keyof typeof FIELD_OPTIONS] || []).map(
-                    (field, i) => (
-                      <div
-                        key={i}
-                        className="flex flex-col md:flex-row md:items-center gap-4 bg-slate-50/50 p-4 rounded-2xl border border-slate-100"
-                      >
-                        <div className="flex-1">
-                          <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-1">
-                            {field.label}{" "}
-                            {field.required && <span className="text-red-500">*</span>}
-                          </label>
-                          <div className="font-bold text-slate-900 capitalize">
-                            {field.label.replace("_", " ")}
-                          </div>
-                        </div>
-                        <ArrowRight className="hidden md:block w-4 h-4 text-slate-300" />
-                        <div className="flex-1">
-                          <select
-                            className="w-full h-12 bg-white border border-slate-200 rounded-xl px-4 font-bold text-sm outline-none focus:ring-2 focus:ring-blue-500"
-                            value={mapping[field.label] || ""}
-                            onChange={(e) =>
-                              setMapping({ ...mapping, [field.label]: e.target.value })
-                            }
-                          >
-                            <option value="">-- Não importar --</option>
-                            {columns.map((col) => (
-                              <option key={col} value={col}>
-                                {col}
-                              </option>
-                            ))}
-                          </select>
-                        </div>
-                      </div>
-                    ),
-                  )}
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card className="border-none shadow-sm bg-white rounded-[32px] overflow-hidden">
-              <CardHeader className="p-8 border-b border-slate-50">
-                <CardTitle className="text-lg font-black uppercase tracking-tighter">
-                  Prévia dos Dados
-                </CardTitle>
-                <CardDescription className="font-bold">
-                  Veja como os 5 primeiros registros serão importados
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="p-0">
-                <ScrollArea className="w-full">
-                  <table className="w-full text-left border-collapse">
-                    <thead>
-                      <tr className="bg-slate-50/50">
-                        {(FIELD_OPTIONS[importType as keyof typeof FIELD_OPTIONS] || []).map(
-                          (f) => (
-                            <th
-                              key={f.label}
-                              className="p-4 text-[10px] font-black uppercase tracking-widest text-slate-400 border-b border-slate-100 min-w-[150px]"
-                            >
-                              {f.label}
-                            </th>
-                          ),
-                        )}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {previewRows.map((row, i) => (
-                        <tr key={i} className="hover:bg-slate-50/30 transition-colors">
-                          {(FIELD_OPTIONS[importType as keyof typeof FIELD_OPTIONS] || []).map(
-                            (f) => (
-                              <td
-                                key={f.label}
-                                className="p-4 text-sm font-bold text-slate-600 border-b border-slate-50"
-                              >
-                                {mapping[f.label] ? row[mapping[f.label]]?.toString() || "-" : "-"}
-                              </td>
-                            ),
-                          )}
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </ScrollArea>
-              </CardContent>
-            </Card>
+        <div className="space-y-4">
+          <div className="rounded-xl border border-[#E4E7EC] bg-white">
+            <div className="flex items-center justify-between border-b border-[#E4E7EC] px-5 py-4">
+              <h2 className="text-base font-semibold text-[#101828]">Conferir colunas</h2>
+              <span className="rounded-full bg-[#EEF3FF] px-3 py-1 text-xs font-semibold text-[#1A44B4]">
+                {totalRows} linhas
+              </span>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[560px] text-left text-sm">
+                <thead>
+                  <tr className="text-xs uppercase tracking-wide text-[#667085]">
+                    <th className="px-5 py-3 font-semibold">Na sua planilha</th>
+                    <th className="px-5 py-3 font-semibold">No Vendy360</th>
+                    <th className="px-5 py-3 font-semibold">Exemplo</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {CAMPOS.map((field) => (
+                    <tr key={field.label} className="border-t border-[#E4E7EC]">
+                      <td className="px-5 py-3">
+                        <select
+                          aria-label={`Coluna da planilha para ${field.label}`}
+                          className="h-10 w-full max-w-[260px] rounded-lg border border-[#E4E7EC] bg-white px-3 text-sm outline-none focus:ring-2 focus:ring-[#1A56DB]"
+                          value={mapping[field.label] || ""}
+                          onChange={(e) =>
+                            setMapping({ ...mapping, [field.label]: e.target.value })
+                          }
+                        >
+                          <option value="">Ignorar</option>
+                          {columns.map((col) => (
+                            <option key={col} value={col}>
+                              {col}
+                            </option>
+                          ))}
+                        </select>
+                      </td>
+                      <td className="px-5 py-3 font-medium text-[#101828]">
+                        {field.label.replace(/_/g, " ")}
+                        {field.required && <span className="ml-1 text-red-500">*</span>}
+                      </td>
+                      <td className="px-5 py-3 text-[#475467]">
+                        {mapping[field.label]
+                          ? (previewRows[0]?.[mapping[field.label]]?.toString() ?? "—")
+                          : "—"}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
 
-          <div className="space-y-6">
-            <Card className="border-none shadow-sm bg-slate-900 rounded-[32px] p-8 text-white sticky top-8">
-              <h3 className="text-xl font-black mb-4 uppercase tracking-tighter">Resumo</h3>
-              <div className="space-y-4 mb-8">
-                <div className="flex justify-between items-center text-sm">
-                  <span className="text-slate-400 font-bold">Tipo:</span>
-                  <span className="font-black uppercase">{importType}</span>
-                </div>
-                <div className="flex justify-between items-center text-sm">
-                  <span className="text-slate-400 font-bold">Total de Linhas:</span>
-                  <span className="font-black">{totalRows}</span>
-                </div>
-                <div className="flex justify-between items-center text-sm">
-                  <span className="text-slate-400 font-bold">Campos Mapeados:</span>
-                  <span className="font-black">
-                    {Object.keys(mapping).length} de{" "}
-                    {(FIELD_OPTIONS[importType as keyof typeof FIELD_OPTIONS] || []).length}
-                  </span>
-                </div>
-              </div>
-              <Button
-                onClick={startImport}
-                disabled={loading}
-                className="w-full h-14 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-black uppercase tracking-widest shadow-lg shadow-blue-500/20"
-              >
-                {loading ? <Loader2 className="w-6 h-6 animate-spin" /> : "Iniciar Importação"}
-              </Button>
-            </Card>
+          <div className="rounded-xl border border-[#E4E7EC] bg-[#EEF3FF] px-5 py-3 text-sm text-[#1A44B4]">
+            Antes de importar, o sistema mostra o que vai mudar. Dá para desfazer em até 24 h.
+          </div>
+
+          <div className="rounded-xl border border-[#E4E7EC] bg-white">
+            <div className="border-b border-[#E4E7EC] px-5 py-4">
+              <h2 className="text-base font-semibold text-[#101828]">Prévia</h2>
+              <p className="text-xs text-[#667085]">
+                Os 5 primeiros registros como serão importados.
+              </p>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead>
+                  <tr className="text-xs uppercase tracking-wide text-[#667085]">
+                    {CAMPOS.map((f) => (
+                      <th key={f.label} className="min-w-[130px] px-4 py-3 font-semibold">
+                        {f.label.replace(/_/g, " ")}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {previewRows.map((row, i) => (
+                    <tr key={i} className="border-t border-[#E4E7EC]">
+                      {CAMPOS.map((f) => (
+                        <td key={f.label} className="px-4 py-3 text-[#475467]">
+                          {mapping[f.label] ? row[mapping[f.label]]?.toString() || "—" : "—"}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div className="flex justify-end">
+            <Button
+              onClick={startImport}
+              disabled={loading}
+              className="h-11 rounded-lg bg-[#1A56DB] px-6 font-semibold hover:bg-[#1A44B4]"
+            >
+              {loading ? (
+                <Loader2 className="h-5 w-5 animate-spin" />
+              ) : (
+                `Importar ${totalRows} ${tipoLabel[importType || ""] || "registros"}`
+              )}
+            </Button>
           </div>
         </div>
       )}
