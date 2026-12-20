@@ -17,10 +17,10 @@ export function PageHeader({
   return (
     <header className="flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
-        <h1 className="text-[28px] leading-9 font-semibold tracking-tight text-[#101828]">
+        <h1 className="text-[30px] leading-10 font-semibold tracking-tight text-[#101828]">
           {title}
         </h1>
-        {sub && <p className="text-sm text-[#475467]">{sub}</p>}
+        {sub && <p className="text-[15px] text-[#475467]">{sub}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </header>
@@ -36,12 +36,12 @@ export function StatStrip({ items }: { items: [string, string, string?][] }) {
       )}
     >
       {items.map(([l, v, sub]) => (
-        <div key={l} className="bg-white px-4 py-3.5 flex flex-col gap-0.5 min-w-0">
-          <span className="text-[13px] text-[#475467]">{l}</span>
-          <span className="text-[20px] leading-7 font-semibold tracking-tight tabular-nums truncate">
+        <div key={l} className="bg-white px-5 py-4 flex flex-col gap-1 min-w-0">
+          <span className="text-[14px] text-[#475467]">{l}</span>
+          <span className="text-[28px] leading-8 font-semibold tracking-tight tabular-nums truncate">
             {v}
           </span>
-          {sub && <span className="text-xs text-[#667085]">{sub}</span>}
+          {sub && <span className="text-[13px] text-[#667085]">{sub}</span>}
         </div>
       ))}
     </section>
@@ -60,11 +60,11 @@ export function V2Card({
   className?: string;
 }) {
   return (
-    <section className={cn("rounded-xl border border-[#E4E7EC] bg-white p-5", className)}>
+    <section className={cn("rounded-xl border border-[#E4E7EC] bg-white p-5 lg:p-6", className)}>
       {(title || right) && (
         <div className="flex items-center justify-between gap-3 mb-3">
-          {title && <h2 className="text-base font-semibold">{title}</h2>}
-          {right && <div className="text-sm text-[#667085]">{right}</div>}
+          {title && <h2 className="text-lg font-semibold">{title}</h2>}
+          {right && <div className="text-[14px] text-[#667085]">{right}</div>}
         </div>
       )}
       {children}
@@ -86,7 +86,7 @@ export function Pill({ tone = "gray", children }: { tone?: PillTone; children: R
   return (
     <span
       className={cn(
-        "inline-block px-2 py-0.5 rounded-full text-xs font-semibold whitespace-nowrap",
+        "inline-block px-2.5 py-0.5 rounded-full text-[13px] font-semibold whitespace-nowrap",
         PILLS[tone],
       )}
     >
@@ -110,9 +110,9 @@ export function GridTable({
   const tpl = cols.map((c) => c[1]).join(" ");
   return (
     <div className="overflow-x-auto">
-      <div className="min-w-[560px]">
+      <div className="min-w-[600px]">
         <div
-          className="grid gap-3 py-2 border-b border-[#E4E7EC] text-xs font-medium text-[#667085]"
+          className="grid gap-3 py-2.5 border-b border-[#E4E7EC] text-[13px] font-medium text-[#667085]"
           style={{ gridTemplateColumns: tpl }}
         >
           {cols.map(([t]) => (
@@ -129,7 +129,7 @@ export function GridTable({
               key={r.key}
               onClick={onRow ? () => onRow(r.key) : undefined}
               className={cn(
-                "grid gap-3 py-3 border-b border-[#EAECF0] last:border-0 items-center text-sm",
+                "grid gap-3 py-3.5 border-b border-[#EAECF0] last:border-0 items-center text-[15px]",
                 onRow && "cursor-pointer hover:bg-[#F9FAFB]",
               )}
               style={{ gridTemplateColumns: tpl }}

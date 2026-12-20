@@ -12,14 +12,17 @@ export function AreaTabs() {
   if (!area || area.tabs.length < 2) return null;
   const ativa = abaAtiva(area, pathname);
   return (
-    <nav aria-label="Telas da área" className="mb-5 overflow-x-auto border-b border-[#E4E7EC]">
+    <nav
+      aria-label="Telas da área"
+      className="overflow-x-auto overflow-y-hidden border-b border-[#E4E7EC]"
+    >
       <ul className="flex min-w-max">
         {area.tabs.map((t) => (
           <li key={t.href}>
             <Link
               to={t.href}
               className={cn(
-                "inline-block whitespace-nowrap px-3.5 py-2.5 text-[14px] border-b-2 -mb-px transition-colors",
+                "inline-block whitespace-nowrap px-4 py-3 text-[15px] border-b-2 -mb-px transition-colors",
                 ativa?.href === t.href
                   ? "border-[#1A56DB] text-[#101828] font-semibold"
                   : "border-transparent text-[#475467] font-medium hover:text-[#101828]",

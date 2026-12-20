@@ -107,7 +107,7 @@ export function AppSidebar({ onNavigate }: AppSidebarProps = {}) {
         onClick={() => onNavigate?.()}
         aria-current={ativo ? "page" : undefined}
         className={cn(
-          "flex items-center gap-2.5 px-2.5 py-2 text-[14px] rounded-lg transition-colors",
+          "flex items-center gap-3 px-3 py-2.5 text-[15px] rounded-lg transition-colors",
           ativo
             ? "bg-[#EEF3FF] text-[#1A44B4] font-semibold dark:bg-blue-900/20 dark:text-blue-300"
             : "text-[#344054] font-medium hover:bg-[#F2F4F7] dark:text-slate-300 dark:hover:bg-slate-800/60",
@@ -120,7 +120,7 @@ export function AppSidebar({ onNavigate }: AppSidebarProps = {}) {
   };
 
   return (
-    <div className="flex flex-col h-screen w-[15.5rem] max-w-[85vw] bg-white dark:bg-[#0F172A] border-r border-[#E4E7EC] dark:border-slate-800">
+    <div className="flex flex-col h-screen w-[16.5rem] max-w-[85vw] bg-white dark:bg-[#0F172A] border-r border-[#E4E7EC] dark:border-slate-800">
       {onNavigate && (
         <div className="lg:hidden flex justify-end px-2 pt-2">
           <button
@@ -169,8 +169,8 @@ export function AppSidebar({ onNavigate }: AppSidebarProps = {}) {
           {nomeUsuario.charAt(0).toUpperCase()}
         </div>
         <div className="flex flex-col min-w-0 flex-1">
-          <span className="text-sm font-semibold truncate dark:text-white">{nomeUsuario}</span>
-          <span className="text-xs text-[#667085]">
+          <span className="text-[15px] font-semibold truncate dark:text-white">{nomeUsuario}</span>
+          <span className="text-[13px] text-[#667085]">
             {ROTULO_PAPEL[role ?? "admin"] ?? "Usuário"}
           </span>
         </div>

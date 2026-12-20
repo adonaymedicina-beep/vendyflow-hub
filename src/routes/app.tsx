@@ -161,13 +161,17 @@ function AppLayout() {
           <div className="w-9" />
         </header>
 
-        <div className="shrink-0 px-4 sm:px-6 lg:px-8 pt-3 max-w-[1600px] w-full mx-auto">
+        <div className="shrink-0 px-4 sm:px-5 lg:px-8 pt-3 max-w-[2000px] w-full mx-auto">
           <TrialBanner />
         </div>
         <main className="flex-1 overflow-y-auto">
-          <div className="app-typography p-4 sm:p-6 lg:p-8 lg:pt-4 max-w-[1600px] mx-auto">
-            <TopBar />
-            <AreaTabs />
+          <div className="app-typography p-4 sm:p-5 lg:px-8 lg:py-5 max-w-[2000px] mx-auto">
+            <div className="mb-4 flex items-end gap-4">
+              <div className="min-w-0 flex-1">
+                <AreaTabs />
+              </div>
+              <TopBar />
+            </div>
             <Outlet />
           </div>
         </main>

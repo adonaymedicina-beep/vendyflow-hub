@@ -21,7 +21,7 @@ export function TopBar() {
     },
   });
   return (
-    <div className="hidden lg:flex justify-end items-center gap-3 mb-4">
+    <div className="hidden lg:flex shrink-0 items-center gap-3 ml-auto">
       <Link
         to="/app/alertas"
         aria-label="Alertas"

@@ -505,3 +505,83 @@ html.tema-app.dark {
 .app-typography.app-typography .bg-card.rounded-xl {
   border: 1px solid #e4e7ec;
 }
+
+/* =========================================================================
+ * Refinamento de proporção e tipografia (telas logadas)
+ * Escala: título 30 · seção/cartão 18 · texto 15 · label 14 · apoio 13/12.
+ * Celular mantém a escala anterior; a partir de 768px sobe para esta.
+ * ========================================================================= */
+@media (min-width: 768px) {
+  .app-typography {
+    font-size: 0.9375rem;
+    line-height: 1.5rem;
+  }
+  .app-typography p,
+  .app-typography button {
+    font-size: 0.9375rem;
+  }
+  .app-typography label {
+    font-size: 14px;
+  }
+  .app-typography th {
+    font-size: 13px;
+  }
+  .app-typography small {
+    font-size: 12px;
+  }
+  .app-typography.app-typography h1 {
+    font-size: 1.875rem;
+    line-height: 2.5rem;
+  }
+  .app-typography.app-typography h2,
+  .app-typography.app-typography h3,
+  .app-typography.app-typography .text-xl,
+  .app-typography.app-typography .text-lg {
+    font-size: 1.125rem;
+    line-height: 1.75rem;
+  }
+  .app-typography.app-typography .text-sm {
+    font-size: 0.9375rem;
+    line-height: 1.375rem;
+  }
+  .app-typography.app-typography .text-xs {
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+  }
+  .app-typography.app-typography .text-\[14px\] {
+    font-size: 0.9375rem;
+  }
+  .app-typography.app-typography .text-\[13px\] {
+    font-size: 0.875rem;
+  }
+  .app-typography.app-typography .text-\[12px\] {
+    font-size: 0.8125rem;
+  }
+  .app-typography.app-typography .text-\[11px\] {
+    font-size: 0.75rem;
+  }
+  /* Menos espaço morto: margens e respiros exagerados das páginas antigas */
+  .app-typography.app-typography .p-8 {
+    padding: 1.5rem;
+  }
+  .app-typography.app-typography .p-10 {
+    padding: 1.75rem;
+  }
+  .app-typography.app-typography .p-12 {
+    padding: 2rem;
+  }
+  .app-typography.app-typography .py-12 {
+    padding-top: 2rem;
+    padding-bottom: 2rem;
+  }
+  .app-typography.app-typography .gap-8 {
+    gap: 1.5rem;
+  }
+  .app-typography.app-typography .space-y-8 > :not([hidden]) ~ :not([hidden]) {
+    margin-top: 1.5rem;
+  }
+  .app-typography.app-typography .mb-8,
+  .app-typography.app-typography .mb-10 {
+    margin-bottom: 1.5rem;
+  }
+}
