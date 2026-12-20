@@ -165,9 +165,6 @@ function RankingPage() {
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <div>
           <h1 className="text-2xl font-semibold">Ranking e bônus</h1>
-          <p className="text-sm text-muted-foreground">
-            Quem está vendendo mais e quanto cada meta bateu rende de bônus.
-          </p>
         </div>
         <Select value={per} onValueChange={setPer}>
           <SelectTrigger className="w-40">

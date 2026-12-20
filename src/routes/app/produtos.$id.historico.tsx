@@ -546,7 +546,6 @@ function HistoricoProduto() {
 
       <PageHeader
         title={produto.nome}
-        sub={produto.descricao || "Ficha completa: dados, vendas, estoque e preços deste produto."}
         actions={<div className="flex items-center gap-2">{statusBadge}</div>}
       />
 

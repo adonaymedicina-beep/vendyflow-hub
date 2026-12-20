@@ -157,9 +157,6 @@ function CalendarioFiscal() {
           <h1 className="text-2xl font-semibold text-slate-900 flex items-center gap-2">
             <CalendarClock className="w-6 h-6 text-[#1A56DB]" /> Calendário fiscal
           </h1>
-          <p className="text-sm text-slate-500 mt-1">
-            DAS, DARF, SIMPLES e demais vencimentos com alertas automáticos
-          </p>
         </div>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>

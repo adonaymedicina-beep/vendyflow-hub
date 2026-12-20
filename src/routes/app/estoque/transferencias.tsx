@@ -83,9 +83,6 @@ function TransferenciasEstoque() {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <h1>Transferências</h1>
-            <p className="text-sm text-[#475467]">
-              Mande peças de uma loja para outra sem perder o rastro.
-            </p>
           </div>
           <Button
             onClick={() => setIsTransferModalOpen(true)}

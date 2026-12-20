@@ -251,9 +251,6 @@ function CuponsPage() {
       <div className="flex items-end justify-between gap-4 flex-wrap">
         <div className="min-w-0">
           <h1>Cupons</h1>
-          <p className="text-sm text-[#475467]">
-            Gerencie cupons de desconto e disparos automáticos.
-          </p>
         </div>
         <button
           onClick={handleNew}

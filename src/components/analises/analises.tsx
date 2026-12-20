@@ -71,12 +71,10 @@ function mesesAtras(n: number) {
 
 export function AnaliseShell({
   title,
-  sub,
   children,
   periodo,
 }: {
   title: string;
-  sub: string;
   children: ReactNode;
   periodo?: { value: string; onChange: (v: string) => void };
 }) {
@@ -84,7 +82,6 @@ export function AnaliseShell({
     <div className="space-y-5">
       <PageHeader
         title={title}
-        sub={sub}
         actions={
           periodo && (
             <Select value={periodo.value} onValueChange={periodo.onChange}>
@@ -199,11 +196,7 @@ export function VendasView() {
   const acabar = ((est.data?.cobertura ?? []) as any[]).slice(0, 4);
 
   return (
-    <AnaliseShell
-      title="Análises"
-      sub="O que está funcionando e onde está o dinheiro parado."
-      periodo={{ value: dias, onChange: setDias }}
-    >
+    <AnaliseShell title="Análises" periodo={{ value: dias, onChange: setDias }}>
       <StatStrip
         items={[
           ["Faturamento", formatBRL(i?.receita ?? 0), `${i?.vendas ?? 0} vendas`],
@@ -393,10 +386,7 @@ export function ClientesView() {
   const temDados = (vendas.data ?? []).some((v) => v.cliente_id);
 
   return (
-    <AnaliseShell
-      title="Análises de clientes"
-      sub="Quem volta, quem some e quem mais vale para a loja."
-    >
+    <AnaliseShell title="Análises de clientes">
       <div className="grid items-start gap-4 lg:grid-cols-2">
         <div className="space-y-4">
           <V2Card title="Quem compra de novo" right="% que chega em cada compra">
@@ -544,10 +534,7 @@ export function EstoqueView() {
   const maxGiro = Math.max(1, ...(giro.data ?? []).map((g) => g.giro));
 
   return (
-    <AnaliseShell
-      title="Análises de estoque"
-      sub="Onde o dinheiro está parado e o que gira rápido."
-    >
+    <AnaliseShell title="Análises de estoque">
       <div className="grid items-start gap-4 lg:grid-cols-[1.4fr_1fr]">
         <V2Card
           title="Peças paradas"
@@ -702,10 +689,7 @@ export function PrevisaoView() {
   const f = fluxo.data;
 
   return (
-    <AnaliseShell
-      title="Previsão"
-      sub="O que esperar dos próximos meses, para comprar e contratar com calma."
-    >
+    <AnaliseShell title="Previsão">
       <div className="grid items-start gap-4 lg:grid-cols-[1.5fr_1fr]">
         <V2Card title="Vendas previstas" right="em R$ mil · 2 últimos meses previstos">
           {semDados ? (

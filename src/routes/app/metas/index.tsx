@@ -171,9 +171,6 @@ function MetasPage() {
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <div className="min-w-0">
           <h1>Metas e bônus</h1>
-          <p className="text-sm text-[#475467]">
-            Meta da loja, ranking e comissões em um só lugar, sem briga.
-          </p>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
           {showLojaSelector && (

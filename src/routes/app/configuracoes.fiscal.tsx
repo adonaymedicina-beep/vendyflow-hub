@@ -340,7 +340,6 @@ function ConfiguracoesFiscalPage() {
       <div className="flex items-center gap-4">
         <div>
           <h1>Configuração fiscal</h1>
-          <p className="text-sm text-[#475467]">Emissão de NFC-e via Focus NFe.</p>
         </div>
       </div>
 

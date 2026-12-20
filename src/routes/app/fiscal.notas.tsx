@@ -212,9 +212,6 @@ function NotasFiscaisPage() {
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div className="min-w-0">
           <h1>Fiscal</h1>
-          <p className="text-sm text-[#475467]">
-            Notas, impostos e prazos, com o contador recebendo tudo sozinho.
-          </p>
         </div>
         <Link
           to="/app/configuracoes/fiscal"

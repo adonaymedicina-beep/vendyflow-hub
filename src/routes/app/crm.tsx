@@ -316,7 +316,6 @@ function CRMContent() {
     <div className="space-y-5">
       <PageHeader
         title="Clientes"
-        sub="Quem chamar hoje e o que dizer."
         actions={
           <>
             <Button variant="outline" className="h-10 rounded-lg gap-2" onClick={exportarClientes}>

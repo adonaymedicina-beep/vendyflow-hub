@@ -449,13 +449,6 @@ function AutomacoesPage() {
               ? "Fila e histórico"
               : "Automações de mensagens"}
         </h1>
-        <p className="text-sm text-[#475467]">
-          {aba === "conexao"
-            ? "Conecte o número da loja para as mensagens saírem sozinhas."
-            : aba === "fila"
-              ? "Veja o que saiu, o que está esperando e o que deu erro."
-              : "Todas as mensagens que saem sozinhas, ligadas ou desligadas em um toque."}
-        </p>
       </div>
 
       <div className="flex flex-wrap gap-2">
@@ -766,9 +759,6 @@ function EditarAutomacao({
         <div className="min-w-0 flex-1">
           <div className="text-sm text-[#667085]">Mensagens › Automações ›</div>
           <h1>Editar automação</h1>
-          <p className="text-sm text-[#475467]">
-            Escreva uma vez e a mensagem sai sozinha, no dia e na hora certos.
-          </p>
         </div>
         <Button variant="outline" onClick={onVoltar} className="rounded-lg">
           Cancelar

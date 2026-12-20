@@ -178,7 +178,6 @@ function AuditoriaPage() {
     <div className="space-y-5">
       <PageHeader
         title="Contagem de estoque"
-        sub="Uma tela só para contar, conferir e ajustar. A bipagem dupla é um modo, não outra tela."
         actions={
           <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
@@ -514,7 +513,6 @@ function ContagemDetail({ contagem, onBack }: { contagem: Contagem; onBack: () =
     <div className="space-y-5">
       <PageHeader
         title={c.nome}
-        sub={`${itens.length} item(ns) · ${totalDivergencia} unidade(s) de divergência`}
         actions={
           <>
             <Button variant="outline" className="h-10 gap-2 rounded-lg" onClick={onBack}>

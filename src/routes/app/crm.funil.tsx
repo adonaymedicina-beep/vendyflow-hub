@@ -156,9 +156,6 @@ function CrmFunilPage() {
       <div className="flex items-end justify-between gap-4 flex-wrap">
         <div className="min-w-0">
           <h1>Funil de clientes</h1>
-          <p className="text-sm text-[#475467]">
-            Veja em que etapa cada cliente está e quem precisa de atenção.
-          </p>
         </div>
         <Link
           to="/app/crm"

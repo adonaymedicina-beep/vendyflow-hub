@@ -77,7 +77,6 @@ function PrimeirosPassos() {
     <div className="space-y-5">
       <PageHeader
         title="Vamos deixar a loja pronta"
-        sub="Seis passos curtos. Você pode parar e continuar depois."
         actions={
           <Button
             variant="outline"

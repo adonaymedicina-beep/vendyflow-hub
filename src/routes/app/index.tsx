@@ -179,8 +179,6 @@ function Dashboard() {
       <div className="bg-white border border-[#E5E7EB] flex items-center justify-between px-5 py-2.5 gap-4 flex-wrap rounded-[14px] mx-5 mt-3">
         <div>
           <h1 className="text-[20px] font-extrabold text-[#0D1117] leading-tight">{saudacao}</h1>
-
-          <p className="text-[12px] text-[#6B7280]">Hoje, {dataAtual}</p>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
           <button

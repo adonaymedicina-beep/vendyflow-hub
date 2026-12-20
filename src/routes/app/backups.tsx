@@ -157,7 +157,6 @@ function Backups() {
     <div className="space-y-5">
       <PageHeader
         title="Backups"
-        sub="Seus dados guardados e a um clique de volta."
         actions={
           <Button
             disabled={loading}

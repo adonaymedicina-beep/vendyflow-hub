@@ -283,7 +283,6 @@ function TrocasPage() {
     <div className="space-y-5">
       <PageHeader
         title="Trocas e devoluções"
-        sub="Devolveu? Trocou? O estoque e o dinheiro acertam sozinhos."
         actions={
           <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>

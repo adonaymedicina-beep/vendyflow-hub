@@ -93,7 +93,6 @@ function IndicacoesPage() {
     <div className="space-y-5">
       <div className="min-w-0">
         <h1>Indicações</h1>
-        <p className="text-sm text-[#475467]">Quem indica ganha; a loja ganha cliente novo.</p>
       </div>
 
       <Card className="bg-primary text-white border-none overflow-hidden relative">

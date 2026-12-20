@@ -522,9 +522,6 @@ function Importacao() {
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
           <h1 className="text-2xl font-bold text-[#101828]">Importação</h1>
-          <p className="text-sm text-[#475467]">
-            Traga produtos, clientes e vendas de planilhas ou do sistema antigo.
-          </p>
         </div>
         <div className="flex gap-2">
           {importType === "produtos" && (

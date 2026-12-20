@@ -224,7 +224,6 @@ function ConsumoIaPage() {
     <div className="space-y-5">
       <PageHeader
         title="Consumo da Lu"
-        sub="Quanto a Lu usou e quanto custou. Sem susto no fim do mês."
         actions={
           <Button variant="outline" onClick={exportar} className="h-10 rounded-lg font-semibold">
             Exportar

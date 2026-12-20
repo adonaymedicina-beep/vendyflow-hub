@@ -247,9 +247,6 @@ function EncomendasPage() {
           <h1 className="text-[28px] leading-9 font-semibold tracking-tight text-[#101828]">
             Pedidos e separações
           </h1>
-          <p className="text-sm text-[#475467]">
-            Tudo que está guardado ou prometido para uma cliente, em um só quadro.
-          </p>
         </div>
         <div className="flex gap-2">
           <Button asChild variant="outline" className="bg-white">

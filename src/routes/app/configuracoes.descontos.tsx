@@ -108,7 +108,6 @@ function DescontosPage() {
     <div className="space-y-5">
       <PageHeader
         title="Descontos"
-        sub="Cada pessoa dá até um limite. Acima disso, pede aprovação em um toque."
         actions={
           <Button
             onClick={() => salvar.mutate()}

@@ -120,9 +120,6 @@ function ConfigLuPage() {
       <header className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4">
         <div className="min-w-0">
           <h1>Lu no WhatsApp</h1>
-          <p className="text-[13px] mt-1" style={{ color: C.muted }}>
-            Personalize como sua assistente atende no WhatsApp.
-          </p>
         </div>
         <div
           className="flex items-center gap-3 px-4 py-2 rounded-[14px] border shrink-0"

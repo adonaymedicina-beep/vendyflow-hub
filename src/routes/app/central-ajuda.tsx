@@ -530,7 +530,6 @@ function CentralAjudaPage() {
     <div className="space-y-5">
       <PageHeader
         title="Central de ajuda"
-        sub="Respostas curtas, com passo a passo e vídeo."
         actions={
           <Link
             to="/app/chamados/novo"

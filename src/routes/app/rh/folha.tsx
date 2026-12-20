@@ -210,9 +210,6 @@ function FolhaPage() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
           <h1>Folha</h1>
-          <p className="text-sm text-[#475467]">
-            Quanto cada pessoa recebe, com comissão e horas já somadas.
-          </p>
         </div>
         <div className="flex gap-2 items-end flex-wrap">
           <div>

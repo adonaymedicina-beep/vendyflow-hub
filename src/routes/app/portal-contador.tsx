@@ -329,9 +329,6 @@ function PortalContador() {
             <h1 className="text-xl font-semibold tracking-tight text-slate-900">
               Portal do Contador
             </h1>
-            <p className="text-xs text-slate-500">
-              Acesso restrito para auditoria, impostos e fiscal
-            </p>
           </div>
         </div>
         <div className="flex items-center gap-2">

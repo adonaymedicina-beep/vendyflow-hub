@@ -76,7 +76,6 @@ function LuWhatsPage() {
     <div className="space-y-5">
       <PageHeader
         title="Lu no WhatsApp"
-        sub="Atende as clientes quando a equipe está ocupada ou a loja está fechada."
         actions={
           <>
             <Button

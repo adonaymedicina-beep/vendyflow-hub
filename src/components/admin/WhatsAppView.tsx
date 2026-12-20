@@ -105,9 +105,6 @@ export function WhatsAppView() {
           <h1 className="text-3xl font-black tracking-tight flex items-center gap-3">
             <Smartphone className="w-7 h-7 text-blue-600" /> WhatsApp · Z-API
           </h1>
-          <p className="text-slate-500 text-sm font-bold mt-1">
-            Cadastre as credenciais Z-API de cada assinante. O lojista apenas escaneia o QR Code.
-          </p>
         </div>
         <div className="relative w-72">
           <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />

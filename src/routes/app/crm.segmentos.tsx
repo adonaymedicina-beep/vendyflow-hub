@@ -391,9 +391,6 @@ function SegmentosPage() {
       <div className="flex items-center justify-between">
         <div className="min-w-0">
           <h1>Segmentos</h1>
-          <p className="text-sm text-[#475467]">
-            Grupos que se montam sozinhos, prontos para uma mensagem.
-          </p>
         </div>
         <Button
           onClick={abrirNovo}

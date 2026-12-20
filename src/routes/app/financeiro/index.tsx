@@ -227,7 +227,6 @@ function FinanceiroDashboard() {
     <div className="space-y-5">
       <PageHeader
         title="Dinheiro"
-        sub={`Quanto entra, quanto sai e o que sobra em ${mesNome}.`}
         actions={
           <>
             <Button

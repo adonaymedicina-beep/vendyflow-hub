@@ -439,9 +439,6 @@ function HistoricoVendas() {
           <h1 className="text-[28px] leading-9 font-semibold tracking-tight text-[#101828]">
             Histórico de vendas
           </h1>
-          <p className="text-sm text-[#475467]">
-            Toda venda feita, com filtros e a nota de cada uma. {hoje} · {total} vendas
-          </p>
         </div>
         <Button variant="outline" onClick={exportarCSV} className="bg-white">
           Exportar planilha

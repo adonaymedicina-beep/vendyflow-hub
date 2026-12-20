@@ -26,10 +26,6 @@ function Page() {
         <h1 className="text-2xl font-black flex items-center gap-2">
           <Sparkles className="w-6 h-6 text-blue-600" /> Assistente Lu
         </h1>
-        <p className="text-sm text-slate-500 mt-1">
-          Escolha o que a Lu mostra ao abrir o chat. No modo automático, ela aprende com o que você
-          mais pergunta.
-        </p>
       </div>
 
       <Card className="p-6">

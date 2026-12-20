@@ -149,7 +149,6 @@ function VitrineConfig() {
     <div className="space-y-5">
       <PageHeader
         title="Vitrine online"
-        sub="Um link para a cliente ver o que tem na loja e reservar pelo celular."
         actions={
           <>
             <Button

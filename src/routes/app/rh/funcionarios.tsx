@@ -236,9 +236,6 @@ function FuncionariosRH() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="min-w-0">
           <h1>Funcionários</h1>
-          <p className="text-sm text-[#475467]">
-            Cadastre quem trabalha na loja: a escala e a folha saem daqui.
-          </p>
         </div>
         <div className="flex items-center gap-3">
           <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>

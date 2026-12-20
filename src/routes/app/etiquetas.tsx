@@ -205,7 +205,6 @@ function Etiquetas() {
       <div className="print:hidden">
         <PageHeader
           title="Etiquetas"
-          sub="Etiqueta com código de barras para ler no caixa."
           actions={
             <Button
               variant="outline"

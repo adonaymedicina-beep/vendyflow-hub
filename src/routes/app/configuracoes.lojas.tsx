@@ -197,7 +197,6 @@ function LojasPage() {
     <div className="space-y-5">
       <PageHeader
         title="Lojas"
-        sub="Mais de uma loja na mesma conta, cada uma com seu estoque."
         actions={
           <Dialog
             open={dialogOpen}

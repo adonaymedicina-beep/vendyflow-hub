@@ -239,7 +239,6 @@ function AlertasPage() {
     <div className="space-y-5">
       <PageHeader
         title="Alertas"
-        sub="Tudo que pede atenção, em ordem de urgência."
         actions={
           <Button
             variant="outline"

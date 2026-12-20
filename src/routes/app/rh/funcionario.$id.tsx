@@ -511,7 +511,6 @@ function FuncionarioPerfil() {
             <h1 className="text-[28px] font-semibold leading-9 tracking-tight text-[#101828]">
               {funcionario.nome}
             </h1>
-            <p className="text-sm text-[#475467]">Tudo sobre a pessoa em um só lugar.</p>
           </div>
           <div className="flex gap-2">
             <Button

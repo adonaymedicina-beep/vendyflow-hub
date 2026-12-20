@@ -231,7 +231,6 @@ function HojePage() {
         <div>
           <div className="text-[13px] text-muted-foreground capitalize">{hoje}</div>
           <h1>Hoje</h1>
-          <p className="text-sm text-muted-foreground">O que merece sua atenção agora.</p>
         </div>
         <div className="flex gap-2 flex-wrap">
           <Link

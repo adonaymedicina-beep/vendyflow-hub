@@ -154,7 +154,6 @@ function CarteiraPage() {
     <div className="space-y-5">
       <PageHeader
         title="Contas e crédito"
-        sub="Crediário, parcelas e o crédito que as clientes têm na loja."
         actions={
           <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>

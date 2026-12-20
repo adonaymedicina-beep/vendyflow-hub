@@ -190,7 +190,6 @@ function Produtos() {
     <div className="space-y-5">
       <PageHeader
         title="Catálogo"
-        sub="Todos os produtos da loja, com preço, estoque e se aparecem na vitrine."
         actions={
           <>
             <Button

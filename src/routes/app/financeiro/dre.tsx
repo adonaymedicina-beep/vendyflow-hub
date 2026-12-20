@@ -273,7 +273,6 @@ function DREView() {
     <div className="space-y-5">
       <PageHeader
         title="Resultado e fluxo"
-        sub="Quanto a loja realmente ganhou, sem precisar ler um balanço."
         actions={
           <>
             <Popover>

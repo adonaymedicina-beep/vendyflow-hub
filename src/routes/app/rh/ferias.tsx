@@ -155,7 +155,6 @@ function FeriasPage() {
     <div className="space-y-5">
       <PageHeader
         title="Férias"
-        sub="Quem sai, quando volta e como a loja fica coberta."
         actions={
           <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>

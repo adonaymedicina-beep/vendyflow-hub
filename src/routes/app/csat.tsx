@@ -145,7 +145,6 @@ function CsatAdmin() {
       <div className="flex items-center justify-between flex-wrap gap-4">
         <div className="min-w-0">
           <h1>Satisfação (CSAT)</h1>
-          <p className="text-sm text-[#475467]">Pergunte e acompanhe a nota de cada atendimento.</p>
         </div>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>

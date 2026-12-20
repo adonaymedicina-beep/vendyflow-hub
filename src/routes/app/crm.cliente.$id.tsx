@@ -444,9 +444,6 @@ function ClienteProfilePage() {
             <h1 className="text-[28px] font-semibold leading-9 tracking-tight text-[#101828]">
               {cliente.nome}
             </h1>
-            <p className="text-sm text-[#475467]">
-              O que ela já comprou, o que gosta e o que dizer agora.
-            </p>
           </div>
           <div className="flex gap-2">
             <Link to="/app/crm" search={{ tipo: undefined, cliente_id: id }}>

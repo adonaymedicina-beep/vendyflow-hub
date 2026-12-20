@@ -36,7 +36,6 @@ function EditarProduto() {
       </Link>
       <PageHeader
         title={produto?.nome ?? "Editar produto"}
-        sub="Tudo sobre uma peça em um só lugar."
         actions={
           <div className="flex gap-2">
             <Link

@@ -35,7 +35,6 @@ function RecebimentosPage() {
     <div className="space-y-5">
       <div className="min-w-0">
         <h1>Recebimentos</h1>
-        <p className="text-sm text-[#475467]">O que as clientes ainda devem e o que já entrou.</p>
       </div>
 
       <Tabs value={current} onValueChange={setTab} className="w-full">

@@ -225,7 +225,6 @@ function PontoPage() {
     <div className="space-y-5">
       <PageHeader
         title="Ponto"
-        sub="Entrada, almoço e saída sem folha de papel."
         actions={
           <>
             <Input

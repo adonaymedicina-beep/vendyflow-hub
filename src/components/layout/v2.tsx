@@ -7,10 +7,10 @@ import { cn } from "@/lib/utils";
 
 export function PageHeader({
   title,
-  sub,
   actions,
 }: {
   title: string;
+  /** @deprecated Cabeçalhos mostram só o título; mantido para não quebrar chamadas antigas. */
   sub?: string;
   actions?: ReactNode;
 }) {
@@ -20,7 +20,6 @@ export function PageHeader({
         <h1 className="text-[30px] leading-10 font-semibold tracking-tight text-[#101828]">
           {title}
         </h1>
-        {sub && <p className="text-[15px] text-[#475467]">{sub}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </header>

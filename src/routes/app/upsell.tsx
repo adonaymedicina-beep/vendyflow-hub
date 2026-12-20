@@ -132,9 +132,6 @@ function UpsellPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1>Compre junto</h1>
-          <p className="text-sm text-[#475467]">
-            Sugira a peça certa na hora da venda e aumente o ticket.
-          </p>
         </div>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>

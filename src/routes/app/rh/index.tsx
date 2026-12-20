@@ -165,7 +165,6 @@ function EquipeVisao() {
     <div className="space-y-5">
       <PageHeader
         title="Equipe"
-        sub="Escala, ponto e desempenho de quem trabalha na loja."
         actions={
           <Button
             onClick={() => navigate({ to: "/app/rh/funcionarios" })}

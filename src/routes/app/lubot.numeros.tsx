@@ -160,9 +160,6 @@ function NumerosPage() {
           <h1 className="text-3xl font-black tracking-tight flex items-center gap-3">
             <Bot className="w-8 h-8 text-blue-600" /> Números WhatsApp · Z-API
           </h1>
-          <p className="text-sm text-slate-500 mt-1">
-            Cadastre suas credenciais Z-API (Instance ID, Token, Client-Token) e vincule à loja.
-          </p>
         </div>
         <Button onClick={openNew} className="gap-2">
           <Plus className="w-4 h-4" /> Nova instância

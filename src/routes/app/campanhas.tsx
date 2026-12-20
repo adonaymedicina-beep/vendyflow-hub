@@ -257,7 +257,6 @@ function MarketingPage() {
     <div className="space-y-5">
       <PageHeader
         title="Mensagens"
-        sub="Campanhas e automações lado a lado, com resultado em vendas."
         actions={
           <Button onClick={() => setOpen(true)} className="h-10 rounded-lg">
             Nova campanha

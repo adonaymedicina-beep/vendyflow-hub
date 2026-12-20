@@ -176,7 +176,6 @@ function CustosPage() {
     <div className="space-y-5">
       <PageHeader
         title="Custos e taxas"
-        sub="O que a loja gasta todo mês e quanto cada forma de pagamento custa."
         actions={
           <Button
             onClick={onSalvar}

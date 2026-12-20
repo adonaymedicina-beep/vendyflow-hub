@@ -172,7 +172,7 @@ function AbrirChamadoPage() {
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Abrir chamado" sub="Falar com o suporte sem sair do sistema." />
+      <PageHeader title="Abrir chamado" />
 
       <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
         <V2Card title="Conte o que aconteceu">

@@ -149,10 +149,6 @@ export function PosTelaUnica(p: Props) {
           <h1 className="text-[28px] leading-9 font-semibold tracking-tight text-[#101828]">
             Nova venda
           </h1>
-          <p className="text-sm text-[#475467]">
-            {p.lojaNome ? `${p.lojaNome} · ` : ""}
-            {p.caixaAberto ? "Caixa aberto" : "Caixa fechado"}
-          </p>
         </div>
         <div className="flex gap-2">
           <Button asChild variant="ghost" className="text-[#667085]">

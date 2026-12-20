@@ -270,7 +270,6 @@ function FidelidadePage() {
     <div className="space-y-5">
       <PageHeader
         title="Recompensas"
-        sub="Pontos, cupons, indicações e brinde: tudo que faz a cliente voltar."
         actions={
           <Button asChild className="h-10 rounded-lg text-white" style={{ background: "#1A56DB" }}>
             <Link to="/app/cupons" search={{ segmento_id: undefined }}>

@@ -144,9 +144,6 @@ function ReservasPage() {
     <div className="space-y-5">
       <div>
         <h1 className="text-2xl font-semibold">Reservas</h1>
-        <p className="text-sm text-muted-foreground">
-          Separe a peça para a cliente por um tempo. A reserva expira sozinha e a cliente é avisada.
-        </p>
       </div>
 
       <Card>

@@ -189,9 +189,6 @@ function HistoricoEstoquePage() {
       {/* Header */}
       <div>
         <h1>Histórico de movimentação</h1>
-        <p className="text-sm text-[#475467]">
-          O extrato do estoque, peça por peça. Filtre por dia, produto e quem fez.
-        </p>
       </div>
 
       {/* Card de filtros */}

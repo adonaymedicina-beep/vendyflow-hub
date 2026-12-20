@@ -648,7 +648,6 @@ function Caixa() {
           <h1 className="text-[28px] leading-9 font-semibold tracking-tight text-[#101828]">
             Caixa
           </h1>
-          <p className="text-sm text-[#475467]">Abrir, acompanhar e fechar o dia sem planilha.</p>
         </div>
         <div className="flex gap-2">
           <Button

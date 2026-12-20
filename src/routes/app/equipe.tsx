@@ -170,7 +170,6 @@ function Equipe() {
     <div className="space-y-5">
       <PageHeader
         title="Acessos"
-        sub="Quem enxerga e faz o quê, sem entregar a chave de tudo."
         actions={
           <Button
             onClick={() => setOpen(true)}

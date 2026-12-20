@@ -197,7 +197,6 @@ function AssistentePage() {
     <div className="space-y-5">
       <PageHeader
         title="Lu"
-        sub="Pergunte em português e a Lu consulta os dados da sua loja."
         actions={
           <>
             <Sheet>

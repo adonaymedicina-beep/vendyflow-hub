@@ -11,10 +11,7 @@ function NovoProduto() {
   const voltar = () => navigate({ to: "/app/produtos" });
   return (
     <div className="space-y-5">
-      <PageHeader
-        title="Novo produto"
-        sub="Cadastre a peça com seus tamanhos, cores, preço e estoque inicial."
-      />
+      <PageHeader title="Novo produto" />
       <ProdutoForm
         page
         open

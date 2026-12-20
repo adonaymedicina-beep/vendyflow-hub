@@ -187,7 +187,6 @@ function EscalaPage() {
     <div className="space-y-5">
       <PageHeader
         title="Escala"
-        sub="Gerada automaticamente em 5x2. Clique em um dia para trocar entre trabalho e folga."
         actions={
           <Button variant="outline" className="h-10 rounded-lg" onClick={gerar}>
             Refazer escala automática

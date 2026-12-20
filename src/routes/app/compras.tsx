@@ -125,9 +125,6 @@ function ComprasPage() {
       <header className="flex items-center justify-between gap-4 flex-wrap">
         <div>
           <h1>Compras</h1>
-          <p className="text-sm text-[#475467]">
-            Peça ao fornecedor, receba e já deixe o estoque e o custo certos.
-          </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" asChild>

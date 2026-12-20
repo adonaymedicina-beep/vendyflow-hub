@@ -156,7 +156,6 @@ function Configuracoes() {
     <div className="space-y-5">
       <PageHeader
         title="Configurações da loja"
-        sub="Dados, pagamentos e WhatsApp."
         actions={
           <Button
             onClick={() => save.mutate()}

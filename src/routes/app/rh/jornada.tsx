@@ -138,9 +138,6 @@ function JornadaConfigPage() {
           <h1 className="text-xl font-semibold" style={{ color: TEXT }}>
             Jornada da empresa
           </h1>
-          <p className="text-xs" style={{ color: TEXT, opacity: 0.7 }}>
-            Base do cálculo de horas extras e descontos de atraso na folha.
-          </p>
         </div>
       </div>
 

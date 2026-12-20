@@ -154,7 +154,6 @@ function NpsPage() {
     <div className="space-y-5">
       <PageHeader
         title="Satisfação"
-        sub="A pesquisa vai sozinha 2 dias depois da compra. Nota baixa vira alerta."
         actions={
           <>
             <div className="flex gap-1 items-center">

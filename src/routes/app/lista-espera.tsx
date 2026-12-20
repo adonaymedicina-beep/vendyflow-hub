@@ -100,9 +100,6 @@ function ListaEsperaPage() {
     <div className="space-y-5">
       <div>
         <h1 className="text-2xl font-semibold">Lista de espera</h1>
-        <p className="text-sm text-muted-foreground">
-          Quando a peça voltar ao estoque, a cliente recebe um aviso automático no WhatsApp.
-        </p>
       </div>
       <Card>
         <CardContent className="p-4 space-y-3">

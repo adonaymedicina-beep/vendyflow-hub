@@ -142,7 +142,6 @@ function AdvertenciasPage() {
     <div className="space-y-5">
       <PageHeader
         title="Advertências"
-        sub="Registro formal de ocorrências, com ciência da pessoa."
         actions={
           <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>

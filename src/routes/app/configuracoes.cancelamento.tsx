@@ -130,7 +130,6 @@ function CancelamentoPage() {
     <div className="space-y-5">
       <PageHeader
         title="Assinatura"
-        sub="Seu plano e as cobranças, sem letra miúda."
         actions={
           <Link
             to="/checkout"
