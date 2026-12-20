@@ -28,6 +28,7 @@ import {
 } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery } from "@tanstack/react-query";
+import { PageHeader, V2Card } from "@/components/layout/v2";
 import { useTenant } from "@/hooks/use-tenant";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -201,89 +202,109 @@ function Etiquetas() {
 
   return (
     <div className="space-y-5">
-      <header className="print:hidden">
-        <h1>Etiquetas</h1>
-        <p className="text-sm text-[#475467]">Etiqueta com código de barras para ler no caixa.</p>
-      </header>
-      {/* 1. GERADOR / FILTROS */}
-      <div className="bg-white border border-[#E4E7EC] rounded-xl p-5 print:hidden">
-        <div className="flex items-center gap-2.5 mb-4">
-          <div className="w-8 h-8 rounded-[9px] bg-[#EEF3FF] text-[#1A56DB] flex items-center justify-center">
-            <IconTag className="w-[18px] h-[18px]" stroke={1.8} />
-          </div>
-          <h2 className="text-[15px] font-semibold text-[#101828]">
-            Gerador de etiquetas com código de barras
-          </h2>
-        </div>
+      <div className="print:hidden">
+        <PageHeader
+          title="Etiquetas"
+          sub="Etiqueta com código de barras para ler no caixa."
+          actions={
+            <Button
+              variant="outline"
+              onClick={() =>
+                document.getElementById("etiquetas-lista")?.scrollIntoView({ behavior: "smooth" })
+              }
+            >
+              Escolher produtos
+            </Button>
+          }
+        />
+      </div>
 
-        <div className="flex flex-wrap items-end gap-3.5">
-          <div className="flex-1 min-w-[220px]">
-            <label className="block text-xs font-medium text-[#667085] mb-1.5">
-              Buscar produto
-            </label>
-            <div className="relative">
-              <IconSearch
-                className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#667085]"
-                stroke={1.8}
-              />
-              <Input
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Nome ou SKU"
-                className="pl-9 h-[42px] rounded-lg border-[#E4E7EC] text-sm"
-              />
+      <div className="grid gap-4 lg:grid-cols-[1.6fr_1fr] print:hidden">
+        <V2Card
+          title="Prévia da folha"
+          right={
+            <span className="text-xs text-[#667085]">
+              {totalEtiquetas > 0
+                ? `Folha com ${totalEtiquetas} etiqueta${totalEtiquetas !== 1 ? "s" : ""}`
+                : "Nenhuma etiqueta na fila"}
+            </span>
+          }
+        >
+          {printItems.length === 0 ? (
+            <p className="py-6 text-center text-sm text-[#667085]">
+              Defina as cópias na lista de produtos abaixo para ver a prévia da folha.
+            </p>
+          ) : (
+            <div className="grid grid-cols-3 gap-2">
+              {printItems.slice(0, 6).map(({ p, key }) => (
+                <div key={key} className="rounded border border-dashed border-[#D0D5DD] p-1">
+                  <EtiquetaCard
+                    p={p}
+                    logoUrl={logoUrl}
+                    storeName={tenant?.store_name}
+                    showPreco={showPreco}
+                    wMm={wMm}
+                    hMm={hMm}
+                  />
+                </div>
+              ))}
             </div>
-          </div>
+          )}
+        </V2Card>
 
-          <div className="w-[150px]">
-            <label className="block text-xs font-medium text-[#667085] mb-1.5">Tamanho</label>
-            <Select value={tamanho} onValueChange={setTamanho}>
-              <SelectTrigger className="h-[42px] rounded-lg border-[#E4E7EC]">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {TAMANHOS.map((t) => (
-                  <SelectItem key={t} value={t}>
-                    {t}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+        <V2Card title="Imprimir">
+          <div className="space-y-3">
+            <div>
+              <label className="mb-1.5 block text-xs font-medium text-[#667085]">Modelo</label>
+              <Select value={folha} onValueChange={setFolha}>
+                <SelectTrigger className="h-[42px] rounded-lg border-[#E4E7EC]">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {FOLHAS.map((f) => (
+                    <SelectItem key={f} value={f}>
+                      {f}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <label className="mb-1.5 block text-xs font-medium text-[#667085]">Tamanho</label>
+              <Select value={tamanho} onValueChange={setTamanho}>
+                <SelectTrigger className="h-[42px] rounded-lg border-[#E4E7EC]">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {TAMANHOS.map((t) => (
+                    <SelectItem key={t} value={t}>
+                      {t}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="flex items-center gap-5 py-1">
+              <label className="flex cursor-pointer items-center gap-2 text-[13px] font-medium text-[#101828]">
+                <Switch checked={showPreco} onCheckedChange={setShowPreco} /> Preço
+              </label>
+              <label className="flex cursor-pointer items-center gap-2 text-[13px] font-medium text-[#101828]">
+                <Switch checked={showMarca} onCheckedChange={setShowMarca} /> Marca
+              </label>
+            </div>
+            <div className="rounded-lg bg-[#EEF3FF] px-3 py-2.5 text-[13px] text-[#1A44B4]">
+              Ao receber uma compra, as etiquetas das peças novas já ficam na fila.
+            </div>
+            <Button
+              onClick={handlePrint}
+              disabled={totalEtiquetas === 0}
+              className="h-11 w-full rounded-lg bg-[#1A56DB] font-semibold text-white hover:bg-[#1A44B4]"
+            >
+              <IconPrinter className="mr-2 h-[17px] w-[17px]" stroke={1.8} /> Imprimir{" "}
+              {totalEtiquetas} etiquetas
+            </Button>
           </div>
-
-          <div className="w-[170px]">
-            <label className="block text-xs font-medium text-[#667085] mb-1.5">Folha</label>
-            <Select value={folha} onValueChange={setFolha}>
-              <SelectTrigger className="h-[42px] rounded-lg border-[#E4E7EC]">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {FOLHAS.map((f) => (
-                  <SelectItem key={f} value={f}>
-                    {f}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div className="flex items-center gap-5 h-[42px] px-1">
-            <label className="flex items-center gap-2 text-[13px] font-medium text-[#101828] cursor-pointer">
-              <Switch checked={showPreco} onCheckedChange={setShowPreco} /> Preço
-            </label>
-            <label className="flex items-center gap-2 text-[13px] font-medium text-[#101828] cursor-pointer">
-              <Switch checked={showMarca} onCheckedChange={setShowMarca} /> Marca
-            </label>
-          </div>
-
-          <Button
-            onClick={handlePrint}
-            disabled={totalEtiquetas === 0}
-            className="h-[42px] rounded-lg bg-[#1A56DB] hover:bg-[#4335d6] text-white font-semibold gap-2 px-4"
-          >
-            <IconPrinter className="w-[17px] h-[17px]" stroke={1.8} /> Imprimir {totalEtiquetas}
-          </Button>
-        </div>
+        </V2Card>
       </div>
 
       {/* 2. FILA DE IMPRESSÃO */}
@@ -380,7 +401,25 @@ function Etiquetas() {
       </div>
 
       {/* 3. LISTA DE PRODUTOS */}
-      <div className="bg-white border border-[#E4E7EC] rounded-xl overflow-hidden print:hidden">
+      <div
+        id="etiquetas-lista"
+        className="bg-white border border-[#E4E7EC] rounded-xl overflow-hidden print:hidden"
+      >
+        <div className="flex items-center gap-3 border-b border-[#E4E7EC] p-4">
+          <h2 className="text-[15px] font-semibold text-[#101828]">Produtos</h2>
+          <div className="relative ml-auto w-full max-w-xs">
+            <IconSearch
+              className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#667085]"
+              stroke={1.8}
+            />
+            <Input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Buscar por nome ou SKU"
+              className="h-10 rounded-lg border-[#E4E7EC] pl-9 text-sm"
+            />
+          </div>
+        </div>
         <table className="w-full">
           <thead>
             <tr>

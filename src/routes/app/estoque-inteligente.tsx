@@ -10,7 +10,7 @@
  *  - Botões/ícones sem ação implementada são marcados com "SEM FUNÇÃO".
  */
 
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   BrainCircuit,
   RefreshCw,
@@ -117,6 +117,18 @@ function EstoqueInteligente() {
     return items.filter((i: any) => i.recomendacao === filtro);
   }, [items, filtro]);
 
+  const sugeridos = useMemo(
+    () =>
+      (items as any[])
+        .filter((i) => i.recomendacao === "repor_urgente")
+        .map((i) => ({
+          id: i.id as string,
+          nome: ((i.produtos as any)?.nome ?? "Produto") as string,
+          qtd: Math.max(1, Math.ceil(((i.vendas_30d ?? 0) / 30) * 30) - (i.estoque_atual ?? 0)),
+        })),
+    [items],
+  );
+
   const stats = useMemo(() => {
     const total = items.length;
     const urgentes = items.filter((i: any) => i.recomendacao === "repor_urgente").length;
@@ -219,67 +231,95 @@ function EstoqueInteligente() {
         ))}
       </div>
 
-      <V2Card title="O que repor primeiro" right="Calculado com as vendas reais">
-        {isLoading ? (
-          <p className="py-8 text-center text-sm text-[#667085]">Carregando...</p>
-        ) : (
-          <GridTable
-            cols={[
-              ["Produto", "1.3fr"],
-              ["Estoque", "80px"],
-              ["Vendas 30 dias", "110px"],
-              ["Acaba em", "130px"],
-              ["Sugestão", "130px"],
-              ["Motivo", "1.4fr"],
-            ]}
-            empty={
-              items.length === 0
-                ? "Nenhuma análise ainda. Clique em Atualizar Análise."
-                : "Nenhum produto neste filtro."
-            }
-            rows={filtered.map((rec: any) => ({
-              key: rec.id,
-              cells: [
-                <span className="font-semibold text-[#101828]">
-                  {(rec.produtos as any)?.nome ?? "Produto"}
-                </span>,
-                <span>{rec.estoque_atual}</span>,
-                <span>{rec.vendas_30d}</span>,
-                (() => {
-                  const d = diasRestantes(rec);
-                  if (d === null) return <span className="text-[#667085]">sem giro</span>;
-                  const prazo = prazoDe((rec.produtos as any)?.fornecedor_id);
-                  const aperta = prazo != null && d <= prazo;
-                  return (
-                    <span className={aperta ? "font-semibold text-[#B42318]" : ""}>
-                      {d} dias
-                      {prazo != null && (
-                        <span className="block text-[11px] font-normal text-[#667085]">
-                          fornecedor leva {prazo}d{aperta ? " · peça já" : ""}
-                        </span>
-                      )}
-                    </span>
-                  );
-                })(),
-                <Pill
-                  tone={
-                    rec.recomendacao === "repor_urgente"
-                      ? "red"
-                      : rec.recomendacao === "liquidar"
-                        ? "amber"
-                        : rec.recomendacao === "promover"
-                          ? "blue"
-                          : "green"
-                  }
+      <div className="grid items-start gap-4 lg:grid-cols-[1.7fr_1fr]">
+        <V2Card title="O que repor primeiro" right="Calculado com as vendas reais">
+          {isLoading ? (
+            <p className="py-8 text-center text-sm text-[#667085]">Carregando...</p>
+          ) : (
+            <GridTable
+              cols={[
+                ["Produto", "1.3fr"],
+                ["Estoque", "80px"],
+                ["Vendas 30 dias", "110px"],
+                ["Acaba em", "130px"],
+                ["Sugestão", "130px"],
+                ["Motivo", "1.4fr"],
+              ]}
+              empty={
+                items.length === 0
+                  ? "Nenhuma análise ainda. Clique em Atualizar Análise."
+                  : "Nenhum produto neste filtro."
+              }
+              rows={filtered.map((rec: any) => ({
+                key: rec.id,
+                cells: [
+                  <span className="font-semibold text-[#101828]">
+                    {(rec.produtos as any)?.nome ?? "Produto"}
+                  </span>,
+                  <span>{rec.estoque_atual}</span>,
+                  <span>{rec.vendas_30d}</span>,
+                  (() => {
+                    const d = diasRestantes(rec);
+                    if (d === null) return <span className="text-[#667085]">sem giro</span>;
+                    const prazo = prazoDe((rec.produtos as any)?.fornecedor_id);
+                    const aperta = prazo != null && d <= prazo;
+                    return (
+                      <span className={aperta ? "font-semibold text-[#B42318]" : ""}>
+                        {d} dias
+                        {prazo != null && (
+                          <span className="block text-[11px] font-normal text-[#667085]">
+                            fornecedor leva {prazo}d{aperta ? " · peça já" : ""}
+                          </span>
+                        )}
+                      </span>
+                    );
+                  })(),
+                  <Pill
+                    tone={
+                      rec.recomendacao === "repor_urgente"
+                        ? "red"
+                        : rec.recomendacao === "liquidar"
+                          ? "amber"
+                          : rec.recomendacao === "promover"
+                            ? "blue"
+                            : "green"
+                    }
+                  >
+                    {rec.recomendacao.replace("_", " ")}
+                  </Pill>,
+                  <span className="text-[#667085]">{rec.justificativa}</span>,
+                ],
+              }))}
+            />
+          )}
+        </V2Card>
+        <V2Card title="Pedido sugerido">
+          {sugeridos.length === 0 ? (
+            <p className="py-2 text-sm text-[#667085]">Nada urgente para pedir agora.</p>
+          ) : (
+            <div>
+              {sugeridos.slice(0, 6).map((x) => (
+                <div
+                  key={x.id}
+                  className="flex items-center justify-between gap-2 border-b border-[#EAECF0] py-2.5 text-sm last:border-0"
                 >
-                  {rec.recomendacao.replace("_", " ")}
-                </Pill>,
-                <span className="text-[#667085]">{rec.justificativa}</span>,
-              ],
-            }))}
-          />
-        )}
-      </V2Card>
+                  <span className="truncate text-[#475467]">{x.nome}</span>
+                  <b className="shrink-0 text-[#101828]">{x.qtd} peças</b>
+                </div>
+              ))}
+              <div className="mt-3 rounded-lg bg-[#EEF3FF] px-3 py-2.5 text-[13px] text-[#1A44B4]">
+                Sugestão para cobrir 30 dias de venda, considerando o estoque atual.
+              </div>
+            </div>
+          )}
+          <Button
+            asChild
+            className="mt-3 h-11 w-full bg-[#1A56DB] font-semibold text-white hover:bg-[#1A44B4]"
+          >
+            <Link to="/app/compras">Criar pedido de compra</Link>
+          </Button>
+        </V2Card>
+      </div>
 
       <V2Card title="Prazo de entrega dos fornecedores" right="usado no aviso “peça já”">
         {(fornecedores as any[]).length === 0 ? (

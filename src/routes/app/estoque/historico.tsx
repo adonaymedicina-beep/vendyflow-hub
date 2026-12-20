@@ -162,6 +162,7 @@ function HistoricoEstoquePage() {
     const mapa = new Map<string, DiaEvento[]>();
     const push = (ev: DiaEvento) => {
       const chave = String(ev.data ?? "").slice(0, 10);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(chave)) return; // registro sem data válida não entra no agrupamento
       const lista = mapa.get(chave) ?? [];
       lista.push(ev);
       mapa.set(chave, lista);

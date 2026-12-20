@@ -212,13 +212,18 @@ function HojePage() {
       c,
       tag: "Aniversário",
       cls: TAG_CLS.aniversario,
-      texto: c.data ?? "nos próximos 3 dias",
+      texto: /^\d{4}-\d{2}-\d{2}/.test(c.data ?? "")
+        ? `faz aniversário em ${new Date(`${c.data!.slice(0, 10)}T12:00:00`).toLocaleDateString("pt-BR", { day: "numeric", month: "long" })}`
+        : (c.data ?? "faz aniversário nos próximos dias"),
     })),
     ...p.clientes.inativos_valiosos.map((c) => ({
       c,
       tag: "Cliente sumida",
       cls: TAG_CLS.sumido,
-      texto: `${c.dias_sem_comprar} dias sem comprar`,
+      texto:
+        c.dias_sem_comprar != null
+          ? `${c.dias_sem_comprar} dias sem comprar`
+          : "sem compras recentes",
     })),
   ];
 
@@ -341,7 +346,7 @@ function HojePage() {
                   {
                     l: "Peças em ruptura",
                     v: String(p.estoque.ruptura),
-                    h: undefined,
+                    h: "precisam de reposição",
                     to: "/app/estoque-inteligente",
                   },
                   {
@@ -359,7 +364,7 @@ function HojePage() {
                   {
                     l: "Lista de espera",
                     v: String(p.lista_espera),
-                    h: undefined,
+                    h: "clientes aguardando",
                     to: "/app/lista-espera",
                   },
                 ].map((e) => (

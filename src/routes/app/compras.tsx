@@ -11,7 +11,7 @@
  */
 
 import * as React from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   IconPlus,
@@ -129,13 +129,18 @@ function ComprasPage() {
             Peça ao fornecedor, receba e já deixe o estoque e o custo certos.
           </p>
         </div>
-        <Button
-          onClick={() => setDialogOpen(true)}
-          className="bg-[#1A56DB] hover:bg-[#4335d1] text-white font-semibold"
-        >
-          <IconPlus className="w-4 h-4 mr-1" stroke={1.5} />
-          Nova Compra
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" asChild>
+            <Link to="/app/estoque-inteligente">Sugerir pedido</Link>
+          </Button>
+          <Button
+            onClick={() => setDialogOpen(true)}
+            className="bg-[#1A56DB] hover:bg-[#1A44B4] text-white font-semibold"
+          >
+            <IconPlus className="w-4 h-4 mr-1" stroke={1.5} />
+            Novo pedido
+          </Button>
+        </div>
       </header>
 
       <div className="grid gap-4 lg:grid-cols-[1.5fr_1fr] items-start">
@@ -198,7 +203,7 @@ function ComprasPage() {
         <V2Card title="Receber mercadoria">
           <div className="space-y-3 text-sm text-[#475467]">
             <p>
-              <b className="text-[#101828]">1.</b> Clique em “Nova Compra” e escolha o fornecedor e
+              <b className="text-[#101828]">1.</b> Clique em “Novo pedido” e escolha o fornecedor e
               a loja de destino.
             </p>
             <p>
@@ -265,7 +270,7 @@ function ReceberCompraDialog({
   const qc = useQueryClient();
   const [qtds, setQtds] = React.useState<Record<string, string>>({});
   const [saving, setSaving] = React.useState(false);
-  const { data: itens = [] } = useQuery({
+  const { data: itensData } = useQuery({
     queryKey: ["compra-itens-receber", compraId],
     enabled: !!compraId,
     queryFn: async () => {
@@ -279,6 +284,8 @@ function ReceberCompraDialog({
       return (data as any[]) ?? [];
     },
   });
+  // referência estável: um default `= []` novo a cada render reativaria o efeito em loop
+  const itens = React.useMemo(() => (itensData ?? []) as any[], [itensData]);
   React.useEffect(() => {
     const init: Record<string, string> = {};
     (itens as any[]).forEach((i) => (init[i.id] = String(i.quantidade - i.quantidade_recebida)));

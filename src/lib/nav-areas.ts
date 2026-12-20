@@ -53,6 +53,7 @@ export const NAV_AREAS: NavArea[] = [
     icone: "produtos",
     tabs: [
       { titulo: "Catálogo", href: "/app/produtos" },
+      { titulo: "Vitrine online", href: "/app/produtos/vitrine" },
       { titulo: "Compras", href: "/app/compras" },
       { titulo: "Contagem", href: "/app/estoque/auditoria", tambem: ["/app/conferencia"] },
       { titulo: "Lotes", href: "/app/estoque/lotes" },
@@ -61,7 +62,6 @@ export const NAV_AREAS: NavArea[] = [
       { titulo: "Etiquetas", href: "/app/etiquetas" },
       { titulo: "Reposição", href: "/app/estoque-inteligente" },
       { titulo: "Compre junto", href: "/app/upsell" },
-      { titulo: "Vitrine online", href: "/app/produtos/vitrine" },
     ],
   },
   {

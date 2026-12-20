@@ -56,8 +56,16 @@ export function LuInsightCards({ lojaId, onAskLu }: Props) {
           const Icon = (Icons as any)[ins.icone] || Icons.Sparkles;
           const tone = toneClasses[ins.tone] || toneClasses.neutral;
           return (
-            <button
+            <div
               key={ins.slug}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) {
+                  e.preventDefault();
+                  e.currentTarget.click();
+                }
+              }}
               onClick={() => {
                 reg({
                   data: {
@@ -68,7 +76,7 @@ export function LuInsightCards({ lojaId, onAskLu }: Props) {
                 }).catch(() => {});
                 if (ins.cta_pergunta) onAskLu(ins.cta_pergunta);
               }}
-              className={`relative text-left p-3 rounded-xl border transition hover:shadow-md hover:-translate-y-0.5 ${tone}`}
+              className={`relative cursor-pointer text-left p-3 rounded-xl border transition hover:shadow-md hover:-translate-y-0.5 ${tone}`}
             >
               <button
                 onClick={(e) => {
@@ -99,7 +107,7 @@ export function LuInsightCards({ lojaId, onAskLu }: Props) {
                   {ins.descricao && <p className="text-[10px] opacity-70 mt-1">{ins.descricao}</p>}
                 </div>
               </div>
-            </button>
+            </div>
           );
         })}
       </div>
