@@ -35,7 +35,14 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { IconPlus, IconTrash, IconLoader2, IconSearch, IconFileText } from "@tabler/icons-react";
+import {
+  IconPlus,
+  IconTrash,
+  IconLoader2,
+  IconSearch,
+  IconFileText,
+  IconPhoto,
+} from "@tabler/icons-react";
 import { toast } from "sonner";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
@@ -136,6 +143,11 @@ export function ProdutoForm({ open, onOpenChange, onSuccess, produto, page }: Pr
   const [origemMercadoria, setOrigemMercadoria] = useState("0");
   const [unidadeMedida, setUnidadeMedida] = useState("UN");
   const [ncmSearch, setNcmSearch] = useState("");
+  const [fotosAtuais, setFotosAtuais] = useState<{ id: string; url_imagem: string }[]>([]);
+  const [fotosNovas, setFotosNovas] = useState<File[]>([]);
+  const [fotosRemover, setFotosRemover] = useState<string[]>([]);
+  const [vitrineAtiva, setVitrineAtiva] = useState(false);
+  const [vitrineDestaque, setVitrineDestaque] = useState(false);
   const [ncmOpen, setNcmOpen] = useState(false);
 
   // Lê configuração fiscal do tenant — define visibilidade da seção e obrigatoriedade do NCM
@@ -235,6 +247,23 @@ export function ProdutoForm({ open, onOpenChange, onSuccess, produto, page }: Pr
     }
   }, [open, produto]);
 
+  useEffect(() => {
+    setFotosNovas([]);
+    setFotosRemover([]);
+    setFotosAtuais([]);
+    setVitrineAtiva(!!produto?.vitrine_ativa);
+    setVitrineDestaque(!!produto?.vitrine_destaque);
+    if (!open || !produto?.id) return;
+    (async () => {
+      const { data } = await supabase
+        .from("fotos_produto")
+        .select("id, url_imagem")
+        .eq("produto_id", produto.id)
+        .order("ordem");
+      setFotosAtuais((data as any[]) || []);
+    })();
+  }, [open, produto?.id, produto?.vitrine_ativa, produto?.vitrine_destaque]);
+
   const addVariante = () => {
     setVariantes([
       ...variantes,
@@ -299,10 +328,36 @@ export function ProdutoForm({ open, onOpenChange, onSuccess, produto, page }: Pr
         })),
       };
 
-      const { error: rpcErr } = await supabase.rpc("salvar_produto" as any, {
+      const { data: savedId, error: rpcErr } = await supabase.rpc("salvar_produto" as any, {
         _payload: rpcPayload as any,
       });
       if (rpcErr) throw rpcErr;
+      const produtoId = (savedId as string | null) || (isEdit ? produto.id : null);
+      if (produtoId) {
+        await supabase
+          .from("produtos")
+          .update({ vitrine_ativa: vitrineAtiva, vitrine_destaque: vitrineDestaque } as any)
+          .eq("id", produtoId);
+        if (fotosRemover.length) {
+          await supabase.from("fotos_produto").delete().in("id", fotosRemover);
+        }
+        let ordem = fotosAtuais.length;
+        for (const f of fotosNovas) {
+          const ext = (f.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
+          const path = `${tenantId}/${produtoId}/${crypto.randomUUID()}.${ext}`;
+          const up = await supabase.storage
+            .from("produto-fotos")
+            .upload(path, f, { contentType: f.type });
+          if (up.error) {
+            toast.error("Uma foto não foi enviada: " + up.error.message);
+            continue;
+          }
+          const url = supabase.storage.from("produto-fotos").getPublicUrl(path).data.publicUrl;
+          await supabase
+            .from("fotos_produto")
+            .insert({ produto_id: produtoId, url_imagem: url, ordem: ordem++ });
+        }
+      }
 
       toast.success(isEdit ? "Produto atualizado!" : "Produto cadastrado com sucesso!");
       onOpenChange(false);
@@ -584,6 +639,88 @@ export function ProdutoForm({ open, onOpenChange, onSuccess, produto, page }: Pr
       </div>
     </>
   );
+  const blocoFotos = (
+    <div className="space-y-4">
+      <div>
+        <h3 className="font-semibold text-[#101828]">Fotos e vitrine online</h3>
+        <p className="text-[13px] text-[#667085]">A primeira foto é a capa na vitrine.</p>
+      </div>
+      <div className="grid grid-cols-3 gap-2">
+        {fotosAtuais
+          .filter((f) => !fotosRemover.includes(f.id))
+          .map((f) => (
+            <div
+              key={f.id}
+              className="group relative aspect-square overflow-hidden rounded-lg border border-[#E4E7EC]"
+            >
+              <img src={f.url_imagem} alt="" className="h-full w-full object-cover" />
+              <button
+                type="button"
+                onClick={() => setFotosRemover([...fotosRemover, f.id])}
+                className="absolute right-1 top-1 rounded bg-white/90 p-1 text-[#B42318]"
+                aria-label="Remover foto"
+              >
+                <IconTrash className="h-4 w-4" />
+              </button>
+            </div>
+          ))}
+        {fotosNovas.map((f, i) => (
+          <div
+            key={i}
+            className="relative aspect-square overflow-hidden rounded-lg border border-[#E4E7EC]"
+          >
+            <img src={URL.createObjectURL(f)} alt="" className="h-full w-full object-cover" />
+            <button
+              type="button"
+              onClick={() => setFotosNovas(fotosNovas.filter((_, j) => j !== i))}
+              className="absolute right-1 top-1 rounded bg-white/90 p-1 text-[#B42318]"
+              aria-label="Remover foto"
+            >
+              <IconTrash className="h-4 w-4" />
+            </button>
+          </div>
+        ))}
+        <label className="flex aspect-square cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-[#D0D5DD] text-[12px] text-[#667085] hover:bg-[#F6F7F9]">
+          <IconPhoto className="h-5 w-5" />
+          Adicionar
+          <input
+            type="file"
+            accept="image/*"
+            multiple
+            className="hidden"
+            onChange={(e) => {
+              const files = Array.from(e.target.files || []).filter(
+                (f) => f.size <= 5 * 1024 * 1024,
+              );
+              if (files.length < (e.target.files?.length || 0))
+                toast.error("Fotos acima de 5 MB foram ignoradas.");
+              setFotosNovas([...fotosNovas, ...files]);
+              e.target.value = "";
+            }}
+          />
+        </label>
+      </div>
+      <label className="flex items-center justify-between gap-3 text-[13px] text-[#344054]">
+        Mostrar na vitrine online
+        <input
+          type="checkbox"
+          checked={vitrineAtiva}
+          onChange={(e) => setVitrineAtiva(e.target.checked)}
+          className="h-4 w-4"
+        />
+      </label>
+      <label className="flex items-center justify-between gap-3 text-[13px] text-[#344054]">
+        Destacar no topo da vitrine
+        <input
+          type="checkbox"
+          checked={vitrineDestaque}
+          onChange={(e) => setVitrineDestaque(e.target.checked)}
+          className="h-4 w-4"
+        />
+      </label>
+    </div>
+  );
+
   const blocoVariantes = (
     <>
       {/* Variantes */}
@@ -691,6 +828,9 @@ export function ProdutoForm({ open, onOpenChange, onSuccess, produto, page }: Pr
                   <div className="rounded-xl border border-[#E4E7EC] bg-white p-5">
                     <h3 className="mb-4 font-semibold text-[#101828]">Preço e etiqueta</h3>
                     {blocoMargem}
+                  </div>
+                  <div className="rounded-xl border border-[#E4E7EC] bg-white p-5">
+                    {blocoFotos}
                   </div>
                   {fiscalAtivo && (
                     <div className="rounded-xl border border-[#E4E7EC] bg-white p-5">

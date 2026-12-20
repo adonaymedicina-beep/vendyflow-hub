@@ -589,6 +589,13 @@ export const PosWizard = ({ modo = "classico" }: { modo?: "classico" | "novo" })
 
       invalidarTudo();
 
+      // Indicação: concede o crédito (uma única vez) quando a cliente indicada compra.
+      if (clienteSelecionado?.id) {
+        void supabase.rpc("conceder_credito_indicacao" as any, {
+          p_cliente: clienteSelecionado.id,
+        });
+      }
+
       // O segmento do cliente é recalculado dentro da própria RPC
       // finalizar_venda, depois que subtotal/desconto/total já foram gravados.
       // A chamada direta a atualizar_segmento_cliente que existia aqui não

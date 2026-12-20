@@ -22,7 +22,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useCustos, type CustoTipo } from "@/hooks/use-custos";
 import { Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/hooks/use-tenant";
 import { PageHeader, StatStrip, V2Card } from "@/components/layout/v2";
@@ -61,6 +61,16 @@ function CustosPage() {
   const { custos, grouped, totais, isLoading, criar, remover, salvarLote } = useCustos();
   const [drafts, setDrafts] = useState<Record<string, Draft>>({});
   const { tenantId } = useTenant();
+  const qcCustos = useQueryClient();
+  const mesAtual = new Date().toISOString().slice(0, 7);
+  const patchCusto = async (id: string, patch: Record<string, unknown>) => {
+    const { error } = await supabase
+      .from("custos")
+      .update(patch as any)
+      .eq("id", id);
+    if (error) return toast.error(error.message);
+    qcCustos.invalidateQueries({ queryKey: ["custos"] });
+  };
   const { data: taxasMaq = [] } = useQuery({
     queryKey: ["custos-taxas-resumo", tenantId],
     enabled: !!tenantId,
@@ -238,6 +248,38 @@ function CustosPage() {
                         }
                         className="h-10 text-[13px]"
                       />
+                      <div className="flex items-center justify-between gap-2 text-[12px] text-slate-500">
+                        <label className="flex items-center gap-1">
+                          Vence dia
+                          <input
+                            type="number"
+                            min={1}
+                            max={31}
+                            defaultValue={c.dia_vencimento ?? ""}
+                            onBlur={(e) => {
+                              const v = parseInt(e.target.value, 10);
+                              const novo = v >= 1 && v <= 31 ? v : null;
+                              if (novo !== (c.dia_vencimento ?? null))
+                                patchCusto(c.id, { dia_vencimento: novo });
+                            }}
+                            className="h-6 w-12 rounded border border-[#D0D5DD] px-1 text-center"
+                          />
+                        </label>
+                        <label className="flex items-center gap-1">
+                          <input
+                            type="checkbox"
+                            checked={(c.pago_em ?? "").slice(0, 7) === mesAtual}
+                            onChange={(e) =>
+                              patchCusto(c.id, {
+                                pago_em: e.target.checked
+                                  ? new Date().toISOString().slice(0, 10)
+                                  : null,
+                              })
+                            }
+                          />
+                          Paga
+                        </label>
+                      </div>
                     </div>
                   );
                 })}

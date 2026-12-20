@@ -61,6 +61,7 @@ export const NAV_AREAS: NavArea[] = [
       { titulo: "Etiquetas", href: "/app/etiquetas" },
       { titulo: "Reposição", href: "/app/estoque-inteligente" },
       { titulo: "Compre junto", href: "/app/upsell" },
+      { titulo: "Vitrine", href: "/app/produtos/vitrine" },
     ],
   },
   {

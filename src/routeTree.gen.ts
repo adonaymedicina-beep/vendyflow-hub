@@ -79,6 +79,7 @@ import { Route as CsatTokenRouteImport } from './routes/csat.$token'
 import { Route as EmailUnsubscribeRouteImport } from './routes/email/unsubscribe'
 import { Route as NpsTokenRouteImport } from './routes/nps.$token'
 import { Route as PortalContadorTenantSlugRouteImport } from './routes/portal-contador/$tenantSlug'
+import { Route as VSlugRouteImport } from './routes/v.$slug'
 import { Route as AdminTenantsIndexRouteImport } from './routes/admin/tenants.index'
 import { Route as AdminTenantsTenantIdRouteImport } from './routes/admin/tenants.$tenantId'
 import { Route as AppAdminConsumoIaRouteImport } from './routes/app/admin.consumo-ia'
@@ -112,6 +113,7 @@ import { Route as AppLubotNumerosRouteImport } from './routes/app/lubot.numeros'
 import { Route as AppMetasIndexRouteImport } from './routes/app/metas/index'
 import { Route as AppProdutosIndexRouteImport } from './routes/app/produtos.index'
 import { Route as AppProdutosNovoRouteImport } from './routes/app/produtos.novo'
+import { Route as AppProdutosVitrineRouteImport } from './routes/app/produtos.vitrine'
 import { Route as AppRhIndexRouteImport } from './routes/app/rh/index'
 import { Route as AppRhAdvertenciasRouteImport } from './routes/app/rh/advertencias'
 import { Route as AppRhEscalaRouteImport } from './routes/app/rh/escala'
@@ -494,6 +496,11 @@ const PortalContadorTenantSlugRoute =
     path: '/portal-contador/$tenantSlug',
     getParentRoute: () => rootRouteImport,
   } as any)
+const VSlugRoute = VSlugRouteImport.update({
+  id: '/v/$slug',
+  path: '/v/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminTenantsIndexRoute = AdminTenantsIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -663,6 +670,11 @@ const AppProdutosIndexRoute = AppProdutosIndexRouteImport.update({
 const AppProdutosNovoRoute = AppProdutosNovoRouteImport.update({
   id: '/novo',
   path: '/novo',
+  getParentRoute: () => AppProdutosRoute,
+} as any)
+const AppProdutosVitrineRoute = AppProdutosVitrineRouteImport.update({
+  id: '/vitrine',
+  path: '/vitrine',
   getParentRoute: () => AppProdutosRoute,
 } as any)
 const AppRhIndexRoute = AppRhIndexRouteImport.update({
@@ -899,6 +911,7 @@ export interface FileRoutesByFullPath {
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/nps/$token': typeof NpsTokenRoute
   '/portal-contador/$tenantSlug': typeof PortalContadorTenantSlugRouteWithChildren
+  '/v/$slug': typeof VSlugRoute
   '/admin/': typeof AdminIndexRoute
   '/app/': typeof AppIndexRoute
   '/admin/tenants/$tenantId': typeof AdminTenantsTenantIdRoute
@@ -928,6 +941,7 @@ export interface FileRoutesByFullPath {
   '/app/fiscal/notas': typeof AppFiscalNotasRoute
   '/app/lubot/numeros': typeof AppLubotNumerosRoute
   '/app/produtos/novo': typeof AppProdutosNovoRoute
+  '/app/produtos/vitrine': typeof AppProdutosVitrineRoute
   '/app/rh/advertencias': typeof AppRhAdvertenciasRoute
   '/app/rh/escala': typeof AppRhEscalaRoute
   '/app/rh/ferias': typeof AppRhFeriasRoute
@@ -1027,6 +1041,7 @@ export interface FileRoutesByTo {
   '/csat/$token': typeof CsatTokenRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/nps/$token': typeof NpsTokenRoute
+  '/v/$slug': typeof VSlugRoute
   '/admin': typeof AdminIndexRoute
   '/app': typeof AppIndexRoute
   '/admin/tenants/$tenantId': typeof AdminTenantsTenantIdRoute
@@ -1056,6 +1071,7 @@ export interface FileRoutesByTo {
   '/app/fiscal/notas': typeof AppFiscalNotasRoute
   '/app/lubot/numeros': typeof AppLubotNumerosRoute
   '/app/produtos/novo': typeof AppProdutosNovoRoute
+  '/app/produtos/vitrine': typeof AppProdutosVitrineRoute
   '/app/rh/advertencias': typeof AppRhAdvertenciasRoute
   '/app/rh/escala': typeof AppRhEscalaRoute
   '/app/rh/ferias': typeof AppRhFeriasRoute
@@ -1163,6 +1179,7 @@ export interface FileRoutesById {
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/nps/$token': typeof NpsTokenRoute
   '/portal-contador/$tenantSlug': typeof PortalContadorTenantSlugRouteWithChildren
+  '/v/$slug': typeof VSlugRoute
   '/admin/': typeof AdminIndexRoute
   '/app/': typeof AppIndexRoute
   '/admin/tenants/$tenantId': typeof AdminTenantsTenantIdRoute
@@ -1192,6 +1209,7 @@ export interface FileRoutesById {
   '/app/fiscal/notas': typeof AppFiscalNotasRoute
   '/app/lubot/numeros': typeof AppLubotNumerosRoute
   '/app/produtos/novo': typeof AppProdutosNovoRoute
+  '/app/produtos/vitrine': typeof AppProdutosVitrineRoute
   '/app/rh/advertencias': typeof AppRhAdvertenciasRoute
   '/app/rh/escala': typeof AppRhEscalaRoute
   '/app/rh/ferias': typeof AppRhFeriasRoute
@@ -1300,6 +1318,7 @@ export interface FileRouteTypes {
     | '/email/unsubscribe'
     | '/nps/$token'
     | '/portal-contador/$tenantSlug'
+    | '/v/$slug'
     | '/admin/'
     | '/app/'
     | '/admin/tenants/$tenantId'
@@ -1329,6 +1348,7 @@ export interface FileRouteTypes {
     | '/app/fiscal/notas'
     | '/app/lubot/numeros'
     | '/app/produtos/novo'
+    | '/app/produtos/vitrine'
     | '/app/rh/advertencias'
     | '/app/rh/escala'
     | '/app/rh/ferias'
@@ -1428,6 +1448,7 @@ export interface FileRouteTypes {
     | '/csat/$token'
     | '/email/unsubscribe'
     | '/nps/$token'
+    | '/v/$slug'
     | '/admin'
     | '/app'
     | '/admin/tenants/$tenantId'
@@ -1457,6 +1478,7 @@ export interface FileRouteTypes {
     | '/app/fiscal/notas'
     | '/app/lubot/numeros'
     | '/app/produtos/novo'
+    | '/app/produtos/vitrine'
     | '/app/rh/advertencias'
     | '/app/rh/escala'
     | '/app/rh/ferias'
@@ -1563,6 +1585,7 @@ export interface FileRouteTypes {
     | '/email/unsubscribe'
     | '/nps/$token'
     | '/portal-contador/$tenantSlug'
+    | '/v/$slug'
     | '/admin/'
     | '/app/'
     | '/admin/tenants/$tenantId'
@@ -1592,6 +1615,7 @@ export interface FileRouteTypes {
     | '/app/fiscal/notas'
     | '/app/lubot/numeros'
     | '/app/produtos/novo'
+    | '/app/produtos/vitrine'
     | '/app/rh/advertencias'
     | '/app/rh/escala'
     | '/app/rh/ferias'
@@ -1652,6 +1676,7 @@ export interface RootRouteChildren {
   EmailUnsubscribeRoute: typeof EmailUnsubscribeRoute
   NpsTokenRoute: typeof NpsTokenRoute
   PortalContadorTenantSlugRoute: typeof PortalContadorTenantSlugRouteWithChildren
+  VSlugRoute: typeof VSlugRoute
   ApiPublicAuthLoginRoute: typeof ApiPublicAuthLoginRoute
   ApiPublicAuthSignupRoute: typeof ApiPublicAuthSignupRoute
   ApiPublicHooksAutoCancelRoute: typeof ApiPublicHooksAutoCancelRoute
@@ -2161,6 +2186,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PortalContadorTenantSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/v/$slug': {
+      id: '/v/$slug'
+      path: '/v/$slug'
+      fullPath: '/v/$slug'
+      preLoaderRoute: typeof VSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/tenants/': {
       id: '/admin/tenants/'
       path: '/'
@@ -2390,6 +2422,13 @@ declare module '@tanstack/react-router' {
       path: '/novo'
       fullPath: '/app/produtos/novo'
       preLoaderRoute: typeof AppProdutosNovoRouteImport
+      parentRoute: typeof AppProdutosRoute
+    }
+    '/app/produtos/vitrine': {
+      id: '/app/produtos/vitrine'
+      path: '/vitrine'
+      fullPath: '/app/produtos/vitrine'
+      preLoaderRoute: typeof AppProdutosVitrineRouteImport
       parentRoute: typeof AppProdutosRoute
     }
     '/app/rh/': {
@@ -2723,6 +2762,7 @@ const AppFinanceiroRouteWithChildren = AppFinanceiroRoute._addFileChildren(
 
 interface AppProdutosRouteChildren {
   AppProdutosNovoRoute: typeof AppProdutosNovoRoute
+  AppProdutosVitrineRoute: typeof AppProdutosVitrineRoute
   AppProdutosIndexRoute: typeof AppProdutosIndexRoute
   AppProdutosIdEditarRoute: typeof AppProdutosIdEditarRoute
   AppProdutosIdHistoricoRoute: typeof AppProdutosIdHistoricoRoute
@@ -2730,6 +2770,7 @@ interface AppProdutosRouteChildren {
 
 const AppProdutosRouteChildren: AppProdutosRouteChildren = {
   AppProdutosNovoRoute: AppProdutosNovoRoute,
+  AppProdutosVitrineRoute: AppProdutosVitrineRoute,
   AppProdutosIndexRoute: AppProdutosIndexRoute,
   AppProdutosIdEditarRoute: AppProdutosIdEditarRoute,
   AppProdutosIdHistoricoRoute: AppProdutosIdHistoricoRoute,
@@ -2907,6 +2948,7 @@ const rootRouteChildren: RootRouteChildren = {
   EmailUnsubscribeRoute: EmailUnsubscribeRoute,
   NpsTokenRoute: NpsTokenRoute,
   PortalContadorTenantSlugRoute: PortalContadorTenantSlugRouteWithChildren,
+  VSlugRoute: VSlugRoute,
   ApiPublicAuthLoginRoute: ApiPublicAuthLoginRoute,
   ApiPublicAuthSignupRoute: ApiPublicAuthSignupRoute,
   ApiPublicHooksAutoCancelRoute: ApiPublicHooksAutoCancelRoute,

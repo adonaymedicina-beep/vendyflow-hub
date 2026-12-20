@@ -277,6 +277,7 @@ function MetasPage() {
           />
 
           <RankingEBonus tenantId={tenantId!} />
+          <BrindesMeta tenantId={tenantId!} />
 
           {/* Progresso geral */}
           <Card className="border border-[#E4E7EC] rounded-xl shadow-none">
@@ -926,5 +927,89 @@ function RankingEBonus({ tenantId }: { tenantId: string }) {
         )}
       </V2Card>
     </div>
+  );
+}
+
+/** Brindes entregues quando a cliente passa de um valor de compra no mês. */
+function BrindesMeta({ tenantId }: { tenantId: string }) {
+  const qc = useQueryClient();
+  const [descricao, setDescricao] = useState("");
+  const [valor, setValor] = useState("");
+  const { data: brindes = [] } = useQuery({
+    queryKey: ["metas-brindes", tenantId],
+    enabled: !!tenantId,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("metas_brindes" as any)
+        .select("id, descricao, valor_minimo, ativo")
+        .eq("tenant_id", tenantId)
+        .order("valor_minimo");
+      return (data as any[]) ?? [];
+    },
+  });
+  const adicionar = async () => {
+    const cents = Math.round((parseFloat(valor.replace(/\./g, "").replace(",", ".")) || 0) * 100);
+    if (!descricao.trim() || cents <= 0) return toast.error("Informe o brinde e o valor mínimo.");
+    const { error } = await supabase
+      .from("metas_brindes" as any)
+      .insert({ tenant_id: tenantId, descricao: descricao.trim(), valor_minimo: cents } as any);
+    if (error) return toast.error(error.message);
+    setDescricao("");
+    setValor("");
+    qc.invalidateQueries({ queryKey: ["metas-brindes", tenantId] });
+  };
+  const remover = async (id: string) => {
+    await supabase
+      .from("metas_brindes" as any)
+      .delete()
+      .eq("id", id);
+    qc.invalidateQueries({ queryKey: ["metas-brindes", tenantId] });
+  };
+  const brl = (c: number) =>
+    (c / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  return (
+    <V2Card title="Brinde por meta">
+      <div className="space-y-3 text-sm">
+        {(brindes as any[]).length === 0 && (
+          <p className="text-[#667085]">
+            Nenhum brinde cadastrado. Ex.: ecobag para compras acima de R$ 300.
+          </p>
+        )}
+        {(brindes as any[]).map((b) => (
+          <div
+            key={b.id}
+            className="flex items-center justify-between gap-2 border-b border-[#EAECF0] pb-2"
+          >
+            <span>
+              <b>{b.descricao}</b> · a partir de {brl(b.valor_minimo)}
+            </span>
+            <button
+              type="button"
+              className="text-[#B42318] hover:underline"
+              onClick={() => remover(b.id)}
+            >
+              Remover
+            </button>
+          </div>
+        ))}
+        <div className="flex flex-wrap gap-2 pt-1">
+          <Input
+            value={descricao}
+            onChange={(e) => setDescricao(e.target.value)}
+            placeholder="Brinde"
+            className="h-9 w-48"
+          />
+          <Input
+            value={valor}
+            onChange={(e) => setValor(e.target.value)}
+            placeholder="Valor mínimo (R$)"
+            className="h-9 w-44"
+          />
+          <Button size="sm" onClick={adicionar} className="bg-[#1A56DB] hover:bg-[#1A44B4]">
+            Adicionar
+          </Button>
+        </div>
+      </div>
+    </V2Card>
   );
 }

@@ -7,7 +7,8 @@
 
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 import {
   IconArrowLeft,
   IconBrandWhatsapp,
@@ -415,6 +416,8 @@ function ClienteProfilePage() {
         </div>
       </section>
 
+      <IndicadaPor cliente={cliente} tenantId={tenantId as string} />
+
       {/* KPIs */}
       <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <KpiCard
@@ -688,5 +691,58 @@ function Field({ icon, label, value }: { icon: React.ReactNode; label: string; v
       </div>
       <p className="text-[13px] text-foreground mt-1">{value}</p>
     </div>
+  );
+}
+
+/** Quem indicou esta cliente. Quando ela fizer a primeira compra, as duas ganham crédito. */
+function IndicadaPor({ cliente, tenantId }: { cliente: any; tenantId: string }) {
+  const qc = useQueryClient();
+  const { data: outras = [] } = useQuery({
+    queryKey: ["clientes-indicadoras", tenantId],
+    enabled: !!tenantId,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("clientes")
+        .select("id, nome")
+        .eq("tenant_id", tenantId)
+        .order("nome")
+        .limit(500);
+      return (data as any[]) ?? [];
+    },
+  });
+  const jaPago = !!cliente.indicacao_credito_em;
+  const trocar = async (valor: string) => {
+    const { error } = await supabase
+      .from("clientes")
+      .update({ indicado_por: valor || null } as any)
+      .eq("id", cliente.id);
+    if (error) return toast.error(error.message);
+    toast.success("Indicação salva.");
+    qc.invalidateQueries({ queryKey: ["cliente-profile"] });
+  };
+  return (
+    <section className="flex flex-wrap items-center gap-3 rounded-xl border border-[#E4E7EC] bg-white px-4 py-3 text-sm">
+      <span className="font-medium text-[#101828]">Indicada por</span>
+      <select
+        disabled={jaPago}
+        defaultValue={cliente.indicado_por ?? ""}
+        onChange={(e) => trocar(e.target.value)}
+        className="h-9 min-w-[220px] rounded-lg border border-[#D0D5DD] bg-white px-2"
+      >
+        <option value="">Ninguém</option>
+        {(outras as any[])
+          .filter((o) => o.id !== cliente.id)
+          .map((o) => (
+            <option key={o.id} value={o.id}>
+              {o.nome}
+            </option>
+          ))}
+      </select>
+      <span className="text-[#667085]">
+        {jaPago
+          ? "Crédito de R$ 20,00 já concedido às duas."
+          : "Na primeira compra desta cliente, as duas ganham R$ 20,00 de crédito."}
+      </span>
+    </section>
   );
 }

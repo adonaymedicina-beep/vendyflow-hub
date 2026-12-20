@@ -108,7 +108,7 @@ function ComprasPage() {
       const { data, error } = await supabase
         .from("compras")
         .select(
-          "id, data_compra, valor_total_cents, possui_documento_fiscal, numero_nota_fiscal, processada, fornecedor:fornecedores(nome)",
+          "id, data_compra, valor_total_cents, possui_documento_fiscal, numero_nota_fiscal, processada, status, previsao_chegada, fornecedor:fornecedores(nome)",
         )
         .eq("tenant_id", tenantId!)
         .order("data_compra", { ascending: false })
@@ -117,6 +117,19 @@ function ComprasPage() {
       return data ?? [];
     },
   });
+
+  const qcPage = useQueryClient();
+  const receber = async (id: string) => {
+    const { error } = await supabase.rpc("fn_registrar_entrada_compra", { p_compra_id: id });
+    if (error) return toast.error(error.message);
+    await supabase
+      .from("compras")
+      .update({ status: "recebida" } as any)
+      .eq("id", id);
+    toast.success("Mercadoria recebida e estoque atualizado.");
+    qcPage.invalidateQueries({ queryKey: ["compras"] });
+    qcPage.invalidateQueries({ queryKey: ["produtos"] });
+  };
 
   return (
     <div className="space-y-5">
@@ -166,6 +179,23 @@ function ComprasPage() {
                   <span className="font-semibold">{brl(c.valor_total_cents ?? 0)}</span>,
                   c.processada ? (
                     <Pill tone="green">Recebido</Pill>
+                  ) : c.status === "a_caminho" ? (
+                    <div className="flex flex-col items-start gap-1">
+                      <Pill tone="blue">A caminho</Pill>
+                      {c.previsao_chegada && (
+                        <span className="text-[11px] text-[#667085]">
+                          até{" "}
+                          {new Date(c.previsao_chegada + "T12:00:00").toLocaleDateString("pt-BR")}
+                        </span>
+                      )}
+                      <button
+                        type="button"
+                        className="text-[12px] font-medium text-[#1A56DB] hover:underline"
+                        onClick={() => receber(c.id)}
+                      >
+                        Marcar como recebida
+                      </button>
+                    </div>
                   ) : (
                     <Pill tone="amber">Pendente</Pill>
                   ),
@@ -264,6 +294,8 @@ function NovaCompraDialog({
   const [numeroNF, setNumeroNF] = React.useState("");
   const [chaveAcesso, setChaveAcesso] = React.useState("");
   const [observacoes, setObservacoes] = React.useState("");
+  const [aCaminho, setACaminho] = React.useState(false);
+  const [previsao, setPrevisao] = React.useState("");
   const [itens, setItens] = React.useState<CompraItemDraft[]>([]);
 
   const total = itens.reduce((s, i) => s + i.quantidade * i.custo_unitario_cents, 0);
@@ -293,7 +325,9 @@ function NovaCompraDialog({
           valor_total_cents: total,
           observacoes: observacoes || null,
           usuario_id: user?.id ?? null,
-        })
+          status: aCaminho ? "a_caminho" : "recebida",
+          previsao_chegada: aCaminho && previsao ? previsao : null,
+        } as any)
         .select("id")
         .single();
       if (e1) throw e1;
@@ -309,6 +343,7 @@ function NovaCompraDialog({
       );
       if (e2) throw e2;
 
+      if (aCaminho) return null;
       const { data: rpcData, error: e3 } = await supabase.rpc("fn_registrar_entrada_compra", {
         p_compra_id: compra.id,
       });
@@ -316,7 +351,9 @@ function NovaCompraDialog({
       return rpcData;
     },
     onSuccess: () => {
-      toast.success("Compra registrada e estoque atualizado.");
+      toast.success(
+        aCaminho ? "Pedido registrado como a caminho." : "Compra registrada e estoque atualizado.",
+      );
       qc.invalidateQueries({ queryKey: ["compras"] });
       qc.invalidateQueries({ queryKey: ["produtos"] });
       onOpenChange(false);
@@ -335,6 +372,28 @@ function NovaCompraDialog({
 
         <div className="space-y-5">
           <FornecedorSelector tenantId={tenantId} value={fornecedorId} onChange={setFornecedorId} />
+
+          <div className="flex flex-wrap items-center gap-4 rounded-lg border border-[#E4E7EC] px-3 py-2 text-sm">
+            <label className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                checked={aCaminho}
+                onChange={(e) => setACaminho(e.target.checked)}
+              />
+              Mercadoria ainda a caminho (não dar entrada no estoque agora)
+            </label>
+            {aCaminho && (
+              <label className="flex items-center gap-2">
+                Chega em
+                <input
+                  type="date"
+                  value={previsao}
+                  onChange={(e) => setPrevisao(e.target.value)}
+                  className="rounded border border-[#D0D5DD] px-2 py-1"
+                />
+              </label>
+            )}
+          </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>

@@ -60,7 +60,7 @@ function EstoqueInteligente() {
       const { data, error } = await supabase
         .from("estoque_classificacao")
         .select(
-          "id, recomendacao, classificacao, justificativa, estoque_atual, vendas_30d, giro_dias, calculado_em, produtos(nome)",
+          "id, recomendacao, classificacao, justificativa, estoque_atual, vendas_30d, giro_dias, calculado_em, produtos(nome, fornecedor_id)",
         )
         .eq("tenant_id", tenantId!)
         .order("calculado_em", { ascending: false });
@@ -68,6 +68,36 @@ function EstoqueInteligente() {
       return data ?? [];
     },
   });
+
+  const { data: fornecedores = [] } = useQuery({
+    queryKey: ["fornecedores-prazo", tenantId],
+    enabled: !!tenantId,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("fornecedores")
+        .select("id, nome, prazo_entrega_dias")
+        .eq("tenant_id", tenantId!)
+        .order("nome");
+      return (data as any[]) ?? [];
+    },
+  });
+  const prazoDe = (fid?: string | null) =>
+    (fornecedores as any[]).find((f) => f.id === fid)?.prazo_entrega_dias as
+      number | null | undefined;
+  const salvarPrazo = async (id: string, dias: number | null) => {
+    const { error } = await supabase
+      .from("fornecedores")
+      .update({ prazo_entrega_dias: dias } as any)
+      .eq("id", id);
+    if (error) return toast.error(error.message);
+    qc.invalidateQueries({ queryKey: ["fornecedores-prazo", tenantId] });
+    toast.success("Prazo salvo.");
+  };
+  const diasRestantes = (rec: any) => {
+    const porDia = (Number(rec.vendas_30d) || 0) / 30;
+    if (porDia <= 0) return null;
+    return Math.floor((Number(rec.estoque_atual) || 0) / porDia);
+  };
 
   const recalcular = useMutation({
     mutationFn: async () => {
@@ -198,6 +228,7 @@ function EstoqueInteligente() {
               ["Produto", "1.3fr"],
               ["Estoque", "80px"],
               ["Vendas 30 dias", "110px"],
+              ["Acaba em", "130px"],
               ["Sugestão", "130px"],
               ["Motivo", "1.4fr"],
             ]}
@@ -214,6 +245,22 @@ function EstoqueInteligente() {
                 </span>,
                 <span>{rec.estoque_atual}</span>,
                 <span>{rec.vendas_30d}</span>,
+                (() => {
+                  const d = diasRestantes(rec);
+                  if (d === null) return <span className="text-[#667085]">sem giro</span>;
+                  const prazo = prazoDe((rec.produtos as any)?.fornecedor_id);
+                  const aperta = prazo != null && d <= prazo;
+                  return (
+                    <span className={aperta ? "font-semibold text-[#B42318]" : ""}>
+                      {d} dias
+                      {prazo != null && (
+                        <span className="block text-[11px] font-normal text-[#667085]">
+                          fornecedor leva {prazo}d{aperta ? " · peça já" : ""}
+                        </span>
+                      )}
+                    </span>
+                  );
+                })(),
                 <Pill
                   tone={
                     rec.recomendacao === "repor_urgente"
@@ -231,6 +278,34 @@ function EstoqueInteligente() {
               ],
             }))}
           />
+        )}
+      </V2Card>
+
+      <V2Card title="Prazo de entrega dos fornecedores" right="usado no aviso “peça já”">
+        {(fornecedores as any[]).length === 0 ? (
+          <p className="py-4 text-sm text-[#667085]">Nenhum fornecedor cadastrado ainda.</p>
+        ) : (
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {(fornecedores as any[]).map((f) => (
+              <label key={f.id} className="flex items-center justify-between gap-2 text-sm">
+                <span className="truncate">{f.nome}</span>
+                <span className="flex items-center gap-1">
+                  <input
+                    type="number"
+                    min={0}
+                    defaultValue={f.prazo_entrega_dias ?? ""}
+                    onBlur={(e) => {
+                      const v = parseInt(e.target.value, 10);
+                      const novo = Number.isFinite(v) && v >= 0 ? v : null;
+                      if (novo !== (f.prazo_entrega_dias ?? null)) salvarPrazo(f.id, novo);
+                    }}
+                    className="h-8 w-16 rounded border border-[#D0D5DD] px-2 text-center"
+                  />
+                  dias
+                </span>
+              </label>
+            ))}
+          </div>
         )}
       </V2Card>
     </div>

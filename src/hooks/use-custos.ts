@@ -22,6 +22,8 @@ export interface Custo {
   valor: number;
   ordem: number;
   ativo: boolean;
+  dia_vencimento?: number | null;
+  pago_em?: string | null;
 }
 
 const SEED_DEFAULTS: Array<{ nome: string; tipo: CustoTipo; ordem: number }> = [
