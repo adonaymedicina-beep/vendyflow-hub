@@ -535,7 +535,7 @@ export function ProdutoForm({ open, onOpenChange, onSuccess, produto, page }: Pr
   const blocoMargem = (
     <>
       {/* Margem e etiqueta */}
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <div className={page ? "grid grid-cols-1 gap-4" : "grid grid-cols-1 gap-4 md:grid-cols-2"}>
         <div className="rounded-xl border border-[#E4E7EC] bg-[#F6F7F9] p-4">
           <div className="text-[13px] font-medium text-[#344054]">Margem</div>
           {margem === null ? (
