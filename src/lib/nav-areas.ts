@@ -54,7 +54,7 @@ export const NAV_AREAS: NavArea[] = [
     tabs: [
       { titulo: "Catálogo", href: "/app/produtos" },
       { titulo: "Compras", href: "/app/compras" },
-      { titulo: "Contagem", href: "/app/conferencia", tambem: ["/app/estoque/auditoria"] },
+      { titulo: "Contagem", href: "/app/estoque/auditoria", tambem: ["/app/conferencia"] },
       { titulo: "Lotes", href: "/app/estoque/lotes" },
       { titulo: "Transferências", href: "/app/estoque/transferencias" },
       { titulo: "Histórico", href: "/app/estoque/historico" },

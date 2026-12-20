@@ -15,6 +15,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/hooks/use-tenant";
+import { PageHeader, StatStrip } from "@/components/layout/v2";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -543,30 +544,23 @@ function HistoricoProduto() {
         </div>
       </div>
 
-      {/* Header do produto */}
-      <div className="bg-white border border-slate-200 rounded-xl p-5 md:p-6">
-        <div className="flex flex-col lg:flex-row gap-5">
-          <div className="w-28 h-28 lg:w-32 lg:h-32 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center shrink-0 overflow-hidden">
+      <PageHeader
+        title={produto.nome}
+        sub={produto.descricao || "Ficha completa: dados, vendas, estoque e preços deste produto."}
+        actions={<div className="flex items-center gap-2">{statusBadge}</div>}
+      />
+
+      <div className="rounded-xl border border-[#E4E7EC] bg-white p-5">
+        <div className="flex flex-col gap-5 lg:flex-row">
+          <div className="flex h-28 w-28 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#E4E7EC] bg-[#F6F7F9] lg:h-32 lg:w-32">
             {fotoUrl ? (
-              <img src={fotoUrl} alt={produto.nome} className="w-full h-full object-cover" />
+              <img src={fotoUrl} alt={produto.nome} className="h-full w-full object-cover" />
             ) : (
-              <ImageIcon className="w-12 h-12 text-slate-300" />
+              <ImageIcon className="h-12 w-12 text-slate-300" />
             )}
           </div>
-          <div className="flex-1 min-w-0">
-            <div className="flex flex-wrap items-center gap-2 mb-2">
-              {statusBadge}
-              <Badge variant="outline" className="font-medium text-slate-600">
-                Dossiê completo
-              </Badge>
-            </div>
-            <h1 className="text-2xl lg:text-3xl font-bold tracking-tight text-slate-900 mb-1">
-              {produto.nome}
-            </h1>
-            {produto.descricao && (
-              <p className="text-sm text-slate-500 mb-4 line-clamp-2">{produto.descricao}</p>
-            )}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-4">
+          <div className="min-w-0 flex-1">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 ">
               <Info icon={Tag} label="SKU" value={produto.sku || "—"} />
               <Info
                 icon={Barcode}
@@ -592,81 +586,70 @@ function HistoricoProduto() {
         </div>
       </div>
 
-      {/* Cards de resumo */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <Kpi
-          icon={ShoppingCart}
-          label="Qtd vendida"
-          value={`${stats.vendidas}`}
-          color="text-blue-600"
-        />
-        <Kpi
-          icon={DollarSign}
-          label="Faturado"
-          value={brl(stats.faturado)}
-          color="text-slate-900"
-        />
-        <Kpi
-          icon={TrendingUp}
-          label="Lucro estimado"
-          value={brl(stats.lucro)}
-          color="text-emerald-600"
-        />
-        <Kpi
-          icon={RotateCcw}
-          label="Devoluções"
-          value={`${devolucoes.length}`}
-          color="text-amber-600"
-        />
-        <Kpi icon={Boxes} label="Estoque atual" value={`${estoqueAtual}`} color="text-slate-900" />
-        <Kpi
-          icon={Activity}
-          label="Movimentações"
-          value={`${movs.length}`}
-          color="text-slate-900"
-        />
-        <Kpi
-          icon={TrendingUp}
-          label="Giro"
-          value={estoqueAtual > 0 ? `${(stats.vendidas / estoqueAtual).toFixed(2)}x` : "—"}
-          color="text-slate-900"
-        />
-        <Kpi
-          icon={Clock}
-          label="Última mov."
-          value={dtShort(stats.ultimaMov)}
-          color="text-slate-900"
-        />
-      </div>
+      <StatStrip
+        items={[
+          ["Qtd vendida", `${stats.vendidas}`],
+          ["Faturado", brl(stats.faturado)],
+          ["Lucro estimado", brl(stats.lucro)],
+          ["Devoluções", `${devolucoes.length}`],
+          ["Estoque atual", `${estoqueAtual}`, `${movs.length} movimentações`],
+          [
+            "Giro",
+            estoqueAtual > 0 ? `${(stats.vendidas / estoqueAtual).toFixed(2)}x` : "—",
+            `última mov. ${dtShort(stats.ultimaMov)}`,
+          ],
+        ]}
+      />
 
       {/* Tabs */}
       <Tabs value={tab} onValueChange={setTab} className="space-y-4">
-        <TabsList className="bg-white border border-slate-200 p-1 h-11 rounded-xl flex-wrap justify-start">
-          <TabsTrigger value="timeline" className="rounded-lg font-medium gap-2">
+        <TabsList className="h-11 flex-wrap justify-start rounded-none border-b border-[#E4E7EC] bg-transparent p-0">
+          <TabsTrigger
+            value="timeline"
+            className="gap-2 rounded-none border-b-2 border-transparent px-4 font-medium text-[#475467] shadow-none data-[state=active]:border-[#1A56DB] data-[state=active]:bg-transparent data-[state=active]:text-[#101828] data-[state=active]:shadow-none"
+          >
             <History className="w-4 h-4" />
             Timeline
           </TabsTrigger>
-          <TabsTrigger value="vendas" className="rounded-lg font-medium gap-2">
+          <TabsTrigger
+            value="vendas"
+            className="gap-2 rounded-none border-b-2 border-transparent px-4 font-medium text-[#475467] shadow-none data-[state=active]:border-[#1A56DB] data-[state=active]:bg-transparent data-[state=active]:text-[#101828] data-[state=active]:shadow-none"
+          >
             <ShoppingCart className="w-4 h-4" />
             Vendas
           </TabsTrigger>
-          <TabsTrigger value="devolucoes" className="rounded-lg font-medium gap-2">
+          <TabsTrigger
+            value="devolucoes"
+            className="gap-2 rounded-none border-b-2 border-transparent px-4 font-medium text-[#475467] shadow-none data-[state=active]:border-[#1A56DB] data-[state=active]:bg-transparent data-[state=active]:text-[#101828] data-[state=active]:shadow-none"
+          >
             <RotateCcw className="w-4 h-4" />
             Devoluções
           </TabsTrigger>
-          <TabsTrigger value="estoque" className="rounded-lg font-medium gap-2">
+          <TabsTrigger
+            value="estoque"
+            className="gap-2 rounded-none border-b-2 border-transparent px-4 font-medium text-[#475467] shadow-none data-[state=active]:border-[#1A56DB] data-[state=active]:bg-transparent data-[state=active]:text-[#101828] data-[state=active]:shadow-none"
+          >
             <Boxes className="w-4 h-4" />
             Estoque
           </TabsTrigger>
-          <TabsTrigger value="precos" className="rounded-lg font-medium gap-2">
+          <TabsTrigger
+            value="precos"
+            className="gap-2 rounded-none border-b-2 border-transparent px-4 font-medium text-[#475467] shadow-none data-[state=active]:border-[#1A56DB] data-[state=active]:bg-transparent data-[state=active]:text-[#101828] data-[state=active]:shadow-none"
+          >
             <DollarSign className="w-4 h-4" />
             Preços
           </TabsTrigger>
-          <TabsTrigger value="auditoria" className="rounded-lg font-medium gap-2">
+          <TabsTrigger
+            value="auditoria"
+            className="gap-2 rounded-none border-b-2 border-transparent px-4 font-medium text-[#475467] shadow-none data-[state=active]:border-[#1A56DB] data-[state=active]:bg-transparent data-[state=active]:text-[#101828] data-[state=active]:shadow-none"
+          >
             <ClipboardCheck className="w-4 h-4" />
             Auditoria
           </TabsTrigger>
-          <TabsTrigger value="graficos" className="rounded-lg font-medium gap-2">
+          <TabsTrigger
+            value="graficos"
+            className="gap-2 rounded-none border-b-2 border-transparent px-4 font-medium text-[#475467] shadow-none data-[state=active]:border-[#1A56DB] data-[state=active]:bg-transparent data-[state=active]:text-[#101828] data-[state=active]:shadow-none"
+          >
             <TrendingUp className="w-4 h-4" />
             Indicadores
           </TabsTrigger>

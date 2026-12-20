@@ -10,6 +10,7 @@
  *  - Botões/ícones sem ação implementada são marcados com "SEM FUNÇÃO".
  */
 
+import { PageHeader, StatStrip, V2Card, Pill, GridTable } from "@/components/layout/v2";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -127,127 +128,189 @@ function AuditoriaPage() {
   const emAndamento = contagens.filter((c) => c.status !== "concluida" && c.status !== "cancelada");
   const finalizadas = contagens.filter((c) => c.status === "concluida" || c.status === "cancelada");
 
+  const [filtro, setFiltro] = useState<"andamento" | "finalizadas">("andamento");
+  const lista = filtro === "andamento" ? emAndamento : finalizadas;
+  const contadas = emAndamento.reduce((n, c) => n + (c.total_itens_contados || 0), 0);
+  const esperadas = emAndamento.reduce((n, c) => n + (c.total_itens_esperados || 0), 0);
+  const difs = emAndamento.reduce((n, c) => n + (c.total_divergencias || 0), 0);
+  const ultima = contagens.find((c) => c.status === "concluida");
+  const diasUltima = ultima?.finalizado_em
+    ? Math.max(0, Math.round((Date.now() - new Date(ultima.finalizado_em).getTime()) / 86_400_000))
+    : null;
+
   return (
     <div className="space-y-5">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1>Contagem</h1>
-          <p className="text-sm text-[#475467]">
-            Contagem física com bipagem dupla para eliminar erros.
-          </p>
-        </div>
-        <Dialog open={open} onOpenChange={setOpen}>
-          <DialogTrigger asChild>
-            <Button>
-              <Plus className="w-4 h-4 mr-2" /> Nova Contagem
-            </Button>
-          </DialogTrigger>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Nova Auditoria</DialogTitle>
-            </DialogHeader>
-            <div className="space-y-3">
-              <div>
-                <Label>Nome / Identificação</Label>
-                <Input
-                  value={novoNome}
-                  onChange={(e) => setNovoNome(e.target.value)}
-                  placeholder="Ex.: Inventário Junho/2026"
-                />
-              </div>
-              <div>
-                <Label>Loja</Label>
-                <select
-                  className="w-full border rounded p-2 bg-background"
-                  value={novaLoja}
-                  onChange={(e) => setNovaLoja(e.target.value)}
-                >
-                  {lojas.map((l) => (
-                    <option key={l.id} value={l.id}>
-                      {l.nome}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-            <DialogFooter>
-              <Button onClick={criar}>Criar e iniciar</Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
-      </div>
-
-      <Tabs defaultValue="andamento">
-        <TabsList>
-          <TabsTrigger value="andamento">Em andamento ({emAndamento.length})</TabsTrigger>
-          <TabsTrigger value="finalizadas">Finalizadas ({finalizadas.length})</TabsTrigger>
-        </TabsList>
-        <TabsContent value="andamento">
-          <ListaContagens lista={emAndamento} onOpen={setAtiva} />
-        </TabsContent>
-        <TabsContent value="finalizadas">
-          <ListaContagens lista={finalizadas} onOpen={setAtiva} />
-        </TabsContent>
-      </Tabs>
-    </div>
-  );
-}
-
-function ListaContagens({ lista, onOpen }: { lista: Contagem[]; onOpen: (c: Contagem) => void }) {
-  if (!lista.length)
-    return <p className="text-sm text-muted-foreground p-6 text-center">Nenhuma contagem.</p>;
-  return (
-    <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
-      {lista.map((c) => {
-        const pct =
-          c.total_itens_esperados > 0
-            ? (c.total_itens_contados / c.total_itens_esperados) * 100
-            : 0;
-        return (
-          <Card
-            key={c.id}
-            className="cursor-pointer hover:border-primary transition-colors"
-            onClick={() => onOpen(c)}
-          >
-            <CardHeader className="pb-2">
-              <div className="flex items-start justify-between">
-                <CardTitle className="text-base">{c.nome}</CardTitle>
-                <StatusBadge status={c.status} />
-              </div>
-              <CardDescription>
-                {c.lojas?.nome} · {new Date(c.iniciado_em).toLocaleDateString()}
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-2">
-              <div className="flex justify-between text-xs">
-                <span>Progresso</span>
-                <span>
-                  {c.total_itens_contados}/{c.total_itens_esperados || "—"}
-                </span>
-              </div>
-              <Progress value={pct} />
-              {c.total_divergencias > 0 && (
-                <div className="text-xs text-amber-600 flex items-center gap-1">
-                  <AlertTriangle className="w-3 h-3" /> {c.total_divergencias} divergência(s)
+      <PageHeader
+        title="Contagem de estoque"
+        sub="Uma tela só para contar, conferir e ajustar. A bipagem dupla é um modo, não outra tela."
+        actions={
+          <Dialog open={open} onOpenChange={setOpen}>
+            <DialogTrigger asChild>
+              <Button className="h-10 rounded-lg text-white" style={{ background: "#1A56DB" }}>
+                <Plus className="mr-2 h-4 w-4" /> Nova contagem
+              </Button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Nova Auditoria</DialogTitle>
+              </DialogHeader>
+              <div className="space-y-3">
+                <div>
+                  <Label>Nome / Identificação</Label>
+                  <Input
+                    value={novoNome}
+                    onChange={(e) => setNovoNome(e.target.value)}
+                    placeholder="Ex.: Inventário Junho/2026"
+                  />
                 </div>
-              )}
-            </CardContent>
-          </Card>
-        );
-      })}
+                <div>
+                  <Label>Loja</Label>
+                  <select
+                    className="w-full border rounded p-2 bg-background"
+                    value={novaLoja}
+                    onChange={(e) => setNovaLoja(e.target.value)}
+                  >
+                    {lojas.map((l) => (
+                      <option key={l.id} value={l.id}>
+                        {l.nome}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+              <DialogFooter>
+                <Button onClick={criar}>Criar e iniciar</Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+        }
+      />
+
+      <StatStrip
+        items={[
+          [
+            "Peças contadas",
+            String(contadas),
+            esperadas > 0 ? `de ${esperadas}` : "nas contagens abertas",
+          ],
+          ["Diferenças", String(difs), "para conferir"],
+          ["Contagens abertas", String(emAndamento.length)],
+          ["Última completa", diasUltima === null ? "—" : `há ${diasUltima} dias`],
+        ]}
+      />
+
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[1.7fr_1fr]">
+        <V2Card
+          title="Contagens"
+          right={
+            <div className="flex gap-1.5">
+              {(
+                [
+                  ["andamento", `Em andamento (${emAndamento.length})`],
+                  ["finalizadas", `Finalizadas (${finalizadas.length})`],
+                ] as const
+              ).map(([k, l]) => (
+                <button
+                  key={k}
+                  type="button"
+                  onClick={() => setFiltro(k)}
+                  className={
+                    "rounded-full border px-3 py-1 text-xs font-medium " +
+                    (filtro === k
+                      ? "border-[#101828] bg-[#101828] text-white"
+                      : "border-[#D0D5DD] bg-white text-[#344054]")
+                  }
+                >
+                  {l}
+                </button>
+              ))}
+            </div>
+          }
+        >
+          <GridTable
+            cols={[
+              ["Contagem", "1.4fr"],
+              ["Loja", "1fr"],
+              ["Progresso", "1.1fr"],
+              ["Diferenças", "90px"],
+              ["Etapa", "110px"],
+            ]}
+            empty="Nenhuma contagem."
+            onRow={(k) => {
+              const c = lista.find((x) => x.id === k);
+              if (c) setAtiva(c);
+            }}
+            rows={lista.map((c) => {
+              const pct =
+                c.total_itens_esperados > 0
+                  ? Math.min(100, (c.total_itens_contados / c.total_itens_esperados) * 100)
+                  : 0;
+              return {
+                key: c.id,
+                cells: [
+                  <span key="n" className="font-semibold">
+                    {c.nome}
+                  </span>,
+                  c.lojas?.nome ?? "—",
+                  <div key="p" className="flex items-center gap-2">
+                    <div className="h-2 flex-1 overflow-hidden rounded-full bg-[#F2F4F7]">
+                      <div className="h-full bg-[#1A56DB]" style={{ width: `${pct}%` }} />
+                    </div>
+                    <span className="text-xs tabular-nums text-[#667085]">
+                      {c.total_itens_contados}/{c.total_itens_esperados || "—"}
+                    </span>
+                  </div>,
+                  c.total_divergencias > 0 ? (
+                    <Pill key="d" tone="amber">
+                      {c.total_divergencias}
+                    </Pill>
+                  ) : (
+                    "0"
+                  ),
+                  <StatusBadge key="s" status={c.status} />,
+                ],
+              };
+            })}
+          />
+        </V2Card>
+
+        <div className="space-y-4">
+          <V2Card title="Como funciona a bipagem dupla">
+            <p className="text-sm text-[#475467]">
+              Na 1ª passada você conta cada peça uma vez. Na 2ª, conta de novo do zero. O sistema
+              mostra só as diferenças entre as duas, você confere e só então o estoque é ajustado.
+            </p>
+          </V2Card>
+          <V2Card title="Última contagem completa">
+            {ultima ? (
+              <>
+                <div className="text-[26px] font-semibold">
+                  {diasUltima === 0 ? "hoje" : `há ${diasUltima} dias`}
+                </div>
+                <div className="mt-1 text-[13px] text-[#667085]">
+                  {ultima.nome} · {ultima.total_itens_contados} peças contadas,{" "}
+                  {ultima.total_divergencias} diferenças.
+                </div>
+              </>
+            ) : (
+              <p className="text-sm text-[#667085]">Nenhuma contagem concluída ainda.</p>
+            )}
+          </V2Card>
+        </div>
+      </div>
     </div>
   );
 }
 
 function StatusBadge({ status }: { status: string }) {
-  const map: Record<string, { label: string; v: any }> = {
-    em_andamento: { label: "1ª bipagem", v: "default" },
-    bipagem_2: { label: "2ª bipagem", v: "secondary" },
-    concluida: { label: "Concluída", v: "outline" },
-    cancelada: { label: "Cancelada", v: "destructive" },
+  const map: Record<string, { label: string; tone: any }> = {
+    em_andamento: { label: "1ª bipagem", tone: "blue" },
+    bipagem_2: { label: "2ª bipagem", tone: "violet" },
+    concluida: { label: "Concluída", tone: "green" },
+    cancelada: { label: "Cancelada", tone: "red" },
   };
-  const it = map[status] || { label: status, v: "outline" };
-  return <Badge variant={it.v}>{it.label}</Badge>;
+  const it = map[status] || { label: status, tone: "gray" };
+  return <Pill tone={it.tone}>{it.label}</Pill>;
 }
 
 function ContagemDetail({ contagem, onBack }: { contagem: Contagem; onBack: () => void }) {
@@ -377,32 +440,45 @@ function ContagemDetail({ contagem, onBack }: { contagem: Contagem; onBack: () =
 
   return (
     <div className="space-y-5">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <Button variant="ghost" size="icon" onClick={onBack}>
-            <ArrowLeft className="w-4 h-4" />
-          </Button>
-          <div>
-            <h1 className="text-xl font-bold">{c.nome}</h1>
-            <p className="text-sm text-muted-foreground">
-              {itens.length} item(ns) · {totalDivergencia} unidade(s) de divergência
-            </p>
-          </div>
-        </div>
-        <div className="flex gap-2 items-center">
-          <StatusBadge status={c.status} />
-          {!readOnly && c.status === "em_andamento" && itens.length > 0 && (
-            <Button variant="secondary" onClick={iniciarFase2}>
-              <Play className="w-4 h-4 mr-2" /> Iniciar 2ª bipagem
+      <PageHeader
+        title={c.nome}
+        sub={`${itens.length} item(ns) · ${totalDivergencia} unidade(s) de divergência`}
+        actions={
+          <>
+            <Button variant="outline" className="h-10 gap-2 rounded-lg" onClick={onBack}>
+              <ArrowLeft className="h-4 w-4" /> Voltar
             </Button>
-          )}
-          {!readOnly && c.status === "bipagem_2" && (
-            <Button onClick={finalizar} disabled={divergencias.length > 0}>
-              <CheckCircle2 className="w-4 h-4 mr-2" /> Finalizar e ajustar estoque
-            </Button>
-          )}
-        </div>
-      </div>
+            <StatusBadge status={c.status} />
+            {!readOnly && c.status === "em_andamento" && itens.length > 0 && (
+              <Button variant="outline" className="h-10 rounded-lg" onClick={iniciarFase2}>
+                <Play className="mr-2 h-4 w-4" /> Iniciar 2ª bipagem
+              </Button>
+            )}
+            {!readOnly && c.status === "bipagem_2" && (
+              <Button
+                className="h-10 rounded-lg text-white"
+                style={{ background: "#1A56DB" }}
+                onClick={finalizar}
+                disabled={divergencias.length > 0}
+              >
+                <CheckCircle2 className="mr-2 h-4 w-4" /> Finalizar e ajustar estoque
+              </Button>
+            )}
+          </>
+        }
+      />
+
+      <StatStrip
+        items={[
+          ["Peças contadas", String(itens.length)],
+          ["Confirmadas", String(confirmados.length)],
+          ["Diferenças", String(divergencias.length), `${totalDivergencia} unidade(s)`],
+          [
+            "Etapa",
+            c.status === "bipagem_2" ? "2ª bipagem" : readOnly ? "Concluída" : "1ª bipagem",
+          ],
+        ]}
+      />
 
       {!readOnly && (
         <Card>
