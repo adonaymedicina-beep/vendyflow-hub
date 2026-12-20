@@ -11,6 +11,7 @@
  */
 
 import { createFileRoute } from "@tanstack/react-router";
+import { PageHeader, V2Card } from "@/components/layout/v2";
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -18,8 +19,6 @@ import { useTenant } from "@/hooks/use-tenant";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import {
   Dialog,
   DialogContent,
@@ -28,7 +27,7 @@ import {
   DialogFooter,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Building2, Plus, Pencil, Trash2, Star, Lock } from "lucide-react";
+import { Lock } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/app/configuracoes/lojas")({
@@ -143,136 +142,205 @@ function LojasPage() {
     },
   });
 
+  const inicioMes = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString();
+  const { data: rede } = useQuery({
+    queryKey: ["lojas-rede", tenantId, inicioMes],
+    enabled: !!tenantId,
+    queryFn: async () => {
+      const [{ data: prods }, { data: vendas }, { count: equipe }] = await Promise.all([
+        supabase
+          .from("produtos")
+          .select("loja_id, produto_variantes(estoque)")
+          .eq("tenant_id", tenantId!)
+          .eq("ativo", true)
+          .limit(5000),
+        supabase
+          .from("vendas")
+          .select("loja_id, total, status")
+          .eq("tenant_id", tenantId!)
+          .gte("created_at", inicioMes)
+          .limit(5000),
+        supabase
+          .from("funcionarios")
+          .select("id", { count: "exact", head: true })
+          .eq("tenant_id", tenantId!)
+          .eq("status", "ativo"),
+      ]);
+      return {
+        prods: (prods ?? []) as any[],
+        vendas: (vendas ?? []) as any[],
+        equipe: equipe ?? 0,
+      };
+    },
+  });
+
+  const principalId = lojasList.find((l) => l.is_principal)?.id ?? lojasList[0]?.id;
+  const estoquePorLoja = (id: string) =>
+    (rede?.prods ?? [])
+      .filter((p) => (p.loja_id ?? principalId) === id)
+      .reduce(
+        (n, p) =>
+          n + (p.produto_variantes ?? []).reduce((m: number, v: any) => m + (v.estoque ?? 0), 0),
+        0,
+      );
+  const vendasPorLoja = (id: string) =>
+    (rede?.vendas ?? [])
+      .filter((v) => v.status !== "cancelada" && (v.loja_id ?? principalId) === id)
+      .reduce((n, v) => n + (v.total ?? 0), 0);
+  const totalRede = lojasList.reduce((n, l) => n + vendasPorLoja(l.id), 0);
+  const comVendas = lojasList.filter((l) => vendasPorLoja(l.id) > 0).length;
+  const melhor = [...lojasList].sort((a, b) => vendasPorLoja(b.id) - vendasPorLoja(a.id))[0];
+  const brl = (c: number) =>
+    (c / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1>Lojas</h1>
-          <p className="text-sm text-[#475467]">
-            Gerencie suas unidades, estoques e configurações por loja.
-          </p>
-        </div>
-        <Dialog
-          open={dialogOpen}
-          onOpenChange={(o) => {
-            setDialogOpen(o);
-            if (!o) setEditing(null);
-          }}
-        >
-          <DialogTrigger asChild>
-            <Button disabled={!canCreateMore} className="gap-2">
-              <Plus className="w-4 h-4" />
-              Nova Loja
-            </Button>
-          </DialogTrigger>
-          <LojaDialog
-            editing={editing}
-            onSubmit={(payload) => upsertMut.mutate(payload)}
-            isSaving={upsertMut.isPending}
-          />
-        </Dialog>
-      </div>
+    <div className="space-y-5">
+      <PageHeader
+        title="Lojas"
+        sub="Mais de uma loja na mesma conta, cada uma com seu estoque."
+        actions={
+          <Dialog
+            open={dialogOpen}
+            onOpenChange={(o) => {
+              setDialogOpen(o);
+              if (!o) setEditing(null);
+            }}
+          >
+            <DialogTrigger asChild>
+              <Button
+                disabled={!canCreateMore}
+                className="h-10 rounded-lg bg-[#1A56DB] font-semibold hover:bg-[#1A44B4]"
+              >
+                Nova loja
+              </Button>
+            </DialogTrigger>
+            <LojaDialog
+              key={editing?.id ?? "nova"}
+              editing={editing}
+              onSubmit={(payload) => upsertMut.mutate(payload)}
+              isSaving={upsertMut.isPending}
+            />
+          </Dialog>
+        }
+      />
 
       {!isMultiLoja && lojasList.length >= 1 && (
-        <Card className="border-amber-200 bg-amber-50 dark:bg-amber-950/20">
-          <CardContent className="p-4 flex items-center gap-3">
-            <Lock className="w-5 h-5 text-amber-600 shrink-0" />
-            <div className="text-sm">
-              <strong>Multi-loja é exclusivo do plano Empresarial.</strong> Faça upgrade para
-              cadastrar mais unidades.
-            </div>
-          </CardContent>
-        </Card>
+        <div className="flex items-center gap-3 rounded-lg bg-[#FFFAEB] px-4 py-3 text-sm text-[#B54708]">
+          <Lock className="h-4 w-4 shrink-0" />
+          <span>
+            <b>Multi-loja é exclusivo do plano Empresarial.</b> Faça upgrade para cadastrar mais
+            unidades.
+          </span>
+        </div>
       )}
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {isLoading && <p className="text-sm text-muted-foreground">Carregando...</p>}
-        {!isLoading && lojasList.length === 0 && (
-          <Card className="col-span-full">
-            <CardContent className="p-12 text-center">
-              <Building2 className="w-12 h-12 mx-auto text-muted-foreground mb-3" />
-              <p className="font-bold mb-1">Nenhuma loja cadastrada</p>
-              <p className="text-sm text-muted-foreground mb-4">
-                Cadastre sua primeira loja para começar.
-              </p>
-              <Button onClick={() => setDialogOpen(true)}>
-                <Plus className="w-4 h-4 mr-2" />
-                Cadastrar loja
-              </Button>
-            </CardContent>
-          </Card>
-        )}
-        {lojasList.map((loja) => (
-          <Card key={loja.id} className="relative">
-            <CardHeader className="pb-3">
-              <div className="flex items-start justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
-                    <Building2 className="w-5 h-5 text-primary" />
-                  </div>
-                  <div>
-                    <CardTitle className="text-base">{loja.nome}</CardTitle>
-                    <p className="text-xs text-muted-foreground">{loja.slug}</p>
-                  </div>
-                </div>
-                {loja.is_principal && (
-                  <Badge variant="secondary" className="gap-1">
-                    <Star className="w-3 h-3" /> Principal
-                  </Badge>
-                )}
-              </div>
-            </CardHeader>
-            <CardContent className="space-y-2 text-sm">
-              {loja.telefone_contato && (
-                <p>
-                  <span className="text-muted-foreground">Telefone:</span> {loja.telefone_contato}
-                </p>
-              )}
-              {loja.cnpj_especifico && (
-                <p>
-                  <span className="text-muted-foreground">CNPJ:</span> {loja.cnpj_especifico}
-                </p>
-              )}
-              <Badge variant={loja.ativa ? "default" : "outline"} className="text-[10px]">
-                {loja.ativa ? "Ativa" : "Inativa"}
-              </Badge>
+      <div className="grid items-start gap-4 lg:grid-cols-[1.6fr_1fr]">
+        <V2Card
+          title="Lojas da conta"
+          right={`${lojasList.length} ${lojasList.length === 1 ? "loja" : "lojas"}`}
+        >
+          {isLoading ? (
+            <p className="py-4 text-sm text-[#667085]">Carregando…</p>
+          ) : lojasList.length === 0 ? (
+            <p className="py-4 text-sm text-[#667085]">
+              Nenhuma loja cadastrada. Use “Nova loja” para começar.
+            </p>
+          ) : (
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="text-left text-xs text-[#667085]">
+                  <th className="pb-2 font-normal">Loja</th>
+                  <th className="pb-2 font-normal">Cidade</th>
+                  <th className="pb-2 font-normal">Equipe</th>
+                  <th className="pb-2 font-normal">Estoque</th>
+                  <th className="pb-2" />
+                </tr>
+              </thead>
+              <tbody>
+                {lojasList.map((loja) => (
+                  <tr key={loja.id} className="border-t border-[#EAECF0]">
+                    <td className="py-2.5 font-medium text-[#101828]">
+                      {loja.nome}
+                      {loja.is_principal && (
+                        <span className="ml-2 rounded-full bg-[#EEF3FF] px-2 py-0.5 text-xs font-semibold text-[#1A44B4]">
+                          Principal
+                        </span>
+                      )}
+                      {!loja.ativa && <span className="ml-2 text-xs text-[#667085]">inativa</span>}
+                    </td>
+                    <td className="py-2.5 text-[#475467]">{loja.endereco?.cidade ?? "—"}</td>
+                    <td className="py-2.5 text-[#475467]">
+                      {lojasList.length === 1 ? (rede?.equipe ?? "—") : "—"}
+                    </td>
+                    <td className="py-2.5 text-[#475467]">
+                      {rede ? `${estoquePorLoja(loja.id)} peças` : "—"}
+                    </td>
+                    <td className="space-x-3 py-2.5 text-right text-[13px]">
+                      <button
+                        type="button"
+                        className="font-medium text-[#1A56DB] hover:underline"
+                        onClick={() => {
+                          setEditing(loja);
+                          setDialogOpen(true);
+                        }}
+                      >
+                        Editar
+                      </button>
+                      {!loja.is_principal && (
+                        <>
+                          <button
+                            type="button"
+                            className="font-medium text-[#1A56DB] hover:underline"
+                            onClick={() => setPrincipalMut.mutate(loja.id)}
+                          >
+                            Tornar principal
+                          </button>
+                          <button
+                            type="button"
+                            className="font-medium text-[#B42318] hover:underline"
+                            onClick={() => {
+                              if (confirm(`Remover loja "${loja.nome}"?`))
+                                deleteMut.mutate(loja.id);
+                            }}
+                          >
+                            Remover
+                          </button>
+                        </>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </V2Card>
 
-              <div className="flex gap-2 pt-2 border-t">
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => {
-                    setEditing(loja);
-                    setDialogOpen(true);
-                  }}
-                >
-                  <Pencil className="w-3 h-3 mr-1" /> Editar
-                </Button>
-                {!loja.is_principal && (
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => setPrincipalMut.mutate(loja.id)}
-                  >
-                    <Star className="w-3 h-3 mr-1" /> Principal
-                  </Button>
-                )}
-                {!loja.is_principal && (
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    className="text-destructive hover:text-destructive"
-                    onClick={() => {
-                      if (confirm(`Remover loja "${loja.nome}"?`)) deleteMut.mutate(loja.id);
-                    }}
-                  >
-                    <Trash2 className="w-3 h-3" />
-                  </Button>
-                )}
+        <V2Card title="Visão da rede">
+          <div className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-[#E4E7EC] bg-[#E4E7EC]">
+            <div className="bg-white px-3.5 py-3">
+              <div className="text-[13px] text-[#475467]">Vendas do mês</div>
+              <div className="text-lg font-semibold text-[#101828]">{brl(totalRede)}</div>
+              <div className="text-xs text-[#667085]">
+                {comVendas} {comVendas === 1 ? "loja" : "lojas"}
               </div>
-            </CardContent>
-          </Card>
-        ))}
+            </div>
+            <div className="bg-white px-3.5 py-3">
+              <div className="text-[13px] text-[#475467]">Melhor loja</div>
+              <div className="truncate text-lg font-semibold text-[#101828]">
+                {melhor && totalRede > 0 ? melhor.nome : "—"}
+              </div>
+              <div className="text-xs text-[#667085]">
+                {melhor && totalRede > 0
+                  ? `${Math.round((vendasPorLoja(melhor.id) / totalRede) * 100)}% das vendas`
+                  : "sem vendas no mês"}
+              </div>
+            </div>
+          </div>
+          <div className="mt-3 rounded-lg bg-[#EEF3FF] px-3 py-2.5 text-xs text-[#1A44B4]">
+            Estoque, clientes e equipe de cada loja ficam separados. A dona vê tudo, a gerente só a
+            loja dela.
+          </div>
+        </V2Card>
       </div>
     </div>
   );

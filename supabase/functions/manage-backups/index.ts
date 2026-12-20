@@ -306,10 +306,12 @@ async function handleCleanupBackups(supabase, tenantId, cors: Record<string, str
 }
 
 async function handleBackupAllTenants(supabase, cors: Record<string, string>) {
-  const { data: tenants, error } = await supabase.from("tenants").select("id");
+  const { data: tenantsAll, error } = await supabase.from("tenants").select("id, settings");
 
   if (error) throw error;
 
+  // Respeita a preferência "Cópia automática todo dia" (Configurações > Backups).
+  const tenants = (tenantsAll ?? []).filter((t) => t.settings?.backup?.auto !== false);
   const results = [];
   for (const tenant of tenants) {
     try {

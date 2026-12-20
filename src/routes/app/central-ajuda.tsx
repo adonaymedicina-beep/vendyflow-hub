@@ -11,15 +11,11 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import {
   IconSearch,
-  IconArrowLeft,
-  IconChevronRight,
   IconClock,
   IconMapPin,
   IconThumbUp,
   IconThumbDown,
   IconMessageCircle,
-  IconTicket,
-  IconRocket,
   IconShoppingCart,
   IconBox,
   IconUsers,
@@ -35,6 +31,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/hooks/use-tenant";
 import { useAuth } from "@/contexts/AuthContext";
+import { PageHeader } from "@/components/layout/v2";
 
 export const Route = createFileRoute("/app/central-ajuda")({
   component: CentralAjudaPage,
@@ -73,8 +70,6 @@ const CATS: { id: CatId; nome: string; Icon: typeof IconShoppingCart }[] = [
   { id: "rh", nome: "RH & Equipe", Icon: IconUserHeart },
   { id: "config", nome: "Configurações", Icon: IconSettings },
 ];
-const catIcon = (id: CatId) => CATS.find((c) => c.id === id)?.Icon ?? IconBox;
-const catNome = (id: CatId) => CATS.find((c) => c.id === id)?.nome ?? "";
 
 const ARTIGOS: Artigo[] = [
   {
@@ -469,12 +464,8 @@ const ARTIGOS: Artigo[] = [
   },
 ];
 
-const POPULARES = ["pdv-venda", "fiscal-ativar", "prod-etiqueta", "crm-campanha"];
-const PRIMEIROS = ["pp-loja", "pp-produto", "pdv-venda", "pp-whats"];
-
 function CentralAjudaPage() {
   const [query, setQuery] = useState("");
-  const [cat, setCat] = useState<CatId | null>(null);
   const [artigo, setArtigo] = useState<Artigo | null>(null);
   const [chatOpen, setChatOpen] = useState(false);
   const [feedbackSaving, setFeedbackSaving] = useState(false);
@@ -508,7 +499,15 @@ function CentralAjudaPage() {
     toast.success(util ? "Obrigado pelo feedback!" : "Vamos melhorar este artigo.");
   }
 
-  const emLista = query.trim().length > 0 || cat !== null;
+  const CHIPS: { id: string; nome: string; cats: CatId[] | "pp" }[] = [
+    { id: "comecar", nome: "Começar", cats: "pp" },
+    { id: "vender", nome: "Vender", cats: ["pdv"] },
+    { id: "estoque", nome: "Estoque", cats: ["prod"] },
+    { id: "clientes", nome: "Clientes", cats: ["crm", "whats"] },
+    { id: "dinheiro", nome: "Dinheiro", cats: ["fin", "fiscal"] },
+    { id: "equipe", nome: "Equipe", cats: ["rh", "config"] },
+  ];
+  const [chip, setChip] = useState("comecar");
 
   const resultados = useMemo(() => {
     if (query.trim()) {
@@ -520,216 +519,102 @@ function CentralAjudaPage() {
           a.catLabel.toLowerCase().includes(q),
       );
     }
-    if (cat) return ARTIGOS.filter((a) => a.cat === cat);
-    return [];
-  }, [query, cat]);
-
-  const abrir = (id: string) => {
-    const a = ARTIGOS.find((x) => x.id === id);
-    if (a) setArtigo(a);
-  };
-  const voltar = () => {
-    setQuery("");
-    setCat(null);
-  };
+    const c = CHIPS.find((x) => x.id === chip)!;
+    return ARTIGOS.filter((a) =>
+      c.cats === "pp" ? a.catLabel === "Primeiros passos" : c.cats.includes(a.cat),
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [query, chip]);
 
   return (
     <div className="space-y-5">
-      {/* Cabeçalho */}
-      <div>
-        <h1>Central de ajuda</h1>
-        <p className="text-sm text-[#475467]">
-          Aprenda a usar o Vendy360 e descubra onde fazer cada coisa — sem abrir chamado.
-        </p>
-      </div>
-
-      {/* Hero de busca */}
-      <div className="rounded-[14px] border border-[#E3E0FB] p-7" style={{ background: "#EEF3FF" }}>
-        <div className="text-[17px] font-semibold text-[#1A44B4] mb-3.5">
-          Como podemos ajudar você hoje?
-        </div>
-        <div className="relative max-w-[560px]">
-          <IconSearch
-            className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-[#7B7B8A]"
-            stroke={2}
-          />
-          <input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Buscar: emitir nota, abrir caixa, criar campanha..."
-            className="w-full h-[50px] rounded-xl border border-[#E7E7EC] bg-white pl-[46px] pr-4 text-[15px] outline-none focus:border-[#1A56DB]"
-          />
-        </div>
-        <div className="flex items-center gap-2 flex-wrap mt-3.5">
-          <span className="text-xs text-[#7B7B8A] mr-0.5">Populares:</span>
-          {POPULARES.map((id) => {
-            const a = ARTIGOS.find((x) => x.id === id)!;
-            return (
-              <button
-                key={id}
-                onClick={() => abrir(id)}
-                className="rounded-full border border-[#E3E0FB] bg-white text-[#1A44B4] text-xs font-medium px-3 py-1.5 hover:bg-[#EEF3FF] transition-colors"
-              >
-                {a.titulo.replace(/^Como /, "").replace(/^Configure /, "Configurar ")}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {!emLista ? (
-        <>
-          {/* Primeiros passos */}
-          <section>
-            <SecTitle
-              icon={<IconRocket className="w-[15px] h-[15px]" stroke={2} />}
-              texto="Primeiros passos"
-            />
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5">
-              {PRIMEIROS.map((id, i) => {
-                const a = ARTIGOS.find((x) => x.id === id)!;
-                return (
-                  <button
-                    key={id}
-                    onClick={() => abrir(id)}
-                    className="text-left bg-white border border-[#E7E7EC] rounded-[14px] p-[18px] hover:border-[#CFC9FA] hover:bg-[#FCFBFF] transition-colors flex flex-col gap-2.5"
-                  >
-                    <span className="w-[26px] h-[26px] rounded-lg bg-[#EEF3FF] text-[#1A56DB] font-semibold text-[13px] flex items-center justify-center">
-                      {i + 1}
-                    </span>
-                    <span className="text-sm font-semibold leading-tight text-[#1A1A2E]">
-                      {
-                        [
-                          "Configure sua loja",
-                          "Cadastre um produto",
-                          "Faça sua 1ª venda",
-                          "Conecte o WhatsApp",
-                        ][i]
-                      }
-                    </span>
-                    <span className="text-xs text-[#7B7B8A] leading-snug">{a.resumo}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </section>
-
-          {/* Categorias */}
-          <section>
-            <SecTitle
-              icon={<IconBox className="w-[15px] h-[15px]" stroke={2} />}
-              texto="Navegue por tema"
-            />
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-3.5">
-              {CATS.map((c) => {
-                const n = ARTIGOS.filter((a) => a.cat === c.id).length;
-                const Icon = c.Icon;
-                return (
-                  <button
-                    key={c.id}
-                    onClick={() => {
-                      setCat(c.id);
-                      setQuery("");
-                    }}
-                    className="text-left bg-white border border-[#E7E7EC] rounded-[14px] p-[18px] hover:border-[#CFC9FA] hover:bg-[#FCFBFF] transition-colors flex items-center gap-3.5"
-                  >
-                    <span className="w-[42px] h-[42px] rounded-[11px] bg-[#EEF3FF] text-[#1A56DB] flex items-center justify-center shrink-0">
-                      <Icon className="w-5 h-5" stroke={1.8} />
-                    </span>
-                    <span>
-                      <span className="block text-sm font-semibold text-[#1A1A2E]">{c.nome}</span>
-                      <span className="block text-xs text-[#7B7B8A] mt-0.5">
-                        {n} artigo{n !== 1 ? "s" : ""}
-                      </span>
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </section>
-        </>
-      ) : (
-        /* Lista (busca ou categoria) */
-        <section>
-          <div className="flex items-center gap-3 mb-3.5 px-0.5">
-            <button
-              onClick={voltar}
-              className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#1A44B4] px-2.5 py-1.5 rounded-lg hover:bg-[#EEF3FF]"
-            >
-              <IconArrowLeft className="w-[15px] h-[15px]" stroke={2} /> Voltar
-            </button>
-            <h3 className="text-base font-semibold text-[#1A1A2E]">
-              {query.trim() ? `Resultados para "${query.trim()}"` : catNome(cat!)}
-            </h3>
-            <span className="text-[13px] text-[#7B7B8A]">
-              {resultados.length} artigo{resultados.length !== 1 ? "s" : ""}
-            </span>
-          </div>
-
-          <div className="bg-white border border-[#E7E7EC] rounded-[14px] overflow-hidden">
-            {resultados.length === 0 ? (
-              <div className="py-11 text-center text-sm text-[#7B7B8A]">
-                Nada encontrado. Tente outra palavra ou fale com o suporte abaixo.
-              </div>
-            ) : (
-              resultados.map((a) => {
-                const Icon = catIcon(a.cat);
-                return (
-                  <button
-                    key={a.id}
-                    onClick={() => setArtigo(a)}
-                    className="w-full text-left flex items-center gap-3.5 px-5 py-4 border-b border-[#E7E7EC] last:border-0 hover:bg-[#FAFAFD] transition-colors"
-                  >
-                    <span className="w-[34px] h-[34px] rounded-[9px] bg-[#EEF3FF] text-[#1A56DB] flex items-center justify-center shrink-0">
-                      <Icon className="w-[18px] h-[18px]" stroke={1.8} />
-                    </span>
-                    <span className="flex-1 min-w-0">
-                      <span className="block text-sm font-medium text-[#1A1A2E] truncate">
-                        {a.titulo}
-                      </span>
-                      <span className="block text-xs text-[#7B7B8A] truncate mt-0.5">
-                        {a.resumo}
-                      </span>
-                    </span>
-                    <span className="text-[11px] text-[#7B7B8A] flex items-center gap-1 shrink-0">
-                      <IconClock className="w-3.5 h-3.5" stroke={2} /> {a.min} min
-                    </span>
-                    <IconChevronRight className="w-4 h-4 text-[#C4C4CE] shrink-0" stroke={2} />
-                  </button>
-                );
-              })
-            )}
-          </div>
-        </section>
-      )}
-
-      {/* Rodapé de suporte */}
-      <div
-        className="rounded-[14px] border border-[#E7E5FB] p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
-        style={{ background: "#F8FAFF" }}
-      >
-        <div>
-          <h4 className="text-[15px] font-semibold text-[#1A1A2E]">
-            Não encontrou o que precisava?
-          </h4>
-          <p className="text-[13px] text-[#7B7B8A] mt-0.5">
-            Converse com nosso time no chat ou abra um chamado formal com anexos.
-          </p>
-        </div>
-        <div className="flex gap-2.5 shrink-0">
-          <button
-            onClick={() => setChatOpen(true)}
-            className="inline-flex items-center gap-2 h-[42px] px-4 rounded-[10px] border border-[#E7E7EC] bg-white text-sm font-semibold text-[#1A1A2E] hover:bg-[#F6F6F9]"
-          >
-            <IconMessageCircle className="w-4 h-4" stroke={1.8} /> Falar no chat
-          </button>
+      <PageHeader
+        title="Central de ajuda"
+        sub="Respostas curtas, com passo a passo e vídeo."
+        actions={
           <Link
             to="/app/chamados/novo"
-            className="inline-flex items-center gap-2 h-[42px] px-4 rounded-[10px] bg-[#1A56DB] hover:bg-[#4335d6] text-sm font-semibold text-white"
+            className="inline-flex h-10 items-center rounded-lg bg-[#1A56DB] px-4 text-sm font-semibold text-white hover:bg-[#1A44B4]"
           >
-            <IconTicket className="w-4 h-4" stroke={1.8} /> Abrir chamado
+            Abrir chamado
           </Link>
-        </div>
+        }
+      />
+
+      <div className="relative">
+        <IconSearch
+          className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#667085]"
+          stroke={2}
+        />
+        <input
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Qual é a sua dúvida?"
+          className="h-11 w-full rounded-lg border border-[#D0D5DD] bg-white pl-10 pr-4 text-sm outline-none focus:border-[#1A56DB]"
+        />
+      </div>
+
+      <div className="flex flex-wrap gap-2">
+        {CHIPS.map((c) => {
+          const on = !query.trim() && chip === c.id;
+          return (
+            <button
+              key={c.id}
+              onClick={() => {
+                setChip(c.id);
+                setQuery("");
+              }}
+              className={
+                "rounded-full border px-4 py-1.5 text-sm font-medium " +
+                (on
+                  ? "border-[#101828] bg-[#101828] text-white"
+                  : "border-[#D0D5DD] bg-white text-[#344054] hover:bg-[#F6F7F9]")
+              }
+            >
+              {c.nome}
+            </button>
+          );
+        })}
+      </div>
+
+      <section className="rounded-xl border border-[#E4E7EC] bg-white p-5">
+        <h3 className="mb-2 text-[15px] font-semibold text-[#101828]">
+          {query.trim() ? `Resultados para "${query.trim()}"` : "Mais lidos"}
+        </h3>
+        {resultados.length === 0 ? (
+          <p className="py-8 text-center text-sm text-[#667085]">
+            Nada encontrado. Tente outra palavra ou abra um chamado abaixo.
+          </p>
+        ) : (
+          resultados.map((a) => (
+            <button
+              key={a.id}
+              onClick={() => setArtigo(a)}
+              className="flex w-full items-center justify-between gap-3 border-t border-[#EAECF0] py-3.5 text-left first:border-0 hover:bg-[#FAFAFB]"
+            >
+              <span className="min-w-0 truncate text-sm font-medium text-[#101828]">
+                {a.titulo}
+              </span>
+              <span className="shrink-0 text-xs text-[#667085]">{a.min} min</span>
+            </button>
+          ))
+        )}
+      </section>
+
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-[#EEF3FF] px-4 py-3 text-[13px] text-[#1A44B4]">
+        <span>
+          Não achou?{" "}
+          <Link to="/app/chamados/novo" className="font-semibold underline">
+            Abra um chamado
+          </Link>{" "}
+          e respondemos pelo WhatsApp.
+        </span>
+        <button
+          onClick={() => setChatOpen(true)}
+          className="inline-flex items-center gap-1.5 font-semibold hover:underline"
+        >
+          <IconMessageCircle className="h-4 w-4" stroke={1.8} /> Falar no chat
+        </button>
       </div>
 
       {/* Painel do artigo */}
@@ -809,15 +694,6 @@ function CentralAjudaPage() {
           </div>
         </SheetContent>
       </Sheet>
-    </div>
-  );
-}
-
-function SecTitle({ icon, texto }: { icon: React.ReactNode; texto: string }) {
-  return (
-    <div className="flex items-center gap-2 text-[13px] font-semibold uppercase tracking-wide text-[#7B7B8A] mb-3 px-0.5">
-      {icon}
-      {texto}
     </div>
   );
 }

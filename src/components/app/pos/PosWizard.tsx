@@ -338,6 +338,7 @@ export const PosWizard = ({ modo = "classico" }: { modo?: "classico" | "novo" })
 
   // Brinde por meta: quanto falta, brindes liberados e o escolhido.
   const { data: brindesAtivos = [] } = useBrindesAtivos(tenantId);
+  const [pedidoDescontoId, setPedidoDescontoId] = useState<string | null>(null);
   const [brindeEscolhidoId, setBrindeEscolhidoId] = useState<string | "nenhum" | null>(null);
   const brindesLiberados = brindesAtivos.filter((b) => totalVenda >= b.valor_minimo);
   const proximoBrinde = brindesAtivos.find((b) => totalVenda < b.valor_minimo) ?? null;
@@ -424,6 +425,7 @@ export const PosWizard = ({ modo = "classico" }: { modo?: "classico" | "novo" })
     setVendedoresSelecionados([]);
     setDescontoVenda({ tipo: "percent", valor: 0 });
     setBrindeEscolhidoId(null);
+    setPedidoDescontoId(null);
     setObservacao("");
     setVendaNumero(null);
     setVendaId(null);
@@ -576,6 +578,7 @@ export const PosWizard = ({ modo = "classico" }: { modo?: "classico" | "novo" })
         observacao,
         cupom_id: cupomAplicado?.id ?? null,
         idempotency_key: idempotencyKey,
+        pedido_desconto_id: pedidoDescontoId,
         desconto_tipo: descontoVenda.tipo === "percent" ? "percent" : "reais",
         desconto_valor: descontoVenda.valor,
         itens: cart.map((i: any) => ({
@@ -682,7 +685,28 @@ export const PosWizard = ({ modo = "classico" }: { modo?: "classico" | "novo" })
       void reportErrorClient("pdv.finalizar_venda", err, { tenant_id: tenantId });
       const msg =
         err?.message || err?.hint || err?.details || "Erro desconhecido ao finalizar a venda.";
-      if (msg.includes("Feature PDV")) {
+      if (msg.includes("excede o limite do cargo")) {
+        const pct = parseFloat((msg.match(/\(([\d.,]+)/)?.[1] ?? "0").replace(",", "."));
+        toast.error(msg, {
+          duration: 12000,
+          action: {
+            label: "Pedir aprovação",
+            onClick: async () => {
+              const { data: ped, error: pedErr } = await supabase.rpc("pedir_desconto" as any, {
+                _tenant: tenantId,
+                _percentual: pct,
+                _descricao: `Venda no PDV`,
+                _valor: Math.round(totalVenda),
+              });
+              if (pedErr) return toast.error("Não foi possível pedir: " + pedErr.message);
+              setPedidoDescontoId(ped as string);
+              toast.success(
+                "Pedido enviado à gerente. Quando ela aprovar em Configurações → Descontos, finalize de novo.",
+              );
+            },
+          },
+        });
+      } else if (msg.includes("Feature PDV")) {
         toast.error("PDV não habilitado para este plano.");
       } else if (msg.includes("Estoque insuficiente") || msg.includes("estoque_nao_negativo")) {
         // Tenta identificar qual item está sem estoque a partir do UUID citado.

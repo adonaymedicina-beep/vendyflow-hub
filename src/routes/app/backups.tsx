@@ -11,34 +11,15 @@
  */
 
 import { createFileRoute } from "@tanstack/react-router";
-import {
-  Database,
-  Download,
-  RefreshCw,
-  History,
-  Clock,
-  ShieldCheck,
-  AlertCircle,
-  CheckCircle2,
-  Trash2,
-  Lock,
-  ArrowRight,
-  HardDrive,
-  FileJson,
-} from "lucide-react";
-import { useState, useEffect } from "react";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { RefreshCw, AlertCircle, Lock } from "lucide-react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { Separator } from "@/components/ui/separator";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/hooks/use-tenant";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
-import { ptBR } from "date-fns/locale";
 import {
   Dialog,
   DialogContent,
@@ -46,16 +27,17 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
+import { PageHeader, V2Card } from "@/components/layout/v2";
 
 export const Route = createFileRoute("/app/backups")({
   component: Backups,
 });
 
 function Backups() {
-  const { tenantId } = useTenant();
+  const { tenantId, tenant } = useTenant();
   const queryClient = useQueryClient();
   const [loading, setLoading] = useState(false);
   const [restoringId, setRestoringId] = useState<string | null>(null);
@@ -139,242 +121,200 @@ function Backups() {
     return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + " " + sizes[i];
   };
 
+  const cfg = ((tenant?.settings as any)?.backup ?? {}) as {
+    auto?: boolean;
+    aviso_email?: boolean;
+  };
+  const auto = cfg.auto !== false;
+  const aviso = cfg.aviso_email !== false;
+  const salvarCfg = async (novoAuto: boolean, novoAviso: boolean) => {
+    if (!tenantId) return;
+    const { error } = await supabase.rpc("set_backup_config" as any, {
+      _tenant: tenantId,
+      _auto: novoAuto,
+      _aviso: novoAviso,
+    });
+    if (error) {
+      toast.error("Não foi possível salvar: " + error.message);
+      return;
+    }
+    queryClient.invalidateQueries({ queryKey: ["tenant"] });
+    toast.success("Preferência salva.");
+  };
+  const origem = (t: string) =>
+    t === "automatico" ? "Automática" : t === "seguranca" ? "Segurança" : "Manual";
+  const quando = (d: string) => {
+    const dt = new Date(d);
+    const hoje = new Date();
+    const ontem = new Date(Date.now() - 86_400_000);
+    const hm = format(dt, "HH:mm");
+    if (dt.toDateString() === hoje.toDateString()) return `Hoje ${hm}`;
+    if (dt.toDateString() === ontem.toDateString()) return `Ontem ${hm}`;
+    return format(dt, "dd/MM HH:mm");
+  };
+
   return (
     <div className="space-y-5">
-      {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="min-w-0">
-          <h1>Backups</h1>
-          <p className="text-sm text-[#475467]">
-            Cópias de segurança dos seus dados e como recuperar.
-          </p>
-        </div>
-        <div className="flex items-center gap-3">
+      <PageHeader
+        title="Backups"
+        sub="Seus dados guardados e a um clique de volta."
+        actions={
           <Button
             disabled={loading}
             onClick={handleManualBackup}
-            className="bg-blue-600 hover:bg-blue-700 text-white font-black gap-2 h-12 rounded-xl shadow-lg shadow-blue-100"
+            className="h-10 rounded-lg bg-[#1A56DB] font-semibold hover:bg-[#1A44B4]"
           >
-            {loading ? (
-              <RefreshCw className="w-5 h-5 animate-spin" />
-            ) : (
-              <HardDrive className="w-5 h-5" />
-            )}
-            Fazer Backup Agora
+            {loading ? <RefreshCw className="mr-2 h-4 w-4 animate-spin" /> : null}
+            Fazer cópia agora
           </Button>
-        </div>
-      </div>
+        }
+      />
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <div className="lg:col-span-2 space-y-6">
-          <Card className="border-none shadow-sm bg-white rounded-xl overflow-hidden">
-            <CardHeader className="p-8 border-b border-slate-50">
-              <CardTitle className="text-lg font-black">Histórico de Backups</CardTitle>
-              <CardDescription className="font-bold">
-                Mantemos seus dados dos últimos 30 dias
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="p-0">
-              <ScrollArea className="h-[500px]">
-                <div className="divide-y divide-slate-50">
-                  {isLoadingBackups ? (
-                    <div className="p-8 text-center text-slate-400 font-bold">
-                      Carregando histórico...
-                    </div>
-                  ) : backups?.length === 0 ? (
-                    <div className="p-8 text-center text-slate-400 font-bold">
-                      Nenhum backup encontrado.
-                    </div>
-                  ) : (
-                    backups?.map((b) => (
-                      <div
-                        key={b.id}
-                        className="p-6 flex items-center justify-between hover:bg-slate-50 transition-all"
-                      >
-                        <div className="flex items-center gap-4">
-                          <div
-                            className={cn(
-                              "w-10 h-10 rounded-xl flex items-center justify-center",
-                              b.tipo === "automatico"
-                                ? "bg-blue-50 text-blue-600"
-                                : b.tipo === "seguranca"
-                                  ? "bg-emerald-50 text-emerald-600"
-                                  : "bg-blue-50 text-blue-600",
-                            )}
-                          >
-                            {b.tipo === "automatico" ? (
-                              <Clock className="w-5 h-5" />
-                            ) : b.tipo === "seguranca" ? (
-                              <ShieldCheck className="w-5 h-5" />
-                            ) : (
-                              <HardDrive className="w-5 h-5" />
-                            )}
-                          </div>
-                          <div>
-                            <h4 className="font-black text-slate-900 capitalize">{b.tipo}</h4>
-                            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                              {format(new Date(b.created_at), "dd/MM/yyyy 'às' HH:mm", {
-                                locale: ptBR,
-                              })}{" "}
-                              · {formatSize(b.tamanho_bytes || 0)}
-                            </p>
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-4">
-                          <Badge
-                            className={cn(
-                              "font-black text-[9px] uppercase tracking-widest px-3 py-1 border-none",
-                              b.status === "sucesso"
-                                ? "bg-emerald-100 text-emerald-600"
-                                : b.status === "processando"
-                                  ? "bg-amber-100 text-amber-600"
-                                  : "bg-red-100 text-red-600",
-                            )}
-                          >
-                            {b.status}
-                          </Badge>
-
-                          {b.status === "sucesso" && b.arquivo_url && (
-                            <>
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                className="h-10 w-10 text-slate-300 hover:text-blue-600"
-                                onClick={() => b.arquivo_url && getBackupUrl(b.arquivo_url)}
-                              >
-                                <Download className="w-4 h-4" />
-                              </Button>
-
-                              <Dialog
-                                open={restoringId === b.id}
-                                onOpenChange={(open) => !open && setRestoringId(null)}
-                              >
-                                <DialogTrigger asChild>
-                                  <Button
-                                    variant="ghost"
-                                    size="icon"
-                                    className="h-10 w-10 text-slate-300 hover:text-red-600"
-                                    onClick={() => setRestoringId(b.id)}
-                                  >
-                                    <RefreshCw className="w-4 h-4" />
-                                  </Button>
-                                </DialogTrigger>
-                                <DialogContent className="rounded-xl p-8 border-none shadow-2xl">
-                                  <DialogHeader>
-                                    <DialogTitle className="text-xl font-black flex items-center gap-2 text-red-600">
-                                      <AlertCircle className="w-6 h-6" />
-                                      Confirmar Restauração
-                                    </DialogTitle>
-                                    <DialogDescription className="font-bold pt-4">
-                                      Isso substituirá{" "}
-                                      <span className="text-red-600 font-black">TODOS</span> os
-                                      dados atuais pelos dados deste backup (
-                                      {format(new Date(b.created_at), "dd/MM/yyyy HH:mm")}). Esta
-                                      ação não pode ser desfeita após iniciada.
-                                    </DialogDescription>
-                                  </DialogHeader>
-                                  <div className="py-6 space-y-4">
-                                    <p className="text-sm font-bold text-slate-500 uppercase tracking-wider">
-                                      Para confirmar, digite{" "}
-                                      <span className="text-slate-900 font-black italic select-none">
-                                        RESTAURAR
-                                      </span>{" "}
-                                      abaixo:
-                                    </p>
-                                    <Input
-                                      placeholder="Digite aqui..."
-                                      value={confirmText}
-                                      onChange={(e) => setConfirmText(e.target.value.toUpperCase())}
-                                      className="h-12 rounded-xl font-black border-slate-200 focus:border-red-500 focus:ring-red-500"
-                                    />
-                                  </div>
-                                  <DialogFooter className="gap-2">
-                                    <Button
-                                      variant="ghost"
-                                      onClick={() => setRestoringId(null)}
-                                      className="font-bold"
-                                    >
-                                      Cancelar
-                                    </Button>
-                                    <Button
-                                      onClick={handleRestore}
-                                      disabled={confirmText !== "RESTAURAR" || loading}
-                                      className="bg-red-600 hover:bg-red-700 text-white font-black h-12 rounded-xl px-8"
-                                    >
-                                      {loading ? (
-                                        <RefreshCw className="w-5 h-5 animate-spin mr-2" />
-                                      ) : (
-                                        <Lock className="w-5 h-5 mr-2" />
-                                      )}
-                                      Sim, Restaurar Dados
-                                    </Button>
-                                  </DialogFooter>
-                                </DialogContent>
-                              </Dialog>
-                            </>
-                          )}
-                        </div>
-                      </div>
-                    ))
-                  )}
-                </div>
-              </ScrollArea>
-            </CardContent>
-          </Card>
-        </div>
-
-        <div className="space-y-8">
-          {/* Auto Backup Info */}
-          <Card className="border-none shadow-sm bg-white text-[#101828] border border-[#E4E7EC] rounded-xl p-6 overflow-hidden relative">
-            <div className="absolute top-0 right-0 p-4 opacity-10">
-              <ShieldCheck className="w-24 h-24" />
-            </div>
-            <h3 className="relative z-10 mb-4 text-base font-semibold">Backup automático</h3>
-            <div className="space-y-6 relative z-10">
-              <div className="rounded-xl border border-[#E4E7EC] bg-[#F6F7F9] p-4">
-                <p className="text-sm leading-relaxed text-[#475467]">
-                  "Seus dados são protegidos por criptografia de ponta a ponta e salvos diariamente
-                  às <span className="font-semibold text-[#101828]">03:30 AM</span>."
-                </p>
-              </div>
-              <div className="flex items-center justify-between text-xs font-bold">
-                <span className="text-[#667085]">Política de retenção</span>
-                <span className="text-[#101828]">30 Backups</span>
-              </div>
-              <Separator className="bg-[#E4E7EC]" />
-              <div className="flex items-center gap-3">
-                <CheckCircle2 className="w-5 h-5 text-emerald-600" />
-                <span className="text-xs font-bold text-emerald-600">
-                  Verificado em conformidade LGPD
-                </span>
-              </div>
-            </div>
-          </Card>
-
-          {/* Disaster Recovery */}
-          <Card className="rounded-xl border border-red-100 bg-red-50 p-6 shadow-none">
-            <div className="flex items-center gap-3 text-red-600 mb-4">
-              <AlertCircle className="w-6 h-6" />
-              <h3 className="text-sm font-semibold">Recuperação crítica</h3>
-            </div>
-            <p className="text-xs font-bold text-red-700 leading-relaxed mb-6">
-              Um backup de segurança é criado{" "}
-              <span className="font-black italic underline">automaticamente</span> antes de qualquer
-              restauração para garantir que você possa voltar atrás se necessário.
+      <div className="grid items-start gap-4 lg:grid-cols-[1.5fr_1fr]">
+        <V2Card title="Cópias de segurança" right="Guardadas por 30 dias">
+          {isLoadingBackups ? (
+            <p className="py-6 text-center text-sm text-[#667085]">Carregando…</p>
+          ) : !backups?.length ? (
+            <p className="py-6 text-center text-sm text-[#667085]">
+              Nenhuma cópia ainda. Clique em “Fazer cópia agora”.
             </p>
-            <div className="flex flex-col gap-2">
-              <div className="flex items-center gap-2 text-[10px] font-bold text-red-400 uppercase">
-                <CheckCircle2 className="w-3 h-3" />
-                Snapshots de segurança: 7 dias
+          ) : (
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="text-left text-xs text-[#667085]">
+                  <th className="pb-2 font-normal">Quando</th>
+                  <th className="pb-2 font-normal">Tamanho</th>
+                  <th className="pb-2 font-normal">Origem</th>
+                  <th className="pb-2 text-right font-normal" />
+                </tr>
+              </thead>
+              <tbody>
+                {backups.slice(0, 30).map((b) => (
+                  <tr key={b.id} className="border-t border-[#EAECF0]">
+                    <td className="py-2.5 text-[#101828]">{quando(b.created_at)}</td>
+                    <td className="py-2.5 text-[#475467]">{formatSize(b.tamanho_bytes || 0)}</td>
+                    <td className="py-2.5">
+                      <span
+                        className={cn(
+                          "rounded-full px-2 py-0.5 text-xs font-semibold",
+                          b.status !== "sucesso"
+                            ? "bg-[#FEF3F2] text-[#B42318]"
+                            : b.tipo === "manual"
+                              ? "bg-[#F2F4F7] text-[#344054]"
+                              : "bg-[#ECFDF3] text-[#027A48]",
+                        )}
+                      >
+                        {b.status !== "sucesso" ? b.status : origem(b.tipo)}
+                      </span>
+                    </td>
+                    <td className="space-x-3 py-2.5 text-right">
+                      {b.status === "sucesso" && b.arquivo_url && (
+                        <>
+                          <button
+                            type="button"
+                            className="font-medium text-[#1A56DB] hover:underline"
+                            onClick={() => b.arquivo_url && getBackupUrl(b.arquivo_url)}
+                          >
+                            Baixar
+                          </button>
+                          <button
+                            type="button"
+                            className="font-medium text-[#B42318] hover:underline"
+                            onClick={() => setRestoringId(b.id)}
+                          >
+                            Restaurar
+                          </button>
+                        </>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </V2Card>
+
+        <V2Card title="Proteção">
+          {(
+            [
+              ["Cópia automática todo dia", "Às 03:30", auto, (v: boolean) => salvarCfg(v, aviso)],
+              [
+                "Aviso por e-mail se falhar",
+                "Quando o envio de e-mails estiver ligado",
+                aviso,
+                (v: boolean) => salvarCfg(auto, v),
+              ],
+            ] as [string, string, boolean, (v: boolean) => void][]
+          ).map(([l, sub, val, set]) => (
+            <div
+              key={l}
+              className="flex items-center justify-between gap-3 border-b border-[#EAECF0] py-3 first:pt-0"
+            >
+              <div>
+                <div className="text-sm font-medium text-[#101828]">{l}</div>
+                <div className="text-xs text-[#667085]">{sub}</div>
               </div>
-              <div className="flex items-center gap-2 text-[10px] font-bold text-red-400 uppercase">
-                <CheckCircle2 className="w-3 h-3" />
-                Restaurar substitui tudo
-              </div>
+              <Switch checked={val} onCheckedChange={set} aria-label={l} />
             </div>
-          </Card>
-        </div>
+          ))}
+          <Button
+            variant="outline"
+            disabled={loading}
+            onClick={handleManualBackup}
+            className="mt-4 h-10 w-full rounded-lg font-semibold"
+          >
+            Fazer uma cópia agora
+          </Button>
+          <div className="mt-3 rounded-lg bg-[#FFFAEB] px-3 py-2.5 text-xs text-[#B54708]">
+            Restaurar uma cópia sempre pede confirmação da dona.
+          </div>
+        </V2Card>
       </div>
+
+      <Dialog
+        open={!!restoringId}
+        onOpenChange={(o) => !o && (setRestoringId(null), setConfirmText(""))}
+      >
+        <DialogContent className="rounded-xl">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-[#B42318]">
+              <AlertCircle className="h-5 w-5" /> Confirmar restauração
+            </DialogTitle>
+            <DialogDescription>
+              Isso substitui <b>todos</b> os dados atuais pelos desta cópia. Uma cópia de segurança
+              é criada automaticamente antes, para você poder voltar atrás.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-2 py-2">
+            <p className="text-sm text-[#475467]">
+              Para confirmar, digite <b>RESTAURAR</b>:
+            </p>
+            <Input
+              placeholder="Digite aqui..."
+              value={confirmText}
+              onChange={(e) => setConfirmText(e.target.value.toUpperCase())}
+              className="h-11 rounded-lg"
+            />
+          </div>
+          <DialogFooter className="gap-2">
+            <Button variant="ghost" onClick={() => (setRestoringId(null), setConfirmText(""))}>
+              Cancelar
+            </Button>
+            <Button
+              onClick={handleRestore}
+              disabled={confirmText !== "RESTAURAR" || loading}
+              className="bg-[#B42318] text-white hover:bg-[#912018]"
+            >
+              {loading ? (
+                <RefreshCw className="mr-2 h-4 w-4 animate-spin" />
+              ) : (
+                <Lock className="mr-2 h-4 w-4" />
+              )}
+              Sim, restaurar
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

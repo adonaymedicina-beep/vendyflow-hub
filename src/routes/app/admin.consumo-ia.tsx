@@ -14,7 +14,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/hooks/use-tenant";
-import { PageHeader, StatStrip, V2Card } from "@/components/layout/v2";
+import { PageHeader, V2Card } from "@/components/layout/v2";
+import { Switch } from "@/components/ui/switch";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -137,32 +138,196 @@ function ConsumoIaPage() {
   });
 
   const totalMsgs = cotas.reduce((acc, c) => acc + c.consumido_mensagens, 0);
+  const totalCota = cotas.reduce((acc, c) => acc + c.cota_mensagens, 0);
   const totalCusto = cotas.reduce((acc, c) => acc + Number(c.consumido_custo_brl), 0);
-  const totalLojasBloqueadas = cotas.filter(
-    (c) => c.status === "bloqueada" || c.status === "pausada_manual",
-  ).length;
+  const totalTokens = cotas.reduce(
+    (acc, c) => acc + c.consumido_tokens_in + c.consumido_tokens_out,
+    0,
+  );
+  const pctPlano = totalCota > 0 ? Math.min(100, Math.round((totalMsgs / totalCota) * 100)) : 0;
+  const brl = (n: number) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
+  const { tenant } = useTenant();
+  const luCfg = ((tenant?.settings as any)?.lu ?? {}) as {
+    aviso_80?: boolean;
+    pausar_no_limite?: boolean;
+  };
+  const aviso80 = luCfg.aviso_80 !== false;
+  const pausarNoLimite = luCfg.pausar_no_limite !== false;
+  const salvarCfg = async (a: boolean, p: boolean) => {
+    if (!tenantId) return;
+    const { error } = await supabase.rpc("set_lu_config" as any, {
+      _tenant: tenantId,
+      _aviso80: a,
+      _pausar: p,
+    });
+    if (error) return toast.error("Não foi possível salvar: " + error.message);
+    qc.invalidateQueries({ queryKey: ["tenant"] });
+    toast.success("Preferência salva.");
+  };
+
+  const inicioMes = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+  const { data: serie = [] } = useQuery({
+    queryKey: ["consumo-ia-dia", tenantId, inicioMes.toISOString().slice(0, 7)],
+    enabled: !!tenantId,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("loja_consumo_ia_dia" as any)
+        .select("dia, mensagens")
+        .eq("tenant_id", tenantId!)
+        .gte("dia", inicioMes.toISOString().slice(0, 10));
+      const porDia = new Map<number, number>();
+      ((data ?? []) as any[]).forEach((r) => {
+        const d = Number(String(r.dia).slice(8, 10));
+        porDia.set(d, (porDia.get(d) ?? 0) + r.mensagens);
+      });
+      const hoje = new Date().getDate();
+      return Array.from({ length: hoje }, (_, i) => porDia.get(i + 1) ?? 0);
+    },
+  });
+
+  const exportar = () => {
+    const linhas = [
+      ["Loja", "Mensagens", "Limite de mensagens", "Custo (R$)", "Limite (R$)", "Situação"],
+      ...cotas.map((c) => [
+        c.lojas?.nome ?? "",
+        c.consumido_mensagens,
+        c.cota_mensagens,
+        Number(c.consumido_custo_brl).toFixed(2),
+        Number(c.cota_custo_brl).toFixed(2),
+        c.status,
+      ]),
+    ];
+    const csv = linhas
+      .map((l) => l.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(";"))
+      .join("\n");
+    const url = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `consumo-da-lu-${new Date().toISOString().slice(0, 7)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const max = Math.max(1, ...serie);
+  const W = 460;
+  const H = 120;
+  const pts = serie.map((v, i) => [
+    serie.length <= 1 ? W / 2 : (i / (serie.length - 1)) * W,
+    H - (v / max) * (H - 10) - 4,
+  ]);
+  const linha = pts
+    .map((p, i) => `${i ? "L" : "M"}${p[0].toFixed(1)},${p[1].toFixed(1)}`)
+    .join(" ");
 
   return (
     <div className="space-y-5">
       <PageHeader
-        title="Consumo"
-        sub="Quanto a Lu gastou este mês, por loja, e os limites de cada uma."
+        title="Consumo da Lu"
+        sub="Quanto a Lu usou e quanto custou. Sem susto no fim do mês."
+        actions={
+          <Button variant="outline" onClick={exportar} className="h-10 rounded-lg font-semibold">
+            Exportar
+          </Button>
+        }
       />
 
-      <StatStrip
-        items={[
-          ["Mensagens no mês", totalMsgs.toLocaleString("pt-BR")],
-          [
-            "Custo total",
-            "R$ " +
-              totalCusto.toLocaleString("pt-BR", {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2,
-              }),
-          ],
-          ["Lojas bloqueadas", String(totalLojasBloqueadas)],
-        ]}
-      />
+      <div className="grid items-start gap-4 lg:grid-cols-[1.6fr_1fr]">
+        <V2Card title="Uso neste mês">
+          <div className="grid grid-cols-3 gap-px overflow-hidden rounded-lg border border-[#E4E7EC] bg-[#E4E7EC]">
+            {(
+              [
+                [
+                  "Mensagens",
+                  totalMsgs.toLocaleString("pt-BR"),
+                  `de ${totalCota.toLocaleString("pt-BR")}`,
+                ],
+                ["Tokens", totalTokens.toLocaleString("pt-BR"), "entrada + saída"],
+                [
+                  "Custo estimado",
+                  brl(totalCusto),
+                  pctPlano >= 100 ? "no limite" : "dentro do plano",
+                ],
+              ] as [string, string, string][]
+            ).map(([l, v, sub]) => (
+              <div key={l} className="min-w-0 bg-white px-3.5 py-3">
+                <div className="text-[13px] text-[#475467]">{l}</div>
+                <div className="truncate text-lg font-semibold text-[#101828]">{v}</div>
+                <div className="text-xs text-[#667085]">{sub}</div>
+              </div>
+            ))}
+          </div>
+          <div className="mt-4">
+            {serie.some((v) => v > 0) ? (
+              <>
+                <svg
+                  viewBox={`0 0 ${W} ${H + 18}`}
+                  className="w-full"
+                  role="img"
+                  aria-label="Mensagens por dia"
+                >
+                  <path d={`${linha} L${W},${H} L0,${H} Z`} fill="#EEF3FF" />
+                  <path d={linha} fill="none" stroke="#1A56DB" strokeWidth="2" />
+                  {[1, Math.ceil(serie.length / 2), serie.length].map((d) => (
+                    <text
+                      key={d}
+                      x={serie.length <= 1 ? W / 2 : ((d - 1) / (serie.length - 1)) * W}
+                      y={H + 14}
+                      fontSize="10"
+                      fill="#667085"
+                      textAnchor="middle"
+                    >
+                      {d}
+                    </text>
+                  ))}
+                </svg>
+                <p className="mt-1 text-xs text-[#667085]">Mensagens por dia, neste mês.</p>
+              </>
+            ) : (
+              <p className="py-6 text-center text-sm text-[#667085]">
+                A Lu ainda não foi usada neste mês. O gráfico aparece com o primeiro uso.
+              </p>
+            )}
+          </div>
+        </V2Card>
+
+        <V2Card title="Limites">
+          <div className="mb-1 flex justify-between text-[13px]">
+            <span className="text-[#475467]">Plano de mensagens</span>
+            <span className="font-semibold text-[#101828]">{pctPlano}%</span>
+          </div>
+          <div className="mb-4 h-2 overflow-hidden rounded-full bg-[#EAECF0]">
+            <div className="h-full rounded-full bg-[#1A56DB]" style={{ width: `${pctPlano}%` }} />
+          </div>
+          {(
+            [
+              [
+                "Avisar quando passar de 80%",
+                "",
+                aviso80,
+                (v: boolean) => salvarCfg(v, pausarNoLimite),
+              ],
+              [
+                "Pausar a Lu no limite",
+                "Se desligado, continua e cobra o excedente",
+                pausarNoLimite,
+                (v: boolean) => salvarCfg(aviso80, v),
+              ],
+            ] as [string, string, boolean, (v: boolean) => void][]
+          ).map(([l, sub, val, set]) => (
+            <div
+              key={l}
+              className="flex items-center justify-between gap-3 border-t border-[#EAECF0] py-3"
+            >
+              <div>
+                <div className="text-sm font-medium text-[#101828]">{l}</div>
+                {sub && <div className="text-xs text-[#667085]">{sub}</div>}
+              </div>
+              <Switch checked={val} onCheckedChange={set} aria-label={l} />
+            </div>
+          ))}
+        </V2Card>
+      </div>
 
       <V2Card title="Consumo por loja">
         <div>
