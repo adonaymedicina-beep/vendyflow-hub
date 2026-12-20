@@ -189,6 +189,7 @@ export function can(role: Role | null | undefined, resource: Resource): boolean 
 export const APP_FREE_PATHS: ReadonlySet<string> = new Set([
   "/app",
   "/app/alertas",
+  "/app/primeiros-passos",
   "/app/central-ajuda",
   "/app/chamados/novo",
 ]);

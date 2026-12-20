@@ -40,34 +40,45 @@ function RedefinirSenha() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-muted/30">
+    <div className="flex min-h-screen items-start justify-center bg-[#F6F7F9] p-6 pt-[12vh]">
       <form
         onSubmit={salvar}
-        className="w-full max-w-sm space-y-4 bg-background border rounded-lg p-6"
+        className="w-full max-w-[460px] space-y-3 rounded-xl border border-[#E4E7EC] bg-white p-7 font-['Inter',sans-serif]"
       >
-        <h1 className="text-xl font-semibold">Nova senha</h1>
+        <h1 className="text-[22px] font-semibold leading-7 text-[#101828]">
+          Escolha uma nova senha
+        </h1>
         {!pronto ? (
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-[#475467]">
             Validando o link… se nada acontecer, peça um novo link na tela de login.
           </p>
         ) : (
           <>
-            <Input
-              type="password"
-              required
-              placeholder="Nova senha"
-              value={senha}
-              onChange={(e) => setSenha(e.target.value)}
-            />
-            <Input
-              type="password"
-              required
-              placeholder="Repita a senha"
-              value={confirma}
-              onChange={(e) => setConfirma(e.target.value)}
-            />
+            <p className="text-sm text-[#475467]">O link vale por 1 hora.</p>
+            <div className="space-y-1.5">
+              <label className="text-[13px] font-medium text-[#344054]">Nova senha</label>
+              <Input
+                type="password"
+                required
+                placeholder="Mínimo de 8 caracteres"
+                value={senha}
+                onChange={(e) => setSenha(e.target.value)}
+                className="h-11 rounded-lg border-[#D0D5DD]"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <label className="text-[13px] font-medium text-[#344054]">Repita a senha</label>
+              <Input
+                type="password"
+                required
+                placeholder="Repita a senha"
+                value={confirma}
+                onChange={(e) => setConfirma(e.target.value)}
+                className="h-11 rounded-lg border-[#D0D5DD]"
+              />
+            </div>
             {erro && <p className="text-sm text-destructive">{erro}</p>}
-            <Button type="submit" className="w-full" disabled={salvando}>
+            <Button type="submit" className="h-10 w-full rounded-lg" disabled={salvando}>
               {salvando ? "Salvando…" : "Salvar senha"}
             </Button>
           </>

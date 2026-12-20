@@ -78,7 +78,7 @@ export const Route = createFileRoute("/onboarding")({
       : (membership as any)?.tenants;
     const settings = tenant?.settings && typeof tenant.settings === "object" ? tenant.settings : {};
     const requiresPayment = settings.payment_required === true || settings.signup_mode === "pagar";
-    if (!requiresPayment) return;
+    if (!requiresPayment) throw redirect({ to: "/app/primeiros-passos" as never });
 
     const now = Date.now();
     const trialAtivo = !!(tenant?.trial_ends_at && new Date(tenant.trial_ends_at).getTime() > now);
@@ -102,6 +102,8 @@ export const Route = createFileRoute("/onboarding")({
         search: { plano: settings.selected_plan ?? "profissional", ciclo: undefined },
       });
     }
+    // Primeiro uso agora é o checklist dentro do app (prancha "PrimeiroUso")
+    throw redirect({ to: "/app/primeiros-passos" as never });
   },
   component: Onboarding,
 });
