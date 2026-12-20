@@ -189,13 +189,30 @@ export const PosWizard = ({ modo = "classico" }: { modo?: "classico" | "novo" })
         .limit(100);
 
       if (prodsErr) throw prodsErr;
-      if (prods)
+      if (prods) {
+        // Peças reservadas por clientes não podem ser vendidas a outra pessoa:
+        // o PDV mostra o estoque disponível (estoque − reservas ativas).
+        const reservadas = new Map<string, number>();
+        const { data: res } = await supabase
+          .from("reservas_pecas")
+          .select("variante_id, quantidade")
+          .eq("tenant_id", tid)
+          .eq("status", "ativa")
+          .gt("expira_em", new Date().toISOString());
+        (res ?? []).forEach((r: any) =>
+          reservadas.set(r.variante_id, (reservadas.get(r.variante_id) ?? 0) + (r.quantidade ?? 0)),
+        );
         setProdutos(
           prods.map((p: any) => ({
             ...p,
-            variantes: p.produto_variantes || [],
+            variantes: (p.produto_variantes || []).map((v: any) => ({
+              ...v,
+              estoque_fisico: v.estoque,
+              estoque: Math.max(0, (v.estoque ?? 0) - (reservadas.get(v.id) ?? 0)),
+            })),
           })),
         );
+      }
     } catch (error) {
       console.error("Error loading PDV produtos:", error);
       toast.error("Não foi possível carregar os produtos desta loja.");

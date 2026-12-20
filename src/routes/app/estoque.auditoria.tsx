@@ -74,6 +74,23 @@ function AuditoriaPage() {
   const [novoNome, setNovoNome] = useState("");
   const [novaLoja, setNovaLoja] = useState<string>("");
   const [ativa, setAtiva] = useState<Contagem | null>(null);
+  const [categorias, setCategorias] = useState<string[]>([]);
+  useEffect(() => {
+    if (!tenantId) return;
+    supabase
+      .from("categorias")
+      .select("nome")
+      .eq("tenant_id", tenantId)
+      .order("nome")
+      .then(({ data }) =>
+        setCategorias(((data as any[]) ?? []).map((c) => c.nome).filter(Boolean)),
+      );
+  }, [tenantId]);
+  // Gira pelas categorias, uma por semana do ano.
+  const semanaDoAno = Math.floor(
+    (Date.now() - new Date(new Date().getFullYear(), 0, 1).getTime()) / (7 * 86400000),
+  );
+  const sugestao = categorias.length ? categorias[semanaDoAno % categorias.length] : null;
 
   async function load() {
     if (!tenantId) return;
@@ -101,7 +118,7 @@ function AuditoriaPage() {
       .insert({
         tenant_id: tenantId,
         loja_id: currentLojaId || novaLoja,
-        nome: `Contagem rotativa · semana de ${hoje.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })}`,
+        nome: `Contagem rotativa · ${sugestao ? sugestao + " · " : ""}semana de ${hoje.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })}`,
         responsavel_id: (await supabase.auth.getUser()).data.user?.id,
       })
       .select()
@@ -305,6 +322,11 @@ function AuditoriaPage() {
               Em vez de parar a loja para contar tudo, conte um pedaço por semana. Assim o estoque
               fica certo o ano todo.
             </p>
+            {sugestao && (
+              <p className="mt-2 text-sm text-[#101828]">
+                Sugestão desta semana: <b>{sugestao}</b>
+              </p>
+            )}
             <Button variant="outline" className="mt-3 h-10 rounded-lg" onClick={criarRotativa}>
               Criar contagem da semana
             </Button>

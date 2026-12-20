@@ -46,15 +46,30 @@ const iso = (d: Date) =>
 function EscalaPage() {
   const { tenantId } = useTenant();
   const qc = useQueryClient();
-  const [ref, setRef] = useState(() => {
-    const d = new Date();
-    return new Date(d.getFullYear(), d.getMonth(), 1);
-  });
+  const [visao, setVisao] = useState<"semana" | "mes">("semana");
+  const [ref, setRef] = useState(() => new Date());
   const [minimo, setMinimo] = useState("2");
   const dias = useMemo(() => {
+    if (visao === "semana") {
+      const ini = new Date(ref.getFullYear(), ref.getMonth(), ref.getDate() - ref.getDay());
+      return Array.from(
+        { length: 7 },
+        (_, i) => new Date(ini.getFullYear(), ini.getMonth(), ini.getDate() + i),
+      );
+    }
     const n = new Date(ref.getFullYear(), ref.getMonth() + 1, 0).getDate();
     return Array.from({ length: n }, (_, i) => new Date(ref.getFullYear(), ref.getMonth(), i + 1));
-  }, [ref]);
+  }, [ref, visao]);
+  const mover = (dir: number) =>
+    setRef(
+      visao === "semana"
+        ? new Date(ref.getFullYear(), ref.getMonth(), ref.getDate() + 7 * dir)
+        : new Date(ref.getFullYear(), ref.getMonth() + dir, 1),
+    );
+  const tituloPeriodo =
+    visao === "semana"
+      ? `${dias[0].toLocaleDateString("pt-BR", { day: "2-digit", month: "short" })} – ${dias[6].toLocaleDateString("pt-BR", { day: "2-digit", month: "short" })}`
+      : ref.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
   const de = iso(dias[0]);
   const ate = iso(dias[dias.length - 1]);
 
@@ -182,23 +197,34 @@ function EscalaPage() {
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            className="h-10 rounded-lg"
-            onClick={() => setRef(new Date(ref.getFullYear(), ref.getMonth() - 1, 1))}
-          >
+          <Button variant="outline" className="h-10 rounded-lg" onClick={() => mover(-1)}>
             ‹
           </Button>
-          <div className="min-w-36 text-center font-semibold capitalize">
-            {ref.toLocaleDateString("pt-BR", { month: "long", year: "numeric" })}
-          </div>
-          <Button
-            variant="outline"
-            className="h-10 rounded-lg"
-            onClick={() => setRef(new Date(ref.getFullYear(), ref.getMonth() + 1, 1))}
+          <div
+            className={cn("min-w-36 text-center font-semibold", visao === "mes" && "capitalize")}
           >
+            {tituloPeriodo}
+          </div>
+          <Button variant="outline" className="h-10 rounded-lg" onClick={() => mover(1)}>
             ›
           </Button>
+        </div>
+        <div className="flex gap-1.5">
+          {(["semana", "mes"] as const).map((v) => (
+            <button
+              key={v}
+              type="button"
+              onClick={() => setVisao(v)}
+              className={cn(
+                "rounded-full border px-3.5 py-1.5 text-sm font-medium",
+                visao === v
+                  ? "border-[#101828] bg-[#101828] text-white"
+                  : "border-[#D0D5DD] bg-white text-[#344054]",
+              )}
+            >
+              {v === "semana" ? "Semana" : "Mês"}
+            </button>
+          ))}
         </div>
         <label className="flex items-center gap-2 text-sm text-[#475467]">
           Mínimo na loja por dia
@@ -238,11 +264,14 @@ function EscalaPage() {
       )}
 
       {lista.length > 0 && (
-        <V2Card title="Escala do mês" right="T = trabalha · F = folga · Fé = férias">
+        <V2Card
+          title={visao === "semana" ? "Escala da semana" : "Escala do mês"}
+          right="T = trabalha · F = folga · Fé = férias"
+        >
           <div className="-mx-1 overflow-x-auto">
             <table
               className="w-full text-xs border-separate border-spacing-0"
-              style={{ minWidth: 900 }}
+              style={{ minWidth: visao === "semana" ? 520 : 900 }}
             >
               <thead>
                 <tr>

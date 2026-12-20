@@ -106,6 +106,26 @@ function InteligenciaPage() {
   const cli = q("bi-cli", "bi_clientes", { _tenant: tenantId });
   const est = q("bi-est", "bi_estoque", { _tenant: tenantId });
   const cx = q("bi-cx", "bi_fluxo_caixa", { _tenant: tenantId });
+  const hoje = new Date();
+  const inicioMes = iso(new Date(hoje.getFullYear(), hoje.getMonth(), 1));
+  const mes = useQuery({
+    queryKey: ["bi-mes", tenantId, inicioMes, iso(hoje)],
+    enabled: !!tenantId,
+    queryFn: async () => {
+      const { data, error } = await (supabase.rpc as any)("bi_indicadores", {
+        _tenant: tenantId,
+        _de: inicioMes,
+        _ate: iso(hoje),
+      });
+      if (error) throw error;
+      return data as any;
+    },
+  });
+  const diasNoMes = new Date(hoje.getFullYear(), hoje.getMonth() + 1, 0).getDate();
+  const diasPassados = hoje.getDate();
+  const receitaMes = Number(mes.data?.receita ?? 0);
+  const porDia = diasPassados > 0 ? receitaMes / diasPassados : 0;
+  const projecao = Math.round(porDia * diasNoMes);
   const i = ind.data;
   const c = cli.data;
   const e = est.data;
@@ -155,6 +175,12 @@ function InteligenciaPage() {
             className="rounded-none border-b-2 border-transparent px-4 font-medium text-[#475467] shadow-none data-[state=active]:border-[#1A56DB] data-[state=active]:bg-transparent data-[state=active]:text-[#101828] data-[state=active]:shadow-none"
           >
             Caixa 30 dias
+          </TabsTrigger>
+          <TabsTrigger
+            value="previsao"
+            className="rounded-none border-b-2 border-transparent px-4 font-medium text-[#475467] shadow-none data-[state=active]:border-[#1A56DB] data-[state=active]:bg-transparent data-[state=active]:text-[#101828] data-[state=active]:shadow-none"
+          >
+            Previsão
           </TabsTrigger>
         </TabsList>
 
@@ -315,6 +341,26 @@ function InteligenciaPage() {
               />
             </>
           )}
+        </TabsContent>
+
+        <TabsContent value="previsao" className="space-y-3">
+          <div className="grid gap-3 sm:grid-cols-3">
+            <Kpi
+              label="Vendido no mês até hoje"
+              value={formatBRL(receitaMes)}
+              hint={`${diasPassados} de ${diasNoMes} dias`}
+            />
+            <Kpi label="Média por dia no mês" value={formatBRL(Math.round(porDia))} />
+            <Kpi
+              label="Projeção para fechar o mês"
+              value={formatBRL(projecao)}
+              hint="mantendo o ritmo atual"
+            />
+          </div>
+          <p className="text-xs text-muted-foreground">
+            A projeção é uma conta simples (média por dia × dias do mês). Não considera feriados,
+            promoções nem sazonalidade.
+          </p>
         </TabsContent>
 
         <TabsContent value="caixa" className="space-y-3">

@@ -276,33 +276,37 @@ function MetasPage() {
             ]}
           />
 
-          <RankingEBonus tenantId={tenantId!} />
-          <BrindesMeta tenantId={tenantId!} />
+          <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[1fr_1.4fr]">
+            <div className="space-y-4">
+              {/* Progresso geral */}
+              <Card className="border border-[#E4E7EC] rounded-xl shadow-none">
+                <CardContent className="p-5 space-y-3">
+                  <div className="flex items-center justify-between flex-wrap gap-2">
+                    <div className="text-sm font-semibold text-[#0D1117]">
+                      Meta geral da loja — {MESES[mesRef.getMonth()]}
+                    </div>
+                    <div className="text-xs text-[#6B7280]">
+                      {fmtBRL(d.realizadoTotal)} de {fmtBRL(d.valorMetaMes)} · faltam{" "}
+                      {fmtBRL(d.faltante)}
+                    </div>
+                  </div>
+                  <div className="h-2 w-full rounded-full" style={{ background: "#EEF3FF" }}>
+                    <div
+                      className="h-full rounded-full"
+                      style={{ width: `${Math.min(100, d.percentual)}%`, background: "#1A56DB" }}
+                    />
+                  </div>
+                  <div className="text-xs text-[#6B7280]">
+                    Projeção de fechamento: {fmtBRL(d.projecao)} ({d.percentualProjecao.toFixed(1)}%
+                    da meta) · {d.diasRestantes} dias restantes
+                  </div>
+                </CardContent>
+              </Card>
 
-          {/* Progresso geral */}
-          <Card className="border border-[#E4E7EC] rounded-xl shadow-none">
-            <CardContent className="p-5 space-y-3">
-              <div className="flex items-center justify-between flex-wrap gap-2">
-                <div className="text-sm font-semibold text-[#0D1117]">
-                  Meta geral da loja — {MESES[mesRef.getMonth()]}
-                </div>
-                <div className="text-xs text-[#6B7280]">
-                  {fmtBRL(d.realizadoTotal)} de {fmtBRL(d.valorMetaMes)} · faltam{" "}
-                  {fmtBRL(d.faltante)}
-                </div>
-              </div>
-              <div className="h-2 w-full rounded-full" style={{ background: "#EEF3FF" }}>
-                <div
-                  className="h-full rounded-full"
-                  style={{ width: `${Math.min(100, d.percentual)}%`, background: "#1A56DB" }}
-                />
-              </div>
-              <div className="text-xs text-[#6B7280]">
-                Projeção de fechamento: {fmtBRL(d.projecao)} ({d.percentualProjecao.toFixed(1)}% da
-                meta) · {d.diasRestantes} dias restantes
-              </div>
-            </CardContent>
-          </Card>
+              <BrindesMeta tenantId={tenantId!} />
+            </div>
+            <RankingEBonus tenantId={tenantId!} />
+          </div>
 
           {/* Semanas */}
           <div className="space-y-2">
