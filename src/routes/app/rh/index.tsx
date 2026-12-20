@@ -1,436 +1,339 @@
 /**
- * VENDY360-DOC — RH — Visão Geral
- * Arquivo: src/routes/app/rh/index.tsx
- *
- * Dashboard de RH: funcionários ativos, ponto do dia e folha pendente.
- *
- * Convenções deste arquivo:
- *  - Cada função handler/hook abaixo possui comentário explicando seu papel.
- *  - Chamadas a supabase.* representam acesso ao backend (Supabase).
- *  - Botões/ícones sem ação implementada são marcados com "SEM FUNÇÃO".
+ * Equipe — visão geral (escala da semana, ponto de hoje, metas e pendências do RH).
  */
-
-import { createFileRoute, Link } from "@tanstack/react-router";
-import {
-  Users,
-  UserCog,
-  Fingerprint,
-  FileText,
-  Calendar,
-  AlertCircle,
-  TrendingUp,
-  Clock,
-  ArrowRight,
-  UserPlus,
-  ShieldAlert,
-} from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Progress } from "@/components/ui/progress";
-import { useNavigate } from "@tanstack/react-router";
-import { useQuery, useMutation } from "@tanstack/react-query";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { supabase } from "@/integrations/supabase/client";
-import { notificarFeriasVencendo } from "@/lib/rh.functions";
 import { toast } from "sonner";
-import { cn } from "@/lib/utils";
-import { formatBRL, toDateISO } from "@/lib/format";
+import { supabase } from "@/integrations/supabase/client";
+import { useTenant } from "@/hooks/use-tenant";
+import { notificarFeriasVencendo } from "@/lib/rh.functions";
+import { toDateISO } from "@/lib/format";
+import { Button } from "@/components/ui/button";
+import { PageHeader, V2Card, Pill, GridTable } from "@/components/layout/v2";
 
-export const Route = createFileRoute("/app/rh/")({
-  component: RHDashboard,
-});
+export const Route = createFileRoute("/app/rh/")({ component: EquipeVisao });
 
-function RHDashboard() {
+const DIAS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+const brl = (c: number) =>
+  ((c ?? 0) / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const hhmm = (t?: string | null) => (t ? String(t).slice(0, 5) : "—");
+
+function EquipeVisao() {
   const navigate = useNavigate();
+  const { tenantId } = useTenant();
+  const hoje = new Date();
+  const hojeISO = toDateISO(hoje);
+
+  // segunda a domingo da semana corrente
+  const ini = new Date(hoje);
+  ini.setDate(hoje.getDate() - ((hoje.getDay() + 6) % 7));
+  const dias = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(ini);
+    d.setDate(ini.getDate() + i);
+    return d;
+  });
+  const fimISO = toDateISO(dias[6]);
+  const iniISO = toDateISO(dias[0]);
+
+  const funcs = useQuery({
+    queryKey: ["equipe-funcs", tenantId],
+    enabled: !!tenantId,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("funcionarios")
+        .select("id, nome, cargo, status, escala_tipo, escala_folgas")
+        .eq("tenant_id", tenantId!)
+        .eq("status", "ativo")
+        .order("nome");
+      return (data ?? []) as any[];
+    },
+  });
+
+  const escala = useQuery({
+    queryKey: ["equipe-escala", tenantId, iniISO],
+    enabled: !!tenantId,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("escala_dias")
+        .select("funcionario_id, data, tipo")
+        .eq("tenant_id", tenantId!)
+        .gte("data", iniISO)
+        .lte("data", fimISO);
+      return (data ?? []) as any[];
+    },
+  });
+
+  const ponto = useQuery({
+    queryKey: ["equipe-ponto", tenantId, hojeISO],
+    enabled: !!tenantId,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("registros_ponto")
+        .select("funcionario_id, entrada1, saida1, saida2, tipo, minutos_deficit")
+        .eq("tenant_id", tenantId!)
+        .eq("data", hojeISO);
+      return (data ?? []) as any[];
+    },
+  });
+
+  const rank = useQuery({
+    queryKey: ["equipe-ranking", tenantId, hojeISO.slice(0, 7)],
+    enabled: !!tenantId,
+    queryFn: async () => {
+      const de = toDateISO(new Date(hoje.getFullYear(), hoje.getMonth(), 1));
+      const { data } = await supabase.rpc("ranking_vendedoras", {
+        _tenant: tenantId!,
+        _de: de,
+        _ate: hojeISO,
+      });
+      return ((data ?? []) as any[]).slice(0, 5);
+    },
+  });
+
+  const pend = useQuery({
+    queryKey: ["equipe-pendencias", tenantId],
+    enabled: !!tenantId,
+    queryFn: async () => {
+      const em30 = toDateISO(new Date(Date.now() + 30 * 86400000));
+      const [ferias, folha, acessos] = await Promise.all([
+        supabase
+          .from("funcionario_ferias")
+          .select("id", { count: "exact", head: true })
+          .eq("tenant_id", tenantId!)
+          .neq("status", "concluido")
+          .lte("periodo_aquisitivo_fim", em30),
+        supabase
+          .from("folhas_pagamento")
+          .select("id", { count: "exact", head: true })
+          .eq("tenant_id", tenantId!)
+          .eq("mes", hoje.getMonth() + 1)
+          .eq("ano", hoje.getFullYear()),
+        supabase
+          .from("tenant_members")
+          .select("user_id", { count: "exact", head: true })
+          .eq("tenant_id", tenantId!),
+      ]);
+      return {
+        ferias: ferias.count ?? 0,
+        folhaFeita: (folha.count ?? 0) > 0,
+        acessos: acessos.count ?? 0,
+      };
+    },
+  });
 
   const notificarFn = useServerFn(notificarFeriasVencendo);
   const notificar = useMutation({
     mutationFn: () => notificarFn(),
     onSuccess: (r) => {
-      if (r.total_afetados === 0) {
-        toast.success("Nenhum colaborador com férias vencendo.");
-      } else if (r.total_enfileiradas === 0) {
-        toast.warning(
-          `${r.total_afetados} colaborador(es) com férias vencendo, mas nenhum tem telefone cadastrado.`,
-        );
-      } else {
-        toast.success(
-          `${r.total_enfileiradas} mensagem(ns) enfileirada(s) via WhatsApp` +
-            (r.sem_telefone > 0 ? ` — ${r.sem_telefone} sem telefone.` : "."),
-        );
-      }
+      if (r.total_afetados === 0) toast.success("Nenhum colaborador com férias vencendo.");
+      else if (r.total_enfileiradas === 0)
+        toast.warning(`${r.total_afetados} com férias vencendo, mas sem telefone cadastrado.`);
+      else toast.success(`${r.total_enfileiradas} mensagem(ns) enfileirada(s) via WhatsApp.`);
     },
-    onError: (e: unknown) => {
-      const msg = e instanceof Error ? e.message : "Falha ao notificar";
-      toast.error(msg);
-    },
+    onError: (e: unknown) => toast.error(e instanceof Error ? e.message : "Falha ao notificar"),
   });
 
-  const { data: membership } = useQuery({
-    queryKey: ["user-membership"],
-    queryFn: async () => {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-      if (!user) return null;
-      const { data } = await supabase
-        .from("tenant_members")
-        .select("tenant_id")
-        .eq("user_id", user.id)
-        .single();
-      return data;
-    },
-  });
+  const lista = funcs.data ?? [];
+  const cel = (fid: string, d: Date) => {
+    const c = (escala.data ?? []).find((x) => x.funcionario_id === fid && x.data === toDateISO(d));
+    if (c?.tipo === "ferias") return { t: "Férias", on: false };
+    if (c?.tipo === "folga") return { t: "Folga", on: false };
+    if (c?.tipo === "trabalho") return { t: "Trabalha", on: true };
+    return { t: "—", on: false };
+  };
 
-  const { data: stats } = useQuery({
-    queryKey: ["rh-dashboard-stats", membership?.tenant_id],
-    queryFn: async () => {
-      if (!membership?.tenant_id) return null;
-      const tId = membership.tenant_id;
-      const hoje = new Date();
-      const em30 = toDateISO(new Date(Date.now() + 30 * 86400000));
-      const hojeISO = toDateISO(hoje);
-      const mes = hoje.getMonth() + 1;
-      const ano = hoje.getFullYear();
+  const statusPonto = (fid: string) => {
+    const r = (ponto.data ?? []).find((x) => x.funcionario_id === fid);
+    if (!r) return { e: "—", s: "—", pill: <Pill tone="gray">Sem registro</Pill> };
+    const saiu = r.saida2 || r.saida1;
+    return {
+      e: hhmm(r.entrada1),
+      s: hhmm(saiu),
+      pill: saiu ? (
+        <Pill tone="gray">Saiu</Pill>
+      ) : (r.minutos_deficit ?? 0) > 0 ? (
+        <Pill tone="amber">Atraso {r.minutos_deficit} min</Pill>
+      ) : (
+        <Pill tone="green">Trabalhando</Pill>
+      ),
+    };
+  };
 
-      const [totalRes, ativosRes, feriasRes, docsRes, feriasVencRes, folhasRes] = await Promise.all(
-        [
-          supabase
-            .from("funcionarios")
-            .select("id", { count: "exact", head: true })
-            .eq("tenant_id", tId),
-          supabase
-            .from("funcionarios")
-            .select("id", { count: "exact", head: true })
-            .eq("status", "ativo")
-            .eq("tenant_id", tId),
-          supabase
-            .from("funcionarios")
-            .select("id", { count: "exact", head: true })
-            .eq("status", "ferias")
-            .eq("tenant_id", tId),
-          supabase
-            .from("funcionario_documentos")
-            .select("id", { count: "exact", head: true })
-            .eq("tenant_id", tId)
-            .not("vencimento", "is", null)
-            .gte("vencimento", hojeISO)
-            .lte("vencimento", em30),
-          supabase
-            .from("funcionario_ferias")
-            .select("id", { count: "exact", head: true })
-            .eq("tenant_id", tId)
-            .neq("status", "concluido")
-            .lte("periodo_aquisitivo_fim", em30),
-          supabase
-            .from("folhas_pagamento")
-            .select("id")
-            .eq("tenant_id", tId)
-            .eq("mes", mes)
-            .eq("ano", ano),
-        ],
-      );
-
-      const folhaIds = (folhasRes.data ?? []).map((f) => f.id);
-      let folhaMes: number | null = null;
-      if (folhaIds.length > 0) {
-        const { data: itens } = await supabase
-          .from("itens_folha_pagamento")
-          .select("valor, tipo")
-          .eq("tenant_id", tId)
-          .in("folha_id", folhaIds);
-        folhaMes = (itens ?? []).reduce((acc, it: any) => {
-          const v = Number(it.valor) || 0;
-          return acc + (it.tipo === "desconto" ? -v : v);
-        }, 0);
-      }
-
-      return {
-        total: totalRes.count ?? 0,
-        ativos: ativosRes.count ?? 0,
-        ferias: feriasRes.count ?? 0,
-        docsVencendo: (docsRes.count ?? 0) + (feriasVencRes.count ?? 0),
-        folhaMes,
-      };
-    },
-    enabled: !!membership?.tenant_id,
-  });
-
-  const tenantId = membership?.tenant_id;
-
-  const { data: feriasData = [] } = useQuery({
-    queryKey: ["rh-ferias-proximas", tenantId],
-    enabled: !!tenantId,
-    queryFn: async () => {
-      const hoje = toDateISO();
-      const em60 = toDateISO(new Date(Date.now() + 60 * 86400000));
-      const { data } = await supabase
-        .from("funcionario_ferias")
-        .select("id, data_inicio_gozo, data_fim_gozo, status, funcionarios(nome)")
-        .eq("tenant_id", tenantId!)
-        .gte("data_inicio_gozo", hoje)
-        .lte("data_inicio_gozo", em60)
-        .order("data_inicio_gozo")
-        .limit(5);
-      return (data ?? []).map((f: any) => ({
-        nome: f.funcionarios?.nome ?? "Funcionário",
-        periodo: `${new Date(f.data_inicio_gozo).toLocaleDateString("pt-BR")} a ${new Date(f.data_fim_gozo).toLocaleDateString("pt-BR")}`,
-        status: f.status === "aprovada" ? "Confirmado" : "Aguardando",
-        depto: "",
-      }));
-    },
-  });
-
+  const p = pend.data;
   return (
     <div className="space-y-5">
-      {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="min-w-0">
-          <h1>Funcionários — visão geral</h1>
-          <p className="text-sm text-[#475467]">Equipe, escala e folha em um só lugar.</p>
-        </div>
-        <div className="flex items-center gap-3">
+      <PageHeader
+        title="Equipe"
+        sub="Escala, ponto e desempenho de quem trabalha na loja."
+        actions={
           <Button
             onClick={() => navigate({ to: "/app/rh/funcionarios" })}
-            className="bg-blue-600 hover:bg-blue-700 text-white font-black gap-2 h-12 rounded-xl shadow-lg shadow-blue-100"
+            className="bg-[#1A56DB] hover:bg-[#1A44B4]"
           >
-            <UserPlus className="w-5 h-5" /> Nova Admissão
+            Novo funcionário
           </Button>
-        </div>
-      </div>
+        }
+      />
 
-      {/* Main Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-        {[
-          {
-            label: "Colaboradores",
-            value: stats?.total || 0,
-            sub: `${stats?.ativos || 0} ativos agora`,
-            icon: <Users className="w-4 h-4" />,
-            color: "text-blue-500",
-            route: "/app/rh/funcionarios",
-          },
-          {
-            label: "Ponto Hoje",
-            value: "8/12",
-            sub: "2 em intervalo",
-            icon: <Clock className="w-4 h-4" />,
-            color: "text-emerald-500",
-            route: "/app/rh/ponto",
-          },
-          {
-            label: `Folha (${new Date().toLocaleDateString("pt-BR", { month: "short" }).replace(".", "")})`,
-            value: stats?.folhaMes == null ? "—" : formatBRL(stats.folhaMes),
-            sub: "Previsto s/ impostos",
-            icon: <FileText className="w-4 h-4" />,
-            color: "text-amber-500",
-            route: "/app/rh/folha",
-          },
-          {
-            label: "Alertas",
-            value: stats?.docsVencendo ?? "—",
-            sub: "Documentos/Férias (30 dias)",
-            icon: <AlertCircle className="w-4 h-4" />,
-            color: "text-red-500",
-            route: "/app/rh/funcionarios",
-          },
-        ].map((s, i) => (
-          <Card
-            key={i}
-            className="border-none shadow-sm bg-white cursor-pointer hover:ring-2 hover:ring-blue-100 transition-all group"
-            onClick={() => navigate({ to: s.route })}
+      <div className="grid gap-4 lg:grid-cols-[1.5fr_1fr]">
+        <div className="space-y-4">
+          <V2Card
+            title="Escala da semana"
+            right={
+              <span className="text-xs text-[#667085]">
+                {dias[0].toLocaleDateString("pt-BR", { day: "numeric", month: "short" })} a{" "}
+                {dias[6].toLocaleDateString("pt-BR", { day: "numeric", month: "short" })}
+              </span>
+            }
           >
-            <CardContent className="pt-6">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-                  {s.label}
-                </span>
-                <div className={s.color}>{s.icon}</div>
-              </div>
-              <div className="text-2xl font-black text-slate-900 group-hover:text-blue-600 transition-colors">
-                {s.value}
-              </div>
-              <p className="text-[10px] font-bold text-slate-400 mt-1 uppercase tracking-widest">
-                {s.sub}
-              </p>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Vacation Calendar / List */}
-        <Card className="lg:col-span-2 border-none shadow-sm bg-white rounded-[32px] overflow-hidden">
-          <CardHeader className="p-6 border-b border-slate-50 flex flex-row items-center justify-between">
-            <div>
-              <CardTitle className="text-lg font-black text-slate-900">
-                Férias & Ausências
-              </CardTitle>
-              <CardDescription className="text-xs font-bold">
-                Próximos agendamentos e alertas
-              </CardDescription>
-            </div>
-            <Button
-              variant="ghost"
-              className="text-blue-600 font-black text-xs hover:bg-blue-50"
-              onClick={() => navigate({ to: "/app/rh/ferias" })}
-            >
-              Ver Calendário
-            </Button>
-          </CardHeader>
-          <CardContent className="p-6">
-            <div className="space-y-6">
-              <div className="flex items-center justify-between p-4 bg-red-50 rounded-2xl border border-red-100">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 bg-red-100 rounded-xl flex items-center justify-center text-red-600">
-                    <ShieldAlert className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-black text-red-900">Férias Vencendo</p>
-                    <p className="text-[10px] font-bold text-red-500 uppercase">
-                      3 colaboradores próximos ao limite de 12 meses
-                    </p>
-                  </div>
-                </div>
-                <Button
-                  size="sm"
-                  className="bg-red-600 hover:bg-red-700 text-white font-black text-[10px] rounded-lg"
-                  disabled={notificar.isPending}
-                  onClick={() => notificar.mutate()}
-                >
-                  {notificar.isPending ? "ENVIANDO..." : "NOTIFICAR"}
-                </Button>
-              </div>
-
-              <div className="space-y-4">
-                {feriasData.length === 0 ? (
-                  <div className="text-[11px] text-slate-400 py-4 text-center">
-                    Nenhuma férias programada nos próximos 60 dias
-                  </div>
-                ) : (
-                  feriasData.map((v, i) => (
-                    <div
-                      key={i}
-                      className="flex items-center justify-between p-4 bg-slate-50 rounded-2xl group hover:bg-slate-100 transition-all"
-                    >
-                      <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center text-slate-400 font-black border border-slate-100">
-                          {v.nome[0]}
-                        </div>
-                        <div>
-                          <p className="text-sm font-black text-slate-900">{v.nome}</p>
-                          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                            {v.periodo}
-                          </p>
-                        </div>
-                      </div>
-                      <Badge
-                        className={cn(
-                          "font-black text-[9px] uppercase tracking-widest",
-                          v.status === "Confirmado"
-                            ? "bg-emerald-100 text-emerald-600"
-                            : "bg-amber-100 text-amber-600",
-                        )}
-                      >
-                        {v.status}
-                      </Badge>
-                    </div>
-                  ))
-                )}
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Quick Actions & Reminders */}
-        <div className="space-y-8">
-          <Card className="border-none shadow-sm bg-[#0D1B3E] text-white rounded-[32px] p-6 overflow-hidden relative">
-            <h3 className="text-lg font-black mb-6">Ponto do Dia</h3>
-            <div className="space-y-6">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 bg-white/10 rounded-xl flex items-center justify-center text-blue-300">
-                    <Fingerprint className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <p className="text-2xl font-black">66%</p>
-                    <p className="text-[10px] font-bold text-blue-300 uppercase tracking-widest">
-                      Equipe Presente
-                    </p>
-                  </div>
-                </div>
-                <Button
-                  variant="ghost"
-                  className="text-blue-300 hover:text-white hover:bg-white/5"
-                  onClick={() => navigate({ to: "/app/rh/ponto" })}
-                >
-                  <ArrowRight className="w-5 h-5" />
-                </Button>
-              </div>
-              <Progress value={66} className="h-1.5 bg-white/10" />
-              <div className="grid grid-cols-2 gap-4">
-                <div className="p-4 bg-white/5 rounded-2xl border border-white/10 text-center">
-                  <p className="text-[10px] font-black uppercase text-blue-300 mb-1">Atrasos</p>
-                  <p className="text-xl font-black">0</p>
-                </div>
-                <div className="p-4 bg-white/5 rounded-2xl border border-white/10 text-center">
-                  <p className="text-[10px] font-black uppercase text-blue-300 mb-1">Extras</p>
-                  <p className="text-xl font-black">2</p>
-                </div>
-              </div>
-            </div>
-          </Card>
-
-          <Card className="border-none shadow-sm bg-white rounded-[32px] p-6 border border-slate-50">
-            <h3 className="text-lg font-black text-slate-900 mb-6">Próximos Passos</h3>
-            <div className="space-y-4">
-              {[
-                {
-                  label: "Gerar folha do mês",
-                  date: "Folha de pagamento",
-                  icon: <FileText className="w-4 h-4" />,
-                  color: "bg-emerald-50 text-emerald-600",
-                  href: "/app/rh/folha",
-                },
-                {
-                  label: "Registrar ponto",
-                  date: "Controle de jornada",
-                  icon: <Users className="w-4 h-4" />,
-                  color: "bg-blue-50 text-blue-600",
-                  href: "/app/rh/ponto",
-                },
-                {
-                  label: "Programar férias",
-                  date: "Gestão de período aquisitivo",
-                  icon: <AlertCircle className="w-4 h-4" />,
-                  color: "bg-blue-50 text-blue-600",
-                  href: "/app/rh/ferias",
-                },
-              ].map((task, i) => (
-                <Link
-                  to={task.href}
-                  key={i}
-                  className="flex items-center gap-4 p-3 hover:bg-slate-50 rounded-2xl transition-colors cursor-pointer"
-                >
-                  <div
-                    className={cn(
-                      "w-10 h-10 rounded-xl flex items-center justify-center",
-                      task.color,
-                    )}
-                  >
-                    {task.icon}
-                  </div>
-                  <div>
-                    <p className="text-sm font-black text-slate-900">{task.label}</p>
-                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                      {task.date}
-                    </p>
-                  </div>
+            {lista.length === 0 ? (
+              <p className="py-3 text-sm text-[#667085]">
+                Nenhum funcionário ativo ainda.{" "}
+                <Link to="/app/rh/funcionarios" className="font-medium text-[#1A56DB]">
+                  Cadastrar
                 </Link>
-              ))}
+              </p>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[480px] text-xs">
+                  <thead>
+                    <tr className="text-[#667085]">
+                      <th className="w-20" />
+                      {dias.map((d) => (
+                        <th key={d.toISOString()} className="pb-2 text-center font-medium">
+                          {DIAS[d.getDay()]} {d.getDate()}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {lista.map((f) => (
+                      <tr key={f.id}>
+                        <td className="py-1 pr-2 text-sm font-semibold text-[#101828]">
+                          {String(f.nome).split(" ")[0]}
+                        </td>
+                        {dias.map((d) => {
+                          const c = cel(f.id, d);
+                          return (
+                            <td key={d.toISOString()} className="p-0.5 text-center">
+                              <div
+                                className={`rounded-md py-1.5 ${c.on ? "bg-[#EEF3FF] font-medium text-[#1A44B4]" : "bg-[#F2F4F7] text-[#667085]"}`}
+                              >
+                                {c.t}
+                              </div>
+                            </td>
+                          );
+                        })}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+            <div className="mt-3 flex items-center justify-between text-xs text-[#667085]">
+              <span>Gerada automaticamente em 5×2.</span>
+              <span className="flex gap-4">
+                <Link to="/app/rh/funcionarios" className="text-sm font-medium text-[#1A56DB]">
+                  Ver funcionários
+                </Link>
+                <Link to="/app/rh/escala" className="text-sm font-medium text-[#1A56DB]">
+                  Abrir escala
+                </Link>
+              </span>
             </div>
-          </Card>
+          </V2Card>
+
+          <V2Card
+            title="Ponto de hoje"
+            right={<span className="text-xs text-[#667085]">Terminal por CPF</span>}
+          >
+            <GridTable
+              cols={[
+                ["Funcionário", "1fr"],
+                ["Entrada", "90px"],
+                ["Saída", "90px"],
+                ["Situação", "140px"],
+              ]}
+              empty="Nenhum funcionário ativo."
+              rows={lista.map((f) => {
+                const s = statusPonto(f.id);
+                return {
+                  key: f.id,
+                  cells: [String(f.nome).split(" ")[0], s.e, s.s, s.pill],
+                };
+              })}
+            />
+          </V2Card>
+        </div>
+
+        <div className="space-y-4">
+          <V2Card
+            title="Metas e ranking do mês"
+            right={
+              <Link to="/app/metas" className="text-sm font-medium text-[#1A56DB]">
+                Ver metas
+              </Link>
+            }
+          >
+            {(rank.data ?? []).length === 0 ? (
+              <p className="py-2 text-sm text-[#667085]">Ainda sem vendas no mês.</p>
+            ) : (
+              (rank.data ?? []).map((r: any) => {
+                const pct = Math.min(100, Math.round(Number(r.pct_meta ?? 0)));
+                return (
+                  <div key={r.vendedor_id} className="mb-3 last:mb-0">
+                    <div className="mb-1 flex justify-between text-sm">
+                      <span className="font-semibold text-[#101828]">
+                        {String(r.nome).split(" ")[0]}
+                      </span>
+                      <span className="text-[#475467]">
+                        {brl(Number(r.faturamento))}
+                        {r.meta_centavos ? ` de ${brl(Number(r.meta_centavos))}` : ""}
+                      </span>
+                    </div>
+                    <div className="h-2 overflow-hidden rounded-full bg-[#EAECF0]">
+                      <div
+                        className="h-full rounded-full"
+                        style={{ width: `${pct}%`, background: pct >= 100 ? "#12B76A" : "#1A56DB" }}
+                      />
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </V2Card>
+
+          <V2Card title="Pendências do RH">
+            <div className="text-sm">
+              <div className="flex justify-between border-b border-[#EAECF0] py-2.5">
+                <span className="text-[#475467]">Férias a vencer</span>
+                <span className="font-semibold text-[#101828]">{p?.ferias ?? "—"}</span>
+              </div>
+              <div className="flex justify-between border-b border-[#EAECF0] py-2.5">
+                <span className="text-[#475467]">
+                  Folha de {hoje.toLocaleDateString("pt-BR", { month: "long" })}
+                </span>
+                <span className="font-semibold text-[#101828]">
+                  {p ? (p.folhaFeita ? "gerada" : "a fechar") : "—"}
+                </span>
+              </div>
+              <div className="flex justify-between py-2.5">
+                <span className="text-[#475467]">Acessos ao sistema</span>
+                <span className="font-semibold text-[#101828]">{p?.acessos ?? "—"} ativos</span>
+              </div>
+            </div>
+            {(p?.ferias ?? 0) > 0 && (
+              <Button
+                variant="outline"
+                className="mt-2 w-full"
+                disabled={notificar.isPending}
+                onClick={() => notificar.mutate()}
+              >
+                Avisar férias vencendo no WhatsApp
+              </Button>
+            )}
+          </V2Card>
         </div>
       </div>
     </div>

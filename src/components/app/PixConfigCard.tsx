@@ -37,9 +37,9 @@ export function PixConfigCard() {
     qc.invalidateQueries({ queryKey: ["tenant"] });
   }
   return (
-    <div className="bg-white border border-[#E7E7EC] rounded-[14px] p-[22px] space-y-3">
+    <div className="bg-white border border-[#E4E7EC] rounded-xl p-5 space-y-3">
       <div>
-        <h2 className="font-semibold">PIX da loja</h2>
+        <h2 className="text-[15px] font-semibold text-[#101828]">Receber pagamentos</h2>
         <p className="text-sm text-[#7B7B8A]">
           Usada para gerar o QR Code no PDV e o PIX enviado pela Lu Bot.
         </p>
@@ -57,7 +57,9 @@ export function PixConfigCard() {
         />
         <Input placeholder="Cidade" value={cidade} onChange={(e) => setCidade(e.target.value)} />
       </div>
-      <Button onClick={salvar}>Salvar PIX</Button>
+      <Button onClick={salvar} className="bg-[#1A56DB] hover:bg-[#1A44B4]">
+        Salvar PIX
+      </Button>
     </div>
   );
 }

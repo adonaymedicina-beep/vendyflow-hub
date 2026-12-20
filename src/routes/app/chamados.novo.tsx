@@ -10,23 +10,13 @@
  *  - Botões/ícones sem ação implementada são marcados com "SEM FUNÇÃO".
  */
 
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
-import {
-  ChevronRight,
-  Clock,
-  CheckCircle2,
-  Zap,
-  IdCard,
-  FileText,
-  Upload,
-  Send,
-  X,
-  Loader2,
-} from "lucide-react";
+import { X, Loader2 } from "lucide-react";
+import { PageHeader, V2Card, Pill } from "@/components/layout/v2";
 
 export const Route = createFileRoute("/app/chamados/novo")({
   component: AbrirChamadoPage,
@@ -74,15 +64,8 @@ const CATEGORIAS: Record<string, string[]> = {
   "Integração / API": ["API Key", "Webhook", "Marketplace", "ERP / Sistema externo"],
 };
 
-type Metricas = {
-  abertos: number;
-  resolvidos30d: number;
-  tempoMedioHoras: number | null;
-};
-
 function AbrirChamadoPage() {
   const { user } = useAuth();
-  const navigate = useNavigate();
 
   const [titulo, setTitulo] = useState("");
   const [categoria, setCategoria] = useState("");
@@ -93,48 +76,24 @@ function AbrirChamadoPage() {
   const [dragOver, setDragOver] = useState(false);
   const [saving, setSaving] = useState(false);
 
-  const [metricas, setMetricas] = useState<Metricas>({
-    abertos: 0,
-    resolvidos30d: 0,
-    tempoMedioHoras: null,
-  });
+  const [meus, setMeus] = useState<{ id: string; titulo: string; status: string }[]>([]);
 
   const submodulos = useMemo(() => (categoria ? (CATEGORIAS[categoria] ?? []) : []), [categoria]);
 
-  // Carrega métricas reais da tabela `chamados` do usuário logado
-  useEffect(() => {
+  // Lista os chamados do usuário logado
+  const carregarMeus = async () => {
     if (!user) return;
-    (async () => {
-      const trintaDias = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
-      const [{ count: abertos }, resolvidosRes] = await Promise.all([
-        supabase
-          .from("chamados")
-          .select("id", { count: "exact", head: true })
-          .eq("usuario_id", user.id)
-          .in("status", ["aberto", "em_andamento"]),
-        supabase
-          .from("chamados")
-          .select("created_at, resolved_at")
-          .eq("usuario_id", user.id)
-          .eq("status", "resolvido")
-          .gte("resolved_at", trintaDias),
-      ]);
-      const resolvidos = resolvidosRes.data ?? [];
-      const tempos = resolvidos
-        .map((r: any) =>
-          r.resolved_at && r.created_at
-            ? (new Date(r.resolved_at).getTime() - new Date(r.created_at).getTime()) / 3_600_000
-            : null,
-        )
-        .filter((n): n is number => typeof n === "number");
-      setMetricas({
-        abertos: abertos ?? 0,
-        resolvidos30d: resolvidos.length,
-        tempoMedioHoras: tempos.length
-          ? Math.round((tempos.reduce((a, b) => a + b, 0) / tempos.length) * 10) / 10
-          : null,
-      });
-    })();
+    const { data } = await supabase
+      .from("chamados")
+      .select("id, titulo, status")
+      .eq("usuario_id", user.id)
+      .order("created_at", { ascending: false })
+      .limit(8);
+    setMeus((data ?? []) as any);
+  };
+  useEffect(() => {
+    carregarMeus();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
 
   const handleFiles = (incoming: FileList | File[]) => {
@@ -190,7 +149,10 @@ function AbrirChamadoPage() {
       if (error) throw error;
 
       toast.success(`Chamado aberto com sucesso! Número #${data?.numero ?? "—"}`);
-      navigate({ to: "/app" });
+      setTitulo("");
+      setDescricao("");
+      setFiles([]);
+      carregarMeus();
     } catch (err: any) {
       console.error(err);
       toast.error(err.message || "Não foi possível abrir o chamado");
@@ -199,287 +161,146 @@ function AbrirChamadoPage() {
     }
   };
 
+  const inp =
+    "h-11 w-full rounded-lg border border-[#D0D5DD] bg-white px-3 text-sm text-[#101828] outline-none focus:border-[#1A56DB] focus:ring-4 focus:ring-[#1A56DB]/10";
+  const tom: Record<string, "green" | "blue" | "amber" | "gray"> = {
+    resolvido: "green",
+    respondido: "blue",
+    em_andamento: "amber",
+    aberto: "amber",
+  };
+
   return (
-    <div style={{ background: "#F7F8FA", minHeight: "100%" }} className="px-10 py-8">
-      {/* Breadcrumb */}
-      <nav className="flex items-center gap-1.5 text-sm mb-4" style={{ color: "#6B7280" }}>
-        <Link to="/app" className="hover:underline">
-          Chamados
-        </Link>
-        <ChevronRight className="w-3.5 h-3.5" />
-        <span style={{ color: "#111318" }} className="font-medium">
-          Abrir chamado
-        </span>
-      </nav>
+    <div className="space-y-5">
+      <PageHeader title="Abrir chamado" sub="Falar com o suporte sem sair do sistema." />
 
-      {/* Cabeçalho */}
-      <header className="mb-6">
-        <h1>Abrir chamado</h1>
-        <p className="text-sm text-[#475467]">
-          Descreva o problema e nossa equipe responde em até 4h úteis
-        </p>
-      </header>
-
-      {/* Cards de métricas */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-[14px] mb-6">
-        <MetricCard
-          icon={<Clock className="w-[18px] h-[18px]" />}
-          iconBg="#FAEEDA"
-          iconColor="#854F0B"
-          value={metricas.abertos.toString()}
-          label="Chamados abertos"
-          sub="Aguardando resposta"
-        />
-        <MetricCard
-          icon={<CheckCircle2 className="w-[18px] h-[18px]" />}
-          iconBg="#E1F5EE"
-          iconColor="#0F6E56"
-          value={metricas.resolvidos30d.toString()}
-          label="Resolvidos em 30 dias"
-          sub="+3 vs mês anterior"
-        />
-        <MetricCard
-          icon={<Zap className="w-[18px] h-[18px]" />}
-          iconBg="#E6F1FB"
-          iconColor="#185FA5"
-          value={metricas.tempoMedioHoras !== null ? `${metricas.tempoMedioHoras}h` : "—"}
-          label="Tempo médio de resposta"
-          sub="-30min vs mês anterior"
-        />
-      </div>
-
-      {/* Form card */}
-      <form
-        onSubmit={onSubmit}
-        className="rounded-xl overflow-hidden"
-        style={{ background: "#FFFFFF", border: "1px solid #E4E6EA" }}
-      >
-        {/* Header do card */}
-        <div
-          className="flex items-center gap-2 px-6 py-4"
-          style={{ borderBottom: "1px solid #E4E6EA" }}
-        >
-          <IdCard className="w-[18px] h-[18px]" style={{ color: "#1D9E75" }} />
-          <span className="text-[15px]" style={{ color: "#111318", fontWeight: 600 }}>
-            Identificação do chamado
-          </span>
-        </div>
-
-        <div className="p-6 space-y-5">
-          {/* Título */}
-          <Field label="Título do chamado" required>
-            <input
-              type="text"
-              value={titulo}
-              onChange={(e) => setTitulo(e.target.value)}
-              placeholder="Ex: Erro ao finalizar pedido no checkout"
-              className="w-full h-11 px-3.5 rounded-lg text-sm outline-none transition-colors"
-              style={{ border: "1px solid #E4E6EA", color: "#111318" }}
-            />
-            <Hint>Seja direto — um bom título agiliza o atendimento</Hint>
-          </Field>
-
-          {/* Grid 2 colunas */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <Field label="Categoria — qual página está com erro" required>
-              <select
-                value={categoria}
-                onChange={(e) => {
-                  setCategoria(e.target.value);
-                  setModulo("");
-                }}
-                className="w-full h-11 px-3 rounded-lg text-sm outline-none bg-white"
-                style={{ border: "1px solid #E4E6EA", color: "#111318" }}
-              >
-                <option value="">Selecione uma categoria</option>
-                {Object.keys(CATEGORIAS).map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </select>
-            </Field>
-
-            <Field label="Módulo afetado">
-              <select
-                value={modulo}
-                onChange={(e) => setModulo(e.target.value)}
-                disabled={!categoria}
-                className="w-full h-11 px-3 rounded-lg text-sm outline-none bg-white disabled:opacity-50"
-                style={{ border: "1px solid #E4E6EA", color: "#111318" }}
-              >
-                <option value="">
-                  {categoria ? "Selecione um módulo" : "Selecione a categoria antes"}
-                </option>
-                {submodulos.map((m) => (
-                  <option key={m} value={m}>
-                    {m}
-                  </option>
-                ))}
-              </select>
-            </Field>
-          </div>
-
-          {/* Divisória + sub-cabeçalho */}
-          <div className="pt-2" style={{ borderTop: "1px solid #E4E6EA" }} />
-          <div className="flex items-center gap-2 -mt-1">
-            <FileText className="w-[18px] h-[18px]" style={{ color: "#1D9E75" }} />
-            <span className="text-[15px]" style={{ color: "#111318", fontWeight: 600 }}>
-              Descrição do problema
-            </span>
-          </div>
-
-          {/* Descrição */}
-          <Field label="O que está acontecendo?" required>
-            <textarea
-              value={descricao}
-              onChange={(e) => setDescricao(e.target.value)}
-              placeholder="Explique com detalhes: o que você tentou fazer, o que apareceu na tela, quando começou..."
-              className="w-full px-3.5 py-3 rounded-lg text-sm outline-none resize-y"
-              style={{ border: "1px solid #E4E6EA", minHeight: 96, color: "#111318" }}
-            />
-          </Field>
-
-          {/* Passos */}
-          <Field label="Passos para reproduzir">
-            <textarea
-              value={passos}
-              onChange={(e) => setPassos(e.target.value)}
-              placeholder={`1. Acesse a página de...\n2. Clique em...\n3. O erro aparece quando...`}
-              className="w-full px-3.5 py-3 rounded-lg text-sm outline-none resize-y font-mono"
-              style={{ border: "1px solid #E4E6EA", minHeight: 80, color: "#111318" }}
-            />
-          </Field>
-
-          {/* Anexos */}
-          <Field label="Anexos — print do erro">
-            <label
-              onDragOver={(e) => {
-                e.preventDefault();
-                setDragOver(true);
-              }}
-              onDragLeave={() => setDragOver(false)}
-              onDrop={(e) => {
-                e.preventDefault();
-                setDragOver(false);
-                handleFiles(e.dataTransfer.files);
-              }}
-              className="flex flex-col items-center justify-center text-center cursor-pointer transition-colors rounded-xl"
-              style={{
-                border: `1.5px dashed ${dragOver ? "#1D9E75" : "#E4E6EA"}`,
-                background: dragOver ? "#E1F5EE" : "transparent",
-                padding: 28,
-              }}
-            >
-              <Upload className="w-6 h-6 mb-2" style={{ color: "#6B7280" }} />
-              <span className="text-sm" style={{ color: "#111318", fontWeight: 500 }}>
-                Arraste o print aqui ou clique para selecionar
-              </span>
-              <span className="text-xs mt-1" style={{ color: "#6B7280" }}>
-                PNG, JPG, PDF — até 10MB por arquivo
-              </span>
+      <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
+        <V2Card title="Conte o que aconteceu">
+          <form onSubmit={onSubmit} className="space-y-3.5">
+            <Field label="Assunto" required>
               <input
-                type="file"
-                hidden
-                multiple
-                accept="image/png,image/jpeg,application/pdf"
-                onChange={(e) => e.target.files && handleFiles(e.target.files)}
+                type="text"
+                value={titulo}
+                onChange={(e) => setTitulo(e.target.value)}
+                placeholder="Resuma em uma frase"
+                className={inp}
               />
-            </label>
-
-            {files.length > 0 && (
-              <div className="flex flex-wrap gap-2 mt-3">
-                {files.map((f, i) => (
-                  <span
-                    key={i}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs"
-                    style={{ background: "#E1F5EE", color: "#0F6E56" }}
-                  >
-                    {f.name}
-                    <button
-                      type="button"
-                      onClick={() => removeFile(i)}
-                      className="hover:opacity-70"
+            </Field>
+            <div className="grid gap-3 md:grid-cols-2">
+              <Field label="Área" required>
+                <select
+                  value={categoria}
+                  onChange={(e) => {
+                    setCategoria(e.target.value);
+                    setModulo("");
+                  }}
+                  className={inp}
+                >
+                  <option value="">Selecione</option>
+                  {Object.keys(CATEGORIAS).map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+              <Field label="Tela">
+                <select
+                  value={modulo}
+                  onChange={(e) => setModulo(e.target.value)}
+                  disabled={!categoria}
+                  className={inp + " disabled:opacity-50"}
+                >
+                  <option value="">{categoria ? "Selecione" : "Escolha a área antes"}</option>
+                  {submodulos.map((m) => (
+                    <option key={m} value={m}>
+                      {m}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+            </div>
+            <Field label="O que aconteceu" required>
+              <textarea
+                value={descricao}
+                onChange={(e) => setDescricao(e.target.value)}
+                placeholder="O que você tentou fazer e o que apareceu na tela?"
+                className="min-h-[96px] w-full resize-y rounded-lg border border-[#D0D5DD] px-3 py-2.5 text-sm outline-none focus:border-[#1A56DB] focus:ring-4 focus:ring-[#1A56DB]/10"
+              />
+            </Field>
+            <Field label="Anexar print">
+              <label
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setDragOver(true);
+                }}
+                onDragLeave={() => setDragOver(false)}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  setDragOver(false);
+                  handleFiles(e.dataTransfer.files);
+                }}
+                className={`flex h-11 cursor-pointer items-center rounded-lg border border-dashed px-3 text-sm text-[#667085] ${dragOver ? "border-[#1A56DB] bg-[#EEF3FF]" : "border-[#D0D5DD]"}`}
+              >
+                + Escolher arquivo
+                <input
+                  type="file"
+                  hidden
+                  multiple
+                  accept="image/png,image/jpeg,application/pdf"
+                  onChange={(e) => e.target.files && handleFiles(e.target.files)}
+                />
+              </label>
+              {files.length > 0 && (
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {files.map((f, i) => (
+                    <span
+                      key={i}
+                      className="inline-flex items-center gap-1.5 rounded-md bg-[#EEF3FF] px-2.5 py-1 text-xs text-[#1A44B4]"
                     >
-                      <X className="w-3 h-3" />
-                    </button>
-                  </span>
-                ))}
+                      {f.name}
+                      <button type="button" onClick={() => removeFile(i)}>
+                        <X className="h-3 w-3" />
+                      </button>
+                    </span>
+                  ))}
+                </div>
+              )}
+            </Field>
+            <div className="rounded-lg bg-[#EEF3FF] px-3 py-2.5 text-[13px] text-[#1A44B4]">
+              Mandamos junto o seu usuário e a tela em que estava. Você não precisa explicar de
+              novo.
+            </div>
+            <button
+              type="submit"
+              disabled={saving}
+              className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#1A56DB] text-sm font-semibold text-white hover:bg-[#1A44B4] disabled:opacity-60"
+            >
+              {saving && <Loader2 className="h-4 w-4 animate-spin" />}
+              Enviar chamado
+            </button>
+          </form>
+        </V2Card>
+
+        <V2Card title="Seus chamados">
+          {meus.length === 0 ? (
+            <p className="py-3 text-sm text-[#667085]">Você ainda não abriu nenhum chamado.</p>
+          ) : (
+            meus.map((c) => (
+              <div
+                key={c.id}
+                className="flex items-center justify-between gap-3 border-b border-[#EAECF0] py-3 text-sm last:border-0"
+              >
+                <span className="min-w-0 truncate text-[#101828]">{c.titulo}</span>
+                <Pill tone={tom[c.status] ?? "gray"}>
+                  {c.status === "em_andamento"
+                    ? "Em andamento"
+                    : c.status.charAt(0).toUpperCase() + c.status.slice(1)}
+                </Pill>
               </div>
-            )}
-          </Field>
-        </div>
-
-        {/* Footer */}
-        <div
-          className="flex items-center justify-between px-6 py-4"
-          style={{ background: "#F7F8FA", borderTop: "1px solid #E4E6EA" }}
-        >
-          <button
-            type="button"
-            onClick={() => navigate({ to: "/app" })}
-            className="text-sm font-medium hover:underline"
-            style={{ color: "#6B7280" }}
-          >
-            Cancelar
-          </button>
-          <button
-            type="submit"
-            disabled={saving}
-            className="inline-flex items-center gap-2 h-10 px-5 rounded-lg text-sm font-semibold text-white transition-opacity disabled:opacity-60"
-            style={{ background: "#1D9E75" }}
-          >
-            {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
-            Abrir chamado
-          </button>
-        </div>
-      </form>
-    </div>
-  );
-}
-
-function MetricCard({
-  icon,
-  iconBg,
-  iconColor,
-  value,
-  label,
-  sub,
-}: {
-  icon: React.ReactNode;
-  iconBg: string;
-  iconColor: string;
-  value: string;
-  label: string;
-  sub: string;
-}) {
-  return (
-    <div
-      className="rounded-xl p-4 flex items-start gap-3"
-      style={{ background: "#FFFFFF", border: "1px solid #E4E6EA" }}
-    >
-      <div
-        className="flex items-center justify-center shrink-0"
-        style={{
-          width: 38,
-          height: 38,
-          borderRadius: 8,
-          background: iconBg,
-          color: iconColor,
-        }}
-      >
-        {icon}
-      </div>
-      <div className="min-w-0">
-        <div className="text-2xl font-bold leading-none" style={{ color: "#111318" }}>
-          {value}
-        </div>
-        <div className="text-sm mt-1.5" style={{ color: "#111318", fontWeight: 500 }}>
-          {label}
-        </div>
-        <div className="text-xs mt-0.5" style={{ color: "#6B7280" }}>
-          {sub}
-        </div>
+            ))
+          )}
+        </V2Card>
       </div>
     </div>
   );

@@ -8,7 +8,8 @@
  */
 
 import { PixConfigCard } from "@/components/app/PixConfigCard";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { PageHeader, V2Card, Pill } from "@/components/layout/v2";
 import { useEffect, useState } from "react";
 import { IconBuildingStore, IconMapPin, IconLock, IconInfoCircle } from "@tabler/icons-react";
 import { Button } from "@/components/ui/button";
@@ -142,127 +143,129 @@ function Configuracoes() {
   const inputCls = "h-[42px] rounded-[10px] border-[#E7E7EC] text-sm";
   const labelCls = "block text-xs font-medium text-[#7B7B8A] mb-1.5";
 
+  const { data: temZap } = useQuery({
+    queryKey: ["tenant-tem-whatsapp", tenantId],
+    enabled: !!tenantId,
+    queryFn: async () => {
+      const { data } = await (supabase.rpc as any)("fn_tenant_tem_whatsapp", { _tenant: tenantId });
+      return !!data;
+    },
+  });
+
   return (
-    <div className="max-w-[920px] space-y-5">
-      {/* Cabeçalho */}
-      <div>
-        <h1>Loja</h1>
-        <p className="text-sm text-[#475467]">Perfil da loja, endereço e segurança da sua conta.</p>
-      </div>
-
-      <PixConfigCard />
-
-      {/* Perfil da loja */}
-      <div className="bg-white border border-[#E7E7EC] rounded-[14px] overflow-hidden">
-        <div className="flex items-center gap-2.5 px-[22px] py-4 border-b border-[#E7E7EC]">
-          <span className="w-8 h-8 rounded-[9px] bg-[#EEF3FF] text-[#1A56DB] flex items-center justify-center">
-            <IconBuildingStore className="w-[17px] h-[17px]" stroke={1.8} />
-          </span>
-          <div>
-            <h3 className="text-sm font-semibold text-[#1A1A2E]">Perfil da loja</h3>
-            <p className="text-xs text-[#7B7B8A]">
-              Dados que aparecem em recibos, etiquetas e notas.
-            </p>
-          </div>
-        </div>
-        <div className="p-[22px] grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <label className={labelCls}>Nome comercial</label>
-            <Input
-              value={form.store_name}
-              onChange={(e) => set("store_name", e.target.value)}
-              className={inputCls}
-            />
-          </div>
-          <div>
-            <label className={labelCls}>CNPJ / CPF</label>
-            <Input
-              value={form.document}
-              onChange={(e) => set("document", e.target.value)}
-              className={inputCls}
-            />
-          </div>
-          <div>
-            <label className={labelCls}>WhatsApp de contato</label>
-            <Input
-              value={form.whatsapp_phone}
-              onChange={(e) => set("whatsapp_phone", e.target.value)}
-              className={inputCls}
-            />
-          </div>
-        </div>
-      </div>
-
-      {/* Endereço */}
-      <div className="bg-white border border-[#E7E7EC] rounded-[14px] overflow-hidden">
-        <div className="flex items-center gap-2.5 px-[22px] py-4 border-b border-[#E7E7EC]">
-          <span className="w-8 h-8 rounded-[9px] bg-[#EEF3FF] text-[#1A56DB] flex items-center justify-center">
-            <IconMapPin className="w-[17px] h-[17px]" stroke={1.8} />
-          </span>
-          <div>
-            <h3 className="text-sm font-semibold text-[#1A1A2E]">Endereço</h3>
-            <p className="text-xs text-[#7B7B8A]">Localização usada em documentos e no catálogo.</p>
-          </div>
-        </div>
-        <div className="p-[22px] grid grid-cols-2 md:grid-cols-6 gap-4">
-          <div className="col-span-2 md:col-span-3">
-            <label className={labelCls}>Rua</label>
-            <Input
-              value={form.rua}
-              onChange={(e) => set("rua", e.target.value)}
-              className={inputCls}
-            />
-          </div>
-          <div className="md:col-span-1">
-            <label className={labelCls}>Número</label>
-            <Input
-              value={form.numero}
-              onChange={(e) => set("numero", e.target.value)}
-              className={inputCls}
-            />
-          </div>
-          <div className="col-span-2 md:col-span-2">
-            <label className={labelCls}>Bairro</label>
-            <Input
-              value={form.bairro}
-              onChange={(e) => set("bairro", e.target.value)}
-              className={inputCls}
-            />
-          </div>
-          <div className="col-span-2 md:col-span-3">
-            <label className={labelCls}>Cidade</label>
-            <Input
-              value={form.cidade}
-              onChange={(e) => set("cidade", e.target.value)}
-              className={inputCls}
-            />
-          </div>
-          <div className="md:col-span-1">
-            <label className={labelCls}>UF</label>
-            <Input
-              value={form.uf}
-              onChange={(e) => set("uf", e.target.value)}
-              maxLength={2}
-              className={inputCls}
-            />
-          </div>
-          <div className="col-span-2 md:col-span-2">
-            <label className={labelCls}>CEP</label>
-            <Input
-              value={form.cep}
-              onChange={(e) => set("cep", e.target.value)}
-              className={inputCls}
-            />
-          </div>
-        </div>
-        <div className="flex justify-end px-[22px] py-4 bg-[#FBFBFD] border-t border-[#E7E7EC]">
+    <div className="space-y-5">
+      <PageHeader
+        title="Configurações da loja"
+        sub="Dados, pagamentos e WhatsApp."
+        actions={
           <Button
             onClick={() => save.mutate()}
             disabled={save.isPending}
-            className="h-[42px] rounded-[10px] bg-[#1A56DB] hover:bg-[#4335d6] text-white font-semibold px-[18px]"
+            className="bg-[#1A56DB] hover:bg-[#1A44B4]"
           >
-            {save.isPending ? "Salvando..." : "Salvar alterações"}
+            {save.isPending ? "Salvando..." : "Salvar"}
           </Button>
+        }
+      />
+
+      <div className="grid gap-4 lg:grid-cols-[1.6fr_1fr]">
+        <div className="space-y-4">
+          <V2Card title="Dados da loja">
+            <div className="grid gap-3.5 md:grid-cols-2">
+              <div>
+                <label className={labelCls}>Nome</label>
+                <Input
+                  value={form.store_name}
+                  onChange={(e) => set("store_name", e.target.value)}
+                  className={inputCls}
+                />
+              </div>
+              <div>
+                <label className={labelCls}>CNPJ / CPF</label>
+                <Input
+                  value={form.document}
+                  onChange={(e) => set("document", e.target.value)}
+                  className={inputCls}
+                />
+              </div>
+              <div>
+                <label className={labelCls}>Rua</label>
+                <Input
+                  value={form.rua}
+                  onChange={(e) => set("rua", e.target.value)}
+                  className={inputCls}
+                />
+              </div>
+              <div>
+                <label className={labelCls}>Número</label>
+                <Input
+                  value={form.numero}
+                  onChange={(e) => set("numero", e.target.value)}
+                  className={inputCls}
+                />
+              </div>
+              <div>
+                <label className={labelCls}>Bairro</label>
+                <Input
+                  value={form.bairro}
+                  onChange={(e) => set("bairro", e.target.value)}
+                  className={inputCls}
+                />
+              </div>
+              <div>
+                <label className={labelCls}>Cidade</label>
+                <Input
+                  value={form.cidade}
+                  onChange={(e) => set("cidade", e.target.value)}
+                  className={inputCls}
+                />
+              </div>
+              <div>
+                <label className={labelCls}>UF</label>
+                <Input
+                  value={form.uf}
+                  onChange={(e) => set("uf", e.target.value)}
+                  maxLength={2}
+                  className={inputCls}
+                />
+              </div>
+              <div>
+                <label className={labelCls}>CEP</label>
+                <Input
+                  value={form.cep}
+                  onChange={(e) => set("cep", e.target.value)}
+                  className={inputCls}
+                />
+              </div>
+              <div>
+                <label className={labelCls}>Telefone / WhatsApp de contato</label>
+                <Input
+                  value={form.whatsapp_phone}
+                  onChange={(e) => set("whatsapp_phone", e.target.value)}
+                  className={inputCls}
+                />
+              </div>
+            </div>
+          </V2Card>
+
+          <PixConfigCard />
+        </div>
+
+        <div className="space-y-4">
+          <V2Card title="WhatsApp">
+            <div className="flex items-center justify-between gap-2 text-sm">
+              <div>
+                <div className="font-medium text-[#101828]">Número da loja</div>
+                <div className="text-xs text-[#667085]">
+                  {form.whatsapp_phone || "Nenhum número informado"}
+                </div>
+              </div>
+              <Pill tone={temZap ? "green" : "gray"}>{temZap ? "Conectado" : "Desconectado"}</Pill>
+            </div>
+            <Link to="/app/lubot" className="mt-3 inline-block text-sm font-medium text-[#1A56DB]">
+              Ver a Lu no WhatsApp
+            </Link>
+          </V2Card>
         </div>
       </div>
 
