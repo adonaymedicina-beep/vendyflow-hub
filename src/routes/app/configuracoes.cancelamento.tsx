@@ -10,6 +10,7 @@
  *  - Botões/ícones sem ação implementada são marcados com "SEM FUNÇÃO".
  */
 
+import { PageHeader, V2Card } from "@/components/layout/v2";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -80,14 +81,10 @@ function CancelamentoPage() {
 
   return (
     <div className="space-y-5 max-w-3xl">
-      <div>
-        <h1 className="text-3xl font-black flex items-center gap-3">
-          <XCircle className="w-8 h-8 text-red-500" /> Cancelar Assinatura
-        </h1>
-        <p className="text-slate-500 text-sm">
-          Sentimos muito que esteja pensando em sair. Conte o motivo para podermos melhorar.
-        </p>
-      </div>
+      <PageHeader
+        title="Cancelar assinatura"
+        sub="Sentimos muito que esteja pensando em sair. Conte o motivo para podermos melhorar."
+      />
 
       <Alert>
         <AlertTriangle className="w-4 h-4" />

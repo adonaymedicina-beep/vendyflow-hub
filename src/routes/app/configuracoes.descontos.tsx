@@ -10,6 +10,7 @@
  *  - Botões/ícones sem ação implementada são marcados com "SEM FUNÇÃO".
  */
 
+import { PageHeader, V2Card } from "@/components/layout/v2";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -72,18 +73,10 @@ function DescontosPage() {
 
   return (
     <div className="space-y-5">
-      <div className="min-w-0">
-        <h1>Descontos</h1>
-        <p className="text-sm text-[#475467]">
-          Limites de desconto por cargo e regras de aprovação.
-        </p>
-      </div>
+      <PageHeader title="Descontos" sub="Limites de desconto por cargo e regras de aprovação." />
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Por cargo</CardTitle>
-        </CardHeader>
-        <CardContent>
+      <V2Card title="Por cargo">
+        <div>
           <Table>
             <TableHeader>
               <TableRow>
@@ -116,7 +109,12 @@ function DescontosPage() {
                     />
                   </TableCell>
                   <TableCell>
-                    <Button size="sm" onClick={() => salvar(role)} className="gap-2">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => salvar(role)}
+                      className="gap-2"
+                    >
                       <Save className="w-3 h-3" /> Salvar
                     </Button>
                   </TableCell>
@@ -124,8 +122,8 @@ function DescontosPage() {
               ))}
             </TableBody>
           </Table>
-        </CardContent>
-      </Card>
+        </div>
+      </V2Card>
     </div>
   );
 }

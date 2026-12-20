@@ -167,7 +167,7 @@ function Backups() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2 space-y-6">
-          <Card className="border-none shadow-sm bg-white rounded-[32px] overflow-hidden">
+          <Card className="border-none shadow-sm bg-white rounded-xl overflow-hidden">
             <CardHeader className="p-8 border-b border-slate-50">
               <CardTitle className="text-lg font-black">Histórico de Backups</CardTitle>
               <CardDescription className="font-bold">
@@ -259,7 +259,7 @@ function Backups() {
                                     <RefreshCw className="w-4 h-4" />
                                   </Button>
                                 </DialogTrigger>
-                                <DialogContent className="rounded-[32px] p-8 border-none shadow-2xl">
+                                <DialogContent className="rounded-xl p-8 border-none shadow-2xl">
                                   <DialogHeader>
                                     <DialogTitle className="text-xl font-black flex items-center gap-2 text-red-600">
                                       <AlertCircle className="w-6 h-6" />
@@ -325,28 +325,26 @@ function Backups() {
 
         <div className="space-y-8">
           {/* Auto Backup Info */}
-          <Card className="border-none shadow-sm bg-[#0D1B3E] text-white rounded-[32px] p-8 overflow-hidden relative">
+          <Card className="border-none shadow-sm bg-white text-[#101828] border border-[#E4E7EC] rounded-xl p-6 overflow-hidden relative">
             <div className="absolute top-0 right-0 p-4 opacity-10">
               <ShieldCheck className="w-24 h-24" />
             </div>
-            <h3 className="text-lg font-black mb-6 relative z-10">Backup Automático</h3>
+            <h3 className="relative z-10 mb-4 text-base font-semibold">Backup automático</h3>
             <div className="space-y-6 relative z-10">
-              <div className="p-4 bg-white/5 rounded-2xl border border-white/10">
-                <p className="text-xs font-bold text-blue-200 leading-relaxed">
+              <div className="rounded-xl border border-[#E4E7EC] bg-[#F6F7F9] p-4">
+                <p className="text-sm leading-relaxed text-[#475467]">
                   "Seus dados são protegidos por criptografia de ponta a ponta e salvos diariamente
-                  às <span className="text-white font-black">03:30 AM</span>."
+                  às <span className="font-semibold text-[#101828]">03:30 AM</span>."
                 </p>
               </div>
               <div className="flex items-center justify-between text-xs font-bold">
-                <span className="text-slate-400 uppercase tracking-widest">
-                  Política de Retenção
-                </span>
-                <span className="text-white">30 Backups</span>
+                <span className="text-[#667085]">Política de retenção</span>
+                <span className="text-[#101828]">30 Backups</span>
               </div>
-              <Separator className="bg-white/10" />
+              <Separator className="bg-[#E4E7EC]" />
               <div className="flex items-center gap-3">
-                <CheckCircle2 className="w-5 h-5 text-emerald-400" />
-                <span className="text-xs font-bold text-emerald-400">
+                <CheckCircle2 className="w-5 h-5 text-emerald-600" />
+                <span className="text-xs font-bold text-emerald-600">
                   Verificado em conformidade LGPD
                 </span>
               </div>
@@ -354,10 +352,10 @@ function Backups() {
           </Card>
 
           {/* Disaster Recovery */}
-          <Card className="border-none shadow-sm bg-red-50 rounded-[32px] p-8 border border-red-100">
+          <Card className="rounded-xl border border-red-100 bg-red-50 p-6 shadow-none">
             <div className="flex items-center gap-3 text-red-600 mb-4">
               <AlertCircle className="w-6 h-6" />
-              <h3 className="font-black text-sm uppercase tracking-widest">Recuperação Crítica</h3>
+              <h3 className="text-sm font-semibold">Recuperação crítica</h3>
             </div>
             <p className="text-xs font-bold text-red-700 leading-relaxed mb-6">
               Um backup de segurança é criado{" "}

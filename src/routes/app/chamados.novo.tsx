@@ -214,10 +214,8 @@ function AbrirChamadoPage() {
 
       {/* Cabeçalho */}
       <header className="mb-6">
-        <h1 className="text-3xl font-bold" style={{ color: "#111318" }}>
-          Abrir chamado
-        </h1>
-        <p className="text-sm mt-1" style={{ color: "#6B7280" }}>
+        <h1>Abrir chamado</h1>
+        <p className="text-sm text-[#475467]">
           Descreva o problema e nossa equipe responde em até 4h úteis
         </p>
       </header>

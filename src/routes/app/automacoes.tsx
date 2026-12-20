@@ -13,7 +13,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTenant } from "@/hooks/use-tenant";
-import { StatStrip, V2Card } from "@/components/layout/v2";
+import { StatStrip, V2Card, GridTable, Pill } from "@/components/layout/v2";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
@@ -318,6 +318,7 @@ function AutomacoesPage() {
   const navigate = useNavigate();
   const { user, loading: authLoading } = useAuth();
   const { tenantId } = useTenant();
+  const [aba, setAba] = useState<"biblioteca" | "fila" | "conexao">("biblioteca");
 
   const { data: role, isLoading: roleLoading } = useQuery({
     queryKey: ["tenant-role", user?.id, tenantId],
@@ -377,7 +378,32 @@ function AutomacoesPage() {
         </Link>
       </div>
 
-      {isLoading || !allowed ? (
+      <div className="flex gap-1 border-b border-[#E4E7EC]">
+        {(
+          [
+            ["biblioteca", "Biblioteca"],
+            ["fila", "Fila e histórico"],
+            ["conexao", "Conexão do WhatsApp"],
+          ] as const
+        ).map(([k, l]) => (
+          <button
+            key={k}
+            type="button"
+            onClick={() => setAba(k)}
+            className={
+              "-mb-px border-b-2 px-4 py-2 text-sm font-medium " +
+              (aba === k ? "border-[#1A56DB] text-[#101828]" : "border-transparent text-[#475467]")
+            }
+          >
+            {l}
+          </button>
+        ))}
+      </div>
+
+      {aba === "fila" && tenantId && <FilaHistorico tenantId={tenantId} />}
+      {aba === "conexao" && tenantId && <ConexaoWhatsapp tenantId={tenantId} />}
+
+      {aba !== "biblioteca" ? null : isLoading || !allowed ? (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           {Array.from({ length: 4 }).map((_, i) => (
             <Skeleton key={i} className="h-56 rounded-xl" />
@@ -622,6 +648,137 @@ function AutomacaoCard({
           {mutation.isPending ? "Salvando..." : "Salvar"}
         </Button>
       </div>
+    </div>
+  );
+}
+
+const STATUS_FILA: Record<
+  string,
+  { label: string; tone: "gray" | "blue" | "amber" | "green" | "red" }
+> = {
+  pendente: { label: "Na fila", tone: "blue" },
+  agendada: { label: "Agendada", tone: "amber" },
+  enviada: { label: "Enviada", tone: "green" },
+  enviado: { label: "Enviada", tone: "green" },
+  erro: { label: "Com erro", tone: "red" },
+  falha: { label: "Com erro", tone: "red" },
+  cancelada: { label: "Cancelada", tone: "gray" },
+};
+
+function FilaHistorico({ tenantId }: { tenantId: string }) {
+  const { data = [], isLoading } = useQuery({
+    queryKey: ["fila-mensagens", tenantId],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("fila_mensagens")
+        .select("id,telefone,mensagem,status,agendado_para,enviado_em,tentativas,created_at")
+        .eq("tenant_id", tenantId)
+        .order("created_at", { ascending: false })
+        .limit(100);
+      return data ?? [];
+    },
+  });
+  const conta = (ks: string[]) => data.filter((m) => ks.includes(m.status)).length;
+  const fmt = (d: string | null) =>
+    d ? new Date(d).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "—";
+  return (
+    <div className="space-y-4">
+      <StatStrip
+        items={[
+          ["Na fila", String(conta(["pendente", "agendada"])), "esperando a hora de sair"],
+          ["Enviadas", String(conta(["enviada", "enviado"])), "nas últimas 100"],
+          ["Com erro", String(conta(["erro", "falha"])), "para revisar"],
+          ["Total listado", String(data.length)],
+        ]}
+      />
+      <V2Card title="Últimas mensagens">
+        <GridTable
+          cols={[
+            ["Para", "130px"],
+            ["Mensagem", "2fr"],
+            ["Quando", "130px"],
+            ["Situação", "110px"],
+          ]}
+          empty={isLoading ? "Carregando..." : "Nenhuma mensagem na fila ainda."}
+          rows={data.map((m) => {
+            const st = STATUS_FILA[m.status] ?? { label: m.status, tone: "gray" as const };
+            return {
+              key: m.id,
+              cells: [
+                m.telefone,
+                <span key="m" className="line-clamp-1 text-[#475467]">
+                  {m.mensagem}
+                </span>,
+                fmt(m.enviado_em ?? m.agendado_para),
+                <Pill key="s" tone={st.tone}>
+                  {st.label}
+                </Pill>,
+              ],
+            };
+          })}
+        />
+      </V2Card>
+    </div>
+  );
+}
+
+function ConexaoWhatsapp({ tenantId }: { tenantId: string }) {
+  const { data = [], isLoading } = useQuery({
+    queryKey: ["zapi-conexoes", tenantId],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("configuracoes_zapi")
+        .select("id,numero_whatsapp,is_active,modo,ia_ativa")
+        .eq("tenant_id", tenantId);
+      return data ?? [];
+    },
+  });
+  const ativos = data.filter((c) => c.is_active).length;
+  return (
+    <div className="space-y-4">
+      <StatStrip
+        items={[
+          ["Números conectados", String(ativos)],
+          ["Números cadastrados", String(data.length)],
+          ["Lu respondendo", String(data.filter((c) => c.ia_ativa).length)],
+        ]}
+      />
+      <V2Card
+        title="Números de WhatsApp"
+        right={
+          <Link
+            to="/app/lubot"
+            className="rounded-lg border border-[#D0D5DD] bg-white px-3 py-1.5 text-sm font-medium text-[#344054]"
+          >
+            Gerenciar números
+          </Link>
+        }
+      >
+        <GridTable
+          cols={[
+            ["Número", "1.4fr"],
+            ["Modo", "1fr"],
+            ["Lu", "90px"],
+            ["Situação", "120px"],
+          ]}
+          empty={
+            isLoading
+              ? "Carregando..."
+              : "Nenhum número conectado. Conecte um número para as mensagens saírem."
+          }
+          rows={data.map((c) => ({
+            key: c.id,
+            cells: [
+              c.numero_whatsapp || "Sem número",
+              c.modo,
+              c.ia_ativa ? "Ativa" : "Desligada",
+              <Pill key="s" tone={c.is_active ? "green" : "gray"}>
+                {c.is_active ? "Conectado" : "Desconectado"}
+              </Pill>,
+            ],
+          }))}
+        />
+      </V2Card>
     </div>
   );
 }
