@@ -8,7 +8,8 @@
  */
 
 import { createFileRoute } from "@tanstack/react-router";
-import { StatStrip } from "@/components/layout/v2";
+import { StatStrip, V2Card, GridTable, Pill } from "@/components/layout/v2";
+import { Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -274,6 +275,8 @@ function MetasPage() {
               ["Ritmo necessário por dia", fmtBRL(d.ritmoNecessario)],
             ]}
           />
+
+          <RankingEBonus tenantId={tenantId!} />
 
           {/* Progresso geral */}
           <Card className="border border-[#E4E7EC] rounded-xl shadow-none">
@@ -836,5 +839,92 @@ function MetaFormDialog({
         </DialogFooter>
       </DialogContent>
     </Dialog>
+  );
+}
+
+function RankingEBonus({ tenantId }: { tenantId: string }) {
+  const hoje = new Date();
+  const de = new Date(hoje.getFullYear(), hoje.getMonth(), 1).toISOString().slice(0, 10);
+  const ate = hoje.toISOString().slice(0, 10);
+  const rank = useQuery({
+    queryKey: ["metas-ranking", tenantId, de, ate],
+    queryFn: async () => {
+      const { data } = await supabase.rpc("ranking_vendedoras", {
+        _tenant: tenantId,
+        _de: de,
+        _ate: ate,
+      });
+      return ((data ?? []) as any[]).slice(0, 8);
+    },
+  });
+  const regras = useQuery({
+    queryKey: ["metas-bonus-regras", tenantId],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("bonus_regras")
+        .select("id,nome,bonus_centavos,ativo")
+        .eq("tenant_id", tenantId)
+        .eq("ativo", true);
+      return data ?? [];
+    },
+  });
+  const brl = (c: number) =>
+    (c / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  return (
+    <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[1.2fr_1fr]">
+      <V2Card title="Ranking do mês">
+        <GridTable
+          cols={[
+            ["#", "40px"],
+            ["Vendedora", "1fr"],
+            ["Vendas", "120px"],
+            ["Meta", "90px"],
+          ]}
+          empty="Ainda sem vendas no mês."
+          rows={(rank.data ?? []).map((r: any, i: number) => ({
+            key: r.vendedor_id,
+            cells: [
+              String(i + 1),
+              r.nome,
+              brl(Number(r.faturamento ?? 0)),
+              r.pct_meta == null ? (
+                "—"
+              ) : (
+                <Pill key="p" tone={r.pct_meta >= 100 ? "green" : "amber"}>
+                  {Math.round(r.pct_meta)}%
+                </Pill>
+              ),
+            ],
+          }))}
+        />
+      </V2Card>
+      <V2Card
+        title="Bônus"
+        right={
+          <Link
+            to="/app/ranking"
+            className="rounded-lg border border-[#D0D5DD] bg-white px-3 py-1.5 text-sm font-medium text-[#344054]"
+          >
+            Mudar regras
+          </Link>
+        }
+      >
+        {(regras.data ?? []).length === 0 ? (
+          <p className="text-sm text-[#667085]">Nenhuma regra de bônus ativa ainda.</p>
+        ) : (
+          <div>
+            {(regras.data ?? []).map((r: any) => (
+              <div
+                key={r.id}
+                className="flex items-center justify-between border-b border-[#EAECF0] py-2.5 text-sm last:border-0"
+              >
+                <span>{r.nome}</span>
+                <span className="font-semibold">{brl(r.bonus_centavos)}</span>
+              </div>
+            ))}
+          </div>
+        )}
+      </V2Card>
+    </div>
   );
 }

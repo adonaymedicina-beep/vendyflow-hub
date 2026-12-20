@@ -315,12 +315,12 @@ export function ProdutoForm({ open, onOpenChange, onSuccess, produto }: ProdutoF
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-3xl max-h-[90vh] overflow-hidden flex flex-col p-0 rounded-[32px] border-none shadow-2xl">
-        <DialogHeader className="p-8 pb-0">
-          <DialogTitle className="text-2xl font-semibold text-slate-900">
+      <DialogContent className="max-w-3xl max-h-[90vh] overflow-hidden flex flex-col p-0 rounded-xl border border-[#E4E7EC] shadow-xl">
+        <DialogHeader className="p-6 pb-0">
+          <DialogTitle className="text-xl font-semibold text-[#101828]">
             {isEdit ? "Editar Produto" : "Novo Produto"}
           </DialogTitle>
-          <DialogDescription className="font-semibold text-slate-500">
+          <DialogDescription className="text-sm text-[#475467]">
             {isEdit
               ? "Atualize as informações do produto e suas variações."
               : "Cadastre um novo item com suas respectivas variações de cor e tamanho."}
@@ -328,35 +328,31 @@ export function ProdutoForm({ open, onOpenChange, onSuccess, produto }: ProdutoF
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="flex-1 overflow-hidden flex flex-col">
-          <ScrollArea className="flex-1 p-8 pt-6">
+          <ScrollArea className="flex-1 p-6 pt-5">
             <div className="space-y-8">
               {/* Informações Básicas */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-2">
-                  <Label className="text-xs font-semibold uppercase tracking-widest text-slate-400">
-                    Nome do Produto
-                  </Label>
+                  <Label className="text-[13px] font-medium text-[#344054]">Nome do Produto</Label>
                   <Input
                     required
                     value={nome}
                     onChange={(e) => setNome(e.target.value)}
                     placeholder="Ex: Vestido Midi Floral"
-                    className="h-12 bg-slate-50 border-none font-semibold rounded-xl"
+                    className="h-10 bg-white border border-[#D0D5DD] font-normal rounded-xl"
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-xs font-semibold uppercase tracking-widest text-slate-400">
-                    SKU Base
-                  </Label>
+                  <Label className="text-[13px] font-medium text-[#344054]">SKU Base</Label>
                   <Input
                     value={sku}
                     onChange={(e) => setSku(e.target.value)}
                     placeholder="Ex: VEST-001"
-                    className="h-12 bg-slate-50 border-none font-semibold rounded-xl"
+                    className="h-10 bg-white border border-[#D0D5DD] font-normal rounded-xl"
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-xs font-semibold uppercase tracking-widest text-slate-400">
+                  <Label className="text-[13px] font-medium text-[#344054]">
                     Preço de Venda (R$)
                   </Label>
                   <Input
@@ -364,18 +360,18 @@ export function ProdutoForm({ open, onOpenChange, onSuccess, produto }: ProdutoF
                     value={precoVenda}
                     onChange={(e) => setPrecoVenda(e.target.value)}
                     placeholder="0,00"
-                    className="h-12 bg-slate-50 border-none font-semibold text-lg rounded-xl"
+                    className="h-10 bg-white border border-[#D0D5DD] font-normal text-lg rounded-xl"
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-xs font-semibold uppercase tracking-widest text-slate-400">
+                  <Label className="text-[13px] font-medium text-[#344054]">
                     Preço de Custo (R$)
                   </Label>
                   <Input
                     value={precoCusto}
                     onChange={(e) => setPrecoCusto(e.target.value)}
                     placeholder="0,00"
-                    className="h-12 bg-slate-50 border-none font-semibold text-lg rounded-xl"
+                    className="h-10 bg-white border border-[#D0D5DD] font-normal text-lg rounded-xl"
                   />
                 </div>
               </div>
@@ -388,7 +384,7 @@ export function ProdutoForm({ open, onOpenChange, onSuccess, produto }: ProdutoF
                   <div className="space-y-6">
                     <div className="flex items-center gap-2">
                       <IconFileText stroke={1.5} className="w-4 h-4 text-blue-600" />
-                      <h3 className="font-semibold text-slate-900">Dados Fiscais (NFC-e)</h3>
+                      <h3 className="font-semibold text-[#101828]">Dados Fiscais (NFC-e)</h3>
                       <span className="text-xs font-semibold text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full">
                         Regime:{" "}
                         {isSimples
@@ -402,14 +398,14 @@ export function ProdutoForm({ open, onOpenChange, onSuccess, produto }: ProdutoF
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                       {/* NCM com autocomplete */}
                       <div className="space-y-2 md:col-span-2">
-                        <Label className="text-xs font-semibold uppercase tracking-widest text-slate-400">
+                        <Label className="text-[13px] font-medium text-[#344054]">
                           NCM {ncmObrigatorio && <span className="text-red-500">*</span>}
                         </Label>
                         <Popover open={ncmOpen} onOpenChange={setNcmOpen}>
                           <PopoverTrigger asChild>
                             <button
                               type="button"
-                              className="w-full h-12 bg-slate-50 border-none font-semibold rounded-xl px-4 text-left flex items-center justify-between"
+                              className="w-full h-10 bg-white border border-[#D0D5DD] font-normal rounded-xl px-4 text-left flex items-center justify-between"
                             >
                               <span className={ncm ? "text-slate-900" : "text-slate-400"}>
                                 {ncm || "Buscar NCM por código ou descrição..."}
@@ -427,7 +423,7 @@ export function ProdutoForm({ open, onOpenChange, onSuccess, produto }: ProdutoF
                                 value={ncmSearch}
                                 onChange={(e) => setNcmSearch(e.target.value)}
                                 placeholder="Digite código ou descrição"
-                                className="h-10 border-none bg-slate-50 font-semibold text-sm rounded-lg"
+                                className="h-10 border border-[#D0D5DD] bg-white font-normal text-sm rounded-lg"
                               />
                             </div>
                             <div className="max-h-64 overflow-auto">
@@ -465,7 +461,7 @@ export function ProdutoForm({ open, onOpenChange, onSuccess, produto }: ProdutoF
                                   setNcm(e.target.value.replace(/\D/g, "").slice(0, 8))
                                 }
                                 placeholder="Ou digite o NCM (8 dígitos)"
-                                className="h-10 border-none bg-slate-50 font-mono font-semibold text-sm rounded-lg"
+                                className="h-10 border border-[#D0D5DD] bg-white font-mono text-sm rounded-lg"
                                 maxLength={8}
                               />
                             </div>
@@ -475,11 +471,11 @@ export function ProdutoForm({ open, onOpenChange, onSuccess, produto }: ProdutoF
 
                       {/* CSOSN ou CST conforme regime */}
                       <div className="space-y-2">
-                        <Label className="text-xs font-semibold uppercase tracking-widest text-slate-400">
+                        <Label className="text-[13px] font-medium text-[#344054]">
                           {isSimples ? "CSOSN" : "CST"}
                         </Label>
                         <Select value={csosn} onValueChange={setCsosn}>
-                          <SelectTrigger className="h-12 bg-slate-50 border-none font-semibold rounded-xl">
+                          <SelectTrigger className="h-10 bg-white border border-[#D0D5DD] font-normal rounded-xl">
                             <SelectValue
                               placeholder={isSimples ? "Selecione o CSOSN" : "Selecione o CST"}
                             />
@@ -496,11 +492,11 @@ export function ProdutoForm({ open, onOpenChange, onSuccess, produto }: ProdutoF
 
                       {/* Origem da mercadoria */}
                       <div className="space-y-2">
-                        <Label className="text-xs font-semibold uppercase tracking-widest text-slate-400">
+                        <Label className="text-[13px] font-medium text-[#344054]">
                           Origem da Mercadoria
                         </Label>
                         <Select value={origemMercadoria} onValueChange={setOrigemMercadoria}>
-                          <SelectTrigger className="h-12 bg-slate-50 border-none font-semibold rounded-xl">
+                          <SelectTrigger className="h-10 bg-white border border-[#D0D5DD] font-normal rounded-xl">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
@@ -515,11 +511,11 @@ export function ProdutoForm({ open, onOpenChange, onSuccess, produto }: ProdutoF
 
                       {/* Unidade de medida */}
                       <div className="space-y-2">
-                        <Label className="text-xs font-semibold uppercase tracking-widest text-slate-400">
+                        <Label className="text-[13px] font-medium text-[#344054]">
                           Unidade de Medida
                         </Label>
                         <Select value={unidadeMedida} onValueChange={setUnidadeMedida}>
-                          <SelectTrigger className="h-12 bg-slate-50 border-none font-semibold rounded-xl">
+                          <SelectTrigger className="h-10 bg-white border border-[#D0D5DD] font-normal rounded-xl">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
@@ -534,10 +530,8 @@ export function ProdutoForm({ open, onOpenChange, onSuccess, produto }: ProdutoF
 
                       {/* CFOP informativo */}
                       <div className="space-y-2">
-                        <Label className="text-xs font-semibold uppercase tracking-widest text-slate-400">
-                          CFOP
-                        </Label>
-                        <div className="h-12 bg-slate-100/60 border border-dashed border-slate-200 rounded-xl px-4 flex items-center text-sm font-semibold text-slate-500">
+                        <Label className="text-[13px] font-medium text-[#344054]">CFOP</Label>
+                        <div className="h-12 bg-slate-100/60 border border-dashed border-slate-200 rounded-xl px-4 flex items-center text-sm text-[#475467]">
                           5102{" "}
                           <span className="ml-2 font-medium text-slate-400">
                             (ajustado automaticamente por operação)
@@ -554,7 +548,7 @@ export function ProdutoForm({ open, onOpenChange, onSuccess, produto }: ProdutoF
               {/* Variantes */}
               <div className="space-y-6">
                 <div className="flex items-center justify-between">
-                  <h3 className="font-semibold text-slate-900 flex items-center gap-2">
+                  <h3 className="font-semibold text-[#101828] flex items-center gap-2">
                     Grade de Variantes
                     <span className="text-xs font-semibold text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full">
                       {variantes.length}
@@ -575,11 +569,11 @@ export function ProdutoForm({ open, onOpenChange, onSuccess, produto }: ProdutoF
                   {variantes.map((v, index) => (
                     <div
                       key={index}
-                      className="group p-4 bg-slate-50 rounded-2xl relative border border-transparent hover:border-slate-200 transition-all"
+                      className="group p-4 bg-[#F6F7F9] rounded-xl relative border border-[#E4E7EC] hover:border-slate-200 transition-all"
                     >
                       <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
                         <div className="md:col-span-2 space-y-1">
-                          <Label className="text-xs font-semibold uppercase tracking-widest text-slate-400">
+                          <Label className="text-[13px] font-medium text-[#344054]">
                             Nome/Identificador
                           </Label>
                           <Input
@@ -590,9 +584,7 @@ export function ProdutoForm({ open, onOpenChange, onSuccess, produto }: ProdutoF
                           />
                         </div>
                         <div className="space-y-1">
-                          <Label className="text-xs font-semibold uppercase tracking-widest text-slate-400">
-                            Cor
-                          </Label>
+                          <Label className="text-[13px] font-medium text-[#344054]">Cor</Label>
                           <Input
                             value={v.cor}
                             onChange={(e) => updateVariante(index, "cor", e.target.value)}
@@ -601,9 +593,7 @@ export function ProdutoForm({ open, onOpenChange, onSuccess, produto }: ProdutoF
                           />
                         </div>
                         <div className="space-y-1">
-                          <Label className="text-xs font-semibold uppercase tracking-widest text-slate-400">
-                            Tamanho
-                          </Label>
+                          <Label className="text-[13px] font-medium text-[#344054]">Tamanho</Label>
                           <Input
                             value={v.tamanho}
                             onChange={(e) => updateVariante(index, "tamanho", e.target.value)}
@@ -612,7 +602,7 @@ export function ProdutoForm({ open, onOpenChange, onSuccess, produto }: ProdutoF
                           />
                         </div>
                         <div className="space-y-1">
-                          <Label className="text-xs font-semibold uppercase tracking-widest text-slate-400">
+                          <Label className="text-[13px] font-medium text-[#344054]">
                             Qtd. Inicial
                           </Label>
                           <Input
@@ -642,19 +632,19 @@ export function ProdutoForm({ open, onOpenChange, onSuccess, produto }: ProdutoF
             </div>
           </ScrollArea>
 
-          <DialogFooter className="p-8 pt-4 border-t border-slate-50 bg-slate-50/50">
+          <DialogFooter className="border-t border-[#E4E7EC] bg-white p-4">
             <Button
               type="button"
               variant="ghost"
               onClick={() => onOpenChange(false)}
-              className="font-semibold text-slate-500"
+              className="text-sm text-[#475467]"
             >
               Cancelar
             </Button>
             <Button
               type="submit"
               disabled={loading}
-              className="bg-blue-600 hover:bg-blue-700 text-white font-semibold h-12 px-8 rounded-xl shadow-lg shadow-blue-100"
+              className="bg-[#1A56DB] hover:bg-[#1A44B4] text-white font-medium h-10 px-6 rounded-lg"
             >
               {loading ? (
                 <IconLoader2 stroke={1.5} className="w-5 h-5 animate-spin" />

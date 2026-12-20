@@ -466,13 +466,13 @@ function FuncionarioPerfil() {
         <div className="flex gap-2">
           <Button
             variant="outline"
-            className="rounded-xl font-black border-slate-200"
+            className="rounded-xl font-semibold border-slate-200"
             onClick={abrirEdicao}
           >
             Editar Perfil
           </Button>
           <Button
-            className="bg-red-50 text-red-600 hover:bg-red-100 rounded-xl font-black border-none"
+            className="bg-red-50 text-red-600 hover:bg-red-100 rounded-xl font-semibold border-none"
             disabled={funcionario.status === "demitido"}
             onClick={() => setDesligarOpen(true)}
           >
@@ -482,11 +482,11 @@ function FuncionarioPerfil() {
       </div>
 
       {/* Profile Summary Card */}
-      <Card className="border-none shadow-sm bg-white rounded-[32px] overflow-hidden">
+      <Card className="border border-[#E4E7EC] shadow-none bg-white rounded-xl overflow-hidden">
         <CardContent className="p-8">
           <div className="flex flex-col md:flex-row gap-8 items-start">
             <div className="relative group">
-              <div className="w-32 h-32 bg-slate-100 rounded-[32px] overflow-hidden border-4 border-white shadow-xl flex items-center justify-center text-slate-400 font-black text-4xl uppercase">
+              <div className="w-32 h-32 bg-slate-100 rounded-xl overflow-hidden border-4 border-white  flex items-center justify-center text-slate-400 font-semibold text-4xl">
                 {funcionario.foto_url ? (
                   <img
                     src={funcionario.foto_url}
@@ -497,7 +497,7 @@ function FuncionarioPerfil() {
                   (funcionario.nome?.[0] ?? "?")
                 )}
               </div>
-              <label className="absolute bottom-0 right-0 w-10 h-10 bg-blue-600 text-white rounded-2xl flex items-center justify-center cursor-pointer shadow-lg hover:scale-110 transition-transform">
+              <label className="absolute bottom-0 right-0 w-10 h-10 bg-blue-600 text-white rounded-lg flex items-center justify-center cursor-pointer  hover:scale-110 transition-transform">
                 <Camera className="w-5 h-5" />
                 <input
                   type="file"
@@ -511,10 +511,10 @@ function FuncionarioPerfil() {
             <div className="flex-1 space-y-4">
               <div>
                 <div className="flex items-center gap-3 mb-1">
-                  <h1 className="text-3xl font-black text-slate-900 tracking-tight">
+                  <h1 className="text-[28px] leading-9 font-semibold text-[#101828]">
                     {funcionario.nome}
                   </h1>
-                  <Badge className="bg-emerald-100 text-emerald-600 font-black border-none px-3 py-1 uppercase text-[10px] tracking-widest">
+                  <Badge className="bg-emerald-100 text-emerald-600 font-semibold border-none px-3 py-1 text-xs">
                     {funcionario.status}
                   </Badge>
                 </div>
@@ -525,34 +525,28 @@ function FuncionarioPerfil() {
 
               <div className="grid grid-cols-2 md:grid-cols-4 gap-6 pt-4 border-t border-slate-50">
                 <div>
-                  <span className="text-[10px] font-black text-slate-300 uppercase tracking-widest block mb-1">
-                    CPF
-                  </span>
-                  <span className="text-sm font-black text-slate-700">{funcionario.cpf}</span>
+                  <span className="text-xs font-medium text-[#667085] block mb-1">CPF</span>
+                  <span className="text-sm font-semibold text-slate-700">{funcionario.cpf}</span>
                 </div>
                 <div>
-                  <span className="text-[10px] font-black text-slate-300 uppercase tracking-widest block mb-1">
-                    Admissão
-                  </span>
-                  <span className="text-sm font-black text-slate-700">
+                  <span className="text-xs font-medium text-[#667085] block mb-1">Admissão</span>
+                  <span className="text-sm font-semibold text-slate-700">
                     {funcionario.data_admissao
                       ? format(new Date(funcionario.data_admissao), "dd/MM/yyyy")
                       : "--"}
                   </span>
                 </div>
                 <div>
-                  <span className="text-[10px] font-black text-slate-300 uppercase tracking-widest block mb-1">
-                    Salário
-                  </span>
-                  <span className="text-sm font-black text-blue-600">
+                  <span className="text-xs font-medium text-[#667085] block mb-1">Salário</span>
+                  <span className="text-sm font-semibold text-blue-600">
                     R$ {((funcionario.salario_base ?? 0) / 100).toFixed(2)}
                   </span>
                 </div>
                 <div>
-                  <span className="text-[10px] font-black text-slate-300 uppercase tracking-widest block mb-1">
+                  <span className="text-xs font-medium text-[#667085] block mb-1">
                     Carga Horária
                   </span>
-                  <span className="text-sm font-black text-slate-700">
+                  <span className="text-sm font-semibold text-slate-700">
                     {funcionario.carga_horaria_semanal ?? 0}h / semana
                   </span>
                 </div>
@@ -564,29 +558,29 @@ function FuncionarioPerfil() {
 
       {/* Tabs Section */}
       <Tabs defaultValue="perfil" className="space-y-6">
-        <TabsList className="bg-slate-100 p-1 rounded-2xl w-full max-w-2xl">
+        <TabsList className="h-11 w-full justify-start rounded-none border-b border-[#E4E7EC] bg-transparent p-0">
           <TabsTrigger
             value="perfil"
-            className="rounded-xl font-black text-xs uppercase data-[state=active]:bg-white data-[state=active]:text-blue-600 px-6"
+            className="rounded-none border-b-2 border-transparent px-5 text-sm font-medium text-[#475467] shadow-none data-[state=active]:border-[#1A56DB] data-[state=active]:bg-transparent data-[state=active]:text-[#101828] data-[state=active]:shadow-none"
           >
             Perfil
           </TabsTrigger>
           <TabsTrigger
             value="documentos"
-            className="rounded-xl font-black text-xs uppercase data-[state=active]:bg-white data-[state=active]:text-blue-600 px-6"
+            className="rounded-none border-b-2 border-transparent px-5 text-sm font-medium text-[#475467] shadow-none data-[state=active]:border-[#1A56DB] data-[state=active]:bg-transparent data-[state=active]:text-[#101828] data-[state=active]:shadow-none"
           >
             Documentos
           </TabsTrigger>
           <TabsTrigger
             value="ferias"
-            className="rounded-xl font-black text-xs uppercase data-[state=active]:bg-white data-[state=active]:text-blue-600 px-6"
+            className="rounded-none border-b-2 border-transparent px-5 text-sm font-medium text-[#475467] shadow-none data-[state=active]:border-[#1A56DB] data-[state=active]:bg-transparent data-[state=active]:text-[#101828] data-[state=active]:shadow-none"
           >
             Férias
           </TabsTrigger>
 
           <TabsTrigger
             value="historico"
-            className="rounded-xl font-black text-xs uppercase data-[state=active]:bg-white data-[state=active]:text-blue-600 px-6"
+            className="rounded-none border-b-2 border-transparent px-5 text-sm font-medium text-[#475467] shadow-none data-[state=active]:border-[#1A56DB] data-[state=active]:bg-transparent data-[state=active]:text-[#101828] data-[state=active]:shadow-none"
           >
             Histórico/Adv
           </TabsTrigger>
@@ -594,14 +588,12 @@ function FuncionarioPerfil() {
 
         <TabsContent value="perfil" className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <Card className="border-none shadow-sm bg-white rounded-[32px] p-8">
-              <h3 className="text-lg font-black mb-6">Dados Pessoais</h3>
+            <Card className="border border-[#E4E7EC] shadow-none bg-white rounded-xl p-8">
+              <h3 className="text-lg font-semibold mb-6">Dados Pessoais</h3>
               <div className="grid gap-4">
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-                      Nascimento
-                    </Label>
+                    <Label className="text-[13px] font-medium text-[#344054]">Nascimento</Label>
                     <Input
                       readOnly
                       value={
@@ -613,9 +605,7 @@ function FuncionarioPerfil() {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-                      RG
-                    </Label>
+                    <Label className="text-[13px] font-medium text-[#344054]">RG</Label>
                     <Input
                       readOnly
                       value={funcionario.rg || ""}
@@ -624,9 +614,7 @@ function FuncionarioPerfil() {
                   </div>
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-                    Email
-                  </Label>
+                  <Label className="text-[13px] font-medium text-[#344054]">Email</Label>
                   <Input
                     readOnly
                     value={funcionario.email || ""}
@@ -634,9 +622,7 @@ function FuncionarioPerfil() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-                    Telefone
-                  </Label>
+                  <Label className="text-[13px] font-medium text-[#344054]">Telefone</Label>
                   <Input
                     readOnly
                     value={funcionario.telefone || ""}
@@ -646,41 +632,39 @@ function FuncionarioPerfil() {
               </div>
             </Card>
 
-            <Card className="border-none shadow-sm bg-white rounded-[32px] p-8">
-              <h3 className="text-lg font-black mb-6">Dados Bancários</h3>
+            <Card className="border border-[#E4E7EC] shadow-none bg-white rounded-xl p-8">
+              <h3 className="text-lg font-semibold mb-6">Dados Bancários</h3>
               {funcionario.dados_bancarios ? (
                 <div className="space-y-4">
-                  <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100">
-                    <p className="text-[10px] font-black uppercase text-slate-400 mb-1">Banco</p>
-                    <p className="font-black text-slate-700">
+                  <div className="p-4 bg-slate-50 rounded-lg border border-slate-100">
+                    <p className="text-xs font-medium text-[#667085] mb-1">Banco</p>
+                    <p className="font-semibold text-slate-700">
                       {(funcionario.dados_bancarios as any).banco}
                     </p>
                   </div>
                   <div className="grid grid-cols-2 gap-4">
-                    <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100">
-                      <p className="text-[10px] font-black uppercase text-slate-400 mb-1">
-                        Agência
-                      </p>
-                      <p className="font-black text-slate-700">
+                    <div className="p-4 bg-slate-50 rounded-lg border border-slate-100">
+                      <p className="text-xs font-medium text-[#667085] mb-1">Agência</p>
+                      <p className="font-semibold text-slate-700">
                         {(funcionario.dados_bancarios as any).agencia}
                       </p>
                     </div>
-                    <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100">
-                      <p className="text-[10px] font-black uppercase text-slate-400 mb-1">Conta</p>
-                      <p className="font-black text-slate-700">
+                    <div className="p-4 bg-slate-50 rounded-lg border border-slate-100">
+                      <p className="text-xs font-medium text-[#667085] mb-1">Conta</p>
+                      <p className="font-semibold text-slate-700">
                         {(funcionario.dados_bancarios as any).conta}
                       </p>
                     </div>
                   </div>
                 </div>
               ) : (
-                <div className="p-8 text-center border-2 border-dashed border-slate-100 rounded-[24px]">
+                <div className="p-8 text-center border-2 border-dashed border-slate-100 rounded-xl">
                   <p className="text-slate-400 font-bold text-sm">
                     Nenhum dado bancário registrado.
                   </p>
                   <Button
                     variant="ghost"
-                    className="mt-4 text-blue-600 font-black text-xs uppercase tracking-widest"
+                    className="mt-4 text-blue-600 font-semibold text-xs"
                     onClick={abrirBanco}
                   >
                     Adicionar Dados
@@ -692,17 +676,17 @@ function FuncionarioPerfil() {
         </TabsContent>
 
         <TabsContent value="documentos" className="space-y-6">
-          <Card className="border-none shadow-sm bg-white rounded-[32px] overflow-hidden">
+          <Card className="border border-[#E4E7EC] shadow-none bg-white rounded-xl overflow-hidden">
             <CardHeader className="p-8 border-b border-slate-50 flex flex-row items-center justify-between">
               <div>
-                <CardTitle className="text-lg font-black">Documentos Digitais</CardTitle>
-                <CardDescription className="text-xs font-bold uppercase tracking-widest">
+                <CardTitle className="text-lg font-semibold">Documentos Digitais</CardTitle>
+                <CardDescription className="text-xs font-bold">
                   Contratos, RG, CPF e Atestados
                 </CardDescription>
               </div>
               <Button
                 onClick={() => setDocOpen(true)}
-                className="bg-blue-600 hover:bg-blue-700 text-white font-black rounded-xl h-11 px-6 shadow-lg shadow-blue-100 gap-2"
+                className="bg-[#1A56DB] hover:bg-[#1A44B4] text-white font-semibold rounded-xl h-11 px-6  gap-2"
               >
                 <Plus className="w-4 h-4" /> Adicionar Documento
               </Button>
@@ -715,12 +699,12 @@ function FuncionarioPerfil() {
                     className="p-6 flex items-center justify-between hover:bg-slate-50 transition-colors group"
                   >
                     <div className="flex items-center gap-4">
-                      <div className="w-12 h-12 bg-slate-100 rounded-2xl flex items-center justify-center text-slate-400 group-hover:bg-blue-50 group-hover:text-blue-600 transition-colors">
+                      <div className="w-12 h-12 bg-slate-100 rounded-lg flex items-center justify-center text-slate-400 group-hover:bg-blue-50 group-hover:text-blue-600 transition-colors">
                         <FileText className="w-6 h-6" />
                       </div>
                       <div>
-                        <p className="font-black text-slate-900">{doc.tipo}</p>
-                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                        <p className="font-semibold text-slate-900">{doc.tipo}</p>
+                        <p className="text-xs font-bold text-slate-400">
                           {doc.created_at
                             ? format(new Date(doc.created_at), "dd 'de' MMM, yyyy", {
                                 locale: ptBR,
@@ -762,38 +746,36 @@ function FuncionarioPerfil() {
 
         <TabsContent value="ferias" className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <Card className="border-none shadow-sm bg-blue-600 text-white rounded-[32px] p-8 flex flex-col justify-between overflow-hidden relative">
+            <Card className="border-none shadow-sm bg-blue-600 text-white rounded-xl p-8 flex flex-col justify-between overflow-hidden relative">
               <div className="absolute top-0 right-0 p-6 opacity-10">
                 <Calendar className="w-24 h-24" />
               </div>
               <div className="relative z-10">
-                <p className="text-[10px] font-black uppercase tracking-widest text-blue-200 mb-2">
-                  Saldo de Férias
-                </p>
-                <h2 className="text-5xl font-black">
+                <p className="text-xs font-semibold text-blue-200 mb-2">Saldo de Férias</p>
+                <h2 className="text-5xl font-semibold">
                   22 <span className="text-xl opacity-50">dias</span>
                 </h2>
               </div>
               <div className="relative z-10 pt-8 border-t border-white/10 mt-8">
-                <p className="text-[10px] font-bold text-blue-100 leading-relaxed italic">
+                <p className="text-xs font-bold text-blue-100 leading-relaxed italic">
                   "Referente ao período aquisitivo: 10/01/2024 - 09/01/2025"
                 </p>
               </div>
             </Card>
 
-            <Card className="md:col-span-2 border-none shadow-sm bg-white rounded-[32px] overflow-hidden">
+            <Card className="md:col-span-2 border border-[#E4E7EC] shadow-none bg-white rounded-xl overflow-hidden">
               <CardHeader className="p-8 border-b border-slate-50 flex flex-row items-center justify-between">
                 <div>
-                  <CardTitle className="text-lg font-black text-slate-900">
+                  <CardTitle className="text-lg font-semibold text-slate-900">
                     Histórico de Gozo
                   </CardTitle>
-                  <CardDescription className="text-xs font-bold uppercase tracking-widest">
+                  <CardDescription className="text-xs font-bold">
                     Períodos usufruídos e agendados
                   </CardDescription>
                 </div>
                 <Button
                   onClick={() => setFeriasOpen(true)}
-                  className="bg-blue-600 hover:bg-blue-700 text-white font-black rounded-xl h-11 px-6 shadow-lg shadow-blue-100 gap-2"
+                  className="bg-[#1A56DB] hover:bg-[#1A44B4] text-white font-semibold rounded-xl h-11 px-6  gap-2"
                 >
                   Agendar Férias
                 </Button>
@@ -810,7 +792,7 @@ function FuncionarioPerfil() {
                           <Calendar className="w-5 h-5" />
                         </div>
                         <div>
-                          <p className="font-black text-slate-900">
+                          <p className="font-semibold text-slate-900">
                             {f.data_inicio_gozo
                               ? format(new Date(f.data_inicio_gozo), "dd/MM/yyyy")
                               : "--"}{" "}
@@ -819,12 +801,12 @@ function FuncionarioPerfil() {
                               ? format(new Date(f.data_fim_gozo), "dd/MM/yyyy")
                               : "--"}
                           </p>
-                          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                          <p className="text-xs font-bold text-slate-400">
                             {f.dias_usufruidos} dias usufruídos
                           </p>
                         </div>
                       </div>
-                      <Badge className="bg-emerald-100 text-emerald-600 font-black border-none uppercase text-[9px] tracking-widest">
+                      <Badge className="bg-emerald-100 text-emerald-600 font-semibold border-none text-[9px]">
                         {f.status}
                       </Badge>
                     </div>
@@ -841,19 +823,19 @@ function FuncionarioPerfil() {
         </TabsContent>
 
         <TabsContent value="historico" className="space-y-6">
-          <Card className="border-none shadow-sm bg-white rounded-[32px] overflow-hidden">
+          <Card className="border border-[#E4E7EC] shadow-none bg-white rounded-xl overflow-hidden">
             <CardHeader className="p-8 border-b border-slate-50 flex flex-row items-center justify-between">
               <div>
-                <CardTitle className="text-lg font-black text-slate-900">
+                <CardTitle className="text-lg font-semibold text-slate-900">
                   Advertências & Suspensões
                 </CardTitle>
-                <CardDescription className="text-xs font-bold uppercase tracking-widest">
+                <CardDescription className="text-xs font-bold">
                   Registro de conduta e ocorrências
                 </CardDescription>
               </div>
               <Button
                 onClick={() => setAdvOpen(true)}
-                className="bg-red-600 hover:bg-red-700 text-white font-black rounded-xl h-11 px-6 shadow-lg shadow-red-100 gap-2"
+                className="bg-red-600 hover:bg-red-700 text-white font-semibold rounded-xl h-11 px-6  shadow-red-100 gap-2"
               >
                 <AlertTriangle className="w-4 h-4" /> Aplicar Medida
               </Button>
@@ -866,7 +848,7 @@ function FuncionarioPerfil() {
                       <div className="flex items-center gap-3">
                         <Badge
                           className={cn(
-                            "font-black text-[10px] uppercase px-3 py-1",
+                            "font-semibold text-xs px-3 py-1",
                             adv.tipo === "suspensao"
                               ? "bg-red-100 text-red-600"
                               : "bg-amber-100 text-amber-600",
@@ -874,7 +856,7 @@ function FuncionarioPerfil() {
                         >
                           {adv.tipo}
                         </Badge>
-                        <span className="text-sm font-black text-slate-900">{adv.motivo}</span>
+                        <span className="text-sm font-semibold text-slate-900">{adv.motivo}</span>
                       </div>
                       <span className="text-xs font-bold text-slate-400">
                         {adv.data_advertencia
@@ -882,7 +864,7 @@ function FuncionarioPerfil() {
                           : "--"}
                       </span>
                     </div>
-                    <p className="text-sm text-slate-600 font-medium leading-relaxed bg-white/50 p-4 rounded-2xl border border-slate-100 italic">
+                    <p className="text-sm text-slate-600 font-medium leading-relaxed bg-white/50 p-4 rounded-lg border border-slate-100 italic">
                       "{adv.descricao}"
                     </p>
                     <div className="flex items-center justify-between pt-2 border-t border-slate-50">
@@ -890,14 +872,14 @@ function FuncionarioPerfil() {
                         {adv.ciencia_funcionario ? (
                           <Badge
                             variant="outline"
-                            className="text-emerald-600 border-emerald-100 bg-emerald-50 text-[9px] font-black uppercase px-2"
+                            className="text-emerald-600 border-emerald-100 bg-emerald-50 text-[9px] font-semibold px-2"
                           >
                             <CheckCircle2 className="w-3 h-3 mr-1" /> Funcionário Ciente
                           </Badge>
                         ) : (
                           <Badge
                             variant="outline"
-                            className="text-slate-400 border-slate-100 text-[9px] font-black uppercase px-2"
+                            className="text-slate-400 border-slate-100 text-[9px] font-semibold px-2"
                           >
                             Aguardando Ciência
                           </Badge>
@@ -905,7 +887,7 @@ function FuncionarioPerfil() {
                         {adv.documento_url && (
                           <Button
                             variant="link"
-                            className="h-auto p-0 text-[10px] font-black text-blue-600 uppercase tracking-widest"
+                            className="h-auto p-0 text-xs font-semibold text-blue-600"
                             onClick={() => window.open(adv.documento_url!, "_blank")}
                           >
                             Ver Comprovante
