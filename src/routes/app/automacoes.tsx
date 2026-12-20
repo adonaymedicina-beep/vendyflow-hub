@@ -8,7 +8,7 @@
  */
 
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -319,6 +319,7 @@ function AutomacoesPage() {
   const { user, loading: authLoading } = useAuth();
   const { tenantId } = useTenant();
   const [aba, setAba] = useState<"biblioteca" | "fila" | "conexao">("biblioteca");
+  const [editandoGatilho, setEditandoGatilho] = useState<string | null>(null);
 
   const { data: role, isLoading: roleLoading } = useQuery({
     queryKey: ["tenant-role", user?.id, tenantId],
@@ -361,43 +362,133 @@ function AutomacoesPage() {
     return m;
   }, [lista]);
 
+  // Indicadores dos últimos 30 dias (fila de mensagens + vendas)
+  const { data: ind } = useQuery({
+    queryKey: ["auto-indicadores", tenantId],
+    enabled: !!tenantId && allowed,
+    queryFn: async () => {
+      const desde30 = new Date(Date.now() - 30 * 86400000).toISOString();
+      const desde7 = new Date(Date.now() - 7 * 86400000).toISOString();
+      const [env, envios, erros, vendas] = await Promise.all([
+        supabase
+          .from("fila_mensagens")
+          .select("cliente_id,enviado_em")
+          .eq("tenant_id", tenantId!)
+          .eq("status", "enviado")
+          .gte("enviado_em", desde30)
+          .limit(5000),
+        supabase
+          .from("automacao_envios")
+          .select("gatilho")
+          .eq("tenant_id", tenantId!)
+          .gte("created_at", desde30)
+          .limit(5000),
+        supabase
+          .from("fila_mensagens")
+          .select("id", { count: "exact", head: true })
+          .eq("tenant_id", tenantId!)
+          .eq("status", "erro")
+          .gte("created_at", desde7),
+        supabase
+          .from("vendas")
+          .select("cliente_id,created_at,status")
+          .eq("tenant_id", tenantId!)
+          .not("cliente_id", "is", null)
+          .gte("created_at", desde30)
+          .limit(5000),
+      ]);
+      const enviadas = env.data ?? [];
+      const primeira = new Map<string, string>();
+      enviadas.forEach((m: any) => {
+        if (!m.cliente_id || !m.enviado_em) return;
+        const atual = primeira.get(m.cliente_id);
+        if (!atual || m.enviado_em < atual) primeira.set(m.cliente_id, m.enviado_em);
+      });
+      const voltaram = new Set<string>();
+      (vendas.data ?? []).forEach((v: any) => {
+        if (["cancelada", "cancelado"].includes(v.status)) return;
+        const t = primeira.get(v.cliente_id);
+        if (t && v.created_at > t) voltaram.add(v.cliente_id);
+      });
+      const porGatilho = new Map<string, number>();
+      (envios.data ?? []).forEach((e: any) =>
+        porGatilho.set(e.gatilho, (porGatilho.get(e.gatilho) ?? 0) + 1),
+      );
+      return {
+        enviadas: enviadas.length,
+        voltaram: voltaram.size,
+        erros: erros.count ?? 0,
+        porGatilho,
+      };
+    },
+  });
+
+  const editando = editandoGatilho ? CATALOGO.find((t) => t.gatilho === editandoGatilho) : null;
+  const ligadas = CATALOGO.filter((t) => byGatilho.get(t.gatilho)?.ativa ?? t.ativa).length;
+
+  if (editando && tenantId) {
+    return (
+      <EditarAutomacao
+        template={editando}
+        automacao={byGatilho.get(editando.gatilho) ?? null}
+        tenantId={tenantId}
+        onVoltar={() => setEditandoGatilho(null)}
+      />
+    );
+  }
+
   return (
     <div className="space-y-5">
-      <div className="flex items-start gap-3">
-        <div className="flex-1">
-          <h1>Automações de mensagens</h1>
-          <p className="text-sm text-[#475467]">
-            Todas as mensagens que saem sozinhas, ligadas ou desligadas em um toque.
-          </p>
-        </div>
-        <Link
-          to="/app/campanhas"
-          className="rounded-lg border border-[#D0D5DD] bg-white px-4 py-2 text-sm font-medium text-[#344054]"
-        >
-          Campanhas
-        </Link>
+      <div>
+        <h1>
+          {aba === "conexao"
+            ? "WhatsApp da loja"
+            : aba === "fila"
+              ? "Fila e histórico"
+              : "Automações de mensagens"}
+        </h1>
+        <p className="text-sm text-[#475467]">
+          {aba === "conexao"
+            ? "Conecte o número da loja para as mensagens saírem sozinhas."
+            : aba === "fila"
+              ? "Veja o que saiu, o que está esperando e o que deu erro."
+              : "Todas as mensagens que saem sozinhas, ligadas ou desligadas em um toque."}
+        </p>
       </div>
 
-      <div className="flex gap-1 border-b border-[#E4E7EC]">
+      <div className="flex flex-wrap gap-2">
         {(
           [
-            ["biblioteca", "Biblioteca"],
+            ["biblioteca", "Automações"],
+            ["campanhas", "Campanhas"],
             ["fila", "Fila e histórico"],
-            ["conexao", "Conexão do WhatsApp"],
+            ["conexao", "WhatsApp"],
           ] as const
-        ).map(([k, l]) => (
-          <button
-            key={k}
-            type="button"
-            onClick={() => setAba(k)}
-            className={
-              "-mb-px border-b-2 px-4 py-2 text-sm font-medium " +
-              (aba === k ? "border-[#1A56DB] text-[#101828]" : "border-transparent text-[#475467]")
-            }
-          >
-            {l}
-          </button>
-        ))}
+        ).map(([k, l]) =>
+          k === "campanhas" ? (
+            <Link
+              key={k}
+              to="/app/campanhas"
+              className="rounded-full border border-[#E4E7EC] bg-white px-4 py-1.5 text-sm font-medium text-[#475467]"
+            >
+              {l}
+            </Link>
+          ) : (
+            <button
+              key={k}
+              type="button"
+              onClick={() => setAba(k)}
+              className={
+                "rounded-full border px-4 py-1.5 text-sm font-medium " +
+                (aba === k
+                  ? "border-[#101828] bg-[#101828] text-white"
+                  : "border-[#E4E7EC] bg-white text-[#475467]")
+              }
+            >
+              {l}
+            </button>
+          ),
+        )}
       </div>
 
       {aba === "fila" && tenantId && <FilaHistorico tenantId={tenantId} />}
@@ -413,12 +504,16 @@ function AutomacoesPage() {
         <>
           <StatStrip
             items={[
+              ["Ligadas", `${ligadas} de ${CATALOGO.length}`, "automações"],
+              ["Enviadas em 30 dias", String(ind?.enviadas ?? 0), "pelo WhatsApp"],
               [
-                "Ligadas",
-                `${CATALOGO.filter((t) => byGatilho.get(t.gatilho)?.ativa ?? t.ativa).length} de ${CATALOGO.length}`,
-                "automações",
+                "Voltaram a comprar",
+                String(ind?.voltaram ?? 0),
+                ind && ind.enviadas > 0
+                  ? `${Math.round((ind.voltaram / ind.enviadas) * 100)}% das enviadas`
+                  : "compraram depois da mensagem",
               ],
-              ["Modelos", String(CATALOGO.length), "prontos para personalizar"],
+              ["Com erro", String(ind?.erros ?? 0), "ver fila"],
             ]}
           />
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
@@ -431,6 +526,8 @@ function AutomacoesPage() {
                       template={tpl}
                       automacao={byGatilho.get(tpl.gatilho) ?? null}
                       tenantId={tenantId!}
+                      enviadas={ind?.porGatilho.get(tpl.gatilho)}
+                      onEditar={() => setEditandoGatilho(tpl.gatilho)}
                     />
                   ))}
                 </div>
@@ -475,13 +572,16 @@ function AutomacaoLinha({
   template,
   automacao,
   tenantId,
+  enviadas,
+  onEditar,
 }: {
   template: TemplateDef;
   automacao: Automacao | null;
   tenantId: string;
+  enviadas?: number;
+  onEditar: () => void;
 }) {
   const qc = useQueryClient();
-  const [open, setOpen] = useState(false);
   const ativa = automacao?.ativa ?? template.ativa;
   const toggle = useMutation({
     mutationFn: async (v: boolean) => {
@@ -512,143 +612,363 @@ function AutomacaoLinha({
       <div className="min-w-0 flex-1">
         <div className="font-semibold text-[#101828] truncate">{template.label}</div>
         <div className="text-[13px] text-[#667085] truncate">
-          {(automacao?.mensagem ?? template.mensagem).slice(0, 60)}…
+          {enviadas ? `${enviadas} enviadas` : "—"}
         </div>
       </div>
-      <button
-        onClick={() => setOpen(true)}
-        className="text-sm font-semibold text-[#1A56DB] hover:underline"
-      >
+      <button onClick={onEditar} className="text-sm font-semibold text-[#1A56DB] hover:underline">
         Editar
       </button>
       <Switch checked={ativa} onCheckedChange={(v) => toggle.mutate(v)} />
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-w-xl">
-          <DialogHeader>
-            <DialogTitle>{template.label}</DialogTitle>
-          </DialogHeader>
-          <AutomacaoCard template={template} automacao={automacao} tenantId={tenantId} />
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }
 
-function AutomacaoCard({
+const QUANDO: Record<string, string> = {
+  aniversario: "No dia do aniversário, no horário permitido",
+  aniversario_casamento: "No dia do aniversário de casamento",
+  aniversario_namoro: "No dia do aniversário de namoro",
+  boas_vindas: "Logo ao cadastrar a cliente",
+  vip: "Quando a cliente vira VIP",
+  agradecimento_compra: "30 minutos depois da compra",
+  nps: "2 dias depois da compra",
+  csat: "2 dias depois da compra",
+  reativacao: "Quando a cliente passa 60 dias sem comprar",
+  campanha_agressiva_d90: "Quando a cliente chega a 90 dias sem comprar",
+  carrinho_abandonado: "Venda aberta e não concluída",
+  produto_disponivel: "Quando a peça da lista de espera chega",
+  encomenda_pronta: "Quando o pedido da cliente chega",
+  cupom_disponivel: "Quando um cupom novo é criado para ela",
+  indicacao: "Depois da compra, convidando amigas",
+  fidelidade_pontos: "Quando o saldo de pontos muda",
+};
+const PARA_QUEM: Record<string, string> = {
+  aniversario: "Todas as clientes com data de nascimento cadastrada",
+  aniversario_casamento: "Quem informou a data",
+  aniversario_namoro: "Quem informou a data",
+  boas_vindas: "Clientes novas que aceitam mensagens",
+  vip: "Clientes que viraram VIP",
+};
+
+function EditarAutomacao({
   template,
   automacao,
   tenantId,
+  onVoltar,
 }: {
   template: TemplateDef;
   automacao: Automacao | null;
   tenantId: string;
+  onVoltar: () => void;
 }) {
   const qc = useQueryClient();
-  const Icon = template.icon;
-  const initialAtivo = automacao?.ativa ?? template.ativa;
-  const initialMsg = automacao?.mensagem ?? template.mensagem;
-  const [ativo, setAtivo] = useState(initialAtivo);
-  const [msg, setMsg] = useState(initialMsg);
+  const { tenant } = useTenant();
+  const envio = ((tenant as any)?.settings?.envio ?? {}) as Record<string, number>;
+  const inicio = String(envio.inicio ?? 8).padStart(2, "0");
+  const fim = String(envio.fim ?? 20).padStart(2, "0");
+  const opc = ((automacao as any)?.opcoes ?? {}) as Record<string, boolean>;
+  const [ativo, setAtivo] = useState(automacao?.ativa ?? template.ativa);
+  const [msg, setMsg] = useState(automacao?.mensagem ?? template.mensagem);
+  const [respeitar, setRespeitar] = useState(opc.respeitar_horario ?? true);
+  const [pular, setPular] = useState(opc.pular_comprou_hoje ?? false);
+  const [quem, setQuem] = useState(false);
+  const areaRef = useRef<HTMLTextAreaElement>(null);
+  const nomeLoja = (tenant as any)?.store_name ?? "Sua loja";
+  const chips = ["{nome}", "{vendedora}", "{cupom}", "{loja}"];
 
-  useEffect(() => {
-    setAtivo(automacao?.ativa ?? template.ativa);
-    setMsg(automacao?.mensagem ?? template.mensagem);
-  }, [automacao?.id]);
+  const inserir = (v: string) => {
+    const el = areaRef.current;
+    if (!el) return setMsg((m) => m + v);
+    const i = el.selectionStart ?? msg.length;
+    const f = el.selectionEnd ?? i;
+    setMsg(msg.slice(0, i) + v + msg.slice(f));
+    requestAnimationFrame(() => {
+      el.focus();
+      el.setSelectionRange(i + v.length, i + v.length);
+    });
+  };
 
-  const dirty = ativo !== initialAtivo || msg !== initialMsg;
-
-  const mutation = useMutation({
+  const salvar = useMutation({
     mutationFn: async () => {
+      const opcoes = { respeitar_horario: respeitar, pular_comprou_hoje: pular };
       if (automacao) {
-        const { error } = await supabase
+        const { error } = await (supabase as any)
           .from("automacoes")
-          .update({ ativa: ativo, mensagem: msg })
+          .update({ ativa: ativo, mensagem: msg, opcoes })
           .eq("id", automacao.id)
           .eq("tenant_id", tenantId);
         if (error) throw error;
       } else {
-        const { error } = await supabase.from("automacoes").insert({
+        const { error } = await (supabase as any).from("automacoes").insert({
           tenant_id: tenantId,
           nome: template.label,
           gatilho: template.gatilho,
           mensagem: msg,
           ativa: ativo,
           delay_dias: template.delay_dias,
+          opcoes,
         });
         if (error) throw error;
       }
     },
     onSuccess: () => {
-      toast.success("Salvo");
+      toast.success("Automação salva");
       qc.invalidateQueries({ queryKey: ["automacoes", tenantId] });
+      onVoltar();
     },
     onError: (e: any) => toast.error(e?.message ?? "Erro ao salvar"),
   });
 
-  const previewText = useMemo(() => preview(msg), [msg]);
+  const teste = useMutation({
+    mutationFn: async () => {
+      const { data: z } = await supabase
+        .from("configuracoes_zapi")
+        .select("numero_whatsapp,is_active")
+        .eq("tenant_id", tenantId)
+        .eq("is_active", true)
+        .limit(1)
+        .maybeSingle();
+      const digitos = String(z?.numero_whatsapp ?? "").replace(/\D/g, "");
+      if (digitos.length < 10) throw new Error("Conecte o número da loja em WhatsApp para testar.");
+      const tel = digitos.startsWith("55") ? digitos : `55${digitos}`;
+      const { error } = await (supabase as any).from("fila_mensagens").insert({
+        tenant_id: tenantId,
+        telefone: tel,
+        mensagem: `[TESTE] ${preview(msg).replaceAll("{loja}", nomeLoja)}`,
+        prioridade: 5,
+        status: "pendente",
+        agendado_para: new Date().toISOString(),
+        ignora_horario: true,
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => toast.success("Teste na fila. Chega no número da loja em instantes."),
+    onError: (e: any) => toast.error(e?.message ?? "Não foi possível enviar o teste"),
+  });
+
+  const vista = preview(msg).replaceAll("{loja}", nomeLoja).replaceAll("{cupom}", "CUPOM10");
 
   return (
-    <div
-      className="rounded-xl p-4 flex flex-col gap-3"
-      style={{ border: "0.5px solid var(--border)" }}
-    >
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2 min-w-0">
-          <div
-            className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
-            style={{ background: "#EEF3FF" }}
-          >
-            <Icon size={18} style={{ color: "#1A56DB" }} />
-          </div>
-          <div className="font-semibold truncate" style={{ fontSize: 13 }}>
-            {template.label}
-          </div>
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-start gap-3">
+        <div className="min-w-0 flex-1">
+          <div className="text-sm text-[#667085]">Mensagens › Automações ›</div>
+          <h1>Editar automação</h1>
+          <p className="text-sm text-[#475467]">
+            Escreva uma vez e a mensagem sai sozinha, no dia e na hora certos.
+          </p>
         </div>
-        <Switch checked={ativo} onCheckedChange={setAtivo} />
-      </div>
-
-      <div>
-        <label className="block mb-1" style={{ fontSize: 11, color: "#888" }}>
-          Mensagem
-        </label>
-        <Textarea
-          value={msg}
-          onChange={(e) => setMsg(e.target.value)}
-          placeholder="Digite a mensagem automática..."
-          className="resize-y"
-          style={{ minHeight: 90, fontSize: 13 }}
-        />
-      </div>
-
-      <p style={{ fontSize: 11, color: "#888" }}>Variáveis: {template.vars.join(", ")}</p>
-
-      {(template.gatilho === "csat" || template.gatilho === "nps") && (
-        <div
-          className="rounded-lg p-2.5 whitespace-pre-wrap"
-          style={{ background: "#F0FDF4", border: "1px solid #BBF7D0", fontSize: 12 }}
-        >
-          {previewText}
-        </div>
-      )}
-
-      <div className="flex justify-end">
+        <Button variant="outline" onClick={onVoltar} className="rounded-lg">
+          Cancelar
+        </Button>
         <Button
-          onClick={() => mutation.mutate()}
-          disabled={!dirty || mutation.isPending}
-          className="gap-1.5"
-          style={{
-            background: "#1A56DB",
-            color: "#fff",
-            borderRadius: 8,
-            padding: "6px 16px",
-            fontSize: 13,
-          }}
+          onClick={() => salvar.mutate()}
+          disabled={salvar.isPending || !msg.trim()}
+          className="rounded-lg bg-[#1A56DB] hover:bg-[#1A44B4]"
         >
-          <IconDeviceFloppy size={16} />
-          {mutation.isPending ? "Salvando..." : "Salvar"}
+          {salvar.isPending ? "Salvando..." : "Salvar"}
         </Button>
       </div>
+
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3 items-start">
+        <div className="space-y-4 lg:col-span-2">
+          <V2Card title={template.label}>
+            <div className="space-y-4">
+              <div>
+                <div className="text-xs font-semibold uppercase tracking-wide text-[#667085]">
+                  Quando envia
+                </div>
+                <div className="text-sm text-[#101828]">
+                  {QUANDO[template.gatilho] ??
+                    (template.delay_dias
+                      ? `${template.delay_dias} dias depois`
+                      : "No horário permitido")}
+                </div>
+              </div>
+              <div>
+                <div className="text-xs font-semibold uppercase tracking-wide text-[#667085]">
+                  Para quem
+                </div>
+                <div className="text-sm text-[#101828]">
+                  {PARA_QUEM[template.gatilho] ?? "Clientes que aceitam receber mensagens"}
+                </div>
+              </div>
+              <div>
+                <div className="text-xs font-semibold uppercase tracking-wide text-[#667085]">
+                  Mensagem
+                </div>
+                <Textarea
+                  ref={areaRef}
+                  value={msg}
+                  onChange={(e) => setMsg(e.target.value)}
+                  className="mt-1 min-h-[120px] resize-y text-sm"
+                />
+                <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-[#667085]">
+                  Inserir:
+                  {chips.map((c) => (
+                    <button
+                      key={c}
+                      type="button"
+                      onClick={() => inserir(c)}
+                      className="rounded-full border border-[#E4E7EC] bg-white px-3 py-1 text-xs font-medium text-[#344054] hover:bg-[#F6F7F9]"
+                    >
+                      {c}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </V2Card>
+
+          <V2Card title="Regras">
+            <div className="divide-y divide-[#EAECF0]">
+              {(
+                [
+                  [
+                    "Automação ligada",
+                    "Desligue para pausar sem perder a mensagem",
+                    ativo,
+                    setAtivo,
+                  ],
+                  [
+                    "Respeitar horário permitido",
+                    `Nada de mensagem antes das ${inicio}:00 ou depois das ${fim}:00`,
+                    respeitar,
+                    setRespeitar,
+                  ],
+                  ["Pular quem comprou hoje", "Evita parecer insistente", pular, setPular],
+                ] as const
+              ).map(([t, d, v, set]) => (
+                <div key={t} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
+                  <div className="min-w-0 flex-1">
+                    <div className="font-semibold text-[#101828]">{t}</div>
+                    <div className="text-[13px] text-[#667085]">{d}</div>
+                  </div>
+                  <Switch checked={v} onCheckedChange={set as (v: boolean) => void} />
+                </div>
+              ))}
+            </div>
+          </V2Card>
+        </div>
+
+        <div className="space-y-3">
+          <V2Card title="Como a cliente vai ver">
+            <div className="rounded-xl bg-[#ECE5DD] p-3">
+              <div className="mb-2 text-xs font-semibold text-[#667085]">{nomeLoja}</div>
+              <div className="whitespace-pre-wrap rounded-lg rounded-tl-none bg-white p-3 text-sm text-[#101828] shadow-sm">
+                {vista}
+                <div className="mt-1 text-right text-[11px] text-[#98A2B3]">{inicio}:00</div>
+              </div>
+            </div>
+          </V2Card>
+          <Button
+            variant="outline"
+            className="w-full rounded-lg"
+            onClick={() => teste.mutate()}
+            disabled={teste.isPending}
+          >
+            {teste.isPending ? "Enviando..." : "Enviar teste para mim"}
+          </Button>
+          <Button variant="outline" className="w-full rounded-lg" onClick={() => setQuem(true)}>
+            Ver quem recebe hoje
+          </Button>
+        </div>
+      </div>
+
+      <QuemRecebeHoje
+        aberto={quem}
+        onFechar={() => setQuem(false)}
+        gatilho={template.gatilho}
+        tenantId={tenantId}
+      />
     </div>
+  );
+}
+
+function QuemRecebeHoje({
+  aberto,
+  onFechar,
+  gatilho,
+  tenantId,
+}: {
+  aberto: boolean;
+  onFechar: () => void;
+  gatilho: string;
+  tenantId: string;
+}) {
+  const { data, isLoading } = useQuery({
+    queryKey: ["auto-quem-hoje", tenantId, gatilho],
+    enabled: aberto,
+    queryFn: async () => {
+      const hoje = new Date();
+      if (gatilho === "aniversario") {
+        const { data } = await supabase
+          .from("clientes")
+          .select("id,nome,data_nascimento,aceita_marketing,whatsapp")
+          .eq("tenant_id", tenantId)
+          .not("data_nascimento", "is", null)
+          .limit(5000);
+        return {
+          suportado: true,
+          lista: (data ?? []).filter((c: any) => {
+            const d = new Date(`${c.data_nascimento}T12:00:00`);
+            return d.getDate() === hoje.getDate() && d.getMonth() === hoje.getMonth();
+          }),
+        };
+      }
+      if (gatilho === "agradecimento_compra") {
+        const ini = new Date();
+        ini.setHours(0, 0, 0, 0);
+        const { data } = await supabase
+          .from("vendas")
+          .select("cliente_id,status,clientes(id,nome,aceita_marketing,whatsapp)")
+          .eq("tenant_id", tenantId)
+          .not("cliente_id", "is", null)
+          .gte("created_at", ini.toISOString())
+          .limit(500);
+        const vistos = new Set<string>();
+        return {
+          suportado: true,
+          lista: (data ?? [])
+            .filter((v: any) => !["cancelada", "cancelado"].includes(v.status) && v.clientes)
+            .map((v: any) => v.clientes)
+            .filter((c: any) => (vistos.has(c.id) ? false : (vistos.add(c.id), true))),
+        };
+      }
+      return { suportado: false, lista: [] as any[] };
+    },
+  });
+  const lista = (data?.lista ?? []) as any[];
+  return (
+    <Dialog open={aberto} onOpenChange={(o) => !o && onFechar()}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle>Quem recebe hoje</DialogTitle>
+        </DialogHeader>
+        {isLoading ? (
+          <div className="text-sm text-[#667085]">Carregando...</div>
+        ) : !data?.suportado ? (
+          <p className="text-sm text-[#475467]">
+            Esta mensagem é calculada na hora do envio, então ainda não dá para listar as clientes
+            antes.
+          </p>
+        ) : lista.length === 0 ? (
+          <p className="text-sm text-[#475467]">Ninguém recebe esta mensagem hoje.</p>
+        ) : (
+          <ul className="max-h-72 divide-y divide-[#EAECF0] overflow-auto text-sm">
+            {lista.map((c: any) => (
+              <li key={c.id} className="flex items-center justify-between py-2">
+                <span className="font-medium text-[#101828]">{c.nome}</span>
+                <span className="text-xs text-[#667085]">
+                  {c.aceita_marketing && c.whatsapp
+                    ? "Recebe"
+                    : "Não recebe (sem aceite ou WhatsApp)"}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -663,67 +983,234 @@ const STATUS_FILA: Record<
   erro: { label: "Com erro", tone: "red" },
   falha: { label: "Com erro", tone: "red" },
   cancelada: { label: "Cancelada", tone: "gray" },
+  cancelado: { label: "Cancelada", tone: "gray" },
+  processando: { label: "Enviando", tone: "blue" },
 };
 
+function useEnvioConfig() {
+  const { tenant } = useTenant();
+  const e = ((tenant as any)?.settings?.envio ?? {}) as Record<string, any>;
+  return {
+    pausado: e.pausado === true,
+    inicio: Number(e.inicio ?? 8),
+    fim: Number(e.fim ?? 20),
+    limite: Number(e.limite_dia ?? 200),
+    imin: Number(e.intervalo_min ?? 30),
+    imax: Number(e.intervalo_max ?? 60),
+  };
+}
+
+function salvarEnvio(
+  tenantId: string,
+  c: { pausado: boolean; inicio: number; fim: number; limite: number; imin: number; imax: number },
+) {
+  return (supabase as any).rpc("set_envio_config", {
+    _tenant: tenantId,
+    _pausado: c.pausado,
+    _inicio: c.inicio,
+    _fim: c.fim,
+    _limite: c.limite,
+    _int_min: c.imin,
+    _int_max: c.imax,
+  });
+}
+
 function FilaHistorico({ tenantId }: { tenantId: string }) {
+  const qc = useQueryClient();
+  const cfg = useEnvioConfig();
   const { data = [], isLoading } = useQuery({
     queryKey: ["fila-mensagens", tenantId],
+    refetchInterval: 20000,
     queryFn: async () => {
       const { data } = await supabase
         .from("fila_mensagens")
-        .select("id,telefone,mensagem,status,agendado_para,enviado_em,tentativas,created_at")
+        .select(
+          "id,telefone,mensagem,status,agendado_para,enviado_em,tentativas,created_at,clientes(nome)",
+        )
         .eq("tenant_id", tenantId)
         .order("created_at", { ascending: false })
         .limit(100);
-      return data ?? [];
+      return (data ?? []) as any[];
     },
   });
-  const conta = (ks: string[]) => data.filter((m) => ks.includes(m.status)).length;
-  const fmt = (d: string | null) =>
-    d ? new Date(d).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "—";
+  const { data: zapi } = useQuery({
+    queryKey: ["zapi-numero", tenantId],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("configuracoes_zapi")
+        .select("numero_whatsapp,is_active")
+        .eq("tenant_id", tenantId)
+        .order("is_active", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      return data;
+    },
+  });
+  const inicioDia = new Date();
+  inicioDia.setHours(0, 0, 0, 0);
+  const seteDias = Date.now() - 7 * 86400000;
+  const naFila = data.filter((m) => m.status === "pendente" || m.status === "processando").length;
+  const enviadasHoje = data.filter(
+    (m) => m.status === "enviado" && m.enviado_em && new Date(m.enviado_em) >= inicioDia,
+  ).length;
+  const errosSemana = data.filter(
+    (m) => m.status === "erro" && new Date(m.created_at).getTime() >= seteDias,
+  ).length;
+
+  const refaz = () => {
+    qc.invalidateQueries({ queryKey: ["fila-mensagens", tenantId] });
+    qc.invalidateQueries({ queryKey: ["auto-indicadores", tenantId] });
+  };
+  const acao = useMutation({
+    mutationFn: async ({ id, tipo }: { id: string; tipo: "retry" | "cancel" }) => {
+      const patch =
+        tipo === "retry"
+          ? { status: "pendente", tentativas: 0, agendado_para: new Date().toISOString() }
+          : { status: "cancelado" };
+      const { error } = await supabase
+        .from("fila_mensagens")
+        .update(patch as any)
+        .eq("id", id)
+        .eq("tenant_id", tenantId);
+      if (error) throw error;
+    },
+    onSuccess: (_d, v) => {
+      toast.success(v.tipo === "retry" ? "Vai tentar de novo" : "Envio cancelado");
+      refaz();
+    },
+    onError: (e: any) => toast.error(e?.message ?? "Erro"),
+  });
+  const pausar = useMutation({
+    mutationFn: async () => {
+      const { error } = await salvarEnvio(tenantId, { ...cfg, pausado: !cfg.pausado });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success(cfg.pausado ? "Envios retomados" : "Envios pausados");
+      qc.invalidateQueries({ queryKey: ["tenant"] });
+    },
+    onError: (e: any) => toast.error(e?.message ?? "Erro"),
+  });
+
+  const fmt = (d: string | null) => {
+    if (!d) return "—";
+    const dt = new Date(d);
+    const hoje = new Date();
+    const ontem = new Date(Date.now() - 86400000);
+    const hora = dt.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+    if (dt.toDateString() === hoje.toDateString()) return `Hoje ${hora}`;
+    if (dt.toDateString() === ontem.toDateString()) return `Ontem ${hora}`;
+    return dt.toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
+  };
+  const primeiro = (n?: string) => {
+    if (!n) return "—";
+    const p = n.trim().split(/\s+/);
+    return p.length > 1 ? `${p[0]} ${p[p.length - 1][0]}.` : p[0];
+  };
+
   return (
     <div className="space-y-4">
-      <StatStrip
-        items={[
-          ["Na fila", String(conta(["pendente", "agendada"])), "esperando a hora de sair"],
-          ["Enviadas", String(conta(["enviada", "enviado"])), "nas últimas 100"],
-          ["Com erro", String(conta(["erro", "falha"])), "para revisar"],
-          ["Total listado", String(data.length)],
-        ]}
-      />
-      <V2Card title="Últimas mensagens">
-        <GridTable
-          cols={[
-            ["Para", "130px"],
-            ["Mensagem", "2fr"],
-            ["Quando", "130px"],
-            ["Situação", "110px"],
-          ]}
-          empty={isLoading ? "Carregando..." : "Nenhuma mensagem na fila ainda."}
-          rows={data.map((m) => {
-            const st = STATUS_FILA[m.status] ?? { label: m.status, tone: "gray" as const };
-            return {
-              key: m.id,
-              cells: [
-                m.telefone,
-                <span key="m" className="line-clamp-1 text-[#475467]">
-                  {m.mensagem}
-                </span>,
-                fmt(m.enviado_em ?? m.agendado_para),
-                <Pill key="s" tone={st.tone}>
-                  {st.label}
-                </Pill>,
-              ],
-            };
-          })}
-        />
-      </V2Card>
+      <div className="flex justify-end">
+        <Button
+          variant={cfg.pausado ? "default" : "outline"}
+          className="rounded-lg"
+          onClick={() => pausar.mutate()}
+          disabled={pausar.isPending}
+        >
+          {cfg.pausado ? "Retomar envios" : "Pausar envios"}
+        </Button>
+      </div>
+      {cfg.pausado && (
+        <div className="rounded-xl border border-[#FEDF89] bg-[#FFFAEB] px-4 py-3 text-sm text-[#93370D]">
+          Os envios estão pausados. Nada sai até você retomar.
+        </div>
+      )}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3 items-start">
+        <div className="lg:col-span-2">
+          <V2Card
+            title="Envios recentes"
+            right={<span className="text-xs text-[#667085]">Últimos 100</span>}
+          >
+            <GridTable
+              cols={[
+                ["Quando", "110px"],
+                ["Cliente", "1fr"],
+                ["Mensagem", "1.6fr"],
+                ["Estado", "170px"],
+              ]}
+              empty={isLoading ? "Carregando..." : "Nenhuma mensagem na fila ainda."}
+              rows={data.map((m) => {
+                const st = STATUS_FILA[m.status] ?? { label: m.status, tone: "gray" as const };
+                return {
+                  key: m.id,
+                  cells: [
+                    fmt(m.enviado_em ?? m.agendado_para),
+                    primeiro(m.clientes?.nome) !== "—" ? primeiro(m.clientes?.nome) : m.telefone,
+                    <span key="m" className="line-clamp-1 text-[#475467]">
+                      {m.mensagem}
+                    </span>,
+                    <span key="s" className="flex items-center gap-2">
+                      <Pill tone={st.tone}>{st.label}</Pill>
+                      {m.status === "erro" && (
+                        <button
+                          className="text-xs font-semibold text-[#1A56DB] hover:underline"
+                          onClick={() => acao.mutate({ id: m.id, tipo: "retry" })}
+                        >
+                          Tentar de novo
+                        </button>
+                      )}
+                      {m.status === "pendente" && (
+                        <button
+                          className="text-xs font-semibold text-[#1A56DB] hover:underline"
+                          onClick={() => acao.mutate({ id: m.id, tipo: "cancel" })}
+                        >
+                          Cancelar
+                        </button>
+                      )}
+                    </span>,
+                  ],
+                };
+              })}
+            />
+          </V2Card>
+        </div>
+        <V2Card title="Saúde do envio">
+          <dl className="space-y-3 text-sm">
+            {(
+              [
+                [
+                  "Número conectado",
+                  zapi?.is_active ? zapi?.numero_whatsapp || "Conectado" : "Desconectado",
+                ],
+                ["Na fila agora", `${naFila} mensagens`],
+                ["Enviadas hoje", `${enviadasHoje} de ${cfg.limite}`],
+                ["Erros em 7 dias", String(errosSemana)],
+              ] as const
+            ).map(([k, v]) => (
+              <div key={k} className="flex justify-between gap-3">
+                <dt className="text-[#667085]">{k}</dt>
+                <dd className="font-semibold text-[#101828]">{v}</dd>
+              </div>
+            ))}
+          </dl>
+          {errosSemana > 0 && (
+            <p className="mt-4 rounded-lg bg-[#F6F7F9] p-3 text-[13px] text-[#475467]">
+              Erro mais comum: número sem WhatsApp ou conexão fora do ar. Use “Tentar de novo”
+              depois de corrigir.
+            </p>
+          )}
+        </V2Card>
+      </div>
     </div>
   );
 }
 
 function ConexaoWhatsapp({ tenantId }: { tenantId: string }) {
-  const { data = [], isLoading } = useQuery({
+  const qc = useQueryClient();
+  const cfg = useEnvioConfig();
+  const [f, setF] = useState(cfg);
+  useEffect(() => setF(cfg), [cfg.inicio, cfg.fim, cfg.limite, cfg.imin, cfg.imax, cfg.pausado]);
+  const { data = [] } = useQuery({
     queryKey: ["zapi-conexoes", tenantId],
     queryFn: async () => {
       const { data } = await supabase
@@ -733,51 +1220,159 @@ function ConexaoWhatsapp({ tenantId }: { tenantId: string }) {
       return data ?? [];
     },
   });
-  const ativos = data.filter((c) => c.is_active).length;
+  const conta = data.find((c) => c.is_active) ?? data[0];
+  const conectado = !!conta?.is_active;
+  const salvar = useMutation({
+    mutationFn: async () => {
+      const { error } = await salvarEnvio(tenantId, f);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success("Regras de envio salvas");
+      qc.invalidateQueries({ queryKey: ["tenant"] });
+    },
+    onError: (e: any) => toast.error(e?.message ?? "Erro ao salvar"),
+  });
+  const num = (v: string) => Math.max(0, Math.floor(Number(v) || 0));
+  const campo =
+    "h-10 w-20 rounded-lg border border-[#E4E7EC] bg-white px-3 text-sm outline-none focus:ring-2 focus:ring-[#1A56DB]";
+  const passos = [
+    {
+      t: "Número da loja informado",
+      d: conta?.numero_whatsapp || "Nenhum número cadastrado",
+      ok: !!conta?.numero_whatsapp,
+    },
+    {
+      t: "Ler o QR code",
+      d: "No celular da loja: WhatsApp › Aparelhos conectados › Conectar",
+      ok: conectado,
+    },
+    {
+      t: "Enviar mensagem de teste",
+      d: "Em Automações › Editar, use “Enviar teste para mim”",
+      ok: false,
+    },
+  ];
   return (
-    <div className="space-y-4">
-      <StatStrip
-        items={[
-          ["Números conectados", String(ativos)],
-          ["Números cadastrados", String(data.length)],
-          ["Lu respondendo", String(data.filter((c) => c.ia_ativa).length)],
-        ]}
-      />
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 items-start">
       <V2Card
-        title="Números de WhatsApp"
+        title="Conexão"
         right={
-          <Link
-            to="/app/lubot"
-            className="rounded-lg border border-[#D0D5DD] bg-white px-3 py-1.5 text-sm font-medium text-[#344054]"
-          >
-            Gerenciar números
-          </Link>
+          <Pill tone={conectado ? "green" : "gray"}>
+            {conectado ? "Conectado" : "Desconectado"}
+          </Pill>
         }
       >
-        <GridTable
-          cols={[
-            ["Número", "1.4fr"],
-            ["Modo", "1fr"],
-            ["Lu", "90px"],
-            ["Situação", "120px"],
-          ]}
-          empty={
-            isLoading
-              ? "Carregando..."
-              : "Nenhum número conectado. Conecte um número para as mensagens saírem."
-          }
-          rows={data.map((c) => ({
-            key: c.id,
-            cells: [
-              c.numero_whatsapp || "Sem número",
-              c.modo,
-              c.ia_ativa ? "Ativa" : "Desligada",
-              <Pill key="s" tone={c.is_active ? "green" : "gray"}>
-                {c.is_active ? "Conectado" : "Desconectado"}
-              </Pill>,
-            ],
-          }))}
-        />
+        <ol className="space-y-3">
+          {passos.map((p, i) => (
+            <li key={p.t} className="flex gap-3">
+              <span
+                className={
+                  "flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold " +
+                  (p.ok ? "bg-[#ECFDF3] text-[#027A48]" : "bg-[#F2F4F7] text-[#475467]")
+                }
+              >
+                {p.ok ? "✓" : i + 1}
+              </span>
+              <div>
+                <div className="font-semibold text-[#101828]">{p.t}</div>
+                <div className="text-[13px] text-[#667085]">{p.d}</div>
+              </div>
+            </li>
+          ))}
+        </ol>
+        <div className="mt-4 flex items-center gap-3">
+          <Link
+            to="/app/chamados/novo"
+            className="whitespace-nowrap rounded-lg border border-[#D0D5DD] bg-white px-4 py-2 text-sm font-medium text-[#344054]"
+          >
+            Pedir novo QR code
+          </Link>
+          <span className="text-xs text-[#667085]">
+            A equipe Vendy360 gera o QR code com você, por chamado.
+          </span>
+        </div>
+      </V2Card>
+
+      <V2Card title="Regras de envio">
+        <div className="space-y-4 text-sm">
+          <div className="flex items-center justify-between gap-3">
+            <span className="font-semibold text-[#101828]">Horário permitido</span>
+            <span className="flex items-center gap-2">
+              <input
+                aria-label="Início (hora)"
+                className={campo}
+                type="number"
+                min={0}
+                max={23}
+                value={f.inicio}
+                onChange={(e) => setF({ ...f, inicio: num(e.target.value) })}
+              />
+              às
+              <input
+                aria-label="Fim (hora)"
+                className={campo}
+                type="number"
+                min={1}
+                max={24}
+                value={f.fim}
+                onChange={(e) => setF({ ...f, fim: num(e.target.value) })}
+              />
+              h
+            </span>
+          </div>
+          <div className="flex items-center justify-between gap-3">
+            <span className="font-semibold text-[#101828]">Limite por dia</span>
+            <span className="flex items-center gap-2">
+              <input
+                aria-label="Limite por dia"
+                className={campo}
+                type="number"
+                min={1}
+                max={1000}
+                value={f.limite}
+                onChange={(e) => setF({ ...f, limite: num(e.target.value) })}
+              />
+              mensagens
+            </span>
+          </div>
+          <div className="flex items-center justify-between gap-3">
+            <span className="font-semibold text-[#101828]">Intervalo entre mensagens</span>
+            <span className="flex items-center gap-2">
+              <input
+                aria-label="Intervalo mínimo (s)"
+                className={campo}
+                type="number"
+                min={0}
+                value={f.imin}
+                onChange={(e) => setF({ ...f, imin: num(e.target.value) })}
+              />
+              a
+              <input
+                aria-label="Intervalo máximo (s)"
+                className={campo}
+                type="number"
+                min={0}
+                max={600}
+                value={f.imax}
+                onChange={(e) => setF({ ...f, imax: num(e.target.value) })}
+              />
+              segundos
+            </span>
+          </div>
+          <p className="rounded-lg bg-[#F6F7F9] p-3 text-[13px] text-[#475467]">
+            Intervalos e limites protegem o número da loja contra bloqueio.
+          </p>
+          <div className="flex justify-end">
+            <Button
+              onClick={() => salvar.mutate()}
+              disabled={salvar.isPending}
+              className="rounded-lg bg-[#1A56DB] hover:bg-[#1A44B4]"
+            >
+              {salvar.isPending ? "Salvando..." : "Salvar regras"}
+            </Button>
+          </div>
+        </div>
       </V2Card>
     </div>
   );
