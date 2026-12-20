@@ -140,7 +140,7 @@ export const salvarPreferenciaLu = createServerFn({ method: "POST" })
 const EventoSchema = z.object({
   tipo: z.enum(["pergunta", "tool_call", "card_clicado", "card_dispensado"]),
   categoria: z.string().min(2).max(40),
-  payload: z.record(z.any()).optional(),
+  payload: z.record(z.string(), z.any()).optional(),
 });
 
 export const registrarEventoLu = createServerFn({ method: "POST" })

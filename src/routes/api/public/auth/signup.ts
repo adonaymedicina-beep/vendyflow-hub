@@ -18,7 +18,7 @@ const bodySchema = z.object({
   options: z
     .object({
       emailRedirectTo: z.string().url().optional(),
-      data: z.record(z.any()).optional(),
+      data: z.record(z.string(), z.any()).optional(),
     })
     .optional(),
 });

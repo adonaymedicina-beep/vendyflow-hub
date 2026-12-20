@@ -11,8 +11,6 @@
  */
 
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { zodValidator, fallback } from "@tanstack/zod-adapter";
-import { z } from "zod";
 import { useState, useEffect } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -21,12 +19,10 @@ import { Logo } from "@/components/Logo";
 
 export const Route = createFileRoute("/login")({
   component: Login,
-  validateSearch: zodValidator(
-    z.object({
-      redirect: fallback(z.string(), "").default(""),
-      mfa_required: fallback(z.string().optional(), undefined),
-    }),
-  ),
+  validateSearch: (s: Record<string, unknown>): { redirect?: string; mfa_required?: string } => ({
+    redirect: typeof s.redirect === "string" ? s.redirect : undefined,
+    mfa_required: typeof s.mfa_required === "string" ? s.mfa_required : undefined,
+  }),
   head: () => ({
     meta: [
       { title: "Entrar — Vendy360" },

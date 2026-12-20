@@ -21,7 +21,7 @@ import { PageHeader, StatStrip, V2Card, Pill, GridTable } from "@/components/lay
 import { Textarea } from "@/components/ui/textarea";
 
 export const Route = createFileRoute("/app/crm")({
-  validateSearch: (s: Record<string, unknown>) => ({
+  validateSearch: (s: Record<string, unknown>): { tipo?: string; cliente_id?: string } => ({
     tipo: typeof s.tipo === "string" ? s.tipo : undefined,
     cliente_id: typeof s.cliente_id === "string" ? s.cliente_id : undefined,
   }),
