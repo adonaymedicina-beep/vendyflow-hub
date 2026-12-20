@@ -112,7 +112,7 @@ function Produtos() {
         const safe = termo.replace(/[,()]/g, " ");
         q = q.or(`nome.ilike.%${safe}%,sku.ilike.%${safe}%`);
       }
-      if (categoriaFiltro !== "todas") {
+      if (categoriaFiltro !== "todas" && categoriaFiltro !== "sem_estoque") {
         q = q.eq("categoria_id", categoriaFiltro);
       }
 
@@ -246,7 +246,11 @@ function Produtos() {
           />
         </div>
         <div className="flex gap-2 overflow-x-auto">
-          {[{ id: "todas", nome: "Todas" }, ...categorias].map((c) => (
+          {[
+            { id: "todas", nome: "Todas" },
+            ...categorias,
+            { id: "sem_estoque", nome: "Sem estoque" },
+          ].map((c) => (
             <button
               key={c.id}
               onClick={() => {
@@ -288,70 +292,85 @@ function Produtos() {
               ["Categoria", "110px"],
               ["Preço", "100px"],
               ["Estoque", "120px"],
+              ["Vitrine", "100px"],
               ["", "210px"],
             ]}
             empty="Nenhum produto encontrado. Cadastre o primeiro ou ajuste a busca."
-            rows={produtos.map((p: any) => {
-              const vars: any[] = p.produto_variantes ?? [];
-              const estoqueTotal = vars.reduce((acc, v) => acc + (v.estoque || 0), 0);
-              const baixo = vars.some((v) => (v.estoque || 0) <= (v.estoque_minimo || 0));
-              return {
-                key: p.id,
-                cells: [
-                  <span className="block w-9 h-9 rounded-md bg-[#F2F4F7]" />,
-                  <div className="min-w-0">
-                    <div className="font-semibold truncate">{p.nome}</div>
-                    <div className="text-xs text-[#667085] truncate">
-                      {p.sku || "—"} · {vars.length} variação{vars.length === 1 ? "" : "ões"}
-                    </div>
-                  </div>,
-                  <span className="text-[#475467]">
-                    {categorias.find((c) => c.id === p.categoria_id)?.nome || "Geral"}
-                  </span>,
-                  <span className="tabular-nums">
-                    R${" "}
-                    {((p.preco_venda || 0) / 100).toLocaleString("pt-BR", {
-                      minimumFractionDigits: 2,
-                    })}
-                  </span>,
-                  estoqueTotal === 0 ? (
-                    <Pill tone="red">Sem estoque</Pill>
-                  ) : estoqueTotal === 1 ? (
-                    <Pill tone="red">Última peça</Pill>
-                  ) : baixo ? (
-                    <Pill tone="amber">Poucas · {estoqueTotal}</Pill>
-                  ) : (
-                    <span>{estoqueTotal} un.</span>
-                  ),
-                  <div className="flex justify-end gap-3 text-sm font-semibold">
-                    <button
-                      className="text-[#667085] hover:underline"
-                      onClick={() =>
-                        navigate({ to: "/app/produtos/$id/historico", params: { id: p.id } })
-                      }
-                    >
-                      Histórico
-                    </button>
-                    <button
-                      className="text-[#1A56DB] hover:underline"
-                      onClick={() =>
-                        navigate({ to: "/app/produtos/$id/editar", params: { id: p.id } })
-                      }
-                    >
-                      Editar
-                    </button>
-                    <button
-                      className="text-red-600 hover:underline"
-                      onClick={() => {
-                        if (window.confirm(`Arquivar "${p.nome}"?`)) deleteMutation.mutate(p.id);
-                      }}
-                    >
-                      Arquivar
-                    </button>
-                  </div>,
-                ],
-              };
-            })}
+            rows={produtos
+              .filter((p: any) =>
+                categoriaFiltro === "sem_estoque"
+                  ? (p.produto_variantes ?? []).reduce(
+                      (a: number, v: any) => a + (v.estoque || 0),
+                      0,
+                    ) === 0
+                  : true,
+              )
+              .map((p: any) => {
+                const vars: any[] = p.produto_variantes ?? [];
+                const estoqueTotal = vars.reduce((acc, v) => acc + (v.estoque || 0), 0);
+                const baixo = vars.some((v) => (v.estoque || 0) <= (v.estoque_minimo || 0));
+                return {
+                  key: p.id,
+                  cells: [
+                    <span className="block w-9 h-9 rounded-md bg-[#F2F4F7]" />,
+                    <div className="min-w-0">
+                      <div className="font-semibold truncate">{p.nome}</div>
+                      <div className="text-xs text-[#667085] truncate">
+                        {p.sku || "—"} · {vars.length} variação{vars.length === 1 ? "" : "ões"}
+                      </div>
+                    </div>,
+                    <span className="text-[#475467]">
+                      {categorias.find((c) => c.id === p.categoria_id)?.nome || "Geral"}
+                    </span>,
+                    <span className="tabular-nums">
+                      R${" "}
+                      {((p.preco_venda || 0) / 100).toLocaleString("pt-BR", {
+                        minimumFractionDigits: 2,
+                      })}
+                    </span>,
+                    estoqueTotal === 0 ? (
+                      <Pill tone="red">Sem estoque</Pill>
+                    ) : estoqueTotal === 1 ? (
+                      <Pill tone="red">Última peça</Pill>
+                    ) : baixo ? (
+                      <Pill tone="amber">Poucas · {estoqueTotal}</Pill>
+                    ) : (
+                      <span>{estoqueTotal} un.</span>
+                    ),
+                    p.vitrine_ativa ? (
+                      <Pill tone="green">Na vitrine</Pill>
+                    ) : (
+                      <Pill tone="gray">Oculto</Pill>
+                    ),
+                    <div className="flex justify-end gap-3 text-sm font-semibold">
+                      <button
+                        className="text-[#667085] hover:underline"
+                        onClick={() =>
+                          navigate({ to: "/app/produtos/$id/historico", params: { id: p.id } })
+                        }
+                      >
+                        Histórico
+                      </button>
+                      <button
+                        className="text-[#1A56DB] hover:underline"
+                        onClick={() =>
+                          navigate({ to: "/app/produtos/$id/editar", params: { id: p.id } })
+                        }
+                      >
+                        Editar
+                      </button>
+                      <button
+                        className="text-red-600 hover:underline"
+                        onClick={() => {
+                          if (window.confirm(`Arquivar "${p.nome}"?`)) deleteMutation.mutate(p.id);
+                        }}
+                      >
+                        Arquivar
+                      </button>
+                    </div>,
+                  ],
+                };
+              })}
           />
         )}
         <div className="pt-3">

@@ -108,7 +108,7 @@ function ComprasPage() {
       const { data, error } = await supabase
         .from("compras")
         .select(
-          "id, data_compra, valor_total_cents, possui_documento_fiscal, numero_nota_fiscal, processada, status, previsao_chegada, fornecedor:fornecedores(nome)",
+          "id, numero, data_compra, valor_total_cents, possui_documento_fiscal, numero_nota_fiscal, processada, status, previsao_chegada, fornecedor:fornecedores(nome), compras_itens(quantidade, quantidade_recebida)",
         )
         .eq("tenant_id", tenantId!)
         .order("data_compra", { ascending: false })
@@ -144,7 +144,7 @@ function ComprasPage() {
       </header>
 
       <div className="grid gap-4 lg:grid-cols-[1.5fr_1fr] items-start">
-        <V2Card title="Compras registradas" right={`${compras.length} no total`}>
+        <V2Card title="Pedidos de compra" right={`${compras.length} no total`}>
           {isLoading ? (
             <div className="p-6 flex items-center justify-center text-[#667085] text-sm">
               <IconLoader2 className="w-4 h-4 mr-2 animate-spin" stroke={1.5} />
@@ -153,85 +153,63 @@ function ComprasPage() {
           ) : (
             <GridTable
               cols={[
+                ["Nº", "60px"],
                 ["Fornecedor", "1.2fr"],
-                ["Data", "90px"],
-                ["Documento", "1.2fr"],
+                ["Itens", "1fr"],
                 ["Valor", "110px"],
-                ["Situação", "110px"],
+                ["Situação", "120px"],
               ]}
               empty="Nenhuma compra registrada. Comece registrando a primeira entrada de mercadoria."
-              rows={compras.map((c: any) => ({
-                key: c.id,
-                cells: [
-                  <span className="font-semibold text-[#101828]">{c.fornecedor?.nome ?? "—"}</span>,
-                  <span>{new Date(c.data_compra).toLocaleDateString("pt-BR")}</span>,
-                  c.possui_documento_fiscal ? (
-                    <span>NF{c.numero_nota_fiscal ? ` ${c.numero_nota_fiscal}` : ""}</span>
-                  ) : (
-                    <span className="text-[#667085]">Sem nota fiscal</span>
-                  ),
-                  <span className="font-semibold">{brl(c.valor_total_cents ?? 0)}</span>,
-                  c.processada ? (
-                    <Pill tone="green">Recebido</Pill>
-                  ) : c.status === "a_caminho" || c.status === "parcial" ? (
-                    <div className="flex flex-col items-start gap-1">
-                      <Pill tone={c.status === "parcial" ? "violet" : "blue"}>
-                        {c.status === "parcial" ? "Parcial" : "A caminho"}
-                      </Pill>
-                      {c.previsao_chegada && (
-                        <span className="text-[11px] text-[#667085]">
-                          até{" "}
-                          {new Date(c.previsao_chegada + "T12:00:00").toLocaleDateString("pt-BR")}
-                        </span>
-                      )}
-                      <button
-                        type="button"
-                        className="text-[12px] font-medium text-[#1A56DB] hover:underline"
-                        onClick={() => setReceberId(c.id)}
-                      >
-                        Receber
-                      </button>
-                    </div>
-                  ) : (
-                    <Pill tone="amber">Pendente</Pill>
-                  ),
-                ],
-              }))}
+              rows={compras.map((c: any) => {
+                const pecas = (c.compras_itens ?? []).reduce(
+                  (a: number, i: any) => a + (i.quantidade || 0),
+                  0,
+                );
+                const aReceber =
+                  !c.processada && (c.status === "a_caminho" || c.status === "parcial");
+                return {
+                  key: c.id,
+                  cells: [
+                    <span className="tabular-nums">{String(c.numero ?? "").padStart(4, "0")}</span>,
+                    <span className="font-semibold text-[#101828]">
+                      {c.fornecedor?.nome ?? "—"}
+                    </span>,
+                    <span className="text-[#475467]">{pecas} peças</span>,
+                    <span className="font-semibold">{brl(c.valor_total_cents ?? 0)}</span>,
+                    c.processada ? (
+                      <Pill tone="green">Recebido</Pill>
+                    ) : aReceber ? (
+                      <div className="flex flex-col items-start gap-1">
+                        <Pill tone={c.status === "parcial" ? "violet" : "blue"}>
+                          {c.status === "parcial" ? "Parcial" : "A caminho"}
+                        </Pill>
+                        <button
+                          type="button"
+                          className="text-[12px] font-medium text-[#1A56DB] hover:underline"
+                          onClick={() => setReceberId(c.id)}
+                        >
+                          Receber
+                        </button>
+                      </div>
+                    ) : (
+                      <Pill tone="amber">Pendente</Pill>
+                    ),
+                  ],
+                };
+              })}
             />
           )}
         </V2Card>
-        <V2Card title="Receber mercadoria">
-          <div className="space-y-3 text-sm text-[#475467]">
-            <p>
-              <b className="text-[#101828]">1.</b> Clique em “Novo pedido” e escolha o fornecedor e
-              a loja de destino.
-            </p>
-            <p>
-              <b className="text-[#101828]">2.</b> Adicione as peças com quantidade e custo; informe
-              a nota fiscal, se houver.
-            </p>
-            <p>
-              <b className="text-[#101828]">3.</b> Ao confirmar, o estoque sobe e o custo é
-              atualizado.
-            </p>
-            <div className="rounded-lg bg-[#EEF3FF] px-3 py-2 text-[#1A44B4]">
-              Ao confirmar, o estoque sobe, o custo médio é recalculado e as etiquetas ficam prontas
-              para imprimir.
-            </div>
-            <Button
-              onClick={() => setDialogOpen(true)}
-              className="w-full bg-[#1A56DB] hover:bg-[#1A44B4] text-white font-semibold"
-            >
-              Nova compra
-            </Button>
-          </div>
-        </V2Card>
+        <ReceberPedidoPanel
+          compra={compras.find((c: any) => c.id === receberId) ?? null}
+          onNovo={() => setDialogOpen(true)}
+          onClose={() => setReceberId(null)}
+        />
       </div>
 
       {dialogOpen && (
         <NovaCompraDialog open={dialogOpen} onOpenChange={setDialogOpen} tenantId={tenantId} />
       )}
-      <ReceberCompraDialog compraId={receberId} onClose={() => setReceberId(null)} />
     </div>
   );
 }
@@ -259,15 +237,18 @@ function EmptyState({ onNew }: { onNew: () => void }) {
   );
 }
 
-// ---------- Dialog receber compra (total ou parcial) ----------
-function ReceberCompraDialog({
-  compraId,
+// ---------- Painel receber pedido (total ou parcial) ----------
+function ReceberPedidoPanel({
+  compra,
+  onNovo,
   onClose,
 }: {
-  compraId: string | null;
+  compra: any | null;
+  onNovo: () => void;
   onClose: () => void;
 }) {
   const qc = useQueryClient();
+  const compraId: string | null = compra?.id ?? null;
   const [qtds, setQtds] = React.useState<Record<string, string>>({});
   const [saving, setSaving] = React.useState(false);
   const { data: itensData } = useQuery({
@@ -292,15 +273,25 @@ function ReceberCompraDialog({
     setQtds(init);
   }, [itens]);
 
-  const enviar = async (tudo: boolean) => {
+  const total = itens.reduce((a, i) => a + i.quantidade, 0);
+  const chegou = itens.reduce(
+    (a, i) =>
+      a +
+      i.quantidade_recebida +
+      Math.min(
+        i.quantidade - i.quantidade_recebida,
+        Math.max(0, parseInt(qtds[i.id] || "0", 10) || 0),
+      ),
+    0,
+  );
+
+  const confirmar = async () => {
     if (!compraId) return;
     setSaving(true);
-    const payload = tudo
-      ? null
-      : (itens as any[]).map((i) => ({
-          item_id: i.id,
-          quantidade: Math.max(0, parseInt(qtds[i.id] || "0", 10) || 0),
-        }));
+    const payload = (itens as any[]).map((i) => ({
+      item_id: i.id,
+      quantidade: Math.max(0, parseInt(qtds[i.id] || "0", 10) || 0),
+    }));
     const { data, error } = await supabase.rpc("receber_compra" as any, {
       p_compra_id: compraId,
       p_itens: payload,
@@ -317,23 +308,56 @@ function ReceberCompraDialog({
     onClose();
   };
 
+  if (!compra) {
+    return (
+      <V2Card title="Receber mercadoria">
+        <div className="space-y-3 text-sm text-[#475467]">
+          <p>
+            Escolha um pedido “A caminho” na lista e clique em <b>Receber</b> para conferir o que
+            chegou.
+          </p>
+          <div className="rounded-lg bg-[#EEF3FF] px-3 py-2 text-[#1A44B4]">
+            Ao confirmar, o estoque sobe, o custo médio é recalculado e as etiquetas ficam prontas
+            para imprimir.
+          </div>
+          <Button
+            onClick={onNovo}
+            className="w-full bg-[#1A56DB] hover:bg-[#1A44B4] text-white font-semibold"
+          >
+            Nova compra
+          </Button>
+        </div>
+      </V2Card>
+    );
+  }
+
   return (
-    <Dialog open={!!compraId} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-w-xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle className="font-semibold text-lg">Receber mercadoria</DialogTitle>
-        </DialogHeader>
-        <p className="text-sm text-[#667085]">
-          Informe quanto chegou de cada peça. O que faltar continua a caminho.
-        </p>
-        <div className="space-y-2">
-          {(itens as any[]).map((i) => {
+    <V2Card title={`Receber o pedido ${String(compra.numero ?? "").padStart(4, "0")}`}>
+      <div className="space-y-3 text-sm">
+        <div>
+          <div className="text-xs font-semibold uppercase tracking-wide text-[#667085]">
+            Nota fiscal do fornecedor
+          </div>
+          <div className="text-[#101828]">
+            {compra.possui_documento_fiscal
+              ? `NF${compra.numero_nota_fiscal ? ` ${compra.numero_nota_fiscal}` : ""} · ${new Date(compra.data_compra + "T12:00:00").toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })}`
+              : "Sem nota fiscal"}
+          </div>
+        </div>
+        <div>
+          <div className="text-xs font-semibold uppercase tracking-wide text-[#667085]">Chegou</div>
+          <div className="text-[#101828]">
+            {chegou} de {total} peças
+          </div>
+        </div>
+        <div className="max-h-56 space-y-2 overflow-y-auto">
+          {itens.map((i) => {
             const v = i.produto_variantes;
             const falta = i.quantidade - i.quantidade_recebida;
             return (
               <div
                 key={i.id}
-                className="flex items-center justify-between gap-3 border-b border-[#EAECF0] pb-2 text-sm"
+                className="flex items-center justify-between gap-3 border-b border-[#EAECF0] pb-2"
               >
                 <div className="min-w-0">
                   <div className="truncate font-medium">
@@ -349,9 +373,10 @@ function ReceberCompraDialog({
                     type="number"
                     min={0}
                     max={falta}
+                    aria-label="Quantidade que chegou"
                     value={qtds[i.id] ?? ""}
                     onChange={(e) => setQtds({ ...qtds, [i.id]: e.target.value })}
-                    className="h-9 w-20 rounded border border-[#D0D5DD] px-2 text-center"
+                    className="h-9 w-16 rounded border border-[#D0D5DD] px-2 text-center"
                   />
                 ) : (
                   <span className="text-xs text-[#067647]">completo</span>
@@ -360,20 +385,26 @@ function ReceberCompraDialog({
             );
           })}
         </div>
-        <DialogFooter className="mt-4 gap-2">
-          <Button variant="outline" disabled={saving} onClick={() => enviar(true)}>
-            Receber tudo que falta
-          </Button>
-          <Button
-            disabled={saving}
-            onClick={() => enviar(false)}
-            className="bg-[#1A56DB] hover:bg-[#1A44B4]"
-          >
-            Receber o que digitei
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        <div className="rounded-lg bg-[#EEF3FF] px-3 py-2 text-[#1A44B4]">
+          Ao confirmar, o estoque sobe, o custo médio é recalculado e as etiquetas ficam prontas
+          para imprimir.
+        </div>
+        <Button
+          disabled={saving || chegou === 0}
+          onClick={confirmar}
+          className="w-full bg-[#1A56DB] hover:bg-[#1A44B4] text-white font-semibold"
+        >
+          {saving ? "Confirmando..." : "Confirmar recebimento"}
+        </Button>
+        <button
+          type="button"
+          onClick={onClose}
+          className="w-full text-center text-xs font-medium text-[#667085] hover:underline"
+        >
+          Fechar sem receber
+        </button>
+      </div>
+    </V2Card>
   );
 }
 

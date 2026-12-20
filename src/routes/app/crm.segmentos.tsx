@@ -199,7 +199,7 @@ function SegmentosPage() {
     enabled: !!tenantId,
   });
 
-  const [editando, setEditando] = useState<Partial<Segmento> | null>(null);
+  const [editando, setEditando] = useState<Partial<Segmento> | null>({});
   const [regras, setRegras] = useState<Regras>({ match: "all", conditions: [] });
   const [nomeForm, setNomeForm] = useState("");
   const [corForm, setCorForm] = useState("#1A56DB");
@@ -207,6 +207,46 @@ function SegmentosPage() {
   const [previewLoading, setPreviewLoading] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [sheetSegmento, setSheetSegmento] = useState<Segmento | null>(null);
+
+  async function criarProntos() {
+    if (!tenantId) return;
+    const cond = (field: string, op: Operador, value: string): Condicao => ({
+      id: crypto.randomUUID(),
+      field,
+      op,
+      value,
+    });
+    const prontos = [
+      {
+        nome: "Sumidas valiosas",
+        cor: "#B42318",
+        regras: {
+          match: "all",
+          conditions: [cond("total_gasto", "gt", "100000"), cond("dias_sem_comprar", "gte", "90")],
+        },
+      },
+      {
+        nome: "Nunca voltaram",
+        cor: "#B54708",
+        regras: {
+          match: "all",
+          conditions: [cond("vendas_count", "lte", "1"), cond("dias_sem_comprar", "gte", "60")],
+        },
+      },
+    ];
+    const { error } = await supabase.from("segmentos").insert(
+      prontos.map((g) => ({
+        ...g,
+        regras: g.regras as any,
+        tipo: "dinamico",
+        ativo: true,
+        tenant_id: tenantId,
+      })),
+    );
+    if (error) return toast.error(error.message);
+    toast.success("Grupos prontos criados");
+    qc.invalidateQueries({ queryKey: ["segmentos"] });
+  }
 
   function abrirNovo() {
     setEditando({});
@@ -316,9 +356,9 @@ function SegmentosPage() {
         .insert({ ...payload, tenant_id: tenantId });
       if (error) return toast.error(error.message);
     }
-    toast.success("Segmento salvo");
+    toast.success("Grupo salvo");
     qc.invalidateQueries({ queryKey: ["segmentos"] });
-    setEditando(null);
+    abrirNovo();
   }
 
   async function excluir(id: string) {
@@ -352,248 +392,288 @@ function SegmentosPage() {
         <div className="min-w-0">
           <h1>Segmentos</h1>
           <p className="text-sm text-[#475467]">
-            Grupos dinâmicos de clientes para campanhas, cupons e automações.
+            Grupos que se montam sozinhos, prontos para uma mensagem.
           </p>
         </div>
         <Button
           onClick={abrirNovo}
           className="gap-2 bg-[#1A56DB] hover:bg-[#1A44B4] text-white border-0"
         >
-          <IconPlus className="w-4 h-4" /> Novo segmento
+          <IconPlus className="w-4 h-4" /> Novo grupo
         </Button>
       </div>
 
-      <V2Card title="Grupos de clientes" right={`${segmentos.length} grupos`}>
-        <GridTable
-          cols={[
-            ["Grupo", "1.3fr"],
-            ["Clientes", "80px"],
-            ["Regra", "1.4fr"],
-            ["Ação", "250px"],
-          ]}
-          empty={
-            isLoading
-              ? "Carregando..."
-              : "Nenhum grupo criado ainda. Use “Novo grupo” para começar."
-          }
-          rows={segmentos.map((seg) => ({
-            key: seg.id,
-            cells: [
-              <span className="flex items-center gap-2 font-semibold text-[#101828]">
-                <span
-                  className="w-2.5 h-2.5 rounded-full shrink-0"
-                  style={{ background: seg.cor }}
-                />
-                {seg.nome}
-              </span>,
-              <span>{seg.total_clientes ?? 0}</span>,
-              <span className="text-[#667085]">
-                {(seg.regras?.conditions ?? [])
-                  .map((c: any) => CAMPOS.find((x) => x.value === c.field)?.label ?? c.field)
-                  .join(" · ") || "sem regras definidas"}
-              </span>,
-              <div className="flex gap-3 text-sm font-semibold text-[#1A56DB]">
-                <button className="hover:underline" onClick={() => verLista(seg)}>
-                  Ver lista
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-3">
+        <div className="lg:col-span-2">
+          <V2Card
+            title="Grupos de clientes"
+            right={
+              segmentos.length === 0 && !isLoading ? (
+                <button className="text-sm font-semibold text-[#1A56DB]" onClick={criarProntos}>
+                  Criar grupos prontos
                 </button>
-                <button className="hover:underline" onClick={() => irParaCampanha(seg)}>
-                  Chamar todas
-                </button>
-                <button className="hover:underline" onClick={() => irParaCupom(seg)}>
-                  Cupom
-                </button>
-                <button className="text-[#667085] hover:underline" onClick={() => abrirEditar(seg)}>
-                  Editar
-                </button>
-                <button className="text-[#B42318] hover:underline" onClick={() => excluir(seg.id)}>
-                  Excluir
-                </button>
-              </div>,
-            ],
-          }))}
-        />
-      </V2Card>
-
-      {editando !== null && (
-        <div className="bg-white border border-slate-200 rounded-xl p-5">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-base font-semibold flex items-center gap-2 text-slate-900">
-              <IconFilter className="w-4 h-4 text-[#1A56DB]" />
-              {editando.id ? "Editar segmento" : "Novo segmento"}
-            </h2>
-            {preview && (
-              <div className="bg-[#EEF3FF] text-[#1A44B4] text-xs font-medium px-3 py-1 rounded-full border border-[#AFA9EC]">
-                {previewLoading ? "..." : `${preview.count} clientes correspondem`}
-              </div>
-            )}
-          </div>
-
-          <div className="flex gap-3 mb-4">
-            <div className="flex-1">
-              <Label className="text-xs text-slate-500 mb-1 block">Nome do segmento</Label>
-              <Input
-                value={nomeForm}
-                onChange={(e) => setNomeForm(e.target.value)}
-                placeholder="Ex.: Clientes VIP, Aniversariantes do mês..."
-                className="h-9"
-              />
-            </div>
-            <div>
-              <Label className="text-xs text-slate-500 mb-1 block">Cor</Label>
-              <input
-                type="color"
-                value={corForm}
-                onChange={(e) => setCorForm(e.target.value)}
-                className="w-9 h-9 rounded border border-slate-200 cursor-pointer p-0.5"
-              />
-            </div>
-          </div>
-
-          <div className="mb-4">
-            <Label className="text-xs text-slate-500 mb-2 block uppercase tracking-wider">
-              Combinar
-            </Label>
-            <div className="flex gap-2">
-              {(["all", "any"] as const).map((m) => (
-                <button
-                  key={m}
-                  onClick={() => setRegras((r) => ({ ...r, match: m }))}
-                  className={cn(
-                    "px-3 py-1.5 text-xs rounded-full border transition-colors",
-                    regras.match === m
-                      ? "bg-[#1A56DB] text-white border-[#1A56DB]"
-                      : "border-slate-200 text-slate-500 hover:border-slate-300",
-                  )}
-                >
-                  {m === "all" ? "Todas as regras (E)" : "Qualquer regra (OU)"}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="space-y-2 mb-3">
-            {regras.conditions.map((cond, idx) => {
-              const campoInfo = CAMPOS.find((c) => c.value === cond.field);
-              const ops =
-                campoInfo?.tipo === "numero"
-                  ? OPERADORES_NUMERO
-                  : campoInfo?.tipo === "booleano"
-                    ? []
-                    : campoInfo?.tipo === "select" || campoInfo?.tipo === "mes"
-                      ? OPERADORES_SELECT
-                      : OPERADORES_TEXTO;
-
-              return (
-                <div key={cond.id}>
-                  {idx > 0 && (
-                    <div className="text-xs font-semibold text-slate-400 uppercase tracking-wider py-1 pl-1">
-                      {regras.match === "all" ? "E" : "OU"}
-                    </div>
-                  )}
-                  <div className="flex flex-wrap items-center gap-2 bg-slate-50 rounded-lg px-3 py-2">
-                    <Select
-                      value={cond.field}
-                      onValueChange={(v) =>
-                        atualizarRegra(cond.id, { field: v, op: "gt", value: "", value2: "" })
-                      }
+              ) : (
+                `${segmentos.length} ${segmentos.length === 1 ? "grupo pronto" : "grupos prontos"}`
+              )
+            }
+          >
+            <GridTable
+              cols={[
+                ["Grupo", "1.3fr"],
+                ["Clientes", "80px"],
+                ["Regra", "1.4fr"],
+                ["Ação", "250px"],
+              ]}
+              empty={
+                isLoading
+                  ? "Carregando..."
+                  : "Nenhum grupo criado ainda. Use “Novo grupo” para começar."
+              }
+              rows={segmentos.map((seg) => ({
+                key: seg.id,
+                cells: [
+                  <span className="flex items-center gap-2 font-semibold text-[#101828]">
+                    <span
+                      className="w-2.5 h-2.5 rounded-full shrink-0"
+                      style={{ background: seg.cor }}
+                    />
+                    {seg.nome}
+                  </span>,
+                  <span>{seg.total_clientes ?? 0}</span>,
+                  <span className="text-[#667085]">
+                    {(seg.regras?.conditions ?? [])
+                      .map((c: any) => CAMPOS.find((x) => x.value === c.field)?.label ?? c.field)
+                      .join(" · ") || "sem regras definidas"}
+                  </span>,
+                  <div className="flex gap-3 text-sm font-semibold text-[#1A56DB]">
+                    <button className="hover:underline" onClick={() => verLista(seg)}>
+                      Ver lista
+                    </button>
+                    <button className="hover:underline" onClick={() => irParaCampanha(seg)}>
+                      Chamar todas
+                    </button>
+                    <button className="hover:underline" onClick={() => irParaCupom(seg)}>
+                      Cupom
+                    </button>
+                    <button
+                      className="text-[#667085] hover:underline"
+                      onClick={() => abrirEditar(seg)}
                     >
-                      <SelectTrigger className="w-44 h-8 text-xs">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {GRUPOS.map((grupo) => (
-                          <SelectGroup key={grupo}>
-                            <SelectLabel>{grupo}</SelectLabel>
-                            {CAMPOS.filter((c) => c.grupo === grupo).map((c) => (
-                              <SelectItem key={c.value} value={c.value} className="text-xs">
-                                {c.label}
-                              </SelectItem>
-                            ))}
-                          </SelectGroup>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                      Editar
+                    </button>
+                    <button
+                      className="text-[#B42318] hover:underline"
+                      onClick={() => excluir(seg.id)}
+                    >
+                      Excluir
+                    </button>
+                  </div>,
+                ],
+              }))}
+            />
+          </V2Card>
+        </div>
 
-                    {campoInfo?.tipo === "booleano" ? (
+        {editando !== null && (
+          <div className="bg-white border border-[#E4E7EC] rounded-xl p-5 lg:col-span-1">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-base font-semibold flex items-center gap-2 text-slate-900">
+                <IconFilter className="w-4 h-4 text-[#1A56DB]" />
+                {editando.id ? "Editar grupo" : "Criar grupo"}
+              </h2>
+            </div>
+
+            <div className="flex gap-3 mb-4">
+              <div className="flex-1">
+                <Label className="text-xs text-slate-500 mb-1 block">Nome</Label>
+                <Input
+                  value={nomeForm}
+                  onChange={(e) => setNomeForm(e.target.value)}
+                  placeholder="Ex.: Clientes VIP, Aniversariantes do mês..."
+                  className="h-9"
+                />
+              </div>
+              <div>
+                <Label className="text-xs text-slate-500 mb-1 block">Cor</Label>
+                <input
+                  type="color"
+                  value={corForm}
+                  onChange={(e) => setCorForm(e.target.value)}
+                  className="w-9 h-9 rounded border border-slate-200 cursor-pointer p-0.5"
+                />
+              </div>
+            </div>
+
+            <div className="mb-4">
+              <Label className="text-xs text-slate-500 mb-2 block uppercase tracking-wider">
+                Combinar
+              </Label>
+              <div className="flex gap-2">
+                {(["all", "any"] as const).map((m) => (
+                  <button
+                    key={m}
+                    onClick={() => setRegras((r) => ({ ...r, match: m }))}
+                    className={cn(
+                      "px-3 py-1.5 text-xs rounded-full border transition-colors",
+                      regras.match === m
+                        ? "bg-[#1A56DB] text-white border-[#1A56DB]"
+                        : "border-slate-200 text-slate-500 hover:border-slate-300",
+                    )}
+                  >
+                    {m === "all" ? "Todas as regras (E)" : "Qualquer regra (OU)"}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="space-y-2 mb-3">
+              {regras.conditions.map((cond, idx) => {
+                const campoInfo = CAMPOS.find((c) => c.value === cond.field);
+                const ops =
+                  campoInfo?.tipo === "numero"
+                    ? OPERADORES_NUMERO
+                    : campoInfo?.tipo === "booleano"
+                      ? []
+                      : campoInfo?.tipo === "select" || campoInfo?.tipo === "mes"
+                        ? OPERADORES_SELECT
+                        : OPERADORES_TEXTO;
+
+                return (
+                  <div key={cond.id}>
+                    {idx > 0 && (
+                      <div className="text-xs font-semibold text-slate-400 uppercase tracking-wider py-1 pl-1">
+                        {regras.match === "all" ? "E" : "OU"}
+                      </div>
+                    )}
+                    <div className="flex flex-wrap items-center gap-2 bg-slate-50 rounded-lg px-3 py-2">
                       <Select
-                        value={cond.op}
-                        onValueChange={(v) => atualizarRegra(cond.id, { op: v as Operador })}
+                        value={cond.field}
+                        onValueChange={(v) =>
+                          atualizarRegra(cond.id, { field: v, op: "gt", value: "", value2: "" })
+                        }
                       >
-                        <SelectTrigger className="w-24 h-8 text-xs">
-                          <SelectValue placeholder="..." />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="is_true" className="text-xs">
-                            Sim
-                          </SelectItem>
-                          <SelectItem value="is_false" className="text-xs">
-                            Não
-                          </SelectItem>
-                        </SelectContent>
-                      </Select>
-                    ) : (
-                      <Select
-                        value={cond.op}
-                        onValueChange={(v) => atualizarRegra(cond.id, { op: v as Operador })}
-                      >
-                        <SelectTrigger className="w-36 h-8 text-xs">
+                        <SelectTrigger className="w-44 h-8 text-xs">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          {ops.map((o) => (
-                            <SelectItem key={o.value} value={o.value} className="text-xs">
-                              {o.label}
-                            </SelectItem>
+                          {GRUPOS.map((grupo) => (
+                            <SelectGroup key={grupo}>
+                              <SelectLabel>{grupo}</SelectLabel>
+                              {CAMPOS.filter((c) => c.grupo === grupo).map((c) => (
+                                <SelectItem key={c.value} value={c.value} className="text-xs">
+                                  {c.label}
+                                </SelectItem>
+                              ))}
+                            </SelectGroup>
                           ))}
                         </SelectContent>
                       </Select>
-                    )}
 
-                    {campoInfo?.tipo === "select" && (
-                      <Select
-                        value={cond.value}
-                        onValueChange={(v) => atualizarRegra(cond.id, { value: v })}
-                      >
-                        <SelectTrigger className="flex-1 min-w-32 h-8 text-xs">
-                          <SelectValue placeholder="Selecionar..." />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {(campoInfo as any).opcoes?.map((o: string) => (
-                            <SelectItem key={o} value={o} className="text-xs">
-                              {o}
+                      {campoInfo?.tipo === "booleano" ? (
+                        <Select
+                          value={cond.op}
+                          onValueChange={(v) => atualizarRegra(cond.id, { op: v as Operador })}
+                        >
+                          <SelectTrigger className="w-24 h-8 text-xs">
+                            <SelectValue placeholder="..." />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="is_true" className="text-xs">
+                              Sim
                             </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    )}
-
-                    {campoInfo?.tipo === "mes" && (
-                      <Select
-                        value={cond.value}
-                        onValueChange={(v) => atualizarRegra(cond.id, { value: v })}
-                      >
-                        <SelectTrigger className="flex-1 min-w-32 h-8 text-xs">
-                          <SelectValue placeholder="Selecionar mês..." />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {MESES.map((m) => (
-                            <SelectItem key={m.value} value={m.value} className="text-xs">
-                              {m.label}
+                            <SelectItem value="is_false" className="text-xs">
+                              Não
                             </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    )}
+                          </SelectContent>
+                        </Select>
+                      ) : (
+                        <Select
+                          value={cond.op}
+                          onValueChange={(v) => atualizarRegra(cond.id, { op: v as Operador })}
+                        >
+                          <SelectTrigger className="w-36 h-8 text-xs">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {ops.map((o) => (
+                              <SelectItem key={o.value} value={o.value} className="text-xs">
+                                {o.label}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      )}
 
-                    {(campoInfo?.tipo === "numero" || campoInfo?.tipo === "texto") &&
-                      cond.op !== "between" && (
+                      {campoInfo?.tipo === "select" && (
+                        <Select
+                          value={cond.value}
+                          onValueChange={(v) => atualizarRegra(cond.id, { value: v })}
+                        >
+                          <SelectTrigger className="flex-1 min-w-32 h-8 text-xs">
+                            <SelectValue placeholder="Selecionar..." />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {(campoInfo as any).opcoes?.map((o: string) => (
+                              <SelectItem key={o} value={o} className="text-xs">
+                                {o}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      )}
+
+                      {campoInfo?.tipo === "mes" && (
+                        <Select
+                          value={cond.value}
+                          onValueChange={(v) => atualizarRegra(cond.id, { value: v })}
+                        >
+                          <SelectTrigger className="flex-1 min-w-32 h-8 text-xs">
+                            <SelectValue placeholder="Selecionar mês..." />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {MESES.map((m) => (
+                              <SelectItem key={m.value} value={m.value} className="text-xs">
+                                {m.label}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      )}
+
+                      {(campoInfo?.tipo === "numero" || campoInfo?.tipo === "texto") &&
+                        cond.op !== "between" && (
+                          <div className="flex items-center gap-1 flex-1 min-w-32">
+                            <Input
+                              value={cond.value}
+                              onChange={(e) => atualizarRegra(cond.id, { value: e.target.value })}
+                              className="h-8 text-xs flex-1"
+                              type={campoInfo.tipo === "numero" ? "number" : "text"}
+                              placeholder={campoInfo.tipo === "numero" ? "0" : "Texto..."}
+                            />
+                            {campoInfo.unidade && (
+                              <span className="text-xs text-slate-400 whitespace-nowrap">
+                                {campoInfo.unidade}
+                              </span>
+                            )}
+                          </div>
+                        )}
+
+                      {campoInfo?.tipo === "numero" && cond.op === "between" && (
                         <div className="flex items-center gap-1 flex-1 min-w-32">
                           <Input
                             value={cond.value}
                             onChange={(e) => atualizarRegra(cond.id, { value: e.target.value })}
-                            className="h-8 text-xs flex-1"
-                            type={campoInfo.tipo === "numero" ? "number" : "text"}
-                            placeholder={campoInfo.tipo === "numero" ? "0" : "Texto..."}
+                            className="h-8 text-xs w-20"
+                            type="number"
+                            placeholder="de"
+                          />
+                          <span className="text-xs text-slate-400">e</span>
+                          <Input
+                            value={cond.value2 ?? ""}
+                            onChange={(e) => atualizarRegra(cond.id, { value2: e.target.value })}
+                            className="h-8 text-xs w-20"
+                            type="number"
+                            placeholder="até"
                           />
                           {campoInfo.unidade && (
                             <span className="text-xs text-slate-400 whitespace-nowrap">
@@ -603,95 +683,74 @@ function SegmentosPage() {
                         </div>
                       )}
 
-                    {campoInfo?.tipo === "numero" && cond.op === "between" && (
-                      <div className="flex items-center gap-1 flex-1 min-w-32">
-                        <Input
-                          value={cond.value}
-                          onChange={(e) => atualizarRegra(cond.id, { value: e.target.value })}
-                          className="h-8 text-xs w-20"
-                          type="number"
-                          placeholder="de"
-                        />
-                        <span className="text-xs text-slate-400">e</span>
-                        <Input
-                          value={cond.value2 ?? ""}
-                          onChange={(e) => atualizarRegra(cond.id, { value2: e.target.value })}
-                          className="h-8 text-xs w-20"
-                          type="number"
-                          placeholder="até"
-                        />
-                        {campoInfo.unidade && (
-                          <span className="text-xs text-slate-400 whitespace-nowrap">
-                            {campoInfo.unidade}
-                          </span>
-                        )}
-                      </div>
-                    )}
-
-                    <button
-                      onClick={() => removerRegra(cond.id)}
-                      className="text-slate-300 hover:text-red-400 p-1 rounded ml-auto"
-                      aria-label="Remover regra"
-                    >
-                      <IconX className="w-4 h-4" />
-                    </button>
+                      <button
+                        onClick={() => removerRegra(cond.id)}
+                        className="text-slate-300 hover:text-red-400 p-1 rounded ml-auto"
+                        aria-label="Remover regra"
+                      >
+                        <IconX className="w-4 h-4" />
+                      </button>
+                    </div>
                   </div>
-                </div>
-              );
-            })}
-          </div>
+                );
+              })}
+            </div>
 
-          <button
-            onClick={adicionarRegra}
-            className="flex items-center gap-2 text-sm text-[#1A56DB] hover:text-[#1A44B4] font-medium py-1"
-          >
-            <IconPlus className="w-4 h-4" /> Adicionar regra
-          </button>
+            <button
+              onClick={adicionarRegra}
+              className="flex items-center gap-2 text-sm text-[#1A56DB] hover:text-[#1A44B4] font-medium py-1"
+            >
+              <IconPlus className="w-4 h-4" /> E também
+            </button>
 
-          <div className="flex items-center gap-4 mt-4 p-3 bg-[#EEF3FF] rounded-lg border border-[#AFA9EC]/40">
-            <div className="flex-1">
-              {previewLoading ? (
-                <div className="text-sm text-[#1A44B4]">Calculando...</div>
-              ) : preview ? (
-                <>
-                  <span className="text-xl font-semibold text-[#1A56DB]">{preview.count}</span>
-                  <span className="text-sm text-[#1A44B4] ml-2">
-                    {preview.count === 1 ? "cliente corresponde" : "clientes correspondem"}
-                  </span>
-                  {preview.nomes.length > 0 && (
-                    <span className="text-xs text-[#534AB7] ml-2">
-                      ({preview.nomes.slice(0, 3).join(", ")}
-                      {preview.nomes.length > 3 ? "..." : ""})
+            <div className="flex flex-col gap-3 mt-4 p-3 bg-[#EEF3FF] rounded-lg border border-[#AFA9EC]/40">
+              <div className="flex-1">
+                {previewLoading ? (
+                  <div className="text-sm text-[#1A44B4]">Calculando...</div>
+                ) : preview && regras.conditions.length > 0 ? (
+                  <>
+                    <span className="text-xl font-semibold text-[#1A56DB]">{preview.count}</span>
+                    <span className="text-sm text-[#1A44B4] ml-2">
+                      {preview.count === 1
+                        ? "cliente entra neste grupo agora."
+                        : "clientes entram neste grupo agora."}{" "}
+                      Ele se atualiza sozinho.
                     </span>
-                  )}
-                </>
-              ) : (
-                <span className="text-sm text-[#534AB7]">
-                  Adicione regras para ver quantos clientes correspondem
-                </span>
-              )}
-            </div>
-            <div className="flex gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                className="text-xs h-8 gap-1 border-[#AFA9EC] text-[#1A44B4] hover:bg-white"
-                onClick={() => setEditando(null)}
-              >
-                Cancelar
-              </Button>
-              <Button
-                size="sm"
-                className="text-xs h-8 gap-1 bg-[#1A56DB] hover:bg-[#1A44B4] text-white border-0"
-                onClick={salvar}
-                disabled={!nomeForm.trim()}
-              >
-                <IconDeviceFloppy className="w-3.5 h-3.5" /> Salvar segmento
-              </Button>
+                    {preview.nomes.length > 0 && (
+                      <span className="text-xs text-[#534AB7] ml-2">
+                        ({preview.nomes.slice(0, 3).join(", ")}
+                        {preview.nomes.length > 3 ? "..." : ""})
+                      </span>
+                    )}
+                  </>
+                ) : (
+                  <span className="text-sm text-[#534AB7]">
+                    Adicione regras para ver quantos clientes correspondem
+                  </span>
+                )}
+              </div>
+              <div className="flex gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="text-xs h-8 gap-1 border-[#AFA9EC] text-[#1A44B4] hover:bg-white"
+                  onClick={abrirNovo}
+                >
+                  Limpar
+                </Button>
+                <Button
+                  size="sm"
+                  className="text-xs h-8 gap-1 bg-[#1A56DB] hover:bg-[#1A44B4] text-white border-0"
+                  onClick={salvar}
+                  disabled={!nomeForm.trim()}
+                >
+                  <IconDeviceFloppy className="w-3.5 h-3.5" /> Salvar grupo
+                </Button>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </div>
 
       <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
         <SheetContent side="right" className="w-full sm:max-w-md overflow-y-auto">
