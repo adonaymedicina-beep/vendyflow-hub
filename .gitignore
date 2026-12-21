@@ -36,3 +36,8 @@ dist-ssr
 .env.*
 !.env.example
 migracao-dump/
+
+# app mobile (gerado no build)
+mobile/node_modules/
+mobile/android/
+mobile/ios/

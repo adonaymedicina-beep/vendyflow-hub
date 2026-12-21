@@ -1,0 +1,14 @@
+{
+  "appId": "br.com.vendy360.app",
+  "appName": "Vendy360",
+  "webDir": "www",
+  "backgroundColor": "#0D2563",
+  "server": {
+    "url": "https://vendy360.com.br/app/hoje",
+    "cleartext": false,
+    "allowNavigation": ["vendy360.com.br", "*.vendy360.com.br", "*.supabase.co"]
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}
