@@ -50,8 +50,18 @@ function NotFoundComponent() {
 }
 
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
-  console.error(error);
   const router = useRouter();
+  useEffect(() => {
+    // Registra a falha para o suporte (app_errors) com a rota e o navegador.
+    import("@/lib/report-error")
+      .then((m) =>
+        m.reportError("error_boundary", error, {
+          ua: typeof navigator !== "undefined" ? navigator.userAgent.slice(0, 120) : "",
+        }),
+      )
+      .catch(() => console.error(error));
+  }, [error]);
+  const detalhe = String((error as Error)?.message ?? error ?? "").slice(0, 160);
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
@@ -62,6 +72,11 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
         <p className="mt-2 text-sm text-muted-foreground">
           Algo deu errado do nosso lado. Tente atualizar a página ou voltar ao início.
         </p>
+        {detalhe && (
+          <p className="mt-3 break-words text-xs text-muted-foreground/70 select-all">
+            Detalhe técnico: {detalhe}
+          </p>
+        )}
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
             onClick={() => {
@@ -153,6 +168,43 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+
+  // Depois de uma atualização do sistema, uma aba aberta pode pedir um arquivo antigo que não
+  // existe mais (no iPhone: "Importing a module script failed"). Recarrega uma vez sozinho.
+  useEffect(() => {
+    const recarregar = () => {
+      try {
+        if (sessionStorage.getItem("vendy-reload-chunk") === "1") return;
+        sessionStorage.setItem("vendy-reload-chunk", "1");
+      } catch {
+        /* sem sessionStorage: recarrega mesmo assim, uma vez */
+      }
+      window.location.reload();
+    };
+    const onRejection = (ev: PromiseRejectionEvent) => {
+      const msg = String((ev.reason as Error)?.message ?? ev.reason ?? "");
+      if (
+        /importing a module script failed|failed to fetch dynamically imported module|error loading dynamically imported module/i.test(
+          msg,
+        )
+      )
+        recarregar();
+    };
+    window.addEventListener("vite:preloadError", recarregar);
+    window.addEventListener("unhandledrejection", onRejection);
+    const t = window.setTimeout(() => {
+      try {
+        sessionStorage.removeItem("vendy-reload-chunk");
+      } catch {
+        /* ignore */
+      }
+    }, 15000);
+    return () => {
+      window.removeEventListener("vite:preloadError", recarregar);
+      window.removeEventListener("unhandledrejection", onRejection);
+      window.clearTimeout(t);
+    };
+  }, []);
 
   // PWA: registra o service worker para o app poder ser instalado no celular.
   useEffect(() => {
