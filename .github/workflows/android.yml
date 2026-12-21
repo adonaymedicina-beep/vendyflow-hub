@@ -40,15 +40,18 @@ jobs:
 
       - name: Ícones do app
         run: |
-          RES=android/app/src/main/res
-          rm -rf "$RES"/mipmap-anydpi-v26
-          for pair in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
-            d=${pair%%:*}; s=${pair##*:}
-            mkdir -p "$RES/mipmap-$d"
-            for n in ic_launcher ic_launcher_round ic_launcher_foreground; do
-              convert ../public/icon-512.png -resize ${s}x${s} "$RES/mipmap-$d/$n.png"
-            done
-          done
+          pip install --quiet pillow
+          python3 - <<'PY'
+          import os, shutil
+          from PIL import Image
+          res = "android/app/src/main/res"
+          shutil.rmtree(f"{res}/mipmap-anydpi-v26", ignore_errors=True)
+          src = Image.open("../public/icon-512.png").convert("RGBA")
+          for d, s in {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}.items():
+              os.makedirs(f"{res}/mipmap-{d}", exist_ok=True)
+              for n in ("ic_launcher", "ic_launcher_round", "ic_launcher_foreground"):
+                  src.resize((s, s), Image.LANCZOS).save(f"{res}/mipmap-{d}/{n}.png")
+          PY
 
       - name: Sincronizar
         run: npx cap sync android
