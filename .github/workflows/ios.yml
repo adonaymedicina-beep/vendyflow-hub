@@ -1,0 +1,55 @@
+name: App iPhone
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "mobile/**"
+      - ".github/workflows/ios.yml"
+      - "public/icon-512.png"
+
+jobs:
+  ios:
+    runs-on: macos-15
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Instalar Capacitor
+        run: npm install --no-audit --no-fund
+
+      - name: Criar projeto iOS
+        run: npx cap add ios
+
+      - name: Permissão da câmera e ícone
+        run: |
+          PLIST=ios/App/App/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :NSCameraUsageDescription string 'A câmera é usada para ler o código de barras dos produtos.'" "$PLIST"
+          python3 -m pip install --quiet pillow --break-system-packages || python3 -m pip install --quiet pillow
+          python3 - <<'PY'
+          from PIL import Image
+          bg = Image.new("RGB", (1024, 1024), (13, 37, 99))
+          ic = Image.open("../public/icon-512.png").convert("RGBA").resize((820, 820), Image.LANCZOS)
+          bg.paste(ic, (102, 102), ic)
+          bg.save("ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png")
+          PY
+
+      - name: Sincronizar
+        run: npx cap sync ios
+
+      - name: Compilar (simulador, sem assinatura)
+        working-directory: mobile/ios/App
+        run: |
+          xcodebuild -project App.xcodeproj -scheme App -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO build
+
+# Para instalar em iPhone de verdade é preciso a conta Apple Developer (US$ 99/ano):
+# certificado de distribuição, perfil de provisionamento e chave da App Store Connect
+# guardados nos "Secrets" do GitHub; o passo final envia o app ao TestFlight.
