@@ -29,6 +29,13 @@ export function BarcodeScannerDialog({ open, onOpenChange, produtos, onMatch }: 
   const controlsRef = useRef<{ stop: () => void } | null>(null);
   const [status, setStatus] = useState<"idle" | "starting" | "scanning" | "error">("idle");
   const [errMsg, setErrMsg] = useState<string | null>(null);
+  // Refs: o efeito da câmera não deve reiniciar a cada renderização do PDV.
+  const produtosRef = useRef(produtos);
+  const onMatchRef = useRef(onMatch);
+  const onOpenRef = useRef(onOpenChange);
+  produtosRef.current = produtos;
+  onMatchRef.current = onMatch;
+  onOpenRef.current = onOpenChange;
 
   useEffect(() => {
     if (!open) return;
@@ -41,21 +48,19 @@ export function BarcodeScannerDialog({ open, onOpenChange, produtos, onMatch }: 
         const { BrowserMultiFormatReader } = await import("@zxing/browser");
         const reader = new BrowserMultiFormatReader();
 
-        // Seleciona câmera traseira se disponível
-        const devices = await BrowserMultiFormatReader.listVideoInputDevices();
-        const rear = devices.find((d) => /back|rear|traseira|environment/i.test(d.label));
-        const deviceId = rear?.deviceId ?? devices[0]?.deviceId;
-        if (!deviceId) throw new Error("Nenhuma câmera encontrada");
+        if (!navigator.mediaDevices?.getUserMedia)
+          throw new Error("Este navegador não permite usar a câmera (precisa de conexão segura)");
         if (cancelled || !videoRef.current) return;
 
-        const controls = await reader.decodeFromVideoDevice(
-          deviceId,
+        // facingMode (em vez de listar câmeras): no iPhone a lista vem vazia antes da permissão.
+        const controls = await reader.decodeFromConstraints(
+          { video: { facingMode: { ideal: "environment" } }, audio: false },
           videoRef.current,
           (result) => {
             if (!result) return;
             const code = result.getText().trim();
             if (!code) return;
-            const match = produtos.find((p) => {
+            const match = produtosRef.current.find((p) => {
               const cb = String(p.codigo_barras ?? "").trim();
               const ean = String(p.ean ?? "").trim();
               const sku = String(p.sku ?? "").trim();
@@ -64,8 +69,8 @@ export function BarcodeScannerDialog({ open, onOpenChange, produtos, onMatch }: 
             if (match) {
               controls.stop();
               controlsRef.current = null;
-              onMatch(match);
-              onOpenChange(false);
+              onMatchRef.current(match);
+              onOpenRef.current(false);
             } else {
               // Feedback discreto — segue lendo
               toast.error(`Código ${code} não encontrado no catálogo`, { id: `scan-${code}` });
@@ -79,8 +84,10 @@ export function BarcodeScannerDialog({ open, onOpenChange, produtos, onMatch }: 
         console.error("[scanner]", err);
         const msg =
           err?.name === "NotAllowedError"
-            ? "Permissão de câmera negada. Habilite nas configurações do navegador."
-            : err?.message || "Falha ao iniciar a câmera";
+            ? "Permissão de câmera negada. No iPhone: Ajustes › Safari › Câmera (ou Ajustes › Vendy360) e escolha Permitir."
+            : err?.name === "NotFoundError"
+              ? "Nenhuma câmera encontrada neste aparelho"
+              : err?.message || "Falha ao iniciar a câmera";
         setErrMsg(msg);
         setStatus("error");
       }
@@ -91,7 +98,7 @@ export function BarcodeScannerDialog({ open, onOpenChange, produtos, onMatch }: 
       controlsRef.current?.stop();
       controlsRef.current = null;
     };
-  }, [open, produtos, onMatch, onOpenChange]);
+  }, [open]);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
