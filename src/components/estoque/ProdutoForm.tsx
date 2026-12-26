@@ -12,6 +12,7 @@
 
 import { Link } from "@tanstack/react-router";
 import { Switch } from "@/components/ui/switch";
+import { PrecoSugerido } from "@/components/estoque/PrecoSugerido";
 import { useEffect, useMemo, useState } from "react";
 import { useTenant } from "@/hooks/use-tenant";
 import { useMultiLojaStore } from "@/hooks/use-multi-loja";
@@ -481,6 +482,11 @@ export function ProdutoForm({ open, onOpenChange, onSuccess, produto, page }: Pr
           />
         </div>
       </div>
+      <PrecoSugerido
+        custo={custoN}
+        precoAtual={vendaN}
+        onUsar={(v) => setPrecoVenda(v.toFixed(2).replace(".", ","))}
+      />
     </>
   );
   const blocoFiscal = (
@@ -1098,6 +1104,11 @@ export function ProdutoForm({ open, onOpenChange, onSuccess, produto, page }: Pr
                   />
                 </label>
               </div>
+              <PrecoSugerido
+                custo={custoN}
+                precoAtual={vendaN}
+                onUsar={(v) => setPrecoVenda(v.toFixed(2).replace(".", ","))}
+              />
               <div className="mt-3 rounded-lg bg-[#ECFDF3] px-3 py-2.5 text-[13px] text-[#027A48]">
                 {margem === null ? (
                   "Preencha custo e preço de venda para ver a margem."
