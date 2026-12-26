@@ -7,7 +7,6 @@
  * tenant_id via useTenant().
  */
 
-import { BrindesPanel } from "@/components/brindes/BrindesPanel";
 import { createFileRoute } from "@tanstack/react-router";
 import { StatStrip, V2Card, GridTable, Pill } from "@/components/layout/v2";
 import { Link } from "@tanstack/react-router";
@@ -302,8 +301,6 @@ function MetasPage() {
                   </div>
                 </CardContent>
               </Card>
-
-              <BrindesPanel tenantId={tenantId!} />
             </div>
             <RankingEBonus tenantId={tenantId!} />
           </div>

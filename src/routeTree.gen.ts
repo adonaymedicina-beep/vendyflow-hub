@@ -67,6 +67,7 @@ import { Route as AppInteligenciaRouteImport } from './routes/app/inteligencia'
 import { Route as AppListaEsperaRouteImport } from './routes/app/lista-espera'
 import { Route as AppMalinhasRouteImport } from './routes/app/malinhas'
 import { Route as AppNpsRouteImport } from './routes/app/nps'
+import { Route as AppOfertasPdvRouteImport } from './routes/app/ofertas-pdv'
 import { Route as AppPdvRouteImport } from './routes/app/pdv'
 import { Route as AppPdvClassicoRouteImport } from './routes/app/pdv-classico'
 import { Route as AppPortalContadorRouteImport } from './routes/app/portal-contador'
@@ -439,6 +440,11 @@ const AppMalinhasRoute = AppMalinhasRouteImport.update({
 const AppNpsRoute = AppNpsRouteImport.update({
   id: '/nps',
   path: '/nps',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppOfertasPdvRoute = AppOfertasPdvRouteImport.update({
+  id: '/ofertas-pdv',
+  path: '/ofertas-pdv',
   getParentRoute: () => AppRoute,
 } as any)
 const AppPdvRoute = AppPdvRouteImport.update({
@@ -936,6 +942,7 @@ export interface FileRoutesByFullPath {
   '/app/lista-espera': typeof AppListaEsperaRoute
   '/app/malinhas': typeof AppMalinhasRoute
   '/app/nps': typeof AppNpsRoute
+  '/app/ofertas-pdv': typeof AppOfertasPdvRoute
   '/app/pdv': typeof AppPdvRoute
   '/app/pdv-classico': typeof AppPdvClassicoRoute
   '/app/portal-contador': typeof AppPortalContadorRoute
@@ -1074,6 +1081,7 @@ export interface FileRoutesByTo {
   '/app/lista-espera': typeof AppListaEsperaRoute
   '/app/malinhas': typeof AppMalinhasRoute
   '/app/nps': typeof AppNpsRoute
+  '/app/ofertas-pdv': typeof AppOfertasPdvRoute
   '/app/pdv': typeof AppPdvRoute
   '/app/pdv-classico': typeof AppPdvClassicoRoute
   '/app/portal-contador': typeof AppPortalContadorRoute
@@ -1216,6 +1224,7 @@ export interface FileRoutesById {
   '/app/lista-espera': typeof AppListaEsperaRoute
   '/app/malinhas': typeof AppMalinhasRoute
   '/app/nps': typeof AppNpsRoute
+  '/app/ofertas-pdv': typeof AppOfertasPdvRoute
   '/app/pdv': typeof AppPdvRoute
   '/app/pdv-classico': typeof AppPdvClassicoRoute
   '/app/portal-contador': typeof AppPortalContadorRoute
@@ -1361,6 +1370,7 @@ export interface FileRouteTypes {
     | '/app/lista-espera'
     | '/app/malinhas'
     | '/app/nps'
+    | '/app/ofertas-pdv'
     | '/app/pdv'
     | '/app/pdv-classico'
     | '/app/portal-contador'
@@ -1499,6 +1509,7 @@ export interface FileRouteTypes {
     | '/app/lista-espera'
     | '/app/malinhas'
     | '/app/nps'
+    | '/app/ofertas-pdv'
     | '/app/pdv'
     | '/app/pdv-classico'
     | '/app/portal-contador'
@@ -1640,6 +1651,7 @@ export interface FileRouteTypes {
     | '/app/lista-espera'
     | '/app/malinhas'
     | '/app/nps'
+    | '/app/ofertas-pdv'
     | '/app/pdv'
     | '/app/pdv-classico'
     | '/app/portal-contador'
@@ -2173,6 +2185,13 @@ declare module '@tanstack/react-router' {
       path: '/nps'
       fullPath: '/app/nps'
       preLoaderRoute: typeof AppNpsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/ofertas-pdv': {
+      id: '/app/ofertas-pdv'
+      path: '/ofertas-pdv'
+      fullPath: '/app/ofertas-pdv'
+      preLoaderRoute: typeof AppOfertasPdvRouteImport
       parentRoute: typeof AppRoute
     }
     '/app/pdv': {
@@ -2934,6 +2953,7 @@ interface AppRouteChildren {
   AppListaEsperaRoute: typeof AppListaEsperaRoute
   AppMalinhasRoute: typeof AppMalinhasRoute
   AppNpsRoute: typeof AppNpsRoute
+  AppOfertasPdvRoute: typeof AppOfertasPdvRoute
   AppPdvRoute: typeof AppPdvRoute
   AppPdvClassicoRoute: typeof AppPdvClassicoRoute
   AppPortalContadorRoute: typeof AppPortalContadorRoute
@@ -2998,6 +3018,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppListaEsperaRoute: AppListaEsperaRoute,
   AppMalinhasRoute: AppMalinhasRoute,
   AppNpsRoute: AppNpsRoute,
+  AppOfertasPdvRoute: AppOfertasPdvRoute,
   AppPdvRoute: AppPdvRoute,
   AppPdvClassicoRoute: AppPdvClassicoRoute,
   AppPortalContadorRoute: AppPortalContadorRoute,

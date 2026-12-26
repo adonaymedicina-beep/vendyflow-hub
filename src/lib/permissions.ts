@@ -250,7 +250,7 @@ export function resourceForPath(pathname: string): Resource | null {
   // CRM & engajamento
   if (p.startsWith("/app/crm")) return "crm";
   if (p === "/app/campanhas") return "campanhas";
-  if (p === "/app/cupons") return "cupons";
+  if (p === "/app/cupons" || p === "/app/ofertas-pdv") return "cupons";
   if (p === "/app/fidelidade") return "fidelidade";
   if (p === "/app/automacoes") return "automacoes";
   if (p === "/app/upsell") return "crm";

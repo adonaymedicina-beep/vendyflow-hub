@@ -46,6 +46,7 @@ export const NAV_AREAS: NavArea[] = [
         tambem: ["/app/reservas", "/app/malinhas", "/app/lista-espera"],
       },
       { titulo: "Trocas e devoluções", href: "/app/trocas" },
+      { titulo: "Ofertas do PDV", href: "/app/ofertas-pdv" },
     ],
   },
   {

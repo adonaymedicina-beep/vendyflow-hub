@@ -120,7 +120,7 @@ export function BrindesPanel({ tenantId }: { tenantId: string }) {
   const itens = lista.data ?? [];
   return (
     <V2Card
-      title="Brinde por meta"
+      title="Brinde por valor de compra"
       right={
         mes.data && mes.data.n > 0 ? (
           <Pill tone="green">{mes.data.n} entregues no mês</Pill>

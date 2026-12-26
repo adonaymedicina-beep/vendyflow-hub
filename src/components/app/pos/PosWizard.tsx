@@ -7,6 +7,13 @@
 
 import { useNavigate } from "@tanstack/react-router";
 import { useBrindesAtivos } from "@/components/brindes/BrindesPanel";
+import { useCoOcorrencia, useOfertasPdv } from "@/hooks/use-ofertas-pdv";
+import {
+  aplicarOfertasAceitas,
+  avaliarOfertas,
+  sugerirCombinam,
+  sugerirParaCompletar,
+} from "@/lib/ofertas-pdv";
 import React, { useState, useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -359,6 +366,43 @@ export const PosWizard = ({ modo = "classico" }: { modo?: "classico" | "novo" })
         null);
   const descontoTotalCents = Math.max(0, subtotalBruto - totalVenda);
 
+  // Ofertas do PDV (upsell): desconto liberado por valor/quantidade, aceito com um toque.
+  const { data: ofertasAtivas = [] } = useOfertasPdv(tenantId, true);
+  const { data: coMap = {} } = useCoOcorrencia(tenantId);
+  const [ofertasAceitas, setOfertasAceitas] = useState<Set<string>>(() => new Set());
+  const custosProdutos = React.useMemo(() => {
+    const m: Record<string, number | undefined> = {};
+    for (const p of produtos) {
+      const c = Number(p.preco_custo);
+      if (c > 0) m[p.id] = c;
+    }
+    return m;
+  }, [produtos]);
+  React.useEffect(() => {
+    if (ofertasAtivas.length === 0 && ofertasAceitas.size === 0) return;
+    const novo = aplicarOfertasAceitas(ofertasAtivas, cart, custosProdutos, ofertasAceitas);
+    if (novo !== cart) setCart(novo);
+  }, [ofertasAtivas, ofertasAceitas, cart, custosProdutos]);
+  const statusOfertas = React.useMemo(
+    () => avaliarOfertas(ofertasAtivas, cart, custosProdutos, ofertasAceitas),
+    [ofertasAtivas, cart, custosProdutos, ofertasAceitas],
+  );
+  const sugestoesOfertas = React.useMemo(() => {
+    if (cart.length === 0) return { completar: [] as any[], combinam: [] as any[] };
+    const idsCart = cart.map((i: any) => i.produto_id);
+    const cands = produtos.map((p: any) => ({
+      ...p,
+      estoque: (p.variantes ?? []).reduce((a: number, v: any) => a + (v.estoque ?? 0), 0),
+    }));
+    const faltaValor = statusOfertas.find(
+      (s) => s.estado === "faltam" && s.oferta.tipo === "valor",
+    );
+    return {
+      completar: faltaValor ? sugerirParaCompletar(faltaValor.falta, idsCart, cands) : [],
+      combinam: sugerirCombinam(idsCart, coMap, cands),
+    };
+  }, [cart, produtos, coMap, statusOfertas]);
+
   // Sugestões "Compre Junto": produtos ativos com estoque que NÃO estão no cart.
   // Heurística mínima (top por preço desc, limit 6) — pode evoluir para consultar
   // upsell_config/eventos por co-ocorrência sem afetar o contrato do stage.
@@ -430,6 +474,7 @@ export const PosWizard = ({ modo = "classico" }: { modo?: "classico" | "novo" })
     setCurrentStep(1);
     setFormaRapida("dinheiro");
     setCart([]);
+    setOfertasAceitas(new Set());
     setClienteSelecionado(null);
     setVendedoresSelecionados([]);
     setDescontoVenda({ tipo: "percent", valor: 0 });
@@ -761,6 +806,17 @@ export const PosWizard = ({ modo = "classico" }: { modo?: "classico" | "novo" })
             liberados: brindesLiberados,
             escolhidoId: brindeEfetivo?.id ?? "nenhum",
             onEscolher: setBrindeEscolhidoId,
+          }}
+          ofertas={{
+            status: statusOfertas,
+            sugestoes: sugestoesOfertas,
+            onAceitar: (id: string) => setOfertasAceitas((a) => new Set(a).add(id)),
+            onDesfazer: (id: string) =>
+              setOfertasAceitas((a) => {
+                const n = new Set(a);
+                n.delete(id);
+                return n;
+              }),
           }}
           lojaNome={lojaAtiva?.nome ?? null}
           caixaAberto={!!sessaoCaixa}

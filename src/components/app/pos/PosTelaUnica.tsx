@@ -19,6 +19,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { BarcodeScannerDialog } from "./BarcodeScannerDialog";
+import type { StatusOferta } from "@/lib/ofertas-pdv";
 
 const brl = (cents: number) =>
   `R$ ${(cents / 100).toLocaleString("pt-BR", { minimumFractionDigits: 2 })}`;
@@ -46,6 +47,12 @@ interface Props {
     liberados: { id: string; descricao: string; valor_minimo: number }[];
     escolhidoId: string;
     onEscolher: (id: string) => void;
+  };
+  ofertas?: {
+    status: StatusOferta[];
+    sugestoes: { completar: any[]; combinam: any[] };
+    onAceitar: (id: string) => void;
+    onDesfazer: (id: string) => void;
   };
   lojaNome: string | null;
   caixaAberto: boolean;
@@ -134,6 +141,14 @@ export function PosTelaUnica(p: Props) {
     p.setCart(p.cart.map((i) => (i.variante_id === idv ? { ...i, quantidade: nova } : i)));
   };
 
+  const descontoItemCents = (i: any) =>
+    i.desconto_tipo === "percent"
+      ? Math.floor((i.preco_unitario * i.quantidade * (i.desconto_valor || 0)) / 100)
+      : Math.round((i.desconto_valor || 0) * 100);
+  const descOferta = p.cart.reduce(
+    (a: number, i: any) => a + (i.oferta_id ? descontoItemCents(i) : 0),
+    0,
+  );
   const vendedoraAtual = p.vendedoresSelecionados[0]?.id ?? "";
   const nomeCliente = p.cliente?.nome ?? null;
   const cobrar = (forma?: string) => {
@@ -317,7 +332,18 @@ export function PosTelaUnica(p: Props) {
                       </button>
                     </div>
                     <div className="w-[88px] text-right text-sm font-semibold">
-                      {brl(i.preco_unitario * i.quantidade)}
+                      {i.oferta_id ? (
+                        <>
+                          <span className="block text-[11px] font-normal text-[#98A2B3] line-through">
+                            {brl(i.preco_unitario * i.quantidade)}
+                          </span>
+                          <span className="text-[#067647]">
+                            {brl(i.preco_unitario * i.quantidade - descontoItemCents(i))}
+                          </span>
+                        </>
+                      ) : (
+                        brl(i.preco_unitario * i.quantidade)
+                      )}
                     </div>
                     <button
                       type="button"
@@ -337,8 +363,14 @@ export function PosTelaUnica(p: Props) {
             <div className="mt-3 pt-3 border-t border-[#E4E7EC] space-y-1.5 text-sm">
               <div className="flex justify-between">
                 <span className="text-[#475467]">Subtotal</span>
-                <span>{brl(p.subtotal)}</span>
+                <span>{brl(p.subtotal + descOferta)}</span>
               </div>
+              {descOferta > 0 && (
+                <div className="flex justify-between text-[#067647]" data-testid="desc-oferta">
+                  <span>Desconto das ofertas</span>
+                  <span>− {brl(descOferta)}</span>
+                </div>
+              )}
               <div className="flex justify-between">
                 <span className="text-[#475467]">
                   Desconto, cupom e vendedoras{" "}
@@ -396,6 +428,90 @@ export function PosTelaUnica(p: Props) {
               )}
             </div>
           )}
+
+          {p.ofertas &&
+            p.cart.length > 0 &&
+            (() => {
+              const o = p.ofertas;
+              const visiveis = o.status.filter((x) => x.estado !== "indisponivel");
+              const chips = (lista: any[]) =>
+                lista.length > 0 && (
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {lista.map((x) => (
+                      <button
+                        key={x.id}
+                        type="button"
+                        onClick={() => adicionar(x)}
+                        className="rounded-full border border-[#B2CCFF] bg-white px-2.5 py-1 text-[12px] font-medium text-[#1A44B4] hover:bg-[#EEF3FF]"
+                      >
+                        + {x.nome} · {brl(x.preco_venda)}
+                      </button>
+                    ))}
+                  </div>
+                );
+              if (visiveis.length === 0 && o.sugestoes.combinam.length === 0) return null;
+              return (
+                <div
+                  className="rounded-xl border border-[#B2CCFF] bg-[#F5F8FF] px-4 py-3 text-[13px] text-[#1A44B4] space-y-3"
+                  data-testid="ofertas-pdv"
+                >
+                  <div className="font-semibold">Ofertas para esta venda</div>
+                  {visiveis.map((x) => (
+                    <div key={x.oferta.id}>
+                      {x.estado === "faltam" && x.oferta.tipo === "valor" && (
+                        <>
+                          Faltam <b>{brl(x.falta)}</b> para liberar{" "}
+                          <b>{x.oferta.desconto_percent}%</b> de desconto.
+                          {chips(o.sugestoes.completar)}
+                        </>
+                      )}
+                      {x.estado === "faltam" && x.oferta.tipo === "quantidade" && (
+                        <>
+                          Leve mais <b>{x.falta} peça</b> e ganhe{" "}
+                          <b>{x.oferta.desconto_percent}%</b> de desconto na mais barata.
+                        </>
+                      )}
+                      {x.estado === "liberada" && (
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span>
+                            <b>{x.oferta.nome}</b> liberada: {x.oferta.desconto_percent}% de
+                            desconto.
+                          </span>
+                          <Button
+                            size="sm"
+                            className="h-8 bg-[#1A56DB] text-xs font-semibold text-white hover:bg-[#1A44B4]"
+                            onClick={() => o.onAceitar(x.oferta.id)}
+                            data-testid="aceitar-oferta"
+                          >
+                            Aplicar desconto
+                          </Button>
+                        </div>
+                      )}
+                      {x.estado === "aplicada" && (
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-[#067647]">
+                          <span>
+                            ✓ <b>{x.oferta.nome}</b> aplicada ({x.oferta.desconto_percent}%).
+                          </span>
+                          <button
+                            type="button"
+                            className="text-xs underline"
+                            onClick={() => o.onDesfazer(x.oferta.id)}
+                          >
+                            Desfazer
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                  {o.sugestoes.combinam.length > 0 && (
+                    <div>
+                      Combina com o que a cliente escolheu:
+                      {chips(o.sugestoes.combinam)}
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
 
           <div className="rounded-xl border border-[#E4E7EC] bg-white p-5 space-y-3">
             <div className="flex items-center gap-2 text-sm text-[#475467]">

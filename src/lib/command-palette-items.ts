@@ -19,6 +19,7 @@ export const PALETTE_ITEMS: PaletteItem[] = [
   // Vendas
   { title: "PDV", href: "/app/pdv", group: "Vendas" },
   { title: "Caixa", href: "/app/caixa", group: "Vendas" },
+  { title: "Ofertas do PDV", href: "/app/ofertas-pdv", group: "Vendas" },
   { title: "Vendas", href: "/app/vendas", group: "Vendas" },
   { title: "Trocas e devoluções", href: "/app/trocas", group: "Vendas" },
   { title: "Encomendas", href: "/app/encomendas", group: "Vendas" },
