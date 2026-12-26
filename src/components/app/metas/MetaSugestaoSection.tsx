@@ -204,11 +204,17 @@ export function MetaSugestaoSection({
             value={`${sug.custoVariavelPercentual.toFixed(1)}%`}
           />
           <ResumoCusto
-            label="Margem dos produtos"
+            label={
+              mp.origem === "vendas"
+                ? "Margem das suas vendas (90 dias)"
+                : "Margem dos produtos cadastrados"
+            }
             value={
               mp.margem === null
                 ? "—"
-                : `${(mp.margem * 100).toFixed(0)}% (${mp.qtd} ${mp.qtd === 1 ? "produto" : "produtos"})`
+                : mp.origem === "vendas"
+                  ? `${(mp.margem * 100).toFixed(0)}%`
+                  : `${(mp.margem * 100).toFixed(0)}% (${mp.qtd} ${mp.qtd === 1 ? "produto" : "produtos"}, poucas vendas ainda)`
             }
           />
         </div>
