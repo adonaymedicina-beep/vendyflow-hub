@@ -19,6 +19,8 @@ import { Button } from "@/components/ui/button";
 import { Download, MessageCircle, UserPlus, AlertCircle } from "lucide-react";
 import { PageHeader, StatStrip, V2Card, Pill, GridTable } from "@/components/layout/v2";
 import { Textarea } from "@/components/ui/textarea";
+import { ClienteBusca } from "@/components/crm/ClienteBusca";
+import { TopoSlotPortal } from "@/components/layout/TopoSlot";
 
 export const Route = createFileRoute("/app/crm")({
   validateSearch: (s: Record<string, unknown>): { tipo?: string; cliente_id?: string } => ({
@@ -314,6 +316,11 @@ function CRMContent() {
 
   return (
     <div className="space-y-5">
+      {/* Busca: no computador fica no espaço livre da linha das abas; no celular, aqui na página */}
+      <TopoSlotPortal>
+        <ClienteBusca className="w-[17rem] xl:w-[22rem]" />
+      </TopoSlotPortal>
+      <ClienteBusca className="lg:hidden" />
       <PageHeader
         title="Clientes"
         actions={

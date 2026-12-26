@@ -16,6 +16,7 @@ import { IconMenu2, IconX } from "@tabler/icons-react";
 import { Logo } from "@/components/Logo";
 import { ImpersonationBanner } from "@/components/ImpersonationBanner";
 import { TopBar } from "@/components/layout/TopBar";
+import { TopoSlotProvider, TopoSlotHost } from "@/components/layout/TopoSlot";
 import { AreaTabs } from "@/components/layout/AreaTabs";
 import { CommandPalette } from "@/components/layout/CommandPalette";
 import { PALETTE_ITEMS } from "@/lib/command-palette-items";
@@ -187,56 +188,61 @@ function AppLayout() {
   }, []);
 
   return (
-    <div className="flex h-screen bg-background dark:bg-[#020617] overflow-hidden">
-      {/* Menu lateral no computador: escondido; abre ao encostar o mouse na borda esquerda */}
-      <HoverSidebar />
+    <TopoSlotProvider>
+      <div className="flex h-screen bg-background dark:bg-[#020617] overflow-hidden">
+        {/* Menu lateral no computador: escondido; abre ao encostar o mouse na borda esquerda */}
+        <HoverSidebar />
 
-      {/* Sidebar Mobile - Drawer */}
-      {mobileOpen && (
-        <>
-          <div
-            className="desk:hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 animate-in fade-in"
-            onClick={() => setMobileOpen(false)}
-            aria-label="Fechar menu"
-          />
-          <div className="desk:hidden fixed inset-y-0 left-0 z-50 animate-in slide-in-from-left duration-200">
-            <AppSidebar onNavigate={() => setMobileOpen(false)} />
-          </div>
-        </>
-      )}
-
-      <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
-        <ImpersonationBanner />
-        <header className="desk:hidden shrink-0 flex items-center justify-between gap-3 px-4 h-14 bg-white dark:bg-[#0F172A] border-b border-slate-200 dark:border-slate-800">
-          <button
-            onClick={() => setMobileOpen(true)}
-            className="p-2 -ml-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200"
-            aria-label="Abrir menu"
-          >
-            <IconMenu2 size={20} stroke={1.75} />
-          </button>
-          <div className="flex items-center gap-2 min-w-0">
-            <Logo className="h-7 w-auto" />
-          </div>
-          <div className="w-9" />
-        </header>
-
-        <div className="shrink-0 px-4 sm:px-5 lg:px-8 pt-3 max-w-[2000px] w-full mx-auto">
-          <TrialBanner />
-        </div>
-        <main className="flex-1 overflow-y-auto">
-          <div className="app-typography p-4 sm:p-5 lg:px-8 lg:py-5 max-w-[2000px] mx-auto">
-            <div className="mb-4 flex items-end gap-4">
-              <div className="min-w-0 flex-1">
-                <AreaTabs />
-              </div>
-              <TopBar />
+        {/* Sidebar Mobile - Drawer */}
+        {mobileOpen && (
+          <>
+            <div
+              className="desk:hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 animate-in fade-in"
+              onClick={() => setMobileOpen(false)}
+              aria-label="Fechar menu"
+            />
+            <div className="desk:hidden fixed inset-y-0 left-0 z-50 animate-in slide-in-from-left duration-200">
+              <AppSidebar onNavigate={() => setMobileOpen(false)} />
             </div>
-            <Outlet />
+          </>
+        )}
+
+        <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
+          <ImpersonationBanner />
+          <header className="desk:hidden shrink-0 flex items-center justify-between gap-3 px-4 h-14 bg-white dark:bg-[#0F172A] border-b border-slate-200 dark:border-slate-800">
+            <button
+              onClick={() => setMobileOpen(true)}
+              className="p-2 -ml-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200"
+              aria-label="Abrir menu"
+            >
+              <IconMenu2 size={20} stroke={1.75} />
+            </button>
+            <div className="flex items-center gap-2 min-w-0">
+              <Logo className="h-7 w-auto" />
+            </div>
+            <div className="w-9" />
+          </header>
+
+          <div className="shrink-0 px-4 sm:px-5 lg:px-8 pt-3 max-w-[2000px] w-full mx-auto">
+            <TrialBanner />
           </div>
-        </main>
+          <main className="flex-1 overflow-y-auto">
+            <div className="app-typography p-4 sm:p-5 lg:px-8 lg:py-5 max-w-[2000px] mx-auto">
+              <div className="mb-4 flex items-end">
+                <div className="min-w-0 flex-1">
+                  <AreaTabs />
+                </div>
+                <TopoSlotHost />
+                <div className="ml-4 hidden shrink-0 lg:block">
+                  <TopBar />
+                </div>
+              </div>
+              <Outlet />
+            </div>
+          </main>
+        </div>
+        <CommandPalette items={PALETTE_ITEMS} />
       </div>
-      <CommandPalette items={PALETTE_ITEMS} />
-    </div>
+    </TopoSlotProvider>
   );
 }
