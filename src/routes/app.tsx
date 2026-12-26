@@ -102,7 +102,7 @@ export const Route = createFileRoute("/app")({
 
 /**
  * Menu lateral escondido no computador (mouse + tela larga) para dar a tela toda ao conteúdo.
- * Uma faixa invisível na borda esquerda abre o menu por cima da tela; ele fecha ao tirar o mouse,
+ * Uma faixa invisível na borda esquerda abre o menu empurrando a tela para o lado (o conteúdo se reajusta); ele fecha ao tirar o mouse,
  * com uma pequena pausa, e fica aberto enquanto houver janela ou lista aberta a partir dele.
  * No celular/tablet (sem mouse) continua o botão de menu no topo.
  */
@@ -136,7 +136,7 @@ function HoverSidebar() {
   useEffect(() => cancelar, []);
 
   return (
-    <div className="hidden desk:block">
+    <div className="hidden desk:flex shrink-0">
       <div
         className="fixed inset-y-0 left-0 z-40 w-2.5"
         onMouseEnter={abrir}
@@ -152,8 +152,8 @@ function HoverSidebar() {
         onBlur={(e) => {
           if (!e.currentTarget.contains(e.relatedTarget as Node | null)) agendarFechar();
         }}
-        className={`fixed inset-y-0 left-0 z-50 transition-[transform,visibility,box-shadow] duration-200 ease-out ${
-          aberto ? "translate-x-0 visible shadow-2xl" : "-translate-x-full invisible"
+        className={`h-screen shrink-0 overflow-hidden transition-[width,visibility] duration-200 ease-out ${
+          aberto ? "w-[16.5rem] visible" : "w-0 invisible"
         }`}
       >
         <AppSidebar onNavigate={() => setAberto(false)} />
