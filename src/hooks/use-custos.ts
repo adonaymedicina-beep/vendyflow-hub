@@ -169,6 +169,52 @@ export function useCustos() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ["custos", tenantId] }),
   });
 
+  /** Cria já com valor e vencimento (sem linha provisória). */
+  const criarCompleto = useMutation({
+    mutationFn: async (input: {
+      nome: string;
+      tipo: CustoTipo;
+      valor: number;
+      dia_vencimento?: number | null;
+    }) => {
+      if (!tenantId) throw new Error("Sem tenant");
+      const nome = input.nome.trim();
+      if (nome.length < 2) throw new Error("Informe o nome do custo");
+      const proxOrdem =
+        (custos.filter((c) => c.tipo === input.tipo).reduce((m, c) => Math.max(m, c.ordem), 0) ||
+          0) + 1;
+      const { data: existente } = await supabase
+        .from("custos")
+        .select("id, ativo")
+        .eq("tenant_id", tenantId)
+        .eq("tipo", input.tipo)
+        .eq("nome", nome)
+        .maybeSingle();
+      if (existente?.ativo) throw new Error("Já existe um custo com esse nome");
+      const campos = {
+        nome,
+        valor: input.valor,
+        ordem: proxOrdem,
+        ativo: true,
+        dia_vencimento: input.dia_vencimento ?? null,
+        pago_em: null,
+      };
+      if (existente) {
+        const { error } = await supabase
+          .from("custos")
+          .update(campos as never)
+          .eq("id", existente.id);
+        if (error) throw error;
+        return;
+      }
+      const { error } = await supabase
+        .from("custos")
+        .insert({ tenant_id: tenantId, tipo: input.tipo, ...campos } as never);
+      if (error) throw error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["custos", tenantId] }),
+  });
+
   const atualizar = useMutation({
     mutationFn: async (input: { id: string; nome?: string; valor?: number }) => {
       const patch: { nome?: string; valor?: number } = {};
@@ -210,6 +256,7 @@ export function useCustos() {
     totais,
     isLoading: query.isLoading,
     criar,
+    criarCompleto,
     atualizar,
     remover,
     salvarLote,
