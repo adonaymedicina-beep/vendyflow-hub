@@ -29,6 +29,7 @@ import {
   UserCog,
   Loader2,
   Plus,
+  ArrowLeft,
 } from "lucide-react";
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -244,7 +245,15 @@ function FuncionariosRH() {
                 <UserPlus className="w-5 h-5" /> Admitir Funcionário
               </Button>
             </DialogTrigger>
-            <DialogContent className="rounded-[32px] border-none shadow-2xl p-8 max-w-2xl">
+            <DialogContent className="rounded-[32px] border-none shadow-2xl p-5 sm:p-8 max-w-2xl max-h-[92dvh] overflow-y-auto">
+              <button
+                type="button"
+                onClick={() => setIsDialogOpen(false)}
+                data-testid="admissao-voltar"
+                className="md:hidden -mt-1 mb-1 inline-flex items-center gap-1.5 self-start rounded-lg py-1.5 pr-3 text-sm font-bold text-blue-600"
+              >
+                <ArrowLeft className="h-4 w-4" /> Voltar
+              </button>
               <DialogHeader>
                 <DialogTitle className="text-2xl font-black text-slate-900">
                   Nova Admissão
