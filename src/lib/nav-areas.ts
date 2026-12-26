@@ -93,6 +93,7 @@ export const NAV_AREAS: NavArea[] = [
         href: "/app/financeiro/custos",
         tambem: ["/app/financeiro/taxas", "/app/financeiro/comissoes"],
       },
+      { titulo: "Metas e bônus", href: "/app/metas", tambem: ["/app/ranking"] },
       {
         titulo: "Fiscal",
         href: "/app/fiscal/notas",
@@ -114,7 +115,6 @@ export const NAV_AREAS: NavArea[] = [
       { titulo: "Férias", href: "/app/rh/ferias" },
       { titulo: "Advertências", href: "/app/rh/advertencias" },
       { titulo: "Folha", href: "/app/rh/folha" },
-      { titulo: "Metas e bônus", href: "/app/metas", tambem: ["/app/ranking"] },
       { titulo: "Acessos", href: "/app/equipe" },
     ],
   },
