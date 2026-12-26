@@ -41,6 +41,7 @@ import {
 import { useCustos, type Custo, type CustoTipo } from "@/hooks/use-custos";
 import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/hooks/use-tenant";
+import { usePrecoSugeridoBase } from "@/hooks/use-preco-sugerido";
 
 export const Route = createFileRoute("/app/financeiro/custos")({
   component: CustosPage,
@@ -377,25 +378,7 @@ function CustosPage() {
     if (revisando && repetidos.ids.size === 0) setRevisando(false);
   }, [revisando, repetidos.ids.size]);
 
-  // ---------- margem (para "vender para cobrir") ----------
-  const { data: margemMedia } = useQuery({
-    queryKey: ["custos-margem", tenantId],
-    enabled: !!tenantId,
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("produtos")
-        .select("preco_custo,preco_venda")
-        .eq("tenant_id", tenantId!)
-        .limit(2000);
-      if (error) throw error;
-      const ms = (data ?? [])
-        .filter((p) => Number(p.preco_venda) > 0 && Number(p.preco_custo) > 0)
-        .map((p) => 1 - Number(p.preco_custo) / Number(p.preco_venda));
-      return ms.length ? ms.reduce((a, b) => a + b, 0) / ms.length : null;
-    },
-  });
-  const contribuicao = margemMedia != null ? margemMedia - varPct / 100 : null;
-  const equilibrio = contribuicao && contribuicao > 0 ? totFixo / contribuicao : null;
+  const { meta: metaMes } = usePrecoSugeridoBase();
 
   // ---------- compras do mês (automático) ----------
   const { data: comprasMes } = useQuery({
@@ -519,17 +502,18 @@ function CustosPage() {
           </div>
         </div>
         <div className={`${cartao} p-3 lg:p-4`}>
-          <div className="text-[12px] lg:text-[13px] text-[#5A6472]">
-            <span className="lg:hidden">Vender para cobrir</span>
-            <span className="hidden lg:inline">Vender por mês para cobrir tudo</span>
-          </div>
+          <div className="text-[12px] lg:text-[13px] text-[#5A6472]">Meta do mês</div>
           <div className="mt-0.5 text-[19px] lg:mt-1 lg:text-[26px] font-semibold tabular-nums">
-            {equilibrio ? BRL(Math.round(equilibrio / 10) * 10) : "—"}
+            {metaMes > 0 ? BRL(metaMes) : "—"}
           </div>
           <div className="mt-0.5 hidden text-[12px] text-[#5A6472] lg:block">
-            {contribuicao && contribuicao > 0
-              ? `considerando margem de ${Math.round(contribuicao * 100)}%`
-              : "cadastre o custo dos produtos"}
+            {metaMes > 0 ? (
+              "vendas que a loja quer fazer no mês"
+            ) : (
+              <Link to="/app/metas" className="text-[#1A44B4] underline">
+                Cadastrar a meta
+              </Link>
+            )}
           </div>
         </div>
       </div>

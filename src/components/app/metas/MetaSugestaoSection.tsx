@@ -11,6 +11,9 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/hooks/use-tenant";
 import { useMetaSugestao } from "@/hooks/use-meta-sugestao";
+import { useMargemProdutos } from "@/hooks/use-margem-produtos";
+import { calcularMeta } from "@/lib/meta-sugerida";
+import { Link } from "@tanstack/react-router";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
@@ -38,6 +41,7 @@ export function MetaSugestaoSection({ mesRef, lojaId, somaMetasIndividuais }: Pr
   const { tenantId } = useTenant();
   const qc = useQueryClient();
   const sug = useMetaSugestao();
+  const mp = useMargemProdutos();
   const [margem, setMargem] = useState<number>(sug.margem_lucro);
   const debounceRef = useRef<number | null>(null);
   const initedRef = useRef(false);
@@ -50,13 +54,19 @@ export function MetaSugestaoSection({ mesRef, lojaId, somaMetasIndividuais }: Pr
     }
   }, [sug.isLoading, sug.margem_lucro]);
 
-  // Recalcular localmente (usa mesma fórmula que hook, com margem "ao vivo")
-  const denom = 1 - sug.custoVariavelPercentual / 100 - margem / 100;
-  const impossivel = denom <= 0.02;
-  const metaSugerida = impossivel ? 0 : (sug.custoFixoMensal + sug.custoMercadoria) / denom;
   const diasNoMes = new Date(mesRef.getFullYear(), mesRef.getMonth() + 1, 0).getDate();
-  const metaDia = impossivel ? 0 : metaSugerida / diasNoMes;
-  const lucroEstimado = impossivel ? 0 : metaSugerida * (margem / 100);
+  const calc = calcularMeta({
+    fixos: sug.custoFixoMensal,
+    variaveisPct: sug.custoVariavelPercentual,
+    lucroPct: margem,
+    margemProdutos: mp.margem,
+    diasNoMes,
+  });
+  const impossivel = !calc.ok;
+  const metaSugerida = calc.ok ? calc.meta : 0;
+  const metaDia = calc.ok ? calc.metaDia : 0;
+  const lucroEstimado = calc.ok ? calc.lucro : 0;
+  const equilibrio = calc.ok ? calc.equilibrio : (calc.equilibrio ?? 0);
 
   const handleSlider = (v: number[]) => {
     const nv = v[0];
@@ -121,7 +131,7 @@ export function MetaSugestaoSection({ mesRef, lojaId, somaMetasIndividuais }: Pr
     onError: (e: any) => toast.error(e?.message ?? "Erro ao salvar meta"),
   });
 
-  const alertaIndividuais = somaMetasIndividuais > 0 && somaMetasIndividuais < sug.pontoEquilibrio;
+  const alertaIndividuais = somaMetasIndividuais > 0 && somaMetasIndividuais < equilibrio;
 
   return (
     <Card className="border border-[#E5E7EB] rounded-[12px] shadow-none">
@@ -136,7 +146,7 @@ export function MetaSugestaoSection({ mesRef, lojaId, somaMetasIndividuais }: Pr
           <div>
             <div className="text-sm font-semibold text-[#0D1117]">Sugestão de meta</div>
             <div className="text-xs text-[#6B7280]">
-              Baseado nos custos cadastrados e na margem de lucro desejada
+              Escolha o lucro que deseja e veja quanto precisa vender por mês
             </div>
           </div>
         </div>
@@ -148,67 +158,95 @@ export function MetaSugestaoSection({ mesRef, lojaId, somaMetasIndividuais }: Pr
         >
           <ResumoCusto label="Custos fixos" value={fmtBRL(sug.custoFixoMensal)} />
           <ResumoCusto
-            label="Custos variáveis"
+            label="Custos por venda"
             value={`${sug.custoVariavelPercentual.toFixed(1)}%`}
           />
-          <ResumoCusto label="Mercadoria / CMV" value={fmtBRL(sug.custoMercadoria)} />
+          <ResumoCusto
+            label="Margem dos produtos"
+            value={
+              mp.margem === null
+                ? "—"
+                : `${(mp.margem * 100).toFixed(0)}% (${mp.qtd} ${mp.qtd === 1 ? "produto" : "produtos"})`
+            }
+          />
         </div>
 
         {/* Slider margem */}
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <label className="text-xs font-semibold text-[#0D1117]">Margem de lucro</label>
+            <label className="text-xs font-semibold text-[#0D1117]">Lucro desejado</label>
             <span className="text-sm font-semibold" style={{ color: "#1A56DB" }}>
               {margem}%
             </span>
           </div>
           <Slider value={[margem]} min={0} max={70} step={1} onValueChange={handleSlider} />
           <div className="text-xs text-[#6B7280]">
-            Arraste para definir quanto quer que sobre de lucro sobre o faturamento
+            Arraste para definir quanto quer que sobre de lucro em cada venda
           </div>
         </div>
 
         {/* Card resultado */}
-        {impossivel ? (
-          <div
-            className="rounded-[12px] p-4"
-            style={{ border: "0.5px solid #F09595", background: "#FFF5F5" }}
-          >
-            <div className="text-sm font-semibold" style={{ color: "#A32D2D" }}>
-              Impossível
+        {calc.ok ? (
+          <>
+            <div
+              className="rounded-[12px] p-4"
+              style={{ border: "0.5px solid #1A56DB", background: "#EEF3FF" }}
+            >
+              <div className="text-xs text-[#1A44B4]">Para lucrar {margem}%, venda por mês</div>
+              <div className="text-2xl font-semibold text-[#0D1117] mt-1">
+                {fmtBRL(metaSugerida)}
+              </div>
+              <div className="text-xs text-[#6B7280] mt-1">
+                {fmtBRL(metaDia)}/dia · lucro de {fmtBRL(lucroEstimado)}/mês
+              </div>
             </div>
-            <div className="text-xs mt-1" style={{ color: "#A32D2D" }}>
-              Margem alta demais para os custos variáveis. Reduza a margem.
+            <div
+              className="rounded-[12px] p-3 flex items-start gap-2"
+              style={{ background: "#E1F5EE" }}
+            >
+              <IconShieldCheck size={18} stroke={1.5} style={{ color: "#0F6E56", marginTop: 1 }} />
+              <div>
+                <div className="text-xs font-semibold" style={{ color: "#085041" }}>
+                  Mínimo para não ter prejuízo: {fmtBRL(equilibrio)}
+                </div>
+                <div className="text-xs" style={{ color: "#085041" }}>
+                  Abaixo desse faturamento no mês, a loja opera no vermelho
+                </div>
+              </div>
             </div>
-          </div>
+          </>
         ) : (
           <div
             className="rounded-[12px] p-4"
-            style={{ border: "0.5px solid #1A56DB", background: "#EEF3FF" }}
+            style={{ border: "0.5px solid #F5D9A3", background: "#FFF4E0" }}
+            data-testid="meta-sem-calculo"
           >
-            <div className="text-xs text-[#1A44B4]">Meta do mês para lucrar essa margem</div>
-            <div className="text-2xl font-semibold text-[#0D1117] mt-1">{fmtBRL(metaSugerida)}</div>
-            <div className="text-xs text-[#6B7280] mt-1">
-              {fmtBRL(metaDia)}/dia · lucro de {fmtBRL(lucroEstimado)}/mês
+            <div className="text-sm font-semibold" style={{ color: "#6B3A00" }}>
+              {calc.motivo === "sem_margem" && "Falta o preço de compra dos produtos"}
+              {calc.motivo === "sem_fixos" && "Falta cadastrar os custos fixos"}
+              {calc.motivo === "impossivel" && "Esse lucro não cabe nas vendas"}
+            </div>
+            <div className="text-xs mt-1" style={{ color: "#6B3A00" }}>
+              {calc.motivo === "sem_margem" && (
+                <>
+                  Para calcular a meta, preencha o custo (preço de compra) nos produtos.{" "}
+                  <Link to="/app/produtos" className="font-medium underline">
+                    Abrir produtos
+                  </Link>
+                </>
+              )}
+              {calc.motivo === "sem_fixos" && (
+                <>
+                  <Link to="/app/financeiro/custos" className="font-medium underline">
+                    Abrir custos e taxas
+                  </Link>
+                </>
+              )}
+              {calc.motivo === "impossivel" &&
+                "A margem dos produtos, depois dos custos por venda, não cobre esse lucro. Reduza o lucro desejado."}
             </div>
           </div>
         )}
-
-        {/* Faixa verde ponto de equilíbrio */}
-        <div
-          className="rounded-[12px] p-3 flex items-start gap-2"
-          style={{ background: "#E1F5EE" }}
-        >
-          <IconShieldCheck size={18} stroke={1.5} style={{ color: "#0F6E56", marginTop: 1 }} />
-          <div>
-            <div className="text-xs font-semibold" style={{ color: "#085041" }}>
-              Mínimo para não ter prejuízo: {fmtBRL(sug.pontoEquilibrio)}
-            </div>
-            <div className="text-xs" style={{ color: "#085041" }}>
-              Abaixo desse faturamento no mês, a loja opera no vermelho
-            </div>
-          </div>
-        </div>
 
         {alertaIndividuais && (
           <div
@@ -226,7 +264,7 @@ export function MetaSugestaoSection({ mesRef, lojaId, somaMetasIndividuais }: Pr
           <Button
             className="h-9 text-xs font-semibold text-white"
             style={{ background: "#1A56DB" }}
-            disabled={impossivel || usarComoMeta.isPending}
+            disabled={!calc.ok || usarComoMeta.isPending}
             onClick={() => usarComoMeta.mutate()}
           >
             {usarComoMeta.isPending ? "Salvando..." : "Usar como meta do mês"}

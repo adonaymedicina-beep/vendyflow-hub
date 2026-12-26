@@ -2,11 +2,10 @@
  * VENDY360-DOC — Hook useMetaSugestao
  * src/hooks/use-meta-sugestao.ts
  *
- * Calcula meta sugerida do mês a partir dos custos (useCustos) e dos
- * parâmetros de margem (tabela metas_parametros). Filtrado por tenant_id.
+ * Parâmetros da meta sugerida: custos fixos e por venda (useCustos) e lucro
+ * desejado (tabela metas_parametros). O cálculo está em lib/meta-sugerida.ts.
  */
 
-import { useMemo } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/hooks/use-tenant";
@@ -71,48 +70,11 @@ export function useMetaSugestao() {
     },
   });
 
-  const calc = useMemo(() => {
-    const cf = totais.custoFixoMensal || 0;
-    const cvPct = totais.custoVariavelPercentual || 0;
-    const cmv = totais.custoMercadoria || 0;
-    const m = paramsQuery.data?.margem_lucro ?? 20;
-    const seg = paramsQuery.data?.margem_seguranca ?? 10;
-
-    const cvFrac = cvPct / 100;
-    const mFrac = m / 100;
-
-    const denomEq = 1 - cvFrac;
-    const pontoEquilibrio = denomEq > 0.001 ? (cf + cmv) / denomEq : 0;
-
-    const denom = 1 - cvFrac - mFrac;
-    const impossivel = denom <= 0.02;
-    const metaSugerida = impossivel ? 0 : (cf + cmv) / denom;
-
-    const minimoSeguro = pontoEquilibrio * (1 + seg / 100);
-
-    const hoje = new Date();
-    const diasNoMes = new Date(hoje.getFullYear(), hoje.getMonth() + 1, 0).getDate();
-    const metaDia = diasNoMes > 0 && !impossivel ? metaSugerida / diasNoMes : 0;
-    const lucroEstimado = impossivel ? 0 : metaSugerida * mFrac;
-
-    return {
-      pontoEquilibrio,
-      metaSugerida,
-      minimoSeguro,
-      metaDia,
-      lucroEstimado,
-      impossivel,
-      diasNoMes,
-      margem_lucro: m,
-      margem_seguranca: seg,
-      custoFixoMensal: cf,
-      custoVariavelPercentual: cvPct,
-      custoMercadoria: cmv,
-    };
-  }, [totais, paramsQuery.data]);
-
   return {
-    ...calc,
+    margem_lucro: paramsQuery.data?.margem_lucro ?? 20,
+    margem_seguranca: paramsQuery.data?.margem_seguranca ?? 10,
+    custoFixoMensal: totais.custoFixoMensal || 0,
+    custoVariavelPercentual: totais.custoVariavelPercentual || 0,
     isLoading: paramsQuery.isLoading,
     salvar,
   };
