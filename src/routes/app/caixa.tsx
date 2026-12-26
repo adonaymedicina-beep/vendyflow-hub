@@ -93,6 +93,14 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/hooks/use-tenant";
 import { useAuth } from "@/contexts/AuthContext";
+import {
+  LinhaVendaCaixa,
+  PainelVendasDoDia,
+  ResumoVendasCaixa,
+  SELECT_VENDA_CAIXA,
+  useVendedorasCaixa,
+} from "@/components/caixa/VendasDoCaixa";
+import { resumirVendas, rotuloForma, type VendaCaixa } from "@/lib/caixa-vendas";
 
 export const Route = createFileRoute("/app/caixa")({
   component: Caixa,
@@ -144,8 +152,26 @@ function imprimirRelatorioZ(d: {
   totalOutrasSaidas: number;
   saldoAtual: number;
   operador: string;
+  vendas?: VendaCaixa[];
 }) {
   const brl = (c: number) => `R$ ${formatBRL(c)}`;
+  const esc = (t: string) =>
+    t.replace(
+      /[&<>"']/g,
+      (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!,
+    );
+  const ativas = (d.vendas ?? []).filter((v) => v.status !== "cancelada");
+  const resumoVendas = resumirVendas(d.vendas ?? []);
+  const linhasVendas = ativas
+    .map((v) => {
+      const h = new Date(v.created_at).toLocaleTimeString("pt-BR", {
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+      const forma = (v.pagamentos_venda ?? []).map((p) => rotuloForma(p.forma_pagamento)).join("/");
+      return `<div class="row"><span>${h} ${esc((v.clientes?.nome ?? "Cliente avulso").slice(0, 20))}</span><b>${brl(v.total)}</b></div><div class="mini">${esc(forma)}</div>`;
+    })
+    .join("");
   const agora = new Date().toLocaleString("pt-BR");
   const aberto = d.sessao?.aberto_em ? new Date(d.sessao.aberto_em).toLocaleString("pt-BR") : "—";
   const html = `<!doctype html><html><head><meta charset="utf-8"><title>Relatório Z</title>
@@ -161,6 +187,7 @@ hr { border: 0; border-top: 1px dashed #000; margin: 6px 0; }
 .section-title { font-weight: 800; text-transform: uppercase; letter-spacing: 1px; font-size: 10px; margin: 4px 0 2px; }
 .total { font-weight: 800; font-size: 13px; }
 .footer { text-align: center; font-size: 9px; margin-top: 10px; }
+.mini { font-size: 9px; color: #444; margin: 0 0 3px; }
 @media print { body { width: 80mm; } }
 </style></head><body>
 <h1>RELATÓRIO Z</h1>
@@ -174,6 +201,13 @@ hr { border: 0; border-top: 1px dashed #000; margin: 6px 0; }
 <div class="row"><span>Qtd. vendas</span><b>${d.qtdVendas}</b></div>
 <div class="row"><span>Ticket médio</span><b>${brl(d.ticketMedio)}</b></div>
 <div class="row total"><span>Total vendido</span><b>${brl(d.totalVendas)}</b></div>
+${
+  ativas.length
+    ? `<hr>
+<div class="section-title">Clientes que compraram (${resumoVendas.clientesDistintas}${resumoVendas.semCliente ? ` + ${resumoVendas.semCliente} avulsa(s)` : ""})</div>
+${linhasVendas}`
+    : ""
+}
 <hr>
 <div class="section-title">Pagamentos recebidos</div>
 <div class="row"><span>Dinheiro</span><b>${brl(d.totalDinheiro)}</b></div>
@@ -273,9 +307,7 @@ function Caixa() {
       if (!sessao?.id) return [];
       const { data, error } = await supabase
         .from("vendas")
-        .select(
-          "id, total, subtotal, desconto, status, created_at, cliente_id, clientes(nome), pagamentos_venda(forma_pagamento, valor, status)",
-        )
+        .select(SELECT_VENDA_CAIXA)
         .eq("sessao_id", sessao.id)
         .order("created_at", { ascending: false });
       if (error) throw error;
@@ -285,6 +317,8 @@ function Caixa() {
     refetchInterval: 3000,
     refetchOnWindowFocus: true,
   });
+
+  const { data: vendedorasCaixa = [] } = useVendedorasCaixa();
 
   async function handleCancelarVenda() {
     if (!cancelVendaId || !tenantId) return;
@@ -753,44 +787,18 @@ function Caixa() {
               </span>
             </div>
             {vendasSessao && vendasSessao.length > 0 ? (
-              <div className="divide-y divide-[#EAECF0]">
-                {vendasSessao.map((v: any) => {
-                  const cancelada = v.status === "cancelada";
-                  return (
-                    <div key={v.id} className="flex items-center gap-4 py-3 text-sm">
-                      <span className="w-12 tabular-nums text-[#667085]">{hora(v.created_at)}</span>
-                      <div className="flex-1 min-w-0">
-                        <div className="font-semibold truncate">
-                          Venda {move_id(v.id)}
-                          {cancelada && (
-                            <span className="ml-2">{tipoPill(PILL.red, "Cancelada")}</span>
-                          )}
-                        </div>
-                        <div className="text-xs text-[#667085] truncate">
-                          {v.clientes?.nome || "Cliente avulso"}
-                          {v.desconto > 0 && ` · desconto ${rs(v.desconto)}`}
-                        </div>
-                      </div>
-                      <span
-                        className={cn(
-                          "tabular-nums font-semibold",
-                          cancelada && "line-through text-[#98A2B3]",
-                        )}
-                      >
-                        {rs(v.total)}
-                      </span>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        disabled={cancelada}
-                        onClick={() => setCancelVendaId(v.id)}
-                        className="text-red-600 hover:bg-red-50 hover:text-red-700 disabled:opacity-30"
-                      >
-                        Cancelar
-                      </Button>
-                    </div>
-                  );
-                })}
+              <div className="space-y-3">
+                <ResumoVendasCaixa vendas={vendasSessao as unknown as VendaCaixa[]} />
+                <div className="divide-y divide-[#EAECF0] border-t border-[#EAECF0]">
+                  {(vendasSessao as unknown as VendaCaixa[]).map((v) => (
+                    <LinhaVendaCaixa
+                      key={v.id}
+                      v={v}
+                      vendedoras={vendedorasCaixa}
+                      onCancelar={(id) => setCancelVendaId(id)}
+                    />
+                  ))}
+                </div>
               </div>
             ) : (
               <p className="py-8 text-center text-sm text-[#667085]">
@@ -844,6 +852,7 @@ function Caixa() {
                 totalOutrasSaidas,
                 saldoAtual,
                 operador: user?.email ?? "—",
+                vendas: vendasSessao as unknown as VendaCaixa[],
               })
             }
           >
@@ -1175,6 +1184,14 @@ function HistoricoCaixaView({
   const [operadorId, setOperadorId] = useState<string>("todos");
   const [confirmarId, setConfirmarId] = useState<string | null>(null);
   const [reabrindo, setReabrindo] = useState(false);
+  const [diasAbertos, setDiasAbertos] = useState<Set<string>>(new Set());
+  const alternarDia = (dia: string) =>
+    setDiasAbertos((prev) => {
+      const n = new Set(prev);
+      if (n.has(dia)) n.delete(dia);
+      else n.add(dia);
+      return n;
+    });
 
   const { data: lojas } = useQuery({
     queryKey: ["lojas_tenant", tenantId],
@@ -1404,6 +1421,23 @@ function HistoricoCaixaView({
                     <SessaoCard key={s.id} s={s} onReabrir={() => setConfirmarId(s.id)} />
                   ))}
                 </div>
+
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => alternarDia(dia)}
+                  aria-expanded={diasAbertos.has(dia)}
+                  className="h-9 gap-2 rounded-lg text-[13px] font-semibold"
+                >
+                  <TbChevronDown
+                    className={cn(
+                      "h-4 w-4 transition-transform",
+                      diasAbertos.has(dia) && "rotate-180",
+                    )}
+                  />
+                  {diasAbertos.has(dia) ? "Esconder vendas do dia" : "Ver vendas do dia"}
+                </Button>
+                {diasAbertos.has(dia) && <PainelVendasDoDia sessaoIds={itens.map((s) => s.id)} />}
               </div>
             );
           })}
