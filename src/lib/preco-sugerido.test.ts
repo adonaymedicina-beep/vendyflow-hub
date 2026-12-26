@@ -34,9 +34,43 @@ describe("preço sugerido", () => {
       calcularPrecoSugerido({ custo: 10, fixos: 0, meta: 1000, variaveisPct: 0, lucroPct: 0 }),
     ).toEqual({ ok: false, motivo: "sem_fixos" });
   });
-  it("bloqueia quando os percentuais somam demais", () => {
+
+  it("meta baixa demais: usa a meta mínima viável e avisa", () => {
+    // caso real: fixos 7.050, meta 11.173,23, 9,5% por venda, 27% de lucro
+    const r = calcularPrecoSugerido({
+      custo: 60,
+      fixos: 7050,
+      meta: 11173.23,
+      variaveisPct: 9.5,
+      lucroPct: 27,
+    });
+    expect(r.ok).toBe(true);
+    if (r.ok) {
+      expect(r.metaAjustada).toBe(true);
+      expect(r.metaUsada).toBeCloseTo(7050 / (1 - 0.095 - 0.27 - 0.35), 0);
+      expect(r.precoExato).toBeCloseTo(60 / 0.35, 1);
+      expect(r.preco).toBe(179.9);
+    }
+  });
+  it("meta boa não é alterada", () => {
+    const r = calcularPrecoSugerido({
+      custo: 60,
+      fixos: 7050,
+      meta: 38108,
+      variaveisPct: 9.5,
+      lucroPct: 27,
+    });
+    expect(r.ok && r.metaAjustada).toBe(false);
+  });
+  it("bloqueia só quando por venda + lucro não deixam folga", () => {
     expect(
-      calcularPrecoSugerido({ custo: 10, fixos: 9000, meta: 10000, variaveisPct: 5, lucroPct: 20 }),
+      calcularPrecoSugerido({
+        custo: 10,
+        fixos: 9000,
+        meta: 10000,
+        variaveisPct: 40,
+        lucroPct: 25,
+      }),
     ).toEqual({ ok: false, motivo: "percentuais_altos" });
   });
 });

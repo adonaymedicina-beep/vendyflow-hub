@@ -46,7 +46,7 @@ export function PrecoSugerido({
       sem_meta: "Para sugerir o preço, cadastre a meta de venda do mês da loja.",
       sem_fixos: "Para sugerir o preço, cadastre os custos fixos da loja.",
       percentuais_altos:
-        "Os custos e o lucro desejado somam quase 100% da venda. Revise a meta, os custos fixos ou o lucro desejado.",
+        "Os custos por venda e o lucro desejado somam quase 100% da venda e não deixam espaço para o custo do produto. Diminua o lucro desejado ou os custos por venda.",
     }[r.motivo];
     return (
       <div className={caixa} data-testid="preco-sugerido-aviso">
@@ -92,11 +92,24 @@ export function PrecoSugerido({
       >
         {aberto ? "Esconder como calculei" : "Ver como calculei"}
       </button>
+      {r.metaAjustada && (
+        <div
+          className="mt-2 rounded-md bg-[#FFF4E0] px-2 py-1.5 text-[12px] text-[#6B3A00]"
+          data-testid="meta-ajustada"
+        >
+          A meta cadastrada ({BRL(b.meta)}) é baixa demais: os custos fixos viram{" "}
+          {P((b.fixos / b.meta) * 100)} de cada venda e quase não sobra para o custo do produto.
+          Calculei com {BRL(r.metaUsada)}, o mínimo para um preço viável.{" "}
+          <Link to="/app/metas" className="font-medium underline">
+            Corrigir a meta
+          </Link>
+        </div>
+      )}
       {aberto && (
         <div className="mt-2 space-y-1 text-[13px] text-[#344054]">
           <div className="flex justify-between">
             <span>
-              Custos fixos ({BRL(b.fixos)}) ÷ meta do mês ({BRL(b.meta)})
+              Custos fixos ({BRL(b.fixos)}) ÷ meta do mês ({BRL(r.metaUsada)})
             </span>
             <b className="tabular-nums">{P(r.fixosPct)}</b>
           </div>
