@@ -248,6 +248,7 @@ function Caixa() {
   const [showAll, setShowAll] = useState(false);
   const [cancelVendaId, setCancelVendaId] = useState<string | null>(null);
   const [cancelando, setCancelando] = useState(false);
+  const [cancelMotivo, setCancelMotivo] = useState("");
   const [mostrarAbertura, setMostrarAbertura] = useState(false);
   const [isFecharCaixaOpen, setIsFecharCaixaOpen] = useState(false);
   const [valorDeclarado, setValorDeclarado] = useState("");
@@ -322,17 +323,23 @@ function Caixa() {
 
   async function handleCancelarVenda() {
     if (!cancelVendaId || !tenantId) return;
+    if (cancelMotivo.trim().length < 3) {
+      toast.error("Informe o motivo do cancelamento");
+      return;
+    }
     setCancelando(true);
     try {
       await ensureFiscalCancelacaoPermitida(cancelVendaId);
       const { error } = await supabase.rpc("cancelar_venda_completo", {
         p_venda_id: cancelVendaId,
         p_tenant_id: tenantId,
+        p_motivo: cancelMotivo.trim(),
       });
       if (error) throw error;
 
       toast.success("Venda cancelada com sucesso");
       setCancelVendaId(null);
+      setCancelMotivo("");
 
       [
         "dashboard",
@@ -862,7 +869,15 @@ function Caixa() {
       </div>
 
       {/* Confirmação de cancelamento de venda */}
-      <Dialog open={!!cancelVendaId} onOpenChange={(o) => !o && setCancelVendaId(null)}>
+      <Dialog
+        open={!!cancelVendaId}
+        onOpenChange={(o) => {
+          if (!o) {
+            setCancelVendaId(null);
+            setCancelMotivo("");
+          }
+        }}
+      >
         <DialogContent className="max-w-md rounded-[32px] border-none shadow-2xl">
           <DialogHeader>
             <DialogTitle className="text-2xl font-black text-slate-900 flex items-center gap-2">
@@ -873,13 +888,26 @@ function Caixa() {
               crédito/fidelidade ao cliente e registrará estorno no caixa. Não pode ser desfeita.
             </DialogDescription>
           </DialogHeader>
+          <div className="space-y-1">
+            <label htmlFor="motivo-cancelamento" className="text-sm font-bold text-slate-700">
+              Motivo do cancelamento
+            </label>
+            <Input
+              id="motivo-cancelamento"
+              data-testid="motivo-cancelamento"
+              value={cancelMotivo}
+              onChange={(e) => setCancelMotivo(e.target.value)}
+              placeholder="Ex.: cliente desistiu, produto errado"
+              maxLength={200}
+            />
+          </div>
           <DialogFooter className="mt-4 gap-2">
             <Button variant="outline" onClick={() => setCancelVendaId(null)} className="font-black">
               Voltar
             </Button>
             <Button
               onClick={handleCancelarVenda}
-              disabled={cancelando}
+              disabled={cancelando || cancelMotivo.trim().length < 3}
               className="font-black bg-red-500 hover:bg-red-600 text-white px-6 gap-2"
             >
               {cancelando ? (

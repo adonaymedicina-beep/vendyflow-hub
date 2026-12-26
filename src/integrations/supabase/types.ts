@@ -8378,7 +8378,7 @@ export type Database = {
       cancelar_reserva: { Args: { _id: string }; Returns: boolean };
       cancelar_venda_completo:
         | { Args: { p_venda_id: string }; Returns: undefined }
-        | { Args: { p_tenant_id: string; p_venda_id: string }; Returns: Json };
+        | { Args: { p_motivo?: string; p_tenant_id: string; p_venda_id: string }; Returns: Json };
       check_feature: {
         Args: { _feature: string; _tenant_id: string };
         Returns: boolean;
