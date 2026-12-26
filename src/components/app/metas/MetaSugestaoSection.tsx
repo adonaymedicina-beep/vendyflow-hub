@@ -162,6 +162,37 @@ export function MetaSugestaoSection({
           </div>
         </div>
 
+        {metaAbaixoMinimo && (
+          <div
+            className="rounded-[12px] p-3 flex flex-wrap items-center gap-3 justify-between"
+            style={{ background: "#FDECEC", border: "0.5px solid #F2B8B5" }}
+            data-testid="meta-abaixo-minimo"
+          >
+            <div className="flex items-start gap-2">
+              <IconAlertTriangle
+                size={18}
+                stroke={1.5}
+                style={{ color: "#B42318", marginTop: 1 }}
+              />
+              <div className="text-xs" style={{ color: "#7A1810" }}>
+                <span className="font-semibold">
+                  Sua meta ({fmtBRL(metaCadastrada as number)}) está abaixo do mínimo para não ter
+                  prejuízo ({fmtBRL(equilibrio)}).
+                </span>{" "}
+                Com essa meta a loja fecha o mês no vermelho.
+              </div>
+            </div>
+            <Button
+              className="h-8 text-xs font-semibold text-white"
+              style={{ background: "#B42318" }}
+              disabled={usarComoMeta.isPending}
+              onClick={() => usarComoMeta.mutate()}
+            >
+              Corrigir para {fmtBRL(metaSugerida)}
+            </Button>
+          </div>
+        )}
+
         {/* Faixa de resumo de custos */}
         <div
           className="rounded-[12px] p-3 grid grid-cols-1 sm:grid-cols-3 gap-3"
@@ -215,7 +246,7 @@ export function MetaSugestaoSection({
                 {fmtBRL(metaDia)}/dia · lucro de {fmtBRL(lucroEstimado)}/mês
               </div>
             </div>
-            {temMeta && !igual && (
+            {temMeta && !igual && !metaAbaixoMinimo && (
               <div
                 className="rounded-[12px] p-3 flex items-start gap-2"
                 style={{ background: "#FAEEDA" }}

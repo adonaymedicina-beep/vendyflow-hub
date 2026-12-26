@@ -57,6 +57,7 @@ import {
   IconEdit,
   IconTrash,
 } from "@tabler/icons-react";
+import { useMetaMinima } from "@/hooks/use-meta-minima";
 import { MetaSugestaoSection } from "@/components/app/metas/MetaSugestaoSection";
 import {
   ComposedChart,
@@ -660,6 +661,7 @@ function MetaFormDialog({
   mesRef,
 }: any) {
   const qc = useQueryClient();
+  const minimo = useMetaMinima();
   const primeiroDia = new Date(mesRef.getFullYear(), mesRef.getMonth(), 1);
   const ultimoDia = new Date(mesRef.getFullYear(), mesRef.getMonth() + 1, 0);
 
@@ -681,6 +683,16 @@ function MetaFormDialog({
       if (!(valor > 0)) throw new Error("Informe um valor de meta válido.");
       if (!dataInicio || !dataFim || dataFim < dataInicio) throw new Error("Datas inválidas.");
       if (tipoMeta === "individual" && !vendedoraId) throw new Error("Selecione a vendedora.");
+      if (
+        tipoMeta === "geral" &&
+        tipoPeriodo === "mes" &&
+        minimo !== null &&
+        valor < minimo - 0.5
+      ) {
+        throw new Error(
+          `A meta do mês não pode ser menor que R$ ${Math.ceil(minimo).toLocaleString("pt-BR")}, o mínimo para a loja não ter prejuízo.`,
+        );
+      }
 
       const payload: any = {
         tenant_id: tenantId,

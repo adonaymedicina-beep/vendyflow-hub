@@ -42,6 +42,7 @@ import { useCustos, type Custo, type CustoTipo } from "@/hooks/use-custos";
 import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/hooks/use-tenant";
 import { usePrecoSugeridoBase } from "@/hooks/use-preco-sugerido";
+import { useMetaMinima } from "@/hooks/use-meta-minima";
 
 export const Route = createFileRoute("/app/financeiro/custos")({
   component: CustosPage,
@@ -379,6 +380,8 @@ function CustosPage() {
   }, [revisando, repetidos.ids.size]);
 
   const { meta: metaMes } = usePrecoSugeridoBase();
+  const metaMinima = useMetaMinima();
+  const metaBaixa = metaMes > 0 && metaMinima !== null && metaMes < metaMinima - 0.5;
 
   // ---------- compras do mês (automático) ----------
   const { data: comprasMes } = useQuery({
@@ -506,6 +509,14 @@ function CustosPage() {
           <div className="mt-0.5 text-[19px] lg:mt-1 lg:text-[26px] font-semibold tabular-nums">
             {metaMes > 0 ? BRL(metaMes) : "—"}
           </div>
+          {metaBaixa && (
+            <Link
+              to="/app/metas"
+              className="mt-0.5 block text-[11px] lg:text-[12px] font-medium text-[#B42318] underline"
+            >
+              abaixo do mínimo ({BRL(metaMinima as number)}) — corrigir
+            </Link>
+          )}
           <div className="mt-0.5 hidden text-[12px] text-[#5A6472] lg:block">
             {metaMes > 0 ? (
               "vendas que a loja quer fazer no mês"
