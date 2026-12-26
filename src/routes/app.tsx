@@ -6,7 +6,7 @@
  * TrialBanner, paywall por trial/assinatura e <Outlet/> para subrotas.
  */
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { AppSidebar } from "@/components/layout/AppSidebar";
@@ -100,6 +100,68 @@ export const Route = createFileRoute("/app")({
   component: AppLayout,
 });
 
+/**
+ * Menu lateral escondido no computador (mouse + tela larga) para dar a tela toda ao conteúdo.
+ * Uma faixa invisível na borda esquerda abre o menu por cima da tela; ele fecha ao tirar o mouse,
+ * com uma pequena pausa, e fica aberto enquanto houver janela ou lista aberta a partir dele.
+ * No celular/tablet (sem mouse) continua o botão de menu no topo.
+ */
+function HoverSidebar() {
+  const [aberto, setAberto] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const cancelar = () => {
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = null;
+  };
+  const abrir = () => {
+    cancelar();
+    setAberto(true);
+  };
+  const agendarFechar = () => {
+    cancelar();
+    timer.current = setTimeout(() => {
+      // Janela de confirmação (Sair) ou lista (loja) aberta a partir do menu: não fecha agora.
+      const aindaUsando = document.querySelector(
+        '[role="alertdialog"], [role="dialog"], [role="menu"], [data-radix-popper-content-wrapper]',
+      );
+      if (aindaUsando) {
+        agendarFechar();
+        return;
+      }
+      setAberto(false);
+    }, 350);
+  };
+
+  useEffect(() => cancelar, []);
+
+  return (
+    <div className="hidden desk:block">
+      <div
+        className="fixed inset-y-0 left-0 z-40 w-2.5"
+        onMouseEnter={abrir}
+        aria-hidden="true"
+        data-testid="menu-borda"
+      />
+      <div
+        data-testid="menu-lateral"
+        data-aberto={aberto}
+        onMouseEnter={abrir}
+        onMouseLeave={agendarFechar}
+        onFocus={abrir}
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) agendarFechar();
+        }}
+        className={`fixed inset-y-0 left-0 z-50 transition-[transform,visibility,box-shadow] duration-200 ease-out ${
+          aberto ? "translate-x-0 visible shadow-2xl" : "-translate-x-full invisible"
+        }`}
+      >
+        <AppSidebar onNavigate={() => setAberto(false)} />
+      </div>
+    </div>
+  );
+}
+
 function AppLayout() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -126,20 +188,18 @@ function AppLayout() {
 
   return (
     <div className="flex h-screen bg-background dark:bg-[#020617] overflow-hidden">
-      {/* Sidebar Desktop (>= lg) */}
-      <div className="hidden lg:flex shrink-0">
-        <AppSidebar />
-      </div>
+      {/* Menu lateral no computador: escondido; abre ao encostar o mouse na borda esquerda */}
+      <HoverSidebar />
 
       {/* Sidebar Mobile - Drawer */}
       {mobileOpen && (
         <>
           <div
-            className="lg:hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 animate-in fade-in"
+            className="desk:hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 animate-in fade-in"
             onClick={() => setMobileOpen(false)}
             aria-label="Fechar menu"
           />
-          <div className="lg:hidden fixed inset-y-0 left-0 z-50 animate-in slide-in-from-left duration-200">
+          <div className="desk:hidden fixed inset-y-0 left-0 z-50 animate-in slide-in-from-left duration-200">
             <AppSidebar onNavigate={() => setMobileOpen(false)} />
           </div>
         </>
@@ -147,7 +207,7 @@ function AppLayout() {
 
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
         <ImpersonationBanner />
-        <header className="lg:hidden shrink-0 flex items-center justify-between gap-3 px-4 h-14 bg-white dark:bg-[#0F172A] border-b border-slate-200 dark:border-slate-800">
+        <header className="desk:hidden shrink-0 flex items-center justify-between gap-3 px-4 h-14 bg-white dark:bg-[#0F172A] border-b border-slate-200 dark:border-slate-800">
           <button
             onClick={() => setMobileOpen(true)}
             className="p-2 -ml-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200"

@@ -3,6 +3,8 @@
 @import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
+/* Computador com mouse e tela larga: o menu lateral fica escondido e abre ao passar o mouse. */
+@custom-variant desk (@media (min-width: 1024px) and (hover: hover) and (pointer: fine));
 
 /*
  * Vendy360 — Design System (Interno / App)
