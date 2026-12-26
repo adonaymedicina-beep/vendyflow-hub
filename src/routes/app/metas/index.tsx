@@ -220,6 +220,7 @@ function MetasPage() {
       <MetaSugestaoSection
         mesRef={mesRef}
         lojaId={lojaSel}
+        metaCadastrada={d?.metaGeral ? Number(d.metaGeral.valor_meta) : null}
         somaMetasIndividuais={(d?.metas ?? [])
           .filter((m: any) => m.vendedora_id && m.tipo_periodo === "mes")
           .reduce((s: number, m: any) => s + Number(m.valor_meta || 0), 0)}

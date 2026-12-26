@@ -35,9 +35,16 @@ interface Props {
   mesRef: Date;
   lojaId: string | null;
   somaMetasIndividuais: number;
+  /** Meta geral do mês já cadastrada (reais), ou null se não houver. */
+  metaCadastrada?: number | null;
 }
 
-export function MetaSugestaoSection({ mesRef, lojaId, somaMetasIndividuais }: Props) {
+export function MetaSugestaoSection({
+  mesRef,
+  lojaId,
+  somaMetasIndividuais,
+  metaCadastrada = null,
+}: Props) {
   const { tenantId } = useTenant();
   const qc = useQueryClient();
   const sug = useMetaSugestao();
@@ -131,6 +138,10 @@ export function MetaSugestaoSection({ mesRef, lojaId, somaMetasIndividuais }: Pr
     onError: (e: any) => toast.error(e?.message ?? "Erro ao salvar meta"),
   });
 
+  const temMeta = metaCadastrada !== null && metaCadastrada > 0;
+  const igual = calc.ok && temMeta && Math.abs((metaCadastrada as number) - metaSugerida) < 1;
+  const metaAbaixoMinimo = calc.ok && temMeta && (metaCadastrada as number) < equilibrio - 1;
+
   const alertaIndividuais = somaMetasIndividuais > 0 && somaMetasIndividuais < equilibrio;
 
   return (
@@ -192,7 +203,11 @@ export function MetaSugestaoSection({ mesRef, lojaId, somaMetasIndividuais }: Pr
               className="rounded-[12px] p-4"
               style={{ border: "0.5px solid #1A56DB", background: "#EEF3FF" }}
             >
-              <div className="text-xs text-[#1A44B4]">Para lucrar {margem}%, venda por mês</div>
+              <div className="text-xs text-[#1A44B4]">
+                {igual
+                  ? `Meta do mês — lucro de ${margem}%`
+                  : `Sugestão: para lucrar ${margem}%, venda por mês`}
+              </div>
               <div className="text-2xl font-semibold text-[#0D1117] mt-1">
                 {fmtBRL(metaSugerida)}
               </div>
@@ -200,6 +215,33 @@ export function MetaSugestaoSection({ mesRef, lojaId, somaMetasIndividuais }: Pr
                 {fmtBRL(metaDia)}/dia · lucro de {fmtBRL(lucroEstimado)}/mês
               </div>
             </div>
+            {temMeta && !igual && (
+              <div
+                className="rounded-[12px] p-3 flex items-start gap-2"
+                style={{ background: "#FAEEDA" }}
+                data-testid="meta-diferente"
+              >
+                <IconAlertTriangle
+                  size={16}
+                  stroke={1.5}
+                  style={{ color: "#854F0B", marginTop: 1 }}
+                />
+                <div className="text-xs" style={{ color: "#854F0B" }}>
+                  <span className="font-semibold">
+                    Sua meta cadastrada é {fmtBRL(metaCadastrada as number)}.
+                  </span>{" "}
+                  {metaAbaixoMinimo
+                    ? "Ela está abaixo do mínimo para não ter prejuízo. "
+                    : "Ela é diferente da sugestão acima. "}
+                  Clique em "Atualizar meta do mês" para usar {fmtBRL(metaSugerida)}.
+                </div>
+              </div>
+            )}
+            {igual && (
+              <div className="text-xs font-medium" style={{ color: "#0F6E56" }}>
+                ✓ Esta é a meta cadastrada do mês
+              </div>
+            )}
             <div
               className="rounded-[12px] p-3 flex items-start gap-2"
               style={{ background: "#E1F5EE" }}
@@ -264,10 +306,14 @@ export function MetaSugestaoSection({ mesRef, lojaId, somaMetasIndividuais }: Pr
           <Button
             className="h-9 text-xs font-semibold text-white"
             style={{ background: "#1A56DB" }}
-            disabled={!calc.ok || usarComoMeta.isPending}
+            disabled={!calc.ok || igual || usarComoMeta.isPending}
             onClick={() => usarComoMeta.mutate()}
           >
-            {usarComoMeta.isPending ? "Salvando..." : "Usar como meta do mês"}
+            {usarComoMeta.isPending
+              ? "Salvando..."
+              : temMeta
+                ? "Atualizar meta do mês"
+                : "Usar como meta do mês"}
           </Button>
         </div>
       </CardContent>
