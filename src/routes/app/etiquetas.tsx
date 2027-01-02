@@ -17,6 +17,7 @@ import {
 } from "@tabler/icons-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import {
@@ -40,7 +41,17 @@ import { PageHeader, V2Card } from "@/components/layout/v2";
 import { useTenant } from "@/hooks/use-tenant";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
-import JsBarcode from "jsbarcode";
+import { EtiquetaCard } from "@/components/etiquetas/EtiquetaCard";
+import {
+  ESPACO_ENTRE,
+  FOLHAS,
+  MARGEM_FOLHA,
+  TAMANHOS,
+  calcGrade,
+  fraseInicial,
+  logoPrecisaAssinar,
+  parseTamanho,
+} from "@/lib/etiqueta-layout";
 
 export const Route = createFileRoute("/app/etiquetas")({
   component: Etiquetas,
@@ -63,9 +74,6 @@ type Produto = {
   preco_venda: number | null;
   produto_variantes: Variante[] | null;
 };
-
-const TAMANHOS = ["33×22 mm", "40×60 mm", "50×30 mm", "60×40 mm", "100×50 mm"];
-const FOLHAS = ["A4 (210×297)", "Rolo contínuo", "Carta (216×279)"];
 
 const brl = (v: number | null) =>
   new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format((v || 0) / 100);
@@ -114,43 +122,19 @@ function montarLinhas(produtos: Produto[]): Linha[] {
   });
 }
 
-const parseTamanho = (t: string) => {
-  const m = t.match(/(\d+)\D+(\d+)/);
-  return m ? { w: +m[1], h: +m[2] } : { w: 40, h: 60 };
-};
-
-function Barcode({ value }: { value: string }) {
-  const ref = useRef<SVGSVGElement>(null);
-  useEffect(() => {
-    if (!ref.current || !value) return;
-    try {
-      JsBarcode(ref.current, value, {
-        format: "CODE128",
-        width: 2,
-        height: 50,
-        displayValue: true,
-        fontSize: 13,
-        textMargin: 2,
-        margin: 0,
-        background: "#ffffff",
-        lineColor: "#000000",
-      });
-    } catch {
-      // valor inválido — ignora
-    }
-  }, [value]);
-  return <svg ref={ref} style={{ width: "100%", height: "auto" }} />;
-}
-
 function Etiquetas() {
   const { tenantId } = useTenant();
   const [search, setSearch] = useState("");
   const [copias, setCopias] = useState<Record<string, number>>({});
   const [tamanho, setTamanho] = useState(TAMANHOS[1]);
-  const [folha, setFolha] = useState(FOLHAS[0]);
+  const [folhaKey, setFolhaKey] = useState<string>(FOLHAS[0].key);
   const [showPreco, setShowPreco] = useState(true);
   const [showMarca, setShowMarca] = useState(true);
-  const [logoOk, setLogoOk] = useState(true);
+  const [furinho, setFurinho] = useState(true);
+  const [fraseEdit, setFraseEdit] = useState<string | null>(null);
+  const [enviandoLogo, setEnviandoLogo] = useState(false);
+  const [salvandoFrase, setSalvandoFrase] = useState(false);
+  const logoInput = useRef<HTMLInputElement>(null);
   const [mostrarTodas, setMostrarTodas] = useState(false);
   const [confirmar, setConfirmar] = useState(false);
   const [salvando, setSalvando] = useState(false);
@@ -163,23 +147,85 @@ function Etiquetas() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("tenants")
-        .select("logo_url, store_name")
+        .select("logo_url, store_name, settings")
         .eq("id", tenantId!)
         .maybeSingle();
       if (error) throw error;
-      return data as { logo_url: string | null; store_name: string } | null;
+      return data as { logo_url: string | null; store_name: string; settings: unknown } | null;
     },
   });
 
-  const logoUrl = showMarca && logoOk ? tenant?.logo_url || null : null;
+  // logo_url guarda o caminho no storage (bucket privado): precisa de URL assinada
+  const logoValor = tenant?.logo_url ?? null;
+  const { data: logoUrl = null } = useQuery({
+    queryKey: ["tenant-logo-url", logoValor],
+    enabled: !!logoValor,
+    staleTime: 50 * 60 * 1000,
+    queryFn: async () => {
+      if (!logoPrecisaAssinar(logoValor)) return logoValor;
+      const { data, error } = await supabase.storage
+        .from("tenant-assets")
+        .createSignedUrl(logoValor!, 3600);
+      if (error) return null;
+      return data?.signedUrl ?? null;
+    },
+  });
 
-  useEffect(() => {
-    if (!tenant?.logo_url) return;
-    const img = new Image();
-    img.onload = () => setLogoOk(true);
-    img.onerror = () => setLogoOk(false);
-    img.src = tenant.logo_url;
-  }, [tenant?.logo_url]);
+  const fraseSalva = fraseInicial(tenant?.store_name, tenant?.settings);
+  const frase = fraseEdit ?? fraseSalva;
+
+  /** Envia o logo da loja (o mesmo usado em todas as etiquetas). */
+  const enviarLogo = async (file: File) => {
+    if (!tenantId) return;
+    if (!file.type.startsWith("image/")) return toast.error("Selecione uma imagem (PNG ou JPG)");
+    if (file.size > 2 * 1024 * 1024) return toast.error("Imagem muito grande (máximo 2 MB)");
+    setEnviandoLogo(true);
+    try {
+      const ext = (file.name.split(".").pop() || "png").toLowerCase();
+      const path = `logos/${tenantId}/logo-${Date.now()}.${ext}`;
+      const up = await supabase.storage.from("tenant-assets").upload(path, file, { upsert: true });
+      if (up.error) throw up.error;
+      const { data, error } = await supabase
+        .from("tenants")
+        .update({ logo_url: path })
+        .eq("id", tenantId)
+        .select("id");
+      if (error) throw error;
+      if (!data?.length) throw new Error("só o administrador da loja pode trocar o logo");
+      await qc.invalidateQueries({ queryKey: ["tenant-logo", tenantId] });
+      toast.success("Logo da loja atualizado");
+    } catch (e: any) {
+      toast.error("Não foi possível enviar o logo: " + (e?.message || "erro"));
+    } finally {
+      setEnviandoLogo(false);
+      if (logoInput.current) logoInput.current.value = "";
+    }
+  };
+
+  /** Guarda a frase da loja em tenants.settings.etiqueta_frase. */
+  const salvarFrase = async () => {
+    if (!tenantId) return;
+    setSalvandoFrase(true);
+    try {
+      const atual =
+        tenant?.settings && typeof tenant.settings === "object" ? (tenant.settings as object) : {};
+      const { data, error } = await supabase
+        .from("tenants")
+        .update({ settings: { ...atual, etiqueta_frase: frase.trim() } as any })
+        .eq("id", tenantId)
+        .select("id");
+      if (error) throw error;
+      if (!data?.length) throw new Error("só o administrador da loja pode trocar a frase");
+      await qc.invalidateQueries({ queryKey: ["tenant-logo", tenantId] });
+      await qc.invalidateQueries({ queryKey: ["tenant"] });
+      setFraseEdit(null);
+      toast.success("Frase salva");
+    } catch (e: any) {
+      toast.error("Não foi possível salvar a frase: " + (e?.message || "erro"));
+    } finally {
+      setSalvandoFrase(false);
+    }
+  };
 
   const { data: produtos = [], isLoading } = useQuery({
     queryKey: ["produtos-etiquetas", tenantId],
@@ -285,12 +331,27 @@ function Etiquetas() {
   );
 
   const { w: wMm, h: hMm } = parseTamanho(tamanho);
-  const isRolo = folha.startsWith("Rolo");
-  const pageSize = folha.startsWith("A4")
-    ? "A4"
-    : folha.startsWith("Carta")
-      ? "letter"
-      : `${wMm}mm ${hMm}mm`;
+  const folha = FOLHAS.find((f) => f.key === folhaKey) ?? FOLHAS[0];
+  const isRolo = folha.key === "Rolo";
+  const grade = calcGrade(folha, wMm, hMm);
+  const folhasNecessarias = Math.max(1, Math.ceil(totalEtiquetas / grade.porFolha));
+  const dadosDe = (l: Linha) => ({
+    nome: l.p.nome,
+    rotulo: l.rotulo,
+    codigo: l.codigo,
+    preco: l.p.preco_venda,
+  });
+  const propsCard = {
+    wMm,
+    hMm,
+    logoUrl,
+    storeName: tenant?.store_name,
+    frase,
+    showPreco,
+    showMarca,
+    furinho,
+    borda: !isRolo,
+  };
 
   const handlePrint = () => {
     if (printItems.length === 0) {
@@ -379,77 +440,171 @@ function Etiquetas() {
               Defina as cópias na lista de produtos abaixo para ver a prévia da folha.
             </p>
           ) : (
-            <div className="grid grid-cols-3 gap-2">
+            <div className="flex flex-wrap gap-3" data-testid="previa-etiquetas">
               {printItems.slice(0, 6).map(({ l, key }) => (
-                <div key={key} className="rounded border border-dashed border-[#D0D5DD] p-1">
-                  <EtiquetaCard
-                    l={l}
-                    logoUrl={logoUrl}
-                    storeName={tenant?.store_name}
-                    showPreco={showPreco}
-                    wMm={wMm}
-                    hMm={hMm}
-                  />
+                <div key={key} className="shadow-sm">
+                  <EtiquetaCard dados={dadosDe(l)} {...propsCard} />
                 </div>
               ))}
             </div>
           )}
         </V2Card>
 
-        <V2Card title="Imprimir">
-          <div className="space-y-3">
-            <div>
-              <label className="mb-1.5 block text-xs font-medium text-[#667085]">Modelo</label>
-              <Select value={folha} onValueChange={setFolha}>
-                <SelectTrigger className="h-[42px] rounded-lg border-[#E4E7EC]">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {FOLHAS.map((f) => (
-                    <SelectItem key={f} value={f}>
-                      {f}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+        <div className="space-y-4">
+          <V2Card title="Imprimir">
+            <div className="space-y-3">
+              <div>
+                <label className="mb-1.5 block text-xs font-medium text-[#667085]">Folha</label>
+                <Select value={folhaKey} onValueChange={setFolhaKey}>
+                  <SelectTrigger className="h-[42px] rounded-lg border-[#E4E7EC]">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {FOLHAS.map((f) => (
+                      <SelectItem key={f.key} value={f.key}>
+                        {f.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <label className="mb-1.5 block text-xs font-medium text-[#667085]">Tamanho</label>
+                <Select value={tamanho} onValueChange={setTamanho}>
+                  <SelectTrigger className="h-[42px] rounded-lg border-[#E4E7EC]">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {TAMANHOS.map((t) => (
+                      <SelectItem key={t} value={t}>
+                        {t}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 py-1">
+                <label className="flex cursor-pointer items-center gap-2 text-[13px] font-medium text-[#101828]">
+                  <Switch
+                    checked={showPreco}
+                    onCheckedChange={setShowPreco}
+                    data-testid="sw-preco"
+                  />{" "}
+                  Preço
+                </label>
+                <label className="flex cursor-pointer items-center gap-2 text-[13px] font-medium text-[#101828]">
+                  <Switch
+                    checked={showMarca}
+                    onCheckedChange={setShowMarca}
+                    data-testid="sw-marca"
+                  />{" "}
+                  Logo e frase
+                </label>
+                <label className="flex cursor-pointer items-center gap-2 text-[13px] font-medium text-[#101828]">
+                  <Switch checked={furinho} onCheckedChange={setFurinho} data-testid="sw-furinho" />{" "}
+                  Furinho
+                </label>
+              </div>
+              <div
+                className="rounded-lg bg-[#F6F7F9] px-3 py-2 text-[13px] text-[#344054]"
+                data-testid="resumo-folha"
+              >
+                {isRolo
+                  ? `Rolo • ${wMm}×${hMm} mm • uma etiqueta por vez`
+                  : `${folha.key} • ${wMm}×${hMm} mm • ${grade.cols}×${grade.rows} = ${grade.porFolha} por folha`}
+                {!isRolo && totalEtiquetas > 0 && (
+                  <>
+                    {" "}
+                    • {folhasNecessarias} folha{folhasNecessarias !== 1 ? "s" : ""}
+                  </>
+                )}
+              </div>
+              <div className="rounded-lg bg-[#EEF3FF] px-3 py-2.5 text-[13px] text-[#1A44B4]">
+                Aqui aparece só o que ainda não foi impresso. Depois de imprimir, o sistema pergunta
+                se saiu certo e tira da lista. Se saiu errado, é só reimprimir.
+              </div>
+              <Button
+                onClick={handlePrint}
+                disabled={totalEtiquetas === 0}
+                className="h-11 w-full rounded-lg bg-[#1A56DB] font-semibold text-white hover:bg-[#1A44B4]"
+              >
+                <IconPrinter className="mr-2 h-[17px] w-[17px]" stroke={1.8} /> Imprimir{" "}
+                {totalEtiquetas} etiquetas
+              </Button>
             </div>
-            <div>
-              <label className="mb-1.5 block text-xs font-medium text-[#667085]">Tamanho</label>
-              <Select value={tamanho} onValueChange={setTamanho}>
-                <SelectTrigger className="h-[42px] rounded-lg border-[#E4E7EC]">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {TAMANHOS.map((t) => (
-                    <SelectItem key={t} value={t}>
-                      {t}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+          </V2Card>
+
+          <V2Card title="Logo e frase da loja">
+            <div className="space-y-3">
+              <div className="flex items-center gap-3">
+                <div className="flex h-14 w-24 items-center justify-center overflow-hidden rounded-lg border border-[#E4E7EC] bg-white">
+                  {logoUrl ? (
+                    <img
+                      src={logoUrl}
+                      alt="Logo"
+                      className="h-full w-full object-contain"
+                      data-testid="logo-atual"
+                    />
+                  ) : (
+                    <span className="px-1 text-center text-[10px] text-[#667085]">sem logo</span>
+                  )}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <input
+                    ref={logoInput}
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    data-testid="logo-arquivo"
+                    onChange={(e) => {
+                      const f = e.target.files?.[0];
+                      if (f) void enviarLogo(f);
+                    }}
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={enviandoLogo}
+                    onClick={() => logoInput.current?.click()}
+                    className="h-9 rounded-lg text-[13px]"
+                  >
+                    {enviandoLogo ? "Enviando..." : logoUrl ? "Trocar logo" : "Enviar logo"}
+                  </Button>
+                  <p className="mt-1 text-[11px] text-[#667085]">
+                    PNG ou JPG, fundo branco ou transparente. Sem logo, sai o nome da loja.
+                  </p>
+                </div>
+              </div>
+              <div>
+                <label className="mb-1.5 block text-xs font-medium text-[#667085]">
+                  Frase da etiqueta
+                </label>
+                <Textarea
+                  rows={2}
+                  value={frase}
+                  onChange={(e) => setFraseEdit(e.target.value)}
+                  placeholder="Ex.: Realçar sua beleza e (Enter) elevar sua autoestima"
+                  data-testid="frase-etiqueta"
+                  className="rounded-lg border-[#E4E7EC] text-sm"
+                />
+                <div className="mt-2 flex items-center gap-3">
+                  <Button
+                    type="button"
+                    onClick={() => void salvarFrase()}
+                    disabled={salvandoFrase || fraseEdit === null || fraseEdit === fraseSalva}
+                    data-testid="salvar-frase"
+                    className="h-9 rounded-lg bg-[#1A56DB] text-[13px] text-white hover:bg-[#1A44B4]"
+                  >
+                    {salvandoFrase ? "Salvando..." : "Salvar frase"}
+                  </Button>
+                  <span className="text-[11px] text-[#667085]">
+                    Vale para todas as etiquetas desta loja.
+                  </span>
+                </div>
+              </div>
             </div>
-            <div className="flex items-center gap-5 py-1">
-              <label className="flex cursor-pointer items-center gap-2 text-[13px] font-medium text-[#101828]">
-                <Switch checked={showPreco} onCheckedChange={setShowPreco} /> Preço
-              </label>
-              <label className="flex cursor-pointer items-center gap-2 text-[13px] font-medium text-[#101828]">
-                <Switch checked={showMarca} onCheckedChange={setShowMarca} /> Marca
-              </label>
-            </div>
-            <div className="rounded-lg bg-[#EEF3FF] px-3 py-2.5 text-[13px] text-[#1A44B4]">
-              Aqui aparece só o que ainda não foi impresso. Depois de imprimir, o sistema pergunta
-              se saiu certo e tira da lista. Se saiu errado, é só reimprimir.
-            </div>
-            <Button
-              onClick={handlePrint}
-              disabled={totalEtiquetas === 0}
-              className="h-11 w-full rounded-lg bg-[#1A56DB] font-semibold text-white hover:bg-[#1A44B4]"
-            >
-              <IconPrinter className="mr-2 h-[17px] w-[17px]" stroke={1.8} /> Imprimir{" "}
-              {totalEtiquetas} etiquetas
-            </Button>
-          </div>
-        </V2Card>
+          </V2Card>
+        </div>
       </div>
 
       {/* 2. FILA DE IMPRESSÃO */}
@@ -693,15 +848,7 @@ function Etiquetas() {
       <div className="hidden print:block etiquetas-print">
         <div className="etiquetas-print-grid">
           {printItems.map(({ l, key }) => (
-            <EtiquetaCard
-              key={key}
-              l={l}
-              logoUrl={logoUrl}
-              storeName={tenant?.store_name}
-              showPreco={showPreco}
-              wMm={wMm}
-              hMm={hMm}
-            />
+            <EtiquetaCard key={key} dados={dadosDe(l)} {...propsCard} />
           ))}
         </div>
       </div>
@@ -737,90 +884,21 @@ function Etiquetas() {
 
       <style>{`
         @media print {
-          @page { size: ${isRolo ? `${wMm}mm ${hMm}mm` : pageSize}; margin: ${isRolo ? "0" : "6mm"}; }
-          body { background: #fff !important; }
+          @page { size: ${isRolo ? `${wMm}mm ${hMm}mm` : folha.pageSize}; margin: ${isRolo ? "0" : `${MARGEM_FOLHA}mm`}; }
+          html, body { margin: 0 !important; padding: 0 !important; background: #fff !important; }
           body * { visibility: hidden !important; }
           .etiquetas-print, .etiquetas-print * { visibility: visible !important; }
+          .etiquetas-print * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
           .etiquetas-print { position: absolute; left: 0; top: 0; width: 100%; }
           .etiquetas-print-grid {
             display: grid;
-            grid-template-columns: ${isRolo ? "1fr" : `repeat(auto-fill, ${wMm}mm)`};
-            gap: ${isRolo ? "0" : "2mm"};
-            justify-content: center;
+            grid-template-columns: repeat(${isRolo ? 1 : grade.cols}, ${wMm}mm);
+            grid-auto-rows: ${hMm}mm;
+            gap: ${isRolo ? "0" : `${ESPACO_ENTRE}mm`};
+            justify-content: ${isRolo ? "start" : "center"};
           }
-          .etiqueta-print-card { width: ${wMm}mm; height: ${hMm}mm; page-break-inside: avoid; break-inside: avoid; }
         }
       `}</style>
-    </div>
-  );
-}
-
-function EtiquetaCard({
-  l,
-  logoUrl,
-  storeName,
-  showPreco,
-  wMm,
-  hMm,
-}: {
-  l: Linha;
-  logoUrl: string | null;
-  storeName?: string;
-  showPreco: boolean;
-  wMm: number;
-  hMm: number;
-}) {
-  return (
-    <div
-      className="etiqueta-print-card bg-white border border-slate-300 flex flex-col items-center justify-between text-center overflow-hidden"
-      style={{ padding: "1.5mm" }}
-    >
-      {logoUrl ? (
-        <img
-          src={logoUrl}
-          alt={storeName || "Logo"}
-          crossOrigin="anonymous"
-          style={{
-            maxHeight: `${Math.max(4, hMm * 0.16)}mm`,
-            maxWidth: "80%",
-            objectFit: "contain",
-          }}
-        />
-      ) : null}
-
-      <div
-        className="font-semibold leading-tight uppercase"
-        style={{
-          fontSize: `${Math.max(6, Math.min(9, wMm * 0.16))}pt`,
-          overflow: "hidden",
-          display: "-webkit-box",
-          WebkitLineClamp: 2,
-          WebkitBoxOrient: "vertical",
-        }}
-      >
-        {l.p.nome}
-      </div>
-
-      {l.rotulo && (
-        <div
-          className="font-bold leading-none"
-          style={{ fontSize: `${Math.max(7, Math.min(10, wMm * 0.2))}pt` }}
-        >
-          {l.rotulo}
-        </div>
-      )}
-
-      {l.codigo && (
-        <div style={{ width: "90%" }}>
-          <Barcode value={l.codigo} />
-        </div>
-      )}
-
-      {showPreco && (
-        <div className="font-semibold" style={{ fontSize: `${Math.max(9, wMm * 0.28)}pt` }}>
-          {brl(l.p.preco_venda)}
-        </div>
-      )}
     </div>
   );
 }
