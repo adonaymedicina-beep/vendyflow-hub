@@ -48,6 +48,7 @@ import {
   MARGEM_FOLHA,
   TAMANHOS,
   calcGrade,
+  margemAdesiva,
   fraseInicial,
   logoPrecisaAssinar,
   parseTamanho,
@@ -126,11 +127,27 @@ function Etiquetas() {
   const { tenantId } = useTenant();
   const [search, setSearch] = useState("");
   const [copias, setCopias] = useState<Record<string, number>>({});
-  const [tamanho, setTamanho] = useState(TAMANHOS[1]);
+  const [tamanho, setTamanho] = useState("40×60 mm");
   const [folhaKey, setFolhaKey] = useState<string>(FOLHAS[0].key);
   const [showPreco, setShowPreco] = useState(true);
   const [showMarca, setShowMarca] = useState(true);
   const [furinho, setFurinho] = useState(true);
+  // ajuste fino do alinhamento na folha adesiva (mm), lembrado neste navegador
+  const [ajuste, setAjuste] = useState<{ x: number; y: number }>(() => {
+    try {
+      const j = JSON.parse(localStorage.getItem("etiquetas:ajuste-adesiva") || "{}");
+      return { x: Number(j.x) || 0, y: Number(j.y) || 0 };
+    } catch {
+      return { x: 0, y: 0 };
+    }
+  });
+  useEffect(() => {
+    try {
+      localStorage.setItem("etiquetas:ajuste-adesiva", JSON.stringify(ajuste));
+    } catch {
+      /* navegador sem armazenamento */
+    }
+  }, [ajuste]);
   const [fraseEdit, setFraseEdit] = useState<string | null>(null);
   const [enviandoLogo, setEnviandoLogo] = useState(false);
   const [salvandoFrase, setSalvandoFrase] = useState(false);
@@ -330,9 +347,22 @@ function Etiquetas() {
     [fila, copias],
   );
 
-  const { w: wMm, h: hMm } = parseTamanho(tamanho);
   const folha = FOLHAS.find((f) => f.key === folhaKey) ?? FOLHAS[0];
+  const isAdesiva = !!folha.adesiva;
+  // na folha adesiva a etiqueta é sempre a da própria folha
+  const { w: wMm, h: hMm } = isAdesiva
+    ? { w: folha.adesiva!.w, h: folha.adesiva!.h }
+    : parseTamanho(tamanho);
   const isRolo = folha.key === "Rolo";
+  const folgaAdesiva = margemAdesiva(folha);
+  const paginasAdesiva = useMemo(() => {
+    if (!isAdesiva) return [];
+    const porFolha = folha.adesiva!.cols * folha.adesiva!.rows;
+    const out: (typeof printItems)[] = [];
+    for (let i = 0; i < printItems.length; i += porFolha)
+      out.push(printItems.slice(i, i + porFolha));
+    return out;
+  }, [isAdesiva, printItems, folha]);
   const grade = calcGrade(folha, wMm, hMm);
   const folhasNecessarias = Math.max(1, Math.ceil(totalEtiquetas / grade.porFolha));
   const dadosDe = (l: Linha) => ({
@@ -350,7 +380,7 @@ function Etiquetas() {
     showPreco,
     showMarca,
     furinho,
-    borda: !isRolo,
+    borda: !isRolo && !isAdesiva,
   };
 
   const handlePrint = () => {
@@ -470,7 +500,11 @@ function Etiquetas() {
               </div>
               <div>
                 <label className="mb-1.5 block text-xs font-medium text-[#667085]">Tamanho</label>
-                <Select value={tamanho} onValueChange={setTamanho}>
+                <Select
+                  value={isAdesiva ? `${wMm}×${hMm} mm` : tamanho}
+                  onValueChange={setTamanho}
+                  disabled={isAdesiva}
+                >
                   <SelectTrigger className="h-[42px] rounded-lg border-[#E4E7EC]">
                     <SelectValue />
                   </SelectTrigger>
@@ -505,13 +539,58 @@ function Etiquetas() {
                   Furinho
                 </label>
               </div>
+              {isAdesiva && (
+                <div
+                  className="rounded-lg border border-[#E4E7EC] p-3"
+                  data-testid="ajuste-adesiva"
+                >
+                  <p className="mb-2 text-xs font-medium text-[#667085]">
+                    Ajuste fino do alinhamento (mm). Se a impressão sair deslocada em relação às
+                    etiquetas, corrija aqui.
+                  </p>
+                  <div className="flex gap-3">
+                    <label className="flex-1 text-xs text-[#667085]">
+                      Horizontal
+                      <Input
+                        type="number"
+                        step="0.5"
+                        value={ajuste.x}
+                        onChange={(e) =>
+                          setAjuste((a) => ({ ...a, x: Number(e.target.value) || 0 }))
+                        }
+                        data-testid="ajuste-x"
+                        className="mt-1 h-9"
+                      />
+                    </label>
+                    <label className="flex-1 text-xs text-[#667085]">
+                      Vertical
+                      <Input
+                        type="number"
+                        step="0.5"
+                        value={ajuste.y}
+                        onChange={(e) =>
+                          setAjuste((a) => ({ ...a, y: Number(e.target.value) || 0 }))
+                        }
+                        data-testid="ajuste-y"
+                        className="mt-1 h-9"
+                      />
+                    </label>
+                  </div>
+                  <p className="mt-2 text-[11px] text-[#667085]">
+                    Positivo move para a direita / para baixo. Imprima em "tamanho real" (100%), sem
+                    ajustar à página.
+                  </p>
+                </div>
+              )}
               <div
                 className="rounded-lg bg-[#F6F7F9] px-3 py-2 text-[13px] text-[#344054]"
                 data-testid="resumo-folha"
               >
                 {isRolo
                   ? `Rolo • ${wMm}×${hMm} mm • uma etiqueta por vez`
-                  : `${folha.key} • ${wMm}×${hMm} mm • ${grade.cols}×${grade.rows} = ${grade.porFolha} por folha`}
+                  : isAdesiva
+                    ? `Adesiva 9022 • ${wMm}×${hMm} mm • ${grade.cols}×${grade.rows} = ${grade.porFolha} por folha`
+                    : `${folha.key} • ${wMm}×${hMm} mm • ${grade.cols}×${grade.rows} = ${grade.porFolha} por folha`}
                 {!isRolo && totalEtiquetas > 0 && (
                   <>
                     {" "}
@@ -847,9 +926,37 @@ function Etiquetas() {
       {/* FOLHA DE IMPRESSÃO (renderizada só na impressão) */}
       <div className="hidden print:block etiquetas-print">
         <div className="etiquetas-print-grid">
-          {printItems.map(({ l, key }) => (
-            <EtiquetaCard key={key} dados={dadosDe(l)} {...propsCard} />
-          ))}
+          {isAdesiva
+            ? paginasAdesiva.map((pg, i) => (
+                <div
+                  key={i}
+                  className="etq-pagina-adesiva"
+                  style={{
+                    width: `${folha.w}mm`,
+                    height: `${folha.h - 0.5}mm`,
+                    boxSizing: "border-box",
+                    paddingLeft: `${folgaAdesiva.left + ajuste.x}mm`,
+                    paddingTop: `${folgaAdesiva.top + ajuste.y}mm`,
+                    breakAfter: i < paginasAdesiva.length - 1 ? "page" : "auto",
+                    overflow: "hidden",
+                  }}
+                >
+                  <div
+                    style={{
+                      display: "grid",
+                      gridTemplateColumns: `repeat(${grade.cols}, ${wMm}mm)`,
+                      gridAutoRows: `${hMm}mm`,
+                    }}
+                  >
+                    {pg.map(({ l, key }) => (
+                      <EtiquetaCard key={key} dados={dadosDe(l)} {...propsCard} />
+                    ))}
+                  </div>
+                </div>
+              ))
+            : printItems.map(({ l, key }) => (
+                <EtiquetaCard key={key} dados={dadosDe(l)} {...propsCard} />
+              ))}
         </div>
       </div>
 
@@ -884,14 +991,14 @@ function Etiquetas() {
 
       <style>{`
         @media print {
-          @page { size: ${isRolo ? `${wMm}mm ${hMm}mm` : folha.pageSize}; margin: ${isRolo ? "0" : `${MARGEM_FOLHA}mm`}; }
+          @page { size: ${isRolo ? `${wMm}mm ${hMm}mm` : folha.pageSize}; margin: ${isRolo || isAdesiva ? "0" : `${MARGEM_FOLHA}mm`}; }
           html, body { margin: 0 !important; padding: 0 !important; background: #fff !important; }
           body * { visibility: hidden !important; }
           .etiquetas-print, .etiquetas-print * { visibility: visible !important; }
           .etiquetas-print * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
           .etiquetas-print { position: absolute; left: 0; top: 0; width: 100%; }
           .etiquetas-print-grid {
-            display: grid;
+            display: ${isAdesiva ? "block" : "grid"};
             grid-template-columns: repeat(${isRolo ? 1 : grade.cols}, ${wMm}mm);
             grid-auto-rows: ${hMm}mm;
             gap: ${isRolo ? "0" : `${ESPACO_ENTRE}mm`};

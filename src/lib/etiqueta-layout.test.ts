@@ -3,6 +3,7 @@ import {
   FOLHAS,
   calcGrade,
   escalaEtiqueta,
+  margemAdesiva,
   fraseInicial,
   FRASE_LUPINK,
   logoPrecisaAssinar,
@@ -38,6 +39,13 @@ describe("perfil e escala", () => {
     expect(perfilEtiqueta(50, 30)).toBe("horizontal");
     expect(perfilEtiqueta(100, 50)).toBe("horizontal");
     expect(perfilEtiqueta(33, 22)).toBe("mini");
+    expect(perfilEtiqueta(31, 17)).toBe("adesiva");
+  });
+  it("folha adesiva 9022: 6×16 = 96, grade centralizada", () => {
+    const f = folha("Adesiva");
+    expect(calcGrade(f, 31, 17)).toEqual({ cols: 6, rows: 16, porFolha: 96 });
+    expect(margemAdesiva(f)).toEqual({ left: 12, top: 12.5 });
+    expect(escalaEtiqueta(31, 17)).toBe(1);
   });
   it("40×60 tem escala 1", () => {
     expect(escalaEtiqueta(40, 60)).toBe(1);

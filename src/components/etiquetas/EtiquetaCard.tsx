@@ -432,6 +432,70 @@ export function EtiquetaCard({
     );
   }
 
+  if (perfil === "adesiva") {
+    // 31×17: só nome, código de barras e preço (folha adesiva, sem contorno)
+    return (
+      <div style={caixa} data-testid="etq-card">
+        <div
+          style={{
+            height: "100%",
+            padding: `${0.7 * s}mm ${1 * s}mm`,
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            justifyContent: "space-between",
+            boxSizing: "border-box",
+          }}
+        >
+          <div
+            data-testid="etq-nome"
+            style={{
+              fontSize: `${5.2 * s}pt`,
+              fontWeight: 700,
+              textAlign: "center",
+              lineHeight: 1.05,
+              textTransform: "uppercase",
+              overflow: "hidden",
+              display: "-webkit-box",
+              WebkitLineClamp: 2,
+              WebkitBoxOrient: "vertical",
+              overflowWrap: "anywhere",
+              maxWidth: "100%",
+            }}
+          >
+            {dados.nome}
+          </div>
+          {dados.codigo ? (
+            <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
+              <BarcodeSvg value={dados.codigo} wMm={26 * s} hMm={5.4 * s} />
+              <div
+                style={{
+                  fontSize: `${4.4 * s}pt`,
+                  fontFamily: "'Courier New', monospace",
+                  letterSpacing: "0.5px",
+                  lineHeight: 1.1,
+                  marginTop: `${0.2 * s}mm`,
+                }}
+              >
+                {dados.codigo}
+              </div>
+            </div>
+          ) : (
+            <div style={{ fontSize: `${5 * s}pt`, color: "#555" }}>sem código</div>
+          )}
+          {showPreco && (
+            <div
+              data-testid="etq-preco"
+              style={{ fontSize: `${9 * s}pt`, fontWeight: 800, lineHeight: 1 }}
+            >
+              R$ {precoSemSimbolo(dados.preco)}
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
   // mini (33×22): só o essencial
   return (
     <div style={caixa} data-testid="etq-card">

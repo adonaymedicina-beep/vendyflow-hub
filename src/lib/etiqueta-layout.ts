@@ -4,12 +4,14 @@
  */
 
 export type Folha = {
-  key: "A4" | "A5" | "Carta" | "Rolo";
+  key: "A4" | "A5" | "Carta" | "Rolo" | "Adesiva";
   label: string;
   /** valor do CSS @page size (folhas); o rolo usa o tamanho da própria etiqueta */
   pageSize: string;
   w: number;
   h: number;
+  /** folha de etiquetas adesivas pré-cortadas: célula fixa, sem espaço entre elas */
+  adesiva?: { w: number; h: number; cols: number; rows: number };
 };
 
 export const FOLHAS: Folha[] = [
@@ -17,9 +19,17 @@ export const FOLHAS: Folha[] = [
   { key: "A5", label: "A5 (148×210)", pageSize: "A5", w: 148, h: 210 },
   { key: "Carta", label: "Carta (216×279)", pageSize: "letter", w: 216, h: 279 },
   { key: "Rolo", label: "Rolo contínuo", pageSize: "", w: 0, h: 0 },
+  {
+    key: "Adesiva",
+    label: "A4 adesiva 9022 (31×17 · 96 por folha)",
+    pageSize: "A4",
+    w: 210,
+    h: 297,
+    adesiva: { w: 31, h: 17, cols: 6, rows: 16 },
+  },
 ];
 
-export const TAMANHOS = ["33×22 mm", "40×60 mm", "50×30 mm", "60×40 mm", "100×50 mm"];
+export const TAMANHOS = ["31×17 mm", "33×22 mm", "40×60 mm", "50×30 mm", "60×40 mm", "100×50 mm"];
 
 /** margem da folha e espaço entre etiquetas (mm) */
 export const MARGEM_FOLHA = 3;
@@ -33,6 +43,10 @@ export function parseTamanho(t: string): { w: number; h: number } {
 /** Quantas colunas e linhas cabem na folha (mínimo 1 de cada). */
 export function calcGrade(folha: Folha, wMm: number, hMm: number) {
   if (folha.key === "Rolo") return { cols: 1, rows: 1, porFolha: 1 };
+  if (folha.adesiva) {
+    const { cols, rows } = folha.adesiva;
+    return { cols, rows, porFolha: cols * rows };
+  }
   const cols = Math.max(
     1,
     Math.floor((folha.w - 2 * MARGEM_FOLHA + ESPACO_ENTRE) / (wMm + ESPACO_ENTRE)),
@@ -44,11 +58,19 @@ export function calcGrade(folha: Folha, wMm: number, hMm: number) {
   return { cols, rows, porFolha: cols * rows };
 }
 
-export type Perfil = "vertical" | "horizontal" | "mini";
+/** Folga até a primeira célula da folha adesiva, com a grade centralizada no papel. */
+export function margemAdesiva(folha: Folha) {
+  const a = folha.adesiva;
+  if (!a) return { left: 0, top: 0 };
+  return { left: (folha.w - a.cols * a.w) / 2, top: (folha.h - a.rows * a.h) / 2 };
+}
+
+export type Perfil = "vertical" | "horizontal" | "mini" | "adesiva";
 
 /** Em pé (40×60), deitada (60×40, 50×30, 100×50) ou minúscula (33×22). */
 export function perfilEtiqueta(wMm: number, hMm: number): Perfil {
   if (hMm >= wMm * 1.2) return "vertical";
+  if (hMm < 20) return "adesiva"; // 31×17: só nome, código de barras e preço
   if (hMm < 26) return "mini";
   return "horizontal";
 }
@@ -58,6 +80,7 @@ export function escalaEtiqueta(wMm: number, hMm: number): number {
   const p = perfilEtiqueta(wMm, hMm);
   if (p === "vertical") return Math.min(wMm / 40, hMm / 60);
   if (p === "horizontal") return Math.min(wMm / 60, hMm / 40);
+  if (p === "adesiva") return Math.min(wMm / 31, hMm / 17);
   return Math.min(wMm / 33, hMm / 22);
 }
 
