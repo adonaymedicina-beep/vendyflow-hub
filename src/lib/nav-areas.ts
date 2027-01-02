@@ -151,7 +151,6 @@ export const NAV_AREAS: NavArea[] = [
       { titulo: "Descontos", href: "/app/configuracoes/descontos" },
       { titulo: "Importação", href: "/app/importacao" },
       { titulo: "Backups", href: "/app/backups" },
-      { titulo: "Assinatura", href: "/app/configuracoes/cancelamento" },
     ],
   },
   {

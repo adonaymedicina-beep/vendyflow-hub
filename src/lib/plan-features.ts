@@ -10,10 +10,6 @@
  *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
  */
 
-import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
-import { useTenant } from "@/hooks/use-tenant";
-
 export type PlanFeature =
   | "pdv"
   | "estoque"
@@ -32,55 +28,14 @@ export type PlanFeature =
   | "produtos_limit"
   | "usuarios_limit";
 
-// Libera todas as features fora de produção (preview/dev da Lovable, localhost).
-// Em produção real (vendy360.com.br) isto é false e o gate por plano volta a valer.
-const PREVIEW_UNLOCK: boolean = (() => {
-  if (import.meta.env.VITE_PREVIEW_UNLOCK === "true") return true;
-  if (import.meta.env.DEV) return true;
-  if (typeof window !== "undefined") {
-    const h = window.location.hostname;
-    if (h === "localhost" || h === "127.0.0.1") {
-      return true;
-    }
-  }
-  return false;
-})();
+// Não há mais planos: todas as funções estão liberadas e não existe limite.
+const LIBERADO = { data: true, isLoading: false } as const;
+const SEM_LIMITE = { data: null as number | null, isLoading: false } as const;
 
-export function useFeature(feature: PlanFeature) {
-  const { tenantId } = useTenant();
-
-  return useQuery({
-    queryKey: ["feature", tenantId, feature, PREVIEW_UNLOCK],
-    queryFn: async () => {
-      if (PREVIEW_UNLOCK) return true;
-      if (!tenantId) return false;
-      const { data, error } = await supabase.rpc("check_feature", {
-        _tenant_id: tenantId,
-        _feature: feature,
-      });
-      if (error) throw error;
-      return !!data;
-    },
-    enabled: PREVIEW_UNLOCK || !!tenantId,
-    staleTime: 60_000,
-  });
+export function useFeature(_feature: PlanFeature) {
+  return LIBERADO;
 }
 
-export function useFeatureLimit(feature: PlanFeature) {
-  const { tenantId } = useTenant();
-  return useQuery({
-    queryKey: ["feature-limit", tenantId, feature, PREVIEW_UNLOCK],
-    queryFn: async () => {
-      if (PREVIEW_UNLOCK) return 999999;
-      if (!tenantId) return null;
-      const { data, error } = await supabase.rpc("get_feature_limit", {
-        _tenant_id: tenantId,
-        _feature: feature,
-      });
-      if (error) throw error;
-      return data as number | null;
-    },
-    enabled: PREVIEW_UNLOCK || !!tenantId,
-    staleTime: 60_000,
-  });
+export function useFeatureLimit(_feature: PlanFeature) {
+  return SEM_LIMITE;
 }

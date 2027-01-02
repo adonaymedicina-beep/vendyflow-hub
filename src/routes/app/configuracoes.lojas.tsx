@@ -27,7 +27,6 @@ import {
   DialogFooter,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Lock } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/app/configuracoes/lojas")({
@@ -222,16 +221,6 @@ function LojasPage() {
           </Dialog>
         }
       />
-
-      {!isMultiLoja && lojasList.length >= 1 && (
-        <div className="flex items-center gap-3 rounded-lg bg-[#FFFAEB] px-4 py-3 text-sm text-[#B54708]">
-          <Lock className="h-4 w-4 shrink-0" />
-          <span>
-            <b>Multi-loja é exclusivo do plano Empresarial.</b> Faça upgrade para cadastrar mais
-            unidades.
-          </span>
-        </div>
-      )}
 
       <div className="grid items-start gap-4 lg:grid-cols-[1.6fr_1fr]">
         <V2Card

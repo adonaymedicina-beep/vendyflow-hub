@@ -57,11 +57,8 @@ export function useTenant() {
     refetchOnWindowFocus: false,
   });
 
-  const checkFeature = (feature: string) => {
-    if (!tenant?.features) return false;
-    const features = tenant.features as Record<string, any>;
-    return !!features[feature];
-  };
+  // Não há mais planos: todas as funções estão liberadas para toda loja.
+  const checkFeature = (_feature: string) => true;
 
   return {
     tenantId: tenant?.id,

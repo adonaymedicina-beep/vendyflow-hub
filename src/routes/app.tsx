@@ -10,7 +10,6 @@ import { useEffect, useRef, useState } from "react";
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { AppSidebar } from "@/components/layout/AppSidebar";
-import { TrialBanner } from "@/components/TrialBanner";
 import { supabase } from "@/integrations/supabase/client";
 import { IconMenu2, IconX } from "@tabler/icons-react";
 import { Logo } from "@/components/Logo";
@@ -22,7 +21,6 @@ import { CommandPalette } from "@/components/layout/CommandPalette";
 import { PALETTE_ITEMS } from "@/lib/command-palette-items";
 import { verifyServerSession } from "@/lib/auth-ssr.functions";
 import { can, resourceForPath, type Role } from "@/lib/permissions";
-import { BILLING_ENFORCED } from "@/lib/billing-config";
 
 export const Route = createFileRoute("/app")({
   beforeLoad: async ({ location }) => {
@@ -76,25 +74,6 @@ export const Route = createFileRoute("/app")({
       const resource = resourceForPath(location.pathname);
       if (resource && !can(member.role as Role, resource)) {
         throw redirect({ to: "/app", search: { denied: resource } });
-      }
-    }
-
-    if (BILLING_ENFORCED && !isPlatformAdmin) {
-      const now = Date.now();
-      const subAtiva = !!(
-        ctx.subscription_status &&
-        (["active", "trialing"].includes(ctx.subscription_status) ||
-          (ctx.subscription_status === "canceling" &&
-            ctx.current_period_end &&
-            new Date(ctx.current_period_end).getTime() > now))
-      );
-      const trialAtivo = !!(
-        !subAtiva &&
-        ctx.trial_ends_at &&
-        new Date(ctx.trial_ends_at).getTime() > now
-      );
-      if (!subAtiva && !trialAtivo) {
-        throw redirect({ to: "/checkout", search: { plano: undefined, ciclo: undefined } });
       }
     }
   },
@@ -223,9 +202,6 @@ function AppLayout() {
             <div className="w-9" />
           </header>
 
-          <div className="shrink-0 px-4 sm:px-5 lg:px-8 pt-3 max-w-[2000px] w-full mx-auto">
-            <TrialBanner />
-          </div>
           <main className="flex-1 overflow-y-auto">
             <div className="app-typography p-4 sm:p-5 lg:px-8 lg:py-5 max-w-[2000px] mx-auto">
               <div className="mb-4 flex items-end">
