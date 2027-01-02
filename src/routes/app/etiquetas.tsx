@@ -49,6 +49,7 @@ import {
   TAMANHOS,
   calcGrade,
   margemAdesiva,
+  folhaDaCategoria,
   fraseInicial,
   logoPrecisaAssinar,
   parseTamanho,
@@ -73,6 +74,7 @@ type Produto = {
   sku: string | null;
   ean: string | null;
   preco_venda: number | null;
+  categoria_id: string | null;
   produto_variantes: Variante[] | null;
 };
 
@@ -153,10 +155,14 @@ function Etiquetas() {
   const [salvandoFrase, setSalvandoFrase] = useState(false);
   const logoInput = useRef<HTMLInputElement>(null);
   const [mostrarTodas, setMostrarTodas] = useState(false);
+  // "todas" | "sem" | id da categoria
+  const [categoriaSel, setCategoriaSel] = useState<string>("todas");
   const [confirmar, setConfirmar] = useState(false);
   const [salvando, setSalvando] = useState(false);
   const qc = useQueryClient();
   const preencheu = useRef(false);
+  // folha escolhida à mão: volta para ela ao sair de uma categoria com formato próprio
+  const folhaManual = useRef<string>(FOLHAS[0].key);
 
   const { data: tenant } = useQuery({
     queryKey: ["tenant-logo", tenantId],
@@ -251,7 +257,7 @@ function Etiquetas() {
       const { data, error } = await supabase
         .from("produtos")
         .select(
-          "id, nome, sku, ean, preco_venda, produto_variantes(id, nome, cor, tamanho, estoque, ean, etiquetas_pendentes)",
+          "id, nome, sku, ean, preco_venda, categoria_id, produto_variantes(id, nome, cor, tamanho, estoque, ean, etiquetas_pendentes)",
         )
         .eq("tenant_id", tenantId!)
         .eq("ativo", true)
@@ -262,6 +268,25 @@ function Etiquetas() {
       return data as Produto[];
     },
   });
+
+  const { data: categorias = [] } = useQuery({
+    queryKey: ["categorias-etiquetas", tenantId],
+    enabled: !!tenantId,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("categorias")
+        .select("id, nome")
+        .eq("tenant_id", tenantId!)
+        .order("nome");
+      if (error) throw error;
+      return (data ?? []) as { id: string; nome: string }[];
+    },
+  });
+  const escolhasCategoria = useMemo(() => {
+    const st =
+      tenant?.settings && typeof tenant.settings === "object" ? (tenant.settings as any) : {};
+    return (st.etiqueta_categoria_folha ?? {}) as Record<string, string>;
+  }, [tenant]);
 
   const linhas = useMemo(() => montarLinhas(produtos), [produtos]);
   const pendentesTotal = useMemo(() => linhas.reduce((n, l) => n + l.pendentes, 0), [linhas]);
@@ -280,10 +305,27 @@ function Etiquetas() {
     if (Object.keys(ini).length) setCopias(ini);
   }, [isLoading, linhas]);
 
+  const daCategoria = (l: Linha) =>
+    categoriaSel === "todas"
+      ? true
+      : categoriaSel === "sem"
+        ? !l.p.categoria_id
+        : l.p.categoria_id === categoriaSel;
+  const porCategoria = useMemo(() => visiveis.filter(daCategoria), [visiveis, categoriaSel]);
+  // quantas peças faltam etiquetar em cada categoria (para os botões)
+  const contagemCategoria = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const l of visiveis) {
+      const k = l.p.categoria_id ?? "sem";
+      m.set(k, (m.get(k) ?? 0) + (mostrarTodas ? Math.max(l.pendentes, l.estoque) : l.pendentes));
+    }
+    return m;
+  }, [visiveis, mostrarTodas]);
+
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    if (!q) return visiveis;
-    return visiveis.filter(
+    if (!q) return porCategoria;
+    return porCategoria.filter(
       (l) =>
         l.p.nome.toLowerCase().includes(q) ||
         (l.p.sku || "").toLowerCase().includes(q) ||
@@ -291,7 +333,44 @@ function Etiquetas() {
         (l.codigo || "").includes(q) ||
         (l.p.ean || "").includes(q),
     );
-  }, [visiveis, search]);
+  }, [porCategoria, search]);
+
+  /** Escolhe a categoria: a fila passa a ter só ela e a folha vira a padrão dessa categoria. */
+  const escolherCategoria = (id: string) => {
+    setCategoriaSel(id);
+    const fila: Record<string, number> = {};
+    for (const l of visiveis) {
+      const k = l.p.categoria_id ?? "sem";
+      if (id !== "todas" && k !== id) continue;
+      const n = mostrarTodas ? Math.max(l.pendentes, l.estoque) : l.pendentes;
+      if (l.codigo && n > 0) fila[l.id] = n;
+    }
+    setCopias(fila);
+    const nome = categorias.find((c) => c.id === id)?.nome;
+    const f = id === "todas" || id === "sem" ? null : folhaDaCategoria(id, nome, escolhasCategoria);
+    setFolhaKey(f ?? folhaManual.current);
+  };
+
+  const salvarFolhaCategoria = async (catId: string, chave: string) => {
+    if (!tenantId) return;
+    try {
+      const atual =
+        tenant?.settings && typeof tenant.settings === "object" ? (tenant.settings as any) : {};
+      const novo = { ...(atual.etiqueta_categoria_folha ?? {}), [catId]: chave };
+      const { data, error } = await supabase
+        .from("tenants")
+        .update({ settings: { ...atual, etiqueta_categoria_folha: novo } as any })
+        .eq("id", tenantId)
+        .select("id");
+      if (error) throw error;
+      if (!data?.length) throw new Error("só o administrador da loja pode mudar isso");
+      await qc.invalidateQueries({ queryKey: ["tenant-logo", tenantId] });
+      setFolhaKey(chave);
+      toast.success("Formato da categoria salvo");
+    } catch (e: any) {
+      toast.error("Não foi possível salvar: " + (e?.message || "erro"));
+    }
+  };
 
   const setCopiaValor = (id: string, val: number) => {
     const n = Math.max(0, Math.floor(val || 0));
@@ -485,7 +564,13 @@ function Etiquetas() {
             <div className="space-y-3">
               <div>
                 <label className="mb-1.5 block text-xs font-medium text-[#667085]">Folha</label>
-                <Select value={folhaKey} onValueChange={setFolhaKey}>
+                <Select
+                  value={folhaKey}
+                  onValueChange={(v) => {
+                    folhaManual.current = v;
+                    setFolhaKey(v);
+                  }}
+                >
                   <SelectTrigger className="h-[42px] rounded-lg border-[#E4E7EC]">
                     <SelectValue />
                   </SelectTrigger>
@@ -831,6 +916,62 @@ function Etiquetas() {
               className="h-10 rounded-lg border-[#E4E7EC] pl-9 text-sm"
             />
           </div>
+        </div>
+        <div
+          className="flex flex-wrap items-center gap-2 border-b border-[#E4E7EC] px-4 py-3"
+          data-testid="categorias-etiquetas"
+        >
+          <span className="text-xs font-medium text-[#667085]">Categoria:</span>
+          {[
+            { id: "todas", nome: "Todas", n: pendentesTotal },
+            ...categorias
+              .filter((c) => (contagemCategoria.get(c.id) ?? 0) > 0 || categoriaSel === c.id)
+              .map((c) => ({ id: c.id, nome: c.nome, n: contagemCategoria.get(c.id) ?? 0 })),
+            ...((contagemCategoria.get("sem") ?? 0) > 0
+              ? [{ id: "sem", nome: "Sem categoria", n: contagemCategoria.get("sem") ?? 0 }]
+              : []),
+          ].map((c) => (
+            <button
+              key={c.id}
+              type="button"
+              data-testid={`cat-${c.id}`}
+              onClick={() => escolherCategoria(c.id)}
+              className={cn(
+                "rounded-full border px-3 py-1 text-xs font-semibold transition-colors",
+                categoriaSel === c.id
+                  ? "border-[#1A56DB] bg-[#EEF3FF] text-[#1A44B4]"
+                  : "border-[#E4E7EC] bg-white text-[#475467] hover:bg-[#F6F7F9]",
+              )}
+            >
+              {c.nome} ({c.n})
+            </button>
+          ))}
+          {categoriaSel !== "todas" && categoriaSel !== "sem" && (
+            <div className="ml-auto flex items-center gap-2">
+              <span className="text-xs text-[#667085]">Etiqueta desta categoria:</span>
+              <Select
+                value={
+                  folhaDaCategoria(
+                    categoriaSel,
+                    categorias.find((c) => c.id === categoriaSel)?.nome,
+                    escolhasCategoria,
+                  ) ?? folhaKey
+                }
+                onValueChange={(v) => void salvarFolhaCategoria(categoriaSel, v)}
+              >
+                <SelectTrigger className="h-9 w-[260px] rounded-lg border-[#E4E7EC] text-xs">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {FOLHAS.map((f) => (
+                    <SelectItem key={f.key} value={f.key}>
+                      {f.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          )}
         </div>
         <table className="w-full">
           <thead>

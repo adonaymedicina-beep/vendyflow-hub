@@ -116,3 +116,18 @@ export function precoSemSimbolo(centavos: number | null | undefined): string {
 export function logoPrecisaAssinar(valor: string | null | undefined): boolean {
   return !!valor && !/^(https?:|data:|blob:)/i.test(valor);
 }
+
+/**
+ * Folha padrão de uma categoria: o que a loja escolheu para ela; se não escolheu,
+ * cosméticos saem na adesiva 31×17. null = sem padrão (usa a folha que estiver escolhida).
+ */
+export function folhaDaCategoria(
+  categoriaId: string | null,
+  nome: string | null | undefined,
+  escolhas: Record<string, string> | null | undefined,
+): string | null {
+  if (categoriaId && escolhas && escolhas[categoriaId]) {
+    return FOLHAS.some((f) => f.key === escolhas[categoriaId]) ? escolhas[categoriaId] : null;
+  }
+  return nome && /cosm/i.test(nome) ? "Adesiva" : null;
+}

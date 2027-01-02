@@ -4,6 +4,7 @@ import {
   calcGrade,
   escalaEtiqueta,
   margemAdesiva,
+  folhaDaCategoria,
   fraseInicial,
   FRASE_LUPINK,
   logoPrecisaAssinar,
@@ -72,5 +73,18 @@ describe("frase, preço e logo", () => {
     expect(logoPrecisaAssinar("logos/abc/logo-1.png")).toBe(true);
     expect(logoPrecisaAssinar("https://x/y.png")).toBe(false);
     expect(logoPrecisaAssinar(null)).toBe(false);
+  });
+});
+
+describe("folhaDaCategoria", () => {
+  it("cosméticos saem na adesiva por padrão", () => {
+    expect(folhaDaCategoria("c1", "COSMETICO", {})).toBe("Adesiva");
+    expect(folhaDaCategoria("c1", "Cosméticos", null)).toBe("Adesiva");
+    expect(folhaDaCategoria("c2", "Blusa", {})).toBeNull();
+  });
+  it("a escolha da loja vale mais que o padrão", () => {
+    expect(folhaDaCategoria("c1", "COSMETICO", { c1: "A4" })).toBe("A4");
+    expect(folhaDaCategoria("c2", "Blusa", { c2: "Adesiva" })).toBe("Adesiva");
+    expect(folhaDaCategoria("c2", "Blusa", { c2: "inexistente" })).toBeNull();
   });
 });
