@@ -36,6 +36,8 @@ export interface PlanilhaLida {
   errosLinha: ErroLinha[];
   totalLinhas: number;
   precosDivergentes: number;
+  /** linhas repetidas (mesmo produto, tamanho e cor) que foram somadas em uma só */
+  variacoesJuntadas: number;
 }
 
 const semAcento = (s: string) =>
@@ -224,6 +226,30 @@ export function lerPlanilhaEstoque(matriz: string[][]): PlanilhaLida {
     });
   }
 
+  // Variação repetida (mesmo tamanho e cor) vira uma só, somando o estoque; com mais de uma
+  // variação, a que veio sem tamanho e cor recebe "Único" (o cadastro exige um dos dois).
+  let juntadas = 0;
+  for (const prod of grupos.values()) {
+    if (prod.variantes.length > 1) {
+      for (const v of prod.variantes) if (!v.tamanho && !v.cor) v.cor = "Único";
+    }
+    const vistas = new Map<string, VarianteImportacao>();
+    const unicas: VarianteImportacao[] = [];
+    for (const v of prod.variantes) {
+      const k = `${semAcento(v.tamanho)}|${semAcento(v.cor)}`;
+      const ja = vistas.get(k);
+      if (!ja) {
+        vistas.set(k, v);
+        unicas.push(v);
+      } else {
+        ja.estoque += v.estoque;
+        if (v.minimo !== null) ja.minimo = Math.max(ja.minimo ?? 0, v.minimo);
+        juntadas++;
+      }
+    }
+    prod.variantes = unicas;
+  }
+
   let precosDivergentes = 0;
   for (const s of precos.values()) if (s.size > 1) precosDivergentes++;
 
@@ -232,6 +258,7 @@ export function lerPlanilhaEstoque(matriz: string[][]): PlanilhaLida {
     errosLinha,
     totalLinhas: Math.max(0, matriz.length - 1),
     precosDivergentes,
+    variacoesJuntadas: juntadas,
   };
 }
 

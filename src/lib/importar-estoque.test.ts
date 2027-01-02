@@ -81,3 +81,27 @@ describe("emLotes", () => {
     expect(emLotes([1, 2, 3, 4, 5], 2)).toEqual([[1, 2], [3, 4], [5]]);
   });
 });
+
+describe("variações repetidas na planilha", () => {
+  const csv = [
+    CAB,
+    '"Short";"";"7891";"";"";"PP / Vinho";"59,90";"20,00";"1";"0";"x"',
+    '"Short";"";"7892";"";"";"PP / VINHO";"59,90";"20,00";"2";"1";"x"',
+    '"Vestido";"";"7893";"";"";"—";"99,90";"40,00";"3";"0";"x"',
+    '"Vestido";"";"7894";"";"";"PRETO";"99,90";"40,00";"1";"0";"x"',
+    '"Lenço";"";"7895";"";"";"—";"9,90";"2,00";"4";"0";"x"',
+    '"Lenço";"";"7896";"";"";"—";"9,90";"2,00";"5";"0";"x"',
+  ].join("\n");
+  const r = lerPlanilhaEstoque(parseCsv(csv));
+  const por = (n: string) => r.produtos.find((p) => p.nome === n)!;
+  it("soma o estoque das repetidas e mantém o primeiro código", () => {
+    expect(por("Short").variantes).toHaveLength(1);
+    expect(por("Short").variantes[0]).toMatchObject({ codigo: "7891", estoque: 3, minimo: 1 });
+    expect(por("Lenço").variantes).toHaveLength(1);
+    expect(por("Lenço").variantes[0].estoque).toBe(9);
+    expect(r.variacoesJuntadas).toBe(2);
+  });
+  it("variação sem tamanho e cor ao lado de outras vira Único", () => {
+    expect(por("Vestido").variantes.map((v) => v.cor)).toEqual(["Único", "PRETO"]);
+  });
+});
