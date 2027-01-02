@@ -178,6 +178,73 @@ function Etiquetas() {
   // folha escolhida à mão: volta para ela ao sair de uma categoria com formato próprio
   const folhaManual = useRef<string>(FOLHAS[0].key);
 
+  // A fila e as opções de impressão ficam gravadas (por loja, neste navegador):
+  // trocar de página ou recarregar não apaga o que estava na fila.
+  const chaveFila = tenantId ? `etiquetas:fila:${tenantId}` : null;
+  const [filaRestaurada, setFilaRestaurada] = useState(false);
+  useEffect(() => {
+    if (!chaveFila || filaRestaurada) return;
+    try {
+      const raw = localStorage.getItem(chaveFila);
+      if (raw) {
+        const j = JSON.parse(raw);
+        if (j.copias && typeof j.copias === "object") {
+          const ok: Record<string, number> = {};
+          for (const [id, n] of Object.entries(j.copias)) {
+            const q = Math.floor(Number(n));
+            if (q > 0) ok[id] = q;
+          }
+          setCopias(ok);
+          preencheu.current = true; // já há fila gravada: não preencher de novo sozinho
+        }
+        if (FOLHAS.some((f) => f.key === j.folhaKey)) {
+          setFolhaKey(j.folhaKey);
+          folhaManual.current = j.folhaKey;
+        }
+        if (typeof j.tamanho === "string") setTamanho(j.tamanho);
+        if (typeof j.showPreco === "boolean") setShowPreco(j.showPreco);
+        if (typeof j.showMarca === "boolean") setShowMarca(j.showMarca);
+        if (typeof j.furinho === "boolean") setFurinho(j.furinho);
+        if (typeof j.categoriaSel === "string") setCategoriaSel(j.categoriaSel);
+        if (typeof j.mostrarTodas === "boolean") setMostrarTodas(j.mostrarTodas);
+      }
+    } catch {
+      /* dado gravado inválido: começa do zero */
+    }
+    setFilaRestaurada(true);
+  }, [chaveFila, filaRestaurada]);
+  useEffect(() => {
+    if (!chaveFila || !filaRestaurada) return;
+    try {
+      localStorage.setItem(
+        chaveFila,
+        JSON.stringify({
+          copias,
+          folhaKey,
+          tamanho,
+          showPreco,
+          showMarca,
+          furinho,
+          categoriaSel,
+          mostrarTodas,
+        }),
+      );
+    } catch {
+      /* navegador sem armazenamento */
+    }
+  }, [
+    chaveFila,
+    filaRestaurada,
+    copias,
+    folhaKey,
+    tamanho,
+    showPreco,
+    showMarca,
+    furinho,
+    categoriaSel,
+    mostrarTodas,
+  ]);
+
   const { data: tenant } = useQuery({
     queryKey: ["tenant-logo", tenantId],
     enabled: !!tenantId,
@@ -312,12 +379,12 @@ function Etiquetas() {
 
   // Ao abrir, a fila já vem com as peças que faltam etiquetar
   useEffect(() => {
-    if (preencheu.current || isLoading || linhas.length === 0) return;
+    if (!filaRestaurada || preencheu.current || isLoading || linhas.length === 0) return;
     preencheu.current = true;
     const ini: Record<string, number> = {};
     for (const l of linhas) if (l.codigo && l.pendentes > 0) ini[l.id] = l.pendentes;
     if (Object.keys(ini).length) setCopias(ini);
-  }, [isLoading, linhas]);
+  }, [isLoading, linhas, filaRestaurada]);
 
   const daCategoria = (l: Linha) =>
     categoriaSel === "todas"
@@ -335,6 +402,19 @@ function Etiquetas() {
     }
     return m;
   }, [visiveis, mostrarTodas]);
+
+  // tira da fila gravada o que não existe mais (produto apagado)
+  useEffect(() => {
+    if (!filaRestaurada || isLoading || linhas.length === 0) return;
+    const ids = new Set(linhas.map((l) => l.id));
+    setCopias((c) => {
+      const velhos = Object.keys(c).filter((id) => !ids.has(id));
+      if (velhos.length === 0) return c;
+      const n = { ...c };
+      for (const id of velhos) delete n[id];
+      return n;
+    });
+  }, [filaRestaurada, isLoading, linhas]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
