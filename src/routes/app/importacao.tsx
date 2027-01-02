@@ -37,6 +37,15 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/hooks/use-tenant";
+import { useQueryClient } from "@tanstack/react-query";
+import type { Json } from "@/integrations/supabase/types";
+import {
+  ehFormatoEstoque,
+  emLotes,
+  lerPlanilhaEstoque,
+  parseCsv,
+  type ErroLinha,
+} from "@/lib/importar-estoque";
 import { ScrollArea } from "@/components/ui/scroll-area";
 
 export const Route = createFileRoute("/app/importacao")({
@@ -119,6 +128,15 @@ function Importacao() {
   const [importadas, setImportadas] = useState(0);
   const [erros, setErros] = useState(0);
   const [loading, setLoading] = useState(false);
+  const queryClient = useQueryClient();
+  const [resumo, setResumo] = useState<{
+    novos: number;
+    variacoes: number;
+    atualizados: number;
+    semEstoque: number;
+    divergentes: number;
+    erros: { nome?: string; linhas: number[]; motivo: string }[];
+  } | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const applyJobProgress = (job: MigrationJobProgress) => {
@@ -297,6 +315,73 @@ function Importacao() {
     }
   }, [jobId, step, totalRows]);
 
+  /**
+   * Planilha no formato do relatório de estoque (Produto; SKU; Código; Categoria; Marca;
+   * Variante; Preço; Custo; Estoque; Mínimo): sobe na hora, sem tela de colunas.
+   * Devolve true se reconheceu o formato e já tratou o arquivo.
+   */
+  const importarRelatorioEstoque = async (arquivo: File): Promise<boolean> => {
+    let matriz: string[][];
+    if (/\.(xlsx|xls)$/i.test(arquivo.name)) {
+      const XLSX = await import("xlsx");
+      const wb = XLSX.read(await arquivo.arrayBuffer(), { type: "array" });
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      matriz = (XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: "" }) as unknown[][])
+        .map((l) => l.map((c) => String(c ?? "")))
+        .filter((l) => l.some((c) => c.trim() !== ""));
+    } else {
+      matriz = parseCsv(await arquivo.text());
+    }
+    if (!ehFormatoEstoque(matriz)) return false;
+
+    const lida = lerPlanilhaEstoque(matriz);
+    setTotalRows(lida.totalLinhas);
+    setStep("processing");
+    setProgress(0);
+
+    const acum = { novos: 0, variacoes: 0, atualizados: 0, semEstoque: 0 };
+    const errosRpc: { nome?: string; linhas: number[]; motivo: string }[] = lida.errosLinha.map(
+      (e: ErroLinha) => ({ linhas: [e.linha], motivo: e.motivo }),
+    );
+    const lotes = emLotes(lida.produtos, 40);
+    for (let i = 0; i < lotes.length; i++) {
+      const { data, error } = await supabase.rpc("importar_produtos_planilha", {
+        _produtos: lotes[i] as unknown as Json,
+        _etiquetar: true,
+      });
+      if (error) {
+        for (const p of lotes[i])
+          errosRpc.push({
+            nome: p.nome,
+            linhas: p.variantes.map((v) => v.linha),
+            motivo: error.message,
+          });
+      } else {
+        const r = data as {
+          produtos_novos: number;
+          variacoes_novas: number;
+          atualizados: number;
+          ignorados_sem_estoque: number;
+          erros: { nome: string; linhas: number[]; motivo: string }[];
+        };
+        acum.novos += r.produtos_novos;
+        acum.variacoes += r.variacoes_novas;
+        acum.atualizados += r.atualizados;
+        acum.semEstoque += r.ignorados_sem_estoque;
+        errosRpc.push(...r.erros);
+      }
+      setProgress(Math.round(((i + 1) / lotes.length) * 100));
+    }
+
+    setImportadas(acum.novos + acum.atualizados);
+    setErros(errosRpc.length);
+    setResumo({ ...acum, divergentes: lida.precosDivergentes, erros: errosRpc });
+    setProgress(100);
+    setStep("result");
+    queryClient.invalidateQueries();
+    return true;
+  };
+
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = e.target.files?.[0];
     if (!selectedFile) return;
@@ -308,8 +393,24 @@ function Importacao() {
 
     setFile(selectedFile);
     setLoading(true);
+    setResumo(null);
 
     try {
+      if (importType === "produtos") {
+        try {
+          if (await importarRelatorioEstoque(selectedFile)) {
+            setLoading(false);
+            e.target.value = "";
+            return;
+          }
+        } catch (err) {
+          setLoading(false);
+          setStep("upload");
+          toast.error(err instanceof Error ? err.message : "Não foi possível ler a planilha.");
+          e.target.value = "";
+          return;
+        }
+      }
       const {
         data: { user },
       } = await supabase.auth.getUser();
@@ -803,6 +904,44 @@ function Importacao() {
 
       {step === "result" && (
         <div className="space-y-8 animate-in zoom-in-95 duration-500">
+          {resumo && (
+            <Card className="rounded-[24px] border border-[#E4E7EC] bg-white p-6 shadow-sm">
+              <h2 className="mb-4 text-lg font-bold text-[#101828]">Resultado da importação</h2>
+              <ul className="grid gap-2 text-sm text-[#344054] sm:grid-cols-2">
+                <li>
+                  <b>{resumo.novos}</b> produtos novos ({resumo.variacoes} variações, já na fila de
+                  etiquetas)
+                </li>
+                <li>
+                  <b>{resumo.atualizados}</b> produtos já existentes atualizados (preço, custo e
+                  mínimo)
+                </li>
+                <li>
+                  <b>{resumo.semEstoque}</b> linhas com estoque zero não foram cadastradas
+                </li>
+                <li>
+                  <b>{resumo.erros.length}</b> com erro
+                </li>
+              </ul>
+              {resumo.divergentes > 0 && (
+                <p className="mt-3 text-xs text-amber-700">
+                  {resumo.divergentes} produtos tinham preços diferentes entre as variações; foi
+                  usado o preço da primeira variação com estoque.
+                </p>
+              )}
+              {resumo.erros.length > 0 && (
+                <div className="mt-4 max-h-56 overflow-auto rounded-lg border border-red-100 bg-red-50 p-3 text-xs text-red-800">
+                  {resumo.erros.slice(0, 50).map((er, i) => (
+                    <p key={i}>
+                      Linha {er.linhas.join(", ")}
+                      {er.nome ? ` (${er.nome})` : ""}: {er.motivo}
+                    </p>
+                  ))}
+                  {resumo.erros.length > 50 && <p>… e mais {resumo.erros.length - 50}.</p>}
+                </div>
+              )}
+            </Card>
+          )}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <Card className="border-none shadow-sm bg-emerald-50 rounded-[32px] p-10 border border-emerald-100 relative overflow-hidden">
               <div className="absolute top-0 right-0 p-4 opacity-10">

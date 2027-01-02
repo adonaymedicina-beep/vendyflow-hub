@@ -8914,6 +8914,10 @@ export type Database = {
         Returns: undefined;
       };
       safe_unschedule: { Args: { job_name: string }; Returns: undefined };
+      importar_produtos_planilha: {
+        Args: { _produtos: Json; _etiquetar?: boolean };
+        Returns: Json;
+      };
       salvar_produto: { Args: { _payload: Json }; Returns: string };
       seed_default_impostos: {
         Args: { new_tenant_id: string };
