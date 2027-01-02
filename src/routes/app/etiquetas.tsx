@@ -42,6 +42,7 @@ import { useTenant } from "@/hooks/use-tenant";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { EtiquetaCard } from "@/components/etiquetas/EtiquetaCard";
+import { paginasParaPdf } from "@/lib/etiqueta-pdf";
 import {
   ESPACO_ENTRE,
   FOLHAS,
@@ -164,6 +165,9 @@ function Etiquetas() {
     }
   }, [medidas]);
   const [modoTeste, setModoTeste] = useState(false);
+  const [gerandoPdf, setGerandoPdf] = useState(false);
+  const [pdfPronto, setPdfPronto] = useState<{ url: string; teste: boolean } | null>(null);
+  const pdfRaiz = useRef<HTMLDivElement>(null);
   const [fraseEdit, setFraseEdit] = useState<string | null>(null);
   const [enviandoLogo, setEnviandoLogo] = useState(false);
   const [salvandoFrase, setSalvandoFrase] = useState(false);
@@ -520,6 +524,31 @@ function Etiquetas() {
     [fila, copias],
   );
 
+  const [logoData, setLogoData] = useState<string | null>(null);
+  useEffect(() => {
+    setLogoData(null);
+    if (!logoUrl) return;
+    let vivo = true;
+    fetch(logoUrl)
+      .then((r) => (r.ok ? r.blob() : Promise.reject(new Error("logo"))))
+      .then(
+        (b) =>
+          new Promise<string>((ok, erro) => {
+            const fr = new FileReader();
+            fr.onload = () => ok(String(fr.result));
+            fr.onerror = () => erro(fr.error);
+            fr.readAsDataURL(b);
+          }),
+      )
+      .then((d) => vivo && setLogoData(d))
+      .catch(() => {
+        /* sem CORS: usa o endereço direto */
+      });
+    return () => {
+      vivo = false;
+    };
+  }, [logoUrl]);
+
   const folha = FOLHAS.find((f) => f.key === folhaKey) ?? FOLHAS[0];
   const isAdesiva = !!folha.adesiva;
   // na folha adesiva a etiqueta é sempre a da própria folha
@@ -536,6 +565,13 @@ function Etiquetas() {
     return out;
   }, [isAdesiva, printItems, folha]);
   const grade = calcGrade(folha, wMm, hMm);
+  const paginasGrade = useMemo(() => {
+    if (isAdesiva || isRolo) return [];
+    const out: (typeof printItems)[] = [];
+    for (let i = 0; i < printItems.length; i += grade.porFolha)
+      out.push(printItems.slice(i, i + grade.porFolha));
+    return out;
+  }, [isAdesiva, isRolo, printItems, grade.porFolha]);
   const folhasNecessarias = Math.max(1, Math.ceil(totalEtiquetas / grade.porFolha));
   const dadosDe = (l: Linha) => ({
     nome: l.p.nome,
@@ -546,7 +582,7 @@ function Etiquetas() {
   const propsCard = {
     wMm,
     hMm,
-    logoUrl,
+    logoUrl: logoData ?? logoUrl,
     storeName: tenant?.store_name,
     frase,
     showPreco,
@@ -555,28 +591,40 @@ function Etiquetas() {
     borda: !isRolo && !isAdesiva,
   };
 
-  const imprimirTeste = () => {
-    setModoTeste(true);
-    const depois = () => {
-      window.removeEventListener("afterprint", depois);
-      setModoTeste(false);
-    };
-    window.addEventListener("afterprint", depois);
-    setTimeout(() => window.print(), 150);
-  };
-
-  const handlePrint = () => {
-    if (printItems.length === 0) {
+  /** Gera o PDF das etiquetas e abre para conferir (no celular não existe "imprimir" do navegador). */
+  const gerarPdf = async (teste: boolean) => {
+    if (!teste && printItems.length === 0) {
       toast.error("Adicione etiquetas com código de barras (EAN) à fila");
       return;
     }
-    const depois = () => {
-      window.removeEventListener("afterprint", depois);
-      setConfirmar(true);
-    };
-    window.addEventListener("afterprint", depois);
-    window.print();
+    // a aba precisa ser aberta já no toque, senão o navegador bloqueia
+    const janela = window.open("", "_blank");
+    try {
+      janela?.document.write("<p style='font-family:sans-serif;padding:24px'>Gerando PDF…</p>");
+    } catch {
+      /* aba sem acesso */
+    }
+    setModoTeste(teste);
+    setGerandoPdf(true);
+    try {
+      // espera desenhar as páginas e os códigos de barras
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      await new Promise((r) => setTimeout(r, 500));
+      if (!pdfRaiz.current) throw new Error("páginas não montadas");
+      const blob = await paginasParaPdf(pdfRaiz.current);
+      const url = URL.createObjectURL(blob);
+      if (janela && !janela.closed) janela.location.href = url;
+      setPdfPronto({ url, teste });
+    } catch (e: any) {
+      janela?.close();
+      toast.error("Não foi possível gerar o PDF: " + (e?.message || "erro"));
+    } finally {
+      setGerandoPdf(false);
+      setModoTeste(false);
+    }
   };
+  const imprimirTeste = () => void gerarPdf(true);
+  const handlePrint = () => void gerarPdf(false);
 
   /** Baixa dos pendentes depois que a usuária confirma que saiu certo. */
   const marcarImpressas = async () => {
@@ -1206,63 +1254,28 @@ function Etiquetas() {
         </table>
       </div>
 
-      {/* FOLHA DE IMPRESSÃO (renderizada só na impressão) */}
-      <div className="hidden print:block etiquetas-print">
-        <div className="etiquetas-print-grid">
-          {isAdesiva && modoTeste
-            ? [0].map((i) => (
-                <div
-                  key={i}
-                  className="etq-pagina-adesiva"
-                  style={{
-                    width: `${folha.w}mm`,
-                    height: `${folha.h - 0.5}mm`,
-                    boxSizing: "border-box",
-                    paddingLeft: `${medidas.left}mm`,
-                    paddingTop: `${medidas.top}mm`,
-                    overflow: "hidden",
-                  }}
-                >
-                  <div
-                    style={{
-                      display: "grid",
-                      gridTemplateColumns: `repeat(${grade.cols}, ${wMm}mm)`,
-                      gridAutoRows: `${medidas.passoV}mm`,
-                      columnGap: `${medidas.passoH - wMm}mm`,
-                    }}
-                  >
-                    {Array.from({ length: grade.porFolha }).map((_, k) => (
-                      <div
-                        key={k}
-                        style={{
-                          width: `${wMm}mm`,
-                          height: `${hMm}mm`,
-                          boxSizing: "border-box",
-                          border: "0.2mm solid #000",
-                          fontSize: "7pt",
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                        }}
-                      >
-                        {k + 1}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ))
-            : isAdesiva
-              ? paginasAdesiva.map((pg, i) => (
+      {/* PÁGINAS DO PDF (fora da tela; só existem enquanto o PDF é gerado) */}
+      {gerandoPdf && (
+        <div
+          ref={pdfRaiz}
+          aria-hidden
+          style={{ position: "fixed", left: "-20000px", top: 0, background: "#fff" }}
+        >
+          <div>
+            {isAdesiva && modoTeste
+              ? [0].map((i) => (
                   <div
                     key={i}
                     className="etq-pagina-adesiva"
+                    data-pdf-pagina=""
+                    data-w={folha.w}
+                    data-h={folha.h - 0.5}
                     style={{
                       width: `${folha.w}mm`,
                       height: `${folha.h - 0.5}mm`,
                       boxSizing: "border-box",
                       paddingLeft: `${medidas.left}mm`,
                       paddingTop: `${medidas.top}mm`,
-                      breakAfter: i < paginasAdesiva.length - 1 ? "page" : "auto",
                       overflow: "hidden",
                     }}
                   >
@@ -1274,17 +1287,142 @@ function Etiquetas() {
                         columnGap: `${medidas.passoH - wMm}mm`,
                       }}
                     >
-                      {pg.map(({ l, key }) => (
-                        <EtiquetaCard key={key} dados={dadosDe(l)} {...propsCard} />
+                      {Array.from({ length: grade.porFolha }).map((_, k) => (
+                        <div
+                          key={k}
+                          style={{
+                            width: `${wMm}mm`,
+                            height: `${hMm}mm`,
+                            boxSizing: "border-box",
+                            border: "0.2mm solid #000",
+                            fontSize: "7pt",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                          }}
+                        >
+                          {k + 1}
+                        </div>
                       ))}
                     </div>
                   </div>
                 ))
-              : printItems.map(({ l, key }) => (
-                  <EtiquetaCard key={key} dados={dadosDe(l)} {...propsCard} />
-                ))}
+              : isAdesiva
+                ? paginasAdesiva.map((pg, i) => (
+                    <div
+                      key={i}
+                      className="etq-pagina-adesiva"
+                      data-pdf-pagina=""
+                      data-w={folha.w}
+                      data-h={folha.h - 0.5}
+                      style={{
+                        width: `${folha.w}mm`,
+                        height: `${folha.h - 0.5}mm`,
+                        boxSizing: "border-box",
+                        paddingLeft: `${medidas.left}mm`,
+                        paddingTop: `${medidas.top}mm`,
+                        breakAfter: i < paginasAdesiva.length - 1 ? "page" : "auto",
+                        overflow: "hidden",
+                      }}
+                    >
+                      <div
+                        style={{
+                          display: "grid",
+                          gridTemplateColumns: `repeat(${grade.cols}, ${wMm}mm)`,
+                          gridAutoRows: `${medidas.passoV}mm`,
+                          columnGap: `${medidas.passoH - wMm}mm`,
+                        }}
+                      >
+                        {pg.map(({ l, key }) => (
+                          <EtiquetaCard key={key} dados={dadosDe(l)} {...propsCard} />
+                        ))}
+                      </div>
+                    </div>
+                  ))
+                : isRolo
+                  ? printItems.map(({ l, key }) => (
+                      <div
+                        key={key}
+                        data-pdf-pagina=""
+                        data-w={wMm}
+                        data-h={hMm}
+                        style={{
+                          width: `${wMm}mm`,
+                          height: `${hMm}mm`,
+                          overflow: "hidden",
+                          background: "#fff",
+                        }}
+                      >
+                        <EtiquetaCard dados={dadosDe(l)} {...propsCard} />
+                      </div>
+                    ))
+                  : paginasGrade.map((pg, i) => (
+                      <div
+                        key={i}
+                        data-pdf-pagina=""
+                        data-w={folha.w}
+                        data-h={folha.h}
+                        style={{
+                          width: `${folha.w}mm`,
+                          height: `${folha.h}mm`,
+                          boxSizing: "border-box",
+                          padding: `${MARGEM_FOLHA}mm`,
+                          overflow: "hidden",
+                          background: "#fff",
+                          display: "grid",
+                          gridTemplateColumns: `repeat(${grade.cols}, ${wMm}mm)`,
+                          gridAutoRows: `${hMm}mm`,
+                          gap: `${ESPACO_ENTRE}mm`,
+                          justifyContent: "center",
+                          alignContent: "start",
+                        }}
+                      >
+                        {pg.map(({ l, key }) => (
+                          <EtiquetaCard key={key} dados={dadosDe(l)} {...propsCard} />
+                        ))}
+                      </div>
+                    ))}
+          </div>
         </div>
-      </div>
+      )}
+
+      <Dialog open={!!pdfPronto} onOpenChange={(o) => !o && setPdfPronto(null)}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>
+              {pdfPronto?.teste ? "PDF da folha de teste" : "PDF das etiquetas"}
+            </DialogTitle>
+            <DialogDescription>
+              Confira como ficou e imprima pelo próprio PDF (escala 100%, sem margens, papel A4). Se
+              ele não abriu sozinho, use o botão abaixo.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="gap-2 sm:gap-2 flex-col sm:flex-col">
+            <Button asChild className="bg-[#1A56DB] text-white hover:bg-[#1A44B4]">
+              <a href={pdfPronto?.url} target="_blank" rel="noreferrer" data-testid="abrir-pdf">
+                Abrir PDF
+              </a>
+            </Button>
+            <Button asChild variant="outline">
+              <a href={pdfPronto?.url} download="etiquetas.pdf">
+                Baixar PDF
+              </a>
+            </Button>
+            {!pdfPronto?.teste && (
+              <Button
+                variant="outline"
+                data-testid="ja-imprimi"
+                onClick={() => {
+                  setPdfPronto(null);
+                  setConfirmar(true);
+                }}
+              >
+                Já imprimi — conferir se saíram certas
+              </Button>
+            )}
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={confirmar} onOpenChange={setConfirmar}>
         <DialogContent className="max-w-md print:hidden">
@@ -1314,24 +1452,6 @@ function Etiquetas() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-
-      <style>{`
-        @media print {
-          @page { size: ${isRolo ? `${wMm}mm ${hMm}mm` : folha.pageSize}; margin: ${isRolo || isAdesiva ? "0" : `${MARGEM_FOLHA}mm`}; }
-          html, body { margin: 0 !important; padding: 0 !important; background: #fff !important; }
-          body * { visibility: hidden !important; }
-          .etiquetas-print, .etiquetas-print * { visibility: visible !important; }
-          .etiquetas-print * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-          .etiquetas-print { position: absolute; left: 0; top: 0; width: 100%; }
-          .etiquetas-print-grid {
-            display: ${isAdesiva ? "block" : "grid"};
-            grid-template-columns: repeat(${isRolo ? 1 : grade.cols}, ${wMm}mm);
-            grid-auto-rows: ${hMm}mm;
-            gap: ${isRolo ? "0" : `${ESPACO_ENTRE}mm`};
-            justify-content: ${isRolo ? "start" : "center"};
-          }
-        }
-      `}</style>
     </div>
   );
 }
