@@ -314,8 +314,8 @@ function ReceberPedidoPanel({
             chegou.
           </p>
           <div className="rounded-lg bg-[#EEF3FF] px-3 py-2 text-[#1A44B4]">
-            Ao confirmar, o estoque sobe, o custo médio é recalculado e as etiquetas ficam prontas
-            para imprimir.
+            Ao confirmar, o estoque sobe e o custo médio é recalculado. Para etiquetar, vá em
+            Etiquetas e use "1 etiqueta por peça em estoque".
           </div>
           <Button
             onClick={onNovo}
@@ -383,8 +383,8 @@ function ReceberPedidoPanel({
           })}
         </div>
         <div className="rounded-lg bg-[#EEF3FF] px-3 py-2 text-[#1A44B4]">
-          Ao confirmar, o estoque sobe, o custo médio é recalculado e as etiquetas ficam prontas
-          para imprimir.
+          Ao confirmar, o estoque sobe e o custo médio é recalculado. Para etiquetar, vá em
+          Etiquetas e use "1 etiqueta por peça em estoque".
         </div>
         <Button
           disabled={saving || chegou === 0}

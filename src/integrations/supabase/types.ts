@@ -6541,6 +6541,7 @@ export type Database = {
         Row: {
           ativo: boolean;
           cor: string | null;
+          ean: string | null;
           created_at: string;
           estoque: number | null;
           estoque_minimo: number | null;
@@ -6554,6 +6555,7 @@ export type Database = {
         Insert: {
           ativo?: boolean;
           cor?: string | null;
+          ean?: string | null;
           created_at?: string;
           estoque?: number | null;
           estoque_minimo?: number | null;
@@ -6566,6 +6568,7 @@ export type Database = {
         Update: {
           ativo?: boolean;
           cor?: string | null;
+          ean?: string | null;
           created_at?: string;
           estoque?: number | null;
           estoque_minimo?: number | null;

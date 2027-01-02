@@ -87,47 +87,68 @@ function Conferencia() {
     const code = ean.trim();
     if (!code) return;
 
-    const { data: produto, error } = await supabase
-      .from("produtos")
-      .select("id, nome, ean, produto_variantes(id, estoque, ativo)")
+    type Var = { id: string; estoque: number | null; ativo: boolean };
+    let produto: { id: string; nome: string; ean: string | null } | null = null;
+    let variante: Var | undefined;
+
+    // 1) código da variação (tamanho/cor) = a peça exata
+    const { data: vRow } = await supabase
+      .from("produto_variantes")
+      .select("id, estoque, ativo, produtos(id, nome, ean)")
       .eq("tenant_id", tenantId)
       .eq("ean", code)
+      .eq("ativo", true)
       .maybeSingle();
-
-    if (error || !produto) {
-      toast.error(`Produto não encontrado: ${code}`);
+    if (vRow && (vRow as any).produtos) {
+      produto = (vRow as any).produtos;
+      variante = vRow as unknown as Var;
+    } else {
+      // 2) código do produto
+      const { data: prod, error } = await supabase
+        .from("produtos")
+        .select("id, nome, ean, produto_variantes(id, estoque, ativo)")
+        .eq("tenant_id", tenantId)
+        .eq("ean", code)
+        .maybeSingle();
+      if (error || !prod) {
+        toast.error(`Produto não encontrado: ${code}`);
+        return;
+      }
+      produto = prod;
+      const ativas = ((prod.produto_variantes ?? []) as Var[]).filter((v) => v.ativo);
+      if (ativas.length > 1) {
+        toast.error(
+          `${prod.nome} tem ${ativas.length} variações: leia a etiqueta do tamanho/cor (cada uma tem seu código).`,
+        );
+        return;
+      }
+      variante = ativas[0];
+    }
+    if (!produto || !variante) {
+      toast.error(`Sem variante ativa para: ${produto?.nome ?? code}`);
       return;
     }
-
-    const variantes = (produto.produto_variantes ?? []) as Array<{
-      id: string;
-      estoque: number | null;
-      ativo: boolean;
-    }>;
-    const variante = variantes.find((v) => v.ativo) ?? variantes[0];
-    if (!variante) {
-      toast.error(`Sem variante ativa para: ${produto.nome}`);
-      return;
-    }
+    const prodOk = produto;
+    const varOk = variante;
 
     setItems((prev) => {
-      const cur = prev[variante.id];
+      const cur = prev[varOk.id];
       if (cur) {
-        return { ...prev, [variante.id]: { ...cur, conferido: cur.conferido + 1 } };
+        return { ...prev, [varOk.id]: { ...cur, conferido: cur.conferido + 1 } };
       }
       return {
         ...prev,
-        [variante.id]: {
-          produto_id: produto.id,
-          variante_id: variante.id,
-          nome: produto.nome,
-          ean: produto.ean || code,
-          saldo_atual: variante.estoque ?? 0,
+        [varOk.id]: {
+          produto_id: prodOk.id,
+          variante_id: varOk.id,
+          nome: prodOk.nome,
+          ean: prodOk.ean || code,
+          saldo_atual: varOk.estoque ?? 0,
           conferido: 1,
         },
       };
     });
-    toast.success(`Bipado: ${produto.nome}`);
+    toast.success(`Bipado: ${prodOk.nome}`);
   };
 
   const handleStart = () => {

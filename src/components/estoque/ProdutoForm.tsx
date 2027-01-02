@@ -323,6 +323,46 @@ export function ProdutoForm({ open, onOpenChange, onSuccess, produto, page }: Pr
     ]);
   };
 
+  const [gradeTam, setGradeTam] = useState("");
+  const [gradeCor, setGradeCor] = useState("");
+  /** Gera todas as combinações de tamanhos × cores que ainda não existem. */
+  const gerarGrade = () => {
+    const lista = (t: string) =>
+      Array.from(
+        new Set(
+          t
+            .split(/[,;/]+/)
+            .map((x) => x.trim())
+            .filter(Boolean),
+        ),
+      );
+    const tams = lista(gradeTam);
+    const cores = lista(gradeCor);
+    if (!tams.length && !cores.length) return toast.error("Digite os tamanhos e/ou as cores");
+    const combos: { tamanho: string; cor: string }[] = [];
+    for (const t of tams.length ? tams : [""])
+      for (const c of cores.length ? cores : [""]) combos.push({ tamanho: t, cor: c });
+    const chave = (t: string, c: string) => `${t.trim().toLowerCase()}|${c.trim().toLowerCase()}`;
+    // variação vazia (a "Padrão" sem nada preenchido) dá lugar à grade
+    const atuais = variantes.filter(
+      (v) => v.id || v.tamanho.trim() || v.cor.trim() || Number(v.estoque) > 0,
+    );
+    const existentes = new Set(atuais.map((v) => chave(v.tamanho, v.cor)));
+    const novas = combos
+      .filter((x) => !existentes.has(chave(x.tamanho, x.cor)))
+      .map((x) => ({
+        nome: "",
+        cor: x.cor,
+        tamanho: x.tamanho,
+        estoque: 0,
+        estoque_minimo: 0,
+        estoque_inicial: 0,
+      }));
+    if (!novas.length) return toast.info("Essas variações já existem");
+    setVariantes([...atuais, ...novas]);
+    toast.success(`${novas.length} variação(ões) criada(s). Preencha o estoque de cada uma.`);
+  };
+
   const removeVariante = (index: number) => {
     if (variantes.length === 1) return;
     setVariantes(variantes.filter((_, i) => i !== index));
@@ -344,8 +384,47 @@ export function ProdutoForm({ open, onOpenChange, onSuccess, produto, page }: Pr
       return;
     }
 
+    // Variações repetidas (mesmo tamanho e cor) confundem estoque e etiqueta
+    const chaves = variantes.map(
+      (v) => `${v.tamanho.trim().toLowerCase()}|${v.cor.trim().toLowerCase()}`,
+    );
+    if (variantes.length > 1 && new Set(chaves).size !== chaves.length) {
+      toast.error("Há variações repetidas (mesmo tamanho e cor). Junte as quantidades em uma só.");
+      return;
+    }
+    if (variantes.length > 1 && variantes.some((v) => !v.tamanho.trim() && !v.cor.trim())) {
+      toast.error("Com mais de uma variação, preencha o tamanho ou a cor de cada uma.");
+      return;
+    }
+
     setLoading(true);
     try {
+      // Código de barras digitado não pode ser de outro produto nem de outra variação
+      const codigo = ean.trim();
+      if (codigo) {
+        if (!/^[0-9A-Za-z._-]{1,64}$/.test(codigo)) {
+          throw new Error("Código de barras inválido: use só letras, números, ponto, hífen ou _");
+        }
+        const [{ data: outros }, { data: outrasVars }] = await Promise.all([
+          supabase
+            .from("produtos")
+            .select("id, nome")
+            .eq("tenant_id", tenantId)
+            .or(`ean.eq.${codigo},codigo_barras.eq.${codigo}`)
+            .limit(2),
+          supabase
+            .from("produto_variantes")
+            .select("id, produto_id")
+            .eq("tenant_id", tenantId)
+            .eq("ean", codigo)
+            .limit(2),
+        ]);
+        const outro = (outros ?? []).find((o: any) => o.id !== produto?.id);
+        if (outro) throw new Error(`Este código de barras já é do produto "${outro.nome}"`);
+        if ((outrasVars ?? []).some((v: any) => v.produto_id !== produto?.id))
+          throw new Error("Este código de barras já é de uma variação de outro produto");
+      }
+
       const produtoData: any = {
         nome,
         sku,
@@ -386,7 +465,7 @@ export function ProdutoForm({ open, onOpenChange, onSuccess, produto, page }: Pr
       if (rpcErr) throw rpcErr;
       const produtoId = (savedId as string | null) || (isEdit ? produto.id : null);
       if (produtoId) {
-        await supabase
+        const { error: updErr } = await supabase
           .from("produtos")
           .update({
             vitrine_ativa: vitrineAtiva,
@@ -397,8 +476,16 @@ export function ProdutoForm({ open, onOpenChange, onSuccess, produto, page }: Pr
             ean: ean.trim() || null,
           } as any)
           .eq("id", produtoId);
+        if (updErr)
+          toast.error(
+            "O produto foi salvo, mas categoria, vitrine ou código não: " + updErr.message,
+          );
         if (fotosRemover.length) {
-          await supabase.from("fotos_produto").delete().in("id", fotosRemover);
+          const { error: delErr } = await supabase
+            .from("fotos_produto")
+            .delete()
+            .in("id", fotosRemover);
+          if (delErr) toast.error("Não foi possível remover uma foto: " + delErr.message);
         }
         let ordem = fotosAtuais.length;
         for (const f of fotosNovas) {
@@ -412,13 +499,16 @@ export function ProdutoForm({ open, onOpenChange, onSuccess, produto, page }: Pr
             continue;
           }
           const url = supabase.storage.from("produto-fotos").getPublicUrl(path).data.publicUrl;
-          await supabase
+          const { error: fotoErr } = await supabase
             .from("fotos_produto")
             .insert({ produto_id: produtoId, url_imagem: url, ordem: ordem++ });
+          if (fotoErr) toast.error("Foto enviada, mas não registrada: " + fotoErr.message);
         }
       }
 
       toast.success(isEdit ? "Produto atualizado!" : "Produto cadastrado com sucesso!");
+      if (custoN > 0 && vendaN > 0 && vendaN < custoN)
+        toast.warning("Atenção: o preço de venda está abaixo do custo.");
       onOpenChange(false);
       onSuccess();
     } catch (error: any) {
@@ -940,9 +1030,13 @@ export function ProdutoForm({ open, onOpenChange, onSuccess, produto, page }: Pr
                   <input
                     value={ean}
                     onChange={(e) => setEan(e.target.value.replace(/\D/g, ""))}
-                    placeholder="7891000012341"
+                    placeholder="Deixe em branco para criar um código interno"
                     className={inp + " mt-1"}
                   />
+                  <span className="mt-1 block text-xs text-[#667085]">
+                    Se o produto tem vários tamanhos ou cores, cada um recebe o seu próprio código
+                    automaticamente.
+                  </span>
                 </label>
               </div>
               <div className="mt-4 grid grid-cols-4 gap-2">
@@ -1008,7 +1102,31 @@ export function ProdutoForm({ open, onOpenChange, onSuccess, produto, page }: Pr
                 <h3 className="text-[15px] font-semibold text-[#101828]">Tamanhos e estoque</h3>
                 <span className="text-xs text-[#667085]">Total: {totalPecas} peças</span>
               </div>
-              <div className="grid grid-cols-[1fr_1fr_88px_88px_28px] gap-2 text-xs text-[#667085]">
+              <div className="mb-3 grid grid-cols-1 gap-2 rounded-lg bg-[#F6F7F9] p-3 sm:grid-cols-[1fr_1fr_auto]">
+                <input
+                  value={gradeTam}
+                  onChange={(e) => setGradeTam(e.target.value)}
+                  placeholder="Tamanhos: P, M, G, GG"
+                  data-testid="grade-tamanhos"
+                  className={inp}
+                />
+                <input
+                  value={gradeCor}
+                  onChange={(e) => setGradeCor(e.target.value)}
+                  placeholder="Cores: Azul, Preto"
+                  data-testid="grade-cores"
+                  className={inp}
+                />
+                <button
+                  type="button"
+                  onClick={gerarGrade}
+                  data-testid="grade-gerar"
+                  className="h-10 rounded-lg bg-[#1A56DB] px-4 text-[13px] font-semibold text-white"
+                >
+                  Gerar variações
+                </button>
+              </div>
+              <div className="hidden grid-cols-[1fr_1fr_88px_88px_28px] gap-2 text-xs text-[#667085] sm:grid">
                 <span>Tamanho</span>
                 <span>Cor</span>
                 <span>Estoque</span>
@@ -1018,49 +1136,62 @@ export function ProdutoForm({ open, onOpenChange, onSuccess, produto, page }: Pr
               {variantes.map((v, index) => (
                 <div
                   key={index}
-                  className="mt-2 grid grid-cols-[1fr_1fr_88px_88px_28px] items-center gap-2 border-t border-[#EAECF0] pt-2"
+                  className="mt-2 grid grid-cols-2 items-end gap-2 border-t border-[#EAECF0] pt-2 sm:grid-cols-[1fr_1fr_88px_88px_28px] sm:items-center"
                 >
-                  <input
-                    value={v.tamanho}
-                    onChange={(e) => updateVariante(index, "tamanho", e.target.value)}
-                    placeholder="M"
-                    className={inp}
-                  />
-                  <input
-                    value={v.cor}
-                    onChange={(e) => updateVariante(index, "cor", e.target.value)}
-                    placeholder="Azul"
-                    className={inp}
-                  />
-                  <input
-                    type="number"
-                    min={0}
-                    value={v.estoque}
-                    onChange={(e) =>
-                      updateVariante(index, "estoque", parseInt(e.target.value) || 0)
-                    }
-                    className={inp}
-                  />
-                  <input
-                    type="number"
-                    min={0}
-                    value={v.estoque_minimo}
-                    onChange={(e) =>
-                      updateVariante(index, "estoque_minimo", parseInt(e.target.value) || 0)
-                    }
-                    className={inp}
-                  />
+                  <label className="block">
+                    <span className="mb-1 block text-xs text-[#667085] sm:hidden">Tamanho</span>
+                    <input
+                      value={v.tamanho}
+                      onChange={(e) => updateVariante(index, "tamanho", e.target.value)}
+                      placeholder="M"
+                      className={inp}
+                    />
+                  </label>
+                  <label className="block">
+                    <span className="mb-1 block text-xs text-[#667085] sm:hidden">Cor</span>
+                    <input
+                      value={v.cor}
+                      onChange={(e) => updateVariante(index, "cor", e.target.value)}
+                      placeholder="Azul"
+                      className={inp}
+                    />
+                  </label>
+                  <label className="block">
+                    <span className="mb-1 block text-xs text-[#667085] sm:hidden">Estoque</span>
+                    <input
+                      type="number"
+                      min={0}
+                      value={v.estoque}
+                      onChange={(e) =>
+                        updateVariante(index, "estoque", parseInt(e.target.value) || 0)
+                      }
+                      className={inp}
+                    />
+                  </label>
+                  <label className="block">
+                    <span className="mb-1 block text-xs text-[#667085] sm:hidden">Mínimo</span>
+                    <input
+                      type="number"
+                      min={0}
+                      value={v.estoque_minimo}
+                      onChange={(e) =>
+                        updateVariante(index, "estoque_minimo", parseInt(e.target.value) || 0)
+                      }
+                      className={inp}
+                    />
+                  </label>
                   {variantes.length > 1 ? (
                     <button
                       type="button"
                       onClick={() => removeVariante(index)}
-                      className="text-[#98A2B3] hover:text-[#B42318]"
+                      className="col-span-2 flex items-center justify-end gap-1.5 text-[13px] text-[#98A2B3] hover:text-[#B42318] sm:col-span-1"
                       aria-label="Remover tamanho"
                     >
+                      <span className="sm:hidden">Remover</span>
                       <IconTrash className="h-4 w-4" />
                     </button>
                   ) : (
-                    <span />
+                    <span className="hidden sm:block" />
                   )}
                 </div>
               ))}

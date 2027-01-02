@@ -40,6 +40,8 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { BarcodeScannerDialog } from "../BarcodeScannerDialog";
+import { useBuscaCodigo } from "@/hooks/use-busca-codigo";
+import { bateBusca } from "@/lib/codigo-barras";
 
 interface ProdutosStageProps {
   produtos: any[];
@@ -74,9 +76,7 @@ export const ProdutosStage: React.FC<ProdutosStageProps> = ({
   const [scannerOpen, setScannerOpen] = useState(false);
 
   const filteredProdutos = (produtos ?? []).filter((p) => {
-    const matchesSearch =
-      p.nome?.toLowerCase().includes(search.toLowerCase()) ||
-      (p.sku && p.sku.toLowerCase().includes(search.toLowerCase()));
+    const matchesSearch = bateBusca(p, search);
     const matchesCategory = categoryFilter ? p.categoria === categoryFilter : true;
     return matchesSearch && matchesCategory;
   });
@@ -124,6 +124,25 @@ export const ProdutosStage: React.FC<ProdutosStageProps> = ({
     }
   };
 
+  const buscarCodigo = useBuscaCodigo();
+  const lerCodigo = async (texto: string) => {
+    const code = texto.trim();
+    if (!code) return;
+    try {
+      const achou = await buscarCodigo(produtos ?? [], code);
+      if (!achou) {
+        if (filteredProdutos.length === 0)
+          toast.error(`Nenhum produto ou código "${code}" encontrado`);
+        return;
+      }
+      if (achou.variante) adicionarVariante(achou.produto, achou.variante);
+      else adicionarItem(achou.produto);
+      setSearch("");
+    } catch {
+      toast.error("Não foi possível consultar o código agora");
+    }
+  };
+
   const adicionarItem = (produto: any) => {
     const variantes = produto.variantes ?? [];
     if (variantes.length === 0) {
@@ -160,6 +179,12 @@ export const ProdutosStage: React.FC<ProdutosStageProps> = ({
               <Input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    void lerCodigo(search);
+                  }
+                }}
                 placeholder="Buscar produto (código de barras, SKU, nome)..."
                 className="h-12 pl-11 bg-slate-50 border-none rounded-xl font-semibold"
               />
@@ -378,7 +403,7 @@ export const ProdutosStage: React.FC<ProdutosStageProps> = ({
         open={scannerOpen}
         onOpenChange={setScannerOpen}
         produtos={produtos ?? []}
-        onMatch={(p) => adicionarItem(p)}
+        onMatch={(p, v) => (v ? adicionarVariante(p, v) : adicionarItem(p))}
       />
     </div>
   );

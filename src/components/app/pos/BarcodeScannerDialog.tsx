@@ -16,15 +16,20 @@ import {
 import { Button } from "@/components/ui/button";
 import { Loader2, Camera, X } from "lucide-react";
 import { toast } from "sonner";
+import { useBuscaCodigo } from "@/hooks/use-busca-codigo";
 
 interface Props {
   open: boolean;
   onOpenChange: (o: boolean) => void;
   produtos: any[];
-  onMatch: (produto: any) => void;
+  onMatch: (produto: any, variante?: any | null) => void;
 }
 
 export function BarcodeScannerDialog({ open, onOpenChange, produtos, onMatch }: Props) {
+  const buscar = useBuscaCodigo();
+  const buscarRef = useRef(buscar);
+  buscarRef.current = buscar;
+  const lendoRef = useRef(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const controlsRef = useRef<{ stop: () => void } | null>(null);
   const [status, setStatus] = useState<"idle" | "starting" | "scanning" | "error">("idle");
@@ -60,21 +65,25 @@ export function BarcodeScannerDialog({ open, onOpenChange, produtos, onMatch }: 
             if (!result) return;
             const code = result.getText().trim();
             if (!code) return;
-            const match = produtosRef.current.find((p) => {
-              const cb = String(p.codigo_barras ?? "").trim();
-              const ean = String(p.ean ?? "").trim();
-              const sku = String(p.sku ?? "").trim();
-              return cb === code || ean === code || sku === code;
-            });
-            if (match) {
-              controls.stop();
-              controlsRef.current = null;
-              onMatchRef.current(match);
-              onOpenRef.current(false);
-            } else {
-              // Feedback discreto — segue lendo
-              toast.error(`Código ${code} não encontrado no catálogo`, { id: `scan-${code}` });
-            }
+            if (lendoRef.current) return;
+            lendoRef.current = true;
+            buscarRef
+              .current(produtosRef.current, code)
+              .then((achou) => {
+                if (achou) {
+                  controls.stop();
+                  controlsRef.current = null;
+                  onMatchRef.current(achou.produto, achou.variante);
+                  onOpenRef.current(false);
+                } else {
+                  // Feedback discreto — segue lendo
+                  toast.error(`Código ${code} não encontrado no catálogo`, { id: `scan-${code}` });
+                }
+              })
+              .catch(() => toast.error("Não foi possível consultar o código agora"))
+              .finally(() => {
+                lendoRef.current = false;
+              });
           },
         );
         controlsRef.current = controls;

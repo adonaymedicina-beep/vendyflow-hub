@@ -391,17 +391,38 @@ function ContagemDetail({ contagem, onBack }: { contagem: Contagem; onBack: () =
     const cod = codigo.trim();
     setCodigo("");
 
-    // Buscar produto pelo código de barras / SKU / EAN
-    const { data: prods } = await supabase
-      .from("produtos")
-      .select("id, nome, sku, codigo_barras, produto_variantes(id, estoque)")
+    // 1) código da variação (tamanho/cor) = a peça exata
+    let prod: any = null;
+    let v: any = null;
+    const { data: vRow } = await supabase
+      .from("produto_variantes")
+      .select("id, estoque, produtos(id, nome, sku, codigo_barras)")
       .eq("tenant_id", tenantId)
-      .eq("produto_variantes.ativo", true)
-      .or(`codigo_barras.eq.${cod},sku.eq.${cod},ean.eq.${cod}`)
-      .limit(1);
-
-    const prod: any = prods?.[0];
-    const v: any = prod?.produto_variantes?.[0];
+      .eq("ean", cod)
+      .eq("ativo", true)
+      .maybeSingle();
+    if (vRow && (vRow as any).produtos) {
+      prod = (vRow as any).produtos;
+      v = vRow;
+    } else {
+      // 2) código de barras / SKU / EAN do produto
+      const { data: prods } = await supabase
+        .from("produtos")
+        .select("id, nome, sku, codigo_barras, produto_variantes(id, estoque)")
+        .eq("tenant_id", tenantId)
+        .eq("produto_variantes.ativo", true)
+        .or(`codigo_barras.eq.${cod},sku.eq.${cod},ean.eq.${cod}`)
+        .limit(1);
+      prod = prods?.[0] ?? null;
+      const vs: any[] = prod?.produto_variantes ?? [];
+      if (prod && vs.length > 1) {
+        toast.error(
+          `${prod.nome} tem ${vs.length} variações: leia a etiqueta do tamanho/cor (cada uma tem seu código).`,
+        );
+        return;
+      }
+      v = vs[0] ?? null;
+    }
     if (!prod || !v) {
       toast.error("Código não encontrado: " + cod);
       return;

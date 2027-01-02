@@ -19,6 +19,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { BarcodeScannerDialog } from "./BarcodeScannerDialog";
+import { useBuscaCodigo } from "@/hooks/use-busca-codigo";
+import { bateBusca } from "@/lib/codigo-barras";
 import type { StatusOferta } from "@/lib/ofertas-pdv";
 
 const brl = (cents: number) =>
@@ -86,10 +88,7 @@ export function PosTelaUnica(p: Props) {
   const filtrados = useMemo(() => {
     const q = busca.trim().toLowerCase();
     return (p.produtos ?? []).filter((x) => {
-      const okBusca =
-        !q ||
-        x.nome?.toLowerCase().includes(q) ||
-        (x.sku && String(x.sku).toLowerCase().includes(q));
+      const okBusca = bateBusca(x, q);
       return okBusca && (!categoria || x.categoria === categoria);
     });
   }, [p.produtos, busca, categoria]);
@@ -123,6 +122,25 @@ export function PosTelaUnica(p: Props) {
         desconto_valor: 0,
       },
     ]);
+  };
+
+  const buscarCodigo = useBuscaCodigo();
+  const lerCodigo = async (texto: string) => {
+    const code = texto.trim();
+    if (!code) return;
+    try {
+      const achou = await buscarCodigo(p.produtos ?? [], code);
+      if (!achou) {
+        // Se a busca por texto ainda mostra produtos, Enter não faz nada
+        if (filtrados.length === 0) toast.error(`Nenhum produto ou código "${code}" encontrado`);
+        return;
+      }
+      if (achou.variante) adicionarVariante(achou.produto, achou.variante);
+      else adicionar(achou.produto);
+      setBusca("");
+    } catch {
+      toast.error("Não foi possível consultar o código agora");
+    }
   };
 
   const adicionar = (produto: any) => {
@@ -187,6 +205,13 @@ export function PosTelaUnica(p: Props) {
               <Input
                 value={busca}
                 onChange={(e) => setBusca(e.target.value)}
+                onKeyDown={(e) => {
+                  // Leitor USB digita o código e termina com Enter
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    void lerCodigo(busca);
+                  }
+                }}
                 placeholder="Buscar por nome ou código, ou leia a etiqueta"
                 className="h-11 pl-10 bg-white border-[#D0D5DD] rounded-lg"
               />
@@ -630,7 +655,7 @@ export function PosTelaUnica(p: Props) {
         open={scanner}
         onOpenChange={setScanner}
         produtos={p.produtos ?? []}
-        onMatch={(x) => adicionar(x)}
+        onMatch={(x, v) => (v ? adicionarVariante(x, v) : adicionar(x))}
       />
     </div>
   );

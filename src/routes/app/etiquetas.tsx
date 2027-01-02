@@ -38,7 +38,14 @@ export const Route = createFileRoute("/app/etiquetas")({
   component: Etiquetas,
 });
 
-type Variante = { estoque: number | null };
+type Variante = {
+  id: string;
+  nome: string | null;
+  cor: string | null;
+  tamanho: string | null;
+  estoque: number | null;
+  ean: string | null;
+};
 type Produto = {
   id: string;
   nome: string;
@@ -54,8 +61,41 @@ const FOLHAS = ["A4 (210×297)", "Rolo contínuo", "Carta (216×279)"];
 const brl = (v: number | null) =>
   new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format((v || 0) / 100);
 
-const estoqueDe = (p: Produto) =>
-  (p.produto_variantes || []).reduce((s, v) => s + (v.estoque || 0), 0);
+/** Uma linha = uma etiqueta possível: a variação (cor/tamanho) ou o produto inteiro. */
+type Linha = {
+  id: string;
+  p: Produto;
+  rotulo: string | null;
+  codigo: string | null;
+  estoque: number;
+};
+
+const rotuloDe = (v: Variante) => [v.cor, v.tamanho].filter(Boolean).join(" · ") || null;
+
+/** Produto com uma só variação continua usando o código do produto (etiquetas antigas valem). */
+function montarLinhas(produtos: Produto[]): Linha[] {
+  return produtos.flatMap((p) => {
+    const vs = p.produto_variantes || [];
+    if (vs.length <= 1) {
+      return [
+        {
+          id: p.id,
+          p,
+          rotulo: vs[0] ? rotuloDe(vs[0]) : null,
+          codigo: p.ean,
+          estoque: vs.reduce((s, v) => s + (v.estoque || 0), 0),
+        },
+      ];
+    }
+    return vs.map((v) => ({
+      id: v.id,
+      p,
+      rotulo: rotuloDe(v) || v.nome || "Variação",
+      codigo: v.ean,
+      estoque: v.estoque || 0,
+    }));
+  });
+}
 
 const parseTamanho = (t: string) => {
   const m = t.match(/(\d+)\D+(\d+)/);
@@ -125,7 +165,9 @@ function Etiquetas() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("produtos")
-        .select("id, nome, sku, ean, preco_venda, produto_variantes(estoque)")
+        .select(
+          "id, nome, sku, ean, preco_venda, produto_variantes(id, nome, cor, tamanho, estoque, ean)",
+        )
         .eq("tenant_id", tenantId!)
         .eq("ativo", true)
         .eq("produto_variantes.ativo", true)
@@ -136,15 +178,20 @@ function Etiquetas() {
     },
   });
 
+  const linhas = useMemo(() => montarLinhas(produtos), [produtos]);
+
   const filtered = useMemo(() => {
-    const q = search.toLowerCase();
-    return produtos.filter(
-      (p) =>
-        p.nome.toLowerCase().includes(q) ||
-        (p.sku || "").toLowerCase().includes(q) ||
-        (p.ean || "").includes(search),
+    const q = search.trim().toLowerCase();
+    if (!q) return linhas;
+    return linhas.filter(
+      (l) =>
+        l.p.nome.toLowerCase().includes(q) ||
+        (l.p.sku || "").toLowerCase().includes(q) ||
+        (l.rotulo || "").toLowerCase().includes(q) ||
+        (l.codigo || "").includes(q) ||
+        (l.p.ean || "").includes(q),
     );
-  }, [produtos, search]);
+  }, [linhas, search]);
 
   const setCopiaValor = (id: string, val: number) => {
     const n = Math.max(0, Math.floor(val || 0));
@@ -162,20 +209,27 @@ function Etiquetas() {
   const fila = useMemo(
     () =>
       Object.keys(copias)
-        .map((id) => produtos.find((p) => p.id === id))
-        .filter(Boolean) as Produto[],
-    [copias, produtos],
+        .map((id) => linhas.find((l) => l.id === id))
+        .filter(Boolean) as Linha[],
+    [copias, linhas],
   );
+
+  /** 1 etiqueta por peça em estoque, para o que está na lista (com código). */
+  const etiquetarEstoque = () => {
+    const novo: Record<string, number> = { ...copias };
+    for (const l of filtered) if (l.codigo && l.estoque > 0) novo[l.id] = l.estoque;
+    setCopias(novo);
+  };
 
   const totalEtiquetas = Object.values(copias).reduce((s, v) => s + v, 0);
 
   const printItems = useMemo(
     () =>
-      fila.flatMap((p) => {
-        if (!p.ean) return [];
-        return Array.from({ length: copias[p.id] || 0 }).map((_, i) => ({
-          p,
-          key: `${p.id}-${i}`,
+      fila.flatMap((l) => {
+        if (!l.codigo) return [];
+        return Array.from({ length: copias[l.id] || 0 }).map((_, i) => ({
+          l,
+          key: `${l.id}-${i}`,
         }));
       }),
     [fila, copias],
@@ -235,10 +289,10 @@ function Etiquetas() {
             </p>
           ) : (
             <div className="grid grid-cols-3 gap-2">
-              {printItems.slice(0, 6).map(({ p, key }) => (
+              {printItems.slice(0, 6).map(({ l, key }) => (
                 <div key={key} className="rounded border border-dashed border-[#D0D5DD] p-1">
                   <EtiquetaCard
-                    p={p}
+                    l={l}
                     logoUrl={logoUrl}
                     storeName={tenant?.store_name}
                     showPreco={showPreco}
@@ -292,7 +346,8 @@ function Etiquetas() {
               </label>
             </div>
             <div className="rounded-lg bg-[#EEF3FF] px-3 py-2.5 text-[13px] text-[#1A44B4]">
-              Ao receber uma compra, as etiquetas das peças novas já ficam na fila.
+              Cada tamanho e cor tem o seu código. Use "1 etiqueta por peça em estoque" para
+              etiquetar tudo de uma vez.
             </div>
             <Button
               onClick={handlePrint}
@@ -354,29 +409,32 @@ function Etiquetas() {
               </tr>
             </thead>
             <tbody>
-              {fila.map((p) => (
+              {fila.map((l) => (
                 <tr
-                  key={p.id}
+                  key={l.id}
                   className="border-b border-[#E4E7EC] last:border-0 hover:bg-[#FAFAFD]"
                 >
-                  <td className="px-5 py-3.5 text-sm font-medium text-[#101828]">{p.nome}</td>
-                  <td className="px-5 py-3.5 text-xs text-[#667085]">{p.ean}</td>
+                  <td className="px-5 py-3.5 text-sm font-medium text-[#101828]">
+                    {l.p.nome}
+                    {l.rotulo && <span className="font-normal text-[#667085]"> — {l.rotulo}</span>}
+                  </td>
+                  <td className="px-5 py-3.5 text-xs text-[#667085]">{l.codigo}</td>
                   <td className="px-5 py-3.5 text-sm text-right font-semibold text-[#101828]">
-                    {brl(p.preco_venda)}
+                    {brl(l.p.preco_venda)}
                   </td>
                   <td className="px-5 py-3.5 text-center">
                     <div className="inline-flex items-center border border-[#E4E7EC] rounded-lg overflow-hidden">
                       <button
-                        onClick={() => bump(p.id, -1)}
+                        onClick={() => bump(l.id, -1)}
                         className="w-8 h-[34px] text-[#1A44B4] hover:bg-[#EEF3FF] flex items-center justify-center"
                       >
                         <IconMinus className="w-4 h-4" />
                       </button>
                       <span className="w-10 text-center font-semibold text-sm border-x border-[#E4E7EC] leading-[34px]">
-                        {copias[p.id]}
+                        {copias[l.id]}
                       </span>
                       <button
-                        onClick={() => bump(p.id, 1)}
+                        onClick={() => bump(l.id, 1)}
                         className="w-8 h-[34px] text-[#1A44B4] hover:bg-[#EEF3FF] flex items-center justify-center"
                       >
                         <IconPlus className="w-4 h-4" />
@@ -385,7 +443,7 @@ function Etiquetas() {
                   </td>
                   <td className="px-5 py-3.5 text-center">
                     <button
-                      onClick={() => setCopiaValor(p.id, 0)}
+                      onClick={() => setCopiaValor(l.id, 0)}
                       className="p-1.5 rounded-lg text-[#667085] hover:text-[#C0392B] hover:bg-[#FDECEA]"
                       title="Remover"
                     >
@@ -406,6 +464,14 @@ function Etiquetas() {
       >
         <div className="flex items-center gap-3 border-b border-[#E4E7EC] p-4">
           <h2 className="text-[15px] font-semibold text-[#101828]">Produtos</h2>
+          <button
+            type="button"
+            onClick={etiquetarEstoque}
+            data-testid="etiquetar-estoque"
+            className="text-[13px] font-semibold text-[#1A56DB] hover:underline"
+          >
+            1 etiqueta por peça em estoque
+          </button>
           <div className="relative ml-auto w-full max-w-xs">
             <IconSearch
               className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#667085]"
@@ -414,7 +480,7 @@ function Etiquetas() {
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Buscar por nome ou SKU"
+              placeholder="Buscar por nome, SKU, tamanho ou código"
               className="h-10 rounded-lg border-[#E4E7EC] pl-9 text-sm"
             />
           </div>
@@ -443,22 +509,25 @@ function Etiquetas() {
                 </td>
               </tr>
             ) : (
-              filtered.map((p) => {
-                const est = estoqueDe(p);
-                const noEan = !p.ean;
-                const val = copias[p.id] || 0;
+              filtered.map((l) => {
+                const est = l.estoque;
+                const noEan = !l.codigo;
+                const val = copias[l.id] || 0;
                 return (
                   <tr
-                    key={p.id}
+                    key={l.id}
                     className="border-b border-[#E4E7EC] last:border-0 hover:bg-[#FAFAFD]"
                   >
                     <td className="px-5 py-3.5 text-sm font-medium text-[#1A44B4]">
-                      {p.nome}
+                      {l.p.nome}
+                      {l.rotulo && (
+                        <span className="font-normal text-[#344054]"> — {l.rotulo}</span>
+                      )}
                       {noEan && (
                         <span className="text-xs text-[#667085] font-normal"> (sem EAN)</span>
                       )}
                     </td>
-                    <td className="px-5 py-3.5 text-xs text-[#667085]">{p.ean || "—"}</td>
+                    <td className="px-5 py-3.5 text-xs text-[#667085]">{l.codigo || "—"}</td>
                     <td
                       className={cn(
                         "px-5 py-3.5 text-sm text-center font-medium",
@@ -468,7 +537,7 @@ function Etiquetas() {
                       {est}
                     </td>
                     <td className="px-5 py-3.5 text-sm text-right font-semibold text-[#101828]">
-                      {brl(p.preco_venda)}
+                      {brl(l.p.preco_venda)}
                     </td>
                     <td className="px-5 py-3.5 text-center">
                       {noEan ? (
@@ -478,7 +547,7 @@ function Etiquetas() {
                           type="number"
                           min={0}
                           value={val}
-                          onChange={(e) => setCopiaValor(p.id, parseInt(e.target.value) || 0)}
+                          onChange={(e) => setCopiaValor(l.id, parseInt(e.target.value) || 0)}
                           className="w-14 h-9 text-center border border-[#E4E7EC] rounded-[9px] font-semibold text-sm outline-none focus:border-[#1A56DB]"
                         />
                       )}
@@ -494,10 +563,10 @@ function Etiquetas() {
       {/* FOLHA DE IMPRESSÃO (renderizada só na impressão) */}
       <div className="hidden print:block etiquetas-print">
         <div className="etiquetas-print-grid">
-          {printItems.map(({ p, key }) => (
+          {printItems.map(({ l, key }) => (
             <EtiquetaCard
               key={key}
-              p={p}
+              l={l}
               logoUrl={logoUrl}
               storeName={tenant?.store_name}
               showPreco={showPreco}
@@ -529,14 +598,14 @@ function Etiquetas() {
 }
 
 function EtiquetaCard({
-  p,
+  l,
   logoUrl,
   storeName,
   showPreco,
   wMm,
   hMm,
 }: {
-  p: Produto;
+  l: Linha;
   logoUrl: string | null;
   storeName?: string;
   showPreco: boolean;
@@ -571,18 +640,27 @@ function EtiquetaCard({
           WebkitBoxOrient: "vertical",
         }}
       >
-        {p.nome}
+        {l.p.nome}
       </div>
 
-      {p.ean && (
+      {l.rotulo && (
+        <div
+          className="font-bold leading-none"
+          style={{ fontSize: `${Math.max(7, Math.min(10, wMm * 0.2))}pt` }}
+        >
+          {l.rotulo}
+        </div>
+      )}
+
+      {l.codigo && (
         <div style={{ width: "90%" }}>
-          <Barcode value={p.ean} />
+          <Barcode value={l.codigo} />
         </div>
       )}
 
       {showPreco && (
         <div className="font-semibold" style={{ fontSize: `${Math.max(9, wMm * 0.28)}pt` }}>
-          {brl(p.preco_venda)}
+          {brl(l.p.preco_venda)}
         </div>
       )}
     </div>
