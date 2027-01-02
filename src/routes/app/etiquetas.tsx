@@ -137,21 +137,32 @@ function Etiquetas() {
   // medidas da folha adesiva (mm), ajustáveis e lembradas neste navegador
   const adesivaBase = FOLHAS.find((f) => f.adesiva)!.adesiva!;
   const medidasPadrao = {
+    w: adesivaBase.w,
+    h: adesivaBase.h,
+    cols: adesivaBase.cols,
+    rows: adesivaBase.rows,
     left: adesivaBase.left,
     top: adesivaBase.top,
-    passoH: adesivaBase.w + adesivaBase.gapH,
-    passoV: adesivaBase.h + adesivaBase.gapV,
+    gapH: adesivaBase.gapH,
+    gapV: adesivaBase.gapV,
   };
-  const [medidas, setMedidas] = useState(() => {
+  type MedidasAdesiva = typeof medidasPadrao;
+  const [ajuste, setAjuste] = useState<MedidasAdesiva>(() => {
     try {
-      const j = JSON.parse(localStorage.getItem("etiquetas:medidas-adesiva-v3") || "{}");
-      const n = (v: unknown, d: number) =>
+      const j = JSON.parse(localStorage.getItem("etiquetas:medidas-adesiva-v4") || "{}");
+      const pos = (v: unknown, d: number) =>
         Number.isFinite(Number(v)) && Number(v) > 0 ? Number(v) : d;
+      const nn = (v: unknown, d: number) =>
+        v !== "" && v != null && Number.isFinite(Number(v)) && Number(v) >= 0 ? Number(v) : d;
       return {
-        left: n(j.left, medidasPadrao.left),
-        top: n(j.top, medidasPadrao.top),
-        passoH: n(j.passoH, medidasPadrao.passoH),
-        passoV: n(j.passoV, medidasPadrao.passoV),
+        w: pos(j.w, medidasPadrao.w),
+        h: pos(j.h, medidasPadrao.h),
+        cols: Math.round(pos(j.cols, medidasPadrao.cols)),
+        rows: Math.round(pos(j.rows, medidasPadrao.rows)),
+        left: nn(j.left, medidasPadrao.left),
+        top: nn(j.top, medidasPadrao.top),
+        gapH: nn(j.gapH, medidasPadrao.gapH),
+        gapV: nn(j.gapV, medidasPadrao.gapV),
       };
     } catch {
       return medidasPadrao;
@@ -159,11 +170,18 @@ function Etiquetas() {
   });
   useEffect(() => {
     try {
-      localStorage.setItem("etiquetas:medidas-adesiva-v3", JSON.stringify(medidas));
+      localStorage.setItem("etiquetas:medidas-adesiva-v4", JSON.stringify(ajuste));
     } catch {
       /* navegador sem armazenamento */
     }
-  }, [medidas]);
+  }, [ajuste]);
+  // usado pelo desenho da folha: início a início = tamanho + espaço
+  const medidas = {
+    left: ajuste.left,
+    top: ajuste.top,
+    passoH: ajuste.w + ajuste.gapH,
+    passoV: ajuste.h + ajuste.gapV,
+  };
   const [modoTeste, setModoTeste] = useState(false);
   const [gerandoPdf, setGerandoPdf] = useState(false);
   const [pdfPronto, setPdfPronto] = useState<{ url: string; teste: boolean } | null>(null);
@@ -549,12 +567,11 @@ function Etiquetas() {
     };
   }, [logoUrl]);
 
-  const folha = FOLHAS.find((f) => f.key === folhaKey) ?? FOLHAS[0];
+  const folhaBase = FOLHAS.find((f) => f.key === folhaKey) ?? FOLHAS[0];
+  // na folha adesiva valem as medidas digitadas no painel de ajuste
+  const folha = folhaBase.adesiva ? { ...folhaBase, adesiva: { ...ajuste } } : folhaBase;
   const isAdesiva = !!folha.adesiva;
-  // na folha adesiva a etiqueta é sempre a da própria folha
-  const { w: wMm, h: hMm } = isAdesiva
-    ? { w: folha.adesiva!.w, h: Math.max(5, medidas.passoV - folha.adesiva!.gapV) }
-    : parseTamanho(tamanho);
+  const { w: wMm, h: hMm } = isAdesiva ? { w: ajuste.w, h: ajuste.h } : parseTamanho(tamanho);
   const isRolo = folha.key === "Rolo";
   const paginasAdesiva = useMemo(() => {
     if (!isAdesiva) return [];
@@ -772,33 +789,57 @@ function Etiquetas() {
                   data-testid="ajuste-adesiva"
                 >
                   <p className="mb-2 text-xs font-medium text-[#667085]">
-                    Medidas da folha (mm). Imprima a folha de teste em papel comum, ponha contra a
-                    luz sobre a folha de etiquetas e corrija aqui até coincidir.
+                    Medidas da folha em milímetros (pegue na embalagem ou meça com régua). Imprima a
+                    folha de teste em papel comum, ponha contra a luz sobre a folha de etiquetas e
+                    corrija aqui até coincidir.
                   </p>
                   <div className="grid grid-cols-2 gap-3">
                     {(
                       [
-                        ["left", "Margem esquerda", "ajuste-x"],
-                        ["top", "Margem do topo", "ajuste-y"],
-                        ["passoH", "Distância entre colunas (início a início)", "ajuste-passo-h"],
-                        ["passoV", "Distância entre linhas (início a início)", "ajuste-passo-v"],
+                        ["w", "Largura da etiqueta", "ajuste-w", "0.1"],
+                        ["h", "Altura da etiqueta", "ajuste-h", "0.1"],
+                        ["cols", "Etiquetas por linha (colunas)", "ajuste-cols", "1"],
+                        ["rows", "Linhas por folha", "ajuste-rows", "1"],
+                        ["left", "Margem esquerda", "ajuste-x", "0.1"],
+                        ["top", "Margem do topo", "ajuste-y", "0.1"],
+                        ["gapH", "Espaço entre colunas", "ajuste-gap-h", "0.1"],
+                        ["gapV", "Espaço entre linhas", "ajuste-gap-v", "0.1"],
                       ] as const
-                    ).map(([campo, rotulo, tid]) => (
+                    ).map(([campo, rotulo, tid, passo]) => (
                       <label key={campo} className="text-xs text-[#667085]">
                         {rotulo}
-                        <Input
-                          type="number"
-                          step="0.1"
-                          value={medidas[campo]}
-                          onChange={(e) =>
-                            setMedidas((m) => ({ ...m, [campo]: Number(e.target.value) || 0 }))
-                          }
-                          data-testid={tid}
-                          className="mt-1 h-9"
-                        />
+                        <div className="relative mt-1">
+                          <Input
+                            type="number"
+                            inputMode="decimal"
+                            step={passo}
+                            min={0}
+                            value={Number.isFinite(ajuste[campo]) ? ajuste[campo] : ""}
+                            onChange={(e) => {
+                              const v = e.target.value === "" ? 0 : Number(e.target.value);
+                              setAjuste((m) => ({
+                                ...m,
+                                [campo]:
+                                  campo === "cols" || campo === "rows"
+                                    ? Math.max(1, Math.round(v) || 1)
+                                    : Math.max(0, v),
+                              }));
+                            }}
+                            data-testid={tid}
+                            className="h-9 pr-10"
+                          />
+                          <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[11px] text-[#98A2B3]">
+                            {campo === "cols" || campo === "rows" ? "un." : "mm"}
+                          </span>
+                        </div>
                       </label>
                     ))}
                   </div>
+                  <p className="mt-2 text-[11px] text-[#667085]">
+                    Total: {ajuste.cols}×{ajuste.rows} = {ajuste.cols * ajuste.rows} por folha.
+                    Distância de uma etiqueta à próxima: {(ajuste.w + ajuste.gapH).toFixed(1)} mm
+                    (colunas) e {(ajuste.h + ajuste.gapV).toFixed(1)} mm (linhas).
+                  </p>
                   <div className="mt-3 flex flex-wrap items-center gap-3">
                     <Button
                       type="button"
@@ -813,7 +854,7 @@ function Etiquetas() {
                     <button
                       type="button"
                       className="text-xs font-semibold text-[#1A56DB] hover:underline"
-                      onClick={() => setMedidas(medidasPadrao)}
+                      onClick={() => setAjuste(medidasPadrao)}
                     >
                       Voltar às medidas padrão
                     </button>
@@ -830,7 +871,7 @@ function Etiquetas() {
                 {isRolo
                   ? `Rolo • ${wMm}×${hMm} mm • uma etiqueta por vez`
                   : isAdesiva
-                    ? `Adesiva 9022 • ${wMm}×${hMm} mm • ${grade.cols}×${grade.rows} = ${grade.porFolha} por folha`
+                    ? `Adesiva • ${wMm}×${hMm} mm • ${grade.cols}×${grade.rows} = ${grade.porFolha} por folha`
                     : `${folha.key} • ${wMm}×${hMm} mm • ${grade.cols}×${grade.rows} = ${grade.porFolha} por folha`}
                 {!isRolo && totalEtiquetas > 0 && (
                   <>
