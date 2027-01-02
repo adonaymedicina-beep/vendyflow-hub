@@ -340,10 +340,13 @@ export function PosTelaUnica(p: Props) {
                 </p>
               ) : (
                 p.cart.map((i) => (
-                  <div key={i.variante_id} className="flex items-center gap-3 py-3">
-                    <div className="flex-1 min-w-0">
-                      <div className="text-sm font-semibold truncate">{i.nome}</div>
-                      <div className="text-xs text-[#667085] truncate">
+                  <div
+                    key={i.variante_id}
+                    className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3 sm:flex-nowrap"
+                  >
+                    <div className="basis-full min-w-0 sm:basis-auto sm:flex-1">
+                      <div className="text-sm font-semibold break-words sm:truncate">{i.nome}</div>
+                      <div className="text-xs text-[#667085] break-words sm:truncate">
                         {[i.sku, i.variante_nome !== "Padrão" ? i.variante_nome : ""]
                           .filter(Boolean)
                           .join(" · ")}
@@ -354,7 +357,7 @@ export function PosTelaUnica(p: Props) {
                         type="button"
                         aria-label="Diminuir"
                         onClick={() => mudarQtd(i.variante_id, -1)}
-                        className="w-6 h-6 rounded-md border border-[#D0D5DD] flex items-center justify-center hover:bg-[#F2F4F7]"
+                        className="w-8 h-8 sm:w-6 sm:h-6 rounded-md border border-[#D0D5DD] flex items-center justify-center hover:bg-[#F2F4F7]"
                       >
                         <Minus className="w-3 h-3" />
                       </button>
@@ -363,12 +366,12 @@ export function PosTelaUnica(p: Props) {
                         type="button"
                         aria-label="Aumentar"
                         onClick={() => mudarQtd(i.variante_id, 1)}
-                        className="w-6 h-6 rounded-md border border-[#D0D5DD] flex items-center justify-center hover:bg-[#F2F4F7]"
+                        className="w-8 h-8 sm:w-6 sm:h-6 rounded-md border border-[#D0D5DD] flex items-center justify-center hover:bg-[#F2F4F7]"
                       >
                         <Plus className="w-3 h-3" />
                       </button>
                     </div>
-                    <div className="w-[88px] text-right text-sm font-semibold">
+                    <div className="ml-auto sm:ml-0 min-w-[88px] text-right text-sm font-semibold whitespace-nowrap">
                       {i.oferta_id ? (
                         <>
                           <span className="block text-[11px] font-normal text-[#98A2B3] line-through">
@@ -388,7 +391,7 @@ export function PosTelaUnica(p: Props) {
                       onClick={() =>
                         p.setCart(p.cart.filter((x) => x.variante_id !== i.variante_id))
                       }
-                      className="text-[#98A2B3] hover:text-red-600"
+                      className="p-1 text-[#98A2B3] hover:text-red-600"
                     >
                       <X className="w-4 h-4" />
                     </button>
@@ -408,7 +411,7 @@ export function PosTelaUnica(p: Props) {
                   <span>− {brl(descOferta)}</span>
                 </div>
               )}
-              <div className="flex justify-between">
+              <div className="flex justify-between items-start">
                 <span className="text-[#475467]">
                   Desconto, cupom e vendedoras{" "}
                   <button
@@ -419,7 +422,9 @@ export function PosTelaUnica(p: Props) {
                     ajustar
                   </button>
                 </span>
-                <span>{p.descontoVendaCents > 0 ? `− ${brl(p.descontoVendaCents)}` : brl(0)}</span>
+                <span className="whitespace-nowrap pl-3">
+                  {p.descontoVendaCents > 0 ? `− ${brl(p.descontoVendaCents)}` : brl(0)}
+                </span>
               </div>
               <div className="flex justify-between items-end pt-2">
                 <span className="font-semibold">Total</span>
@@ -552,14 +557,14 @@ export function PosTelaUnica(p: Props) {
 
           <div className="rounded-xl border border-[#E4E7EC] bg-white p-5 space-y-3">
             <div className="flex items-center gap-2 text-sm text-[#475467]">
-              <span>Vendedora:</span>
+              <span className="shrink-0">Vendedora:</span>
               <select
                 value={vendedoraAtual}
                 onChange={(e) => {
                   const v = p.vendedores.find((x) => x.id === e.target.value);
                   p.setVendedoresSelecionados(v ? [{ ...v, participacao: 100 }] : []);
                 }}
-                className="h-8 rounded-md border border-[#D0D5DD] bg-white px-2 text-sm font-semibold text-[#101828] max-w-[170px]"
+                className="h-9 min-w-0 flex-1 rounded-md border border-[#D0D5DD] bg-white px-2 text-sm font-semibold text-[#101828] sm:max-w-[220px]"
               >
                 <option value="">Selecione…</option>
                 {p.vendedores.map((v) => (
@@ -568,8 +573,8 @@ export function PosTelaUnica(p: Props) {
                   </option>
                 ))}
               </select>
-              <span>· Forma de pagamento</span>
             </div>
+            <div className="text-sm font-semibold text-[#475467]">Forma de pagamento</div>
             <div className="grid grid-cols-2 gap-2.5">
               {FORMAS_RAPIDAS.map((f) => (
                 <button

@@ -207,7 +207,7 @@ function HistoricoClientesPage() {
                       </div>
                       <div className="min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-[13px] font-semibold text-foreground truncate">
+                          <span className="text-[13px] font-semibold text-foreground break-words sm:truncate">
                             {c.nome}
                           </span>
                           {isVip && (
@@ -227,7 +227,7 @@ function HistoricoClientesPage() {
                             </Badge>
                           )}
                         </div>
-                        <p className="text-[12px] text-muted-foreground truncate">
+                        <p className="text-[12px] text-muted-foreground break-words sm:truncate">
                           {c.whatsapp || "Sem telefone"}
                         </p>
                       </div>

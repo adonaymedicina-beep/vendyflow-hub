@@ -97,7 +97,7 @@ export function OfertasPdvPanel({ tenantId }: { tenantId: string }) {
             className="flex items-center justify-between gap-3 border-b border-[#EAECF0] pb-2.5"
           >
             <span className="min-w-0">
-              <b className="block truncate text-[#101828]">{descreverOferta(o)}</b>
+              <b className="block break-words sm:truncate text-[#101828]">{descreverOferta(o)}</b>
               <span className="text-[12px] text-[#667085]">
                 margem mínima de {o.margem_piso_percent}% sobre o custo
               </span>

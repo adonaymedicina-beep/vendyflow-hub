@@ -590,8 +590,8 @@ function AutomacaoLinha({
   return (
     <div className="flex items-center gap-3 py-3 border-t border-[#EAECF0] first:border-t-0">
       <div className="min-w-0 flex-1">
-        <div className="font-semibold text-[#101828] truncate">{template.label}</div>
-        <div className="text-[13px] text-[#667085] truncate">
+        <div className="font-semibold text-[#101828] break-words sm:truncate">{template.label}</div>
+        <div className="text-[13px] text-[#667085] break-words sm:truncate">
           {enviadas ? `${enviadas} enviadas` : "—"}
         </div>
       </div>

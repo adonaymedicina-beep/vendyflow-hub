@@ -522,8 +522,12 @@ function PortalContador() {
                       <Icon className="w-4 h-4" style={{ color: doc.color }} />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <div className="text-xs font-semibold text-slate-900 truncate">{doc.t}</div>
-                      <div className="text-[11px] text-slate-500 truncate">{doc.d}</div>
+                      <div className="text-xs font-semibold text-slate-900 break-words sm:truncate">
+                        {doc.t}
+                      </div>
+                      <div className="text-[11px] text-slate-500 break-words sm:truncate">
+                        {doc.d}
+                      </div>
                     </div>
                     <button
                       className="h-7 px-2 rounded-lg text-[10px] font-semibold text-slate-400 border border-slate-200 bg-slate-50 cursor-not-allowed"
@@ -574,7 +578,7 @@ function PortalContador() {
                   return (
                     <div key={v.id} className="p-3 rounded-lg border border-slate-100">
                       <div className="flex items-start justify-between gap-2 mb-1.5">
-                        <span className="text-xs font-semibold text-slate-900 truncate">
+                        <span className="text-xs font-semibold text-slate-900 break-words sm:truncate">
                           {v.nome_imposto}
                         </span>
                         {statusBadge(v)}
@@ -622,10 +626,10 @@ function PortalContador() {
                     {iniciais(contadorData.nome_contador)}
                   </div>
                   <div className="min-w-0">
-                    <div className="text-xs font-semibold text-slate-900 truncate">
+                    <div className="text-xs font-semibold text-slate-900 break-words sm:truncate">
                       {contadorData.nome_contador}
                     </div>
-                    <div className="text-[11px] text-slate-500 truncate">
+                    <div className="text-[11px] text-slate-500 break-words sm:truncate">
                       {contadorData.cpf_contador
                         ? `CRC/CPF: ${contadorData.cpf_contador}`
                         : contadorData.email_contador}
@@ -682,7 +686,7 @@ function PortalContador() {
                             className="w-1.5 h-1.5 rounded-full shrink-0"
                             style={{ background: COLOR_SUCCESS }}
                           />
-                          <span className="text-[11px] text-slate-600 truncate">
+                          <span className="text-[11px] text-slate-600 break-words sm:truncate">
                             Acessou o portal ·{" "}
                             {log.ultimo_acesso
                               ? new Date(log.ultimo_acesso).toLocaleDateString("pt-BR")

@@ -158,7 +158,7 @@ function ListaEsperaPage() {
           <Card key={i.id}>
             <CardContent className="p-3 flex items-center justify-between gap-3 text-sm">
               <div className="min-w-0">
-                <div className="font-medium truncate">
+                <div className="font-medium break-words sm:truncate">
                   {i.produtos?.nome} {[i.tamanho, i.cor].filter(Boolean).join(" / ")}
                 </div>
                 <div className="text-xs text-muted-foreground">

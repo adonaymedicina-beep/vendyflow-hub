@@ -340,9 +340,10 @@ function Produtos() {
                   cells: [
                     <span className="block w-9 h-9 rounded-md bg-[#F2F4F7]" />,
                     <div className="min-w-0">
-                      <div className="font-semibold truncate">{p.nome}</div>
-                      <div className="text-xs text-[#667085] truncate">
-                        {p.sku || "—"} · {vars.length} variação{vars.length === 1 ? "" : "ões"}
+                      <div className="font-semibold break-words sm:truncate">{p.nome}</div>
+                      <div className="text-xs text-[#667085] break-words sm:truncate">
+                        {p.sku || "—"} ·{" "}
+                        {vars.length === 1 ? "1 variação" : `${vars.length} variações`}
                       </div>
                     </div>,
                     <span className="text-[#475467]">

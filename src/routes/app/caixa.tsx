@@ -766,7 +766,7 @@ function Caixa() {
               >
                 <span className="tabular-nums">{hora(l.quando)}</span>
                 <span>{l.pill}</span>
-                <span className="truncate">{l.desc}</span>
+                <span className="break-words sm:truncate">{l.desc}</span>
                 <span
                   className={cn(
                     "text-right tabular-nums",
@@ -1099,7 +1099,7 @@ function ActionRow({
       </div>
       <div className="flex-1 min-w-0">
         <div className={cn("text-sm font-black", map.title)}>{title}</div>
-        <div className="text-xs text-slate-500 font-medium truncate">{desc}</div>
+        <div className="text-xs text-slate-500 font-medium break-words sm:truncate">{desc}</div>
       </div>
       <ChevronRight className="w-4 h-4 text-slate-300 shrink-0" />
     </button>
@@ -1132,7 +1132,7 @@ function ShortcutRow({
       </div>
       <div className="flex-1 min-w-0">
         <div className="text-sm font-black text-slate-900">{title}</div>
-        <div className="text-xs text-slate-400 font-medium truncate">{desc}</div>
+        <div className="text-xs text-slate-400 font-medium break-words sm:truncate">{desc}</div>
       </div>
       <ChevronRight className="w-4 h-4 text-slate-300 shrink-0" />
     </button>
@@ -1537,8 +1537,10 @@ function SessaoCard({ s, onReabrir }: { s: SessaoCaixaRow; onReabrir: () => void
           {s.operador.iniciais}
         </div>
         <div className="flex-1 min-w-0">
-          <div className="font-semibold text-slate-900 truncate">{s.operador.nome}</div>
-          <div className="text-[12px] text-slate-500 truncate">
+          <div className="font-semibold text-slate-900 break-words sm:truncate">
+            {s.operador.nome}
+          </div>
+          <div className="text-[12px] text-slate-500 break-words sm:truncate">
             {format(new Date(s.aberto_em), "HH:mm", { locale: ptBR })}
             {" → "}
             {s.fechado_em ? format(new Date(s.fechado_em), "HH:mm", { locale: ptBR }) : "—"}

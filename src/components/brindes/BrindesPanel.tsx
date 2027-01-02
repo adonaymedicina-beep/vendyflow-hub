@@ -141,7 +141,7 @@ export function BrindesPanel({ tenantId }: { tenantId: string }) {
             className="flex items-center justify-between gap-3 border-b border-[#EAECF0] pb-2.5"
           >
             <span className="min-w-0">
-              <b className="block truncate text-[#101828]">{b.descricao}</b>
+              <b className="block break-words sm:truncate text-[#101828]">{b.descricao}</b>
               <span className="text-[12px] text-[#667085]">
                 a partir de {brl(b.valor_minimo)}
                 {b.custo > 0 && ` · custo ${brl(b.custo)}`}
