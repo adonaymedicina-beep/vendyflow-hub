@@ -6,7 +6,7 @@
  * Se esse método sair em branco (alguns Safari), usa o html2canvas como reserva.
  */
 
-const ESCALA = 3; // ~290 dpi: barras nítidas
+const ESCALA = 2.5; // ~240 dpi, leve o bastante para o iPhone: barras nítidas
 
 /** true se o desenho tem tinta (barras, textos). Página toda branca = deu errado. */
 function temTinta(c: HTMLCanvasElement): boolean {

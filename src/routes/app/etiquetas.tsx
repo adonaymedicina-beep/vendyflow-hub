@@ -597,13 +597,6 @@ function Etiquetas() {
       toast.error("Adicione etiquetas com código de barras (EAN) à fila");
       return;
     }
-    // a aba precisa ser aberta já no toque, senão o navegador bloqueia
-    const janela = window.open("", "_blank");
-    try {
-      janela?.document.write("<p style='font-family:sans-serif;padding:24px'>Gerando PDF…</p>");
-    } catch {
-      /* aba sem acesso */
-    }
     setModoTeste(teste);
     setGerandoPdf(true);
     try {
@@ -613,10 +606,8 @@ function Etiquetas() {
       if (!pdfRaiz.current) throw new Error("páginas não montadas");
       const blob = await paginasParaPdf(pdfRaiz.current);
       const url = URL.createObjectURL(blob);
-      if (janela && !janela.closed) janela.location.href = url;
       setPdfPronto({ url, teste });
     } catch (e: any) {
-      janela?.close();
       toast.error("Não foi possível gerar o PDF: " + (e?.message || "erro"));
     } finally {
       setGerandoPdf(false);
@@ -815,8 +806,9 @@ function Etiquetas() {
                       size="sm"
                       data-testid="folha-teste"
                       onClick={imprimirTeste}
+                      disabled={gerandoPdf}
                     >
-                      Imprimir folha de teste
+                      {gerandoPdf ? "Gerando PDF…" : "Imprimir folha de teste"}
                     </Button>
                     <button
                       type="button"
@@ -853,11 +845,11 @@ function Etiquetas() {
               </div>
               <Button
                 onClick={handlePrint}
-                disabled={totalEtiquetas === 0}
+                disabled={totalEtiquetas === 0 || gerandoPdf}
                 className="h-11 w-full rounded-lg bg-[#1A56DB] font-semibold text-white hover:bg-[#1A44B4]"
               >
-                <IconPrinter className="mr-2 h-[17px] w-[17px]" stroke={1.8} /> Imprimir{" "}
-                {totalEtiquetas} etiquetas
+                <IconPrinter className="mr-2 h-[17px] w-[17px]" stroke={1.8} />{" "}
+                {gerandoPdf ? "Gerando PDF…" : `Imprimir ${totalEtiquetas} etiquetas`}
               </Button>
             </div>
           </V2Card>
@@ -967,10 +959,11 @@ function Etiquetas() {
             )}
             <Button
               onClick={handlePrint}
-              disabled={totalEtiquetas === 0}
+              disabled={totalEtiquetas === 0 || gerandoPdf}
               className="h-[42px] rounded-lg bg-[#1A56DB] hover:bg-[#4335d6] text-white font-semibold gap-2 px-4"
             >
-              <IconPrinter className="w-4 h-4" stroke={1.8} /> Imprimir
+              <IconPrinter className="w-4 h-4" stroke={1.8} />{" "}
+              {gerandoPdf ? "Gerando…" : "Imprimir"}
             </Button>
           </div>
         </div>
@@ -1393,8 +1386,8 @@ function Etiquetas() {
               {pdfPronto?.teste ? "PDF da folha de teste" : "PDF das etiquetas"}
             </DialogTitle>
             <DialogDescription>
-              Confira como ficou e imprima pelo próprio PDF (escala 100%, sem margens, papel A4). Se
-              ele não abriu sozinho, use o botão abaixo.
+              Toque em Abrir PDF para conferir como ficou e imprima por ele (escala 100%, sem
+              margens, papel A4).
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="gap-2 sm:gap-2 flex-col sm:flex-col">
