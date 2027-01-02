@@ -206,6 +206,44 @@ function RootComponent() {
     };
   }, []);
 
+  // Campos de número/valor: ao tocar, o conteúdo já fica selecionado — é só digitar o novo valor,
+  // sem apagar o "1" ou o "0" que vinha preenchido.
+  useEffect(() => {
+    const ehNumerico = (el: HTMLInputElement) => {
+      if (el.readOnly || el.disabled) return false;
+      if (el.dataset.noSelect === "true") return false;
+      if (el.type === "number") return true;
+      if (el.type !== "text" && el.type !== "tel" && el.type !== "") return false;
+      const modo = el.inputMode;
+      if (modo === "numeric" || modo === "decimal") return true;
+      // campos de valor em reais: placeholder "0,00", "R$ 0,00" ou "0"
+      return /^(R\$\s?)?0([.,]0+)?$/.test(el.placeholder || "");
+    };
+    const aoFocar = (ev: FocusEvent) => {
+      const el = ev.target;
+      if (!(el instanceof HTMLInputElement) || !ehNumerico(el)) return;
+      // o clique solta o mouse depois do foco e desfaria a seleção
+      const evitar = (e: Event) => e.preventDefault();
+      el.addEventListener("mouseup", evitar, { once: true });
+      window.setTimeout(() => el.removeEventListener("mouseup", evitar), 600);
+      const valorAoFocar = el.value;
+      const selecionar = () => {
+        // não mexe se a pessoa já começou a digitar
+        if (document.activeElement === el && el.value && el.value === valorAoFocar) {
+          try {
+            el.select();
+          } catch {
+            /* alguns tipos de campo não permitem selecionar */
+          }
+        }
+      };
+      selecionar(); // na hora (PC)
+      window.setTimeout(selecionar, 0); // de novo depois do toque (iPhone/Safari)
+    };
+    document.addEventListener("focusin", aoFocar);
+    return () => document.removeEventListener("focusin", aoFocar);
+  }, []);
+
   // PWA: registra o service worker para o app poder ser instalado no celular.
   useEffect(() => {
     if (typeof navigator !== "undefined" && "serviceWorker" in navigator && import.meta.env.PROD) {
