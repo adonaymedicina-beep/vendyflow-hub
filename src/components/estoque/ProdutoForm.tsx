@@ -10,7 +10,7 @@
  *  - Itens "SEM FUNÇÃO" indicam UI sem comportamento implementado ainda.
  */
 
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { Switch } from "@/components/ui/switch";
 import { PrecoSugerido } from "@/components/estoque/PrecoSugerido";
 import { useEffect, useMemo, useState } from "react";
@@ -128,6 +128,7 @@ interface ProdutoFormProps {
 
 export function ProdutoForm({ open, onOpenChange, onSuccess, produto, page }: ProdutoFormProps) {
   const { tenantId } = useTenant();
+  const navigate = useNavigate();
   const { selectedLojaId } = useMultiLojaStore();
   const [loading, setLoading] = useState(false);
   const isEdit = !!produto?.id;
@@ -506,7 +507,18 @@ export function ProdutoForm({ open, onOpenChange, onSuccess, produto, page }: Pr
         }
       }
 
-      toast.success(isEdit ? "Produto atualizado!" : "Produto cadastrado com sucesso!");
+      toast.success(
+        isEdit ? "Produto atualizado!" : "Produto cadastrado com sucesso!",
+        isEdit
+          ? undefined
+          : {
+              action: {
+                label: "Imprimir etiquetas",
+                onClick: () => navigate({ to: "/app/etiquetas" }),
+              },
+              duration: 8000,
+            },
+      );
       if (custoN > 0 && vendaN > 0 && vendaN < custoN)
         toast.warning("Atenção: o preço de venda está abaixo do custo.");
       onOpenChange(false);

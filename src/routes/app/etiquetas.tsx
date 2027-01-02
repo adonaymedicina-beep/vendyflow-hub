@@ -27,7 +27,15 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { PageHeader, V2Card } from "@/components/layout/v2";
 import { useTenant } from "@/hooks/use-tenant";
 import { toast } from "sonner";
@@ -45,6 +53,7 @@ type Variante = {
   tamanho: string | null;
   estoque: number | null;
   ean: string | null;
+  etiquetas_pendentes: number | null;
 };
 type Produto = {
   id: string;
@@ -68,6 +77,10 @@ type Linha = {
   rotulo: string | null;
   codigo: string | null;
   estoque: number;
+  /** variação que recebe a baixa de "pendentes" quando a etiqueta é impressa */
+  varianteId: string | null;
+  /** peças desta linha que ainda não foram etiquetadas */
+  pendentes: number;
 };
 
 const rotuloDe = (v: Variante) => [v.cor, v.tamanho].filter(Boolean).join(" · ") || null;
@@ -84,6 +97,8 @@ function montarLinhas(produtos: Produto[]): Linha[] {
           rotulo: vs[0] ? rotuloDe(vs[0]) : null,
           codigo: p.ean,
           estoque: vs.reduce((s, v) => s + (v.estoque || 0), 0),
+          varianteId: vs[0]?.id ?? null,
+          pendentes: vs.reduce((s, v) => s + (v.etiquetas_pendentes || 0), 0),
         },
       ];
     }
@@ -93,6 +108,8 @@ function montarLinhas(produtos: Produto[]): Linha[] {
       rotulo: rotuloDe(v) || v.nome || "Variação",
       codigo: v.ean,
       estoque: v.estoque || 0,
+      varianteId: v.id,
+      pendentes: v.etiquetas_pendentes || 0,
     }));
   });
 }
@@ -134,6 +151,11 @@ function Etiquetas() {
   const [showPreco, setShowPreco] = useState(true);
   const [showMarca, setShowMarca] = useState(true);
   const [logoOk, setLogoOk] = useState(true);
+  const [mostrarTodas, setMostrarTodas] = useState(false);
+  const [confirmar, setConfirmar] = useState(false);
+  const [salvando, setSalvando] = useState(false);
+  const qc = useQueryClient();
+  const preencheu = useRef(false);
 
   const { data: tenant } = useQuery({
     queryKey: ["tenant-logo", tenantId],
@@ -166,7 +188,7 @@ function Etiquetas() {
       const { data, error } = await supabase
         .from("produtos")
         .select(
-          "id, nome, sku, ean, preco_venda, produto_variantes(id, nome, cor, tamanho, estoque, ean)",
+          "id, nome, sku, ean, preco_venda, produto_variantes(id, nome, cor, tamanho, estoque, ean, etiquetas_pendentes)",
         )
         .eq("tenant_id", tenantId!)
         .eq("ativo", true)
@@ -179,11 +201,26 @@ function Etiquetas() {
   });
 
   const linhas = useMemo(() => montarLinhas(produtos), [produtos]);
+  const pendentesTotal = useMemo(() => linhas.reduce((n, l) => n + l.pendentes, 0), [linhas]);
+  // Por padrão só aparece o que ainda não foi etiquetado
+  const visiveis = useMemo(
+    () => (mostrarTodas ? linhas : linhas.filter((l) => l.pendentes > 0)),
+    [linhas, mostrarTodas],
+  );
+
+  // Ao abrir, a fila já vem com as peças que faltam etiquetar
+  useEffect(() => {
+    if (preencheu.current || isLoading || linhas.length === 0) return;
+    preencheu.current = true;
+    const ini: Record<string, number> = {};
+    for (const l of linhas) if (l.codigo && l.pendentes > 0) ini[l.id] = l.pendentes;
+    if (Object.keys(ini).length) setCopias(ini);
+  }, [isLoading, linhas]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    if (!q) return linhas;
-    return linhas.filter(
+    if (!q) return visiveis;
+    return visiveis.filter(
       (l) =>
         l.p.nome.toLowerCase().includes(q) ||
         (l.p.sku || "").toLowerCase().includes(q) ||
@@ -191,7 +228,7 @@ function Etiquetas() {
         (l.codigo || "").includes(q) ||
         (l.p.ean || "").includes(q),
     );
-  }, [linhas, search]);
+  }, [visiveis, search]);
 
   const setCopiaValor = (id: string, val: number) => {
     const n = Math.max(0, Math.floor(val || 0));
@@ -214,10 +251,13 @@ function Etiquetas() {
     [copias, linhas],
   );
 
-  /** 1 etiqueta por peça em estoque, para o que está na lista (com código). */
-  const etiquetarEstoque = () => {
+  /** Uma etiqueta para cada peça que ainda falta etiquetar (ou do estoque, se estiver mostrando tudo). */
+  const etiquetarPendentes = () => {
     const novo: Record<string, number> = { ...copias };
-    for (const l of filtered) if (l.codigo && l.estoque > 0) novo[l.id] = l.estoque;
+    for (const l of filtered) {
+      const n = mostrarTodas ? Math.max(l.pendentes, l.estoque) : l.pendentes;
+      if (l.codigo && n > 0) novo[l.id] = n;
+    }
     setCopias(novo);
   };
 
@@ -235,6 +275,15 @@ function Etiquetas() {
     [fila, copias],
   );
 
+  // o que vai sair na impressão, por linha (só as que têm código)
+  const printItemsLinhas = useMemo(
+    () =>
+      fila
+        .filter((l) => l.codigo && (copias[l.id] || 0) > 0)
+        .map((l) => ({ id: l.id, varianteId: l.varianteId, qtd: copias[l.id] || 0 })),
+    [fila, copias],
+  );
+
   const { w: wMm, h: hMm } = parseTamanho(tamanho);
   const isRolo = folha.startsWith("Rolo");
   const pageSize = folha.startsWith("A4")
@@ -248,7 +297,49 @@ function Etiquetas() {
       toast.error("Adicione etiquetas com código de barras (EAN) à fila");
       return;
     }
+    const depois = () => {
+      window.removeEventListener("afterprint", depois);
+      setConfirmar(true);
+    };
+    window.addEventListener("afterprint", depois);
     window.print();
+  };
+
+  /** Baixa dos pendentes depois que a usuária confirma que saiu certo. */
+  const marcarImpressas = async () => {
+    setSalvando(true);
+    try {
+      const itens = printItemsLinhas
+        .filter((x) => x.varianteId)
+        .map((x) => ({ variante_id: x.varianteId, qtd: x.qtd }));
+      if (itens.length) {
+        const { error } = await supabase.rpc("confirmar_etiquetas_impressas" as any, {
+          _itens: itens as any,
+        });
+        if (error) throw error;
+      }
+      const restante = { ...copias };
+      for (const x of printItemsLinhas) delete restante[x.id];
+      setCopias(restante);
+      await qc.invalidateQueries({ queryKey: ["produtos-etiquetas", tenantId] });
+      setConfirmar(false);
+      toast.success("Etiquetas marcadas como impressas");
+    } catch (e: any) {
+      toast.error("Não foi possível marcar como impressas: " + (e?.message || "erro"));
+    } finally {
+      setSalvando(false);
+    }
+  };
+
+  /** "Já tenho essa etiqueta": tira a linha dos pendentes sem imprimir. */
+  const dispensar = async (l: Linha) => {
+    if (!l.varianteId) return;
+    const { error } = await supabase.rpc("confirmar_etiquetas_impressas" as any, {
+      _itens: [{ variante_id: l.varianteId, qtd: 0 }] as any,
+    });
+    if (error) return toast.error("Não foi possível dispensar: " + error.message);
+    setCopiaValor(l.id, 0);
+    await qc.invalidateQueries({ queryKey: ["produtos-etiquetas", tenantId] });
   };
 
   const thBase =
@@ -346,8 +437,8 @@ function Etiquetas() {
               </label>
             </div>
             <div className="rounded-lg bg-[#EEF3FF] px-3 py-2.5 text-[13px] text-[#1A44B4]">
-              Cada tamanho e cor tem o seu código. Use "1 etiqueta por peça em estoque" para
-              etiquetar tudo de uma vez.
+              Aqui aparece só o que ainda não foi impresso. Depois de imprimir, o sistema pergunta
+              se saiu certo e tira da lista. Se saiu errado, é só reimprimir.
             </div>
             <Button
               onClick={handlePrint}
@@ -375,6 +466,14 @@ function Etiquetas() {
             </span>
           </div>
           <div className="flex items-center gap-3">
+            {printItemsLinhas.length > 0 && (
+              <button
+                onClick={() => setConfirmar(true)}
+                className="text-[13px] font-medium text-[#1A56DB] hover:underline"
+              >
+                Marcar fila como impressa
+              </button>
+            )}
             {fila.length > 0 && (
               <button
                 onClick={limparFila}
@@ -464,14 +563,28 @@ function Etiquetas() {
       >
         <div className="flex items-center gap-3 border-b border-[#E4E7EC] p-4">
           <h2 className="text-[15px] font-semibold text-[#101828]">Produtos</h2>
+          <span
+            className="rounded-full bg-[#EEF3FF] px-2.5 py-0.5 text-xs font-semibold text-[#1A44B4]"
+            data-testid="pendentes-total"
+          >
+            {pendentesTotal} peça{pendentesTotal !== 1 ? "s" : ""} sem etiqueta
+          </span>
           <button
             type="button"
-            onClick={etiquetarEstoque}
+            onClick={etiquetarPendentes}
             data-testid="etiquetar-estoque"
             className="text-[13px] font-semibold text-[#1A56DB] hover:underline"
           >
-            1 etiqueta por peça em estoque
+            {mostrarTodas ? "1 etiqueta por peça em estoque" : "Colocar todas na fila"}
           </button>
+          <label className="flex cursor-pointer items-center gap-2 text-[13px] text-[#344054]">
+            <Switch
+              checked={mostrarTodas}
+              onCheckedChange={setMostrarTodas}
+              data-testid="mostrar-todas"
+            />
+            Mostrar também as já impressas
+          </label>
           <div className="relative ml-auto w-full max-w-xs">
             <IconSearch
               className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#667085]"
@@ -493,19 +606,22 @@ function Etiquetas() {
               <th className={cn(thBase, "text-center")}>Estoque</th>
               <th className={cn(thBase, "text-right")}>Preço</th>
               <th className={cn(thBase, "text-center w-[120px]")}>Cópias</th>
+              <th className={cn(thBase, "text-center w-[120px]")}></th>
             </tr>
           </thead>
           <tbody>
             {isLoading ? (
               <tr>
-                <td colSpan={5} className="py-10 text-center text-[13px] text-[#667085]">
+                <td colSpan={6} className="py-10 text-center text-[13px] text-[#667085]">
                   Carregando...
                 </td>
               </tr>
             ) : filtered.length === 0 ? (
               <tr>
-                <td colSpan={5} className="py-10 text-center text-[13px] text-[#667085]">
-                  Nenhum produto encontrado.
+                <td colSpan={6} className="py-10 text-center text-[13px] text-[#667085]">
+                  {mostrarTodas || search
+                    ? "Nenhum produto encontrado."
+                    : "Tudo etiquetado. Produtos novos e compras aparecem aqui automaticamente."}
                 </td>
               </tr>
             ) : (
@@ -552,6 +668,19 @@ function Etiquetas() {
                         />
                       )}
                     </td>
+                    <td className="px-3 py-3.5 text-center">
+                      {l.pendentes > 0 && l.varianteId && (
+                        <button
+                          type="button"
+                          onClick={() => void dispensar(l)}
+                          data-testid="ja-tenho"
+                          title="Tirar dos pendentes sem imprimir"
+                          className="text-xs font-medium text-[#667085] hover:text-[#101828] hover:underline"
+                        >
+                          Já tenho a etiqueta
+                        </button>
+                      )}
+                    </td>
                   </tr>
                 );
               })
@@ -576,6 +705,35 @@ function Etiquetas() {
           ))}
         </div>
       </div>
+
+      <Dialog open={confirmar} onOpenChange={setConfirmar}>
+        <DialogContent className="max-w-md print:hidden">
+          <DialogHeader>
+            <DialogTitle>As etiquetas saíram certas?</DialogTitle>
+            <DialogDescription>
+              Se sim, elas saem da lista e só voltam quando chegar estoque novo. Se deu erro, a fila
+              fica como está para imprimir de novo.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="rounded-lg bg-[#F6F7F9] px-3 py-2 text-sm text-[#344054]">
+            {printItemsLinhas.reduce((n, x) => n + x.qtd, 0)} etiquetas em {printItemsLinhas.length}{" "}
+            item(ns)
+          </div>
+          <DialogFooter className="gap-2 sm:gap-2">
+            <Button variant="outline" onClick={() => setConfirmar(false)} disabled={salvando}>
+              Não, imprimir de novo
+            </Button>
+            <Button
+              onClick={() => void marcarImpressas()}
+              disabled={salvando}
+              data-testid="confirmar-impressas"
+              className="bg-[#1A56DB] text-white hover:bg-[#1A44B4]"
+            >
+              Sim, saíram certas
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <style>{`
         @media print {

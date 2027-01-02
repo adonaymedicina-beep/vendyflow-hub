@@ -6542,6 +6542,7 @@ export type Database = {
           ativo: boolean;
           cor: string | null;
           ean: string | null;
+          etiquetas_pendentes: number;
           created_at: string;
           estoque: number | null;
           estoque_minimo: number | null;
@@ -6556,6 +6557,7 @@ export type Database = {
           ativo?: boolean;
           cor?: string | null;
           ean?: string | null;
+          etiquetas_pendentes?: number;
           created_at?: string;
           estoque?: number | null;
           estoque_minimo?: number | null;
@@ -6569,6 +6571,7 @@ export type Database = {
           ativo?: boolean;
           cor?: string | null;
           ean?: string | null;
+          etiquetas_pendentes?: number;
           created_at?: string;
           estoque?: number | null;
           estoque_minimo?: number | null;
