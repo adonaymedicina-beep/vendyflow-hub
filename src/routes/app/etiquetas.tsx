@@ -135,7 +135,7 @@ function Etiquetas() {
   // ajuste fino do alinhamento na folha adesiva (mm), lembrado neste navegador
   const [ajuste, setAjuste] = useState<{ x: number; y: number }>(() => {
     try {
-      const j = JSON.parse(localStorage.getItem("etiquetas:ajuste-adesiva") || "{}");
+      const j = JSON.parse(localStorage.getItem("etiquetas:ajuste-adesiva-v2") || "{}");
       return { x: Number(j.x) || 0, y: Number(j.y) || 0 };
     } catch {
       return { x: 0, y: 0 };
@@ -143,7 +143,7 @@ function Etiquetas() {
   });
   useEffect(() => {
     try {
-      localStorage.setItem("etiquetas:ajuste-adesiva", JSON.stringify(ajuste));
+      localStorage.setItem("etiquetas:ajuste-adesiva-v2", JSON.stringify(ajuste));
     } catch {
       /* navegador sem armazenamento */
     }
@@ -946,6 +946,8 @@ function Etiquetas() {
                       display: "grid",
                       gridTemplateColumns: `repeat(${grade.cols}, ${wMm}mm)`,
                       gridAutoRows: `${hMm}mm`,
+                      columnGap: `${folha.adesiva!.gapH}mm`,
+                      rowGap: `${folha.adesiva!.gapV}mm`,
                     }}
                   >
                     {pg.map(({ l, key }) => (

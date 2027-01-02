@@ -41,10 +41,10 @@ describe("perfil e escala", () => {
     expect(perfilEtiqueta(33, 22)).toBe("mini");
     expect(perfilEtiqueta(31, 17)).toBe("adesiva");
   });
-  it("folha adesiva 9022: 6×16 = 96, grade centralizada", () => {
+  it("folha adesiva 9022: 6×16 = 96, margens medidas (5 mm lado, 14 mm topo)", () => {
     const f = folha("Adesiva");
     expect(calcGrade(f, 31, 17)).toEqual({ cols: 6, rows: 16, porFolha: 96 });
-    expect(margemAdesiva(f)).toEqual({ left: 12, top: 12.5 });
+    expect(margemAdesiva(f)).toEqual({ left: 5, top: 14 });
     expect(escalaEtiqueta(31, 17)).toBe(1);
   });
   it("40×60 tem escala 1", () => {

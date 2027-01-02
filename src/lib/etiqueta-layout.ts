@@ -10,8 +10,19 @@ export type Folha = {
   pageSize: string;
   w: number;
   h: number;
-  /** folha de etiquetas adesivas pré-cortadas: célula fixa, sem espaço entre elas */
-  adesiva?: { w: number; h: number; cols: number; rows: number };
+  /** folha de etiquetas adesivas pré-cortadas: célula fixa, margens e espaços medidos na folha */
+  adesiva?: {
+    w: number;
+    h: number;
+    cols: number;
+    rows: number;
+    /** folga do papel até a primeira etiqueta (mm), medida na folha real */
+    left: number;
+    top: number;
+    /** espaço entre etiquetas (mm) */
+    gapH: number;
+    gapV: number;
+  };
 };
 
 export const FOLHAS: Folha[] = [
@@ -25,7 +36,7 @@ export const FOLHAS: Folha[] = [
     pageSize: "A4",
     w: 210,
     h: 297,
-    adesiva: { w: 31, h: 17, cols: 6, rows: 16 },
+    adesiva: { w: 31, h: 17, cols: 6, rows: 16, left: 5, top: 14, gapH: 2.8, gapV: 0.4 },
   },
 ];
 
@@ -58,11 +69,11 @@ export function calcGrade(folha: Folha, wMm: number, hMm: number) {
   return { cols, rows, porFolha: cols * rows };
 }
 
-/** Folga até a primeira célula da folha adesiva, com a grade centralizada no papel. */
+/** Folga do papel até a primeira etiqueta da folha adesiva (medida na folha real). */
 export function margemAdesiva(folha: Folha) {
   const a = folha.adesiva;
   if (!a) return { left: 0, top: 0 };
-  return { left: (folha.w - a.cols * a.w) / 2, top: (folha.h - a.rows * a.h) / 2 };
+  return { left: a.left, top: a.top };
 }
 
 export type Perfil = "vertical" | "horizontal" | "mini" | "adesiva";
