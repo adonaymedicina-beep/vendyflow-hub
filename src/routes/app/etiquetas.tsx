@@ -48,7 +48,6 @@ import {
   MARGEM_FOLHA,
   TAMANHOS,
   calcGrade,
-  margemAdesiva,
   folhaDaCategoria,
   fraseInicial,
   logoPrecisaAssinar,
@@ -134,22 +133,37 @@ function Etiquetas() {
   const [showPreco, setShowPreco] = useState(true);
   const [showMarca, setShowMarca] = useState(true);
   const [furinho, setFurinho] = useState(true);
-  // ajuste fino do alinhamento na folha adesiva (mm), lembrado neste navegador
-  const [ajuste, setAjuste] = useState<{ x: number; y: number }>(() => {
+  // medidas da folha adesiva (mm), ajustáveis e lembradas neste navegador
+  const adesivaBase = FOLHAS.find((f) => f.adesiva)!.adesiva!;
+  const medidasPadrao = {
+    left: adesivaBase.left,
+    top: adesivaBase.top,
+    passoH: adesivaBase.w + adesivaBase.gapH,
+    passoV: adesivaBase.h + adesivaBase.gapV,
+  };
+  const [medidas, setMedidas] = useState(() => {
     try {
-      const j = JSON.parse(localStorage.getItem("etiquetas:ajuste-adesiva-v2") || "{}");
-      return { x: Number(j.x) || 0, y: Number(j.y) || 0 };
+      const j = JSON.parse(localStorage.getItem("etiquetas:medidas-adesiva-v3") || "{}");
+      const n = (v: unknown, d: number) =>
+        Number.isFinite(Number(v)) && Number(v) > 0 ? Number(v) : d;
+      return {
+        left: n(j.left, medidasPadrao.left),
+        top: n(j.top, medidasPadrao.top),
+        passoH: n(j.passoH, medidasPadrao.passoH),
+        passoV: n(j.passoV, medidasPadrao.passoV),
+      };
     } catch {
-      return { x: 0, y: 0 };
+      return medidasPadrao;
     }
   });
   useEffect(() => {
     try {
-      localStorage.setItem("etiquetas:ajuste-adesiva-v2", JSON.stringify(ajuste));
+      localStorage.setItem("etiquetas:medidas-adesiva-v3", JSON.stringify(medidas));
     } catch {
       /* navegador sem armazenamento */
     }
-  }, [ajuste]);
+  }, [medidas]);
+  const [modoTeste, setModoTeste] = useState(false);
   const [fraseEdit, setFraseEdit] = useState<string | null>(null);
   const [enviandoLogo, setEnviandoLogo] = useState(false);
   const [salvandoFrase, setSalvandoFrase] = useState(false);
@@ -430,10 +444,9 @@ function Etiquetas() {
   const isAdesiva = !!folha.adesiva;
   // na folha adesiva a etiqueta é sempre a da própria folha
   const { w: wMm, h: hMm } = isAdesiva
-    ? { w: folha.adesiva!.w, h: folha.adesiva!.h }
+    ? { w: folha.adesiva!.w, h: Math.max(5, medidas.passoV - folha.adesiva!.gapV) }
     : parseTamanho(tamanho);
   const isRolo = folha.key === "Rolo";
-  const folgaAdesiva = margemAdesiva(folha);
   const paginasAdesiva = useMemo(() => {
     if (!isAdesiva) return [];
     const porFolha = folha.adesiva!.cols * folha.adesiva!.rows;
@@ -460,6 +473,16 @@ function Etiquetas() {
     showMarca,
     furinho,
     borda: !isRolo && !isAdesiva,
+  };
+
+  const imprimirTeste = () => {
+    setModoTeste(true);
+    const depois = () => {
+      window.removeEventListener("afterprint", depois);
+      setModoTeste(false);
+    };
+    window.addEventListener("afterprint", depois);
+    setTimeout(() => window.print(), 150);
   };
 
   const handlePrint = () => {
@@ -630,40 +653,53 @@ function Etiquetas() {
                   data-testid="ajuste-adesiva"
                 >
                   <p className="mb-2 text-xs font-medium text-[#667085]">
-                    Ajuste fino do alinhamento (mm). Se a impressão sair deslocada em relação às
-                    etiquetas, corrija aqui.
+                    Medidas da folha (mm). Imprima a folha de teste em papel comum, ponha contra a
+                    luz sobre a folha de etiquetas e corrija aqui até coincidir.
                   </p>
-                  <div className="flex gap-3">
-                    <label className="flex-1 text-xs text-[#667085]">
-                      Horizontal
-                      <Input
-                        type="number"
-                        step="0.5"
-                        value={ajuste.x}
-                        onChange={(e) =>
-                          setAjuste((a) => ({ ...a, x: Number(e.target.value) || 0 }))
-                        }
-                        data-testid="ajuste-x"
-                        className="mt-1 h-9"
-                      />
-                    </label>
-                    <label className="flex-1 text-xs text-[#667085]">
-                      Vertical
-                      <Input
-                        type="number"
-                        step="0.5"
-                        value={ajuste.y}
-                        onChange={(e) =>
-                          setAjuste((a) => ({ ...a, y: Number(e.target.value) || 0 }))
-                        }
-                        data-testid="ajuste-y"
-                        className="mt-1 h-9"
-                      />
-                    </label>
+                  <div className="grid grid-cols-2 gap-3">
+                    {(
+                      [
+                        ["left", "Margem esquerda", "ajuste-x"],
+                        ["top", "Margem do topo", "ajuste-y"],
+                        ["passoH", "Distância entre colunas (início a início)", "ajuste-passo-h"],
+                        ["passoV", "Distância entre linhas (início a início)", "ajuste-passo-v"],
+                      ] as const
+                    ).map(([campo, rotulo, tid]) => (
+                      <label key={campo} className="text-xs text-[#667085]">
+                        {rotulo}
+                        <Input
+                          type="number"
+                          step="0.1"
+                          value={medidas[campo]}
+                          onChange={(e) =>
+                            setMedidas((m) => ({ ...m, [campo]: Number(e.target.value) || 0 }))
+                          }
+                          data-testid={tid}
+                          className="mt-1 h-9"
+                        />
+                      </label>
+                    ))}
+                  </div>
+                  <div className="mt-3 flex flex-wrap items-center gap-3">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      data-testid="folha-teste"
+                      onClick={imprimirTeste}
+                    >
+                      Imprimir folha de teste
+                    </Button>
+                    <button
+                      type="button"
+                      className="text-xs font-semibold text-[#1A56DB] hover:underline"
+                      onClick={() => setMedidas(medidasPadrao)}
+                    >
+                      Voltar às medidas padrão
+                    </button>
                   </div>
                   <p className="mt-2 text-[11px] text-[#667085]">
-                    Positivo move para a direita / para baixo. Imprima em "tamanho real" (100%), sem
-                    ajustar à página.
+                    Na janela de impressão: escala 100%, margens nenhuma, papel A4.
                   </p>
                 </div>
               )}
@@ -1067,8 +1103,8 @@ function Etiquetas() {
       {/* FOLHA DE IMPRESSÃO (renderizada só na impressão) */}
       <div className="hidden print:block etiquetas-print">
         <div className="etiquetas-print-grid">
-          {isAdesiva
-            ? paginasAdesiva.map((pg, i) => (
+          {isAdesiva && modoTeste
+            ? [0].map((i) => (
                 <div
                   key={i}
                   className="etq-pagina-adesiva"
@@ -1076,9 +1112,8 @@ function Etiquetas() {
                     width: `${folha.w}mm`,
                     height: `${folha.h - 0.5}mm`,
                     boxSizing: "border-box",
-                    paddingLeft: `${folgaAdesiva.left + ajuste.x}mm`,
-                    paddingTop: `${folgaAdesiva.top + ajuste.y}mm`,
-                    breakAfter: i < paginasAdesiva.length - 1 ? "page" : "auto",
+                    paddingLeft: `${medidas.left}mm`,
+                    paddingTop: `${medidas.top}mm`,
                     overflow: "hidden",
                   }}
                 >
@@ -1086,20 +1121,62 @@ function Etiquetas() {
                     style={{
                       display: "grid",
                       gridTemplateColumns: `repeat(${grade.cols}, ${wMm}mm)`,
-                      gridAutoRows: `${hMm}mm`,
-                      columnGap: `${folha.adesiva!.gapH}mm`,
-                      rowGap: `${folha.adesiva!.gapV}mm`,
+                      gridAutoRows: `${medidas.passoV}mm`,
+                      columnGap: `${medidas.passoH - wMm}mm`,
                     }}
                   >
-                    {pg.map(({ l, key }) => (
-                      <EtiquetaCard key={key} dados={dadosDe(l)} {...propsCard} />
+                    {Array.from({ length: grade.porFolha }).map((_, k) => (
+                      <div
+                        key={k}
+                        style={{
+                          width: `${wMm}mm`,
+                          height: `${hMm}mm`,
+                          boxSizing: "border-box",
+                          border: "0.2mm solid #000",
+                          fontSize: "7pt",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                        }}
+                      >
+                        {k + 1}
+                      </div>
                     ))}
                   </div>
                 </div>
               ))
-            : printItems.map(({ l, key }) => (
-                <EtiquetaCard key={key} dados={dadosDe(l)} {...propsCard} />
-              ))}
+            : isAdesiva
+              ? paginasAdesiva.map((pg, i) => (
+                  <div
+                    key={i}
+                    className="etq-pagina-adesiva"
+                    style={{
+                      width: `${folha.w}mm`,
+                      height: `${folha.h - 0.5}mm`,
+                      boxSizing: "border-box",
+                      paddingLeft: `${medidas.left}mm`,
+                      paddingTop: `${medidas.top}mm`,
+                      breakAfter: i < paginasAdesiva.length - 1 ? "page" : "auto",
+                      overflow: "hidden",
+                    }}
+                  >
+                    <div
+                      style={{
+                        display: "grid",
+                        gridTemplateColumns: `repeat(${grade.cols}, ${wMm}mm)`,
+                        gridAutoRows: `${medidas.passoV}mm`,
+                        columnGap: `${medidas.passoH - wMm}mm`,
+                      }}
+                    >
+                      {pg.map(({ l, key }) => (
+                        <EtiquetaCard key={key} dados={dadosDe(l)} {...propsCard} />
+                      ))}
+                    </div>
+                  </div>
+                ))
+              : printItems.map(({ l, key }) => (
+                  <EtiquetaCard key={key} dados={dadosDe(l)} {...propsCard} />
+                ))}
         </div>
       </div>
 

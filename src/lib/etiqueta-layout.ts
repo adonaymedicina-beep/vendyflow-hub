@@ -36,7 +36,7 @@ export const FOLHAS: Folha[] = [
     pageSize: "A4",
     w: 210,
     h: 297,
-    adesiva: { w: 31, h: 17, cols: 6, rows: 16, left: 5, top: 14, gapH: 2.8, gapV: 0.4 },
+    adesiva: { w: 31, h: 16.6, cols: 6, rows: 16, left: 5, top: 14, gapH: 2.8, gapV: 0.4 },
   },
 ];
 
