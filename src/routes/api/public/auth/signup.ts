@@ -90,6 +90,18 @@ export const Route = createFileRoute("/api/public/auth/signup")({
         if (error) {
           return Response.json({ error: error.message }, { status: 400 });
         }
+        // E-mail que já tem conta: o Supabase devolve um usuário "de mentira" (sem identidades)
+        // e não cria nada. Avisar com clareza em vez de fingir que o cadastro deu certo.
+        if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+          return Response.json(
+            {
+              error:
+                "Este e-mail já tem cadastro. Entre com a sua senha ou use outro e-mail para criar uma nova loja.",
+              code: "email_ja_cadastrado",
+            },
+            { status: 409 },
+          );
+        }
         return Response.json({
           user: data.user,
           session: data.session,
