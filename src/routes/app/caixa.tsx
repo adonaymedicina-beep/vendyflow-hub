@@ -77,6 +77,8 @@ import {
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { FiltroValorCampos } from "@/components/ui/filtro-valor";
+import { dentroDaFaixa, faixaDeValor } from "@/lib/filtro-valor";
 import {
   Dialog,
   DialogContent,
@@ -1210,6 +1212,8 @@ function HistoricoCaixaView({
   const [range, setRange] = useState<DateRange | undefined>({ from: inicioPadrao, to: hoje });
   const [lojaId, setLojaId] = useState<string>("todas");
   const [operadorId, setOperadorId] = useState<string>("todos");
+  const [valorMin, setValorMin] = useState("");
+  const [valorMax, setValorMax] = useState("");
   const [confirmarId, setConfirmarId] = useState<string | null>(null);
   const [reabrindo, setReabrindo] = useState(false);
   const [diasAbertos, setDiasAbertos] = useState<Set<string>>(new Set());
@@ -1251,13 +1255,16 @@ function HistoricoCaixaView({
 
   const grupos = useMemo(() => {
     const map = new Map<string, SessaoCaixaRow[]>();
+    const faixa = faixaDeValor(valorMin, valorMax);
     (sessoes ?? []).forEach((s) => {
+      // o valor filtrado é o total de vendas da sessão
+      if (!dentroDaFaixa(s.totalVendas, faixa)) return;
       const dia = s.aberto_em.slice(0, 10);
       if (!map.has(dia)) map.set(dia, []);
       map.get(dia)!.push(s);
     });
     return Array.from(map.entries()).sort((a, b) => (a[0] < b[0] ? 1 : -1));
-  }, [sessoes]);
+  }, [sessoes, valorMin, valorMax]);
 
   const ultimoFechamento = useMemo(() => {
     const fechadas = (sessoes ?? []).filter((s) => s.fechado_em);
@@ -1358,6 +1365,16 @@ function HistoricoCaixaView({
                 />
               </PopoverContent>
             </Popover>
+          </div>
+          <div>
+            <label className="text-xs text-slate-500 mb-1 block">Vendas da sessão (R$)</label>
+            <FiltroValorCampos
+              min={valorMin}
+              max={valorMax}
+              onMin={setValorMin}
+              onMax={setValorMax}
+              className="h-9 rounded-lg"
+            />
           </div>
         </div>
       </div>

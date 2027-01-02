@@ -38,6 +38,8 @@ import { GridTable, PageHeader, Pill, StatStrip, V2Card } from "@/components/lay
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { FiltroValorCampos } from "@/components/ui/filtro-valor";
+import { faixaDeValor } from "@/lib/filtro-valor";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -65,6 +67,11 @@ function Produtos() {
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebouncedValue(search, 300);
   const [categoriaFiltro, setCategoriaFiltro] = useState<string>("todas");
+  const [valorMin, setValorMin] = useState("");
+  const [valorMax, setValorMax] = useState("");
+  const debMin = useDebouncedValue(valorMin, 400);
+  const debMax = useDebouncedValue(valorMax, 400);
+  const faixa = useMemo(() => faixaDeValor(debMin, debMax), [debMin, debMax]);
   const [page, setPage] = useState(0);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editProduto, setEditProduto] = useState<any | null>(null);
@@ -73,7 +80,10 @@ function Produtos() {
   const { selectedLojaId } = useMultiLojaStore();
 
   // Ao mudar busca/filtro, volta pra primeira página
-  useMemo(() => setPage(0), [debouncedSearch, categoriaFiltro, selectedLojaId]);
+  useMemo(
+    () => setPage(0),
+    [debouncedSearch, categoriaFiltro, selectedLojaId, faixa.min, faixa.max],
+  );
 
   // Categorias para o dropdown (tabela dedicada)
   const { data: categorias = [] } = useQuery({
@@ -96,7 +106,15 @@ function Produtos() {
     isFetching,
     error: produtosError,
   } = useQuery({
-    queryKey: ["produtos", selectedLojaId, debouncedSearch, categoriaFiltro, page],
+    queryKey: [
+      "produtos",
+      selectedLojaId,
+      debouncedSearch,
+      categoriaFiltro,
+      faixa.min,
+      faixa.max,
+      page,
+    ],
     placeholderData: keepPreviousData,
     queryFn: async () => {
       let q = supabase
@@ -115,6 +133,8 @@ function Produtos() {
       if (categoriaFiltro !== "todas" && categoriaFiltro !== "sem_estoque") {
         q = q.eq("categoria_id", categoriaFiltro);
       }
+      if (faixa.min !== null) q = q.gte("preco_venda", faixa.min);
+      if (faixa.max !== null) q = q.lte("preco_venda", faixa.max);
 
       const from = page * PAGE_SIZE;
       const to = from + PAGE_SIZE - 1;
@@ -244,6 +264,13 @@ function Produtos() {
             className="pl-10 h-10 bg-white border-[#D0D5DD] rounded-lg"
           />
         </div>
+        <FiltroValorCampos
+          min={valorMin}
+          max={valorMax}
+          onMin={setValorMin}
+          onMax={setValorMax}
+          className="h-10 bg-white border-[#D0D5DD] rounded-lg"
+        />
         <div className="flex gap-2 overflow-x-auto">
           {[
             { id: "todas", nome: "Todas" },

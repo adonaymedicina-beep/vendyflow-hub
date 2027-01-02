@@ -25,6 +25,8 @@ import { useState } from "react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { FiltroValorCampos } from "@/components/ui/filtro-valor";
+import { dentroDaFaixa, faixaDeValor } from "@/lib/filtro-valor";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
@@ -57,6 +59,8 @@ import { sendCrediarioCobrancaWhatsapp } from "@/lib/crediario-whatsapp.function
 export function CrediarioPanel() {
   const queryClient = useQueryClient();
   const [searchTerm, setSearchTerm] = useState("");
+  const [valorMin, setValorMin] = useState("");
+  const [valorMax, setValorMax] = useState("");
   const [statusFilter, setStatusFilter] = useState<string | null>(null);
   const [novoRecOpen, setNovoRecOpen] = useState(false);
   const [baixaParcela, setBaixaParcela] = useState<any>(null);
@@ -158,7 +162,11 @@ export function CrediarioPanel() {
   const filteredParcelas = parcelas?.filter((p: any) => {
     const matchesSearch = p.cliente?.nome?.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesStatus = statusFilter ? p.status === statusFilter : true;
-    return matchesSearch && matchesStatus;
+    return (
+      matchesSearch &&
+      matchesStatus &&
+      dentroDaFaixa(Number(p.valor), faixaDeValor(valorMin, valorMax))
+    );
   });
 
   const totals = filteredParcelas?.reduce(
@@ -332,6 +340,13 @@ export function CrediarioPanel() {
                   onChange={(e) => setSearchTerm(e.target.value)}
                 />
               </div>
+              <FiltroValorCampos
+                min={valorMin}
+                max={valorMax}
+                onMin={setValorMin}
+                onMax={setValorMax}
+                className="h-10 bg-slate-50 border-none text-sm font-bold rounded-xl"
+              />
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button

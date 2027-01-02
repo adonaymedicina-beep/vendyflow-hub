@@ -16,6 +16,8 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/hooks/use-tenant";
 import { Input } from "@/components/ui/input";
+import { FiltroValorCampos } from "@/components/ui/filtro-valor";
+import { dentroDaFaixa, faixaAtiva, faixaDeValor } from "@/lib/filtro-valor";
 import { Badge } from "@/components/ui/badge";
 
 export const Route = createFileRoute("/app/crm/historico")({
@@ -38,6 +40,8 @@ const initials = (nome: string) =>
 function HistoricoClientesPage() {
   const { tenantId } = useTenant();
   const [q, setQ] = useState("");
+  const [valorMin, setValorMin] = useState("");
+  const [valorMax, setValorMax] = useState("");
   const navigate = useNavigate();
 
   const { data: clientes = [], isLoading } = useQuery({
@@ -82,9 +86,12 @@ function HistoricoClientesPage() {
 
   const filtered = useMemo(() => {
     const term = q.trim().toLowerCase();
-    if (!term) return clientes;
+    const faixa = faixaDeValor(valorMin, valorMax);
+    if (!term && !faixaAtiva(faixa)) return clientes;
     const onlyDigits = term.replace(/\D/g, "");
     return clientes.filter((c: any) => {
+      if (!dentroDaFaixa(c.total_gasto, faixa)) return false;
+      if (!term) return true;
       const nome = (c.nome || "").toLowerCase();
       const tel = (c.whatsapp || "").replace(/\D/g, "");
       const doc = (c.documento || "").replace(/\D/g, "");
@@ -93,7 +100,7 @@ function HistoricoClientesPage() {
         (onlyDigits && (tel.includes(onlyDigits) || doc.includes(onlyDigits)))
       );
     });
-  }, [clientes, q]);
+  }, [clientes, q, valorMin, valorMax]);
 
   const daysSince = (iso: string | null) => {
     if (!iso) return null;
@@ -114,16 +121,26 @@ function HistoricoClientesPage() {
       </div>
 
       {/* Busca */}
-      <div className="relative">
-        <IconSearch
-          size={16}
-          className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
-        />
-        <Input
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder="Buscar por nome, telefone ou CPF..."
-          className="pl-9 text-[13px]"
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="relative flex-1 min-w-[240px]">
+          <IconSearch
+            size={16}
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+          />
+          <Input
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Buscar por nome, telefone ou CPF..."
+            className="pl-9 text-[13px]"
+          />
+        </div>
+        <span className="text-[12px] text-muted-foreground font-semibold">Total gasto</span>
+        <FiltroValorCampos
+          min={valorMin}
+          max={valorMax}
+          onMin={setValorMin}
+          onMax={setValorMax}
+          className="h-10 text-[13px]"
         />
       </div>
 

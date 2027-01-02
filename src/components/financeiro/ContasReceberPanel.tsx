@@ -7,6 +7,8 @@
 import { Search, DollarSign, Clock, CheckCircle2, AlertCircle, Check } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { FiltroValorCampos } from "@/components/ui/filtro-valor";
+import { dentroDaFaixa, faixaDeValor } from "@/lib/filtro-valor";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -25,6 +27,8 @@ export function ContasReceberPanel() {
   const { tenantId } = useTenant();
   const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
+  const [valorMin, setValorMin] = useState("");
+  const [valorMax, setValorMax] = useState("");
 
   const { data: contas = [], isLoading } = useQuery({
     queryKey: ["contas-receber", tenantId],
@@ -64,8 +68,11 @@ export function ContasReceberPanel() {
     return { ...c, statusComputed: status };
   });
 
-  const filtered = computed.filter((c: any) =>
-    (c.descricao || "").toLowerCase().includes(search.toLowerCase()),
+  const faixa = faixaDeValor(valorMin, valorMax);
+  const filtered = computed.filter(
+    (c: any) =>
+      (c.descricao || "").toLowerCase().includes(search.toLowerCase()) &&
+      dentroDaFaixa(c.valor, faixa),
   );
 
   const totals = filtered.reduce(
@@ -131,7 +138,7 @@ export function ContasReceberPanel() {
       </div>
 
       <Card className="border-none shadow-sm bg-white rounded-[24px] overflow-hidden">
-        <div className="p-4 border-b border-slate-50">
+        <div className="p-4 border-b border-slate-50 flex flex-wrap items-center gap-3">
           <div className="relative w-full max-w-sm">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
             <Input
@@ -141,6 +148,13 @@ export function ContasReceberPanel() {
               className="pl-9 h-10 bg-slate-50 border-none rounded-xl"
             />
           </div>
+          <FiltroValorCampos
+            min={valorMin}
+            max={valorMax}
+            onMin={setValorMin}
+            onMax={setValorMax}
+            className="h-10 bg-slate-50 border-none rounded-xl"
+          />
         </div>
         <ScrollArea className="h-[560px]">
           {isLoading ? (

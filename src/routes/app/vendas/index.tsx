@@ -37,6 +37,8 @@ import { reportError } from "@/lib/report-error";
 import { useTenant } from "@/hooks/use-tenant";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { FiltroValorCampos } from "@/components/ui/filtro-valor";
+import { faixaDeValor } from "@/lib/filtro-valor";
 import {
   Select,
   SelectContent,
@@ -181,12 +183,17 @@ function HistoricoVendas() {
   const [statusFilter, setStatusFilter] = useState<string>("todos");
   const [pagFilter, setPagFilter] = useState<string>("todas");
   const [vendFilter, setVendFilter] = useState<string>("todas");
+  const [valorMin, setValorMin] = useState("");
+  const [valorMax, setValorMax] = useState("");
+  const debMin = useDebouncedValue(valorMin, 400);
+  const debMax = useDebouncedValue(valorMax, 400);
+  const faixa = useMemo(() => faixaDeValor(debMin, debMax), [debMin, debMax]);
   const [page, setPage] = useState(0);
 
   // Reset página ao mudar qualquer filtro
   useEffect(() => {
     setPage(0);
-  }, [debouncedSearch, statusFilter, pagFilter, vendFilter]);
+  }, [debouncedSearch, statusFilter, pagFilter, vendFilter, faixa.min, faixa.max]);
 
   const [selected, setSelected] = useState<VendaRow | null>(null);
   const [cancelTarget, setCancelTarget] = useState<VendaRow | null>(null);
@@ -221,6 +228,8 @@ function HistoricoVendas() {
       statusFilter,
       pagFilter,
       vendFilter,
+      faixa.min,
+      faixa.max,
       page,
       buscaAtiva,
       buscaAtiva ? clienteIdsBusca.join(",") : "",
@@ -260,6 +269,8 @@ function HistoricoVendas() {
         q = q.eq("status", map[statusFilter]);
       }
       if (vendFilter !== "todas") q = q.eq("vendedor_id", vendFilter);
+      if (faixa.min !== null) q = q.gte("total", faixa.min);
+      if (faixa.max !== null) q = q.lte("total", faixa.max);
       if (pagFilter !== "todas") {
         const map: Record<string, string> = {
           pix: "pix",
@@ -353,6 +364,8 @@ function HistoricoVendas() {
     setStatusFilter("todos");
     setPagFilter("todas");
     setVendFilter("todas");
+    setValorMin("");
+    setValorMax("");
     setPage(0);
   }
 
@@ -515,6 +528,15 @@ function HistoricoVendas() {
               ))}
             </SelectContent>
           </Select>
+        </FilterField>
+
+        <FilterField label="Valor da venda">
+          <FiltroValorCampos
+            min={valorMin}
+            max={valorMax}
+            onMin={setValorMin}
+            onMax={setValorMax}
+          />
         </FilterField>
 
         <FilterField label="Buscar" className="flex-1 min-w-[200px]">

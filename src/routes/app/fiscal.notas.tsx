@@ -14,6 +14,8 @@ import { Card } from "@/components/ui/card";
 import { StatStrip, V2Card, Pill } from "@/components/layout/v2";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { FiltroValorCampos } from "@/components/ui/filtro-valor";
+import { dentroDaFaixa, faixaDeValor } from "@/lib/filtro-valor";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -338,6 +340,8 @@ function NotasEmitidasTab({ tenantId }: { tenantId: string | undefined }) {
   const [statusFilter, setStatusFilter] = useState<string>("todos");
   const [periodo, setPeriodo] = useState<string>("30");
   const [busca, setBusca] = useState("");
+  const [valorMin, setValorMin] = useState("");
+  const [valorMax, setValorMax] = useState("");
   const [reemitindo, setReemitindo] = useState<string | null>(null);
   const [notaSelecionada, setNotaSelecionada] = useState<any | null>(null);
 
@@ -370,13 +374,15 @@ function NotasEmitidasTab({ tenantId }: { tenantId: string | undefined }) {
   const filtered = useMemo(() => {
     if (!notas) return [];
     const term = busca.trim().toLowerCase();
-    if (!term) return notas;
+    const faixa = faixaDeValor(valorMin, valorMax);
     return notas.filter(
       (n: any) =>
-        (n.numero || "").toLowerCase().includes(term) ||
-        (n.chave_acesso || "").toLowerCase().includes(term),
+        dentroDaFaixa(n.valor_total, faixa) &&
+        (!term ||
+          (n.numero || "").toLowerCase().includes(term) ||
+          (n.chave_acesso || "").toLowerCase().includes(term)),
     );
-  }, [notas, busca]);
+  }, [notas, busca, valorMin, valorMax]);
 
   const stats = useMemo(() => {
     const list = notas || [];
@@ -481,6 +487,16 @@ function NotasEmitidasTab({ tenantId }: { tenantId: string | undefined }) {
             >
               <IconRefresh className="w-4 h-4" stroke={1.75} />
             </Button>
+          </div>
+          <div className="md:col-span-12 flex items-center gap-3 flex-wrap">
+            <span className="text-xs font-semibold text-muted-foreground">Valor da nota</span>
+            <FiltroValorCampos
+              min={valorMin}
+              max={valorMax}
+              onMin={setValorMin}
+              onMax={setValorMax}
+              className="h-11 bg-slate-50 border-none font-semibold rounded-[10px] text-sm"
+            />
           </div>
         </div>
       </Card>
