@@ -5,6 +5,7 @@
  * fluxo clássico, então nenhuma regra de venda muda.
  */
 import React, { useMemo, useState } from "react";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { Link } from "@tanstack/react-router";
 import { Minus, Plus, ScanLine, Search, X } from "lucide-react";
 import { toast } from "sonner";
@@ -92,6 +93,11 @@ export function PosTelaUnica(p: Props) {
       return okBusca && (!categoria || x.categoria === categoria);
     });
   }, [p.produtos, busca, categoria]);
+
+  // Só 8 produtos na tela (4 no celular); a busca e as categorias mostram os demais.
+  const isMobile = useIsMobile();
+  const limiteTela = isMobile ? 4 : 8;
+  const visiveisTela = filtrados.slice(0, limiteTela);
 
   const estoqueDe = (x: any) =>
     (x.variantes ?? []).reduce((a: number, v: any) => a + (v.estoque ?? 0), 0);
@@ -243,13 +249,19 @@ export function PosTelaUnica(p: Props) {
             ))}
           </div>
 
+          {filtrados.length > limiteTela && (
+            <p className="text-xs text-[#667085] -mb-2" data-testid="pdv-limite">
+              Mostrando {limiteTela} de {filtrados.length} produtos. Use a busca, a categoria ou
+              leia a etiqueta para achar os outros.
+            </p>
+          )}
           {filtrados.length === 0 ? (
             <div className="rounded-xl border border-dashed border-[#D0D5DD] bg-white p-10 text-center text-sm text-[#667085]">
               Nenhum produto encontrado.
             </div>
           ) : (
             <div className="grid grid-cols-2 md:grid-cols-3 2xl:grid-cols-4 gap-3">
-              {filtrados.map((x) => {
+              {visiveisTela.map((x) => {
                 const est = estoqueDe(x);
                 return (
                   <button

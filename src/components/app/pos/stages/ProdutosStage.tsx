@@ -40,6 +40,7 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { BarcodeScannerDialog } from "../BarcodeScannerDialog";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { useBuscaCodigo } from "@/hooks/use-busca-codigo";
 import { bateBusca } from "@/lib/codigo-barras";
 
@@ -74,6 +75,8 @@ export const ProdutosStage: React.FC<ProdutosStageProps> = ({
   const [categoryFilter, setCategoryFilter] = useState<string | null>(null);
   const [produtoVariacao, setProdutoVariacao] = useState<any | null>(null);
   const [scannerOpen, setScannerOpen] = useState(false);
+  // Só 8 produtos na tela (4 no celular); a busca e as categorias mostram os demais.
+  const isMobile = useIsMobile();
 
   const filteredProdutos = (produtos ?? []).filter((p) => {
     const matchesSearch = bateBusca(p, search);
@@ -222,7 +225,7 @@ export const ProdutosStage: React.FC<ProdutosStageProps> = ({
 
           <ScrollArea className="flex-1 -mr-2 pr-2">
             <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4">
-              {filteredProdutos.map((p) => {
+              {filteredProdutos.slice(0, isMobile ? 4 : 8).map((p) => {
                 const estoqueTotal = p.variantes?.reduce((a: any, v: any) => a + v.estoque, 0) || 0;
                 return (
                   <div
