@@ -1070,13 +1070,39 @@ function Etiquetas() {
                       {noEan ? (
                         <span className="text-xs text-[#667085]">indisponível</span>
                       ) : (
-                        <input
-                          type="number"
-                          min={0}
-                          value={val}
-                          onChange={(e) => setCopiaValor(l.id, parseInt(e.target.value) || 0)}
-                          className="w-14 h-9 text-center border border-[#E4E7EC] rounded-[9px] font-semibold text-sm outline-none focus:border-[#1A56DB]"
-                        />
+                        <div className="inline-flex items-center overflow-hidden rounded-[9px] border border-[#E4E7EC]">
+                          <button
+                            type="button"
+                            onClick={() => bump(l.id, -1)}
+                            aria-label="Menos uma cópia"
+                            className="flex h-9 w-7 items-center justify-center text-[#1A44B4] hover:bg-[#EEF3FF]"
+                          >
+                            <IconMinus className="h-3.5 w-3.5" />
+                          </button>
+                          <input
+                            type="text"
+                            inputMode="numeric"
+                            pattern="[0-9]*"
+                            placeholder="0"
+                            value={val > 0 ? String(val) : ""}
+                            onChange={(e) =>
+                              setCopiaValor(
+                                l.id,
+                                parseInt(e.target.value.replace(/\D/g, ""), 10) || 0,
+                              )
+                            }
+                            data-testid="copias-input"
+                            className="h-9 w-11 border-x border-[#E4E7EC] text-center text-sm font-semibold outline-none focus:bg-[#F5F8FF]"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => bump(l.id, 1)}
+                            aria-label="Mais uma cópia"
+                            className="flex h-9 w-7 items-center justify-center text-[#1A44B4] hover:bg-[#EEF3FF]"
+                          >
+                            <IconPlus className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
                       )}
                     </td>
                     <td className="px-3 py-3.5 text-center">
