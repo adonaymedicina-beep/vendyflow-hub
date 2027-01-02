@@ -254,7 +254,6 @@ export function resourceForPath(pathname: string): Resource | null {
   if (p === "/app/fidelidade") return "fidelidade";
   if (p === "/app/automacoes") return "automacoes";
   if (p === "/app/upsell") return "crm";
-  if (p === "/app/indicacoes") return "crm";
   if (p === "/app/nps") return "crm";
   if (p === "/app/csat") return "crm";
 

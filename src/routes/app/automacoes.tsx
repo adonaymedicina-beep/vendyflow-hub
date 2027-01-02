@@ -36,7 +36,6 @@ import {
   IconMessage,
   IconDeviceFloppy,
   IconGift,
-  IconUsers,
   IconAlertTriangle,
   IconTruck,
   IconDiscount,
@@ -253,16 +252,6 @@ const CATALOGO: TemplateDef[] = [
     vars: ["{nome}"],
     mensagem: "Oi {nome}! Sua encomenda chegou e está te esperando aqui na loja. 📦",
     ativa: true,
-    delay_dias: 0,
-  },
-  {
-    gatilho: "indicacao",
-    label: "Programa de indicação",
-    icon: IconUsers,
-    vars: ["{nome}"],
-    mensagem:
-      "Oi {nome}! Indique uma amiga e ganhe 10% OFF na próxima compra. Compartilha esse mimo! 💝",
-    ativa: false,
     delay_dias: 0,
   },
   {
@@ -553,13 +542,9 @@ const GRUPOS: { titulo: string; gatilhos: (g: string) => boolean }[] = [
   {
     titulo: "Peças, cupons e pontos",
     gatilhos: (g) =>
-      [
-        "produto_disponivel",
-        "encomenda_pronta",
-        "cupom_disponivel",
-        "indicacao",
-        "fidelidade_pontos",
-      ].includes(g),
+      ["produto_disponivel", "encomenda_pronta", "cupom_disponivel", "fidelidade_pontos"].includes(
+        g,
+      ),
   },
 ];
 
@@ -637,7 +622,6 @@ const QUANDO: Record<string, string> = {
   produto_disponivel: "Quando a peça da lista de espera volta ao estoque",
   encomenda_pronta: "Quando a encomenda passa para o status Confirmada",
   cupom_disponivel: "Quando um cupom novo é criado para ela",
-  indicacao: "3 dias depois da compra, convidando amigas (uma vez por cliente)",
   fidelidade_pontos: "Depois da compra, avisando o saldo de pontos",
   presente_amiga: "No dia 20/07 (Dia do Amigo), para clientes do último ano",
 };

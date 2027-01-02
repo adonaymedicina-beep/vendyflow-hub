@@ -62,7 +62,6 @@ import { Route as AppFidelidadeRouteImport } from './routes/app/fidelidade'
 import { Route as AppFinanceiroRouteImport } from './routes/app/financeiro'
 import { Route as AppHojeRouteImport } from './routes/app/hoje'
 import { Route as AppImportacaoRouteImport } from './routes/app/importacao'
-import { Route as AppIndicacoesRouteImport } from './routes/app/indicacoes'
 import { Route as AppInteligenciaRouteImport } from './routes/app/inteligencia'
 import { Route as AppListaEsperaRouteImport } from './routes/app/lista-espera'
 import { Route as AppMalinhasRouteImport } from './routes/app/malinhas'
@@ -415,11 +414,6 @@ const AppHojeRoute = AppHojeRouteImport.update({
 const AppImportacaoRoute = AppImportacaoRouteImport.update({
   id: '/importacao',
   path: '/importacao',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppIndicacoesRoute = AppIndicacoesRouteImport.update({
-  id: '/indicacoes',
-  path: '/indicacoes',
   getParentRoute: () => AppRoute,
 } as any)
 const AppInteligenciaRoute = AppInteligenciaRouteImport.update({
@@ -937,7 +931,6 @@ export interface FileRoutesByFullPath {
   '/app/financeiro': typeof AppFinanceiroRouteWithChildren
   '/app/hoje': typeof AppHojeRoute
   '/app/importacao': typeof AppImportacaoRoute
-  '/app/indicacoes': typeof AppIndicacoesRoute
   '/app/inteligencia': typeof AppInteligenciaRoute
   '/app/lista-espera': typeof AppListaEsperaRoute
   '/app/malinhas': typeof AppMalinhasRoute
@@ -1076,7 +1069,6 @@ export interface FileRoutesByTo {
   '/app/fidelidade': typeof AppFidelidadeRoute
   '/app/hoje': typeof AppHojeRoute
   '/app/importacao': typeof AppImportacaoRoute
-  '/app/indicacoes': typeof AppIndicacoesRoute
   '/app/inteligencia': typeof AppInteligenciaRoute
   '/app/lista-espera': typeof AppListaEsperaRoute
   '/app/malinhas': typeof AppMalinhasRoute
@@ -1219,7 +1211,6 @@ export interface FileRoutesById {
   '/app/financeiro': typeof AppFinanceiroRouteWithChildren
   '/app/hoje': typeof AppHojeRoute
   '/app/importacao': typeof AppImportacaoRoute
-  '/app/indicacoes': typeof AppIndicacoesRoute
   '/app/inteligencia': typeof AppInteligenciaRoute
   '/app/lista-espera': typeof AppListaEsperaRoute
   '/app/malinhas': typeof AppMalinhasRoute
@@ -1365,7 +1356,6 @@ export interface FileRouteTypes {
     | '/app/financeiro'
     | '/app/hoje'
     | '/app/importacao'
-    | '/app/indicacoes'
     | '/app/inteligencia'
     | '/app/lista-espera'
     | '/app/malinhas'
@@ -1504,7 +1494,6 @@ export interface FileRouteTypes {
     | '/app/fidelidade'
     | '/app/hoje'
     | '/app/importacao'
-    | '/app/indicacoes'
     | '/app/inteligencia'
     | '/app/lista-espera'
     | '/app/malinhas'
@@ -1646,7 +1635,6 @@ export interface FileRouteTypes {
     | '/app/financeiro'
     | '/app/hoje'
     | '/app/importacao'
-    | '/app/indicacoes'
     | '/app/inteligencia'
     | '/app/lista-espera'
     | '/app/malinhas'
@@ -2150,13 +2138,6 @@ declare module '@tanstack/react-router' {
       path: '/importacao'
       fullPath: '/app/importacao'
       preLoaderRoute: typeof AppImportacaoRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/indicacoes': {
-      id: '/app/indicacoes'
-      path: '/indicacoes'
-      fullPath: '/app/indicacoes'
-      preLoaderRoute: typeof AppIndicacoesRouteImport
       parentRoute: typeof AppRoute
     }
     '/app/inteligencia': {
@@ -2948,7 +2929,6 @@ interface AppRouteChildren {
   AppFinanceiroRoute: typeof AppFinanceiroRouteWithChildren
   AppHojeRoute: typeof AppHojeRoute
   AppImportacaoRoute: typeof AppImportacaoRoute
-  AppIndicacoesRoute: typeof AppIndicacoesRoute
   AppInteligenciaRoute: typeof AppInteligenciaRoute
   AppListaEsperaRoute: typeof AppListaEsperaRoute
   AppMalinhasRoute: typeof AppMalinhasRoute
@@ -3013,7 +2993,6 @@ const AppRouteChildren: AppRouteChildren = {
   AppFinanceiroRoute: AppFinanceiroRouteWithChildren,
   AppHojeRoute: AppHojeRoute,
   AppImportacaoRoute: AppImportacaoRoute,
-  AppIndicacoesRoute: AppIndicacoesRoute,
   AppInteligenciaRoute: AppInteligenciaRoute,
   AppListaEsperaRoute: AppListaEsperaRoute,
   AppMalinhasRoute: AppMalinhasRoute,

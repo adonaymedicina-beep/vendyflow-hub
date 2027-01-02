@@ -52,7 +52,6 @@ export const PALETTE_ITEMS: PaletteItem[] = [
   { title: "Lista de espera", href: "/app/lista-espera", group: "Estoque" },
   { title: "Cupons", href: "/app/cupons", group: "CRM" },
   { title: "Campanhas", href: "/app/campanhas", group: "CRM" },
-  { title: "Indicações", href: "/app/indicacoes", group: "CRM" },
   { title: "NPS", href: "/app/nps", group: "CRM" },
   { title: "CSAT", href: "/app/csat", group: "CRM" },
   { title: "Upsell", href: "/app/upsell", group: "CRM" },

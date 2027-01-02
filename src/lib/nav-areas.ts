@@ -75,7 +75,7 @@ export const NAV_AREAS: NavArea[] = [
       {
         titulo: "Recompensas",
         href: "/app/fidelidade",
-        tambem: ["/app/cupons", "/app/indicacoes"],
+        tambem: ["/app/cupons"],
       },
       { titulo: "Mensagens", href: "/app/automacoes", tambem: ["/app/campanhas"] },
       { titulo: "Satisfação", href: "/app/nps", tambem: ["/app/csat"] },

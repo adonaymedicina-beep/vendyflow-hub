@@ -2,7 +2,7 @@
  * VENDY360-DOC — Dashboard principal
  * Arquivo: src/routes/app/index.tsx
  *
- * Tela inicial após login: KPIs dinâmicos personalizáveis, filtro de data, ações inteligentes, gráficos e modal de indicação semanal.
+ * Tela inicial após login: KPIs dinâmicos personalizáveis, filtro de data, ações inteligentes, e gráficos.
  *
  * Convenções deste arquivo:
  *  - Cada função handler/hook abaixo possui comentário explicando seu papel.
@@ -39,7 +39,6 @@ import { SalesChart } from "@/components/dashboard/SalesChart";
 import { ActionsList } from "@/components/dashboard/ActionsList";
 import { InactiveClients } from "@/components/dashboard/InactiveClients";
 import { OnboardingResumeBanner } from "@/components/dashboard/OnboardingResumeBanner";
-import { ReferralModal } from "@/components/dashboard/ReferralModal";
 import { useDashboardRealtime } from "@/hooks/use-dashboard-realtime";
 
 import { Calendar } from "@/components/ui/calendar";
@@ -410,8 +409,6 @@ function Dashboard() {
           <ActionsList />
           <InactiveClients />
         </div>
-
-        <ReferralModal />
       </div>
     </div>
   );

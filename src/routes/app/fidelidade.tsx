@@ -169,7 +169,7 @@ function FidelidadePage() {
     },
   });
 
-  // Cartões do resumo "Recompensas": cupons e indicações
+  // Cartões do resumo "Recompensas": cupons
   const cuponsQuery = useQuery({
     queryKey: ["rec-cupons", tenantId],
     enabled: !!tenantId,
@@ -180,18 +180,6 @@ function FidelidadePage() {
         .eq("tenant_id", tenantId!)
         .order("created_at", { ascending: false })
         .limit(4);
-      if (error) throw error;
-      return data ?? [];
-    },
-  });
-  const indicQuery = useQuery({
-    queryKey: ["rec-indic", tenantId],
-    enabled: !!tenantId,
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("referrals")
-        .select("id,status")
-        .eq("referrer_tenant_id", tenantId!);
       if (error) throw error;
       return data ?? [];
     },
@@ -358,37 +346,6 @@ function FidelidadePage() {
         </div>
 
         <div className="space-y-4">
-          <V2Card
-            title="Indicações"
-            right={
-              <Link to="/app/indicacoes" className="text-[#1A44B4]">
-                Abrir
-              </Link>
-            }
-          >
-            <dl className="text-sm">
-              {[
-                ["Indicações recebidas", String((indicQuery.data ?? []).length)],
-                [
-                  "Viraram clientes",
-                  String(
-                    (indicQuery.data ?? []).filter((r: any) =>
-                      ["converted", "rewarded"].includes(r.status),
-                    ).length,
-                  ),
-                ],
-              ].map(([k, v]) => (
-                <div
-                  key={k}
-                  className="flex justify-between py-2 border-b border-[#EAECF0] last:border-0"
-                >
-                  <dt className="text-[#667085]">{k}</dt>
-                  <dd className="font-semibold">{v}</dd>
-                </div>
-              ))}
-            </dl>
-          </V2Card>
-
           <BrindesPanel tenantId={tenantId!} />
         </div>
       </div>
