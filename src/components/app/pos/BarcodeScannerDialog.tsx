@@ -26,7 +26,7 @@ interface Props {
   onMatch: (produto: any, variante?: any | null) => void;
 }
 
-async function dicasDeLeitura() {
+export async function dicasDeLeitura() {
   const { DecodeHintType, BarcodeFormat } = await import("@zxing/library");
   const dicas = new Map<any, any>();
   dicas.set(DecodeHintType.POSSIBLE_FORMATS, [

@@ -50,6 +50,7 @@ import {
   Play,
 } from "lucide-react";
 import { toast } from "sonner";
+import { NaoBipadosCard } from "@/components/estoque/NaoBipadosCard";
 
 export const Route = createFileRoute("/app/estoque/auditoria")({ component: AuditoriaPage });
 
@@ -75,6 +76,7 @@ function AuditoriaPage() {
   const [novaLoja, setNovaLoja] = useState<string>("");
   const [ativa, setAtiva] = useState<Contagem | null>(null);
   const [categorias, setCategorias] = useState<string[]>([]);
+  const [filtro, setFiltro] = useState<"andamento" | "finalizadas">("andamento");
   useEffect(() => {
     if (!tenantId) return;
     supabase
@@ -164,7 +166,6 @@ function AuditoriaPage() {
   const emAndamento = contagens.filter((c) => c.status !== "concluida" && c.status !== "cancelada");
   const finalizadas = contagens.filter((c) => c.status === "concluida" || c.status === "cancelada");
 
-  const [filtro, setFiltro] = useState<"andamento" | "finalizadas">("andamento");
   const lista = filtro === "andamento" ? emAndamento : finalizadas;
   const contadas = emAndamento.reduce((n, c) => n + (c.total_itens_contados || 0), 0);
   const esperadas = emAndamento.reduce((n, c) => n + (c.total_itens_esperados || 0), 0);
@@ -625,6 +626,10 @@ function ContagemDetail({ contagem, onBack }: { contagem: Contagem; onBack: () =
             </form>
           </CardContent>
         </Card>
+      )}
+
+      {!readOnly && c.status !== "pausada" && itens.length > 0 && (
+        <NaoBipadosCard contagem={c} itens={itens} />
       )}
 
       {divergencias.length > 0 && (

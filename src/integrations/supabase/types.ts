@@ -8914,6 +8914,10 @@ export type Database = {
         Returns: undefined;
       };
       safe_unschedule: { Args: { job_name: string }; Returns: undefined };
+      baixar_variantes_contagem: {
+        Args: { _variante_ids: string[]; _motivo?: string };
+        Returns: Json;
+      };
       importar_produtos_planilha: {
         Args: { _produtos: Json; _etiquetar?: boolean };
         Returns: Json;
