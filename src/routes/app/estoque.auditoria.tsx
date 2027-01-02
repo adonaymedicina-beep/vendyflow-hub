@@ -48,6 +48,7 @@ import {
   XCircle,
   ArrowLeft,
   Play,
+  Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
 import { NaoBipadosCard } from "@/components/estoque/NaoBipadosCard";
@@ -370,6 +371,8 @@ function ContagemDetail({ contagem, onBack }: { contagem: Contagem; onBack: () =
   const [itens, setItens] = useState<any[]>([]);
   const [codigo, setCodigo] = useState("");
   const [fase, setFase] = useState<1 | 2>(c.status === "bipagem_2" ? 2 : 1);
+  const [excluindo, setExcluindo] = useState(false);
+  const [confirmaExcluir, setConfirmaExcluir] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
   async function loadItens() {
@@ -505,6 +508,15 @@ function ContagemDetail({ contagem, onBack }: { contagem: Contagem; onBack: () =
     onBack();
   }
 
+  async function excluir() {
+    setExcluindo(true);
+    const { error } = await supabase.from("inventario_contagens").delete().eq("id", c.id);
+    setExcluindo(false);
+    if (error) return toast.error("Não foi possível excluir: " + error.message);
+    toast.success("Contagem excluída");
+    onBack();
+  }
+
   async function pausar() {
     const fase = c.status === "bipagem_2" ? "fase:2" : "fase:1";
     const { error } = await supabase
@@ -541,6 +553,14 @@ function ContagemDetail({ contagem, onBack }: { contagem: Contagem; onBack: () =
               <ArrowLeft className="h-4 w-4" /> Voltar
             </Button>
             <StatusBadge status={c.status} />
+            <Button
+              variant="outline"
+              className="h-10 gap-2 rounded-lg text-red-600"
+              onClick={() => setConfirmaExcluir(true)}
+              data-testid="excluir-contagem"
+            >
+              <Trash2 className="h-4 w-4" /> Excluir
+            </Button>
             {!readOnly && c.status !== "pausada" && (
               <Button variant="outline" className="h-10 rounded-lg" onClick={pausar}>
                 Pausar
@@ -573,6 +593,35 @@ function ContagemDetail({ contagem, onBack }: { contagem: Contagem; onBack: () =
           </>
         }
       />
+
+      <Dialog open={confirmaExcluir} onOpenChange={(o) => !excluindo && setConfirmaExcluir(o)}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Excluir esta contagem?</DialogTitle>
+          </DialogHeader>
+          <p className="text-sm text-muted-foreground">
+            "{c.nome}" e as {itens.length} peça(s) bipadas nela serão apagadas. O estoque dos
+            produtos não muda.
+          </p>
+          <DialogFooter className="gap-2 sm:gap-2">
+            <Button
+              variant="outline"
+              disabled={excluindo}
+              onClick={() => setConfirmaExcluir(false)}
+            >
+              Cancelar
+            </Button>
+            <Button
+              variant="destructive"
+              disabled={excluindo}
+              onClick={() => void excluir()}
+              data-testid="excluir-confirmar"
+            >
+              {excluindo ? "Excluindo..." : "Excluir"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <StatStrip
         items={[
